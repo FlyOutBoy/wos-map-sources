@@ -20,7 +20,7 @@ class ReturnByDeath(unittest.TestCase):
         # Expand vJASS's implicit instance-member syntax for the native-mock interpreter.
         vm = JassState(re.sub(r'(?<![\w.\]])\.(?=[A-Za-z_])', 'this.', struct+'\n'+funcs))
         ns = vm.structs['ItemsAnimeEffect']
-        ns.statics.update(KIND_SUKUNA=1, KIND_SEAL=2, KIND_COFFIN=3, KIND_RETURN=4, KIND_WILL=5, KIND_SPEAR=6,
+        ns.statics.update(KIND_SUKUNA=1, KIND_SEAL=2, KIND_COFFIN=3, KIND_RETURN=4, KIND_WILL=5, KIND_SPEAR=6, KIND_KAIRO=7,
                           list={}, count=0, clock=None)
         vm.g.update(hs={}, SH_WILL_OF_D_END='will end', CurrentRound=1, HealRegenClock=None, ReturnByDeath_Delay=4.,
                     ReturnByDeath_BuffAbi_ID='return ability', ReturnByDeath_Buff_ID='return buff',

@@ -13,7 +13,7 @@ class InvertedSpear(unittest.TestCase):
   struct=re.search(r'    private struct ItemsAnimeEffect\b.*?    endstruct',items,re.S)[0]
   text=struct+'\n'+fn(items,'InvertedSpear_Start')+'\n'+fn(systems,'InvertedSpear_IsActive')+'\n'+fn(systems,'InvertedSpear_IgnoreResistance')+'\n'+extra
   vm=JassState(re.sub(r'(?<![\w.\]])\.(?=[A-Za-z_])','this.',text.replace('static if LIBRARY_FrostnovaSpells then','if LIBRARY_FrostnovaSpells then')))
-  ns=vm.structs['ItemsAnimeEffect'];ns.statics.update(KIND_SUKUNA=1,KIND_SEAL=2,KIND_COFFIN=3,KIND_RETURN=4,KIND_WILL=5,KIND_SPEAR=6,list={},count=0,clock=None)
+  ns=vm.structs['ItemsAnimeEffect'];ns.statics.update(KIND_SUKUNA=1,KIND_SEAL=2,KIND_COFFIN=3,KIND_RETURN=4,KIND_WILL=5,KIND_SPEAR=6,KIND_KAIRO=7,list={},count=0,clock=None)
   vm.g.update(hs={},SH_INVERTED_SPEAR_END='spear end',HealRegenClock=None,InvertedSpear_Buff_ID='spear',InvertedSpear_Curse_ID='curse',InvertedSpear_Duration=9.,InvertedSpear_ResistanceIgnore=50.,
    SpellBool=lambda u:u.life>.405,IsUnitType=lambda u,t:u.life<=.405,DebuffImmune_Start=lambda *_:1,TimerStart=lambda *_:None,PauseTimer=lambda *_:None,
    ItemsAnime_Curse=lambda c,u,_:vm.add_ability(u,'spear'))
@@ -31,10 +31,11 @@ class InvertedSpear(unittest.TestCase):
   vm.elapsed=10.;vm.run('InvertedSpear_Start',(c,u));vm.elapsed=12.;vm.run('InvertedSpear_Start',(c,u))
   self.assertEqual(1,ns.count);vm.elapsed=20.99;self.assertTrue(vm.run('InvertedSpear_IsActive',(u,)))
   vm.elapsed=21.;vm.run('Tick');self.assertEqual(0,ns.count)
+ # 12.11: + extra damage = remaining resistance (x(2-f))
  def test_half_of_total_resistance_with_channel_factors_and_negative_resistance(self):
   vm,_,_,_=self.fixture()
-  for base,ordinary,outside,expected in ((100.,100.,1.,100.),(100.,20.,1.,60.),(100.,50.,1.,75.),
-    (100.,50.,.3,57.5),(100.,50.,.15,53.75),(100.,120.,1.,120.),(0.,0.,.3,0.)):
+  for base,ordinary,outside,expected in ((100.,100.,1.,100.),(100.,20.,1.,84.),(100.,50.,1.,93.75),
+    (100.,50.,.3,81.9375),(100.,50.,.15,78.609375),(100.,120.,1.,120.),(0.,0.,.3,0.)):
    result=vm.run('InvertedSpear_IgnoreResistance',(base,ordinary,outside))
    self.assertAlmostEqual(expected,result*outside)
  def test_target_guards_death_and_no_pause_or_order_side_effects(self):
@@ -54,7 +55,7 @@ class InvertedSpear(unittest.TestCase):
   vm.g.update(LIBRARY_FrostnovaSpells=True,FrostnovaE_ResistBuffID='frost',FrostnovaE_Resist=.5,
    HeroChannelDamageFactor=lambda _:1.,InoriE_ApplyAuraResistance=lambda u,d,t:d,ApplyGearSystemFullShields=lambda c,u,d,*_:max(0.,d-20.),MeraShield_Absorb=lambda u,d:d)
   vm.run('InvertedSpear_Start',(c,u))
-  for kind in (0,1,2):self.assertAlmostEqual(40.,vm.run('Tail',(c,u,100.,20.,kind,False)))
+  for kind in (0,1,2):self.assertAlmostEqual(64.,vm.run('Tail',(c,u,100.,20.,kind,False)))
   vm.elapsed=9.;self.assertEqual(0.,vm.run('Tail',(c,u,100.,20.,1,False)))
  def test_native_item_recipe_buff_and_bazz_cooldowns(self):
   ids=json.loads((ROOT/'object-data/inverted-spear-ids.json').read_text());items=json.loads((ROOT/'object-data/items.json').read_text(encoding='utf-8-sig'))

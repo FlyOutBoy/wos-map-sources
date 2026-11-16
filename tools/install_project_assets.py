@@ -4,6 +4,7 @@ Covers files that are generated once and kept in the project:
   assets/ReplaceableTextures/**      item icons (tools/build_item_icons.py)
   assets/effects/war3mapImported/**  Kusanagi copies and the repaired Ashen Crossfire model
   assets/FrostnovaRelease/files/war3mapImported/**  reviewed Frostnova models/textures/audio
+  assets/Lightning/**                 LightningData.slk and its seven custom textures
   assets/optimized/{war3mapImported,land_wos}/**  particle-reduced copies of map models (2026-10-24);
       kept here because a World Editor re-save rewrites war3mapImported with older copies
 Idempotent: identical files are skipped, registered imports are not duplicated.
@@ -27,6 +28,8 @@ SOURCES = [
     # Stock cooldown sprite shrunk x0.88 to the HUD icon size (resize_frostnova_te_model.resized);
     # overrides the game path for command and item buttons alike.
     (ROOT / 'assets/CooldownModel', 'UI'),
+    (ROOT / 'assets/Lightning', 'Splats'),
+    (ROOT / 'assets/Lightning', 'war3mapImported'),
 ]
 
 
@@ -37,7 +40,7 @@ def collect():
         root = base / folder
         if root.is_dir():
             for path in sorted(root.rglob('*')):
-                if path.is_file() and path.suffix.lower() in ('.blp', '.mdx', '.mdl', '.tga', '.mp3'):
+                if path.is_file() and path.suffix.lower() in ('.blp', '.mdx', '.mdl', '.tga', '.mp3', '.slk'):
                     relative = path.relative_to(base).as_posix()
                     files[relative.casefold()] = (path, relative)
     return list(files.values())

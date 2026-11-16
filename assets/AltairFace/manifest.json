@@ -1,0 +1,25 @@
+{
+  "source": "assets\\altair_icons_src\\frames\\video_face_12-14-26_t48.png",
+  "imports": [
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+      "sha256": "f8f2201d5bff58f1110e576f3a7d32f21e8551857b880221e52e07bad8f9e358"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_Icon.blp",
+      "sha256": "90babe2d6303f0f7cac9586344be68d4a65c155bd66ea9631686b937cc7d4b07"
+    },
+    {
+      "path": "war3mapImported\\wos_Altair_port.blp",
+      "sha256": "faade3dfd7f5d700e420238c0d874c9a9b3be3dfa5e9a3cbbf4e21142353fce9"
+    },
+    {
+      "path": "war3mapImported\\wos_Altair_Portrait.mdx",
+      "sha256": "ebfefd171f6b753abaf5f8e4169b9fbaef59efdb292ebbd045209e0738c045b6"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Q5.mp3",
+      "sha256": "011e22d9fd262d3dfd657c7fcb58ca2508d9ec733bdfb66b00ffba684b74b32c"
+    }
+  ]
+}

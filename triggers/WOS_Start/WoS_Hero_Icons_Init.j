@@ -30,7 +30,7 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         integer Test_int = 0
         real Test_real = 0
         real MinCam = 2500
-        real MaxCam = 5800
+        real MaxCam = 6000 // 12.11: up to 6000 (settings file accepts 800..6000)
         framehandle FRAME_Chat0
         framehandle FRAME_Chat1
         framehandle FRAME_Chat2
@@ -1542,8 +1542,8 @@ endfunction
         call BlzFrameSetAlpha(FRAME_CamSliderStringBack, 255)
         call BlzFrameSetEnable(FRAME_CamSliderStringBack, false)
         // Inside the minimap block's right strip (.140-.160).
-        // Shorter (.031-.118): the ally-colour button sits below it.
-        call WUI_PlaceShiftLeft(FRAME_CamSlider, 0.150, 0.0860, 0.012, 0.066)
+        // .056-.119: the three smaller minimap buttons (ally colour, terrain, hero markers) sit below it (12.11b).
+        call WUI_PlaceShiftLeft(FRAME_CamSlider, 0.150, 0.0875, 0.012, 0.063)
         call WUI_PlaceShiftLeft(FRAME_CamSliderStringBack, 0.150, 0.130, 0.0135, 0.0135)
         call WUI_Tooltip(FRAME_CamSlider, "|cffd5b876CAMERA DISTANCE|r|nDrag to zoom the camera in or out.")
         set i = 0

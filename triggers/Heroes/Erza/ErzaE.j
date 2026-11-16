@@ -297,7 +297,7 @@ library ErzaESpells uses GearSystems, ErzaTSpells
                         set y = GetUnitY(c)
                         call SetMpCurrentQuiet(c, r5)
                         call VisionTimed(GetOwningPlayer(c), x, y, 750, rmax+1.5)
-                        call UnitRemoveBuffsEx(c, false, true, true, true, true, true, true)
+                        call GearRemoveNegativeBuffs(c)
                         call MakeSound("war3mapImported\\Hero_Erza3_W3")
                         call DestroyEffect(e2)
                         call SaveReal(hs, GetHandleId(GetOwningPlayer(c)), SH_LIGHTNING_X, x)

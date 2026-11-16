@@ -1,0 +1,14 @@
+{
+  "imports": [
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_T2.blp",
+      "bytes": 5435,
+      "sha256": "68032a275f07685d2a091698817b976b6fae7ace7bdcd5a978c1e676813ad0d6"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_T2.blp",
+      "bytes": 3224,
+      "sha256": "909ecdaa842a87c88da067a6eb2a2d63dd0ea5e20672c5bb5efb3547dbbb37f1"
+    }
+  ]
+}

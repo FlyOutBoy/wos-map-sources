@@ -1721,6 +1721,35 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             call TasAbilityChargeBox_SetValue(c,CrocodileE_ID,I2S(shownCharges))
         endmethod
 
+        // Item CDR (Okarun Egg / Prison Realm): the charge just spent recharges faster.
+        static method CrocodileE_ReduceRecharge takes unit NewC, real fraction returns nothing
+            local thistype this = LoadInteger(CrocodileTable,GetHandleId(NewC),CrocodileE_DataKey)
+            local real cut
+            if this == 0 or fraction <= 0.0 then
+                return
+            endif
+            set cut = CrocodileE_RechargeTime(NewC)*RMinBJ(1.0,fraction)
+            if charge1 >= charge2 and charge1 >= charge3 then
+                set charge1 = RMaxBJ(0.0,charge1-cut)
+            elseif charge2 >= charge3 then
+                set charge2 = RMaxBJ(0.0,charge2-cut)
+            else
+                set charge3 = RMaxBJ(0.0,charge3-cut)
+            endif
+        endmethod
+
+        // Round start (LeavesBase, 15.11): every charge is ready.
+        static method CrocodileE_Fill takes unit NewC returns nothing
+            local thistype this = LoadInteger(CrocodileTable,GetHandleId(NewC),CrocodileE_DataKey)
+            if this == 0 then
+                return
+            endif
+            set charge1 = 0.0
+            set charge2 = 0.0
+            set charge3 = 0.0
+            set useCooldown = 0.0
+        endmethod
+
         static method CrocodileE_Begin takes unit NewC, real NewX, real NewY returns boolean
             local thistype this = LoadInteger(CrocodileTable,GetHandleId(NewC),CrocodileE_DataKey)
             local integer capacity = CrocodileE_MaxCharges(NewC)
@@ -3692,6 +3721,14 @@ endstruct
 
     function CrocodileE_Start takes unit c, real x, real y returns boolean
         return CrocodileE_Struct.CrocodileE_Begin(c,x,y)
+    endfunction
+
+    function CrocodileE_ReduceRecharge takes unit c, real fraction returns nothing
+        call CrocodileE_Struct.CrocodileE_ReduceRecharge(c,fraction)
+    endfunction
+
+    function CrocodileE_Fill takes unit c returns nothing
+        call CrocodileE_Struct.CrocodileE_Fill(c)
     endfunction
 
     function CrocodileR_Start takes unit c, real x, real y returns boolean

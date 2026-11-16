@@ -143,14 +143,14 @@
     ]
   },
   "SF": {
-    "document": "https://docs.google.com/document/d/1Br-1wiwCY5iTqmFx5Wnyy8dhQRFSd0Cz4Cfxu-x6FFU",
-    "image": "img03.gif",
-    "frame": 102,
+    "document": "C:/Users/Gear/Videos/Altair/2026-10-26 12-39-05.mp4 @ 13.5 s",
+    "image": "video39.png",
+    "frame": 0,
     "crop_pixels": [
-      92,
-      17,
-      265,
-      174
+      840,
+      240,
+      1440,
+      840
     ]
   },
   "SG": {
@@ -161,6 +161,28 @@
       74,
       0,
       216,
+      139
+    ]
+  },
+  "TC": {
+    "document": "C:/Users/Gear/Videos/Altair/2026-10-26 12-22-13.mp4 @ 50%",
+    "image": "video15.png",
+    "frame": 0,
+    "crop_pixels": [
+      800,
+      268,
+      1350,
+      818
+    ]
+  },
+  "T2": {
+    "document": "https://docs.google.com/document/d/1Br-1wiwCY5iTqmFx5Wnyy8dhQRFSd0Cz4Cfxu-x6FFU",
+    "image": "img08.gif",
+    "frame": 32,
+    "crop_pixels": [
+      49,
+      0,
+      203,
       139
     ]
   }

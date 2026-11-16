@@ -15,16 +15,26 @@ def functions(path,*names):
 
 class Performance(unittest.TestCase):
     def test_disabled_desync_probe_does_no_allocation_rng_enumeration_or_disk_io(self):
-        vm=JassState(functions('Systems/Systems1.j','WOS_ProbeMark','WOS_ProbeDump','WOS_ProbeTick','WOS_ProbeStart'))
+        names=('WOS_ProbeMark','WOS_ProbeWrite','WOS_ProbeDump','WOS_ProbeTick','WOS_ProbeOnLeave','WOS_ProbeStart')
+        vm=JassState(functions('Systems/Systems1.j',*names))
         def forbidden(*a):self.fail('Disabled diagnostic performed work')
-        vm.g.update(WOS_DESYNC_PROBE_ENABLED=False)
-        for n in ['Location','CreateTimer','GroupEnumUnitsInRect','GetRandomInt','PreloadGenClear','PreloadGenStart','Preload','PreloadGenEnd']:
+        vm.g.update(WOS_DESYNC_PROBE_ENABLED=False,WOS_ProbeSnapshots=0,WOS_PROBE_MAX_SNAPSHOTS=6,WOS_ProbeTimer=None)
+        for n in ['Location','CreateTimer','CreateTrigger','GroupEnumUnitsInRect','GetRandomInt','PreloadGenClear','PreloadGenStart','Preload','PreloadGenEnd']:
             vm.g[n]=forbidden
         for _ in range(100):
-            vm.run('WOS_ProbeStart',('hero',));vm.run('WOS_ProbeMark',('after minimap',))
-            vm.run('WOS_ProbeTick');vm.run('WOS_ProbeDump')
+            vm.run('WOS_ProbeStart');vm.run('WOS_ProbeMark',('b',))
+            vm.run('WOS_ProbeTick');vm.run('WOS_ProbeDump');vm.run('WOS_ProbeOnLeave')
+
+    def test_enabled_desync_probe_is_light(self):
+        # 16.11 diagnostic build: no whole-map enumeration (CP54 stall), no per-pick windows,
+        # bounded ring, the file is rewritten at most every 2 s.
         text=(ROOT/'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
-        self.assertIn('constant boolean WOS_DESYNC_PROBE_ENABLED = false',text)
+        body=functions('Systems/Systems1.j','WOS_ProbeMark','WOS_ProbeWrite','WOS_ProbeTick','WOS_ProbeStart')
+        self.assertNotIn('GroupEnum',body)
+        self.assertIn('constant integer WOS_PROBE_RING = 150',text)
+        self.assertIn('ModuloInteger(WOS_ProbeBeats, 2) == 0',body)
+        self.assertIn('TimerStart(WOS_ProbeTimer, 1.00, true',body)
+        self.assertNotIn('WOS_ProbeStart("',text)
 
     def test_stats_clock_starts_once_and_sleeps_when_last_shared_window_closes(self):
         vm=JassState(functions('WOS_Start/Scoreboard.j','WOS_STATS_Periodic','WOS_STATS_WakeTimer'))
@@ -182,7 +192,7 @@ class Performance(unittest.TestCase):
         vm=JassState(functions('Round_End/RoundEnd.j','EnvironmentHpLoss').replace('static if','if'));life=[120.];seen=[]
         vm.g.update(LIBRARY_DamageStats=True,GetWidgetLife=lambda u:life[0],
             SetHpCurrent=lambda u,r:life.__setitem__(0,max(0.,life[0]+r)),
-            DamageStatsRecordDirect=lambda *a:seen.append(a),RMaxBJ=max)
+            DamageStatsRecordDirect=lambda *a:seen.append(a),RMaxBJ=max,ShowDmgTestText=False,DAMAGE_STATS_ENABLED=True)
         vm.run('EnvironmentHpLoss',('car','hero',200.,-13))
         self.assertEqual(0.,life[0]);self.assertEqual([('car','hero',-13,120.)],seen)
 

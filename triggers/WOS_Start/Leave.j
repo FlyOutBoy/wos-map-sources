@@ -33,6 +33,9 @@ set gold = gold + g
 endif 
 set i = i + 1
 endloop
+static if LIBRARY_WOSGoldTransfer then
+    set gold = GT_SettleLeavingPlayer(id, gold)
+endif
 set g = 0
 set i = 0
 loop

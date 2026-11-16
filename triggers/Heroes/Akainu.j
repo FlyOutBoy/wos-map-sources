@@ -19,7 +19,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         real AkainuQ_PushDuration = 0.21
         real AkainuQ_Move = 75.00
         real AkainuQ_MaxDuration = 2.10
-        real AkainuQ_CastTime = 0.54
+        real AkainuQ_CastTime = 0.45
         boolean AkainuQ_IsInvul = false
         real AkainuQ_DecorDamage = 25.00
 

@@ -61,6 +61,11 @@ library TasAbilityChargeBox requires WOSUI, optional FrameLoader
       return text
    endfunction
    
+   // Portrait/overlay label box: widen leftwards for values longer than two chars.
+   public function FitLabel takes framehandle box, string value returns nothing
+      call BlzFrameSetSize(box, BOX_SIZE + CHAR_EXTRA*IMaxBJ(0, StringLength(value) - 2), BOX_SIZE)
+   endfunction
+
    public function GetUnitSpellCodeKey takes integer unitId, integer spellCode returns integer
       local integer count = LoadInteger(Hash, unitId, 0)
       local integer loopA = 0

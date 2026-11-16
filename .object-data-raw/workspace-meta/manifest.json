@@ -4,22 +4,22 @@
     {
       "category": "abilities",
       "file": "abilities.json",
-      "objects": 765
+      "objects": 816
     },
     {
       "category": "units",
       "file": "units.json",
-      "objects": 101
+      "objects": 102
     },
     {
       "category": "items",
       "file": "items.json",
-      "objects": 199
+      "objects": 205
     },
     {
       "category": "buffs",
       "file": "buffs.json",
-      "objects": 184
+      "objects": 195
     },
     {
       "category": "upgrades",
@@ -34,7 +34,7 @@
     {
       "category": "doodads",
       "file": "doodads.json",
-      "objects": 53
+      "objects": 56
     }
   ]
 }

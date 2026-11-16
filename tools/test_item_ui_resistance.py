@@ -37,6 +37,11 @@ class ItemUIResistance(unittest.TestCase):
                 record = mod(aid, field, level)
                 self.assertEqual(('unreal', 10.), (record['type'], record['data']['value']))
         self.assertEqual(20., mod('A154', 'acdn', 1)['data']['value'])
+        for field in ('adur', 'ahdu'):
+            self.assertEqual(3., mod('A17G', field, 1)['data']['value'])
+        self.assertEqual('B07C', mod('A17G', 'abuf', 1)['data']['value'])
+        for field in ('Slo1', 'Slo2'):
+            self.assertEqual(0., mod('A17G', field, 1)['data']['value'])
         for aid, ranks in [('A133', [1]), ('A01V', range(1, 11))]:
             for level in ranks:
                 targets = mod(aid, 'atar', level)['data']['value'].split(',')
@@ -53,7 +58,7 @@ class ItemUIResistance(unittest.TestCase):
         with self.assertRaises(ValueError):
             patch_misc(b'[Misc]\nIntManaBonus=10.0\n', .15)
 
-    def test_two_mana_amplifiers_each_add_fifteen_percent(self):
+    def test_mana_amplifiers_and_samehada_reduction(self):
         vm = JassState(function(source('Systems/Systems2.j'), 'GetManaAmp'))
         item_source = source('Items/Items.j')
         constants = {name: float(value) for name, value in re.findall(
@@ -62,6 +67,7 @@ class ItemUIResistance(unittest.TestCase):
         equipped = [False]
         vm.g.update(constants)
         vm.g.update(FrozenHeart_Buff_ID='frozen', FairyTailEvolved_ID='emblem',
+                    Samehada_Debuff_ID='samehada', Samehada_ManaReduction=15.0,
                     HasCachedItem=lambda *_: int(equipped[0]))
         u = vm.unit()
         self.assertEqual(0., vm.run('GetManaAmp', (u,)))
@@ -69,6 +75,13 @@ class ItemUIResistance(unittest.TestCase):
         self.assertEqual(.15, vm.run('GetManaAmp', (u,)))
         equipped[0] = True
         self.assertEqual(.30, vm.run('GetManaAmp', (u,)))
+        vm.add_ability(u, 'samehada')
+        self.assertAlmostEqual(1.30 * .85 - 1.0, vm.run('GetManaAmp', (u,)))
+        equipped[0] = False
+        vm.remove_ability(u, 'frozen')
+        self.assertAlmostEqual(-.15, vm.run('GetManaAmp', (u,)))
+        vm.remove_ability(u, 'samehada')
+        self.assertEqual(0., vm.run('GetManaAmp', (u,)))
 
     def test_scenery_explosion_damage_is_not_counted_as_item_hit_healing(self):
         vm = JassState(function(source('Items/Items.j'), 'ElemHit'))
@@ -87,7 +100,7 @@ class ItemUIResistance(unittest.TestCase):
         abilities = json.loads((ROOT/'object-data/abilities.json').read_text(encoding='utf-8-sig'))
         text, block = build_block(abilities)
         self.assertEqual(block.replace('\r\n', '\n'), text[text.index(BEGIN):text.index(END)+len(END)])
-        self.assertIn("AHUI_SetLevelInfo('A083', 5, 1, 4)", block)
+        self.assertIn("HeroSkill_SetLevelInfo('A083', 5, 1, 4)", block)
 
     def test_shop_description_keeps_slider_gutter_and_eight_lines_inside_expanded_panel(self):
         text = source('WOS_Start/WoS_Shop_Init.j')

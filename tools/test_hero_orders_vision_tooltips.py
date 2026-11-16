@@ -108,7 +108,7 @@ class ItemVision(unittest.TestCase):
     for mod in obj['modifications']:
      if mod['field']['text']=='aite':flags[ws.object_id(obj)]=ws.value_for_user(mod)
   items=json.loads((ROOT/'object-data/items.json').read_text(encoding='utf-8-sig'))
-  active={iid:v for iid,v in items.items() if v.get('actively_used')};self.assertEqual(61,len(active))
+  active={iid:v for iid,v in items.items() if v.get('actively_used')};self.assertEqual(67,len(active))
   for iid,v in active.items():self.assertEqual(1,flags[v['abilities'].split(',')[0]],iid)
 
 class HeroProperties(unittest.TestCase):

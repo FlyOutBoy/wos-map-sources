@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3d",
-  "source_sha256": "663fefd0f3f0d5a551e4fff1986ab410cedf36fb2feb66ef4bc5813db806e868",
+  "source_sha256": "9a3c6b488ef6fbc62b4a1495f3ae74ec365c165b64ff45a846084a1163dc1d21",
   "kind": "doodads",
   "record_mode": "variation",
   "format_version": 3,
@@ -803,6 +803,51 @@
       ],
       "modifications": [],
       "display_name": "БИЛБОРД ТУРНИР"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00K",
+        "hex": "4430304B"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "КЕЙДЖ 1"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00L",
+        "hex": "4430304C"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "КЕЙДЖ 2"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00M",
+        "hex": "4430304D"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "КЕЙДЖ 3"
     }
   ]
 }

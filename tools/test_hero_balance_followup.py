@@ -28,6 +28,7 @@ class HeroBalanceFollowup(unittest.TestCase):
          SaveUnitHandle=lambda *a:None,SaveGroupHandle=lambda *a:None,GetUnitFacing=lambda _:0.,BlzSetUnitFacingEx=lambda *a:None,
          MakeSound=lambda *_:None,VisionTimed=lambda *_:None,AinzTimer03Acquire=lambda:None,Ainz_RestoreOrder=lambda *_:None,
          BlzSetUnitMaxHP=lambda *a:None,SetHpCurrent=lambda *a:None,TriggerRegisterUnitEvent=lambda *a:None,
+         CreateTrigger=lambda:'knight trigger',TriggerAddCondition=lambda *a:None,Condition=lambda f:f,DestroyTrigger=lambda *a:None,
          SetScale=lambda *a:None,SetUnitVertexColor=lambda *a:None,ColorDummy4=lambda *a:None,EffectSpawn2=lambda *a:None,
          EVENT_UNIT_ACQUIRED_TARGET='acquire',WUI_HeroProgress=lambda *a:None,BlzStartUnitAbilityCooldown=lambda *a:None,
          BlzGetAbilityCooldown=lambda *a:10.,GroupEnumUnitsOfPlayer=lambda *a:None)

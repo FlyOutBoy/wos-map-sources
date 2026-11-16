@@ -30,8 +30,67 @@ globals
     integer WOS_MiniCount = 0
     unit array WOS_MiniUnit
     unit array WOS_MiniSource
-    minimapicon array WOS_MiniIcon
     string array WOS_MiniTexture
+    string array WOS_MiniRound
+    string array WOS_MiniRingPath
+    // Classic dot mode (per player, WUI_MiniDotsOf, saved in the settings U record): Dot<colour>.blp, no portrait.
+    string array WOS_MiniDotPath
+    constant real WOS_MINI_DOT_SIZE = 0.0075
+    // Frame pool drawn over the native minimap (WOS_MiniBuild).
+    constant integer WOS_MINI_POOL = 24
+    constant real WOS_MINI_SIZE = 0.012
+    // Own marker: always white and larger. Direction arrows: small, tinted with the owner colour.
+    constant real WOS_MINI_SELF_SCALE = 1.40
+    constant real WOS_MINI_ARROW_SIZE = 0.0065
+    framehandle array WOS_MiniArrow
+    real array WOS_MiniLastX
+    real array WOS_MiniLastY
+    real array WOS_MiniMoveAge
+    integer array WOS_MiniDir
+    integer array WOS_MiniRgb
+    framehandle WOS_MiniMap = null
+    framehandle array WOS_MiniRingFrame
+    framehandle array WOS_MiniFace
+    boolean WOS_MiniFramesReady = false
+    integer WOS_MiniShown = 0
+    // Last values written to each pool slot (local presentation, may differ per client):
+    // the 0.20 s redraw skips texture/level/size/point natives that would not change.
+    // WOS_MiniSlotLevel 0 = slot never drawn (forces every write once).
+    integer array WOS_MiniSlotLevel
+    string array WOS_MiniSlotRing
+    string array WOS_MiniSlotFace
+    integer array WOS_MiniSlotFaceShown
+    real array WOS_MiniSlotSize
+    real array WOS_MiniSlotX
+    real array WOS_MiniSlotY
+    string array WOS_MiniSlotArrow
+    integer array WOS_MiniSlotArrowRgb
+    real array WOS_MiniSlotArrowSize
+    // Round portrait table: button icon -> ReplaceableTextures\WOSMinimap\<icon>.
+    string array WOS_MiniFrom
+    string array WOS_MiniTo
+    integer WOS_MiniTable = -1
+    // Zoomed minimap (2026-11-12). The native minimap shows camera bounds + camera margins
+    // (map start: bounds + 512/256 margins = the whole map). Per area a square VIEW around the rect
+    // (side = max(w, h, WOS_MINI_MIN_SIDE)); camera bounds = view minus margins, so the native minimap
+    // (its dots, pings, clicks) maps exactly onto the view, and BlzChangeMinimapTerrainTex swaps the
+    // picture (tools/build_minimap_areas.py). Data synchronous, texture/bounds per local player.
+    // Area 0 = whole map, 1 = gg_rct_Base, 2 = gg_rct_Arena, 3 = gg_rct_Cage (Kenjaku Prison Realm).
+    constant real WOS_MINI_MIN_SIDE = 1280.00
+    integer array WOS_MiniArea
+    real array WOS_MiniViewMinX
+    real array WOS_MiniViewMinY
+    real array WOS_MiniViewMaxX
+    real array WOS_MiniViewMaxY
+    // Sukuna on the minimap: round icon fading in over the native ping + red safe-zone ring.
+    framehandle WOS_SukunaMiniZone = null
+    framehandle WOS_SukunaMiniIcon = null
+    boolean WOS_SukunaMiniOn = false
+    real WOS_SukunaMiniX = 0.00
+    real WOS_SukunaMiniY = 0.00
+    real WOS_SukunaMiniTarget = 0.00
+    real WOS_SukunaMiniRadius = 0.00
+    real WOS_SukunaMiniAge = 0.00
     group TransformCloneEnumGroup = CreateGroup()
     boolexpr TransformCloneFilterExpr = null
     unit TransformFilterHero = null
@@ -371,6 +430,8 @@ function InitHeroShopRegistry takes nothing returns nothing
     call RegisterShopHero(Crocodile_ID, 4, 1)  // shop 31
     // HERO TRANSFER: Frostnova / InitHeroShopRegistry
     call RegisterShopHero(Frostnova_ID, 1, 3)  // shop 32
+    // HERO TRANSFER: Altair / InitHeroShopRegistry
+    call RegisterShopHero(Altair_ID, 6, 14)  // shop 33
 endfunction
 
 function SetHeroId takes integer page, integer slot, integer heroId returns nothing
@@ -443,16 +504,332 @@ endfunction
 
 
 
-// Register synchronously; only visibility is allowed to differ between clients.
-// Hero portrait minimap icons are disabled: heroes keep the stock minimap
-// markers (the native display is no longer hidden). Kept as a no-op so the
-// existing callers (pick, illusions, Kirito clones, auras) stay valid.
+// WOS MINIMAP ICONS BEGIN (tools/build_minimap_hero_icons.py)
+function WOS_MinimapIcons_Init takes nothing returns nothing
+    local integer n = 0
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Ainz_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Ainz_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Akainu_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Akainu_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Altair_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_AlterSaber_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_AlterSaber_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_AlterSaber_Icon2.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_AlterSaber_Icon2.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Alucard_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Alucard_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Asta_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Asta_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Bambietta_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Bambietta_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Barragan_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Barragan_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_BazzB_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_BazzB_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Brandish_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Brandish_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Crocodile_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Crocodile_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_DarkShiki_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_DarkShiki_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza1_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza1_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza2_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza2_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza3_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza3_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza4_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza4_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza5_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza5_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza_G2_1.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza_G2_1.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza_G2_2.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza_G2_2.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Erza_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Erza_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Frieren_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Frieren_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Frostnova_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Frostnova_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Gojo_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Gojo_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Harribel_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Harribel_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Inori_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Kenjaku_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Kenjaku_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Kirito_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Kirito_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Kyoraku_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Kyoraku_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Laxus_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Mahoraga_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Milim_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Milim_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Milim_T.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Milim_T.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Natsu_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Neuvillette_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Neuvillette_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Okarun_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Okarun_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Patriot_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Patriot_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Raiden_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Raiden_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Rimuru2_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Rimuru2_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Rimuru3_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Rimuru3_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Rimuru_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Rimuru_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk2_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Starrk2_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Starrk_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Takeshi2_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Takeshi2_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Takeshi_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Takeshi_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Toji_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Toji_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Tomioka_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Tomioka_Icon.blp"
+    set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Tsuna_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Tsuna_Icon.blp"
+    set n = n + 1
+    set WOS_MiniTable = n
+endfunction
+// WOS MINIMAP ICONS END
+
+function WOS_MinimapRoundIcon takes string texture returns string
+    local integer i = 0
+    local integer key
+    if WOS_MiniTable < 0 then
+        call WOS_MinimapIcons_Init()
+    endif
+    set key = StringHash(texture)
+    loop
+        exitwhen i >= WOS_MiniTable
+        if StringHash(WOS_MiniFrom[i]) == key then
+            return WOS_MiniTo[i]
+        endif
+        set i = i + 1
+    endloop
+    return ""
+endfunction
+
+// Minimap terrain picture for an area (0 = the map's full picture).
+function WOS_MiniAreaTexture takes integer area returns string
+    if area == 1 then
+        return "ReplaceableTextures\\WOSMinimap\\Area_Base.blp"
+    elseif area == 2 then
+        return "ReplaceableTextures\\WOSMinimap\\Area_Arena.blp"
+    elseif area == 3 then
+        return "ReplaceableTextures\\WOSMinimap\\Area_Cage.blp"
+    endif
+    return "war3mapImported\\war3mapMapTrue.blp"
+endfunction
+
+// Synchronous: store the player's view, then (local) lock the camera to view minus margins and
+// swap the minimap picture. Area 0: the initial camera bounds and the full map picture.
+function WOS_MiniSetArea takes integer pid, integer area, rect r returns nothing
+    local real cx
+    local real cy
+    local real side
+    if area == 0 or r == null then
+        set area = 0
+        set WOS_MiniViewMinX[pid] = GetRectMinX(bj_mapInitialPlayableArea)
+        set WOS_MiniViewMinY[pid] = GetRectMinY(bj_mapInitialPlayableArea)
+        set WOS_MiniViewMaxX[pid] = GetRectMaxX(bj_mapInitialPlayableArea)
+        set WOS_MiniViewMaxY[pid] = GetRectMaxY(bj_mapInitialPlayableArea)
+    else
+        set cx = (GetRectMinX(r) + GetRectMaxX(r)) * 0.50
+        set cy = (GetRectMinY(r) + GetRectMaxY(r)) * 0.50
+        set side = RMaxBJ(WOS_MINI_MIN_SIDE, RMaxBJ(GetRectMaxX(r) - GetRectMinX(r), GetRectMaxY(r) - GetRectMinY(r)))
+        set WOS_MiniViewMinX[pid] = cx - side * 0.50
+        set WOS_MiniViewMinY[pid] = cy - side * 0.50
+        set WOS_MiniViewMaxX[pid] = cx + side * 0.50
+        set WOS_MiniViewMaxY[pid] = cy + side * 0.50
+    endif
+    set WOS_MiniArea[pid] = area
+    if GetLocalPlayer() == Player(pid) then
+        if area == 0 then
+            call SetCameraBoundsToRect(bj_mapInitialCameraBounds)
+        else
+            call SetCameraBounds(WOS_MiniViewMinX[pid] + GetCameraMargin(CAMERA_MARGIN_LEFT), WOS_MiniViewMinY[pid] + GetCameraMargin(CAMERA_MARGIN_BOTTOM), WOS_MiniViewMinX[pid] + GetCameraMargin(CAMERA_MARGIN_LEFT), WOS_MiniViewMaxY[pid] - GetCameraMargin(CAMERA_MARGIN_TOP), WOS_MiniViewMaxX[pid] - GetCameraMargin(CAMERA_MARGIN_RIGHT), WOS_MiniViewMaxY[pid] - GetCameraMargin(CAMERA_MARGIN_TOP), WOS_MiniViewMaxX[pid] - GetCameraMargin(CAMERA_MARGIN_RIGHT), WOS_MiniViewMinY[pid] + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+        endif
+        call BlzChangeMinimapTerrainTex(WOS_MiniAreaTexture(area))
+    endif
+endfunction
+
+// Local: fraction 0..1 of the minimap width/height for world x/y (the local player's view).
+function WOS_MiniFracX takes real x returns real
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    if WOS_MiniViewMaxX[pid] <= WOS_MiniViewMinX[pid] then
+        return (x - GetRectMinX(bj_mapInitialPlayableArea)) / (GetRectMaxX(bj_mapInitialPlayableArea) - GetRectMinX(bj_mapInitialPlayableArea))
+    endif
+    return (x - WOS_MiniViewMinX[pid]) / (WOS_MiniViewMaxX[pid] - WOS_MiniViewMinX[pid])
+endfunction
+
+function WOS_MiniFracY takes real y returns real
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    if WOS_MiniViewMaxY[pid] <= WOS_MiniViewMinY[pid] then
+        return (y - GetRectMinY(bj_mapInitialPlayableArea)) / (GetRectMaxY(bj_mapInitialPlayableArea) - GetRectMinY(bj_mapInitialPlayableArea))
+    endif
+    return (y - WOS_MiniViewMinY[pid]) / (WOS_MiniViewMaxY[pid] - WOS_MiniViewMinY[pid])
+endfunction
+
+// Sukuna marker (synchronous state; drawn in WOS_UpdateHeroMinimap every 0.20 s).
+function WOS_MiniSukunaShow takes real x, real y, real radius returns nothing
+    if not WOS_SukunaMiniOn then
+        set WOS_SukunaMiniAge = 0.00
+    endif
+    set WOS_SukunaMiniOn = true
+    set WOS_SukunaMiniX = x
+    set WOS_SukunaMiniY = y
+    set WOS_SukunaMiniTarget = radius
+    set WOS_SukunaMiniRadius = radius
+endfunction
+
+function WOS_MiniSukunaSetRadius takes real radius returns nothing
+    set WOS_SukunaMiniTarget = radius
+endfunction
+
+function WOS_MiniSukunaHide takes nothing returns nothing
+    set WOS_SukunaMiniOn = false
+    if WOS_SukunaMiniIcon != null then
+        call BlzFrameSetVisible(WOS_SukunaMiniIcon, false)
+        call BlzFrameSetVisible(WOS_SukunaMiniZone, false)
+    endif
+endfunction
+
+// Frame pool over the native minimap (minimapicon natives draw only models, a BLP
+// portrait stayed invisible). Created synchronously once the UI is ready; only
+// position/visibility/texture of the pool differ between clients.
+function WOS_MiniBuild takes nothing returns nothing
+    local integer k = 0
+    set WOS_MiniMap = BlzGetOriginFrame(ORIGIN_FRAME_MINIMAP, 0)
+    // Sukuna safe zone (under the hero icons) and Sukuna icon (above them).
+    set WOS_SukunaMiniZone = BlzCreateFrameByType("BACKDROP", "WOSMiniSukunaZone", WOS_MiniMap, "", 0)
+    call BlzFrameSetTexture(WOS_SukunaMiniZone, "ReplaceableTextures\\WOSMinimap\\SukunaZone.blp", 0, true)
+    call BlzFrameSetLevel(WOS_SukunaMiniZone, 15)
+    call BlzFrameSetEnable(WOS_SukunaMiniZone, false)
+    call BlzFrameSetVisible(WOS_SukunaMiniZone, false)
+    set WOS_SukunaMiniIcon = BlzCreateFrameByType("BACKDROP", "WOSMiniSukuna", WOS_MiniMap, "", 0)
+    call BlzFrameSetTexture(WOS_SukunaMiniIcon, "ReplaceableTextures\\WOSMinimap\\Sukuna.blp", 0, true)
+    call BlzFrameSetSize(WOS_SukunaMiniIcon, 0.018, 0.018)
+    call BlzFrameSetLevel(WOS_SukunaMiniIcon, 25)
+    call BlzFrameSetEnable(WOS_SukunaMiniIcon, false)
+    call BlzFrameSetVisible(WOS_SukunaMiniIcon, false)
+    // Standard player colours 0..23 (same table as tools/build_minimap_hero_icons.py).
+    set WOS_MiniRgb[0] = 0xFF0303
+    set WOS_MiniRgb[1] = 0x0042FF
+    set WOS_MiniRgb[2] = 0x1CE6B9
+    set WOS_MiniRgb[3] = 0x540081
+    set WOS_MiniRgb[4] = 0xFFFC00
+    set WOS_MiniRgb[5] = 0xFE8A0E
+    set WOS_MiniRgb[6] = 0x20C000
+    set WOS_MiniRgb[7] = 0xE55BB0
+    set WOS_MiniRgb[8] = 0x959697
+    set WOS_MiniRgb[9] = 0x7EBFF1
+    set WOS_MiniRgb[10] = 0x106246
+    set WOS_MiniRgb[11] = 0x4E2A04
+    set WOS_MiniRgb[12] = 0x9B0000
+    set WOS_MiniRgb[13] = 0x0000C3
+    set WOS_MiniRgb[14] = 0x00EAFF
+    set WOS_MiniRgb[15] = 0xBE00FE
+    set WOS_MiniRgb[16] = 0xEBCD87
+    set WOS_MiniRgb[17] = 0xF8A48B
+    set WOS_MiniRgb[18] = 0xBFFF80
+    set WOS_MiniRgb[19] = 0xDCB9EB
+    set WOS_MiniRgb[20] = 0x282828
+    set WOS_MiniRgb[21] = 0xEBF0FF
+    set WOS_MiniRgb[22] = 0x00781E
+    set WOS_MiniRgb[23] = 0xA46F33
+    set k = 0
+    loop
+        exitwhen k >= WOS_MINI_POOL
+        set WOS_MiniArrow[k] = BlzCreateFrameByType("BACKDROP", "WOSMiniHeroArrow", WOS_MiniMap, "", k)
+        call BlzFrameSetSize(WOS_MiniArrow[k], WOS_MINI_ARROW_SIZE, WOS_MINI_ARROW_SIZE)
+        call BlzFrameSetLevel(WOS_MiniArrow[k], 19)
+        call BlzFrameSetEnable(WOS_MiniArrow[k], false)
+        call BlzFrameSetAlpha(WOS_MiniArrow[k], 150)
+        call BlzFrameSetVisible(WOS_MiniArrow[k], false)
+        set WOS_MiniRingFrame[k] = BlzCreateFrameByType("BACKDROP", "WOSMiniHeroRing", WOS_MiniMap, "", k)
+        call BlzFrameSetSize(WOS_MiniRingFrame[k], WOS_MINI_SIZE, WOS_MINI_SIZE)
+        call BlzFrameSetLevel(WOS_MiniRingFrame[k], 20)
+        call BlzFrameSetEnable(WOS_MiniRingFrame[k], false)
+        set WOS_MiniFace[k] = BlzCreateFrameByType("BACKDROP", "WOSMiniHeroFace", WOS_MiniRingFrame[k], "", k)
+        call BlzFrameSetAllPoints(WOS_MiniFace[k], WOS_MiniRingFrame[k])
+        call BlzFrameSetEnable(WOS_MiniFace[k], false)
+        call BlzFrameSetVisible(WOS_MiniRingFrame[k], false)
+        set k = k + 1
+    endloop
+    set WOS_MiniFramesReady = true
+endfunction
+
+// Register synchronously; only frame visibility/position differ between clients.
+// Heroes, their illusions and clones get the same round portrait of the source hero
+// plus a ring in the owner's colour, so an illusion cannot be told apart on the minimap.
+// Without a round portrait (unknown icon) the stock marker stays.
 function WOS_RegisterHeroMinimap takes unit u, unit source returns nothing
     local integer index
     local string texture
-    if true then
-        return
-    endif
+    local string round
     if u == null or source == null or GetUnitTypeId(u) == 0 then
         return
     endif
@@ -461,86 +838,352 @@ function WOS_RegisterHeroMinimap takes unit u, unit source returns nothing
     if texture == null or texture == "" then
         return
     endif
+    if index != 0 and WOS_MiniTexture[index] == texture then
+        return
+    endif
+    set round = WOS_MinimapRoundIcon(texture)
     if index == 0 then
+        if round == "" then
+            return
+        endif
         set WOS_MiniCount = WOS_MiniCount + 1
         set index = WOS_MiniCount
         set WOS_MiniUnit[index] = u
+        set WOS_MiniLastX[index] = GetUnitX(u)
+        set WOS_MiniLastY[index] = GetUnitY(u)
+        set WOS_MiniMoveAge[index] = 0.00
+        set WOS_MiniDir[index] = 0
         call SaveInteger(WOS_MiniUnits, GetHandleId(u), 0, index)
     endif
     set WOS_MiniSource[index] = source
-    if WOS_MiniTexture[index] != texture then
-        if WOS_MiniIcon[index] != null then
-            call DestroyMinimapIcon(WOS_MiniIcon[index])
-        endif
-        set WOS_MiniTexture[index] = texture
-        set WOS_MiniIcon[index] = CreateMinimapIconOnUnit(u, 255, 255, 255, texture, FOG_OF_WAR_VISIBLE)
-        call SetMinimapIconOrphanDestroy(WOS_MiniIcon[index], false)
-        call SetMinimapIconVisible(WOS_MiniIcon[index], false)
-    endif
-    call BlzSetUnitBooleanField(u, UNIT_BF_HERO_HIDE_HERO_MINIMAP_DISPLAY, true)
-    call BlzSetUnitBooleanField(u, UNIT_BF_HIDE_MINIMAP_DISPLAY, true)
+    set WOS_MiniTexture[index] = texture
+    set WOS_MiniRound[index] = round
+    set WOS_MiniRingPath[index] = "ReplaceableTextures\\WOSMinimap\\Ring" + I2S(GetHandleId(GetPlayerColor(GetOwningPlayer(u)))) + ".blp"
+    set WOS_MiniDotPath[index] = "ReplaceableTextures\\WOSMinimap\\Dot" + I2S(GetHandleId(GetPlayerColor(GetOwningPlayer(u)))) + ".blp"
+    // Morph into a form without a round portrait: back to the stock marker.
+    call BlzSetUnitBooleanField(u, UNIT_BF_HERO_HIDE_HERO_MINIMAP_DISPLAY, round != "")
+    call BlzSetUnitBooleanField(u, UNIT_BF_HIDE_MINIMAP_DISPLAY, round != "")
 endfunction
 
 function WOS_UpdateHeroMinimap takes nothing returns nothing
     local integer index = 1
+    local integer shown = 0
     local unit u
     local player viewer = GetLocalPlayer()
-    local boolean visible
-    if WOS_MiniCount == 0 then
+    local real minX = GetRectMinX(bj_mapInitialPlayableArea)
+    local real minY = GetRectMinY(bj_mapInitialPlayableArea)
+    local real sizeX = GetRectMaxX(bj_mapInitialPlayableArea) - minX
+    local real sizeY = GetRectMaxY(bj_mapInitialPlayableArea) - minY
+    local integer lp = GetPlayerId(viewer)
+    local real width
+    local real height
+    local real scaleX
+    local real scaleY
+    local real offsetX
+    local real offsetY
+    local real x
+    local real y
+    local real scale
+    local string ring
+    local player owner
+    local boolean allyColors = GetAllyColorFilterState() != 0
+    local boolean dots = WUI_MiniDotsOf[GetPlayerId(GetLocalPlayer())]
+    local real markerSize = WOS_MINI_SIZE
+    local real dx
+    local real dy
+    local real ang
+    local real cx
+    local real cy
+    local real arrowSize
+    local integer step
+    local integer rgb
+    local boolean isSelf
+    local boolean fresh
+    local string arrow
+    // Sukuna: synchronous fade/shrink state, local drawing (whole map or arena view only).
+    if WOS_SukunaMiniOn then
+        set WOS_SukunaMiniAge = WOS_SukunaMiniAge + 0.20
+        if WOS_SukunaMiniRadius > WOS_SukunaMiniTarget then
+            set WOS_SukunaMiniRadius = RMaxBJ(WOS_SukunaMiniTarget, WOS_SukunaMiniRadius - 14.00)
+        else
+            set WOS_SukunaMiniRadius = WOS_SukunaMiniTarget
+        endif
+        if WOS_MiniFramesReady then
+            set width = BlzFrameGetWidth(WOS_MiniMap)
+            set height = BlzFrameGetHeight(WOS_MiniMap)
+            set scale = RMinBJ(width, height)
+            set x = (width - scale) * 0.50 + WOS_MiniFracX(WOS_SukunaMiniX) * scale
+            set y = (height - scale) * 0.50 + WOS_MiniFracY(WOS_SukunaMiniY) * scale
+            if WOS_MiniArea[lp] == 0 or WOS_MiniArea[lp] == 2 then
+                call BlzFrameClearAllPoints(WOS_SukunaMiniIcon)
+                call BlzFrameSetPoint(WOS_SukunaMiniIcon, FRAMEPOINT_CENTER, WOS_MiniMap, FRAMEPOINT_BOTTOMLEFT, x, y)
+                call BlzFrameSetAlpha(WOS_SukunaMiniIcon, R2I(255.00 * RMinBJ(1.00, WOS_SukunaMiniAge / 2.00)))
+                call BlzFrameClearAllPoints(WOS_SukunaMiniZone)
+                call BlzFrameSetPoint(WOS_SukunaMiniZone, FRAMEPOINT_CENTER, WOS_MiniMap, FRAMEPOINT_BOTTOMLEFT, x, y)
+                set scale = 2.00 * scale * (WOS_MiniFracX(WOS_SukunaMiniRadius) - WOS_MiniFracX(0.00))
+                call BlzFrameSetSize(WOS_SukunaMiniZone, scale, scale)
+                call BlzFrameSetAlpha(WOS_SukunaMiniZone, R2I(200.00 * RMinBJ(1.00, WOS_SukunaMiniAge / 2.00)))
+                call BlzFrameSetVisible(WOS_SukunaMiniZone, true)
+                call BlzFrameSetVisible(WOS_SukunaMiniIcon, true)
+            else
+                call BlzFrameSetVisible(WOS_SukunaMiniZone, false)
+                call BlzFrameSetVisible(WOS_SukunaMiniIcon, false)
+            endif
+        endif
+    endif
+    if WOS_MiniCount == 0 and WOS_MiniShown == 0 then
         set viewer = null
         return
     endif
+    // Synchronous bookkeeping: drop removed units (every client the same way).
     loop
         exitwhen index > WOS_MiniCount
         set u = WOS_MiniUnit[index]
         if GetUnitTypeId(u) == 0 then
-            call DestroyMinimapIcon(WOS_MiniIcon[index])
             call RemoveSavedInteger(WOS_MiniUnits, GetHandleId(u), 0)
             set WOS_MiniUnit[index] = WOS_MiniUnit[WOS_MiniCount]
             set WOS_MiniSource[index] = WOS_MiniSource[WOS_MiniCount]
-            set WOS_MiniIcon[index] = WOS_MiniIcon[WOS_MiniCount]
             set WOS_MiniTexture[index] = WOS_MiniTexture[WOS_MiniCount]
+            set WOS_MiniRound[index] = WOS_MiniRound[WOS_MiniCount]
+            set WOS_MiniRingPath[index] = WOS_MiniRingPath[WOS_MiniCount]
+            set WOS_MiniDotPath[index] = WOS_MiniDotPath[WOS_MiniCount]
+            set WOS_MiniLastX[index] = WOS_MiniLastX[WOS_MiniCount]
+            set WOS_MiniLastY[index] = WOS_MiniLastY[WOS_MiniCount]
+            set WOS_MiniMoveAge[index] = WOS_MiniMoveAge[WOS_MiniCount]
+            set WOS_MiniDir[index] = WOS_MiniDir[WOS_MiniCount]
             if index < WOS_MiniCount then
                 call SaveInteger(WOS_MiniUnits, GetHandleId(WOS_MiniUnit[index]), 0, index)
             endif
             set WOS_MiniUnit[WOS_MiniCount] = null
             set WOS_MiniSource[WOS_MiniCount] = null
-            set WOS_MiniIcon[WOS_MiniCount] = null
             set WOS_MiniTexture[WOS_MiniCount] = null
             set WOS_MiniCount = WOS_MiniCount - 1
         else
             // Morphs use the source hero's current portrait for every clone too.
             call WOS_RegisterHeroMinimap(u, WOS_MiniSource[index])
-            set visible = GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and IsUnitVisible(u, viewer) and not IsUnitInvisible(u, viewer)
-            call SetMinimapIconVisible(WOS_MiniIcon[index], visible)
+            // Movement direction (16 steps) from the position change between ticks; the arrow
+            // stays for 0.6 s after the hero stops moving. Presentation only, no game state.
+            set dx = GetUnitX(u) - WOS_MiniLastX[index]
+            set dy = GetUnitY(u) - WOS_MiniLastY[index]
+            if dx * dx + dy * dy > 144.00 then
+                set ang = Atan2(dy, dx)
+                if ang < 0.00 then
+                    set ang = ang + 6.2831853
+                endif
+                set step = R2I(ang * 2.546479 + 0.5)
+                if step >= 16 then
+                    set step = step - 16
+                endif
+                set WOS_MiniDir[index] = step
+                set WOS_MiniMoveAge[index] = 0.60
+            elseif WOS_MiniMoveAge[index] > 0.00 then
+                set WOS_MiniMoveAge[index] = WOS_MiniMoveAge[index] - 0.20
+            endif
+            set WOS_MiniLastX[index] = GetUnitX(u)
+            set WOS_MiniLastY[index] = GetUnitY(u)
             set index = index + 1
         endif
     endloop
+    if not WOS_MiniFramesReady then
+        set u = null
+        set viewer = null
+        return
+    endif
+    // Local presentation: project the local player's view (square: the whole map or an area,
+    // the same square the native minimap shows) onto the minimap, letter-boxed and centred.
+    set width = BlzFrameGetWidth(WOS_MiniMap)
+    set height = BlzFrameGetHeight(WOS_MiniMap)
+    if WOS_MiniViewMaxX[lp] > WOS_MiniViewMinX[lp] then
+        set minX = WOS_MiniViewMinX[lp]
+        set minY = WOS_MiniViewMinY[lp]
+        set sizeX = WOS_MiniViewMaxX[lp] - minX
+        set sizeY = WOS_MiniViewMaxY[lp] - minY
+    endif
+    set scaleX = RMinBJ(width / sizeX, height / sizeY)
+    set scaleY = scaleX
+    set offsetX = (width - sizeX * scaleX) * 0.50
+    set offsetY = (height - sizeY * scaleY) * 0.50
+    set index = 1
+    loop
+        exitwhen index > WOS_MiniCount or shown >= WOS_MINI_POOL
+        set u = WOS_MiniUnit[index]
+        set x = GetUnitX(u)
+        set y = GetUnitY(u)
+        // Outside the shown area (e.g. a hero in base while this viewer looks at the arena): hide.
+        if WOS_MiniRound[index] != "" and x >= minX and x <= minX + sizeX and y >= minY and y <= minY + sizeY and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) and IsUnitVisible(u, viewer) and not IsUnitInvisible(u, viewer) then
+            // Ally colour mode (minimap button): self blue, allies green, enemies red.
+            set owner = GetOwningPlayer(u)
+            set isSelf = owner == viewer
+            set ring = WOS_MiniRingPath[index]
+            if dots then
+                set ring = WOS_MiniDotPath[index]
+            endif
+            if allyColors then
+                if owner == viewer then
+                    set ring = "1.blp"
+                elseif IsPlayerAlly(owner, viewer) then
+                    set ring = "2.blp"
+                else
+                    set ring = "0.blp"
+                endif
+                if dots then
+                    set ring = "ReplaceableTextures\\WOSMinimap\\Dot" + ring
+                else
+                    set ring = "ReplaceableTextures\\WOSMinimap\\Ring" + ring
+                endif
+            elseif not isSelf and IsPlayerAlly(owner, viewer) then
+                // Allies are always Warcraft teal (colour 2): marker, rim and arrow.
+                if dots then
+                    set ring = "ReplaceableTextures\\WOSMinimap\\Dot2.blp"
+                else
+                    set ring = "ReplaceableTextures\\WOSMinimap\\Ring2.blp"
+                endif
+            endif
+            // Own hero: always a white marker, larger than the others.
+            if isSelf then
+                if dots then
+                    set ring = "ReplaceableTextures\\WOSMinimap\\DotWhite.blp"
+                else
+                    set ring = "ReplaceableTextures\\WOSMinimap\\RingWhite.blp"
+                endif
+            endif
+            set fresh = WOS_MiniSlotLevel[shown] == 0
+            if fresh or WOS_MiniSlotRing[shown] != ring then
+                set WOS_MiniSlotRing[shown] = ring
+                call BlzFrameSetTexture(WOS_MiniRingFrame[shown], ring, 0, true)
+            endif
+            // The viewer's own marker is always drawn above every other marker.
+            if isSelf then
+                if WOS_MiniSlotLevel[shown] != 2 then
+                    set WOS_MiniSlotLevel[shown] = 2
+                    call BlzFrameSetLevel(WOS_MiniRingFrame[shown], 22)
+                    call BlzFrameSetLevel(WOS_MiniFace[shown], 23)
+                endif
+            elseif WOS_MiniSlotLevel[shown] != 1 then
+                set WOS_MiniSlotLevel[shown] = 1
+                call BlzFrameSetLevel(WOS_MiniRingFrame[shown], 20)
+                call BlzFrameSetLevel(WOS_MiniFace[shown], 21)
+            endif
+            // Dot mode (per player): small colour dot instead of the round portrait.
+            if dots then
+                set markerSize = WOS_MINI_DOT_SIZE
+            else
+                set markerSize = WOS_MINI_SIZE
+            endif
+            if isSelf then
+                set markerSize = markerSize * WOS_MINI_SELF_SCALE
+            endif
+            if WOS_MiniSlotSize[shown] != markerSize then
+                set WOS_MiniSlotSize[shown] = markerSize
+                call BlzFrameSetSize(WOS_MiniRingFrame[shown], markerSize, markerSize)
+            endif
+            if dots and WOS_MiniSlotFaceShown[shown] != 2 then
+                set WOS_MiniSlotFaceShown[shown] = 2
+                call BlzFrameSetVisible(WOS_MiniFace[shown], false)
+            elseif not dots and WOS_MiniSlotFaceShown[shown] != 1 then
+                set WOS_MiniSlotFaceShown[shown] = 1
+                call BlzFrameSetVisible(WOS_MiniFace[shown], true)
+            endif
+            if WOS_MiniSlotFace[shown] != WOS_MiniRound[index] then
+                set WOS_MiniSlotFace[shown] = WOS_MiniRound[index]
+                call BlzFrameSetTexture(WOS_MiniFace[shown], WOS_MiniRound[index], 0, true)
+            endif
+            set cx = offsetX + (x - minX) * scaleX
+            set cy = offsetY + (y - minY) * scaleY
+            if fresh or WOS_MiniSlotX[shown] != cx or WOS_MiniSlotY[shown] != cy then
+                set WOS_MiniSlotX[shown] = cx
+                set WOS_MiniSlotY[shown] = cy
+                call BlzFrameClearAllPoints(WOS_MiniRingFrame[shown])
+                call BlzFrameSetPoint(WOS_MiniRingFrame[shown], FRAMEPOINT_CENTER, WOS_MiniMap, FRAMEPOINT_BOTTOMLEFT, cx, cy)
+            endif
+            call BlzFrameSetVisible(WOS_MiniRingFrame[shown], true)
+            // Direction arrow: just outside the marker, tinted with the owner colour (subtle).
+            if WOS_MiniMoveAge[index] > 0.00 then
+                if isSelf then
+                    set rgb = 0xFFFFFF
+                elseif allyColors then
+                    if IsPlayerAlly(owner, viewer) then
+                        set rgb = WOS_MiniRgb[2]
+                    else
+                        set rgb = WOS_MiniRgb[0]
+                    endif
+                elseif IsPlayerAlly(owner, viewer) then
+                    set rgb = WOS_MiniRgb[2]
+                else
+                    set rgb = WOS_MiniRgb[GetHandleId(GetPlayerColor(owner))]
+                endif
+                set step = WOS_MiniDir[index]
+                set ang = I2R(step) * 0.3926991
+                set arrowSize = WOS_MINI_ARROW_SIZE
+                if isSelf then
+                    set arrowSize = arrowSize * 1.20
+                endif
+                if fresh or WOS_MiniSlotArrowSize[shown] != arrowSize then
+                    set WOS_MiniSlotArrowSize[shown] = arrowSize
+                    call BlzFrameSetSize(WOS_MiniArrow[shown], arrowSize, arrowSize)
+                endif
+                set arrow = "ReplaceableTextures\\WOSMinimap\\Arrow" + I2S(step) + ".blp"
+                if fresh or WOS_MiniSlotArrow[shown] != arrow then
+                    set WOS_MiniSlotArrow[shown] = arrow
+                    call BlzFrameSetTexture(WOS_MiniArrow[shown], arrow, 0, true)
+                endif
+                if fresh or WOS_MiniSlotArrowRgb[shown] != rgb then
+                    set WOS_MiniSlotArrowRgb[shown] = rgb
+                    call BlzFrameSetVertexColor(WOS_MiniArrow[shown], BlzConvertColor(255, rgb / 65536, ModuloInteger(rgb / 256, 256), ModuloInteger(rgb, 256)))
+                endif
+                call BlzFrameClearAllPoints(WOS_MiniArrow[shown])
+                call BlzFrameSetPoint(WOS_MiniArrow[shown], FRAMEPOINT_CENTER, WOS_MiniMap, FRAMEPOINT_BOTTOMLEFT, cx + Cos(ang) * (markerSize * 0.5 + arrowSize * 0.30), cy + Sin(ang) * (markerSize * 0.5 + arrowSize * 0.30))
+                call BlzFrameSetVisible(WOS_MiniArrow[shown], true)
+            else
+                call BlzFrameSetVisible(WOS_MiniArrow[shown], false)
+            endif
+            set shown = shown + 1
+        endif
+        set index = index + 1
+    endloop
+    set index = shown
+    loop
+        exitwhen index >= WOS_MiniShown
+        call BlzFrameSetVisible(WOS_MiniRingFrame[index], false)
+        call BlzFrameSetVisible(WOS_MiniArrow[index], false)
+        set index = index + 1
+    endloop
+    set WOS_MiniShown = shown
     set u = null
+    set owner = null
     set viewer = null
 endfunction
 
-// ===== Desync probe =====
-// After every hero pick each client records, for 3 seconds, the next free
-// handle id and a synced random number (plus game time) and writes them to
-// CustomMapData\save\WOS2_desync_probe.txt. Two players' files diverge at the
-// first step that allocated handles or used randomness differently.
+// ===== Desync probe (16.11, diagnostic build) =====
+// Once per second, for the whole game, every client appends one line to a
+// ring buffer: game time, the next free handle id (h), a synced random number
+// (r), the gold sum of slots 0..9 (g) and, per hero slot 0..9, x+3y / life+7mana.
+// Every 2 s the last WOS_PROBE_RING lines are written to
+// CustomMapData\save\WOS2_desync_probe.txt. On every player leave the buffer is
+// also frozen into WOS2_desync_probe_leaveN.txt, so the players who stayed keep
+// the moment of a desync drop. Two players' files from one game diverge at the
+// first line where h, r, g or a hero value differ.
+// No map enumeration, no per-pick windows (CP54: the old probe caused stalls).
+// Set WOS_DESYNC_PROBE_ENABLED = false for normal releases.
 globals
-    constant boolean WOS_DESYNC_PROBE_ENABLED = false
+    constant boolean WOS_DESYNC_PROBE_ENABLED = true
+    constant integer WOS_PROBE_RING = 150 // lines = seconds kept in the file
+    constant integer WOS_PROBE_MAX_SNAPSHOTS = 6 // leave files per game
     string array WOS_ProbeLine
-    integer WOS_ProbeCount = 0
-    integer WOS_ProbeTicks = 0
-    group WOS_ProbeGroup = CreateGroup()
-    real WOS_ProbeClock = 0.00
-    string WOS_ProbeLabel = ""
+    integer WOS_ProbeTotal = 0
+    integer WOS_ProbeBeats = 0
+    integer WOS_ProbeSnapshots = 0
     timer WOS_ProbeTimer = null
+    timer WOS_ProbeClock = null
 endglobals
 
 function WOS_ProbeMark takes string label returns nothing
     local location l = null
     local integer id = 0
     local integer i = 0
-    local real sum = 0.00
+    local integer gold = 0
+    local string heroes = ""
+    local unit u = null
     if not WOS_DESYNC_PROBE_ENABLED then
         return
     endif
@@ -550,75 +1193,85 @@ function WOS_ProbeMark takes string label returns nothing
     set l = null
     loop
         exitwhen i >= 10
-        if Hero[i] != null then
-            set sum = sum + GetUnitX(Hero[i]) + GetUnitY(Hero[i]) + GetWidgetLife(Hero[i])
+        set gold = gold + GetPlayerState(Player(i), PLAYER_STATE_RESOURCE_GOLD)
+        set u = Hero[i]
+        if u != null and GetUnitTypeId(u) != 0 then
+            set heroes = heroes + " " + I2S(R2I(GetUnitX(u)) + 3 * R2I(GetUnitY(u))) + "/" + I2S(R2I(GetWidgetLife(u)) + 7 * R2I(GetUnitState(u, UNIT_STATE_MANA)))
+        else
+            set heroes = heroes + " -"
         endif
         set i = i + 1
     endloop
-    if WOS_ProbeCount < 1500 then
-        call GroupClear(WOS_ProbeGroup)
-        call GroupEnumUnitsInRect(WOS_ProbeGroup, bj_mapInitialPlayableArea, null)
-        set WOS_ProbeLine[WOS_ProbeCount] = R2SW(WOS_ProbeClock, 1, 2) + " " + label + " h=" + I2S(id) + " r=" + I2S(GetRandomInt(0, 999999)) + " s=" + I2S(R2I(sum)) + " u=" + I2S(CountUnitsInGroup(WOS_ProbeGroup))
-        set WOS_ProbeCount = WOS_ProbeCount + 1
-    endif
+    set WOS_ProbeLine[ModuloInteger(WOS_ProbeTotal, WOS_PROBE_RING)] = R2SW(TimerGetElapsed(WOS_ProbeClock), 1, 1) + " " + label + " h=" + I2S(id) + " r=" + I2S(GetRandomInt(0, 999999)) + " g=" + I2S(gold) + " |" + heroes
+    set WOS_ProbeTotal = WOS_ProbeTotal + 1
+    set u = null
 endfunction
 
-function WOS_ProbeDump takes nothing returns nothing
-    local integer i = 0
+function WOS_ProbeWrite takes string path returns nothing
+    local integer i
     if not WOS_DESYNC_PROBE_ENABLED then
         return
     endif
+    set i = IMaxBJ(0, WOS_ProbeTotal - WOS_PROBE_RING)
     call PreloadGenClear()
     call PreloadGenStart()
+    call Preload("\")\nWOS2 desync probe: time label h=next handle r=sync random g=gold sum | hero slots 0-9: x+3y/life+7mana\n//")
     loop
-        exitwhen i >= WOS_ProbeCount
-        call Preload("\")\n" + WOS_ProbeLine[i] + "\n//")
+        exitwhen i >= WOS_ProbeTotal
+        call Preload("\")\n" + WOS_ProbeLine[ModuloInteger(i, WOS_PROBE_RING)] + "\n//")
         set i = i + 1
     endloop
-    call PreloadGenEnd("save\\WOS2_desync_probe.txt")
+    call PreloadGenEnd(path)
     call PreloadGenClear()
 endfunction
 
-// The file is rewritten every second, so it exists even if the game is cut
-// off by a desync a moment later.
+function WOS_ProbeDump takes nothing returns nothing
+    call WOS_ProbeWrite("save\\WOS2_desync_probe.txt")
+endfunction
+
+// 1 s beat (synced timer): one line; the rolling file every 2 s, so it exists
+// even if this client is cut off by a desync a moment later.
 function WOS_ProbeTick takes nothing returns nothing
     if not WOS_DESYNC_PROBE_ENABLED then
         return
     endif
-    set WOS_ProbeClock = WOS_ProbeClock + 0.10
-    if WOS_ProbeTicks > 0 then
-        set WOS_ProbeTicks = WOS_ProbeTicks - 1
-        call WOS_ProbeMark(WOS_ProbeLabel + " +" + I2S(150 - WOS_ProbeTicks))
-        // Every 0.1 s during the first 3 s after a pick, then every second.
-        if WOS_ProbeTicks >= 120 or ModuloInteger(WOS_ProbeTicks, 10) == 0 then
-            call WOS_ProbeDump()
-        endif
-        if WOS_ProbeTicks == 0 then
-            call PauseTimer(WOS_ProbeTimer)
-        endif
+    set WOS_ProbeBeats = WOS_ProbeBeats + 1
+    call WOS_ProbeMark("b")
+    if ModuloInteger(WOS_ProbeBeats, 2) == 0 then
+        call WOS_ProbeDump()
     endif
 endfunction
 
-function WOS_ProbeStart takes string label returns nothing
-    if not WOS_DESYNC_PROBE_ENABLED then
+// A desync drop arrives at the remaining clients as an ordinary leave.
+function WOS_ProbeOnLeave takes nothing returns boolean
+    if not WOS_DESYNC_PROBE_ENABLED or WOS_ProbeSnapshots >= WOS_PROBE_MAX_SNAPSHOTS then
+        return false
+    endif
+    set WOS_ProbeSnapshots = WOS_ProbeSnapshots + 1
+    call WOS_ProbeMark("leave p" + I2S(GetPlayerId(GetTriggerPlayer())))
+    call WOS_ProbeWrite("save\\WOS2_desync_probe_leave" + I2S(WOS_ProbeSnapshots) + ".txt")
+    return false
+endfunction
+
+// Called once from Init.
+function WOS_ProbeStart takes nothing returns nothing
+    local trigger t
+    local integer i = 0
+    if not WOS_DESYNC_PROBE_ENABLED or WOS_ProbeTimer != null then
         return
     endif
-    if WOS_ProbeTimer == null then
-        set WOS_ProbeTimer = CreateTimer()
-    endif
-    // 15 s window per pick: two players' files from the same game diverge at
-    // the first line where h (next handle), r (synced random) or u (unit
-    // count) differ. Regen re-learns spells at the base every second: the same
-    // label only adds a mark and never restarts the window.
-    if WOS_ProbeTicks > 0 and label == WOS_ProbeLabel then
-        call WOS_ProbeMark(label + " again")
-        return
-    endif
-    call TimerStart(WOS_ProbeTimer, 0.10, true, function WOS_ProbeTick)
-    set WOS_ProbeLabel = label
-    set WOS_ProbeTicks = 150
-    call WOS_ProbeMark(label + " start")
-    call WOS_ProbeDump()
+    set WOS_ProbeClock = CreateTimer()
+    call TimerStart(WOS_ProbeClock, 1000000.00, false, null)
+    set WOS_ProbeTimer = CreateTimer()
+    call TimerStart(WOS_ProbeTimer, 1.00, true, function WOS_ProbeTick)
+    set t = CreateTrigger()
+    loop
+        exitwhen i >= 10
+        call TriggerRegisterPlayerEvent(t, Player(i), EVENT_PLAYER_LEAVE)
+        set i = i + 1
+    endloop
+    call TriggerAddCondition(t, Condition(function WOS_ProbeOnLeave))
+    set t = null
 endfunction
 
     function InoriE_AuraResistance takes unit u, boolean magic returns real
@@ -682,6 +1335,735 @@ endfunction
         endif
     endfunction
 
+// ===== Hero skills without object-editor hero ability lists (15.11) =====
+// Hero units have no "Hero abilities" (uhab) in object data: the stock learn
+// button / learn order never appears. LearnHeroSpells registers the five base
+// skills (Q..T); learning adds level 1 (UnitAddAbility) or the next level
+// (SetUnitAbilityLevel), so GetUnitAbilityLevel == 0 still means "not learned"
+// for every hero script. Free points are derived: hero level - learned levels;
+// native skill points are kept at 0. The level schedule is object data
+// arlv + (level - 1) * alsk (generated table below). Learning on the base is
+// automatic (LearnHeroSpells), on the arena by the AHUI level strips.
+globals
+    hashtable HeroSkillLevelData = InitHashtable()
+    boolean HeroSkillTableReady = false
+    constant integer HERO_SKILL_DEFAULT_SKIP = 2
+    integer SH_HERO_SKILL_BASE = StringHash("hero skill base")
+    integer SH_HERO_SKILL_GRANTED = StringHash("hero skill granted")
+    // Learned / unlearned skills of a player's hero: tooltips (UniversalTooltips poll) rebuild it.
+    // A flag, not TriggerEvaluate: learning runs from frame clicks (check_wos_ui audit).
+    unit array HeroSkill_ChangedUnit
+    boolean HeroSkill_AnyChanged = false
+endglobals
+
+function HeroSkill_SetLevelInfo takes integer abilityId, integer levels, integer required, integer skip returns nothing
+    call SaveInteger(HeroSkillLevelData, abilityId, 0, levels)
+    call SaveInteger(HeroSkillLevelData, abilityId, 1, required)
+    call SaveInteger(HeroSkillLevelData, abilityId, 2, skip)
+endfunction
+
+// Object-editor values (levels, arlv, alsk) of every hero skill: unlearned
+// skills have no ability handle to read. Regenerate with
+// tools/build_ability_level_table.py after editing abilities.
+function HeroSkill_InitLevelTable takes nothing returns nothing
+    // BEGIN GENERATED ABILITY LEVELS (tools/build_ability_level_table.py)
+    call HeroSkill_SetLevelInfo('A11E', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A125', 5, 1, 0)
+    call HeroSkill_SetLevelInfo('A11F', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A126', 5, 1, 0)
+    call HeroSkill_SetLevelInfo('A120', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A127', 5, 1, 0)
+    call HeroSkill_SetLevelInfo('A121', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A128', 5, 1, 0)
+    call HeroSkill_SetLevelInfo('A122', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A129', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A123', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A12A', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A124', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A12B', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A18A', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A116', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A117', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A118', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A119', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A11A', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A11B', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A0I7', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0I8', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0I9', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0IA', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0IB', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0IC', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0ID', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A0IE', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0FH', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FI', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FJ', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FK', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FL', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FM', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FN', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FO', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0FP', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0FQ', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0FR', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0FS', 5, 10, 0)
+    call HeroSkill_SetLevelInfo('A0FT', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0FU', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0FV', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A000', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A001', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A002', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A003', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A004', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A005', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0GF', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GD', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A07R', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A07S', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A07T', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A07U', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A07V', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A07W', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0E7', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0E8', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0E9', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0EA', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0EB', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0EC', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0EE', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0ED', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0EF', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A050', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A056', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A051', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A057', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A052', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A058', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A114', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A053', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A054', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A05D', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A05A', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A05B', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A05C', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A05E', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A055', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0DY', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A059', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A08M', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A08N', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A08O', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A08P', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A08Q', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A08R', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0AM', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0AN', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0AO', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0AT', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0AP', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0AQ', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0AR', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0AS', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A0B1', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0B2', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0B7', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0B3', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0BG', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0B4', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0B5', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0B6', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0B8', 4, 1, 0)
+    call HeroSkill_SetLevelInfo('A0BH', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0BI', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0BJ', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0BQ', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0BP', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0BK', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0BN', 1, 10, 4)
+    call HeroSkill_SetLevelInfo('A0BL', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0BM', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0F2', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0BO', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0DE', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DF', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DG', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0DH', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0DI', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0DK', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0DJ', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A00E', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A00F', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A00G', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A00H', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A00N', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A00I', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A00O', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A00L', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A00J', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A00K', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A02V', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A032', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A037', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03C', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03H', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03N', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A04A', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A04F', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A02W', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A033', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A038', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03D', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03I', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03O', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A04B', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A04G', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A02X', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A034', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A039', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A03E', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A03J', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A03P', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A04C', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A04H', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A02Y', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A035', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03A', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03F', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03K', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A03Q', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A04D', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A04I', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A02Z', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A036', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A03B', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A03G', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A03L', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A03R', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A04E', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A04J', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A030', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A031', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A049', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A03M', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A03S', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A0EH', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0EI', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0EJ', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0EK', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0EL', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0EM', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0ES', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0F1', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0ET', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0EU', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0EV', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0EW', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0EX', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0EY', 1, 10, 4)
+    call HeroSkill_SetLevelInfo('A0EZ', 2, 1, 0)
+    call HeroSkill_SetLevelInfo('A06V', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A06W', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A06X', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A06Y', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A06Z', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A070', 1, 35, 0)
+    call HeroSkill_SetLevelInfo('A01J', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A01L', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A01Q', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A01K', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A01M', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A01R', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A01N', 5, 6, 0)
+    call HeroSkill_SetLevelInfo('A01O', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A01P', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A01S', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A01X', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A01T', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A01U', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A09Q', 1, 6, 3)
+    call HeroSkill_SetLevelInfo('A05I', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05N', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05O', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05J', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05P', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05Q', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05K', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A05R', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A05S', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05L', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A05T', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A05M', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A05V', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A05W', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A05U', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0CD', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0CE', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0CF', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0CG', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0CH', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0CI', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0CJ', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A16B', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0CK', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0CL', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0CM', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0CN', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A021', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A022', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A023', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A024', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A025', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A027', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A026', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A01F', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05F', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A05G', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A029', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A02A', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A02B', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A02C', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A115', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A02F', 3, 12, 0)
+    call HeroSkill_SetLevelInfo('A05Z', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A067', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A068', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A060', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A069', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A06A', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A09S', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A09T', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A061', 6, 6, 0)
+    call HeroSkill_SetLevelInfo('A06U', 5, 6, 3)
+    call HeroSkill_SetLevelInfo('A06D', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A062', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A06B', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A06C', 1, 10, 4)
+    call HeroSkill_SetLevelInfo('A063', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A064', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A06E', 1, 6, 3)
+    call HeroSkill_SetLevelInfo('A065', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A066', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A077', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A078', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A079', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A07A', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A07B', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A07C', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A082', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A08C', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A083', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A084', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A08D', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A085', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A08E', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A086', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A08F', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A087', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A088', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A08G', 1, 1, 3)
+    call HeroSkill_SetLevelInfo('A089', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A08A', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A08B', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A08H', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A08S', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A08Z', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A093', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A095', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A08T', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A090', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A096', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A08U', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A091', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A097', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A08V', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A092', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A098', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A08W', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A08Y', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A09A', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A08X', 2, 1, 0)
+    call HeroSkill_SetLevelInfo('A099', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A09D', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A09E', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A09F', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A09G', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A09H', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A09I', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A09J', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0CO', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A09V', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0A3', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0AA', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A09W', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0A4', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0AB', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A09Y', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0A5', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0AD', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0AC', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0AE', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0A0', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0A6', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0AF', 1, 10, 4)
+    call HeroSkill_SetLevelInfo('A09Z', 1, 18, 3)
+    call HeroSkill_SetLevelInfo('A0A7', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0AG', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0A1', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0A8', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0AH', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0A2', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0A9', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0AI', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A113', 1, 10, 0)
+    call HeroSkill_SetLevelInfo('A0C0', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0C1', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0C2', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0C4', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0C5', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0C3', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0C6', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0C7', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0C8', 1, 12, 0)
+    call HeroSkill_SetLevelInfo('A0C9', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0D3', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0D4', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0D5', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0E2', 1, 6, 4)
+    call HeroSkill_SetLevelInfo('A0D6', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0D7', 1, 10, 4)
+    call HeroSkill_SetLevelInfo('A0D8', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0D9', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0DA', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0DB', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0E3', 2, 6, 4)
+    call HeroSkill_SetLevelInfo('A0DL', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DS', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DM', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DT', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DN', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0DO', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0DU', 1, 12, 4)
+    call HeroSkill_SetLevelInfo('A0DP', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0DV', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0DR', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0DQ', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0GK', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GL', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GM', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GN', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GO', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GP', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0GQ', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0GR', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0GT', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0GW', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0GV', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GU', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0GY', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0GZ', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0H0', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0H1', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0H2', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0H3', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0H4', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0H5', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A0H6', 1, 1, 4)
+    call HeroSkill_SetLevelInfo('A0H7', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0H8', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0HG', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0HH', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0HI', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A0HJ', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A0HK', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A0HL', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0HM', 1, 25, 3)
+    call HeroSkill_SetLevelInfo('A0HN', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A0HO', 1, 1, 0)
+    // END GENERATED ABILITY LEVELS
+endfunction
+
+// Deterministic data: safe to fill on first use from any context.
+function HeroSkill_EnsureTable takes nothing returns nothing
+    if not HeroSkillTableReady then
+        set HeroSkillTableReady = true
+        call HeroSkill_InitLevelTable()
+    endif
+endfunction
+
+function HeroSkill_IsSkill takes integer abilityId returns boolean
+    call HeroSkill_EnsureTable()
+    return abilityId != 0 and HaveSavedInteger(HeroSkillLevelData, abilityId, 0)
+endfunction
+
+function HeroSkill_MaxLevel takes integer abilityId returns integer
+    call HeroSkill_EnsureTable()
+    if HaveSavedInteger(HeroSkillLevelData, abilityId, 0) then
+        return IMaxBJ(1, LoadInteger(HeroSkillLevelData, abilityId, 0))
+    endif
+    return 1
+endfunction
+
+// Hero level needed for skill level `level` (1-based), Warcraft's formula:
+// required + (level - 1) * skip, where skip 0 means the gameplay constant (2).
+function HeroSkill_RequiredLevel takes integer abilityId, integer level returns integer
+    local integer required = 1
+    local integer skip = HERO_SKILL_DEFAULT_SKIP
+    call HeroSkill_EnsureTable()
+    if HaveSavedInteger(HeroSkillLevelData, abilityId, 1) then
+        set required = IMaxBJ(1, LoadInteger(HeroSkillLevelData, abilityId, 1))
+        if LoadInteger(HeroSkillLevelData, abilityId, 2) > 0 then
+            set skip = LoadInteger(HeroSkillLevelData, abilityId, 2)
+        endif
+    endif
+    return required + IMaxBJ(0, level - 1) * skip
+endfunction
+
+// Highest skill level this hero level allows (0 = still locked).
+function HeroSkill_AllowedLevel takes integer abilityId, integer heroLevel returns integer
+    local integer maximum = HeroSkill_MaxLevel(abilityId)
+    local integer k = 0
+    loop
+        exitwhen k >= maximum or HeroSkill_RequiredLevel(abilityId, k + 1) > heroLevel
+        set k = k + 1
+    endloop
+    return k
+endfunction
+
+function HeroSkill_Base takes unit hero, integer slot returns integer
+    return LoadInteger(hs, GetHandleId(hero), SH_HERO_SKILL_BASE + slot)
+endfunction
+
+function HeroSkill_IsRegistered takes unit hero returns boolean
+    return hero != null and HeroSkill_Base(hero, 0) != 0
+endfunction
+
+// Slot 0..4 (Q..T) of a registered base skill, -1 for anything else.
+function HeroSkill_SlotOf takes unit hero, integer abilityId returns integer
+    local integer slot = 0
+    if hero == null or abilityId == 0 then
+        return -1
+    endif
+    loop
+        exitwhen slot >= 5
+        if HeroSkill_Base(hero, slot) == abilityId then
+            return slot
+        endif
+        set slot = slot + 1
+    endloop
+    return -1
+endfunction
+
+// Learned once, then removed by the hero script (Rimuru evolution): never re-added.
+function HeroSkill_Replaced takes unit hero, integer slot, integer abilityId returns boolean
+    return GetUnitAbilityLevel(hero, abilityId) == 0 and LoadBoolean(hs, GetHandleId(hero), SH_HERO_SKILL_GRANTED + slot)
+endfunction
+
+// Levels already paid for; a replaced skill counts as fully learned.
+function HeroSkill_Spent takes unit hero returns integer
+    local integer slot = 0
+    local integer id = 0
+    local integer total = 0
+    loop
+        exitwhen slot >= 5
+        set id = HeroSkill_Base(hero, slot)
+        if id != 0 then
+            if HeroSkill_Replaced(hero, slot, id) then
+                set total = total + HeroSkill_MaxLevel(id)
+            else
+                set total = total + GetUnitAbilityLevel(hero, id)
+            endif
+        endif
+        set slot = slot + 1
+    endloop
+    return total
+endfunction
+
+function HeroSkill_Points takes unit hero returns integer
+    if not HeroSkill_IsRegistered(hero) then
+        return 0
+    endif
+    return IMaxBJ(0, GetHeroLevel(hero) - HeroSkill_Spent(hero))
+endfunction
+
+// Next level of a registered skill is open at the current hero level (points not checked).
+function HeroSkill_NextOpen takes unit hero, integer slot, integer abilityId returns boolean
+    local integer level = GetUnitAbilityLevel(hero, abilityId)
+    if abilityId == 0 or HeroSkill_Replaced(hero, slot, abilityId) then
+        return false
+    endif
+    return level < HeroSkill_MaxLevel(abilityId) and GetHeroLevel(hero) >= HeroSkill_RequiredLevel(abilityId, level + 1)
+endfunction
+
+function HeroSkill_CanLearn takes unit hero, integer abilityId returns boolean
+    local integer slot = HeroSkill_SlotOf(hero, abilityId)
+    if slot < 0 or HeroSkill_Points(hero) <= 0 then
+        return false
+    endif
+    return HeroSkill_NextOpen(hero, slot, abilityId)
+endfunction
+
+// Any skill can take a point right now (hero indicator / tooltips).
+function HeroSkill_HasLearnable takes unit hero returns boolean
+    local integer slot = 0
+    if HeroSkill_Points(hero) <= 0 then
+        return false
+    endif
+    loop
+        exitwhen slot >= 5
+        if HeroSkill_NextOpen(hero, slot, HeroSkill_Base(hero, slot)) then
+            return true
+        endif
+        set slot = slot + 1
+    endloop
+    return false
+endfunction
+
+function HeroSkill_NotifyChange takes unit hero returns nothing
+    local integer pid = GetPlayerId(GetOwningPlayer(hero))
+    if pid >= 0 and pid < 12 then
+        set HeroSkill_ChangedUnit[pid] = hero
+        set HeroSkill_AnyChanged = true
+    endif
+endfunction
+
+// Stock skill points would bring back the native learn button.
+function HeroSkill_ClearNativePoints takes unit hero returns nothing
+    local integer points = GetHeroSkillPoints(hero)
+    if points > 0 then
+        call UnitModifySkillPoints(hero, -points)
+    endif
+endfunction
+
+function HeroSkill_LearnQuiet takes unit hero, integer abilityId returns boolean
+    local integer slot = HeroSkill_SlotOf(hero, abilityId)
+    local integer level = 0
+    if slot < 0 or not HeroSkill_CanLearn(hero, abilityId) then
+        return false
+    endif
+    set level = GetUnitAbilityLevel(hero, abilityId)
+    if level == 0 then
+        call UnitAddAbility(hero, abilityId)
+        call UnitMakeAbilityPermanent(hero, true, abilityId)
+        call SaveBoolean(hs, GetHandleId(hero), SH_HERO_SKILL_GRANTED + slot, true)
+    else
+        call SetUnitAbilityLevel(hero, abilityId, level + 1)
+    endif
+    return true
+endfunction
+
+// Synced: one point into a skill (AHUI level strip click).
+function HeroSkill_Learn takes unit hero, integer abilityId returns boolean
+    if HeroSkill_LearnQuiet(hero, abilityId) then
+        call HeroSkill_NotifyChange(hero)
+        return true
+    endif
+    return false
+endfunction
+
+// Base auto-learn: the old SelectHeroSkill passes (T, R, E, W, Q) with derived points.
+function HeroSkill_AutoLearn takes unit hero returns nothing
+    local integer pass = 0
+    local integer slot = 0
+    local boolean changed = false
+    if not HeroSkill_IsRegistered(hero) then
+        return
+    endif
+    loop
+        exitwhen pass >= 5
+        set slot = 4
+        loop
+            exitwhen slot < 0
+            if HeroSkill_LearnQuiet(hero, HeroSkill_Base(hero, slot)) then
+                set changed = true
+            endif
+            set slot = slot - 1
+        endloop
+        set pass = pass + 1
+    endloop
+    if changed then
+        call HeroSkill_NotifyChange(hero)
+    endif
+endfunction
+
+function HeroSkill_Register takes unit hero, integer q, integer w, integer e, integer r, integer t returns nothing
+    local integer hid = GetHandleId(hero)
+    if hero == null or q == 0 then
+        return
+    endif
+    call SaveInteger(hs, hid, SH_HERO_SKILL_BASE, q)
+    call SaveInteger(hs, hid, SH_HERO_SKILL_BASE + 1, w)
+    call SaveInteger(hs, hid, SH_HERO_SKILL_BASE + 2, e)
+    call SaveInteger(hs, hid, SH_HERO_SKILL_BASE + 3, r)
+    call SaveInteger(hs, hid, SH_HERO_SKILL_BASE + 4, t)
+endfunction
+
+// Hero level went down (-lvl): a skill whose first level needs more is removed
+// (it is locked again), higher levels drop to what the hero level allows, and
+// with too few levels for the points the latest pass (Q first) gives one back.
+function HeroSkill_ClampToLevel takes unit hero returns nothing
+    local integer heroLevel = GetHeroLevel(hero)
+    local integer slot = 0
+    local integer id = 0
+    local integer level = 0
+    local integer allowed = 0
+    local integer learned = 0
+    local boolean reduced = false
+    local boolean changed = false
+    if not HeroSkill_IsRegistered(hero) then
+        return
+    endif
+    loop
+        exitwhen slot >= 5
+        set id = HeroSkill_Base(hero, slot)
+        set level = GetUnitAbilityLevel(hero, id)
+        if id != 0 and level > 0 then
+            set allowed = HeroSkill_AllowedLevel(id, heroLevel)
+            if allowed <= 0 then
+                call UnitRemoveAbility(hero, id)
+                call SaveBoolean(hs, GetHandleId(hero), SH_HERO_SKILL_GRANTED + slot, false)
+                set changed = true
+            elseif level > allowed then
+                call SetUnitAbilityLevel(hero, id, allowed)
+                set changed = true
+            endif
+        endif
+        set slot = slot + 1
+    endloop
+    loop
+        set learned = 0
+        set slot = 0
+        loop
+            exitwhen slot >= 5
+            set learned = learned + GetUnitAbilityLevel(hero, HeroSkill_Base(hero, slot))
+            set slot = slot + 1
+        endloop
+        exitwhen learned <= heroLevel
+        set reduced = false
+        set slot = 0
+        loop
+            exitwhen slot >= 5 or reduced
+            set id = HeroSkill_Base(hero, slot)
+            set level = GetUnitAbilityLevel(hero, id)
+            if id != 0 and level > 1 then
+                call SetUnitAbilityLevel(hero, id, level - 1)
+                set reduced = true
+            elseif id != 0 and level == 1 then
+                call UnitRemoveAbility(hero, id)
+                call SaveBoolean(hs, GetHandleId(hero), SH_HERO_SKILL_GRANTED + slot, false)
+                set reduced = true
+            endif
+            set slot = slot + 1
+        endloop
+        exitwhen not reduced
+        set changed = true
+    endloop
+    call HeroSkill_ClearNativePoints(hero)
+    if changed then
+        call HeroSkill_NotifyChange(hero)
+    endif
+endfunction
+
 function LearnHeroSpells takes unit c returns nothing
 local integer id = GetUnitTypeId(c)
 local integer i = 0
@@ -691,14 +2073,8 @@ local integer e = 0
 local integer r = 0
 local integer t = 0
 local integer check = 0
-static if WOS_DESYNC_PROBE_ENABLED then
-call WOS_ProbeStart("pick p" + I2S(GetPlayerId(GetOwningPlayer(c))) + " " + GetUnitName(c))
-endif
 call TasAbilityChargeBox_RegisterHeroCounters(c)
 call WOS_RegisterHeroMinimap(c, c)
-static if WOS_DESYNC_PROBE_ENABLED then
-call WOS_ProbeMark("after minimap")
-endif
 if id == Raiden_ID then
 call UnitAddAbility(c, RaidenG_ID)
 call UnitMakeAbilityPermanent(c, true, RaidenG_ID)
@@ -793,12 +2169,6 @@ set w = TakeshiW_ID
 set e = TakeshiE_ID
 set r = TakeshiR_ID
 set t = TakeshiT_ID
-if LoadInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_STYLE) == 1 then
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),q,true)
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),w,true)
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),e,true)
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),r,true)
-endif
 elseif id == Neuvillette_ID then
 set q = NeuvilletteQ_ID
 set w = NeuvilletteW_ID
@@ -811,9 +2181,6 @@ set w = PatriotW_ID
 set e = PatriotE_ID
 set r = PatriotR_ID
 set t = PatriotT_ID
-if LoadInteger(hs, GetHandleId(c), SH_PATRIOT_E)== 1 then 
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),t,true)
-endif
 elseif id == DarkShiki_ID then
 set q = DarkShikiQ_ID
 set w = DarkShikiW_ID
@@ -906,12 +2273,6 @@ set w = KenjakuW_ID
 set e = KenjakuE_ID
 set r = KenjakuR_ID
 set t = KenjakuT_ID
-if LoadInteger(hs, GetHandleId(c), SH_KIT_TYPE) == 1 then 
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),q,true) 
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),w,true) 
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),e,true) 
-call SetPlayerAbilityAvailable(GetOwningPlayer(c),r,true) 
-endif
 // HERO TRANSFER: Milim / LearnHeroSpells
 elseif id == Milim_ID then
 set q = MilimQ_ID
@@ -933,26 +2294,20 @@ set w = FrostnovaW_ID
 set e = FrostnovaE_ID
 set r = FrostnovaR_ID
 set t = FrostnovaT_ID
+// HERO TRANSFER: Altair / LearnHeroSpells
+elseif id == Altair_ID then
+set q = AltairQ_ID
+set w = AltairW_ID
+set e = AltairE_ID
+set r = AltairR_ID
+set t = AltairT_ID
 endif
-loop
-exitwhen i == 5  
-if t != 0 and GetUnitAbilityLevel(c,t)<5 then
-call SelectHeroSkill(c, t)
-endif
-if r != 0 and GetUnitAbilityLevel(c,r)<5 then
-call SelectHeroSkill(c, r)
-endif
-if e != 0 and GetUnitAbilityLevel(c,e)<5 then
-call SelectHeroSkill(c, e)
-endif
-if w != 0 and GetUnitAbilityLevel(c,w)<5 then
-call SelectHeroSkill(c, w)
-endif  
-if q != 0 and GetUnitAbilityLevel(c,q)<5 then
-call SelectHeroSkill(c, q)
-endif  
-set i = i + 1
-endloop
+// Навыки выдаются кодом (у юнитов героев нет hero_abilities): уровни по расписанию
+// объекта (arlv/alsk) и очкам = уровень героя - изученные уровни. Скрытые
+// SetPlayerAbilityAvailable навыки (формы Altair/Takeshi/Kenjaku) открывать не нужно.
+call HeroSkill_Register(c, q, w, e, r, t)
+call HeroSkill_ClearNativePoints(c)
+call HeroSkill_AutoLearn(c)
 if id == Kenjaku_ID then
 set q = KenjakuQ_ID
 set w = KenjakuW_ID
@@ -1024,6 +2379,74 @@ function AddGold takes player p, integer gold, boolean b returns nothing
      call SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p,PLAYER_STATE_RESOURCE_GOLD)-gold)
      endif
     endfunction 
+globals
+    private integer array GT_Debt // borrower * 10 + lender
+endglobals
+
+function GT_RecordDebt takes integer lender, integer borrower, integer amount returns nothing
+    local integer key = borrower * 10 + lender
+    set GT_Debt[key] = GT_Debt[key] + amount
+endfunction
+
+function GT_DebtTotal takes integer borrower returns integer
+    local integer lender = 0
+    local integer total = 0
+    loop
+        exitwhen lender >= 10
+        set total = total + GT_Debt[borrower * 10 + lender]
+        set lender = lender + 1
+    endloop
+    return total
+endfunction
+
+function GT_ReceivableTotal takes integer lender returns integer
+    local integer borrower = 0
+    local integer total = 0
+    loop
+        exitwhen borrower >= 10
+        set total = total + GT_Debt[borrower * 10 + lender]
+        set borrower = borrower + 1
+    endloop
+    return total
+endfunction
+
+// Only the round award and a departing player's estate can pay debts.
+function GT_SettleDebts takes integer borrower, integer award returns integer
+    local integer lender = 0
+    local integer key
+    local integer paid
+    loop
+        exitwhen lender >= 10
+        set key = borrower * 10 + lender
+        if GT_Debt[key] > 0 then
+            if GetPlayerSlotState(Player(lender)) != PLAYER_SLOT_STATE_PLAYING then
+                set GT_Debt[key] = 0
+            else
+                set paid = IMinBJ(award, GT_Debt[key])
+                if paid > 0 then
+                    set GT_Debt[key] = GT_Debt[key] - paid
+                    set award = award - paid
+                    call AddGold(Player(lender), paid, true)
+                endif
+            endif
+        endif
+        set lender = lender + 1
+    endloop
+    return award
+endfunction
+
+function GT_SettleLeavingPlayer takes integer pid, integer estate returns integer
+    local integer other = 0
+    set estate = GT_SettleDebts(pid, estate)
+    loop
+        exitwhen other >= 10
+        set GT_Debt[pid * 10 + other] = 0
+        set GT_Debt[other * 10 + pid] = 0
+        set other = other + 1
+    endloop
+    return estate
+endfunction
+
 function GetGold takes player p returns integer
 return GetPlayerState(p,PLAYER_STATE_RESOURCE_GOLD)
 endfunction 
@@ -1056,6 +2479,49 @@ endfunction
     function MakeSoundLocal takes string s, player p returns nothing
         call GearSoundPlay(s + ".mp3", 127, true, p)
     endfunction
+// Hell Blaze cannot be dispelled: stacks 0..7 from its buffs (B01S..B02F).
+function HellBlaze_Stacks takes unit u returns integer
+    if GetUnitAbilityLevel(u, 'B02F') > 0 then
+        return 7
+    elseif GetUnitAbilityLevel(u, 'B02E') > 0 then
+        return 6
+    elseif GetUnitAbilityLevel(u, 'B01W') > 0 then
+        return 5
+    elseif GetUnitAbilityLevel(u, 'B01V') > 0 then
+        return 4
+    elseif GetUnitAbilityLevel(u, 'B01U') > 0 then
+        return 3
+    elseif GetUnitAbilityLevel(u, 'B01T') > 0 then
+        return 2
+    elseif GetUnitAbilityLevel(u, 'B01S') > 0 then
+        return 1
+    endif
+    return 0
+endfunction
+
+// Re-curse after a dispel, bypassing debuff immunity (it is not a new application).
+function HellBlaze_Restore takes unit u, integer stacks returns nothing
+    local integer i
+    if stacks <= 0 or u == null or GetWidgetLife(u) <= 0.405 or HellBlaze_Stacks(u) >= stacks then
+        return
+    endif
+    set i = GetPlayerId(GetOwningPlayer(u))
+    if DummyDebuff1[i] == null or GetWidgetLife(DummyDebuff1[i]) < 1 then
+        set DummyDebuff1[i] = CreateUnit(Player(i), 'h0C9', GetRectCenterX(gg_rct_Caster), GetRectCenterY(gg_rct_Caster), 0)
+    endif
+    if GetUnitAbilityLevel(DummyDebuff1[i], 'A0E6') == 0 then
+        call UnitAddAbility(DummyDebuff1[i], 'A0E6')
+    endif
+    call SetUnitAbilityLevel(DummyDebuff1[i], 'A0E6', stacks)
+    call IssueTargetOrder(DummyDebuff1[i], "curse", u)
+endfunction
+
+// Removes every negative buff except the undispellable item debuffs (15.11: Hell Blaze is dispellable now,
+// not re-applied; Sukuna's Finger / Five Elements Seal / Inverted Spear are re-applied by their own 0.1 s tick).
+function GearRemoveNegativeBuffs takes unit u returns nothing
+    call UnitRemoveBuffsEx(u, false, true, true, true, true, true, true)
+endfunction
+
 function DebuffClear takes unit c returns nothing
 call UnitRemoveAbility(c,'BEer')
 /*
@@ -1139,6 +2605,7 @@ call UnitRemoveAbility(c,'B01W')*/
                     call UnitRemoveAbility(c,'B059') // Five Elements Seal: Mana
                     call UnitRemoveAbility(c,'B061') // Five Elements Seal: Lock
                     call UnitRemoveAbility(c,'B05C') // Kairoseki
+                    call UnitRemoveAbility(c,Samehada_Debuff_ID)
                     call UnitRemoveAbility(c,'B042') // Frostnova F 1-5
                     call UnitRemoveAbility(c,'B045')
                     call UnitRemoveAbility(c,'B046')
@@ -1158,7 +2625,7 @@ call UnitRemoveAbility(c,'B01W')*/
                     call UnitRemoveAbility(c,'B071')
                     call UnitRemoveAbility(c,'B072')
                     call UnitRemoveAbility(c,'B073')
-                    call UnitRemoveBuffsEx(c,false,true,true,true,true,true,true)
+                    call GearRemoveNegativeBuffs(c)
 endfunction
 // Снятие ПОЗИТИВНЫХ баффов (усиления/щиты/блоки) — пара к DebuffClear.
 // Нативный UnitRemoveBuffs(c,true,false) не годится: почти все баффы карты на базе BHds и снимаются вместе с дебаффами.
@@ -1211,6 +2678,7 @@ function BuffClear takes unit c returns nothing
     call UnitRemoveAbility(c,'B055')
     call UnitRemoveAbility(c,'B056')
     call UnitRemoveAbility(c,'B060') // Philosopher's Stone
+    call UnitRemoveAbility(c,'B07B') // Angel's Blessing
     call UnitRemoveAbility(c,'B018') // Harribel Sacrifice
     // Ауры
     call UnitRemoveAbility(c,'B00I') // Void Aura
@@ -1408,7 +2876,7 @@ return result
 endfunction
 // Displayed/total regen: heal amplifiers (Ainz F, Shun Shun Rikka) also boost passive regen.
 function GetHpRegen takes unit c returns real
- if GetUnitAbilityLevel(c,CinderFang_Buff_ID) > 0 then
+ if GetUnitAbilityLevel(c,CinderFang_Buff_ID) > 0 or GearPrisonBlocksHealing(c) then
   return 0.00
  endif
 // Scripted restores (Elixir, HPS items, lifesteal, hero heals) are already amplified.
@@ -1443,6 +2911,7 @@ endglobals
 private function HealAmp_Apply takes unit u returns nothing
     local real amp
     local real r
+    local real mana
     if u == null or GetWidgetLife(u) <= 0.405 then
         return
     endif
@@ -1451,7 +2920,11 @@ private function HealAmp_Apply takes unit u returns nothing
     endif
     // Net multiplier on passive regen: amplifiers minus Hell Blaze stacks.
     set amp = GetHealMultiplierNoBlock(u) - 1.00 // BlockRegen cuts are applied by BlockRegen itself
-    if amp != 0.00 and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
+    if amp != 0.00 and not GearPrisonBlocksHealing(u) and GetUnitState(u, UNIT_STATE_LIFE) < GetUnitState(u, UNIT_STATE_MAX_LIFE) then
+        if GetUnitAbilityLevel(u, SukunaFinger_Buff_ID) > 0 then
+            // Sukuna's Finger: the cancelled regeneration of this period also hurts (40%).
+            call SukunaFinger_HealDamage(u, GetHpRegenBase(u) * HEAL_AMP_PERIOD)
+        endif
         set r = GetHpRegenBase(u) * RMaxBJ(-1.00, amp) * HEAL_AMP_PERIOD
         if r > 0.00 then
             call SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_LIFE) + r)
@@ -1468,13 +2941,12 @@ private function HealAmp_Apply takes unit u returns nothing
         return
     endif
     set amp = GetManaAmp(u)
-    // Amplified part of the regeneration plus the scripted Chogurt Evolved aura.
-    set r = GetMpRegenBase(u) * RMaxBJ(0.00, amp) * HEAL_AMP_PERIOD
-    if GetUnitAbilityLevel(u, ChogurtEvolved_AuraBuff_ID) > 0 then
-        set r = r + ChogurtEvolved_AuraMpRegen * HEAL_AMP_PERIOD
-    endif
-    if r > 0.00 and GetUnitState(u, UNIT_STATE_MANA) < GetUnitState(u, UNIT_STATE_MAX_MANA) then
-        call SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MANA) + r)
+    // Apply the difference between effective and native mana regeneration.
+    set r = (GetMpRegenBase(u) * (1.00 + amp) - GetMpRegenNative(u)) * HEAL_AMP_PERIOD
+    set mana = GetUnitState(u, UNIT_STATE_MANA)
+    if r != 0.00 and mana < GetUnitState(u, UNIT_STATE_MAX_MANA) then
+        call SetUnitState(u, UNIT_STATE_MANA, RMaxBJ(0.00, mana + r))
+        call GearManaScriptChange(u, mana)
     endif
 endfunction
 
@@ -1497,9 +2969,20 @@ endfunction
 function GetAS takes unit c returns real
 local real base = BlzGetUnitWeaponRealField(c, UNIT_WEAPON_RF_ATTACK_BASE_COOLDOWN, 0)
 local real ias  = GetHeroAgi(c, true) * agi_as   // agi_as = 0.01
+local integer k
+local ability ab
 if GetUnitAbilityLevel(c,'A0BY')>0 then 
 set ias = ias + (0.05*GetUnitAbilityLevel(c,'A0BY')  )
 endif
+// AIsx-бонусы (стаки R Кирито A17E..A185, предметы, Laxus G, Starrk E): поле Isx1, уровень 1.
+set k = 0
+loop
+    set ab = BlzGetUnitAbilityByIndex(c, k)
+    exitwhen ab == null
+    set ias = ias + BlzGetAbilityRealLevelField(ab, ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1, 0)
+    set k = k + 1
+endloop
+set ab = null
 if ias > 4.0 then
     set ias = 4.0
 endif
@@ -1787,6 +3270,14 @@ function OkarunEggCd takes unit c, integer id, real cd returns nothing
              call BlzStartUnitAbilityCooldown(c, id, cd)
             endif
     endfunction
+// Held cooldown re-start (Inori W/R, Kenjaku R): Okarun Egg (INT) + reductions banked during the hold (HeldCd_*).
+// minCd keeps the button locked while the hold lasts (> the re-start period).
+function OkarunEggHoldCd takes unit c, integer id, real cd, real minCd returns nothing
+    if GetMainStatInt(c) and HasCachedItem(c, 'I011') > 0 then
+        set cd = cd*(1 - OkarunEggReduceCD/100)
+    endif
+    call BlzStartUnitAbilityCooldown(c, id, HeldCd_Apply(c, id, cd, minCd))
+endfunction
      function OkarunEggCdReal takes unit c, real cd returns real
      local real r = cd
      local real r2 = 0
@@ -2100,6 +3591,15 @@ if id == Frostnova_ID then
     set ItemsPage0_ID[i2+4] = 'I011' // Okarun Egg
     set ItemsPage0_ID[i2+5] = 'I00Y' // Angel's Blessing
 endif
+// HERO TRANSFER: Altair / RecommenedItems
+if id == Altair_ID then
+    set ItemsPage0_ID[i2+0] = 'I00O' // Urahara Set
+    set ItemsPage0_ID[i2+1] = 'I00H' // Black Heart
+    set ItemsPage0_ID[i2+2] = 'I01B' // Itachi Set
+    set ItemsPage0_ID[i2+3] = 'I011' // Okarun Egg
+    set ItemsPage0_ID[i2+4] = 'I01L' // True Zangetsu
+    set ItemsPage0_ID[i2+5] = 'I03T' // Hogyoku
+endif
 set ItemsFrameCurrentPage_ID[i] = 0
 set ItemsCraftPlayerDebug_ID[i] = -1
 
@@ -2162,7 +3662,109 @@ endfunction
     if IsUnitType(c, UNIT_TYPE_DEAD) then // a dead hero must stay at 0 HP (heals, lifesteal)
         return
     endif
-    call SetUnitState(c, UNIT_STATE_LIFE, GetUnitState(c, UNIT_STATE_LIFE) + r)
+    if r <= 0.0 or not GearPrisonBlocksHealing(c) then
+        call SetUnitState(c, UNIT_STATE_LIFE, GetUnitState(c, UNIT_STATE_LIFE) + r)
+    endif
+endfunction
+globals
+    // Damage numbers (moved from DmgSys.j; kind 0 phys red, 1 magic blue, 2 pure gold): hits on one target from one player of one kind merge into a
+    // single text tag per window (DoT ticks and multi-hits were one tag per hit).
+    constant real DMG_TEXT_WINDOW = 0.10
+    constant integer DMG_TEXT_SLOTS = 64
+    hashtable DmgTextIndex = InitHashtable()
+    timer DmgTextTimer = CreateTimer()
+    integer DmgTextCount = 0
+    integer array DmgTextHid
+    integer array DmgTextKey
+    integer array DmgTextSource
+    integer array DmgTextTarget
+    integer array DmgTextKind
+    integer array DmgTextAmount
+    real array DmgTextX
+    real array DmgTextY
+    real array DmgTextAngle
+endglobals
+
+// Synced timer callback: creation stays synced, only visibility is local
+// (source and target owners, like the heal numbers).
+function DmgTextFlush takes nothing returns nothing
+    local integer i = 0
+    local integer localId = GetPlayerId(GetLocalPlayer())
+    local texttag t
+    local real a
+    loop
+        exitwhen i >= DmgTextCount
+        call RemoveSavedInteger(DmgTextIndex, DmgTextHid[i], DmgTextKey[i])
+        set t = CreateTextTag()
+        set a = DmgTextAngle[i]
+        if DmgTextKind[i] == 1 then
+            call SetTextTagPos(t, DmgTextX[i] + 185.0 * Cos(a + 315.0 * bj_DEGTORAD), DmgTextY[i] - 185.0 * Sin(a + 315.0 * bj_DEGTORAD), 160)
+            call SetTextTagText(t, I2S(DmgTextAmount[i]), 0.01825)
+            call SetTextTagColor(t, 47, 99, 255, 255)
+        elseif DmgTextKind[i] == 2 then // чистый урон: золотой
+            call SetTextTagPos(t, DmgTextX[i] - 60.0, DmgTextY[i] + 185.0, 160)
+            call SetTextTagText(t, I2S(DmgTextAmount[i]), 0.01825)
+            call SetTextTagColor(t, 255, 200, 40, 255)
+        else
+            call SetTextTagPos(t, DmgTextX[i] + 185.0 * Cos(a + 45.0 * bj_DEGTORAD), DmgTextY[i] + 185.0 * Sin(a + 45.0 * bj_DEGTORAD), 160)
+            call SetTextTagText(t, I2S(DmgTextAmount[i]), 0.01725)
+            call SetTextTagColor(t, 255, 0, 0, 255)
+        endif
+        call SetTextTagLifespan(t, 0.9)
+        call SetTextTagFadepoint(t, 0.45)
+        call SetTextTagPermanent(t, false)
+        call SetTextTagVelocity(t, 0, 0.1)
+        call SetTextTagVisibility(t, localId == DmgTextTarget[i] or (localId == DmgTextSource[i] and IsVisibleToPlayer(DmgTextX[i], DmgTextY[i], GetLocalPlayer())))
+        set i = i + 1
+    endloop
+    set DmgTextCount = 0
+    set t = null
+endfunction
+
+// Per hit: one hashtable read (+ one write for a new slot), no handles or strings.
+function DmgTextAdd takes unit c, unit td, integer sourcePid, integer targetPid, integer kind, integer amount returns nothing
+    local integer hid = GetHandleId(td)
+    local integer key = sourcePid * 3 + kind
+    local integer slot = LoadInteger(DmgTextIndex, hid, key) - 1
+    if slot < 0 then
+        if DmgTextCount >= DMG_TEXT_SLOTS then
+            call DmgTextFlush()
+        endif
+        set slot = DmgTextCount
+        set DmgTextCount = DmgTextCount + 1
+        call SaveInteger(DmgTextIndex, hid, key, slot + 1)
+        set DmgTextHid[slot] = hid
+        set DmgTextKey[slot] = key
+        set DmgTextSource[slot] = sourcePid
+        set DmgTextTarget[slot] = targetPid
+        set DmgTextKind[slot] = kind
+        set DmgTextAmount[slot] = 0
+        set DmgTextAngle[slot] = GAngle(c, td)
+        if slot == 0 then
+            call TimerStart(DmgTextTimer, DMG_TEXT_WINDOW, false, function DmgTextFlush)
+        endif
+    endif
+    set DmgTextAmount[slot] = DmgTextAmount[slot] + amount
+    set DmgTextX[slot] = GetUnitX(td)
+    set DmgTextY[slot] = GetUnitY(td)
+endfunction
+// Чистый урон: снимает HP мимо DmgSys/резистов (как EnvironmentHpLoss), цифра золотая.
+function puredmg takes unit c, unit td, real dmg returns nothing
+    local real before
+    local integer amount
+    if td == null or dmg <= 0.0 or GetWidgetLife(td) <= 0.405 then
+        return
+    endif
+    set before = GetWidgetLife(td)
+    call SetHpCurrent(td, -dmg)
+    set amount = R2I(before - GetWidgetLife(td))
+    call DamageMark_Add(td, before - GetWidgetLife(td)) // Return by Death counts pure damage too
+    if ShowDmgTestText and amount > 0 then
+        if c == null then
+            set c = td
+        endif
+        call DmgTextAdd(c, td, GetPlayerId(GetOwningPlayer(c)), GetPlayerId(GetOwningPlayer(td)), 2, amount)
+    endif
 endfunction
     
     function DebugUnit takes unit c returns nothing
@@ -2207,8 +3809,134 @@ endfunction
         return GetWidgetLife(c) > 0.405 and GetUnitAbilityLevel(c, 'Avul') == 0 and GetUnitAbilityLevel(c, KenjakuF2_Prison_Abi_ID) == 0
     endfunction
 
+    // ===== Perf probe (-perf) =====
+    // Only for the nicks ThunderGear / BleachWos (prefix: "[VIP]" may follow). Off = no timer, no cost.
+    // Every 60 s: next free handle id (grows when handles leak), units (all / locust dummies /
+    // dead bodies), items on the map and the removal queues. Counting is read-only and the
+    // same on every client; only the file save\WOS2_perf_<n>.txt and the chat line are local.
+    globals
+        boolean WOS_PerfOn = false
+        integer WOS_PerfOwner = -1
+        integer WOS_PerfMinutes = 0
+        integer WOS_PerfCount = 0
+        string WOS_PerfFileName = ""
+        string array WOS_PerfLine
+        timer WOS_PerfTimer = null
+        group WOS_PerfGroup = null
+        integer WOS_PerfItems = 0
+    endglobals
+
+    function WOS_PerfAllowed takes integer pid returns boolean
+        local string name = GetPlayerName(Player(pid))
+        return SubString(name, 0, 11) == "ThunderGear" or SubString(name, 0, 9) == "BleachWos"
+    endfunction
+
+    function WOS_PerfCountItem takes nothing returns nothing
+        set WOS_PerfItems = WOS_PerfItems + 1
+    endfunction
+
+    function WOS_PerfSample takes nothing returns nothing
+        local location l = Location(0.00, 0.00)
+        local integer handles = GetHandleId(l) - 0x100000
+        local integer p = 0
+        local integer i = 0
+        local integer units = 0
+        local integer dummies = 0
+        local integer dead = 0
+        local unit u
+        local string line
+        call RemoveLocation(l)
+        set l = null
+        loop
+            exitwhen p >= bj_MAX_PLAYER_SLOTS
+            call GroupEnumUnitsOfPlayer(WOS_PerfGroup, Player(p), null)
+            loop
+                set u = FirstOfGroup(WOS_PerfGroup)
+                exitwhen u == null
+                call GroupRemoveUnit(WOS_PerfGroup, u)
+                set units = units + 1
+                if GetUnitAbilityLevel(u, 'Aloc') > 0 then
+                    set dummies = dummies + 1
+                endif
+                if IsUnitType(u, UNIT_TYPE_DEAD) then
+                    set dead = dead + 1
+                endif
+            endloop
+            call GroupClear(WOS_PerfGroup)
+            set p = p + 1
+        endloop
+        set WOS_PerfItems = 0
+        call EnumItemsInRect(bj_mapInitialPlayableArea, null, function WOS_PerfCountItem)
+        set line = "min=" + I2S(WOS_PerfMinutes) + " round=" + I2S(CurrentRound) + " handles=" + I2S(handles) + " units=" + I2S(units) + " dummies=" + I2S(dummies) + " dead=" + I2S(dead) + " items=" + I2S(WOS_PerfItems) + " " + GearPerf_Queues()
+        set WOS_PerfMinutes = WOS_PerfMinutes + 1
+        if WOS_PerfCount < 400 then
+            // Stored already wrapped for Preload: the local block below only passes strings.
+            set WOS_PerfLine[WOS_PerfCount] = "\")\n" + line + "\n//"
+            set WOS_PerfCount = WOS_PerfCount + 1
+        endif
+        set line = "|cffffcc00PERF|r " + line
+        if GetLocalPlayer() == Player(WOS_PerfOwner) then
+            call PreloadGenClear()
+            call PreloadGenStart()
+            loop
+                exitwhen i >= WOS_PerfCount
+                call Preload(WOS_PerfLine[i])
+                set i = i + 1
+            endloop
+            call PreloadGenEnd(WOS_PerfFileName)
+            call PreloadGenClear()
+            call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.00, 0.00, 8.00, line)
+        endif
+        set u = null
+    endfunction
+
+    function WOS_PerfChat takes nothing returns boolean
+        local integer pid = GetPlayerId(GetTriggerPlayer())
+        if not WOS_PerfAllowed(pid) then
+            return false
+        endif
+        if WOS_PerfOn and WOS_PerfOwner == pid then
+            set WOS_PerfOn = false
+            call PauseTimer(WOS_PerfTimer)
+            if GetLocalPlayer() == Player(pid) then
+                call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.00, 0.00, 8.00, "|cffffcc00PERF|r off")
+            endif
+            return false
+        endif
+        if WOS_PerfTimer == null then
+            set WOS_PerfTimer = CreateTimer()
+            set WOS_PerfGroup = CreateGroup()
+        endif
+        if not WOS_PerfOn then
+            // New file per session; the synced random is drawn on every client alike.
+            set WOS_PerfFileName = "save\\WOS2_perf_" + I2S(GetRandomInt(1000, 9999)) + ".txt"
+            set WOS_PerfCount = 0
+            set WOS_PerfMinutes = 0
+        endif
+        set WOS_PerfOn = true
+        set WOS_PerfOwner = pid
+        call TimerStart(WOS_PerfTimer, 60.00, true, function WOS_PerfSample)
+        call WOS_PerfSample()
+        return false
+    endfunction
+
+    function WOS_PerfInit takes nothing returns nothing
+        local trigger t = CreateTrigger()
+        local integer i = 0
+        loop
+            exitwhen i >= bj_MAX_PLAYERS
+            call TriggerRegisterPlayerChatEvent(t, Player(i), "-perf", true)
+            set i = i + 1
+        endloop
+        call TriggerAddCondition(t, Condition(function WOS_PerfChat))
+        set t = null
+    endfunction
+
     function Init takes nothing returns nothing
         local integer i = 0
+        call WUI_OnReady(function WOS_MiniBuild)
+        call WOS_PerfInit()
+        call WOS_ProbeStart()
         call HealAmp_StartClock()
         loop
             exitwhen i == 10
@@ -3102,7 +4830,9 @@ function InvertedSpear_IgnoreResistance takes real baseAmount, real resistedAmou
     set factor = resistedAmount / baseAmount * outsideFactor
     if factor < 1.0 then
         set factor = factor + (1.0 - factor) * InvertedSpear_ResistanceIgnore / 100.0
-        return baseAmount * factor / outsideFactor
+        // 12.11: the target also takes extra damage equal to its remaining resistance
+        // (50% resistance -> 25% after the ignore -> x0.75 x1.25).
+        return baseAmount * factor * (2.0 - factor) / outsideFactor
     endif
     return resistedAmount
 endfunction
@@ -3124,6 +4854,8 @@ endfunction
 
 function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean test returns real
     local real dmgbase = dmg
+    // Mahoraga T factor actually applied; kept out of the general Inverted Spear pierce.
+    local real mahoragaFactor = 1.0
     // Копия защищена от вложенных событий урона, которые могут изменить global.
     local real shieldTriggerDmg = DamageShieldPierceTriggerDamage
     local real value
@@ -3171,7 +4903,15 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
         endif
 
         if stacks > 0 then
-            set dmg = dmg * (1.0 - stacks * MahoragaT_DamageReductionPerStack / 100.0)
+            // 15.11: Inverted Spear on Mahoraga weakens the adaptation debuff itself by
+            // InvertedSpear_ResistanceIgnore % (8 stacks: 40% -> exactly 20%); the general spear
+            // pierce below factors this out, so the remaining 20% is not pierced again.
+            if InvertedSpear_IsActive(td) then
+                set mahoragaFactor = 1.0 - stacks * MahoragaT_DamageReductionPerStack / 100.0 * (1.0 - InvertedSpear_ResistanceIgnore / 100.0)
+            else
+                set mahoragaFactor = 1.0 - stacks * MahoragaT_DamageReductionPerStack / 100.0
+            endif
+            set dmg = dmg * mahoragaFactor
         endif
     endif
 
@@ -3180,6 +4920,12 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
     static if LIBRARY_CrocodileSpells then
         if targetId == Crocodile_ID then
             set dmg = dmg * HeroChannelDamageFactor(td)
+        endif
+    endif
+    // Neuvillette R: resistance while the hydro beam is firing (not during the cast).
+    static if LIBRARY_NeuvilletteSpells then
+        if targetId == Neuvillette_ID and LoadBoolean(hs, targetHid, SH_NEUV_R_CHANNEL) then
+            set dmg = dmg * (1.0 - NeuvilletteR_ChannelResist / 100.0)
         endif
     endif
     
@@ -3331,7 +5077,7 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
         endif
     endif
 
-    // Black Clover: every resist stack (buff level of A07D = stacks) also cuts damage taken.
+    // Black Clover: base physical/magic reduction and additional reduction per stack.
     if HasCachedItem(td, 'I013') > 0 then
         set stacks = 0
         if GetUnitAbilityLevel(td, 'B00U') > 0 then
@@ -3347,6 +5093,7 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
         elseif GetUnitAbilityLevel(td, 'B00M') > 0 then
             set stacks = 1
         endif
+        set dmg = dmg * (1.0 - BlackClover_BaseResist / 100.0)
         set dmg = dmg * (1.0 - BlackClover_StackReduce * I2R(stacks) / 100.0)
     endif
 
@@ -3497,9 +5244,6 @@ endif
             set dmg = dmg / (1.0 + armor)
         endif
         // Asta G
-        if HasCachedItem(td, 'I013') > 0 then
-        set dmg = dmg * 0.9
-        endif
         if targetId == Asta_ID and GetHeroLevel(td) >= 6 then
             set dmg = dmg * AstaG_MagRes(td)
         endif
@@ -3652,6 +5396,8 @@ endif
     set dmg = InoriE_ApplyAuraResistance(td, dmg, typedmg)
     if InvertedSpear_IsActive(td) then
         set value = 1.0 // Crocodile channel factor is already inside dmg.
+        // Mahoraga T is weakened by the spear on its own: factor it back out of the pierce.
+        set value = value / RMaxBJ(0.0001, mahoragaFactor)
         static if LIBRARY_FrostnovaSpells then
             if GetUnitAbilityLevel(td, FrostnovaE_ResistBuffID) > 0 then
                 set value = value * (1.0 - FrostnovaE_Resist)
@@ -3819,7 +5565,7 @@ function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg r
             set dmg = dmg * (1.0 + (DemonDwellerSword_Bonus  / 100.0))
         endif
         if HasCachedItem(c, 'I010') > 0 and GetMainStatAgi(c) then
-            set dmg = dmg * 1.1
+            set dmg = dmg * 1.13
         endif
 
         if HasCachedItem(c, 'I01C') > 0 then // Gokon Tekko: +13% physical (was 10)
@@ -3878,7 +5624,7 @@ function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg r
         endif
 
         if HasCachedItem(c, 'I010') > 0 then
-            set dmg = dmg * 1.1
+            set dmg = dmg * 1.13
         endif
     endif
 

@@ -20,5 +20,12 @@
   "W_Buff": "B076",
   "W_DebuffSpell": "A168",
   "W_Debuff": "B077",
-  "W2": "A169"
+  "W_PierceSpell": "A188",
+  "W_Pierce": "B07D",
+  "SE_DebuffSpell": "A189",
+  "SE_Debuff": "B07E",
+  "T_Close": "A18A",
+  "T2": "A169",
+  "T_AllyPullSpell": "A18B",
+  "T_AllyPull": "B07F"
 }

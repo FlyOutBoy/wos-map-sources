@@ -31,6 +31,7 @@
 //! import "..\triggers\WOS_Start\AbilityRangePreview.j"
 //! import "..\triggers\WOS_Start\MatchVotes.j"
 //! import "..\triggers\WOS_Start\DamageStats.j"
+//! import "..\triggers\WOS_Start\GoldTransfer.j"
 //! import "..\triggers\Round_End\RoundEnd.j"
 //! import "..\triggers\Systems\CastAItems.j"
 //! import "..\triggers\Systems\TasBox.j"
@@ -115,6 +116,7 @@
 //! import "..\triggers\Heroes\Milim.j"
 //! import "..\triggers\Heroes\Crocodile.j"
 //! import "..\triggers\Heroes\Frostnova.j"
+//! import "..\triggers\Heroes\Altair.j"
 // END AUTO TRIGGER IMPORTS
 
 globals
@@ -210,6 +212,7 @@ trigger gg_trg_ArenaMinimap= null
 trigger gg_trg_AbilityRangePreview= null
 trigger gg_trg_MatchVotes= null
 trigger gg_trg_DamageStats= null
+trigger gg_trg_GoldTransfer= null
 trigger gg_trg_RoundEnd= null
 trigger gg_trg_CastAItems= null
 trigger gg_trg_TasBox= null
@@ -296,6 +299,7 @@ trigger gg_trg_ErzaBase= null
 trigger gg_trg_Milim= null
 trigger gg_trg_Crocodile= null
 trigger gg_trg_Frostnova= null
+trigger gg_trg_Altair= null
 endglobals
 
 //   Warcraft III map script
@@ -507,7 +511,7 @@ function CreateRegions takes nothing returns nothing
     set gg_rct_TrainRightUp=Rect(6720.0, 10816.0, 7072.0, 11072.0)
     set gg_rct_TrainRightBottom=Rect(6720.0, 10400.0, 7072.0, 10656.0)
     set gg_rct_LL=Rect(- 2912.0, 7872.0, - 2592.0, 8160.0)
-    set gg_rct_Cage=Rect(- 5760.0, - 5664.0, - 5120.0, - 5024.0)
+    set gg_rct_Cage=Rect(- 5760.0, - 5664.0, - 3840.0, - 3712.0)
     set gg_rct_TestMode=Rect(13184.0, 15680.0, 13440.0, 16000.0)
     set gg_rct_TestMode2=Rect(16544.0, 15712.0, 16800.0, 16032.0)
 endfunction
@@ -553,6 +557,7 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_AbilityRangePreview()
     //Function not found: call InitTrig_MatchVotes()
     //Function not found: call InitTrig_DamageStats()
+    //Function not found: call InitTrig_GoldTransfer()
     //Function not found: call InitTrig_RoundEnd()
     //Function not found: call InitTrig_CastAItems()
     //Function not found: call InitTrig_TasBox()
@@ -637,6 +642,7 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_Milim()
     //Function not found: call InitTrig_Crocodile()
     //Function not found: call InitTrig_Frostnova()
+    //Function not found: call InitTrig_Altair()
 endfunction
 
 //===========================================================================

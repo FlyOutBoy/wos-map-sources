@@ -481,7 +481,7 @@ class Attribution(unittest.TestCase):
         self.assertEqual(0,g['GearDamageNextSource']);self.assertEqual(0,g['GearDamageActiveSource'])
 
     def test_damage_numbers_merge_per_target_player_and_kind_and_show_only_to_owners(self):
-        text=(ROOT/'triggers/Systems/DmgSys.j').read_text(encoding='utf-8-sig')
+        text=(ROOT/'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')  # moved from DmgSys.j 15.11 (kind 2 = pure, gold)
         code='\n'.join(re.search(r'(?m)^function '+n+r' takes.*?^endfunction',text,re.S)[0] for n in ['DmgTextFlush','DmgTextAdd'])
         vm=JassState(code);g=vm.g;tags=[];timers=[];local=[3]
         class Tag:pass
@@ -506,6 +506,8 @@ class Attribution(unittest.TestCase):
         self.assertEqual(['60','7','9'],[t.text for t in tags]);self.assertEqual([True,True,False],[t.visible for t in tags])
         self.assertEqual((255,0,0,255),tags[0].color);self.assertEqual((47,99,255,255),tags[1].color)
         self.assertFalse(g['DmgTextIndex']);self.assertEqual(0,g['DmgTextCount'])
+        tags.clear();vm.run('DmgTextAdd',('c','target',3,5,2,15));vm.run('DmgTextFlush',())
+        self.assertEqual(['15'],[t.text for t in tags]);self.assertEqual((255,200,40,255),tags[0].color)
 
     def test_deferred_instances_capture_and_replay_their_own_source(self):
         text=(ROOT/'triggers/Systems/Systems2.j').read_text(encoding='utf-8-sig')

@@ -85,6 +85,19 @@ function Trig_ItemLeave_Actions takes nothing returns nothing
         call AddHpRegen(c, Incursio_HpRegen, false)
         call AddMpRegen(c, Incursio_MpRegen, false)
     endif
+    if id == IncursioEvolved_ID then
+        call AddSpellLevel(c, 'A01C', IncursioEvolved_MsLevels, false)
+        call AddHpRegen(c, IncursioEvolved_HpRegen, false)
+        call AddMpRegen(c, IncursioEvolved_MpRegen, false)
+    endif
+    if id == UraharaSetEvolved_ID then
+        call AddSpellLevel(c, 'A01C', UraharaSetEvolved_MsLevels, false)
+        call AddMpRegen(c, UraharaSetEvolved_MpRegen, false)
+    endif
+    if id == HiraishinEvolved_ID then
+        call AddSpellLevel(c, 'A01C', HiraishinEvolved_MsLevels, false)
+        call AddHpRegen(c, HiraishinEvolved_HpRegen, false)
+    endif
     if id == 'I007' then
         call AddSpellLevel(c, 'A01C', 5, false)
     endif

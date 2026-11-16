@@ -92,6 +92,8 @@ local real x1 = 0
 local real y1 = 0
 local real sr = 0
 local real cd 
+local boolean hiraishinEnemy
+local boolean hiraishinQuick
 local real r1 = 0
 local integer i = GetPlayerId(GetOwningPlayer(c))
 local real a = GAngle2(c,x,y)
@@ -140,7 +142,12 @@ endif
 if id == 'A0E4' then 
 call BuffUnitOnce(c,c,'A0E5',1,"innerfire")
 endif
-if id == 'A02I' then 
+if id == 'A02I' or id == BunshinScrollEvolved_Abi_ID then 
+if id == BunshinScrollEvolved_Abi_ID then
+// Evolved: invisible through the 1 sec image delay and BunshinScrollEvolved_InvisTime after it.
+call UnitAddAbility(c, BunshinScrollEvolved_Invis_ID)
+call MyRemoveAbility(c, 1.0 + BunshinScrollEvolved_InvisTime, BunshinScrollEvolved_Invis_ID, 1)
+endif
 if clonetimer[i] == null then 
 set clonetimer[i] = CreateTimer()
 endif
@@ -153,9 +160,8 @@ call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_manaimpact.mdl",
 endif
 // --- Heal Angel ---
 if id == 'A02U' then
-call HPSLoud(c,c,(GetUnitState(c, UNIT_STATE_MAX_LIFE) * (AngelBlessing_Heal/100)),3)
-//call SetUnitState(c, UNIT_STATE_LIFE, GetUnitState(c, UNIT_STATE_LIFE) + (GetUnitState(c, UNIT_STATE_MAX_LIFE) * 0.15))
-call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_jntx-guangzhuyellow.mdl",c,"origin"),3)
+call BuffUnit1(c, c, AngelBlessing_BuffLevel)
+call HPSLoud(c, c, GetUnitState(c, UNIT_STATE_MAX_LIFE) * (AngelBlessing_Heal / 100.0), AngelBlessing_Duration, AngelBlessing_Buff_ID)
 endif
 if id == 'A0HY' then 
 call ShikiKnifeEvolved_Start(c,x,y)
@@ -166,6 +172,9 @@ endif
 if id == TurboNeko_ID then 
 call TurboNeko_Start(c,td)
 endif 
+if id == TurboNekoEvolved_Abi_ID then
+call TurboNekoEvolved_Start(c,td)
+endif
 if id == Raijin_Wrath_ID then 
 call RaijinWrath_Start(c,x,y)
 endif
@@ -219,7 +228,18 @@ call BambiettaG2_Start(c,x,y)
 endif
 call HokageHatEvolved_Start(c,x,y)
 endif
-if id == Hiraishin_ID then
+if id == Hiraishin_ID or id == HiraishinEvolved_Abi_ID then
+set hiraishinEnemy = IsUnitEnemy(td, GetOwningPlayer(c))
+set hiraishinQuick = not hiraishinEnemy or GetUnitAbilityLevel(td, 'B02R') > 0
+if id == HiraishinEvolved_Abi_ID then
+    set cd = HiraishinEvolved_Recharge
+    if hiraishinQuick then
+        set cd = cd * 0.5
+    endif
+    if not HiraishinEvolved_Spend(c, cd) then
+        return
+    endif
+endif
 call BlinkEff(c)
 call MakeSound("war3mapimported\\Item_Hiraishin")
 call DestroyEffect(EffectSpawn("war3mapImported\\wos_1jinse_94.mdl",GetUnitX(c),GetUnitY(c),1,1,1,1))
@@ -229,19 +249,27 @@ if GetUnitTypeId(c) == Bambietta_ID and IsUnitEnemy(td,GetOwningPlayer(c)) and B
 call BambiettaG_Start(c)
 call BambiettaG2_Start(c,GetUnitX(td),GetUnitY(td))
 endif
-set cd = BlzGetUnitAbilityCooldown(c,'A076',GetUnitAbilityLevel(c,'A076')-1)/2
-if IsUnitEnemy(td,GetOwningPlayer(c)) then 
-call DamageSource('I01N')
-call dmgatk(c,td,Hiraishin_DamageBase+(Hiraishin_Damage *GetMainStatValue(c,true) ))
-if GetUnitAbilityLevel(td,'B02R')>0 then 
-call BlzStartUnitAbilityCooldown(c,'A076',cd)
-call CD_Start(c,0.03,'A076',cd)
-endif
-call BuffUnit01(c, td, 'A0GC', "curse", 1)
+if hiraishinEnemy then
+    if id == HiraishinEvolved_Abi_ID then
+        call DamageSource(HiraishinEvolved_ID)
+    else
+        call DamageSource('I01N')
+    endif
+    call dmgatk(c, td, Hiraishin_DamageBase + Hiraishin_Damage * GetMainStatValue(c, true))
+    call BuffUnit01(c, td, 'A0GC', "curse", 1)
 else
-call CD_Start(c,0.03,'A076',cd)
-call SetMpCurrent(td,200)
-call SetMpCurrent(c,200)
+    call SetMpCurrent(td, 200)
+    call SetMpCurrent(c, 200)
+endif
+if id == Hiraishin_ID and (hiraishinQuick or SacredGearBooster_Proc) then
+    set cd = BlzGetUnitAbilityCooldown(c, id, GetUnitAbilityLevel(c, id) - 1)
+    if hiraishinQuick then
+        set cd = cd * 0.5
+    endif
+    if SacredGearBooster_Proc then
+        set cd = RMaxBJ(0.01, cd - SacredGearBooster_ItemCDReduce)
+    endif
+    call CD_Start(c, 0.03, id, cd)
 endif
 call BlinkEff(c)
 call SetUnitX(c,GetUnitX(c))
@@ -326,10 +354,19 @@ call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharge
 call MyRemoveAbility(c,r,'A07K',1)
 endif
 endif
- if id == 'A00Y' then 
+ if id == 'A00Y' or id == IncursioEvolved_Abi_ID then
  call ImmuneToPushDebuff(c)
- call MUE(c,Incursio_Range ,0.3,GetUnitFacing(c)*bj_DEGTORAD)
+ set a = GetUnitFacing(c)*bj_DEGTORAD
+ set sr = Incursio_OrderAhead
+ if id == IncursioEvolved_Abi_ID then
+ set sr = IncursioEvolved_OrderAhead
+ endif
+ call MUEWithMoveOrder(c, Incursio_Range, 0.3, a, sr)
  call BuffUnitMS(c,c,0.2)
+ if id == IncursioEvolved_Abi_ID then
+ call IncursioEvolved_Start(c)
+ endif
+ call GearIssueMoveAhead(c, a, Incursio_Range + sr)
  elseif id == FunnyBarrel_ID then 
  call FunnyBarrel_Start(c,x,y)
   elseif id == TsuchikageHat_ID then 
@@ -342,9 +379,13 @@ endif
   if id == 'A02T' then 
   
  endif 
- if id == 'A01B' then
- if SR3(c,x,y) > UraharaSet_Range  then 
- set sr = UraharaSet_Range 
+ if id == 'A01B' or id == UraharaSetEvolved_Abi_ID then
+ set r = UraharaSet_Range
+ if id == UraharaSetEvolved_Abi_ID then
+ set r = UraharaSetEvolved_Range
+ endif
+ if SR3(c,x,y) > r  then 
+ set sr = r 
  else
  set sr = SR3(c,x,y)
  endif

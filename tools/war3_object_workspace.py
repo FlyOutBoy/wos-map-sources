@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -619,6 +620,74 @@ def write_raw_baseline(map_dir: Path, raw_dir: Path, documents: list[dict[str, A
     raw.dump_json(raw_dir / "manifest.json", manifest)
 
 
+RESTORE_DISABLE_ENV = "WOS_REBASE_NO_RESTORE"
+_OBJECT_GROUPS = ("original_objects", "custom_objects")
+
+
+def _restore_object_key(obj: dict[str, Any]) -> tuple[str, str]:
+    return obj["old_id"]["hex"], obj["new_id"]["hex"]
+
+
+def _restore_mod_key(modification: dict[str, Any]) -> tuple[Any, ...]:
+    return (modification["field"].get("hex"), modification.get("level"), modification.get("data_pointer"))
+
+
+def _unresolved_trigger_string(data: dict[str, Any]) -> bool:
+    value = data.get("value")
+    return (isinstance(value, str) and value.strip().upper().startswith("TRIGSTR_")
+            and "resolved_value" not in data)
+
+
+def restore_lost_from_baseline(baseline_documents: list[dict[str, Any]],
+                               current_documents: list[dict[str, Any]]) -> list[str]:
+    """World Editor drops object fields whose value equals the base default (aher=1, uabi=AInv, empty art,
+    zero cost on level 1, levels above its own count...) and sometimes the wts strings they point to.
+    Put such fields/objects back from the project baseline before merging, so a WE save cannot silently
+    delete them. Values changed in WE are kept; only what is missing in the map is restored.
+    Lost wts strings are restored as literal text in the object file."""
+    restored: list[str] = []
+    current_by_file = {document["source_file"]: document for document in current_documents}
+    for baseline in baseline_documents:
+        current = current_by_file.get(baseline["source_file"])
+        if current is None:
+            continue
+        label_file = baseline["source_file"]
+        present = {_restore_object_key(obj) for group in _OBJECT_GROUPS for obj in current.get(group) or []}
+        for group in _OBJECT_GROUPS:
+            current_objects = {_restore_object_key(obj): obj for obj in current.get(group) or []}
+            for base_obj in baseline.get(group) or []:
+                key = _restore_object_key(base_obj)
+                rawcode = object_id(base_obj)
+                target = current_objects.get(key)
+                if target is None:
+                    if key in present:
+                        continue
+                    current.setdefault(group, []).append(copy.deepcopy(base_obj))
+                    present.add(key)
+                    restored.append(f"{label_file} {rawcode} (whole object)")
+                    continue
+                target_mods = {_restore_mod_key(mod): mod for mod in target.get("modifications", [])}
+                for base_mod in base_obj.get("modifications", []):
+                    mod_key = _restore_mod_key(base_mod)
+                    field = base_mod["field"].get("text", "")
+                    level = base_mod.get("level")
+                    where = f"{label_file} {rawcode}.{field}" + (f":{level}" if level not in (None, 0) else "")
+                    current_mod = target_mods.get(mod_key)
+                    if current_mod is None:
+                        target.setdefault("modifications", []).append(copy.deepcopy(base_mod))
+                        restored.append(where)
+                        continue
+                    data = current_mod.get("data")
+                    base_text = base_mod.get("data", {}).get("resolved_value")
+                    if (current_mod.get("type") == "string" and isinstance(data, dict)
+                            and _unresolved_trigger_string(data) and isinstance(base_text, str)):
+                        # The map still references TRIGSTR_n but WE removed the string from war3map.wts.
+                        data["resolved_value"] = base_text
+                        data["_original_resolved_value"] = None
+                        restored.append(where + " (lost wts string)")
+    return restored
+
+
 def rebase_editable_onto_map(map_dir: Path, output_dir: Path, raw_dir: Path, common_j: Path) -> None:
     editable_documents = load_editable(output_dir, raw_dir)
     user_by_kind = {kind: document for kind, document, _ in editable_documents}
@@ -626,6 +695,15 @@ def rebase_editable_onto_map(map_dir: Path, output_dir: Path, raw_dir: Path, com
     baseline_documents = [document for _, document, _, _ in loaded]
     baseline_views = views_from_raw(baseline_documents, common_j)
     current_documents = read_map_documents(map_dir)
+    if os.environ.get(RESTORE_DISABLE_ENV) != "1":
+        restored = restore_lost_from_baseline(baseline_documents, current_documents)
+        for line in restored[:40]:
+            print(f"RESTORE {line}")
+        if len(restored) > 40:
+            print(f"RESTORE ... and {len(restored) - 40} more")
+        if restored:
+            print(f"RESTORE {len(restored)} field(s)/object(s) dropped by World Editor were put back "
+                  f"(set {RESTORE_DISABLE_ENV}=1 to accept WE removals)")
     current_views = views_from_raw(current_documents, common_j)
 
     conflicts: list[str] = []

@@ -107,6 +107,7 @@ local real r = 0
 local integer owner = GetItemUserData(ti)
 local integer p = i+1
 local integer check = 0
+call TooltipApplyItemText(ti) // подсказка в инвентаре в стиле способностей (TooltipBuilder, кэш по типу)
 // Scroll of Mastery: permanent +3 Str/Agi/Int, the scroll itself is consumed.
 // Only the player's own hero: the shop price probe (pricesell) must keep the scroll to read its value.
 if id == 'I04D' and i < 10 and c == Hero[i] then
@@ -215,10 +216,25 @@ endif
 if id == Tekkai_ID then
 call AddHpRegen(c,Tekkai_HpRegen,true)
 endif
-if id == 'I00E' then 
+if id == 'I00E' then
 call AddSpellLevel(c,'A01C',10,true)
 call AddHpRegen(c,Incursio_HpRegen,true)
 call AddMpRegen(c,Incursio_MpRegen,true)
+endif
+// 12.11 Evolved mobility: +30 ms and x2 regen of the base item.
+if id == IncursioEvolved_ID then
+call AddSpellLevel(c,'A01C',IncursioEvolved_MsLevels,true)
+call AddHpRegen(c,IncursioEvolved_HpRegen,true)
+call AddMpRegen(c,IncursioEvolved_MpRegen,true)
+endif
+if id == UraharaSetEvolved_ID then
+call AddSpellLevel(c,'A01C',UraharaSetEvolved_MsLevels,true)
+call AddMpRegen(c,UraharaSetEvolved_MpRegen,true)
+endif
+if id == HiraishinEvolved_ID then
+call HiraishinEvolved_PickUp(c, ti)
+call AddSpellLevel(c,'A01C',HiraishinEvolved_MsLevels,true)
+call AddHpRegen(c,HiraishinEvolved_HpRegen,true)
 endif
 if id == 'I007' then 
 call AddSpellLevel(c,'A01C',5,true)
@@ -283,9 +299,20 @@ call IsItemInInventory4(c,id)
 call IsItemInInventory42(c,'I01Q','I01Y','I01X')
 call IsItemInInventory42(c,'I024','I025','ZZZZ')
 call IsItemInInventory42(c,'I00E','I00O','I01N')
+call IsItemInInventory42(c,IncursioEvolved_ID,UraharaSetEvolved_ID,HiraishinEvolved_ID)
+call IsItemInInventory42(c,'I00E',UraharaSetEvolved_ID,HiraishinEvolved_ID)
+call IsItemInInventory42(c,'I00O',IncursioEvolved_ID,HiraishinEvolved_ID)
+call IsItemInInventory42(c,'I01N',IncursioEvolved_ID,UraharaSetEvolved_ID)
+call IsItemInInventory42(c,'I00E',IncursioEvolved_ID,'ZZZZ')
+call IsItemInInventory42(c,'I00O',UraharaSetEvolved_ID,'ZZZZ')
+call IsItemInInventory42(c,'I01N',HiraishinEvolved_ID,'ZZZZ')
+call IsItemInInventory42(c,Kairoseki_ID,KairosekiEvolved_ID,'ZZZZ')
 call IsItemInInventory42(c,'I00J','I01M','ZZZZ')
 call IsItemInInventory42(c,'I00R','I01L','ZZZZ')
 call IsItemInInventory42(c,'I00V','I02A','ZZZZ') // Bunshin Scroll / Turbo Neko
+call IsItemInInventory42(c,BunshinScrollEvolved_ID,TurboNekoEvolved_ID,'ZZZZ')
+call IsItemInInventory42(c,'I00V',TurboNekoEvolved_ID,BunshinScrollEvolved_ID)
+call IsItemInInventory42(c,'I02A',BunshinScrollEvolved_ID,TurboNekoEvolved_ID)
 call IsItemInInventory42(c,ArmamentHaki_ID,ArmamentHakiEvolved_ID,'ZZZZ')
 call IsItemInInventory42(c,'I00Z',NaofumiShieldEvolved_ID,'ZZZZ')
 call IsItemInInventory42(c,'I012',FairyTailEvolved_ID,'ZZZZ')

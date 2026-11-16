@@ -5,7 +5,7 @@
     "tooltip": "Raiden Ei",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Raiden_Icon.blp",
-    "agility_per_level": 1.85,
+    "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.75,
@@ -50,7 +50,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 310,
-    "hero_abilities": "A000,A001,A002,A003,A004"
+    "hero_abilities": ""
   },
   "H001": {
     "name": "Natsu Dragneel",
@@ -104,7 +104,7 @@
     "field_ustr": 17,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A00E,A00F,A00G,A00H,A00I"
+    "hero_abilities": ""
   },
   "h002": {
     "name": "12 lvl",
@@ -146,7 +146,7 @@
     "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.85,
+    "intelligence_per_level": 1.850000023841858,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -198,7 +198,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 290,
-    "hero_abilities": "A116,A117,A118,A119,A11A"
+    "hero_abilities": ""
   },
   "H003": {
     "name": "Raiden Ei",
@@ -246,8 +246,67 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
+  },
+  "H004": {
+    "name": "Altair",
+    "base_id": "Hpal",
+    "tooltip": "Altair",
+    "extended_tooltip": "Re:Creators | Difficulty: Hard. Intelligence hero with two forms: Holopsicon controls the battlefield, Sword Princess fights with sword stacks.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+    "agility_per_level": 1.850000023841858,
+    "cast_back_swing": 0.0,
+    "cast_point": 0.0,
+    "intelligence_per_level": 1.850000023841858,
+    "mana_regeneration": 1.0,
+    "primary_attribute": "INT",
+    "priority": 0,
+    "proper_names": "Military Uniform Princess",
+    "selection_scale": 3.0,
+    "strength_per_level": 1.4500000476837158,
+    "turn_rate": 1.75,
+    "weapon_bf_attack_projectile_homing_enabled": 1,
+    "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
+    "weapon_if_attack_weapon_sound": "MetalMediumSlice",
+    "base_armor": 0,
+    "attack_1_base_damage": 10,
+    "attack_1_range": 125,
+    "attack_2_range": 125,
+    "maximum_hit_points": 450,
+    "maximum_mana": 400,
+    "model": "war3mapImported\\wos_Altair.mdx",
+    "attack_1_cooldown": 1.7999999523162842,
+    "field_uagi": 15,
+    "field_uawt": "",
+    "field_ufil": "war3mapImported\\wos_Altair.mdx",
+    "field_ufle": 0,
+    "field_ugor": 0,
+    "field_uhas": "",
+    "field_uhot": "",
+    "field_uimz": 150.0,
+    "field_uint": 30,
+    "field_ulpz": 150.0,
+    "field_ulum": 0,
+    "field_ulur": 0,
+    "field_umpi": 9999,
+    "field_upoi": 0,
+    "field_upru": 1,
+    "field_urb1": 1000.0,
+    "field_urq1": "",
+    "field_urq2": "",
+    "field_urqc": 0,
+    "field_urtm": 1,
+    "field_usid": 400,
+    "field_usin": 400,
+    "field_usnd": "",
+    "field_uspa": "",
+    "field_ussi": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+    "field_ustr": 15,
+    "field_utpr": "",
+    "acquisition_range": 700.0,
+    "movement_speed": 290,
+    "hero_abilities": ""
   },
   "h004": {
     "name": "Dummy RAIDEN",
@@ -389,7 +448,7 @@
     "agility_per_level": 1.75,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.7,
+    "intelligence_per_level": 1.7000000476837158,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -431,7 +490,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A01J,A01K,A01N,A01P,A01X"
+    "hero_abilities": ""
   },
   "H00A": {
     "name": "Giyu Tomioka",
@@ -439,7 +498,7 @@
     "tooltip": "Giyu Tomioka",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Tomioka_Icon.blp",
-    "agility_per_level": 1.85,
+    "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.75,
@@ -484,7 +543,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 310,
-    "hero_abilities": "A021,A022,A023,A024,A025"
+    "hero_abilities": ""
   },
   "h00A": {
     "name": "Shield Bar Dummy",
@@ -524,7 +583,7 @@
     "tooltip": "Artoria Pendragon (Alter)",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_AlterSaber_Icon.blp",
-    "agility_per_level": 1.8,
+    "agility_per_level": 1.7999999523162842,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.2000000476837158,
@@ -533,7 +592,7 @@
     "priority": 0,
     "proper_names": "Saber Servant of Sakura Matou",
     "selection_scale": 3.0,
-    "strength_per_level": 2.05,
+    "strength_per_level": 2.049999952316284,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -569,7 +628,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A01F,A05F,A029,A02A,A02B"
+    "hero_abilities": ""
   },
   "h00C": {
     "name": "25 lvl",
@@ -715,7 +774,7 @@
     "field_ustr": 30,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A01F,A02F,A029,A02A,A02B",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
   },
   "h00G": {
@@ -749,7 +808,7 @@
     "tooltip": "Erza Scarlet",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Erza_Icon.blp",
-    "agility_per_level": 1.8,
+    "agility_per_level": 1.7999999523162842,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.600000023841858,
@@ -758,7 +817,7 @@
     "priority": 0,
     "proper_names": "S-tier Mage",
     "selection_scale": 3.0,
-    "strength_per_level": 1.8,
+    "strength_per_level": 1.7999999523162842,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -794,7 +853,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A02V,A02W,A02X,A02Y,A02Z",
+    "hero_abilities": "",
     "editor_suffix": "Base"
   },
   "H00I": {
@@ -848,7 +907,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "Q Fire"
   },
   "H00J": {
@@ -902,7 +961,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "W Water"
   },
   "H00K": {
@@ -956,7 +1015,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "E Lightning"
   },
   "H00L": {
@@ -1010,7 +1069,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "R Kimono"
   },
   "H00M": {
@@ -1064,7 +1123,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "T Knight"
   },
   "h00N": {
@@ -1211,7 +1270,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "G1 Nakagami"
   },
   "H00R": {
@@ -1265,7 +1324,7 @@
     "field_ustr": 25,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "G2 Fairy"
   },
   "h00S": {
@@ -1347,7 +1406,7 @@
     "priority": 0,
     "proper_names": "Head-Captain of the Gotei 13",
     "selection_scale": 3.0,
-    "strength_per_level": 1.9,
+    "strength_per_level": 1.899999976158142,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -1383,7 +1442,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A050,A051,A052,A053,A054"
+    "hero_abilities": ""
   },
   "h00V": {
     "name": "Kyoraku Sakuranoske Dummy",
@@ -1531,7 +1590,7 @@
     "agility_per_level": 1.75,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 2.1,
+    "intelligence_per_level": 2.0999999046325684,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -1573,7 +1632,7 @@
     "field_ustr": 10,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A05I,A05J,A05K,A05L,A05M"
+    "hero_abilities": ""
   },
   "h011": {
     "name": "35 lvl",
@@ -1859,7 +1918,7 @@
     "agility_per_level": 1.600000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.8,
+    "intelligence_per_level": 1.7999999523162842,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -1908,7 +1967,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 300,
-    "hero_abilities": "A05Z,A060,A09S,A062,A063"
+    "hero_abilities": ""
   },
   "H018": {
     "name": "Yuzuriha Inori",
@@ -1968,7 +2027,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 300,
-    "hero_abilities": "A05I,A05J,A05K,A05L,A05M",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
   },
   "h019": {
@@ -2008,7 +2067,7 @@
     "tooltip": "Sakazuki Akainu",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Akainu_Icon.blp",
-    "agility_per_level": 1.9,
+    "agility_per_level": 1.899999976158142,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.2999999523162842,
@@ -2017,7 +2076,7 @@
     "priority": 0,
     "proper_names": "Fleet Admiral of the Marines",
     "selection_scale": 3.0,
-    "strength_per_level": 1.95,
+    "strength_per_level": 1.9500000476837158,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -2053,7 +2112,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A06V,A06W,A06X,A06Y,A06Z"
+    "hero_abilities": ""
   },
   "H01B": {
     "name": "Okarun",
@@ -2066,7 +2125,7 @@
     "animation_walk_speed": 210.0,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.8,
+    "intelligence_per_level": 1.7999999523162842,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -2108,7 +2167,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A077,A078,A079,A07A,A07B"
+    "hero_abilities": ""
   },
   "H01C": {
     "name": "Neuvillette",
@@ -2119,7 +2178,7 @@
     "agility_per_level": 1.75,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.6,
+    "intelligence_per_level": 1.600000023841858,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -2161,7 +2220,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 310,
-    "hero_abilities": "A07R,A07S,A07T,A07U,A07V"
+    "hero_abilities": ""
   },
   "H01D": {
     "name": "Sawada Tsunayoshi",
@@ -2169,7 +2228,7 @@
     "tooltip": "Sawada Tsunayoshi",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Tsuna_Icon.blp",
-    "agility_per_level": 2.15,
+    "agility_per_level": 2.1500000953674316,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.649999976158142,
@@ -2214,7 +2273,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A082,A083,A085,A086,A087"
+    "hero_abilities": ""
   },
   "h01E": {
     "name": "End of G ability",
@@ -2298,7 +2357,7 @@
     "field_ustr": 10,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A082,A083,A085,A086,A087",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
   },
   "H01G": {
@@ -2307,7 +2366,7 @@
     "tooltip": "Bazz B",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_BazzB_Icon.blp",
-    "agility_per_level": 2.45,
+    "agility_per_level": 2.450000047683716,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.149999976158142,
@@ -2351,7 +2410,7 @@
     "field_ussi": "ReplaceableTextures\\CommandButtons\\BTNHero_BazzB_Icon.blp",
     "field_ustr": 20,
     "field_utpr": "",
-    "hero_abilities": "A08M,A08N,A08O,A08P,A08Q"
+    "hero_abilities": ""
   },
   "H01H": {
     "name": "Yamamoto Takeshi",
@@ -2359,7 +2418,7 @@
     "tooltip": "Yamamoto Takeshi",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Takeshi_Icon.blp",
-    "agility_per_level": 1.95,
+    "agility_per_level": 1.9500000476837158,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.399999976158142,
@@ -2404,7 +2463,7 @@
     "field_ustr": 18,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A08S,A08T,A08U,A08V,A08W"
+    "hero_abilities": ""
   },
   "H01I": {
     "name": "Yamamoto Takeshi",
@@ -2457,7 +2516,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A08S,A08T,A08U,A08V,A08W",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
   },
   "h01J": {
@@ -2542,7 +2601,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A09D,A09F,A09G,A09H,A09I"
+    "hero_abilities": ""
   },
   "h01L": {
     "name": "Shiki Dummy",
@@ -2585,7 +2644,7 @@
     "animation_walk_speed": 350.0,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.8,
+    "intelligence_per_level": 1.7999999523162842,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -2627,7 +2686,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 275,
-    "hero_abilities": "A09V,A09W,A09Y,A0A0,A09Z"
+    "hero_abilities": ""
   },
   "H01N": {
     "name": "Rimuru Tempest",
@@ -2680,7 +2739,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 275,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "2"
   },
   "H01O": {
@@ -2734,7 +2793,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 275,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "3"
   },
   "H01P": {
@@ -2743,7 +2802,7 @@
     "tooltip": "Harribel Tiburon",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Harribel_Icon.blp",
-    "agility_per_level": 2.4,
+    "agility_per_level": 2.4000000953674316,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.2000000476837158,
@@ -2788,7 +2847,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A0AM,A0AN,A0AO,A0AP,A0AR"
+    "hero_abilities": ""
   },
   "H01Q": {
     "name": "Harribel Tiburon",
@@ -2841,7 +2900,7 @@
     "field_ustr": 13,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A00E,A00F,A00G,A00H,A00I",
+    "hero_abilities": "",
     "editor_suffix": "2"
   },
   "H01R": {
@@ -2852,7 +2911,7 @@
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Barragan_Icon.blp",
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.8,
+    "intelligence_per_level": 1.7999999523162842,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -2894,7 +2953,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A0B1,A0B2,A0B3,A0B4,A0B5"
+    "hero_abilities": ""
   },
   "H01S": {
     "name": "Barragan Luisenbarn",
@@ -2947,7 +3006,7 @@
     "field_ustr": 13,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A07R,A07S,A07T,A07U,A07V",
+    "hero_abilities": "",
     "editor_suffix": "2"
   },
   "h01T": {
@@ -3127,7 +3186,7 @@
     "field_utpr": "",
     "acquisition_range": 1200.0,
     "movement_speed": 290,
-    "hero_abilities": "A0BH,A0BI,A0BJ,A0BP,A0BL"
+    "hero_abilities": ""
   },
   "H01Y": {
     "name": "Starrk Coyote",
@@ -3180,7 +3239,7 @@
     "field_ustr": 13,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A0AM,A0AN,A0AO,A0AP,A0AR",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
   },
   "H01Z": {
@@ -3189,7 +3248,7 @@
     "tooltip": "Alucard",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Alucard_Icon.blp",
-    "agility_per_level": 1.95,
+    "agility_per_level": 1.9500000476837158,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.4500000476837158,
@@ -3242,7 +3301,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 280,
-    "hero_abilities": "A0C0,A0C2,A0C4,A0C5,A0C6"
+    "hero_abilities": ""
   },
   "H020": {
     "name": "Alucard",
@@ -3300,7 +3359,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 280,
-    "hero_abilities": "A000,A001,A002,A003,A004",
+    "hero_abilities": "",
     "editor_suffix": "Morph"
   },
   "H021": {
@@ -3309,7 +3368,7 @@
     "tooltip": "Mahoraga",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_Icon.blp",
-    "agility_per_level": 1.85,
+    "agility_per_level": 1.850000023841858,
     "animation_run_speed": 375.0,
     "animation_walk_speed": 375.0,
     "cast_back_swing": 0.0,
@@ -3356,7 +3415,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A0CD,A0CF,A0CH,A0CK,A0CL"
+    "hero_abilities": ""
   },
   "h022": {
     "name": "3 Spin of Wheel ",
@@ -3404,7 +3463,7 @@
     "priority": 0,
     "proper_names": "Beater",
     "selection_scale": 3.0,
-    "strength_per_level": 1.85,
+    "strength_per_level": 1.850000023841858,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -3440,7 +3499,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A0D3,A0D4,A0D5,A0D6,A0D8"
+    "hero_abilities": ""
   },
   "h024": {
     "name": "Kirito Dummy",
@@ -3508,7 +3567,7 @@
     "tooltip": "Bambietta",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Bambietta_Icon.blp",
-    "agility_per_level": 1.85,
+    "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.5,
@@ -3553,7 +3612,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A0DE,A0DF,A0DG,A0DH,A0DI"
+    "hero_abilities": ""
   },
   "H027": {
     "name": "Bambietta",
@@ -3606,7 +3665,7 @@
     "field_ustr": 30,
     "field_utpr": "",
     "movement_speed": 310,
-    "hero_abilities": "A0DE,A0DF,A0DG,A0DH,A0DI",
+    "hero_abilities": "",
     "editor_suffix": "2"
   },
   "H028": {
@@ -3615,7 +3674,7 @@
     "tooltip": "Asta",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Asta_Icon.blp",
-    "agility_per_level": 1.9,
+    "agility_per_level": 1.899999976158142,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.399999976158142,
@@ -3660,7 +3719,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A0DL,A0DM,A0DN,A0DO,A0DP",
+    "hero_abilities": "",
     "editor_suffix": "Base"
   },
   "h029": {
@@ -3745,7 +3804,7 @@
     "field_ustr": 10,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A0E7,A0E8,A0E9,A0EA,A0EB"
+    "hero_abilities": ""
   },
   "H02B": {
     "name": "Brandish",
@@ -3756,7 +3815,7 @@
     "agility_per_level": 1.25,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 2.1,
+    "intelligence_per_level": 2.0999999046325684,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -3798,7 +3857,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 300,
-    "hero_abilities": "A0EH,A0EI,A0EJ,A0EK,A0EL"
+    "hero_abilities": ""
   },
   "H02C": {
     "name": "Laxus Dreyar",
@@ -3814,7 +3873,7 @@
     "priority": 0,
     "proper_names": "Lightning Dragon Slayer",
     "selection_scale": 3.0,
-    "strength_per_level": 2.15,
+    "strength_per_level": 2.1500000953674316,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -3846,10 +3905,9 @@
     "field_usnd": "",
     "field_uspa": "",
     "field_ussi": "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_Icon.blp",
-    "field_ustr": 22,
     "field_utpr": "",
     "movement_speed": 290,
-    "hero_abilities": "A0ES,A0ET,A0EV,A0EW,A0EX"
+    "hero_abilities": ""
   },
   "h02D": {
     "name": "Need ally around take 1000 or more damage",
@@ -3891,7 +3949,7 @@
     "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.6,
+    "intelligence_per_level": 1.600000023841858,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -3941,7 +3999,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 290,
-    "hero_abilities": "A0FH,A0FK,A0FO,A0FR,A0FT"
+    "hero_abilities": ""
   },
   "h02F": {
     "name": "Undead Knight",
@@ -4040,7 +4098,7 @@
     "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
-    "intelligence_per_level": 1.85,
+    "intelligence_per_level": 1.850000023841858,
     "mana_regeneration": 1.0,
     "primary_attribute": "INT",
     "priority": 0,
@@ -4090,7 +4148,7 @@
     "field_utpr": "",
     "acquisition_range": 700.0,
     "movement_speed": 290,
-    "hero_abilities": "A0GK,A0GN,A0GP,A0GQ,A0GR"
+    "hero_abilities": ""
   },
   "h02I": {
     "name": "Height of Magic: Golem",
@@ -4199,7 +4257,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 330,
-    "hero_abilities": "A0GY,A0H1,A0H3,A0H4,A0H5"
+    "hero_abilities": ""
   },
   "H02K": {
     "name": "Milim Nava",
@@ -4207,7 +4265,7 @@
     "tooltip": "Milim Nava",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Milim_Icon.blp",
-    "agility_per_level": 1.9,
+    "agility_per_level": 1.899999976158142,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.600000023841858,
@@ -4216,7 +4274,7 @@
     "priority": 0,
     "proper_names": "Destroyer",
     "selection_scale": 3.0,
-    "strength_per_level": 1.85,
+    "strength_per_level": 1.850000023841858,
     "turn_rate": 1.75,
     "weapon_if_attack_targets_allowed": "debris,ground,item,structure,ward",
     "weapon_if_attack_weapon_sound": "MetalMediumSlice",
@@ -4252,7 +4310,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A0HG,A0HH,A0HJ,A0HK,A0HL"
+    "hero_abilities": ""
   },
   "H02L": {
     "name": "Milim Nava",
@@ -4305,7 +4363,7 @@
     "field_ustr": 20,
     "field_utpr": "",
     "movement_speed": 280,
-    "hero_abilities": "A0HG,A0HH,A0HJ,A0HK,A0HL",
+    "hero_abilities": "",
     "editor_suffix": "2"
   },
   "H02M": {
@@ -4314,7 +4372,7 @@
     "tooltip": "Crocodile",
     "extended_tooltip": "",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Crocodile_Icon.blp",
-    "agility_per_level": 1.85,
+    "agility_per_level": 1.850000023841858,
     "cast_back_swing": 0.0,
     "cast_point": 0.0,
     "intelligence_per_level": 1.75,
@@ -4359,7 +4417,7 @@
     "field_ustr": 15,
     "field_utpr": "",
     "movement_speed": 310,
-    "hero_abilities": "A0I7,A0I8,A0I9,A0IA,A0IB"
+    "hero_abilities": ""
   },
   "h02N": {
     "name": "Dummy Train Thomas",

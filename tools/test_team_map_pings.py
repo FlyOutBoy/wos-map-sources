@@ -74,6 +74,8 @@ class TeamMapPings(unittest.TestCase):
             'GetRectMaxX':lambda r:1000, 'GetRectMaxY':lambda r:1000,
             'GetCameraBoundMinX':lambda:-1000, 'GetCameraBoundMinY':lambda:-1000,
             'GetCameraBoundMaxX':lambda:1000, 'GetCameraBoundMaxY':lambda:1000,
+            # GearSystems projection (whole map / zoomed area), map -1000..1000 here.
+            'WOS_MiniFracX':lambda x:(x + 1000) / 2000, 'WOS_MiniFracY':lambda y:(y + 1000) / 2000,
             'BlzGetTriggerSyncData':lambda:self.data, 'StringLength':len, 'SubString':lambda s,a,b:s[a:b],
             'S2I':lambda s:int(s) if s.lstrip('-').isdigit() else 0, 'S2R':float,
             'R2SW':lambda v,w,p:f'{v:.{p}f}', 'R2S':str, 'I2S':str,

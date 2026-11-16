@@ -23,14 +23,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     // Справа от строк, где используются глобалы настроек, в комментарии написаны их значения.
     //
     // AltairTable (своя хеш-таблица) на герое: 0 AltairHero, 2 AltairR (запас копий), 3 AltairT, 4 AltairF,
-    //   5 AltairSE, 6 AltairSR, 7 AltairST, 9 AltairWAura; на любом юните: 1 AltairWBlock, 8 номер залпа R, который его уже задел.
+    //   5 AltairSE, 6 AltairSR, 7 AltairST, 9 AltairWAura; на любом юните: 8 номер залпа R, который его уже задел.
     // Тип урона (typedmg, как в DmgSys): 0 атака, 1 магический, 2 физический, остальное — чистый.
     // =====================================================================================================
     globals
         // ==================== ТИК ГЕРОЯ (как у Tomioka) ====================
-        // Номера k: 0 AltairSword, 1 AltairQBullet, 2 AltairQ, 3 AltairW, 4 AltairWBlock, 5 AltairE, 6 AltairRVolley,
-        //           7 AltairRCopy, 8 AltairR, 9 AltairT, 10 AltairF, 11 AltairFReflect, 12 AltairSQ, 13 AltairSE,
-        //           14 AltairSR, 15 AltairSTSword, 16 AltairST, 17 AltairHero, 18 AltairVoice, 19 AltairWAura, 20 AltairSW.
+        // Номера k: 0 AltairSword, 1 AltairQBullet, 2 AltairQ, 3 AltairW, 5 AltairE, 6 AltairRVolley,
+        //           7 AltairRCopy, 8 AltairR, 9 AltairT, 10 AltairF, 12 AltairSQ, 13 AltairSE,
+        //           14 AltairSR, 15 AltairSTSword, 16 AltairST, 17 AltairHero (+ AltairTrain_Watch), 18 AltairVoice, 19 AltairWAura,
+        //           20 AltairTrain (восстановленный E поезд), 21 AltairWCounter (меч щита W). GW и мечи GW — на своих таймерах (t_AltairGW, t_AltairGW_Blade).
         private timer AltairTick_Timer = CreateTimer()
         private boolean array AltairTick_Active
         private integer AltairTick_Users = 0
@@ -81,27 +82,34 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairW_DamageIntStep = 0.4
         real AltairW_DamageStatic = 50.0
         real AltairW_DamageStaticStep = 25.0
-        // После прибытия W (к союзнику или врагу) на AltairW2_Window секунд кнопка W меняется на W2 — барьер.
-        // W2: Altair AltairW_AuraTime секунд на паузе под щитом (KEY_SHIELD, как Laxus T — надпись Shield в статах),
-        //     барьер вокруг неё бьёт врагов и выталкивает их к краю (на краю урон продолжается).
-        integer AltairW2_ID = 'A169' // вторая кнопка W (без цели), создаёт tools/stage_altair_rework.py
-        real AltairW2_Window = 4.0 // сколько секунд после прибытия W можно нажать W2
-        integer AltairW_BuffSpell_ID = 'A167' // даммик (Bloodlust без бонусов): бафф B076 на Altair на 1.5 с (барьер W2)
-        integer AltairW_Buff_ID = 'B076'
-        integer AltairW_DebuffSpell_ID = 'A168' // даммик (Slow без замедления): дебафф B077 на враге, 5 ур. = 3..7 с
-        integer AltairW_Debuff_ID = 'B077' // пока висит — новые баффы и щиты врага стираются каждые AltairW_ErasePeriod
-        real AltairW_AuraScale = 2.2 // размер модели барьера (было 1.0 — барьер выглядел в 2.2 раза меньше)
-        real AltairW_AuraHeight = 0.0
-        real AltairW_AuraTime = 1.5 // барьер: пауза + щит (блок всего урона) + урон/отталкивание
-        real AltairW_AuraAoe = 350.0 // радиус барьера вокруг Altair
-        real AltairW_AuraEdge = 40.0 // врагов выталкивает до AltairW_AuraAoe - AltairW_AuraEdge (остаются внутри радиуса урона)
-        real AltairW_AuraPushSpeed = 900.0 // скорость выталкивания к краю
-        real AltairW_AuraPeriod = 0.25 // импульс урона: 1.5 / 0.25 = 6 импульсов
-        real AltairW_AuraDamageIntBase = 1.5 // урон за весь барьер: Int x (1.5 + 0.3/ур.) + 75 + 25/ур. маг.
-        real AltairW_AuraDamageIntStep = 0.3
-        real AltairW_AuraDamageStatic = 75.0
-        real AltairW_AuraDamageStaticStep = 25.0
-        real AltairW_ErasePeriod = 1.0
+        // Эффекты рывка W (даммики: анимация по индексу работает только у юнита).
+        constant string AltairW_FxModel = "war3mapImported\\wos_YC_HiyukiSprint.mdx"
+        constant real AltairW_FxHeight = 50.0
+        real AltairW_FxBack = 700.0 // на сколько позади цели (со стороны Altair) появляется летящий эффект
+        real AltairW_FxSpeed = 3500.0 // скорость полёта эффекта к цели
+        constant string AltairW_Fx2Model = "war3mapImported\\wos_file00000354.mdx"
+        real AltairW_Fx2Back = 350.0
+        real AltairW_Fx2Time = 1.5 // сколько живёт второй эффект
+        constant integer AltairW_ShieldSpell_ID = 'A167'
+        constant integer AltairW_ShieldBuff_ID = 'B076'
+        constant real AltairW_ShieldMinDamage = 100.0
+        integer AltairW_DebuffSpell_ID = 'A168' // даммик (Slow без замедления): УСИЛЕННЫЙ дебафф B077 с 35 ур. героя, 3 с на всех уровнях
+        integer AltairW_Debuff_ID = 'B077' // пока висит — позитивные баффы и щиты врага стираются каждые AltairW_ErasePeriod
+        real AltairW_ErasePeriod = 0.1 // «постоянно»
+        integer AltairW_EnhancedLevel = 35 // с этого уровня героя Ninth Movement вешает B077
+        real AltairW_EnhancedTime = 3.0 // длительность B077 (задана в объекте A168; здесь для справки)
+        integer AltairW_PierceSpell_ID = 'A188' // даммик (Curse, как Toji T): дебафф B07D, 3..7 с по уровню W, снимается диспелом
+        integer AltairW_Pierce_ID = 'B07D' // пока висит — все щиты цели пробиваются на 100% (LustSin в Systems2 профиля)
+        // Щит союзника B076 (3 с): враг, ударивший союзника под щитом, получает падающий меч и урон через задержку.
+        constant string AltairW_CounterModel = "war3mapImported\\wos_Moon_texiao_jundaozhouyu_01.mdl"
+        real AltairW_CounterDelay = 0.4 // задержка урона = падение меча в модели; подгоняется
+        real AltairW_CounterScale = 1.0
+        real AltairW_CounterCooldown = 0.5 // один и тот же враг получает меч не чаще раза в 0.5 с
+        private integer AltairW_CounterKey = StringHash("altair w counter") // IntegerCdKey на враге
+        real AltairW_CounterIntBase = 1.0 // урон меча: Int x (1 + 0.2/ур.) + 50 + 25/ур. маг.
+        real AltairW_CounterIntStep = 0.2
+        real AltairW_CounterStatic = 50.0
+        real AltairW_CounterStaticStep = 25.0
 
         // ==================== E: Outline Origin (Holopsicon) ====================
         integer AltairE_ID = 'A120'
@@ -114,9 +122,22 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairE_StartTime = 0.27 // на этой секунде ОДИН импульс: урон, -КД, воскрешение декора (было 0.42)
         real AltairE_UnpauseTime = 0.42 // на этой секунде Altair снова управляема (раньше — только в конце)
         real AltairE_EndTime = 0.6 // death-анимация купола и конец (было 1.02)
-        real AltairE_SphereScale = 1
-        real AltairE_SphereHeight = 60.0 // купол приподнят над землёй
+        real AltairE_SphereScale = 1.25
+        real AltairE_SphereHeight = 125.0 // купол приподнят над землёй
         real AltairE_BlockerRadius = 400.0 // юниты в этом радиусе от декора убираются на миг, чтобы декор воскрес
+        // Поезд RoundEnd: сошедший с рельсов (не у конца тоннеля) запоминается, E в круге восстанавливает его (AltairTrain).
+        real AltairE_TrainScanPeriod = 0.15 // как часто ищутся поезда (юниты нейтрала h00G / h02N)
+        real AltairE_TrainWreckTime = 60.0 // сколько секунд E может вернуть сошедший поезд
+        real AltairE_TrainStartSpeed = 1.0 // как у RoundEnd: старт 1, +0.5 за тик, максимум 75
+        real AltairE_TrainAccel = 0.5
+        real AltairE_TrainMaxSpeed = 75.0
+        real AltairE_TrainMaxTime = 10.0 // RoundEnd rmax
+        real AltairE_TrainFront = 550.0 // центр удара — на 550 впереди поезда
+        real AltairE_TrainHitAoe = 275.0
+        real AltairE_TrainStun = 1.5
+        real AltairE_TrainPush = 15.0
+        real AltairE_TrainBlastAoe = 650.0 // взрыв в конце тоннеля / при сходе
+        real AltairE_TrainEndCheck = 580.0 // впереди непроходимо на этой дистанции — конец тоннеля
         // Сломанный декор, найденный в круге E (заполняет AltairE.AltairE_CollectDeadDecor).
         private destructable array AltairEDead
         private integer AltairEDeadCount = 0
@@ -130,6 +151,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairR_Aoe = 600.0 // радиус маркера 1-го каста
         real AltairR_Window = 30.0 // сколько ждёт 2-й каст
         real AltairR_Cooldown = 16.0 // КД после залпа (или если окно истекло с копиями)
+        real AltairR_EmptyCooldown = 5.0 // КД, если в маркере нечего копировать
         // Классы декора: 1 мелочь, 2 средний (машины, деревья), 3 небольшие здания, 4 большие здания, 5 поезд.
         integer array AltairR_MaxCopies // по уровню R (Init): 3/4/5/6/7 копий
         integer array AltairR_MaxClass // по уровню R (Init): 1/2/3/3/4 — до какого класса можно забрать
@@ -143,21 +165,22 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairR_DamageInt = 1.0 // + Int x 1 к урону взрыва любой копии
         real array AltairR_ContactInt // по уровню R (Init): 2.5/3.0/3.5/4.0/4.5 x Int при касании в полёте
         integer AltairR_VolleySerial = 0 // номер залпа: AltairTable[враг][8] = последний залп, что его задел
-        real AltairR_GateAt = 0.24 // R3: на этой секунде залпа появляется круг портала
-        real AltairR_FirstShotAt = 0.3 // R3: первая копия...
-        real AltairR_FireInterval = 0.06 // ...потом по одной каждые 0.06 с
+        real AltairR_GateAt = 0.03 // R3: круг портала — в первом тике залпа (было 0.24 — копии ждали 0.6-0.9 с)
+        real AltairR_FormAt = 0.03 // R3: все копии появляются в портале одновременно, сразу
         real AltairR_SpawnBack = 150.0 // R4: копия появляется за спиной Altair
         real AltairR_SpawnBackRandom = 60.0
         real AltairR_EmergeForward = 50.0 // R4: и выдвигается вперёд из портала
-        real AltairR_EmergeTime = 0.15
-        real AltairR_LaunchAt = 0.3 // R5: возраст копии, когда она вылетает
-        real AltairR_LaunchRandom = 0.06
-        real AltairR_MinHitArea = 400.0 // минимальная ширина пути и радиус взрыва любой копии
+        real AltairR_EmergeTime = 0.09
+        real AltairR_LaunchAt = 0.12 // R5: возраст копии, когда она вылетает (все разом)
+        real AltairR_MinHitArea = 450.0 // минимальный радиус взрыва копии
+        real AltairR_MinPathWidth = 475.0 // минимальный радиус захвата вдоль пути
+        private constant real AltairR_CarryBehind = 120.0
+        private constant real AltairR_CarrySideStep = 16.0
         real AltairR_LaneStep = 200.0 // промежуток между соседними копиями поперёк
         real AltairR_PairOffset = 60.0 // пара «перегруз» (бочка + автомат) летит в 60 друг от друга
         real AltairR_ArenaAoe = 900.0 // арена B00I: радиус взрыва
-        real AltairR_ArenaWidth = 550.0 // арена B00I: ширина пути
-        real AltairR_AccelTime = 0.15 // R6: разгон после вылета
+        real AltairR_ArenaWidth = 600.0 // арена B00I: ширина пути
+        real AltairR_AccelTime = 0.06 // R6: разгон после вылета
         real AltairR_ThrowSpeed = 2600.0
         real AltairR_ThrowSpeedRandom = 200.0
         real AltairR_AngleRandom = 0.0 // градусы разброса направления (0 = все параллельно)
@@ -167,7 +190,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairR_TreeTilt = 0.35
         real AltairR_SmallSpin = 7.0
         real AltairR_MediumSpin = 4.0
-        real AltairR_DragStep = 14.0 // тяжёлые копии тащат врагов на N за тик
         real AltairR_DecorSmall = 20.0 // урон по декору классов 1-2
         real AltairR_DecorHeavy = 100.0 // урон по декору классов 3-5
         real AltairR_PortalHeight = 400.0
@@ -190,8 +212,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairR_PortalMaxHeight = 560.0
         real AltairR_HeavyLiftMin = 150.0 // классы 3-5 появляются выше
         real AltairR_HeavyLiftMax = 200.0
-        real AltairR_HitPush = 280.0 // R6: толчок MUE при касании в полёте
-        real AltairR_HitPushTime = 0.3
+        real AltairR_HitPush = 450.0 // R6: толчок MUE при касании в полёте
+        real AltairR_HitPushTime = 0.36
         real AltairR_HeavyTilt = 0.12
         real AltairR_LaunchScale = 0.7 // размер копии в портале (x размер объекта)
         real AltairR_FlightScale = 1.1 // размер в полёте
@@ -224,7 +246,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairT_ID = 'A122'
         real AltairT_Aoe = 300.0 // радиус, из которого портал затягивает при открытии
         real AltairT_Decor = 50.0 // урон по декору в секунду вокруг открытого портала
-        real AltairT_EnterRadius = 220.0 // подошёл к открытому порталу ближе — входит (было 140)
+        real AltairT_EnterRadius = 150.0 // подошёл к открытому порталу ближе — входит (было 140)
         integer AltairT_MaxMembers = 4
         real AltairT_Duration = 20.0
         real AltairT_DurationLevel35 = 5.0 // с 35 уровня +5 с (итого 25)
@@ -236,6 +258,16 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairT_PortalHeight = 690.0 // центр вертикального диска (было 230 при 3.2)
         real AltairT_GateScale = 1.92 // зеркальные врата внутри реалма остались прежними (3.2 x 0.6)
         real AltairT_GateHeight = 230.0
+        constant string AltairT_Gate2Model = "war3mapImported\\wos_ZK_LM_BL_XWXL10.mdl" // второй эффект врат (эффект, не даммик); гаснет при закрытии
+        real AltairT_Gate2Height = 400.0
+        real AltairT_PortalEffScale = 1.275 // портал и врата wos_portal_divine1: было 1.5, на 15% меньше
+        constant string AltairT_Gate3Model = "war3mapImported\\wos_YC_BlackHole.mdl" // третий эффект врат
+        real AltairT_Gate3Height = 375.0
+        real AltairT_Gate3Scale = 3.0
+        real AltairT_Gate2Back = 25.0 // второй эффект врат сдвинут на 25 назад (от точки каста к Altair)
+        real AltairT_RelocateFade = 0.5 // перенос: старые эффекты гаснут за 0.5, новые проявляются за 0.5
+        boolean AltairT_SelfCanEnter = false // может ли сама Altair войти в свой портал (по умолчанию нет)
+        integer AltairTClose_ID = 'A18A' // кнопка «закрыть реалм» на месте G, пока реалм открыт (G без стаков нажать нельзя)
         // Иной мир: правый нижний угол арены TEST, обнесён непроходимой границей (строится в AltairT_BuildRealm).
         real AltairT_RealmMinX = 1920.0
         real AltairT_RealmMinY = -3392.0
@@ -249,20 +281,26 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairF_BuffSpell_ID = 'A166' // способность-даммик (Bloodlust без бонусов): вешает бафф на Altair
         integer AltairF_Buff_ID = 'B075' // бафф F: пока он висит, F работает
         real AltairF_Duration = 6.0 // длительность баффа (задана в объекте A166; здесь для справки)
-        real AltairF_MinDamage = 200.0 // срабатывает только на удар от 200 урона
-        real AltairF_Reflect = 1.0 // доля урона, которую получают обратно (100%)
-        real AltairF_ModelScale = 0.28
-        integer AltairF_Swords = 5 // мечей в отражении
-        real AltairF_SwordSpeed = 1800.0
+        constant real AltairF_MinDamage = 150.0
+        constant real AltairF_Reflect = 1.0
+        constant real AltairF_DamagePerSword = 20.0
+        constant integer AltairF_Swords = 7
+        constant real AltairF_SwordMinStep = 60.0
+        constant real AltairF_SwordMaxStep = 100.0
+        constant real AltairF_TurnTime = 0.30
+        constant real AltairF_FlightTime = 1.5
+        constant string AltairF_SwordModel = "war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdx"
 
         // ==================== G: Meta Change (Holopsicon -> Sword Princess) ====================
         integer AltairG_ID = 'A124'
         integer AltairG_BurstBlades = 12 // мечей разлетается при смене формы
+        integer AltairG_RequiredStacks = 3 // G серая (BlzUnitDisableAbility), пока стаков меньше; = AltairSQ_Cost (ставит Init)
+        integer AltairG_EnterStacks = 6 // стаки за вход в Sword Princess
 
         // ==================== SQ: Sword Rush ====================
         integer AltairSQ_ID = 'A125'
         integer AltairSQ_Cost = 3
-        real AltairSQ_Range = 700.0
+        real AltairSQ_Range = 1100.0
         real AltairSQ_Speed = 2400.0
         real AltairSQ_Width = 150.0
         real AltairSQ_Decor = 20.0
@@ -270,17 +308,27 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairSQ_DamageIntStep = 0.2
         real AltairSQ_DamageAtk = 1.0
 
-        // ==================== SW: Sword Storm ====================
+        // ==================== GW: Sword Volley (кнопка SW) ====================
         integer AltairSW_ID = 'A126'
         integer AltairSW_Cost = 6
-        integer AltairSW_Swords = 8 // мечей разом, одним залпом
-        real AltairSW_Cone = 80.0 // градусы между крайними мечами (±40 от направления)
-        real AltairSW_Range = 1000.0
-        real AltairSW_Speed = 1800.0
-        real AltairSW_Width = 110.0
-        real AltairSW_Decor = 20.0
-        real AltairSW_DamageInt = 0.9 // урон КАЖДОГО меча: Int x 0.9 (как атака); мечи бьют независимо
-        real AltairSW_Pause = 0.3 // пауза кастера при залпе
+        boolean AltairGW_IsInvul = false
+        real AltairGW_CastTime = 0.66 // залп: все мечи вылетают разом
+        real AltairGW_AppearTime = 0.21 // мечи проявляются (ColorEffDummy4) вместе с первым шариком заряда
+        integer AltairGW_Swords = 7 // мечей в залпе
+        real AltairGW_Spread = 9.5 // градусы между соседними мечами
+        real AltairGW_DamageIntBase = 0.35 // урон КАЖДОГО меча: Int x (0.35 + 0.15/ур.) + 25; мечи бьют независимо
+        real AltairGW_DamageIntStep = 0.15
+        real AltairGW_DamageStatic = 25.0
+        real AltairGW_Stun = 0.3 // стан от каждого меча
+        real AltairGW_Aoe = 190.0 // касание врага в полёте: меч останавливается и взрывается
+        real AltairGW_Aoe2 = 450.0 // взрыв: урон, стан и Stampede на задетых
+        real AltairGW_RangeBase = 1000.0
+        real AltairGW_RangeStep = 100.0
+        real AltairGW_Move = 125.0 // шаг меча за тик 0.03 (одинаковый — залп летит ровным строем)
+        real AltairGW_BladeTime = 2.9
+        real AltairGW_Decor = 20.0
+        real AltairGW_ExplosionDecor = 30.0
+        private group AltairGW_Targets = CreateGroup()
 
         // ==================== SE: Spinning Swords ====================
         integer AltairSE_ID = 'A127'
@@ -288,27 +336,38 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairSE_CostStep = 2
         integer AltairSE_CostMax = 6
         integer AltairSE_MaxStacks = 6 // стаки = число нажатий, на кнопке «1/6», «2/6»...
-        real AltairSE_Duration = 3.0 // кольцо живёт 3 с; пересоздание сбрасывает отсчёт в 0
-        real AltairSE_Period = 0.25 // урон каждые N секунд
+        real AltairSE_Duration = 4.0 // кольцо живёт 4 с; пересоздание сбрасывает отсчёт в 0
+        real AltairSE_Period = 0.25 // урон каждые N секунд на 1 стаке
+        real AltairSE_PeriodCut = 0.1 // окно урона короче на 10% за каждый стак после первого
         real AltairSE_Aoe = 300.0
         real AltairSE_Decor = 30.0
         real AltairSE_Radius = 260.0 // радиус кольца мечей (модель jundaoluopan_02: 857 при scale 1)
-        real AltairSE_Height = 40.0
-        real AltairSE_SpinStep = 0.3 // скорость анимации кольца: 1 + 0.3 за стак (x2.5 на 6 стаках)
+        private constant real AltairSE_SpinSpeed = 0.6
+        private constant real AltairSE_ExtraRingScale = 0.85 // кольца 3-го и 5-го стака на 15% меньше основы
+        private constant real AltairSE_RingYawStep = 17.0
         real AltairSE_PowerStep = 0.2 // сила: x1 + 0.2 за стак (x2 на 6 стаках)
         real AltairSE_DamageIntBase = 0.3 // урон за удар: Int x (0.3 + 0.05/ур.) + атака x 0.15
         real AltairSE_DamageIntStep = 0.05
         real AltairSE_DamageAtk = 0.15
+        integer AltairSE_DebuffSpell_ID = 'A189' // даммик (Cripple): атака врага, ударившего Altair, -30/40/50/60/70% на 3 с (B07E)
+        integer AltairSE_Debuff_ID = 'B07E'
+        private integer AltairSE_DebuffKey = StringHash("altair se debuff") // IntegerCdKey на враге: дебафф не чаще раза в 0.5 с
 
         // ==================== SR: Shield of Swords ====================
         integer AltairSR_ID = 'A128'
         integer AltairSR_Cost = 8
         real AltairSR_Duration = 2.0 // колесо мечей крутится перед Altair 2 с; она на паузе и неуязвима; S — отмена
-        real AltairSR_Front = 150.0 // колесо стоит на этой дистанции перед Altair
-        real AltairSR_Radius = 230.0 // радиус колеса (модель jundaoluopan_02: 857 при scale 1)
+        real AltairSR_Front = 240.0 // колесо выезжает из Altair и останавливается на этой дистанции (было 165, +75)
+        integer AltairSR_Anim = 6 // анимация Altair на время щита
+        real AltairSR_AnimSlowAt = 0.75 // через столько секунд анимация замедляется...
+        real AltairSR_AnimSlowScale = 0.05 // ...до 5%; в конце скорость 1
+        real AltairSR_Radius = 291.0 // радиус колеса (модель jundaoluopan_02: 857 при scale 1); +12% к 260
+        real AltairSR_FadeTime = 0.3 // колесо проявляется за это время
+        real AltairSR_SlideTime = 0.3 // колесо выезжает на AltairSR_Front за первую половину щита и стоит
+        real AltairSR_AoeBack = 60.0 // урон достаёт от мечей колеса до чуть-чуть за спиной Altair
         real AltairSR_WheelHeight = 250.0 // высота центра колеса
         real AltairSR_SpinScale = 1.5 // скорость анимации колеса
-        real AltairSR_Aoe = 260.0 // радиус урона перед Altair (центр — AltairSR_Front + 50)
+        real AltairSR_Aoe = 60.0 // запас радиуса урона за колесом (толщина мечей)
         real AltairSR_Period = 0.3
         real AltairSR_Decor = 20.0
         real AltairSR_DamageInt = 0.15 // урон за удар: Int x 0.15 + атака x 0.1
@@ -320,27 +379,43 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairST_ID = 'A129'
         integer AltairST_Cost = 30
         real AltairST_Duration = 3.0
-        real AltairST_Height = 450.0 // высота полёта Altair
-        real AltairST_RiseTime = 0.4
-        integer AltairST_Anim = 15 // анимация Altair в воздухе
-        real AltairST_Aoe = 700.0
-        real AltairST_SpawnPeriod = 0.03 // меч каждый тик: ~33 меча в секунду, ~100 за каст
-        real AltairST_SwordScale = 3.0 // модель jundaozhouyu_01_danti: сабля 61 x scale, падает с 700 x scale
-        real AltairST_FallTime = 0.3 // модель падает до земли 0.3 с — тогда урон
-        real AltairST_ImpactAoe = 160.0
+        real AltairST_Height = 800.0 // высота, на которую Altair блинкует сразу при касте
+        real AltairST_HeightWave = 25.0 // лёгкое покачивание в воздухе: 800 +- 25
+        integer AltairST_Anim = 16 // анимация Altair в воздухе
+        real AltairST_AnimSpeed = 0.8 // скорость анимации на время ST
+        real AltairST_Aoe = 850.0 // круг дождя мечей (визуал), было 700, +150
+        real AltairST_FlyTime = 0.6 // полёт к точке каста (плавное торможение); дождь и урон уже идут
+        real AltairST_RiseTime = 0.6 // плавный взлёт с земли до AltairST_Height (вместо мгновенного блинка)
+        real AltairST_GrowFrom = 500.0 // область в начале полёта, за AltairST_GrowTime растёт до AltairST_Aoe
+        real AltairST_GrowTime = 0.6
+        constant string AltairST_SoulModel = "war3mapImported\\wos_Windwalk Blue Soul.mdl" // на origin Altair на всё время ST
+        real AltairST_SoulAnimSpeed = 0.6
+        real AltairST_SpawnPeriod = 0.03 // меч каждый тик: ~33 меча в секунду, ~100 за каст (только визуал)
+        real AltairST_SwordScale = 3.0 // модель jundaozhouyu_01_danti: сабля ~60 x scale
+        real AltairST_SwordStartZ = 500.0 // меч появляется на высоте Altair + 500 и падает до земли
+        real AltairST_FallTime = 0.3 // падение до земли
+        real AltairST_SwordHold = 0.4 // сколько меч торчит в земле перед исчезновением
+        real AltairST_SoulTop = 140.0 // Blue Soul на верху меча: 48 x scale над точкой меча
+        real AltairST_SoulScale = 0.7
+        integer AltairST_SoundEvery = 3 // звук удара о землю у каждого 3-го меча
+        integer AltairST_SoundVolume = 80
+        real AltairST_DamageAoe = 850.0 // постоянный урон вокруг Altair (было 700, +150); в полёте — растущий радиус
+        real AltairST_DamagePeriod = 0.2 // урон раз в 0.2 с (15 раз за 3 с)
         real AltairST_Decor = 50.0 // в секунду по всей площади дождя
-        real AltairST_DamageInt = 0.5 // урон меча: Int x 0.5 + атака x 0.3
-        real AltairST_DamageAtk = 0.3
+        real AltairST_DamageInt = 0.9 // урон В СЕКУНДУ: Int x 0.9 + атака x 0.5 (за 3 с: Int x 2.7 + атака x 1.5)
+        real AltairST_DamageAtk = 0.5
 
         // ==================== SF: Endless Swords ====================
         integer AltairSF_ID = 'A12A'
         integer AltairSF_StackBonus = 15 // максимум стаков = уровень героя + 15 (50 на 35 уровне)
         real AltairSF_StackPeriod = 4.0 // +1 стак каждые 4 с
         integer AltairSF_DeathStacks = 8 // +8 стаков за смерть любого героя
-        real AltairSF_AttackTaken = 0.9 // тоггл: входящие атаки -10%...
+        real AltairSF_AttackTaken = 0.85 // тоггл: входящие атаки -15%...
         integer AltairSF_AttackCost = 2 // ...и каждая стоит 2 стака
-        integer AltairSF_GuardBlades = 4
+        integer AltairSF_GuardBlades = 6 // сабли вокруг Altair, ровно по углу
         real AltairSF_GuardRadius = 110.0
+        real AltairSF_GuardHeight = 120.0 // высота пивота сабли (остриё почти у земли)
+        real AltairSF_GuardPitch = 90.0 // стоймя остриём вниз (если сабли вверх остриём — поставить -90)
 
         // ==================== SG: Meta Change (Sword Princess -> Holopsicon) ====================
         integer AltairSG_ID = 'A12B'
@@ -458,114 +533,45 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         endmethod
     endstruct
 
-    // ==================== COMMON: летящий меч (SW — веер с уроном, G — разлёт без урона) ====================
-    // AltairSword_Throw  меч появляется (EffectSpawn) и летит по прямой.
-    // AltairSword_Loop   MoveEff2 каждый тик; если dmg > 0 — бьёт врагов в полосе width по одному разу
-    //                    (группа hits общая на весь каст, поэтому враг получает урон только от одного меча веера);
-    //                    в конце дистанции или на краю арены — гаснет.
-    // Сабля wos_Moon_texiao_jundaozhenlie_01_danti лежит вдоль X (остриё +X): yaw = направление острия.
-    // Модели мечей Moon (jundao): zhenlie_01_danti — одна сабля, zhenlie_01 — строй из 7 сабель,
-    //   luopan_02 — кольцо сабель (радиус 857, Stand крутится), zhouyu_01_danti — сабля падает с 700 за 0.3 с
-    //   и торчит в земле (одна анимация Death 2 с: ставить через DestroyEffect), juhe_01 — 4 сабли сходятся в точку.
+    // ==================== G: визуальные мечи при смене формы ====================
     private struct AltairSword
         private static integer array m_AltairSword
         private static integer MUI_AltairSword = -1
-        unit c
-        effect e // меч
-        real a // направление полёта (рад)
-        real speed
-        real d // пройдено
-        real dmax // дальность
-        real width // полуширина полосы урона
-        real dmg // 0 = меч только визуальный
-        group hits // общая на каст; число держателей (мечи + сам каст SW) лежит в AltairTable[группа][0]
-
-        // Ещё один держатель общей группы (меч или каст SW, пока не выпущены все волны).
-        static method AltairSword_Hold takes group whichGroup returns nothing
-            if whichGroup != null then
-                call SaveInteger(AltairTable, GetHandleId(whichGroup), 0, LoadInteger(AltairTable, GetHandleId(whichGroup), 0) + 1)
-            endif
-        endmethod
-
-        // Держатель отпустил группу; последний её удаляет.
-        static method AltairSword_Release takes group whichGroup returns nothing
-            local integer users
-            if whichGroup != null then
-                set users = LoadInteger(AltairTable, GetHandleId(whichGroup), 0) - 1
-                if users <= 0 then
-                    call RemoveSavedInteger(AltairTable, GetHandleId(whichGroup), 0)
-                    call DestroyGroup(whichGroup)
-                else
-                    call SaveInteger(AltairTable, GetHandleId(whichGroup), 0, users)
-                endif
-            endif
-        endmethod
+        effect e
+        real a
+        real d
 
         static method AltairSword_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
-            local real step
-            local unit u
+            local real step = 1200.0*0.03
             loop
                 exitwhen i > MUI_AltairSword
                 set this = m_AltairSword[i]
-                set step = speed*0.03
                 set d = d + step
-                if d < dmax and PathableCheck(GetEffX(e) + step*Cos(a), GetEffY(e) + step*Sin(a)) then
-                    // ПОЛЁТ: сдвинуть меч; если он боевой — ударить новых врагов в полосе и сломать декор.
+                if d < 260.0 and PathableCheck(GetEffX(e) + step*Cos(a), GetEffY(e) + step*Sin(a)) then
                     call MoveEff2(e, step, a)
-                    if dmg > 0.0 then
-                        call GroupEnumUnitsInRange(AltairGroup, GetEffX(e), GetEffY(e), width, NoDecor_Cond)
-                        loop
-                            set u = FirstOfGroup(AltairGroup)
-                            exitwhen u == null
-                            call GroupRemoveUnit(AltairGroup, u)
-                            if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, hits) then
-                                call GroupAddUnit(hits, u) // этого врага веер больше не бьёт
-                                call DamageSource(AltairSW_ID)
-                                call dmgatk(c, u, dmg)
-                                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
-                                call DestroyEffect(EffectSpawn("war3mapImported\\wos_Opdef (571)2.mdl", GetUnitX(u), GetUnitY(u), 0.0, 1.0, 1.5, 76.0))
-                            endif
-                        endloop
-                        call DecorRemove(c, GetEffX(e), GetEffY(e), width, AltairSW_Decor) // AltairSW_Decor = 20
-                    endif
+                    set i = i + 1
                 else
-                    // КОНЕЦ: долетел или край арены — меч гаснет; последний меч каста удаляет общую группу.
                     call ColorEffDummy3(e, 0.0, 255, 255, 255, 0.15)
-                    call thistype.AltairSword_Release(hits)
                     set e = null
-                    set hits = null
-                    set c = null
                     set m_AltairSword[i] = m_AltairSword[MUI_AltairSword]
                     set MUI_AltairSword = MUI_AltairSword - 1
-                    set i = i - 1
                     if MUI_AltairSword == -1 then
                         call AltairTick_Off(0)
                     endif
                     call this.destroy()
                 endif
-                set i = i + 1
             endloop
-            set u = null
         endmethod
 
-        static method AltairSword_Throw takes unit NewC, real NewX, real NewY, real NewHeight, real NewAngle, real NewSpeed, real NewRange, real NewWidth, real NewDmg, group NewHits returns nothing
+        static method AltairSword_Throw takes real NewX, real NewY, real NewAngle returns nothing
             local thistype this = thistype.create()
             set MUI_AltairSword = MUI_AltairSword + 1
             set m_AltairSword[MUI_AltairSword] = this
-            set c = NewC
             set a = NewAngle
-            set speed = NewSpeed
-            set dmax = NewRange
-            set width = NewWidth
-            set dmg = NewDmg
             set d = 0.0
-            set hits = NewHits
-            call thistype.AltairSword_Hold(hits) // ещё один меч держит общую группу
-            set e = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdl", NewX, NewY, a*bj_RADTODEG, 1.0, 2.5, NewHeight) // сабля Moon: 86 x 2.5, остриё по +X
-            // Stand модели (0.9 с, цикл) — прозрачность 0 -> пик на 0.4 с -> 0: сабля была видна с задержкой и мигала.
-            // Замораживаем кадр на пике, чтобы сабля была видна сразу и весь полёт.
+            set e = EffectSpawn(AltairF_SwordModel, NewX, NewY, a*bj_RADTODEG, 1.0, 2.5, 90.0)
             call BlzSetSpecialEffectTime(e, 0.4)
             call BlzSetSpecialEffectTimeScale(e, 0.0)
             if MUI_AltairSword == 0 then
@@ -577,7 +583,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     // ==================== COMMON: состояние героя (форма, стаки мечей, кнопки) ====================
     // Один экземпляр на Altair, живёт всю игру (AltairTable[герой][0]).
     // AltairHero_Register  первый каст/спавн: выдаёт кнопки обеих форм, показывает Holopsicon.
-    // AltairHero_Loop      тик: +1 стак каждые AltairSF_StackPeriod, окно кнопки W2, сброс КД отклонённого каста,
+    // AltairHero_Loop      тик: +1 стак каждые AltairSF_StackPeriod, сброс КД отклонённого каста,
     //                      мечи-охранники SF, перерисовка кнопок Sword Princess раз в 0.09 с.
     // Сама смена формы (визуал, КД, разлёт мечей) — в функциях AltairG_Start / AltairSG_Start внизу файла.
     private struct AltairHero
@@ -589,13 +595,14 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer shownStacks // что написано на счётчике SF (-1 = перерисовать)
         real stackTimer // сколько накопилось до следующего стака
         boolean swordToggle // SF включён
-        effect array guard[4] // мечи-охранники SF
+        effect array guard[6] // мечи-охранники SF
         real guardAngle
         integer array holoLevel[7] // уровни Q..T на прошлой перерисовке (кнопки Sword Princess повторяют их)
         boolean array swordDisabled[7] // какие кнопки Sword Princess сейчас серые
         integer seCost // текущая цена SE: 2 -> 4 -> 6, пока кольцо живо (ставит AltairSE)
-        real w2Window // сколько ещё секунд вместо W показана W2 (0 = показана W)
         integer refundAbility // снять КД этой способности на следующем тике (каст отклонён или G закрыл реалм)
+        real refundCooldown // 0 = снять КД refundAbility; > 0 = поставить ему этот КД (R без копий: 5 с)
+        boolean gDisabled // G серая: стаков меньше AltairG_RequiredStacks
         real refreshTimer
 
         static method AltairHero_Get takes unit u returns thistype
@@ -623,6 +630,13 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         // Нативный КД встаёт уже после SPELL_EFFECT — поэтому снимаем его на следующем тике.
         method RefundCooldown takes integer abilityId returns nothing
             set refundAbility = abilityId
+            set refundCooldown = 0.0
+        endmethod
+
+        // То же, но вместо снятия КД — свой КД (нативный встанет раньше, этот его перезапишет).
+        method DelayCooldown takes integer abilityId, real cooldown returns nothing
+            set refundAbility = abilityId
+            set refundCooldown = cooldown
         endmethod
 
         // Каст отклонён: красное сообщение игроку и сброс КД.
@@ -636,7 +650,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             local integer slot = 0
             set swordToggle = enabled
             loop
-                exitwhen slot >= AltairSF_GuardBlades // AltairSF_GuardBlades = 4
+                exitwhen slot >= AltairSF_GuardBlades // AltairSF_GuardBlades = 6
                 if enabled and guard[slot] == null then
                     set guard[slot] = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdl", GetUnitX(c), GetUnitY(c), 0.0, 1.0, 1.8, 90.0)
                 elseif not enabled and guard[slot] != null then
@@ -647,36 +661,13 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endloop
         endmethod
 
-        // Кнопка W2 вместо W на AltairW2_Window секунд (после прибытия W). Только в форме Holopsicon.
-        method OpenW2 takes integer level returns nothing
-            local player owner = GetOwningPlayer(c)
-            if form == Altair_FormHolopsicon then
-                call SetUnitAbilityLevel(c, AltairW2_ID, level)
-                call SetPlayerAbilityAvailable(owner, AltairW_ID, false)
-                call SetPlayerAbilityAvailable(owner, AltairW2_ID, true)
-                set w2Window = AltairW2_Window // 4
-            endif
-            set owner = null
-        endmethod
 
-        // Окно W2 закрыто (время вышло, W2 нажата или сменилась форма): снова кнопка W.
-        method CloseW2 takes nothing returns nothing
-            local player owner = GetOwningPlayer(c)
-            if w2Window > 0.0 then
-                set w2Window = 0.0
-                call WUI_HeroProgress(c, AltairW2_ID, "Fate Barrier (W)", 0.0, 0.0, true)
-            endif
-            call SetPlayerAbilityAvailable(owner, AltairW2_ID, false)
-            call SetPlayerAbilityAvailable(owner, AltairW_ID, form == Altair_FormHolopsicon)
-            set owner = null
-        endmethod
 
         // Прячет кнопки одной формы и показывает кнопки другой (SetPlayerAbilityAvailable — на всего игрока).
         method ApplyForm takes integer newForm returns nothing
             local integer slot = 0
             local player owner = GetOwningPlayer(c)
             set form = newForm
-            call CloseW2() // W2 живёт только в Holopsicon; цикл ниже выставит W по форме
             loop
                 exitwhen slot > 6
                 call SetPlayerAbilityAvailable(owner, AltairHoloAbility[slot], form == Altair_FormHolopsicon)
@@ -728,6 +719,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set shownStacks = stacks
                 call TasAbilityChargeBox_SetValue(c, AltairSF_ID, I2S(stacks))
             endif
+            // G (Holopsicon -> Sword Princess) серая, пока стаков меньше AltairG_RequiredStacks («Requires» в подсказке).
+            set disable = stacks < AltairG_RequiredStacks // AltairG_RequiredStacks = 6
+            if disable != gDisabled then
+                set gDisabled = disable
+                call BlzUnitDisableAbility(c, AltairG_ID, disable, false)
+            endif
         endmethod
 
         static method AltairHero_Loop takes nothing returns nothing
@@ -748,19 +745,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                             call AddStacks(1)
                         endif
                     endif
-                    // ОКНО W2: полоска времени; истекло — снова кнопка W.
-                    if w2Window > 0.0 then
-                        set w2Window = w2Window - 0.03
-                        if w2Window <= 0.0 or not AltairAlive(c) then
-                            call CloseW2()
-                        else
-                            call WUI_HeroProgress(c, AltairW2_ID, "Fate Barrier (W)", w2Window, AltairW2_Window, true) // AltairW2_Window = 4
-                        endif
-                    endif
                     // СБРОС КД, заказанный RefundCooldown/RefuseCast.
                     if refundAbility != 0 then
-                        call BlzEndUnitAbilityCooldown(c, refundAbility)
+                        if refundCooldown > 0.0 then
+                            call BlzStartUnitAbilityCooldown(c, refundAbility, refundCooldown)
+                        else
+                            call BlzEndUnitAbilityCooldown(c, refundAbility)
+                        endif
                         set refundAbility = 0
+                        set refundCooldown = 0.0
                     endif
                     // SF выключается сам, если стаков не хватает на удар или Altair умерла.
                     if swordToggle and (stacks < AltairSF_AttackCost or not AltairAlive(c)) then // AltairSF_AttackCost = 2
@@ -768,14 +761,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     endif
                     // МЕЧИ-ОХРАННИКИ SF кружат вокруг героя (орбита, не снаряд — ставим позицию напрямую).
                     if swordToggle then
-                        set z = BlzGetUnitZ(c)
+                        set z = BlzGetUnitZ(c) + GetUnitFlyHeight(c) // мечи на высоте Altair и в полёте
                         set guardAngle = guardAngle + 0.06
                         set slot = 0
                         loop
-                            exitwhen slot >= AltairSF_GuardBlades // 4
+                            exitwhen slot >= AltairSF_GuardBlades // 6
                             set angle = guardAngle + slot*2.0*bj_PI/AltairSF_GuardBlades
-                            call BlzSetSpecialEffectPosition(guard[slot], GetUnitX(c) + AltairSF_GuardRadius*Cos(angle), GetUnitY(c) + AltairSF_GuardRadius*Sin(angle), z + 90.0) // AltairSF_GuardRadius = 110
-                            call BlzSetSpecialEffectYaw(guard[slot], angle + bj_PI/2.0) // остриём по ходу вращения
+                            call BlzSetSpecialEffectPosition(guard[slot], GetUnitX(c) + AltairSF_GuardRadius*Cos(angle), GetUnitY(c) + AltairSF_GuardRadius*Sin(angle), z + AltairSF_GuardHeight) // AltairSF_GuardRadius = 110, AltairSF_GuardHeight = 120
+                            // Сабля стоит вертикально остриём вниз, плоскостью по ходу вращения.
+                            call BlzSetSpecialEffectOrientation(guard[slot], angle + bj_PI/2.0, AltairSF_GuardPitch*bj_DEGTORAD, 0.0) // AltairSF_GuardPitch = 90
                             set slot = slot + 1
                         endloop
                     endif
@@ -818,14 +812,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set swordToggle = false
             set guardAngle = 0.0
             set seCost = AltairSE_Cost // 2
-            set w2Window = 0.0
             set refundAbility = 0
+            set refundCooldown = 0.0
+            set gDisabled = false
             set refreshTimer = 0.0
             loop
                 exitwhen slot > 6
                 set holoLevel[slot] = 0
                 set swordDisabled[slot] = false
-                if slot < 4 then
+                if slot < 6 then
                     set guard[slot] = null
                 endif
                 // Q..T учит сам игрок; F и G, а также все кнопки Sword Princess выдаются здесь.
@@ -837,9 +832,11 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 call UnitMakeAbilityPermanent(c, true, AltairSwordAbility[slot])
                 set slot = slot + 1
             endloop
-            // W2 выдаётся сразу и спрятана (показывает OpenW2); клавиша S отменяет SR (AltairSR_OnStopKey).
-            call UnitAddAbility(c, AltairW2_ID)
-            call UnitMakeAbilityPermanent(c, true, AltairW2_ID)
+            // Кнопка «закрыть реалм» T: лежит на герое, видна только пока реалм открыт (AltairT).
+            call UnitAddAbility(c, AltairTClose_ID)
+            call UnitMakeAbilityPermanent(c, true, AltairTClose_ID)
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairTClose_ID, false)
+            // Клавиша S отменяет SR (AltairSR_OnStopKey).
             call BlzTriggerRegisterPlayerKeyEvent(AltairSR_KeyTrigger, GetOwningPlayer(c), OSKEY_S, 0, true)
             call SaveInteger(AltairTable, GetHandleId(c), 0, this)
             call ApplyForm(Altair_FormHolopsicon)
@@ -1026,93 +1023,25 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         endmethod
     endstruct
 
-    // ==================== W / W2: Third / Ninth Movement + барьер ====================
+    // ==================== W: Third / Ninth Movement ====================
     // КАК РАБОТАЕТ W:
     //   AltairW.AltairW_Start  рывок к цели (союзник или враг), вспышка на старте, герой «в касте» (StartSpellUnit2).
     //   AltairW.AltairW_Loop   MoveUnit со скоростью AltairW_Speed, шлейф образов (белые к союзнику, чёрные к врагу);
     //                          в AltairW_ContactRange — ПРИБЫТИЕ, вокруг цели лепестки:
-    //                            союзник (Third Movement): снять дебаффы, блок одного удара (AltairWBlock), лечение во времени;
+    //                            союзник (Third Movement): снять дебаффы, бафф B076 на один удар от 100 урона, лечение во времени;
     //                            враг (Ninth Movement): снять все баффы и щиты, магический урон, дебафф B077
     //                              (AltairWAura.AltairWAura_Erase: пока он висит, новые баффы/щиты врага стираются);
-    //                          после прибытия пауза рывка снимается, а кнопка W на AltairW2_Window (4 с) меняется на W2
-    //                          (AltairHero.OpenW2; полоска времени и возврат кнопки — AltairHero_Loop).
+    //                          после прибытия пауза рывка снимается.
+    //                          На высоте AltairW_FxHeight: HiyukiSprint летит к цели с расстояния AltairW_FxBack,
+    //                          второй эффект остаётся в AltairW_Fx2Back от точки каста по цели.
     //                          Конец: прибытие / AltairW_MaxDashTime / смерть одного из двоих.
-    //   Блок съедается в Altair_IncomingDamage (AltairWBlock.AltairWBlock_Use); Lust Sin его пробивает.
-    // КАК РАБОТАЕТ W2 (кнопка без цели, живёт 4 с после прибытия W):
-    //   AltairWAura.AltairWAura_Barrier  Altair на паузе AltairW_AuraTime (1.5 с), щит KEY_SHIELD (как Laxus T:
-    //                          DmgSys блокирует удары, в статах надпись Shield), бафф B076, барьер Shinra Tensei.
-    //   AltairWAura.AltairWAura_Loop     каждый тик врагов внутри барьера выталкивает к краю (до AltairW_AuraAoe -
-    //                          AltairW_AuraEdge — дальше не толкает, поэтому на краю они остаются в радиусе урона);
-    //                          каждые AltairW_AuraPeriod — магический урон всем врагам в AltairW_AuraAoe.
+    //   DmgSys снимает B076 после блока, Starts показывает щит по этому баффу.
 
-    // Блок одного удара Third Movement на союзнике (AltairTable[unit][1]).
-    private struct AltairWBlock
-        private static integer array m_AltairWBlock
-        private static integer MUI_AltairWBlock = -1
-        unit u // кого защищает
-        real rmax // сколько ещё живёт блок (0 = потрачен, убрать на следующем тике)
-        effect e // щит над головой
-
-        static method AltairWBlock_Loop takes nothing returns nothing
-            local thistype this
-            local integer i = 0
-            loop
-                exitwhen i > MUI_AltairWBlock
-                set this = m_AltairWBlock[i]
-                set rmax = rmax - 0.03
-                if rmax <= 0.0 or not AltairAlive(u) then
-                    // КОНЕЦ: время вышло или блок потрачен.
-                    call DestroyEffect(e)
-                    call RemoveSavedInteger(AltairTable, GetHandleId(u), 1)
-                    set e = null
-                    set u = null
-                    set m_AltairWBlock[i] = m_AltairWBlock[MUI_AltairWBlock]
-                    set MUI_AltairWBlock = MUI_AltairWBlock - 1
-                    set i = i - 1
-                    if MUI_AltairWBlock == -1 then
-                        call AltairTick_Off(4)
-                    endif
-                    call this.destroy()
-                endif
-                set i = i + 1
-            endloop
-        endmethod
-
-        // Выдать блок (если уже есть — продлить до большей длительности).
-        static method AltairWBlock_Give takes unit NewU, real duration returns nothing
-            local thistype this = LoadInteger(AltairTable, GetHandleId(NewU), 1)
-            if this == 0 then
-                set this = thistype.create()
-                set MUI_AltairWBlock = MUI_AltairWBlock + 1
-                set m_AltairWBlock[MUI_AltairWBlock] = this
-                set u = NewU
-                set rmax = 0.0
-                set e = AddSpecialEffectTarget("war3mapImported\\wos_title_shielded.mdl", u, "overhead")
-                call SaveInteger(AltairTable, GetHandleId(u), 1, this)
-                if MUI_AltairWBlock == 0 then
-                    call AltairTick_On(4)
-                endif
-            endif
-            set rmax = RMaxBJ(rmax, duration)
-        endmethod
-
-        // true = удар заблокирован (блок тратится). Также зовётся Ninth Movement, чтобы стереть блок с врага.
-        static method AltairWBlock_Use takes unit whichUnit returns boolean
-            local thistype this = LoadInteger(AltairTable, GetHandleId(whichUnit), 1)
-            if this == 0 or rmax <= 0.0 then
-                return false
-            endif
-            set rmax = 0.0
-            call ColorEffDummy3(AddSpecialEffectTarget("war3mapImported\\wos_whitering.mdx", u, "origin"), 0.25, 255, 255, 255, 0.35)
-            return true
-        endmethod
-    endstruct
-
-    // Два независимых эффекта W на одной Altair (AltairTable[герой][9]):
-    //   барьер W2 (active): пауза + щит KEY_SHIELD + урон и выталкивание врагов к краю, AltairW_AuraTime секунд;
-    //   стирание (td): пока на враге висит дебафф B077 (3..7 с), его новые баффы/щиты/блок W снимаются
-    //                  каждые AltairW_ErasePeriod.
-    // Экземпляр живёт, пока активен хотя бы один из двух. Смерть Altair — барьер сразу заканчивается.
+    // Щит Third Movement на союзнике: AltairTable[союзник][10] = Altair, [11] = уровень W (для меча AltairWCounter).
+    // Стирание Ninth Movement (AltairTable[герой][9]), только с AltairW_EnhancedLevel (35) уровня героя:
+    //   стирание (td): пока на враге висит дебафф B077 (3 с), его позитивные баффы снимаются
+    //                  каждые AltairW_ErasePeriod (0.1 — постоянно). Обычный W снимает баффы один раз.
+    // Экземпляр живёт, пока висит дебафф.
     private struct AltairWAura
         private static integer array m_AltairWAura
         private static integer MUI_AltairWAura = -1
@@ -1121,12 +1050,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real r // сколько длится стирание
         real rmax // длительность дебаффа W (3..7 с)
         real erase // до следующего стирания баффов цели
-        boolean active // барьер W2: пауза + щит + урон/выталкивание
-        real auraR // сколько длится барьер
-        integer pulses // сколько импульсов урона осталось
-        real pulse // до следующего импульса урона
-        real dmg // урон одного импульса
-        effect e // модель барьера
 
         // Найти экземпляр этой Altair или создать пустой.
         static method AltairWAura_Get takes unit NewC returns thistype
@@ -1137,8 +1060,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set m_AltairWAura[MUI_AltairWAura] = this
                 set c = NewC
                 set td = null
-                set active = false
-                set e = null
                 call SaveInteger(AltairTable, GetHandleId(c), 9, this)
                 if MUI_AltairWAura == 0 then
                     call AltairTick_On(19)
@@ -1147,69 +1068,13 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             return this
         endmethod
 
-        // Конец барьера: модель гаснет, щит и бафф сняты, Altair снова управляема.
-        method AuraEnd takes nothing returns nothing
-            set active = false
-            call BlzPlaySpecialEffect(e, ANIM_TYPE_DEATH)
-            call ColorEffDummy3(e, 0.5, 255, 255, 255, 0.3)
-            set e = null
-            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
-            call UnitRemoveAbility(c, AltairW_Buff_ID)
-            call StopSpellUnit2(c) // пауза, взятая AltairWAura_Barrier
-        endmethod
 
         static method AltairWAura_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
-            local real x
-            local real y
-            local real distance
-            local real edge = AltairW_AuraAoe - AltairW_AuraEdge // 350 - 40 = 310: сюда выталкивает
-            local boolean hit
-            local unit u
             loop
                 exitwhen i > MUI_AltairWAura
                 set this = m_AltairWAura[i]
-                // ---------- БАРЬЕР W2 ----------
-                if active then
-                    set auraR = RoundReal(auraR + 0.03, 2)
-                    if not AltairAlive(c) or auraR > AltairW_AuraTime then // AltairW_AuraTime = 1.5
-                        call this.AuraEnd()
-                    else
-                        set x = GetUnitX(c)
-                        set y = GetUnitY(c)
-                        call BlzSetSpecialEffectX(e, x)
-                        call BlzSetSpecialEffectY(e, y)
-                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1) // щит держится весь барьер
-                        // ИМПУЛЬС урона раз в AltairW_AuraPeriod (первый — сразу).
-                        set pulse = pulse - 0.03
-                        set hit = pulse <= 0.0 and pulses > 0
-                        if hit then
-                            set pulse = pulse + AltairW_AuraPeriod // 0.25
-                            set pulses = pulses - 1
-                            call DecorRemove(c, x, y, AltairW_AuraAoe, AltairW_Decor) // AltairW_AuraAoe = 350, AltairW_Decor = 20
-                        endif
-                        call GroupEnumUnitsInRange(AltairGroup, x, y, AltairW_AuraAoe, NoDecor_Cond) // AltairW_AuraAoe = 350
-                        loop
-                            set u = FirstOfGroup(AltairGroup)
-                            exitwhen u == null
-                            call GroupRemoveUnit(AltairGroup, u)
-                            if u != c and SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
-                                // ВЫТАЛКИВАНИЕ каждый тик: от Altair наружу, но не дальше края (edge) —
-                                // враг остаётся в радиусе урона и получает каждый импульс.
-                                set distance = SR3(u, x, y)
-                                if distance < edge then
-                                    call MoveUnit(u, RMinBJ(AltairW_AuraPushSpeed*0.03, edge - distance), GAngle3(x, y, u)) // AltairW_AuraPushSpeed = 900
-                                endif
-                                if hit then
-                                    call DamageSource(AltairW2_ID)
-                                    call dmgmag(c, u, dmg)
-                                    call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
-                                endif
-                            endif
-                        endloop
-                    endif
-                endif
                 // ---------- СТИРАНИЕ (Ninth Movement) ----------
                 if td != null then
                     set r = RoundReal(r + 0.03, 2)
@@ -1220,14 +1085,14 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                         if erase <= 0.0 then
                             set erase = erase + AltairW_ErasePeriod // 1.0
                             call BuffClear(td) // только позитивные баффы (дебафф B077 не трогает)
-                            call AltairWBlock.AltairWBlock_Use(td)
-                            call SaveInteger(hs, GetHandleId(td), KEY_SHIELD, 0)
-                            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_AFBpulverize.mdl", td, "origin"))
+                           // call UnitRemoveAbility(td, AltairW_ShieldBuff_ID)
+                           // call SaveInteger(hs, GetHandleId(td), KEY_SHIELD, 0)
+                           // call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_AFBpulverize.mdl", td, "origin"))
                         endif
                     endif
                 endif
-                if not active and td == null then
-                    // КОНЕЦ: барьера нет, стирать некого.
+                if td == null then
+                    // КОНЕЦ: стирать некого.
                     call RemoveSavedInteger(AltairTable, GetHandleId(c), 9)
                     set c = null
                     set m_AltairWAura[i] = m_AltairWAura[MUI_AltairWAura]
@@ -1240,7 +1105,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 endif
                 set i = i + 1
             endloop
-            set u = null
         endmethod
 
         // Из AltairW при прибытии к врагу: дебафф B077 на 3..7 с и стирание его новых баффов.
@@ -1253,24 +1117,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             call BuffUnit01(c, td, AltairW_DebuffSpell_ID, "slow", NewLvl) // дебафф B077 на 3..7 с
         endmethod
 
-        // W2: барьер вокруг Altair. Повторный вызов при активном барьере — отсчёт и урон заново.
-        static method AltairWAura_Barrier takes unit NewC, integer NewLvl returns nothing
-            local thistype this = thistype.AltairWAura_Get(NewC)
-            if not active then
-                set active = true
-                call StartSpellUnit2(c) // пауза на весь барьер (снимает AuraEnd)
-                set e = EffectSpawnColor("war3mapImported\\wos_Shinra Tensei.mdl", GetUnitX(c), GetUnitY(c), GetUnitFacing(c), 1.0, AltairW_AuraScale, AltairW_AuraHeight, 125, 175, 255, 255) // AltairW_AuraScale = 2.2
-            endif
-            set auraR = 0.0
-            set pulses = R2I(AltairW_AuraTime/AltairW_AuraPeriod + 0.5) // 1.5 / 0.25 = 6
-            set pulse = 0.0 // первый импульс сразу
-            set dmg = (GetHeroInt(c, true)*(AltairW_AuraDamageIntBase + AltairW_AuraDamageIntStep*(NewLvl - 1)) + AltairW_AuraDamageStatic + AltairW_AuraDamageStaticStep*(NewLvl - 1))/I2R(pulses) // Int x (1.5 + 0.3/ур.) + 75 + 25/ур. за 1.5 с
-            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1) // щит как у Laxus T: блок в DmgSys + надпись Shield
-            call SetUnitAnimation(c, "spell")
-            call BuffUnit01(c, c, AltairW_BuffSpell_ID, "bloodlust", NewLvl) // бафф B076 на 1.5 с
-            call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.0, 0.5, 10.0, 0.25, 0.5, AltairW_AuraAoe/110.0), 0.25, 255, 255, 255, 0.35) // AltairW_AuraAoe = 350
-            call VisionTimed(GetOwningPlayer(c), GetUnitX(c), GetUnitY(c), AltairW_AuraAoe*1.6, 2.0)
-        endmethod
     endstruct
 
     private struct AltairW
@@ -1278,11 +1124,16 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         private static integer MUI_AltairW = -1
         unit c
         unit td // цель рывка
+        effect e
+        effect e2
+        effect fx
+        real fxX
+        real fxY
+        boolean dashDone // рывок закончен, ждём только fx
         boolean ally // союзник (Third Movement) или враг (Ninth Movement)
         integer lvl
         real r // прошло с каста
         real rmax // AltairW_MaxDashTime
-        integer trailCount // тики до следующего образа шлейфа
 
         static method AltairW_Loop takes nothing returns nothing
             local thistype this
@@ -1292,10 +1143,26 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             local real duration
             local real x
             local real y
+            local real fxStep = AltairW_FxSpeed*0.03
             loop
                 exitwhen i > MUI_AltairW
                 set this = m_AltairW[i]
-                if AltairAlive(c) and AltairAlive(td) and r < rmax then
+                // Летящий эффект догоняет цель и держится в 50 над землёй.
+                if fx != null then
+                    set x = GetUnitX(td) - fxX
+                    set y = GetUnitY(td) - fxY
+                    if not AltairAlive(td) or x*x + y*y <= fxStep*fxStep then
+                        call MyRemoveEff(fx, 0.3)
+                        set fx = null
+                    else
+                        set a = Atan2(y, x)
+                        set fxX = fxX + fxStep*Cos(a)
+                        set fxY = fxY + fxStep*Sin(a)
+                        call BlzSetSpecialEffectPosition(fx, fxX-350*Cos(a), fxY-350*Sin(a), AltairGroundZ(fxX, fxY) + AltairW_FxHeight)
+                        call BlzSetSpecialEffectYaw(fx, a)
+                    endif
+                endif
+                if not dashDone and AltairAlive(c) and AltairAlive(td) and r < rmax then
                     set r = RoundReal(r + 0.03, 2)
                     set distance = SR2(c, td)
                     set a = GAngle(c, td)
@@ -1304,16 +1171,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                         call MoveUnit(c, RMinBJ(AltairW_Speed*0.03, distance - AltairW_ContactRange*0.5), a) // AltairW_Speed = 2000
                         call DecorRemove(c, GetUnitX(c), GetUnitY(c), 120.0, AltairW_Decor) // AltairW_Decor = 20
                         call SetUnitFacing(c, a*bj_RADTODEG)
-                        // Шлейф образов каждые 2 тика (0.06 с): белые к союзнику, чёрные к врагу.
-                        set trailCount = trailCount - 1
-                        if trailCount <= 0 then
-                            set trailCount = 2
-                            if ally then
-                                call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.5, 1.0, 0.0))
-                            else
-                                call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_Black.mdx", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.5, 1.0, 0.0))
-                            endif
-                        endif
                     else
                         // ПРИБЫТИЕ.
                         set r = 9999.0 // на следующем тике — конец
@@ -1323,36 +1180,57 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                         if ally then
                             // Third Movement: сюжет переписан цветами — дебаффы сняты, блок, лечение во времени.
                             call UnitRemoveBuffs(td, false, true)
-                            call AltairWBlock.AltairWBlock_Give(td, duration)
+                            call BuffUnit01(c, td, AltairW_ShieldSpell_ID, "bloodlust", lvl) // B076 на 3 с
+                            // Кто наложил щит: враг, ударивший союзника под B076, получает меч (AltairWCounter).
+                            call SaveUnitHandle(AltairTable, GetHandleId(td), 10, c)
+                            call SaveInteger(AltairTable, GetHandleId(td), 11, lvl)
+                            static if LIBRARY_WOSTestMinimalRuntime then
+                                call TestAltairShieldWatch.evaluate(td)
+                            endif
                             call HPS(c, td, GetHeroInt(c, true)*(AltairW_HealIntBase + AltairW_HealIntStep*(lvl - 1)), duration) // Int x (1 + 0.25/ур.)
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_KyorakuPetals.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 1.6, 0.0))
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_KyorakuPetals.mdx", x, y, GetRandomReal(0.0, 359.0), 1.3, 1.1, 60.0))
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_Altair3.mdx", x, y, 0.0, 1.0, 0.8, 0.0))
                             call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_HealBlue.mdl", td, "origin"))
-                            call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_yc_bluemorphcircle3.mdl", x, y, 0.0, 1.0, 0.8, 5.0), 0.25, 255, 255, 255, 0.35)
-                            call AltairHero.AltairHero_Get(c).OpenW2(lvl) // 4 с на W2
+                            
+                            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_ZK_YC_danmu.mdl",td,"chest"))
+                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_eff-yingxiong37.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 2.5, 0.0))
+                            call EffectSpawn2("war3mapImported\\wos_az_20200523153-1.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 1, 0.0,0.75)
                         elseif SpellBool(td) and IsUnitEnemy(td, GetOwningPlayer(c)) then
                             // Ninth Movement: лепестки, стираются все баффы, включая щиты (и блок W, если он был), затем урон.
                             call UnitRemoveBuffs(td, true, false)
-                            call AltairWBlock.AltairWBlock_Use(td)
+                            call UnitRemoveAbility(td, AltairW_ShieldBuff_ID)
                             call SaveInteger(hs, GetHandleId(td), KEY_SHIELD, 0)
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_KyorakuPetals.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 1.6, 0.0))
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_KyorakuPetals.mdx", x, y, GetRandomReal(0.0, 359.0), 1.3, 1.1, 60.0))
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_mirrorzi_effect_ansekuosanbo.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 1.3, 0.0))
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_Black.mdx", x, y, GetUnitFacing(td), 1.0, 1.3, 0.0))
                             call DamageSource(AltairW_ID)
+                            call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_FreezingRing.mdx", x, y, GetRandomReal(0.0, 359.0), 2.0, 2.5, 50.0,0,0,0,255))
+                            //call EffectSpawnColor2("war3mapImported\\wos_ZK_BL_HBST6.mdl",x,y,1,1.5,0.55,1,0.21,111,125,150,180)
+                            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_ZK_YC_danmu.mdl",td,"chest"))
+                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_eff-yingxiong37.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 2.5, 0.0))
+                            call EffectSpawn2("war3mapImported\\wos_az_20200523153-1.mdx", x, y, GetRandomReal(0.0, 359.0), 1.0, 1.5, 0.0,0.75)
                             call dmgmag(c, td, GetHeroInt(c, true)*(AltairW_DamageIntBase + AltairW_DamageIntStep*(lvl - 1)) + AltairW_DamageStatic + AltairW_DamageStaticStep*(lvl - 1)) // Int x (2 + 0.4/ур.) + 50 + 25/ур.
-                            // Дебафф врагу — после снятия баффов (иначе его сразу сотрёт).
-                            call AltairWAura.AltairWAura_Erase(c, td, lvl, duration)
-                            call AltairHero.AltairHero_Get(c).OpenW2(lvl) // 4 с на W2
+                            // Дебаффы врагу — после снятия баффов (иначе их сразу сотрёт):
+                            //   Shield Break B07D на 3..7 с (снимается диспелом) — щиты цели пробиваются полностью;
+                            //   с AltairW_EnhancedLevel (35) уровня — ещё Erased B077 на 3 с: позитивные баффы стираются постоянно.
+                            call BuffUnit01(c, td, AltairW_PierceSpell_ID, "curse", lvl)
+                            if GetHeroLevel(c) >= AltairW_EnhancedLevel then
+                                call AltairWAura.AltairWAura_Erase(c, td, 1, AltairW_EnhancedTime) // AltairW_EnhancedTime = 3
+                            endif
                         endif
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_jingzi_jiansheng01_e1_l2.mdl", x, y, GetUnitFacing(c), 1.5, 0.8, 60.0))
                         call DecorRemove(c, x, y, 200.0, AltairW_Decor) // AltairW_Decor = 20
                         call VisionTimed(GetOwningPlayer(c), x, y, 500.0, 2.0)
                     endif
-                else
-                    // КОНЕЦ: герой снова управляем (W2 берёт свою паузу сама).
+                elseif not dashDone then
+                    // КОНЕЦ РЫВКА: герой снова управляем.
+                    set dashDone = true
                     call StopSpellUnit2(c)
+                    call DestroyEffect(e)
+                    call DestroyEffect(e2)
+                    set e = null
+                    set e2 = null
+                endif
+                if dashDone and fx == null then
+                    // КОНЕЦ: рывок закончен и эффект долетел.
+                    call DestroyEffect(e)
+                    call DestroyEffect(e2)
+                    set e = null
+                    set e2 = null
                     set c = null
                     set td = null
                     set m_AltairW[i] = m_AltairW[MUI_AltairW]
@@ -1370,6 +1248,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         // false = нет цели или цель — сама Altair (каст не засчитан).
         static method AltairW_Start takes unit NewC, unit NewTd returns boolean
             local thistype this
+            local real a
+            local real tx
+            local real ty
             if NewTd == null or NewTd == NewC then
                 return false
             endif
@@ -1382,10 +1263,20 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set lvl = IMaxBJ(1, GetUnitAbilityLevel(c, AltairW_ID))
             set r = 0.0
             set rmax = AltairW_MaxDashTime // 1.2
-            set trailCount = 0
+            set dashDone = false
+            // Эффекты считаются от цели в сторону Altair (a = от цели к герою).
+            set tx = GetUnitX(td)
+            set ty = GetUnitY(td)
+            set a = GAngle(c, td)
+            set fxX = tx - AltairW_FxBack*Cos(a)
+            set fxY = ty - AltairW_FxBack*Sin(a)
+            set fx = EffectSpawn(AltairW_FxModel, fxX, fxY, a*bj_RADTODEG + 180.0, 1.0, 1.0, AltairW_FxHeight)
+            call BlzPlaySpecialEffect(fx, ANIM_TYPE_BIRTH)
+            call EffectSpawn2(AltairW_Fx2Model, tx - AltairW_Fx2Back*Cos(a), ty - AltairW_Fx2Back*Sin(a), a*bj_RADTODEG + 180.0, 1.0, 0.6, AltairW_FxHeight, AltairW_Fx2Time)
+            set e = AddSpecialEffectTarget("war3mapImported\\wos_blossomsmissile_red.mdl",c,"hand right")
+            set e2 = AddSpecialEffectTarget("war3mapImported\\wos_blossomsmissile_red.mdl",c,"hand right")
             call StartSpellUnit2(c)
-            call SetUnitAnimation(c, "spell")
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_blackblink.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.5, 0.8, 0.0))
+            call SetUnitAnimationByIndex(c, 7)
             if ally then
                 call AltairVoice.AltairVoice_Start("war3mapImported\\Hero_Altair_W1", 1.04, 2.28) // «Holopsicon, Third Movement: Representation Exposition» (W1a 1.04 с, W1b 1.24 с)
             else
@@ -1395,6 +1286,356 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 call AltairTick_On(3)
             endif
             return true
+        endmethod
+    endstruct
+
+    // ==================== W: меч щита Third Movement ====================
+    // Враг ударил союзника под щитом B076 (DmgSys -> Altair_ShieldCounter) -> над врагом падает меч
+    // AltairW_CounterModel, через AltairW_CounterDelay (0.4 — падение в модели) магический урон от Altair,
+    // наложившей щит. Один враг — не чаще раза в AltairW_CounterCooldown.
+    private struct AltairWCounter
+        private static integer array m_AltairWCounter
+        private static integer MUI_AltairWCounter = -1
+        unit c // Altair
+        unit td // враг
+        real r
+        real dmg
+
+        static method AltairWCounter_Loop takes nothing returns nothing
+            local thistype this
+            local integer i = 0
+            loop
+                exitwhen i > MUI_AltairWCounter
+                set this = m_AltairWCounter[i]
+                set r = RoundReal(r + 0.03, 2)
+                if r >= AltairW_CounterDelay or not AltairAlive(td) then // AltairW_CounterDelay = 0.4
+                    // УДАР меча (если враг ещё жив), затем конец.
+                    if AltairAlive(td) and SpellBool(td) and GetUnitTypeId(c) != 0 then
+                        call DamageSource(AltairW_ID)
+                        call dmgmag(c, td, dmg)
+                        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", td, "chest"))
+                    endif
+                    set c = null
+                    set td = null
+                    set m_AltairWCounter[i] = m_AltairWCounter[MUI_AltairWCounter]
+                    set MUI_AltairWCounter = MUI_AltairWCounter - 1
+                    set i = i - 1
+                    if MUI_AltairWCounter == -1 then
+                        call AltairTick_Off(21)
+                    endif
+                    call this.destroy()
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
+        static method AltairWCounter_Start takes unit attacker, unit ally returns nothing
+            local thistype this
+            local unit caster = LoadUnitHandle(AltairTable, GetHandleId(ally), 10)
+            local integer lvl = IMaxBJ(1, LoadInteger(AltairTable, GetHandleId(ally), 11))
+            if caster == null or not IntegerCdKey(attacker, AltairW_CounterKey, AltairW_CounterCooldown) then // 0.5 с на врага
+                set caster = null
+                return
+            endif
+            set this = thistype.create()
+            set MUI_AltairWCounter = MUI_AltairWCounter + 1
+            set m_AltairWCounter[MUI_AltairWCounter] = this
+            set c = caster
+            set td = attacker
+            set r = 0.0
+            set dmg = GetHeroInt(c, true)*(AltairW_CounterIntBase + AltairW_CounterIntStep*(lvl - 1)) + AltairW_CounterStatic + AltairW_CounterStaticStep*(lvl - 1) // Int x (1 + 0.2/ур.) + 50 + 25/ур.
+            call EffectSpawn2(AltairW_CounterModel, GetUnitX(td), GetUnitY(td), GetRandomReal(0.0, 359.0), 1.0, AltairW_CounterScale, 0.0, AltairW_CounterDelay + 1.0)
+            set caster = null
+            if MUI_AltairWCounter == 0 then
+                call AltairTick_On(21)
+            endif
+        endmethod
+    endstruct
+
+    // ==================== E: поезд RoundEnd (память сошедших и восстановленный поезд) ====================
+    // КАК РАБОТАЕТ:
+    //   AltairTrain_Watch   (тик героя, раз в AltairE_TrainScanPeriod) помнит каждый поезд нейтрала (h00G / h02N):
+    //                       где он и куда едет. Поезд пропал не у конца тоннеля (впереди на AltairE_TrainEndCheck
+    //                       проходимо) — значит сошёл с рельсов: «обломок» хранится AltairE_TrainWreckTime (60 с).
+    //   AltairTrain_RestoreNear  (импульс E) каждый обломок в круге E — снова поезд того же вида и поворота.
+    //   AltairTrain_Loop    восстановленный поезд — обычная логика RoundEnd: разгон 1 -> 75, невидимый B017 едет
+    //                       за ним (его ломают способности, R копирует), удар на 550 впереди (275, стан 1.5, тянет),
+    //                       в конце тоннеля / при сходе / через 10 с — взрыв 650. Бьёт ВСЕХ, Altair тоже.
+    private struct AltairTrain
+        private static integer array m_AltairTrain
+        private static integer MUI_AltairTrain = -1
+        // Слежение за поездами на карте.
+        private static unit array watchUnit
+        private static real array watchX
+        private static real array watchY
+        private static real array watchA // направление езды (рад)
+        private static integer array watchType
+        private static boolean array watchSeen
+        private static integer watchCount = 0
+        private static real scanTimer = 0.0
+        // Обломки (сошедшие поезда), которые может вернуть E.
+        private static real array wreckX
+        private static real array wreckY
+        private static real array wreckA
+        private static integer array wreckType
+        private static real array wreckTime
+        private static integer wreckCount = 0
+        unit d // поезд
+        destructable blocker // B017 едет за поездом
+        real a // направление езды (рад)
+        real speed
+        real r
+        real dmg // удар носом
+        real dmg2 // взрыв
+        group hit // кого уже ударил
+
+        // Направление езды: модель Metro смотрит назад (RoundEnd ставит поворот + 180), Thomas — вперёд.
+        private static method TravelAngle takes unit train returns real
+            if GetUnitTypeId(train) == AltairR_TrainMetroID then
+                return (GetUnitFacing(train) + 180.0)*bj_DEGTORAD
+            endif
+            return GetUnitFacing(train)*bj_DEGTORAD
+        endmethod
+
+        static method AltairTrain_Watch takes nothing returns nothing
+            local unit u
+            local integer k
+            local boolean found
+            set scanTimer = scanTimer + 0.03
+            if scanTimer < AltairE_TrainScanPeriod then // AltairE_TrainScanPeriod = 0.15
+                return
+            endif
+            // Обломки стареют.
+            set k = 0
+            loop
+                exitwhen k >= wreckCount
+                set wreckTime[k] = wreckTime[k] - scanTimer
+                if wreckTime[k] <= 0.0 then
+                    set wreckCount = wreckCount - 1
+                    set wreckX[k] = wreckX[wreckCount]
+                    set wreckY[k] = wreckY[wreckCount]
+                    set wreckA[k] = wreckA[wreckCount]
+                    set wreckType[k] = wreckType[wreckCount]
+                    set wreckTime[k] = wreckTime[wreckCount]
+                else
+                    set k = k + 1
+                endif
+            endloop
+            set scanTimer = 0.0
+            set k = 0
+            loop
+                exitwhen k >= watchCount
+                set watchSeen[k] = false
+                set k = k + 1
+            endloop
+            // Поезда нейтрала (у них Locust — ищем по игроку, не по радиусу).
+            call GroupEnumUnitsOfPlayer(AltairGroup, Player(PLAYER_NEUTRAL_PASSIVE), null)
+            loop
+                set u = FirstOfGroup(AltairGroup)
+                exitwhen u == null
+                call GroupRemoveUnit(AltairGroup, u)
+                if GetUnitTypeId(u) == AltairR_TrainMetroID or GetUnitTypeId(u) == AltairR_TrainThomasID then // 'h00G' / 'h02N'
+                    set found = false
+                    set k = 0
+                    loop
+                        exitwhen k >= watchCount or found
+                        if watchUnit[k] == u then
+                            set found = true
+                        else
+                            set k = k + 1
+                        endif
+                    endloop
+                    if not found and watchCount < 16 then
+                        set k = watchCount
+                        set watchCount = watchCount + 1
+                        set watchUnit[k] = u
+                        set found = true
+                    endif
+                    if found then
+                        set watchSeen[k] = true
+                        set watchX[k] = GetUnitX(u)
+                        set watchY[k] = GetUnitY(u)
+                        set watchA[k] = thistype.TravelAngle(u)
+                        set watchType[k] = GetUnitTypeId(u)
+                    endif
+                endif
+            endloop
+            // Пропавшие поезда: не у конца тоннеля -> обломок.
+            set k = 0
+            loop
+                exitwhen k >= watchCount
+                if not watchSeen[k] then
+                    if wreckCount < 16 and PathableCheck(watchX[k] + AltairE_TrainEndCheck*Cos(watchA[k]), watchY[k] + AltairE_TrainEndCheck*Sin(watchA[k])) then // AltairE_TrainEndCheck = 580
+                        set wreckX[wreckCount] = watchX[k]
+                        set wreckY[wreckCount] = watchY[k]
+                        set wreckA[wreckCount] = watchA[k]
+                        set wreckType[wreckCount] = watchType[k]
+                        set wreckTime[wreckCount] = AltairE_TrainWreckTime // 60
+                        set wreckCount = wreckCount + 1
+                    endif
+                    set watchCount = watchCount - 1
+                    set watchUnit[k] = watchUnit[watchCount]
+                    set watchX[k] = watchX[watchCount]
+                    set watchY[k] = watchY[watchCount]
+                    set watchA[k] = watchA[watchCount]
+                    set watchType[k] = watchType[watchCount]
+                    set watchSeen[k] = watchSeen[watchCount]
+                    set watchUnit[watchCount] = null
+                else
+                    set k = k + 1
+                endif
+            endloop
+            set u = null
+        endmethod
+
+        // Чистый урон поезда (как EnvironmentHpLoss в RoundEnd: снимается HP, мимо резистов).
+        private static method HpLoss takes unit u, real damage returns nothing
+            call SetHpCurrent(u, -damage)
+        endmethod
+
+        // ВЗРЫВ поезда: 650 чистого урона всем, огонь, эффекты RoundEnd; поезд гаснет за 0.75 с.
+        private method Explode takes nothing returns nothing
+            local real x = GetUnitX(d)
+            local real y = GetUnitY(d)
+            local unit u
+            call SetUnitAnimation(d, "death")
+            call ColorDummy3(d, 0.0, 255, 255, 255, 0.75)
+            call GroupEnumUnitsInRange(AltairGroup, x, y, AltairE_TrainBlastAoe, NoDecor_Cond) // AltairE_TrainBlastAoe = 650
+            loop
+                set u = FirstOfGroup(AltairGroup)
+                exitwhen u == null
+                call GroupRemoveUnit(AltairGroup, u)
+                if SpellBool(u) then
+                    call thistype.HpLoss(u, dmg2)
+                endif
+            endloop
+            call ScaleDummy(UnitSpawn(Player(PLAYER_NEUTRAL_PASSIVE), Fire_ID, x, y, 1, 1, 1.75, 45, 9), 7.5, 1.75, 0.5)
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_t8_by_wood_effect_order_dange_daoguang_baozha_2_2_clear.mdl", x, y, GetRandomReal(0.0, 359.0), 1.0, 1.33, 1.0))
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdl", x, y, GetRandomReal(0.0, 359.0), 1.0, 2.85, 1.0))
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_by_wood_effect_yuzhiboyou_unusual_fenshendabaopo_2.mdl", x, y, GetRandomReal(0.0, 359.0), 1.0, 2.0, 1.0))
+            set u = null
+        endmethod
+
+        static method AltairTrain_Loop takes nothing returns nothing
+            local thistype this
+            local integer i = 0
+            local real x
+            local real y
+            local real dx
+            local real dy
+            local boolean finish
+            local unit u
+            loop
+                exitwhen i > MUI_AltairTrain
+                set this = m_AltairTrain[i]
+                set r = r + 0.03
+                set finish = false
+                if GetUnitTypeId(d) == 0 then
+                    set finish = true // поезд убран со стороны (конец раунда)
+                elseif GetDestructableLife(blocker) <= 0.405 or r > AltairE_TrainMaxTime or not PathableCheck(GetUnitX(d) + AltairE_TrainEndCheck*Cos(a), GetUnitY(d) + AltairE_TrainEndCheck*Sin(a)) then
+                    // СХОД (B017 сломали) / 10 с / КОНЕЦ ТОННЕЛЯ: взрыв.
+                    call this.Explode()
+                    set finish = true
+                else
+                    // ЕДЕТ: разгон как у RoundEnd.
+                    set speed = RMinBJ(AltairE_TrainMaxSpeed, speed + AltairE_TrainAccel) // 1 -> 75, +0.5 за тик
+                    call MoveUnit2(d, speed, a)
+                    // B017 за поездом: пересоздаётся после 80 пути, между пересозданиями жизнь доливается.
+                    set dx = GetUnitX(d) - GetDestructableX(blocker)
+                    set dy = GetUnitY(d) - GetDestructableY(blocker)
+                    if dx*dx + dy*dy < 80.0*80.0 then
+                        call SetDestructableLife(blocker, GetDestructableMaxLife(blocker))
+                    else
+                        call RemoveDestructable(blocker)
+                        set blocker = CreateDestructable(AltairR_TrainDecorID, GetUnitX(d), GetUnitY(d), 0.0, 0.01, 0)
+                    endif
+                    // УДАР НОСОМ: на 550 впереди, радиус 275; каждого один раз урон и стан, все тянутся с поездом.
+                    set x = GetUnitX(d) + AltairE_TrainFront*Cos(a) // AltairE_TrainFront = 550
+                    set y = GetUnitY(d) + AltairE_TrainFront*Sin(a)
+                    call GroupEnumUnitsInRange(AltairGroup, x, y, AltairE_TrainHitAoe, NoDecor_Cond) // AltairE_TrainHitAoe = 275
+                    loop
+                        set u = FirstOfGroup(AltairGroup)
+                        exitwhen u == null
+                        call GroupRemoveUnit(AltairGroup, u)
+                        if SpellBool(u) then
+                            if not IsUnitInGroup(u, hit) then
+                                call GroupAddUnit(hit, u)
+                                call thistype.HpLoss(u, dmg)
+                                call StunUnit(u, u, AltairE_TrainStun) // 1.5
+                                call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdl", u, "chest"))
+                            endif
+                            call SetUnitPosition(u, x + AltairE_TrainPush*Cos(a), y + AltairE_TrainPush*Sin(a)) // AltairE_TrainPush = 15
+                        endif
+                    endloop
+                endif
+                if finish then
+                    // КОНЕЦ: B017 убран; сам поезд гаснет (ColorDummy3 в Explode) или уже убран.
+                    call RemoveDestructable(blocker)
+                    call DestroyGroup(hit)
+                    set blocker = null
+                    set hit = null
+                    set d = null
+                    set m_AltairTrain[i] = m_AltairTrain[MUI_AltairTrain]
+                    set MUI_AltairTrain = MUI_AltairTrain - 1
+                    set i = i - 1
+                    if MUI_AltairTrain == -1 then
+                        call AltairTick_Off(20)
+                    endif
+                    call this.destroy()
+                endif
+                set i = i + 1
+            endloop
+            set u = null
+        endmethod
+
+        // Поезд вида NewType в точке, едет в сторону NewA — как будто его только что вызвал RoundEnd.
+        static method AltairTrain_Start takes integer NewType, real NewX, real NewY, real NewA returns nothing
+            local thistype this = thistype.create()
+            local real facing = NewA*bj_RADTODEG
+            local integer round = IMaxBJ(0, GetEnvironmentRoundNumber() - 1)
+            set MUI_AltairTrain = MUI_AltairTrain + 1
+            set m_AltairTrain[MUI_AltairTrain] = this
+            if NewType == AltairR_TrainMetroID then
+                set facing = facing + 180.0 // модель Metro смотрит назад
+            endif
+            set d = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), NewType, NewX, NewY, facing)
+            call ColorDummy4(d, 0.0, 255, 255, 255, 0.3)
+            call SetUnitTimeScale(d, 2.0)
+            set blocker = CreateDestructable(AltairR_TrainDecorID, NewX, NewY, 0.0, 0.01, 0)
+            set a = NewA
+            set speed = AltairE_TrainStartSpeed // 1
+            set r = 0.0
+            set hit = CreateGroup()
+            set dmg = TRAIN_PUSH_BASE_DAMAGE + round*TRAIN_DAMAGE_PER_ROUND // 275 + 125 x (раунд - 1)
+            set dmg2 = TRAIN_EXPLOSION_BASE_DAMAGE + round*TRAIN_DAMAGE_PER_ROUND // 475 + 125 x (раунд - 1)
+            call MakeSound("war3mapimported\\TrainSound")
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_YC_BRS.mdl", NewX, NewY, 0.0, 1.0, AltairR_TakenRingBig, 0.0)) // AltairR_TakenRingBig = 1.4
+            if MUI_AltairTrain == 0 then
+                call AltairTick_On(20)
+            endif
+        endmethod
+
+        // Импульс E: все обломки в круге — снова поезда.
+        static method AltairTrain_RestoreNear takes real x, real y, real radius returns nothing
+            local integer k = 0
+            local real dx
+            local real dy
+            loop
+                exitwhen k >= wreckCount
+                set dx = wreckX[k] - x
+                set dy = wreckY[k] - y
+                if dx*dx + dy*dy <= radius*radius then
+                    call thistype.AltairTrain_Start(wreckType[k], wreckX[k], wreckY[k], wreckA[k])
+                    set wreckCount = wreckCount - 1
+                    set wreckX[k] = wreckX[wreckCount]
+                    set wreckY[k] = wreckY[wreckCount]
+                    set wreckA[k] = wreckA[wreckCount]
+                    set wreckType[k] = wreckType[wreckCount]
+                    set wreckTime[k] = wreckTime[wreckCount]
+                else
+                    set k = k + 1
+                endif
+            endloop
         endmethod
     endstruct
 
@@ -1563,8 +1804,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     // КУПОЛ 0.15: поза каста замирает, над Altair раскрывается купол.
                     if r == AltairE_DomeTime then // AltairE_DomeTime = 0.15
                         call SetUnitTimeScale(c, 0)
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_Moon_texiao_anqizhao_01.mdl", x, y, 0.0, 1.25, AltairE_SphereScale*5.25, 125.0 + AltairE_SphereHeight)) // AltairE_SphereScale = 1, AltairE_SphereHeight = 60
-                        set e = EffectSpawn("war3mapImported\\wos_Moon_texiao_SpaceLaceration_01 a.mdl", x, y, 0.0, 1.75, AltairE_SphereScale, AltairE_SphereHeight) // AltairE_SphereScale = 1, AltairE_SphereHeight = 60
+                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_Moon_texiao_anqizhao_01.mdl", x, y, 0.0, 2, AltairE_SphereScale*5.05, AltairE_SphereHeight-100)) // AltairE_SphereScale = 1, AltairE_SphereHeight = 60
+                        set e = EffectSpawn("war3mapImported\\wos_Moon_texiao_SpaceLaceration_01 a.mdl", x, y, 0.0, 2, AltairE_SphereScale, AltairE_SphereHeight) // AltairE_SphereScale = 1, AltairE_SphereHeight = 60
                         call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_AFBpulverize.mdl", c, "hand left"))
                     endif
                     // ИМПУЛЬС 0.27 (один раз): обзор, воскрешение декора, -КД героям, урон врагам.
@@ -1577,6 +1818,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                         set AltairEnumY = y
                         set AltairEnumRadius = AltairE_Aoe // 650
                         call thistype.AltairE_RestoreDecor.execute()
+                        // Сошедший поезд RoundEnd в круге снова едет к концу своего тоннеля (AltairTrain).
+                        call AltairTrain.AltairTrain_RestoreNear(x, y, AltairE_Aoe) // AltairE_Aoe = 650
                         call GroupEnumUnitsInRange(AltairGroup, x, y, AltairE_Aoe, NoDecor_Cond) // AltairE_Aoe = 650
                         loop
                             set u = FirstOfGroup(AltairGroup)
@@ -1617,9 +1860,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                         call StopSpellUnit2(c)
                     endif
                     if e != null then
-                        call BlzSetSpecialEffectTimeScale(e, 0.75)
+                        call BlzSetSpecialEffectTimeScale(e, 1.55)
                         call BlzPlaySpecialEffect(e, ANIM_TYPE_DEATH)
-                        call ColorEffDummy3(e, 0.4, 255, 255, 255, 0.25)
+                        call ColorEffDummy3(e, 0.3, 255, 255, 255, 0.25)
                         set e = null
                     endif
                     set c = null
@@ -1668,11 +1911,11 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     //   R3 ЗАЛП           2-й каст. AltairR.Stage3_FireVolley раскладывает копии по порталу
     //                     (пара «бочка + автомат» — рядом и подряд, ради перегруза) -> AltairRVolley:
     //                       r == AltairR_GateAt   Stage3_OpenPortalCircle — круг портала за спиной;
-    //                       с AltairR_FirstShotAt  Stage3_ReleaseCopy каждые AltairR_FireInterval — следующая копия;
+    //                       r >= AltairR_FormAt   Stage3_ReleaseCopies — все копии появляются вместе;
     //                       конец залпа            последняя копия выпущена — пауза героя снимается.
     //   R4 В ПОРТАЛЕ      AltairRCopy.Stage4_EmergeInPortal: копия выдвигается из портала и проявляется.
-    //   R5 ВЫЛЕТ          AltairRCopy.Stage5_Launch: вспышка; последняя копия закрывает круг портала.
-    //   R6 ПОЛЁТ          AltairRCopy.Stage6_Fly (MoveEff2) + Stage6_HitEnemiesOnPath: разгон, вращение, рост;
+    //   R5 ВЫЛЕТ          Все копии вылетают на одном тике; одна из них закрывает круг портала.
+    //   R6 ПОЛЁТ          AltairRCopy.Stage6_Fly + Stage6_HitEnemiesOnPath: разгон, вращение, рост;
     //                     каждого врага на пути — урон касанием раз за залп + толчок; тяжёлые тащат.
     //   R7 ВЗРЫВ          AltairRCopy.Stage7_Explode (конец пути или край арены): урон класса копии вокруг, стан,
     //                     родной эффект ломания; бочка — огонь, автомат — молния (вместе = перегруз);
@@ -1788,6 +2031,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     private struct AltairRCopy
         private static integer array m_AltairRCopy
         private static integer MUI_AltairRCopy = -1
+        private static hashtable carryOwners = InitHashtable()
+        private group pathTargets
+        private group carried
         unit c
         effect e // модель копии
         effect seal // у последней копии залпа: круг портала, закрывается, когда она вылетает
@@ -1796,7 +2042,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer decorClass // 1..5
         real baseScale // средний размер объекта
         real r // возраст копии
-        real launchAt // когда вылетает: AltairR_LaunchAt +- AltairR_LaunchRandom
         boolean launched
         real fromX // где появилась (в портале)
         real fromY
@@ -1809,6 +2054,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real prevY
         real startZ // высота в портале
         real endZ // высота земли в конце пути (копия плавно снижается к ней)
+        real dirX
+        real dirY
         real a // направление полёта
         real yaw // поворот модели (Metro смотрит задом)
         real spin // наклон / кувырок
@@ -1823,12 +2070,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real dmg // урон взрыва
         real contactDmg // урон касанием (один раз на врага за залп)
         real decorDamage // урон по декору на пути и при взрыве
-        integer smashCount // декор на пути ломается раз в 6 проверок
         integer volleyId // номер залпа (для «один раз на врага»)
+        integer decorTick // декор на пути ломаем раз в 3 тика (шаг ~234 < ширины 475)
 
         // ---------- R4 В ПОРТАЛЕ: выдвигается вперёд на AltairR_EmergeForward и проявляется (ease-out) ----------
         method Stage4_EmergeInPortal takes nothing returns nothing
-            local real progress = RMinBJ(1.0, r/AltairR_EmergeTime) // AltairR_EmergeTime = 0.15
+            local real progress = RMinBJ(1.0, r/AltairR_EmergeTime) // AltairR_EmergeTime = 0.09
             call BlzSetSpecialEffectAlpha(e, R2I(255.0*progress))
             set progress = 1.0 - (1.0 - progress)*(1.0 - progress) // быстро выходит и мягко тормозит
             set x = fromX + (holdX - fromX)*progress
@@ -1847,92 +2094,144 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endif
         endmethod
 
-        // ---------- R6 ПУТЬ: удары по врагам на отрезке «позиция прошлого тика -> текущая» ----------
-        // Проверка ЛИНИЕЙ (капсула шириной width), чтобы быстрая копия не «перепрыгивала» врагов между тиками.
-        // Каждого врага один раз за залп (AltairTable[враг][8] = volleyId): Int x ContactInt и толчок MUE вперёд;
-        // тяжёлые (классы 3-5, в т.ч. поезд) ещё тащат за собой (MoveUnit). Декор на пути ломается каждую 6-ю проверку.
-        // Вызывается .execute — свой поток на каждую копию (лимит операций).
-        method Stage6_HitEnemiesOnPath takes nothing returns nothing
-            local real width = RMaxBJ(AltairR_MinHitArea, AltairR_ClassWidth[decorClass]) // AltairR_MinHitArea = 400, AltairR_ClassWidth[1..5] = 120/170/240/320/360
-            local real segX = x - prevX
-            local real segY = y - prevY
-            local real segLen2 = segX*segX + segY*segY
-            local real t
+        private method CarryTargets takes real step returns nothing
+            local integer i = BlzGroupGetSize(carried) - 1
+            local unit u
             local real dx
             local real dy
-            local real push
-            local unit u
-            if decorId == 'B00I' then
-                set width = RMaxBJ(width, AltairR_ArenaWidth) // AltairR_ArenaWidth = 550
-            endif
-            if smashCount == 0 then
-                call DecorRemove(c, x, y, width, decorDamage)
-            endif
-            set smashCount = smashCount + 1
-            if smashCount >= 6 then
-                set smashCount = 0
-            endif
-            call GroupEnumUnitsInRange(AltairGroup, (prevX + x)*0.5, (prevY + y)*0.5, width + SquareRoot(segLen2)*0.5 + 64.0, NoDecor_Cond)
+            local real ahead
+            local real forward
+            local real side
+            local real sideStep
+            local player owner = GetOwningPlayer(c)
             loop
-                set u = FirstOfGroup(AltairGroup)
-                exitwhen u == null
-                call GroupRemoveUnit(AltairGroup, u)
-                // Ближайшая к цели точка отрезка prev -> текущая позиция (t = 0..1 вдоль отрезка).
-                set t = 0.0
-                if segLen2 > 1.0 then
-                    set t = RMaxBJ(0.0, RMinBJ(1.0, ((GetUnitX(u) - prevX)*segX + (GetUnitY(u) - prevY)*segY)/segLen2))
+                exitwhen i < 0
+                set u = BlzGroupUnitAt(carried, i)
+                if SpellBool(u) and IsUnitEnemy(u, owner) and not GearCCProtected(u) then
+                    set dx = GetUnitX(u) - x
+                    set dy = GetUnitY(u) - y
+                    set ahead = dx*dirX + dy*dirY
+                    // Держим цель рядом с копией и доводим до точки взрыва.
+                    set forward = RMinBJ(step + RMinBJ(step, RMaxBJ(0.0, -AltairR_CarryBehind - ahead)), RMaxBJ(0.0, dmax - d - ahead))
+                    set side = dy*dirX - dx*dirY
+                    set sideStep = RMaxBJ(-AltairR_CarrySideStep, RMinBJ(AltairR_CarrySideStep, side))
+                    set dx = forward*dirX + sideStep*dirY
+                    set dy = forward*dirY - sideStep*dirX
+                    call MoveUnit(u, SquareRoot(dx*dx + dy*dy), Atan2(dy, dx))
+                else
+                    call RemoveSavedInteger(carryOwners, 0, GetHandleId(u))
+                    call GroupRemoveUnit(carried, u)
                 endif
-                set dx = GetUnitX(u) - (prevX + segX*t)
-                set dy = GetUnitY(u) - (prevY + segY*t)
-                if dx*dx + dy*dy <= width*width and SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
-                    if LoadInteger(AltairTable, GetHandleId(u), 8) != volleyId then
-                        // Первое касание этим залпом: урон касанием и толчок.
-                        call SaveInteger(AltairTable, GetHandleId(u), 8, volleyId)
-                        call DamageSource(AltairR_ID)
-                        call dmgphys(c, u, contactDmg)
-                        call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Opdef (571)2.mdl", u, "chest"))
-                        // Толчок не дальше точки взрыва (остаток пути копии).
-                        set push = RMinBJ(AltairR_HitPush, dmax - d) // AltairR_HitPush = 280
-                        if push >= 10.0 then
-                            call MUE(u, push, AltairR_HitPushTime*push/AltairR_HitPush, a) // AltairR_HitPushTime = 0.3, AltairR_HitPush = 280
+                set i = i - 1
+            endloop
+            set u = null
+            set owner = null
+        endmethod
+
+        // ---------- R6 ПУТЬ: проверка отрезка на каждом тике ----------
+        private method Stage6_HitEnemiesOnPath takes real step returns nothing
+            local real width = RMaxBJ(AltairR_MinPathWidth, AltairR_ClassWidth[decorClass])
+            local real dx
+            local real dy
+            local real along
+            local real nearest
+            local real push
+            local boolean firstHit
+            local unit u
+            local integer uid
+            local player owner = GetOwningPlayer(c)
+            if decorId == 'B00I' then
+                set width = RMaxBJ(width, AltairR_ArenaWidth)
+            endif
+            call GroupEnumUnitsInRange(pathTargets, (prevX + x)*0.5, (prevY + y)*0.5, width + step*0.5, NoDecor_Cond)
+            loop
+                set u = FirstOfGroup(pathTargets)
+                exitwhen u == null
+                call GroupRemoveUnit(pathTargets, u)
+                if SpellBool(u) and IsUnitEnemy(u, owner) then
+                    set dx = GetUnitX(u) - prevX
+                    set dy = GetUnitY(u) - prevY
+                    set along = dx*dirX + dy*dirY
+                    set nearest = RMaxBJ(0.0, RMinBJ(step, along))
+                    set dx = dx - nearest*dirX
+                    set dy = dy - nearest*dirY
+                    if dx*dx + dy*dy <= width*width then
+                        set uid = GetHandleId(u)
+                        set firstHit = LoadInteger(AltairTable, uid, 8) != volleyId
+                        if firstHit then
+                            call SaveInteger(AltairTable, uid, 8, volleyId)
+                            call DamageSource(AltairR_ID)
+                            call dmgphys(c, u, contactDmg)
+                            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Opdef (571)2.mdl", u, "chest"))
                         endif
-                    endif
-                    if decorClass >= 3 and dmax - d > AltairR_DragStep then // AltairR_DragStep = 14
-                        call MoveUnit(u, AltairR_DragStep, a) // тяжёлая копия тащит врага
+                        if LoadInteger(carryOwners, 0, uid) == 0 and SpellBool(u) and not GearCCProtected(u) then
+                            if decorClass >= 3 then
+                                call SaveInteger(carryOwners, 0, uid, this)
+                                call GroupAddUnit(carried, u)
+                            elseif firstHit then
+                                set push = RMinBJ(AltairR_HitPush, dmax - d + step - along)
+                                if push >= 10.0 then
+                                    call MUE(u, push, AltairR_HitPushTime*push/AltairR_HitPush, a)
+                                endif
+                            endif
+                        endif
                     endif
                 endif
             endloop
-            set u = null
+            if carried != null then
+                call CarryTargets(step)
+            endif
+            set decorTick = decorTick + 1
+            if decorTick >= 3 then
+                set decorTick = 0
+                call DecorRemove(c, x, y, width, decorDamage)
+            endif
+            set owner = null
         endmethod
 
-        // ---------- R6 ПОЛЁТ: MoveEff2 + рост, снижение к земле, вращение ----------
+        private method ClearFlightTargets takes nothing returns nothing
+            local unit u
+            if carried != null then
+                loop
+                    set u = FirstOfGroup(carried)
+                    exitwhen u == null
+                    call RemoveSavedInteger(carryOwners, 0, GetHandleId(u))
+                    call GroupRemoveUnit(carried, u)
+                endloop
+                call DestroyGroup(carried)
+                set carried = null
+            endif
+            call DestroyGroup(pathTargets)
+            set pathTargets = null
+        endmethod
+
+        // ---------- R6 ПОЛЁТ: движение + рост, снижение к земле, вращение ----------
         // true = долетела до конца пути или следующая точка за краем арены (тогда взрыв на месте).
         method Stage6_Fly takes real growTo returns boolean
-            local real step = stepPerTick*RMinBJ(1.0, (r - launchAt + 0.03)/AltairR_AccelTime) // разгон за AltairR_AccelTime = 0.15
+            local real step = RMinBJ(dmax - d, stepPerTick*RMinBJ(1.0, (r - AltairR_LaunchAt + 0.03)/AltairR_AccelTime))
             local real progress
-            if not PathableCheck(x + step*Cos(a), y + step*Sin(a)) then
+            if not PathableCheck(x + step*dirX, y + step*dirY) then
                 return true // край арены
             endif
             set d = d + step
             set prevX = x
             set prevY = y
-            call MoveEff2(e, step, a)
-            set x = GetEffX(e)
-            set y = GetEffY(e)
+            set x = x + step*dirX
+            set y = y + step*dirY
             // Рост при вылете: AltairR_LaunchScale -> growTo за AltairR_GrowTime.
-            if r - launchAt < AltairR_GrowTime + 0.03 then // AltairR_GrowTime = 0.3
-                set progress = RMinBJ(1.0, (r - launchAt + 0.03)/AltairR_GrowTime)
+            if r - AltairR_LaunchAt < AltairR_GrowTime + 0.03 then // AltairR_GrowTime = 0.3
+                set progress = RMinBJ(1.0, (r - AltairR_LaunchAt + 0.03)/AltairR_GrowTime)
                 call BlzSetSpecialEffectScale(e, baseScale*(AltairR_LaunchScale + (growTo - AltairR_LaunchScale)*progress)) // AltairR_LaunchScale = 0.7
             endif
             // Высота: от портала к земле в конце пути.
             set progress = RMinBJ(1.0, d/dmax)
             set z = startZ + (endZ - startZ)*progress
-            call BlzSetSpecialEffectZ(e, z)
+            call BlzSetSpecialEffectPosition(e, x, y, z)
             set spin = spin + spinSpeed*0.03
             set twist = twist + twistSpeed*0.03
             set roll = roll + rollSpeed*0.03
             call BlzSetSpecialEffectOrientation(e, yaw + twist, spin, roll)
-            call this.Stage6_HitEnemiesOnPath.execute()
+            call Stage6_HitEnemiesOnPath(step)
             return progress >= 1.0
         endmethod
 
@@ -1943,7 +2242,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         // Поезд: ещё чистый урон поезда RoundEnd (475 + 125 за раунд после первого) в AltairR_TrainBlastAoe.
         // Вызывается .execute — свой поток (лимит операций).
         method Stage7_Explode takes nothing returns nothing
-            local real aoe = RMaxBJ(AltairR_MinHitArea, AltairR_ClassAoe[decorClass]) // AltairR_MinHitArea = 400, AltairR_ClassAoe[1..5] = 200/260/320/400/500
+            local real aoe = RMaxBJ(AltairR_MinHitArea, AltairR_ClassAoe[decorClass]) // AltairR_MinHitArea = 450, AltairR_ClassAoe[1..5] = 200/260/320/400/500
             local real hitDamage = dmg
             local real trainDamage = TRAIN_EXPLOSION_BASE_DAMAGE + IMaxBJ(0, GetEnvironmentRoundNumber() - 1)*TRAIN_DAMAGE_PER_ROUND // 475 + 125 x (раунд - 1), как RoundEnd
             local unit u
@@ -2014,7 +2313,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set finished = false
                 if not launched then
                     call Stage4_EmergeInPortal()
-                    if r + 0.03 >= launchAt then
+                    if r + 0.03 >= AltairR_LaunchAt then
                         call Stage5_Launch() // со следующего тика копия летит
                     endif
                 else
@@ -2030,6 +2329,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 endif
                 if finished then
                     // КОНЕЦ копии.
+                    call ClearFlightTargets()
                     if seal != null then
                         call DestroyEffect(seal)
                         set seal = null
@@ -2051,7 +2351,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         // Копия появляется невидимой за спиной Altair (в портале) и потом летит прямо по направлению каста.
         // NewSide — полоса поперёк портала, NewHeight — высота над землёй, NewRange — дальность (< 0 = случайная);
         // всё это раскладывает Stage3_FireVolley.
-        static method AltairRCopy_Start takes unit NewC, integer NewKind, real NewAngle, real NewSide, real NewHeight, real NewRange, effect NewSeal returns nothing
+        static method AltairRCopy_Start takes unit NewC, integer NewKind, real NewAngle, real NewSide, real NewHeight, real NewRange, integer NewVolleyId, effect NewSeal returns nothing
             local thistype this = thistype.create()
             local real back = AltairR_SpawnBack + GetRandomReal(-AltairR_SpawnBackRandom, AltairR_SpawnBackRandom) // 150 +- 60
             local string model
@@ -2080,11 +2380,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             // Время и место в портале.
             set r = 0.0
             set launched = false
-            set launchAt = AltairR_LaunchAt + GetRandomReal(-AltairR_LaunchRandom, AltairR_LaunchRandom) // 0.3 +- 0.06: взрывы разных копий не в один тик
             set fromX = GetUnitX(c) - back*Cos(NewAngle) + NewSide*Cos(NewAngle + bj_PI/2.0)
             set fromY = GetUnitY(c) - back*Sin(NewAngle) + NewSide*Sin(NewAngle + bj_PI/2.0)
             set holdX = fromX + AltairR_EmergeForward*Cos(NewAngle) // AltairR_EmergeForward = 50
             set holdY = fromY + AltairR_EmergeForward*Sin(NewAngle)
+            set pathTargets = CreateGroup()
+            set carried = null
+            if decorClass >= 3 then
+                set carried = CreateGroup()
+            endif
             set x = fromX
             set y = fromY
             set prevX = fromX
@@ -2096,6 +2400,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set z = startZ
             // Полёт.
             set a = NewAngle + GetRandomReal(-AltairR_AngleRandom, AltairR_AngleRandom)*bj_DEGTORAD // AltairR_AngleRandom = 0
+            set dirX = Cos(a)
+            set dirY = Sin(a)
             if NewRange > 0.0 then
                 set dmax = NewRange
             else
@@ -2106,12 +2412,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endif
             set stepPerTick = (AltairR_ThrowSpeed + GetRandomReal(-AltairR_ThrowSpeedRandom, AltairR_ThrowSpeedRandom))*0.03 // 2600 +- 200
             set d = 0.0
-            set endZ = AltairGroundZ(holdX + dmax*Cos(a), holdY + dmax*Sin(a))
+            set endZ = AltairGroundZ(holdX + dmax*dirX, holdY + dmax*dirY)
             // Урон.
             set dmg = AltairR_ClassDamage[decorClass] + AltairR_DamageInt*GetHeroInt(c, true) // AltairR_ClassDamage[1..5] = 100/200/200/400/600, AltairR_DamageInt = 1
-            set volleyId = AltairR_VolleySerial
+            set volleyId = NewVolleyId
+            set decorTick = 2 // первый тик полёта сразу ломает декор
             set contactDmg = GetHeroInt(c, true)*AltairR_ContactInt[IMinBJ(5, IMaxBJ(1, GetUnitAbilityLevel(c, AltairR_ID)))] // AltairR_ContactInt[1..5] = 2.5/3/3.5/4/4.5
-            set smashCount = GetRandomInt(0, 5) // копии ломают декор в разные тики
             set decorDamage = AltairR_DecorSmall // 20
             if decorClass >= 3 then
                 set decorDamage = AltairR_DecorHeavy // 100
@@ -2156,7 +2462,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         endmethod
     endstruct
 
-    // ---------- R3: ЗАЛП — держит героя на паузе, открывает круг портала, выпускает копии по одной ----------
+    // ---------- R3: ЗАЛП — держит героя на паузе, открывает круг портала, выпускает весь залп ----------
     private struct AltairRVolley
         private static integer array m_AltairRVolley
         private static integer MUI_AltairRVolley = -1
@@ -2167,9 +2473,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real array height[15] // высота копии N
         real array range[15] // дальность копии N (< 0 = случайная)
         integer total
-        integer fired // сколько уже выпущено
+        integer volleyId
         real r // время залпа
-        real shotTimer // до следующей копии
         real a // направление залпа
         real gateX // центр портала за спиной
         real gateY
@@ -2180,16 +2485,17 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             call BlzPlaySpecialEffect(seal, ANIM_TYPE_BIRTH)
         endmethod
 
-        // R3: следующая копия выходит в портал. Последняя забирает круг портала и закроет его на вылете.
-        method Stage3_ReleaseCopy takes nothing returns nothing
-            local effect closeSeal = null
-            if fired == total - 1 then
-                set closeSeal = seal
-                set seal = null
-            endif
-            call AltairRCopy.AltairRCopy_Start(c, kind[fired], a, side[fired], height[fired], range[fired], closeSeal)
-            set fired = fired + 1
-            set closeSeal = null
+        // Все экземпляры начинают отсчёт полёта в одном тике.
+        private method Stage3_ReleaseCopies takes nothing returns nothing
+            local integer slot = 0
+            loop
+                exitwhen slot >= total - 1
+                call AltairRCopy.AltairRCopy_Start(c, kind[slot], a, side[slot], height[slot], range[slot], volleyId, null)
+                set slot = slot + 1
+            endloop
+            call AltairRCopy.AltairRCopy_Start(c, kind[slot], a, side[slot], height[slot], range[slot], volleyId, seal)
+            set seal = null
+            set total = 0
         endmethod
 
         static method AltairRVolley_Loop takes nothing returns nothing
@@ -2198,18 +2504,14 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             loop
                 exitwhen i > MUI_AltairRVolley
                 set this = m_AltairRVolley[i]
-                if AltairAlive(c) and fired < total then
+                if AltairAlive(c) and total > 0 then
                     set r = RoundReal(r + 0.03, 2)
                     call DebugUnit2(c) // пауза могла слететь (развеивание и т.п.) — накладываем снова
-                    if r == AltairR_GateAt then // AltairR_GateAt = 0.24
+                    if r == AltairR_GateAt then // AltairR_GateAt = 0.03
                         call Stage3_OpenPortalCircle()
                     endif
-                    if r >= AltairR_FirstShotAt then // AltairR_FirstShotAt = 0.3
-                        set shotTimer = shotTimer - 0.03
-                        if shotTimer <= 0.001 then
-                            set shotTimer = AltairR_FireInterval // 0.06
-                            call Stage3_ReleaseCopy()
-                        endif
+                    if r >= AltairR_FormAt then
+                        call Stage3_ReleaseCopies()
                     endif
                 else
                     // КОНЕЦ ЗАЛПА: все копии выпущены (или герой умер) — пауза снимается.
@@ -2241,9 +2543,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set c = NewC
             set a = NewAngle
             set total = 0
-            set fired = 0
             set r = 0.0
-            set shotTimer = 0.0
             set seal = null
             set gateX = GetUnitX(c) - AltairR_PortalBack*Cos(a) // AltairR_PortalBack = 240
             set gateY = GetUnitY(c) - AltairR_PortalBack*Sin(a)
@@ -2390,7 +2690,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             local integer slot = 0
             local real a = GAngle2(c, NewX, NewY)
             local AltairRVolley volley = AltairRVolley.AltairRVolley_Start(c, a)
-            local real volleyTime = AltairR_FirstShotAt + (stored - 1)*AltairR_FireInterval + AltairR_LaunchAt // 0.3 + (N-1) x 0.06 + 0.3
+            local real volleyTime = AltairR_FormAt + AltairR_LaunchAt
             // Полосы поперёк: шаг AltairR_LaneStep вокруг линии прицела, но не шире портала.
             local real spread = RMinBJ(AltairR_PortalSideMax - AltairR_PortalSideMin, (stored - 1)*AltairR_LaneStep) // ширина портала 800, шаг 200
             local real laneCenter = RMaxBJ(AltairR_PortalSideMin + spread*0.5, RMinBJ(AltairR_PortalSideMax - spread*0.5, 0.0))
@@ -2446,7 +2746,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set volley.range[slot] = -1.0 // случайная дальность
                 set slot = slot + 1
             endloop
-            // 3) Перемешать полосы и высоты, чтобы соседние по времени копии не шли подряд.
+            // 3) Перемешать полосы и высоты, для разного расположения копий в каждом залпе.
             set slot = stored - 1
             loop
                 exitwhen slot <= 0
@@ -2470,6 +2770,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endif
             set volley.total = stored
             set AltairR_VolleySerial = AltairR_VolleySerial + 1 // новый залп: каждого врага снова можно задеть один раз
+            set volley.volleyId = AltairR_VolleySerial
             call MakeSound("war3mapImported\\Hero_Altair_R" + I2S(GetRandomInt(2, 3))) // R2 «Это оружие — твои же копии», R3 «Раз есть врата, есть и выход»
             call VisionTimed(GetOwningPlayer(c), GetUnitX(c) + AltairR_FlightRange*0.5*Cos(a), GetUnitY(c) + AltairR_FlightRange*0.5*Sin(a), AltairR_FlightRange*0.6 + 300.0, 2.0 + volleyTime) // AltairR_FlightRange = 1600
             call BlzStartUnitAbilityCooldown(c, AltairR_ID, AltairR_Cooldown) // AltairR_Cooldown = 16
@@ -2596,6 +2897,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         effect portal
         effect ground
         effect gate // зеркальные врата в реалме
+        effect gate2 // второй эффект врат (AltairT_Gate2Model на AltairT_Gate2Height), гаснет при закрытии
+        effect gate3 // третий эффект врат (AltairT_Gate3Model на AltairT_Gate3Height), гаснет при закрытии
         real r // сколько ещё открыт
         real rmax
         real pullTime // сколько ещё длится втягивание
@@ -2605,10 +2908,10 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer memberCount // участники + втягиваемые
         real decorTimer
 
-        // Кто может войти: живой юнит (союзник, враг или сама Altair), не здание, не локуст,
-        // ещё не в реалме и не втягивается.
+        // Кто может войти: живой юнит (союзник или враг; сама Altair — только при AltairT_SelfCanEnter),
+        // не здание, не локуст, ещё не в реалме и не втягивается.
         method CanEnter takes unit u returns boolean
-            return AltairAlive(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(u, 'Aloc') == 0 and not IsUnitInGroup(u, members) and not IsUnitInGroup(u, pulling) and not CheckCoordsInRect(realm, GetUnitX(u), GetUnitY(u))
+            return (u != c or AltairT_SelfCanEnter) and AltairAlive(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(u, 'Aloc') == 0 and not IsUnitInGroup(u, members) and not IsUnitInGroup(u, pulling) and not CheckCoordsInRect(realm, GetUnitX(u), GetUnitY(u))
         endmethod
 
         // Перенести юнита в случайную точку реалма, камеру его игрока — туда же.
@@ -2619,21 +2922,53 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             call GroupAddUnit(members, u)
             call SetUnitPosition(u, GetRectCenterX(realm) + distance*Cos(angle), GetRectCenterY(realm) + distance*Sin(angle))
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_blackblink.mdx", GetUnitX(u), GetUnitY(u), 0.0, 1.0, 1.0, 0.0))
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx", GetUnitX(u), GetUnitY(u), GetUnitFacing(u), 1.0, 1.2, 0.0))
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_Cartethyia11.mdx", GetUnitX(u), GetUnitY(u), GetUnitFacing(u), 1.0, 1.2, 0.0))
             if GetLocalPlayer() == GetOwningPlayer(u) then
                 call PanCameraToTimed(GetUnitX(u), GetUnitY(u), 0.0)
             endif
+        endmethod
+
+        // Врата у портала: gate (тот же портал), gate2 (XWXL10, чуть позади), gate3 (BlackHole).
+        // fadeIn = за сколько проявляются (на старте gate 1 с, остальные сразу; при переносе — все за 0.5).
+        method PlaceGates takes real fadeIn returns nothing
+            local real a = GAngle2(c, x, y)
+            set gate = EffectSpawn("war3mapImported\\wos_portal_divine1.mdx", x, y, (a + bj_PI)*bj_RADTODEG, 1.0, AltairT_PortalEffScale, 1) // AltairT_PortalEffScale = 1.275
+            call BlzSetSpecialEffectAlpha(gate, 0)
+            set gate2 = EffectSpawn(AltairT_Gate2Model, x - AltairT_Gate2Back*Cos(a), y - AltairT_Gate2Back*Sin(a), 0.0, 1.0, 1.0, AltairT_Gate2Height) // AltairT_Gate2Back = 25, AltairT_Gate2Height = 400
+            set gate3 = EffectSpawn(AltairT_Gate3Model, x, y, 0.0, 1.0, AltairT_Gate3Scale, AltairT_Gate3Height) // AltairT_Gate3Scale = 3, AltairT_Gate3Height = 375
+            if fadeIn > 0.0 then
+                call ColorEffDummy4(gate, 0, 255, 255, 255, fadeIn)
+                call BlzSetSpecialEffectAlpha(gate2, 0)
+                call BlzSetSpecialEffectAlpha(gate3, 0)
+                call ColorEffDummy4(gate2, 0, 255, 255, 255, fadeIn)
+                call ColorEffDummy4(gate3, 0, 255, 255, 255, fadeIn)
+            else
+                call ColorEffDummy4(gate, 0, 255, 255, 255, 1)
+            endif
+        endmethod
+
+        // Все эффекты портала гаснут за fadeOut (закрытие 0.4, перенос AltairT_RelocateFade).
+        method FadeGates takes real fadeOut returns nothing
+            call ColorEffDummy3(portal, 0.0, 255, 255, 255, fadeOut)
+            call ColorEffDummy3(ground, 0.0, 255, 255, 255, fadeOut)
+            call ColorEffDummy3(gate, 0.0, 255, 255, 255, fadeOut)
+            call ColorEffDummy3(gate2, 0.0, 255, 255, 255, fadeOut)
+            call ColorEffDummy3(gate3, 0.0, 255, 255, 255, fadeOut)
+            set portal = null
+            set ground = null
+            set gate = null
+            set gate2 = null
+            set gate3 = null
         endmethod
 
         // Поставить портал: разлом VoidRift (горизонтальный диск, pitch -90 = стоймя, смотрит на Altair) и круг на земле.
         method PlacePortal takes real NewX, real NewY returns nothing
             set x = NewX
             set y = NewY
-            set portal = EffectSpawn3("war3mapImported\\wos_effect_mythic_VoidRiftPurple.mdx", x, y, (GAngle2(c, x, y) + bj_PI)*bj_RADTODEG, 1.0, AltairT_PortalScale, AltairT_PortalHeight, -90.0) // AltairT_PortalScale = 9.6, AltairT_PortalHeight = 690
-            call BlzSetSpecialEffectColor(portal, 255, 225, 150)
-            call BlzPlaySpecialEffect(portal, ANIM_TYPE_BIRTH)
-            set ground = EffectSpawn("war3mapImported\\wos_yc_bluemorphcircle2.mdl", x, y, 0.0, 1.0, 2.2*AltairT_EnterRadius/140.0, 5.0) // круг на земле = зона входа (AltairT_EnterRadius = 220)
-            call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", x, y, 0.0, 1.0, 0.5, 10.0, 0.35, 0.5, 4.0), 0.25, 255, 255, 255, 0.35)
+            set portal = EffectSpawn("war3mapImported\\wos_portal_divine1.mdx", x, y, (GAngle2(c, x, y) + bj_PI)*bj_RADTODEG, 1.0, AltairT_PortalEffScale, 1) // AltairT_PortalEffScale = 1.275
+            call ScaleEffDummy(portal, AltairT_RelocateFade, 0.01, AltairT_PortalEffScale) // за 0.5 вырастает
+            call ColorEffDummy4(portal, 0, 255, 255, 255, AltairT_RelocateFade) // и проявляется
+           // call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", x, y, 0.0, 1.0, 0.5, 10.0, 0.35, 0.5, 4.0), 0.25, 255, 255, 255, 0.35)
         endmethod
 
         // Закрыть реалм: всех участников — к порталу (по кругу 130), эффекты гаснут, КД T.
@@ -2660,13 +2995,11 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endloop
             set memberCount = 0
             set r = 0.0
-            call ColorEffDummy3(portal, 0.0, 255, 255, 255, 0.4)
-            call ColorEffDummy3(ground, 0.0, 255, 255, 255, 0.4)
-            call ColorEffDummy3(gate, 0.0, 255, 255, 255, 0.4)
+            call FadeGates(0.4) // портал и все врата гаснут
             call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", x, y, 0.0, 1.0, 0.5, 10.0, 0.35, 0.5, 4.0), 0.25, 255, 255, 255, 0.35)
-            set portal = null
-            set ground = null
-            set gate = null
+            // Кнопка «закрыть реалм» уходит, G возвращается.
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairTClose_ID, false)
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairG_ID, true)
             call WUI_HeroProgress(c, AltairT_ID, "Fate Reconstruction", 0.0, 0.0, true)
             call MakeSound("war3mapImported\\Hero_Altair_T5") // «Наслаждайтесь послевкусием»
             call BlzStartUnitAbilityCooldown(c, AltairT_ID, AltairT_Cooldown) // AltairT_Cooldown = 60
@@ -2772,7 +3105,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                             call DecorRemove(c, x, y, AltairT_Aoe, AltairT_Decor) // AltairT_Aoe = 300, AltairT_Decor = 50
                             call VisionTimed(GetOwningPlayer(c), x, y, AltairT_Aoe*2.0, 1.2) // AltairT_Aoe = 300
                         endif
-                        call WUI_HeroProgress(c, AltairT_ID, "Fate Reconstruction", r, rmax, true)
+                        // Двойная полоса (как Tsuna G): время реалма + красная сверху — сколько уже вошло (из AltairT_MaxMembers).
+                        call WUI_HeroProgressDualText(c, AltairT_ID, "Fate Reconstruction", r, rmax, I2R(memberCount), I2R(AltairT_MaxMembers), "|cffffffffInside: " + I2S(memberCount) + "/" + I2S(AltairT_MaxMembers) + "|r")
                     endif
                 endif
                 if r <= 0.0 then
@@ -2809,9 +3143,10 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     return false
                 endif
                 set relocated = true
-                call ColorEffDummy3(portal, 0.0, 255, 255, 255, 0.3)
-                call ColorEffDummy3(ground, 0.0, 255, 255, 255, 0.3)
+                // Старый портал и врата гаснут за 0.5, в новой точке всё проявляется за 0.5.
+                call FadeGates(AltairT_RelocateFade) // AltairT_RelocateFade = 0.5
                 call PlacePortal(NewX, NewY)
+                call PlaceGates(AltairT_RelocateFade)
                 return true
             endif
             // 1-й КАСТ.
@@ -2845,11 +3180,11 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set r = rmax
             call PlacePortal(NewX, NewY)
             call AltairVoice.AltairVoice_Start("war3mapImported\\Hero_Altair_T1", 0.97, 2.52) // «Holopsicon, Twenty-third Movement: Fate Reconstruction» (T1a 0.97 с, T1b 1.55 с)
-            // Зеркальные врата в центре реалма (тот же разлом, поменьше).
-            set gate = EffectSpawn3("war3mapImported\\wos_effect_mythic_VoidRiftPurple.mdx", GetRectCenterX(realm), GetRectCenterY(realm), 0.0, 1.0, AltairT_GateScale, AltairT_GateHeight, -90.0) // AltairT_GateScale = 1.92, AltairT_GateHeight = 230
-            call BlzSetSpecialEffectColor(gate, 255, 225, 150)
-            call BlzPlaySpecialEffect(gate, ANIM_TYPE_BIRTH)
-            call SetUnitAnimation(c, "spell")
+            // Врата у портала (gate проявляется за 1 с, gate2 и gate3 сразу), живут до закрытия/переноса.
+            call PlaceGates(0.0)
+            // Пока реалм открыт, на месте G — кнопка «закрыть реалм» (G требует стаки мечей).
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairG_ID, false)
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairTClose_ID, true)
             // Ближайшие юниты первыми, до лимита участников.
             loop
                 exitwhen memberCount >= AltairT_MaxMembers // 4
@@ -2871,7 +3206,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 exitwhen nearest == null
                 call GroupAddUnit(pulling, nearest)
                 set memberCount = memberCount + 1
-                call ColorEffDummy3(AddSpecialEffectTarget("war3mapImported\\wos_whitering.mdx", nearest, "origin"), 0.25, 255, 255, 255, 0.35)
             endloop
             call SaveInteger(AltairTable, GetHandleId(c), 3, this)
             if MUI_AltairT == 0 then
@@ -2884,210 +3218,267 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     endstruct
 
     // ==================== F: The Vicissitudes of Fortune ====================
-    // КАК РАБОТАЕТ F:
-    //   AltairF.AltairF_Start  даммик кастует на Altair способность A166 -> бафф B075 (6 с); вокруг Altair сфера.
-    //   Altair_IncomingDamage  пока бафф висит, первый вражеский удар от AltairF_MinDamage (200) урона:
-    //                            удар блокируется (Lust Sin пробивает), бафф снимается,
-    //                            AltairFReflect выпускает мечи в атакующего с тем же уроном и тем же типом урона.
-    //   AltairF.AltairF_Loop   сфера следует за Altair; бафф пропал (время / сработал / развеяли) или смерть — конец.
-    //   AltairFReflect_Loop    мечи летят в цель самонаведением (MoveEff2 + высота); первый долетевший наносит урон.
+    // B075 держит мечи за спиной Altair. Удар свыше 150 снимает бафф и запускает все мечи в атакующего.
+    private struct AltairF
+        private static integer array active
+        private static integer last = -1
+        unit c
+        unit td
+        real elapsed
+        real damage
+        integer damageType
+        integer flying
+        effect array blade[7]
+        effect array soul[7]
+        real array bx[7]
+        real array by[7]
+        real array bz[7]
+        real array cruiseZ[7]
+        real array forwardOffset[7]
+        real array flightStep[7]
+        real array launchAt[7]
+        integer array launchOrder[7]
+        real array spread[7]
+        real array roll[7]
 
-    // Мечи отражения: летят от Altair в атакующего, урон — когда долетели.
-    private struct AltairFReflect
-        private static integer array m_AltairFReflect
-        private static integer MUI_AltairFReflect = -1
-        unit c // Altair
-        unit td // кому вернуть урон
-        real dmg
-        integer dtype // тип урона как у полученного удара (0 атака, 1 маг., 2 физ., иначе чистый)
-        real r // прошло
-        real rmax // обрыв через 3 с, если цель недостижима
-        integer swords
-        effect array blade[8]
-        real array bz[8] // высота мечей (x/y хранит сам эффект)
-
-        static method AltairFReflect_Loop takes nothing returns nothing
-            local thistype this
-            local integer i = 0
-            local integer k
-            local real tz
-            local real dx
-            local real dy
-            local real dz
-            local real flat
-            local real dist
-            local real step = AltairF_SwordSpeed*0.03 // AltairF_SwordSpeed = 1800
-            local boolean arrived
-            loop
-                exitwhen i > MUI_AltairFReflect
-                set this = m_AltairFReflect[i]
-                set arrived = false
-                if AltairAlive(td) and r < rmax then
-                    set r = RoundReal(r + 0.03, 2)
-                    // ПОЛЁТ: каждый меч летит в грудь цели и смотрит на неё остриём.
-                    set tz = BlzGetUnitZ(td) + 60.0
-                    set k = 0
-                    loop
-                        exitwhen k >= swords
-                        set dx = GetUnitX(td) - GetEffX(blade[k])
-                        set dy = GetUnitY(td) - GetEffY(blade[k])
-                        set dz = tz - bz[k]
-                        set flat = SquareRoot(dx*dx + dy*dy)
-                        set dist = SquareRoot(flat*flat + dz*dz)
-                        if dist <= step + 40.0 then
-                            set arrived = true
-                        else
-                            call MoveEff2(blade[k], step*flat/dist, Atan2(dy, dx))
-                            set bz[k] = bz[k] + step*dz/dist
-                            call BlzSetSpecialEffectZ(blade[k], bz[k])
-                            call BlzSetSpecialEffectOrientation(blade[k], Atan2(dy, dx), Atan2(-dz, flat), 0.0)
-                        endif
-                        set k = k + 1
-                    endloop
-                    if arrived then
-                        // ПОПАДАНИЕ: урон тем же типом, эффекты удара; на следующем тике — конец.
-                        set r = rmax
-                        call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_mirrorzi_effect_ansekuosanbo.mdx", td, "chest"))
-                        call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_daoguang_blue_hitsword.mdx", td, "chest"))
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaojuhe_01.mdl", GetUnitX(td), GetUnitY(td), GAngle(c, td)*bj_RADTODEG, 1.0, 0.6, 60.0)) // 4 сабли сходятся в цель
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_effect_fate_jiujian_chongjibo.mdx", GetUnitX(td), GetUnitY(td), GAngle(c, td)*bj_RADTODEG, 1.0, 1.0, 80.0))
-                        if SpellBool(td) and IsUnitEnemy(td, GetOwningPlayer(c)) then
-                            call DamageSource(AltairF_ID)
-                            if dtype == 0 then
-                                call dmgatk(c, td, dmg)
-                            elseif dtype == 1 then
-                                call dmgmag(c, td, dmg)
-                            elseif dtype == 2 then
-                                call dmgphys(c, td, dmg)
-                            else
-                                call spelldmg(c, td, dmg)
-                            endif
-                        endif
-                    endif
-                else
-                    // КОНЕЦ: попали, цель пропала или вышло время — мечи гаснут.
-                    set k = 0
-                    loop
-                        exitwhen k >= swords
-                        call ColorEffDummy3(blade[k], 0.0, 255, 255, 255, 0.15)
-                        set blade[k] = null
-                        set k = k + 1
-                    endloop
-                    set c = null
-                    set td = null
-                    set m_AltairFReflect[i] = m_AltairFReflect[MUI_AltairFReflect]
-                    set MUI_AltairFReflect = MUI_AltairFReflect - 1
-                    set i = i - 1
-                    if MUI_AltairFReflect == -1 then
-                        call AltairTick_Off(11)
-                    endif
-                    call this.destroy()
-                endif
-                set i = i + 1
-            endloop
+        private method PlaceSword takes integer k, real yaw, real pitch, real tilt returns nothing
+            call BlzSetSpecialEffectPosition(blade[k], bx[k], by[k], bz[k])
+            call BlzSetSpecialEffectOrientation(blade[k], yaw, pitch, tilt)
+            call BlzSetSpecialEffectPosition(soul[k], bx[k], by[k], bz[k] - 45.0)
+            call BlzSetSpecialEffectOrientation(soul[k], yaw, pitch, tilt)
         endmethod
 
-        // Мечи появляются веером за спиной Altair (радиус 90, высота 90..150) и сразу летят в цель.
-        // Зовётся из события урона: здесь только эффекты, сам урон — позже, в Loop.
-        static method AltairFReflect_Start takes unit NewC, unit NewTd, real NewDmg, integer NewType returns nothing
-            local thistype this = thistype.create()
+        private method RemoveSword takes integer k returns nothing
+            call DestroyEffect(blade[k])
+            call DestroyEffect(soul[k])
+            set blade[k] = null
+            set soul[k] = null
+        endmethod
+
+        private method Formation takes real turnProgress returns nothing
             local integer k = 0
-            local real facing = GAngle(NewC, NewTd)
+            local real yaw = GetUnitFacing(c)*bj_DEGTORAD
+            local real facingX = Cos(yaw)
+            local real facingY = Sin(yaw)
+            local real x = GetUnitX(c) - 110.0*facingX
+            local real y = GetUnitY(c) - 110.0*facingY
+            local real z = BlzGetUnitZ(c) + GetUnitFlyHeight(c) // строй на высоте Altair и в полёте
             local real angle
-            set MUI_AltairFReflect = MUI_AltairFReflect + 1
-            set m_AltairFReflect[MUI_AltairFReflect] = this
-            set c = NewC
-            set td = NewTd
-            set dmg = NewDmg
-            set dtype = NewType
-            set r = 0.0
-            set rmax = 3.0
-            set swords = IMinBJ(8, AltairF_Swords) // AltairF_Swords = 5
+            local real side
+            local real turn
             loop
-                exitwhen k >= swords
-                set angle = facing + bj_PI + (k - (swords - 1)*0.5)*0.5 // за спиной, веером
-                set blade[k] = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdl", GetUnitX(c) + 90.0*Cos(angle), GetUnitY(c) + 90.0*Sin(angle), facing*bj_RADTODEG, 1.0, 2.2, 90.0 + 15.0*k)
-                set bz[k] = BlzGetLocalSpecialEffectZ(blade[k])
+                exitwhen k == AltairF_Swords
+                set angle = k*bj_PI/(AltairF_Swords - 1)
+                set side = 65.0*Cos(angle)
+                set bx[k] = x + forwardOffset[k]*facingX - side*facingY
+                set by[k] = y + forwardOffset[k]*facingY + side*facingX
+                set bz[k] = z + 150.0 + 105.0*Sin(angle)
+                set cruiseZ[k] = RMinBJ(bz[k], z + 125.0)
+                set turn = 0.0
+                if td != null then
+                    set turn = Atan2(GetUnitY(td) - by[k], GetUnitX(td) - bx[k]) - yaw
+                    set turn = Atan2(Sin(turn), Cos(turn))
+                endif
+                call PlaceSword(k, yaw + turn*turnProgress, 0.0, 0.0)
                 set k = k + 1
             endloop
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_effect_fate_jiujian_chongjibo.mdx", GetUnitX(c), GetUnitY(c), facing*bj_RADTODEG, 1.0, 1.0, 80.0))
-            if MUI_AltairFReflect == 0 then
-                call AltairTick_On(11)
+        endmethod
+
+        private method Hit takes nothing returns nothing
+            // === ЭФФЕКТ ПОПАДАНИЯ F: добавлять модель здесь (цель — td) ===
+            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", td, "chest"))
+            call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_longskill_point_39.mdx", td, "origin"))
+            // === КОНЕЦ БЛОКА ЭФФЕКТА ПОПАДАНИЯ F ===
+            if SpellBool(td) and IsUnitEnemy(td, GetOwningPlayer(c)) then
+                call DamageSource(AltairF_ID)
+                if damageType == 0 then
+                    call dmgatk(c, td, damage)
+                elseif damageType == 1 then
+                    call dmgmag(c, td, damage)
+                elseif damageType == 2 then
+                    call dmgphys(c, td, damage)
+                else
+                    call spelldmg(c, td, damage)
+                endif
             endif
         endmethod
-    endstruct
 
-    // Сфера F на Altair: живёт, пока висит бафф.
-    private struct AltairF
-        private static integer array m_AltairF
-        private static integer MUI_AltairF = -1
-        unit c
-        effect e // сфера AsNodtSphere
-        real r // прошло с последнего каста (даммику нужен миг, чтобы повесить бафф)
+        private method Fly takes nothing returns nothing
+            local integer k = 0
+            local real dx
+            local real dy
+            local real yaw
+            local real flare
+            local real acceleration
+            local real step
+            local real flightAge
+            loop
+                exitwhen k == AltairF_Swords or not AltairAlive(td)
+                if blade[k] != null then
+                    set dx = GetUnitX(td) - bx[k]
+                    set dy = GetUnitY(td) - by[k]
+                    set yaw = Atan2(dy, dx)
+                    set flightAge = RoundReal(elapsed - launchAt[k], 2)
+                    if flightAge < 0.0 then
+                        call PlaceSword(k, yaw, 0.0, 0.0)
+                    elseif flightAge >= AltairF_FlightTime then
+                        call RemoveSword(k)
+                        set flying = flying - 1
+                    else
+                        set acceleration = RMinBJ(1.0, flightAge/0.24)
+                        set step = flightStep[k]*(0.20 + 0.80*acceleration)
+                        if dx*dx + dy*dy <= step*step then
+                            set bx[k] = GetUnitX(td)
+                            set by[k] = GetUnitY(td)
+                            set bz[k] = BlzGetUnitZ(td) + 60.0
+                            call PlaceSword(k, yaw, 0.0, 0.0)
+                            call RemoveSword(k)
+                            set flying = flying - 1
+                            call Hit()
+                        else
+                            set flare = RMaxBJ(0.0, 1.0 - flightAge/0.45)
+                            set bx[k] = bx[k] + step*Cos(yaw + spread[k]*flare)
+                            set by[k] = by[k] + step*Sin(yaw + spread[k]*flare)
+                            set bz[k] = RMaxBJ(cruiseZ[k], bz[k] - 16.0)
+                            set yaw = Atan2(GetUnitY(td) - by[k], GetUnitX(td) - bx[k])
+                            call PlaceSword(k, yaw, 0.0, roll[k]*flare)
+                        endif
+                    endif
+                endif
+                set k = k + 1
+            endloop
+        endmethod
 
         static method AltairF_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
+            local integer k
+            local boolean finished
             loop
-                exitwhen i > MUI_AltairF
-                set this = m_AltairF[i]
-                set r = RoundReal(r + 0.03, 2)
-                if AltairAlive(c) and (r <= 0.3 or GetUnitAbilityLevel(c, AltairF_Buff_ID) > 0) then
-                    call BlzSetSpecialEffectPosition(e, GetUnitX(c), GetUnitY(c), BlzGetUnitZ(c))
+                exitwhen i > last
+                set this = active[i]
+                set elapsed = RoundReal(elapsed + 0.03, 2)
+                if td == null then
+                    set finished = not AltairAlive(c) or (elapsed > 0.3 and GetUnitAbilityLevel(c, AltairF_Buff_ID) == 0)
+                    if not finished then
+                        call Formation(0.0)
+                    endif
                 else
-                    // КОНЕЦ: бафф пропал или Altair умерла — сфера гаснет.
-                    call UnitRemoveAbility(c, AltairF_Buff_ID)
-                    call ColorEffDummy3(e, 0.0, 255, 255, 255, 0.25)
-                    call RemoveSavedInteger(AltairTable, GetHandleId(c), 4)
-                    set e = null
+                    if AltairAlive(td) then
+                        if elapsed <= AltairF_TurnTime then
+                            call Formation(elapsed/AltairF_TurnTime)
+                        else
+                            call Fly()
+                        endif
+                    endif
+                    set finished = flying == 0 or not AltairAlive(td)
+                endif
+                if finished then
+                    if td == null then
+                        call RemoveSavedInteger(AltairTable, GetHandleId(c), 4)
+                    endif
+                    set k = 0
+                    loop
+                        exitwhen k == AltairF_Swords
+                        if blade[k] != null then
+                            call RemoveSword(k)
+                        endif
+                        set k = k + 1
+                    endloop
                     set c = null
-                    set m_AltairF[i] = m_AltairF[MUI_AltairF]
-                    set MUI_AltairF = MUI_AltairF - 1
-                    set i = i - 1
-                    if MUI_AltairF == -1 then
+                    set td = null
+                    set active[i] = active[last]
+                    set last = last - 1
+                    if last == -1 then
                         call AltairTick_Off(10)
                     endif
                     call this.destroy()
+                else
+                    set i = i + 1
                 endif
-                set i = i + 1
             endloop
         endmethod
 
-        // Из Altair_IncomingDamage: true = удар заблокирован, мечи уже летят в атакующего.
-        static method AltairF_Block takes unit target, unit source, real amount, integer damageType returns boolean
-            if amount < AltairF_MinDamage or GetUnitAbilityLevel(target, AltairF_Buff_ID) == 0 then // AltairF_MinDamage = 200
+        static method AltairF_Block takes unit target, unit source, real amount, integer incomingType returns boolean
+            local thistype this = LoadInteger(AltairTable, GetHandleId(target), 4)
+            local integer k = 0
+            local real angle
+            local integer remaining = AltairF_Swords
+            local integer batchSize
+            local integer index
+            local real launchTime = AltairF_TurnTime + 0.03
+            if this == 0 or amount <= AltairF_MinDamage or GetUnitAbilityLevel(target, AltairF_Buff_ID) == 0 then
                 return false
             endif
-            call UnitRemoveAbility(target, AltairF_Buff_ID) // F срабатывает один раз
-            call AltairFReflect.AltairFReflect_Start(target, source, amount*AltairF_Reflect, damageType) // AltairF_Reflect = 1.0
-            call MakeSound("war3mapImported\\Hero_Altair_F" + I2S(GetRandomInt(2, 3))) // F2 «Но я изменила причину и следствие», F3 «Как жестоко»
+            call UnitRemoveAbility(target, AltairF_Buff_ID)
+            call RemoveSavedInteger(AltairTable, GetHandleId(target), 4)
+            call Formation(0.0)
+            set td = source
+            set elapsed = 0.0
+            set flying = AltairF_Swords
+            set damage = AltairF_DamagePerSword + amount*AltairF_Reflect/AltairF_Swords
+            set damageType = incomingType
+            loop
+                exitwhen k == AltairF_Swords
+                set launchOrder[k] = k
+                set flightStep[k] = GetRandomReal(AltairF_SwordMinStep, AltairF_SwordMaxStep)
+                set angle = GetRandomReal(12.5, 17.5) + 27.5*k/(AltairF_Swords - 1)
+                set spread[k] = angle*bj_DEGTORAD
+                if ModuloInteger(k, 2) == 0 then
+                    set spread[k] = -spread[k]
+                endif
+                set roll[k] = GetRandomReal(-30.0, 30.0)*bj_DEGTORAD
+                set k = k + 1
+            endloop
+            loop
+                exitwhen remaining == 0
+                set batchSize = IMinBJ(remaining, GetRandomInt(1, 3))
+                loop
+                    exitwhen batchSize == 0
+                    set index = GetRandomInt(0, remaining - 1)
+                    set launchAt[launchOrder[index]] = launchTime
+                    set remaining = remaining - 1
+                    set launchOrder[index] = launchOrder[remaining]
+                    set batchSize = batchSize - 1
+                endloop
+                set launchTime = RoundReal(launchTime + 0.03, 2)
+            endloop
+            call MakeSound("war3mapImported\\Hero_Altair_F" + I2S(GetRandomInt(2, 3)))
             return true
         endmethod
 
-        // Смерть Altair: бафф снимается, сфера гаснет на следующем тике.
         static method AltairF_Stop takes unit whichUnit returns nothing
             call UnitRemoveAbility(whichUnit, AltairF_Buff_ID)
         endmethod
 
         static method AltairF_Start takes unit NewC returns nothing
             local thistype this = LoadInteger(AltairTable, GetHandleId(NewC), 4)
-            call BuffUnit01(NewC, NewC, AltairF_BuffSpell_ID, "bloodlust", 1) // бафф B075 на AltairF_Duration = 6 с
-            call MakeSound("war3mapImported\\Hero_Altair_F1") // «Рассказать, что произошло?»
-            call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_yc_bluemorphcircle3.mdl", GetUnitX(NewC), GetUnitY(NewC), 0.0, 1.0, 0.9, 5.0), 0.25, 255, 255, 255, 0.35)
+            local integer k = 0
+            call BuffUnit01(NewC, NewC, AltairF_BuffSpell_ID, "bloodlust", 1)
+            call MakeSound("war3mapImported\\Hero_Altair_F1")
             call SetUnitAnimation(NewC, "spell")
             if this != 0 then
-                set r = 0.0 // сфера уже есть; бафф обновлён кастом
+                set elapsed = 0.0
                 return
             endif
             set this = thistype.create()
-            set MUI_AltairF = MUI_AltairF + 1
-            set m_AltairF[MUI_AltairF] = this
+            set last = last + 1
+            set active[last] = this
             set c = NewC
-            set r = 0.0
-            set e = EffectSpawn("war3mapImported\\wos_AsNodtSphere.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.0, AltairF_ModelScale, 0.0) // AltairF_ModelScale = 0.28
-            call BlzPlaySpecialEffect(e, ANIM_TYPE_BIRTH)
+            set td = null
+            set elapsed = 0.0
+            loop
+                exitwhen k == AltairF_Swords
+                set forwardOffset[k] = GetRandomReal(100.0, 150.0)
+                set blade[k] = AddSpecialEffect(AltairF_SwordModel, GetUnitX(c), GetUnitY(c))
+                call ScaleEffDummy(blade[k], 0.3,0.01,1.0)
+                set soul[k] = AddSpecialEffect("war3mapImported\\wos_AltairF_BlueSoul.mdx", GetUnitX(c), GetUnitY(c))
+                call ScaleEffDummy(soul[k], 0.3,0.01,0.5)
+                set k = k + 1
+            endloop
+            call Formation(0.0)
             call SaveInteger(AltairTable, GetHandleId(c), 4, this)
-            if MUI_AltairF == 0 then
+            if last == 0 then
                 call AltairTick_On(10)
             endif
         endmethod
@@ -3106,17 +3497,20 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real a // направление рывка
         real d // сколько ещё бежать
         real dmg
+        effect e 
+        real r 
         integer trailCount // тики до следующего образа шлейфа
         group hits // кого рывок уже ударил
         effect left // мечи по бокам
         effect right
-
+        real r2
         static method AltairSQ_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
             local real step = AltairSQ_Speed*0.03 // AltairSQ_Speed = 2400
             local real x
             local real y
+            local real r3 = GetRandomReal(-45,45)*bj_DEGTORAD
             local unit u
             loop
                 exitwhen i > MUI_AltairSQ
@@ -3125,14 +3519,25 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     // РЫВОК: шаг, мечи по бокам (70 в стороны), шлейф образов раз в 2 тика.
                     set d = d - step
                     call MoveUnit(c, step, a)
+                    set r = r +0.03
+                    if r == 0.09 then
+                    call MakeSound("war3mapimported\\Hero_Raiden_T_Atk3")
+                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_YC_BlackRockSprint.mdx", GetUnitX(c) + 0.0*Cos(a), GetUnitY(c) + 0.0*Sin(a), a*bj_RADTODEG, 0.85, 1.6, 1))
+                    endif
                     set x = GetUnitX(c)
                     set y = GetUnitY(c)
+                    if r2>0.0 then 
+                    set r2 = 0
+                    //call DestroyEffect(EffectSpawn("war3mapImported\\wos_AFBVergil4.mdl",x+120*Cos(a+r3),y+120*Sin(a+r3),a*bj_RADTODEG+GetRandomReal(-45,45),1,0.75,1))
+                    else
+                    set r2 = r2 + 0.03
+                    endif
                     call BlzSetSpecialEffectPosition(left, x + 70.0*Cos(a + bj_PI/2.0), y + 70.0*Sin(a + bj_PI/2.0), BlzGetUnitZ(c) + 70.0)
                     call BlzSetSpecialEffectPosition(right, x + 70.0*Cos(a - bj_PI/2.0), y + 70.0*Sin(a - bj_PI/2.0), BlzGetUnitZ(c) + 70.0)
                     set trailCount = trailCount - 1
                     if trailCount <= 0 then
                         set trailCount = 2
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx", x, y, a*bj_RADTODEG, 1.5, 1.0, 0.0))
+                        //call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx", x, y, a*bj_RADTODEG, 1.5, 1.0, 0.0))
                     endif
                     // УРОН: каждого врага на пути один раз.
                     call GroupEnumUnitsInRange(AltairGroup, x, y, AltairSQ_Width, NoDecor_Cond) // AltairSQ_Width = 150
@@ -3144,19 +3549,19 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                             call GroupAddUnit(hits, u)
                             call DamageSource(AltairSQ_ID)
                             call dmgatk(c, u, dmg)
-                            call DestroyEffect(AddSpecialEffectTarget("Objects\\Spawnmodels\\Human\\HumanBlood\\HumanBloodFootman.mdl", u, "chest")) // только кровь
+                            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
                         endif
                     endloop
                     call DecorRemove(c, x, y, AltairSQ_Width, AltairSQ_Decor) // AltairSQ_Width = 150, AltairSQ_Decor = 20
                 else
                     // КОНЕЦ: финальный взмах, мечи гаснут, герой снова управляем.
                     call StopSpellUnit2(c)
-                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_jingzi_jiansheng01_e1_l2.mdl", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.5, 1.2, 60.0))
-                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaojuhe_01.mdl", GetUnitX(c) + 120.0*Cos(a), GetUnitY(c) + 120.0*Sin(a), a*bj_RADTODEG, 1.0, 0.5, 60.0))
+                    call DestroyEffect(e)
                     call ColorEffDummy3(left, 0.0, 255, 255, 255, 0.15)
                     call ColorEffDummy3(right, 0.0, 255, 255, 255, 0.15)
                     call DestroyGroup(hits)
                     set left = null
+                    set e = null
                     set right = null
                     set hits = null
                     set c = null
@@ -3186,17 +3591,18 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set MUI_AltairSQ = MUI_AltairSQ + 1
             set m_AltairSQ[MUI_AltairSQ] = this
             set c = NewC
+            set r = 0
             set a = GAngle2(c, NewX, NewY)
             set d = AltairSQ_Range // 700
+            set e = AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Blue Soul.mdl", c, "hand right")
             set trailCount = 0
             set dmg = GetHeroInt(c, true)*(AltairSQ_DamageIntBase + AltairSQ_DamageIntStep*(lvl - 1)) + GetAttack(c)*AltairSQ_DamageAtk // Int x (1 + 0.2/ур.) + атака x 1
             set hits = CreateGroup()
-            set left = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdl", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.0, 1.3, 70.0) // строй из 7 сабель
-            set right = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdl", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.0, 1.3, 70.0)
+            set left = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdl", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.0, 2, 110.0) // строй из 7 сабель
+            set right = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdl", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.0, 2, 110.0)
             call StartSpellUnit2(c)
             call SetUnitFacing(c, a*bj_RADTODEG)
             call SetUnitAnimation(c, "attack")
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_LXY-ZK_BM_The might of a sword_LAN-2.mdx", GetUnitX(c) + 150.0*Cos(a), GetUnitY(c) + 150.0*Sin(a), a*bj_RADTODEG, 1.5, 1.0, 60.0))
             call VisionTimed(GetOwningPlayer(c), GetUnitX(c) + AltairSQ_Range*0.5*Cos(a), GetUnitY(c) + AltairSQ_Range*0.5*Sin(a), AltairSQ_Range*0.7, 1.5) // AltairSQ_Range = 700
             call MakeSound("war3mapImported\\Hero_Altair_GQ" + I2S(GetRandomInt(1, 3)))
             if MUI_AltairSQ == 0 then
@@ -3206,36 +3612,226 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         endmethod
     endstruct
 
-    // ==================== SW: Sword Storm ====================
-    // КАК РАБОТАЕТ SW:
-    //   AltairSW.AltairSW_Start  платит AltairSW_Cost стаков, ставит Altair на паузу (StartSpellUnit2) и в тот же
-    //                            момент выпускает все AltairSW_Swords (8) сабель веером по конусу AltairSW_Cone
-    //                            (80 = ±40 от направления каста): одна высота, одна скорость — залп ровной дугой.
-    //   AltairSW.AltairSW_Loop   через AltairSW_Pause (0.3 с) снимает паузу (StopSpellUnit2).
-    //   Полёт и урон — AltairSword.AltairSword_Loop (MoveEff2). У каждой сабли своя группа hits: каждая бьёт
-    //   врага один раз на Int x AltairSW_DamageInt, но разные сабли могут попасть в одного врага.
-    private struct AltairSW
-        private static integer array m_AltairSW
-        private static integer MUI_AltairSW = -1
+    // ==================== GW: Sword Volley (кнопка SW, AltairSW_ID) ====================
+    // КАК РАБОТАЕТ GW (по образцу Bambietta TQ):
+    //   AltairGW.AltairGW_Start   платит AltairSW_Cost стаков, Altair замирает и заряжает залп
+    //                             (3 вспышки на 0.21 / 0.27 / 0.33 с).
+    //   AltairGW.AltairGW_Loop    r == AltairGW_AppearTime: веер из AltairGW_Swords мечей проявляется перед Altair
+    //                             вместе с шариками; r == AltairGW_CastTime: каст окончен, мечи вылетают.
+    //   AltairGW_Blade            один экземпляр = один меч (+ синяя душа из F): висит hold (до AltairGW_CastTime),
+    //                             затем летит до AltairGW_Range или до первого врага (AltairGW_Aoe) и взрывается
+    //                             по AltairGW_Aoe2: урон + стан AltairGW_Stun. Мечи бьют независимо —
+    //                             впритык в одну цель попадают все.
+    private struct AltairGW_Blade
+        private static timer t_AltairGW_Blade = CreateTimer() // свой таймер 0.03 только для мечей GW
+        private static integer array m_AltairGW_Blade
+        private static integer MUI_AltairGW_Blade = -1
         unit c
-        real r // сколько ещё держать паузу
+        effect e // модель меча
+        effect soul // синяя душа (как у мечей F), едет под мечом
+        real x
+        real y
+        real z // высота меча
+        real a // направление полёта
+        real r // время жизни меча
+        real r5 // пройдено
+        real r7 // дальность
+        real move // шаг за тик
+        real dmg
+        real hold // сколько меч висит перед Altair до вылета
+        integer vision // счётчик тиков до обзора/декора
 
-        static method AltairSW_Loop takes nothing returns nothing
+        method AltairGW_Blade_Place takes nothing returns nothing
+            call BlzSetSpecialEffectPosition(soul, x, y, z - 45.0)
+            call BlzSetSpecialEffectYaw(soul, a)
+        endmethod
+
+        // ВЗРЫВ меча (первый враг на пути или конец полёта): урон, стан и Stampede всем врагам в AltairGW_Aoe2.
+        method AltairGW_Blade_Explode takes nothing returns nothing
+            local player owner = GetOwningPlayer(c)
+            local unit u
+            if IntegerCdKey(c, SH_ICD_CD_S, 0.5) then
+                call MakeSound("war3mapImported\\Hero_Altair_GW2")
+            endif
+            call BlzSetSpecialEffectTimeScale(e, 1.0)
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_YC_BlackRockCrack.mdl", x, y, a*bj_RADTODEG, 1.35, 1.0, 1.0))
+            call DecorRemove(c, x, y, AltairGW_Aoe2, AltairGW_ExplosionDecor) // 450, 30
+            call VisionTimed(owner, x, y, 1000.0, 1.5)
+            call GroupEnumUnitsInRange(AltairGW_Targets, x, y, AltairGW_Aoe2, NoDecor_Cond) // AltairGW_Aoe2 = 450
+            loop
+                set u = FirstOfGroup(AltairGW_Targets)
+                exitwhen u == null
+                call GroupRemoveUnit(AltairGW_Targets, u)
+                if SpellBool(u) and IsUnitEnemy(u, owner) then
+                    call DamageSource(AltairSW_ID)
+                    call dmgmag(c, u, dmg)
+                    call StunUnit(c, u, AltairGW_Stun) // AltairGW_Stun = 0.3
+                    call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest")) // кровь на задетых
+                endif
+            endloop
+            set owner = null
+        endmethod
+
+        // true = рядом с мечом враг (меч останавливается и взрывается).
+        method AltairGW_Blade_Touch takes nothing returns boolean
+            local player owner = GetOwningPlayer(c)
+            local unit u
+            local boolean found = false
+            call GroupEnumUnitsInRange(AltairGW_Targets, x, y, AltairGW_Aoe, NoDecor_Cond) // AltairGW_Aoe = 190
+            loop
+                set u = FirstOfGroup(AltairGW_Targets)
+                exitwhen u == null
+                call GroupRemoveUnit(AltairGW_Targets, u)
+                if not found and SpellBool(u) and IsUnitEnemy(u, owner) then
+                    set found = true
+                endif
+            endloop
+            set owner = null
+            return found
+        endmethod
+
+        static method AltairGW_Blade_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
+            local boolean finish
+            local boolean explode
             loop
-                exitwhen i > MUI_AltairSW
-                set this = m_AltairSW[i]
-                set r = r - 0.03
-                if r <= 0.0 or not AltairAlive(c) then
-                    // КОНЕЦ ПАУЗЫ: герой снова управляем.
-                    call StopSpellUnit2(c)
+                exitwhen i > MUI_AltairGW_Blade
+                set this = m_AltairGW_Blade[i]
+                set r = RoundReal(r + 0.03, 2)
+                set finish = not AltairAlive(c) or r > hold + AltairGW_BladeTime // AltairGW_BladeTime = 2.9
+                set explode = false
+                if not finish and r >= hold then // до вылета меч висит перед Altair
+                    if r5 >= r7 or not PathableCheck(x + move*Cos(a), y + move*Sin(a)) then
+                        // КОНЕЦ полёта: долетел AltairGW_Range или край арены.
+                        set explode = true
+                    else
+                        call MoveEff(e, move, a)
+                        set r5 = r5 + move
+                        set x = GetEffX(e)
+                        set y = GetEffY(e)
+                        call AltairGW_Blade_Place()
+                        if vision == 0 then
+                            call VisionTimed(GetOwningPlayer(c), x, y, 700.0, 1.5)
+                            call DecorRemove(c, x, y, AltairGW_Aoe, AltairGW_Decor) // 190, 20
+                        endif
+                        set vision = vision + 1
+                        if vision >= 5 then
+                            set vision = 0
+                        endif
+                        set explode = AltairGW_Blade_Touch()
+                    endif
+                endif
+                if finish or explode then
+                    if explode then
+                        call AltairGW_Blade_Explode()
+                    endif
+                    call DestroyEffect(e)
+                    call DestroyEffect(soul)
+                    set e = null
+                    set soul = null
                     set c = null
-                    set m_AltairSW[i] = m_AltairSW[MUI_AltairSW]
-                    set MUI_AltairSW = MUI_AltairSW - 1
+                    set m_AltairGW_Blade[i] = m_AltairGW_Blade[MUI_AltairGW_Blade]
+                    set MUI_AltairGW_Blade = MUI_AltairGW_Blade - 1
                     set i = i - 1
-                    if MUI_AltairSW == -1 then
-                        call AltairTick_Off(20)
+                    if MUI_AltairGW_Blade == -1 then
+                        call PauseTimer(t_AltairGW_Blade)
+                    endif
+                    call this.destroy()
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
+        static method AltairGW_Blade_Start takes unit NewC, real NewAngle, real NewDmg, real NewHold returns nothing
+            local thistype this = thistype.create()
+            local effect fx
+            set MUI_AltairGW_Blade = MUI_AltairGW_Blade + 1
+            set m_AltairGW_Blade[MUI_AltairGW_Blade] = this
+            set c = NewC
+            set a = NewAngle
+            set dmg = NewDmg
+            set hold = NewHold
+            set r = 0.0
+            set r5 = 0.0
+            set vision = 0
+            set move = AltairGW_Move // 125 за тик
+            set r7 = AltairGW_RangeBase + AltairGW_RangeStep*(GetUnitAbilityLevel(c, AltairSW_ID) - 1) // 1000 + 100/ур.
+            set x = GetUnitX(c) + 90.0*Cos(a)
+            set y = GetUnitY(c) + 90.0*Sin(a)
+            // Меч и душа проявляются из прозрачности за время hold.
+            set e = EffectSpawn("war3mapImported\\wos_AltairSW_Blade.mdx", x, y, a*bj_RADTODEG, 0.3, 1.5, 150.0)
+            call ColorEffDummy4(e, 0.0, 255, 255, 255, hold)
+            set z = BlzGetLocalSpecialEffectZ(e)
+            set soul = AddSpecialEffect("war3mapImported\\wos_AltairF_BlueSoul.mdx", x, y)
+            call BlzSetSpecialEffectScale(soul, 0.6)
+            call ColorEffDummy4(soul, 0.0, 255, 255, 255, hold)
+            // Заряд: пушка на месте меча, смотрит по его направлению, плавно проявляется и гаснет к вылету.
+            set fx = EffectSpawn("war3mapImported\\wos_YC_BRSLaserCannon.mdx", x, y, a*bj_RADTODEG, 2.0, 1.0, 150.0)
+            call ColorEffDummy4(fx, 0.0, 255, 255, 255, hold)
+            call MyRemoveEff(fx, hold)
+            set fx = null
+            call AltairGW_Blade_Place()
+            if MUI_AltairGW_Blade == 0 then
+                call TimerStart(t_AltairGW_Blade, 0.03, true, function thistype.AltairGW_Blade_Loop)
+            endif
+        endmethod
+    endstruct
+
+    private struct AltairGW
+        private static timer t_AltairGW = CreateTimer() // свой таймер 0.03 только для каста GW
+        private static integer array m_AltairGW
+        private static integer MUI_AltairGW = -1
+        unit c
+        real a // направление каста
+        real r // время каста
+        real dmg // урон одного меча
+        integer k // номер вспышки заряда
+
+        static method AltairGW_Loop takes nothing returns nothing
+            local thistype this
+            local integer i = 0
+            local integer n
+            local boolean released
+            loop
+                exitwhen i > MUI_AltairGW
+                set this = m_AltairGW[i]
+                set r = RoundReal(r + 0.03, 2)
+                set released = false
+                if AltairAlive(c) then
+                    if AltairGW_IsInvul then
+                        call DebugUnit(c)
+                    else
+                        call DebugUnit2(c)
+                    endif
+                    // ПОЯВЛЕНИЕ: AltairGW_Swords мечей веером через AltairGW_Spread градусов; висят до AltairGW_CastTime.
+                    if r == AltairGW_AppearTime then // 0.21
+                        set n = 0
+                        loop
+                            exitwhen n == AltairGW_Swords // 7
+                            call AltairGW_Blade.AltairGW_Blade_Start(c, a + (n - (AltairGW_Swords - 1)*0.5)*AltairGW_Spread*bj_DEGTORAD, dmg, AltairGW_CastTime - AltairGW_AppearTime) // AltairGW_Spread = 9.5, висят 0.45
+                            set n = n + 1
+                        endloop
+                    endif
+                    // ЗАЛП: на AltairGW_CastTime мечи сами вылетают все разом, каст окончен.
+                    if r >= AltairGW_CastTime then // 0.66
+                        set released = true
+                    endif
+                endif
+                if released or not AltairAlive(c) then
+                    // КОНЕЦ каста: мечи вылетели (дальше живут сами) или Altair умерла (мечи гаснут сами).
+                    call SetUnitTimeScale(c, 1.0)
+                    if AltairGW_IsInvul then
+                        call StopSpellUnit(c)
+                    else
+                        call StopSpellUnit2(c)
+                    endif
+                    set c = null
+                    set m_AltairGW[i] = m_AltairGW[MUI_AltairGW]
+                    set MUI_AltairGW = MUI_AltairGW - 1
+                    set i = i - 1
+                    if MUI_AltairGW == -1 then
+                        call PauseTimer(t_AltairGW)
                     endif
                     call this.destroy()
                 endif
@@ -3244,42 +3840,39 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         endmethod
 
         // false = не хватает стаков.
-        static method AltairSW_Start takes unit NewC, real NewX, real NewY returns boolean
+        static method AltairGW_Start takes unit NewC, real NewX, real NewY returns boolean
             local AltairHero h = AltairHero.AltairHero_Get(NewC)
             local thistype this
-            local real x = GetUnitX(NewC)
-            local real y = GetUnitY(NewC)
-            local real a = GAngle2(NewC, NewX, NewY)
-            local real dmg
-            local real angle
-            local integer sword = 0
+            local integer lvl
             if not h.SpendStacks(AltairSW_Cost) then // AltairSW_Cost = 6
                 call h.RefuseCast(AltairSW_ID, "Not enough sword stacks")
                 return false
             endif
-            // ПАУЗА кастера на AltairSW_Pause.
             set this = thistype.create()
-            set MUI_AltairSW = MUI_AltairSW + 1
-            set m_AltairSW[MUI_AltairSW] = this
+            set MUI_AltairGW = MUI_AltairGW + 1
+            set m_AltairGW[MUI_AltairGW] = this
             set c = NewC
-            set r = AltairSW_Pause // 0.3
-            call StartSpellUnit2(c)
-            call SetUnitFacing(c, a*bj_RADTODEG)
-            call SetUnitAnimation(c, "spell")
-            if MUI_AltairSW == 0 then
-                call AltairTick_On(20)
+            set r = 0.0
+            set k = -1
+            set a = GAngle2(c, NewX, NewY)
+            set lvl = GetUnitAbilityLevel(c, AltairSW_ID)
+            set dmg = GetHeroInt(c, true)*(AltairGW_DamageIntBase + AltairGW_DamageIntStep*(lvl - 1)) + AltairGW_DamageStatic // за меч: Int x (0.35 + 0.15/ур.) + 25
+            if AltairGW_IsInvul then
+                call StartSpellUnit(c)
+            else
+                call StartSpellUnit2(c)
             endif
-            // ЗАЛП: все сабли разом, равномерно от -Cone/2 до +Cone/2.
-            set dmg = GetHeroInt(c, true)*AltairSW_DamageInt // Int x 0.9 за каждую саблю
-            loop
-                exitwhen sword >= AltairSW_Swords // AltairSW_Swords = 8
-                set angle = a + (sword - (AltairSW_Swords - 1)*0.5)*AltairSW_Cone*bj_DEGTORAD/(AltairSW_Swords - 1) // AltairSW_Cone = 80
-                call AltairSword.AltairSword_Throw(c, x + 40.0*Cos(angle), y + 40.0*Sin(angle), 90.0, angle, AltairSW_Speed, AltairSW_Range, AltairSW_Width, dmg, CreateGroup()) // AltairSW_Speed = 1800, AltairSW_Range = 1000, AltairSW_Width = 110
-                set sword = sword + 1
-            endloop
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_effect_fate_jiujian_galibang_qixuan.mdx", x, y, a*bj_RADTODEG, 1.0, 1.4, 90.0))
-            call VisionTimed(GetOwningPlayer(c), x + AltairSW_Range*0.5*Cos(a), y + AltairSW_Range*0.5*Sin(a), AltairSW_Range*0.7, 2.0) // AltairSW_Range = 1000
-            call MakeSound("war3mapImported\\Hero_Altair_GW" + I2S(GetRandomInt(1, 2)))
+            call SetUnitFacing(c, a*bj_RADTODEG)
+            if GetRandomInt(1, 2) == 1 then
+                call SetUnitAnimationByIndex(c, 6)
+            else
+                call SetUnitAnimationByIndex(c, 7)
+            endif
+            call SetUnitTimeScale(c, 0.75*0.51)
+            call MakeSound("war3mapImported\\Hero_Altair_GW1")
+            if MUI_AltairGW == 0 then
+                call TimerStart(t_AltairGW, 0.03, true, function thistype.AltairGW_Loop)
+            endif
             return true
         endmethod
     endstruct
@@ -3288,7 +3881,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     // КАК РАБОТАЕТ SE:
     //   AltairSE.AltairSE_Start  платит seCost стаков мечей (2 -> 4 -> 6, пока кольцо живо). Первое нажатие создаёт
     //                            кольцо сабель вокруг героя; каждое следующее, пока кольцо живо, «пересоздаёт» его:
-    //                            +1 стак (до AltairSE_MaxStacks), анимация кольца быстрее, урон сильнее,
+    //                            +1 стак (до AltairSE_MaxStacks), урон сильнее, новые кольца на 3-м и 5-м стаках,
     //                            отсчёт времени снова с 0. На кнопке SE (TasChargeBox) — «1/6», «2/6»...
     //   AltairSE.AltairSE_Loop   кольцо следует за героем, каждые AltairSE_Period урон по AltairSE_Aoe,
     //                            полоска времени (WUI_HeroProgress); через AltairSE_Duration (3 с) без пересоздания — конец.
@@ -3301,26 +3894,81 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer stacks // 1..6: сколько раз кольцо создано/пересоздано
         real dmg
         real tickTimer
-        effect e // кольцо сабель (jundaoluopan_02)
+        private effect array ring[3]
+        private integer ringCount
+
+        private method UpdateRings takes nothing returns nothing
+            local real x = GetUnitX(c)
+            local real y = GetUnitY(c)
+            local real z = BlzGetUnitZ(c) + GetUnitFlyHeight(c) // на одной высоте с Altair (и в полёте)
+            local integer i = 0
+            local real height
+            loop
+                exitwhen i == ringCount
+                if stacks >= 5 then
+                    if i == 0 then
+                        set height = 70.0
+                    elseif i == 1 then
+                        set height = 135.0
+                    else
+                        set height = 180.0
+                    endif
+                elseif stacks >= 3 then
+                    if i == 0 then
+                        set height = 140.0
+                    else
+                        set height = 85.0
+                    endif
+                else
+                    set height = 100.0
+                endif
+                if ring[i] == null then
+                    if i == 0 then
+                        set ring[i] = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdl", x, y, 0.0, AltairSE_SpinSpeed, AltairSE_Radius/857.0, height) // AltairSE_SpinSpeed = 0.6
+                    else
+                        // Доп. кольца (3-й и 5-й стак): зеркальная модель _alt крутится в другую сторону, на 15% меньше.
+                        set ring[i] = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaoluopan_02_alt.mdx", x, y, i*AltairSE_RingYawStep, AltairSE_SpinSpeed, AltairSE_Radius/857.0*AltairSE_ExtraRingScale, height) // 0.85
+                    endif
+                endif
+                call BlzSetSpecialEffectPosition(ring[i], x, y, z + height)
+                set i = i + 1
+            endloop
+        endmethod
+
+        private method ClearRings takes nothing returns nothing
+            local integer i = 0
+            loop
+                exitwhen i == ringCount
+                call BlzPlaySpecialEffect(ring[i], ANIM_TYPE_DEATH)
+                call ColorEffDummy3(ring[i], 0.3, 255, 255, 255, 0.2)
+                set ring[i] = null
+                set i = i + 1
+            endloop
+            set ringCount = 0
+        endmethod
 
         static method AltairSE_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
             local AltairHero h
             local unit u
+            local real period
             loop
                 exitwhen i > MUI_AltairSE
                 set this = m_AltairSE[i]
-                set r = r + 0.03
+                // Пока Altair на паузе (свой каст, стан) — время кольца стоит: оно продлевается.
+                if not IsUnitPaused(c) and GetUnitAbilityLevel(c, 'BSTN') == 0 and GetUnitAbilityLevel(c, 'BPSE') == 0 then
+                    set r = r + 0.03
+                endif
                 if r < rmax and AltairAlive(c) then
                     // Кольцо держится на герое; полоска показывает, сколько осталось до конца.
-                    call BlzSetSpecialEffectPosition(e, GetUnitX(c), GetUnitY(c), BlzGetUnitZ(c) + AltairSE_Height) // AltairSE_Height = 40
-                    call WUI_HeroProgressText(c, AltairSE_ID, "Spinning Swords " + I2S(stacks) + "/" + I2S(AltairSE_MaxStacks), rmax - r, rmax, true, R2SW(rmax - r, 1, 1)) // текст секунд каждый тик
-                    // УРОН каждые AltairSE_Period; сила растёт со стаками.
+                    call UpdateRings()
+                    call WUI_HeroProgressText(c, AltairSE_ID, "Spinning Swords", rmax - r, rmax, true, R2SW(rmax - r, 1, 1)) // текст секунд каждый тик
+                    // УРОН каждые period: окно короче на 10% за каждый стак после первого; сила растёт со стаками.
+                    set period = AltairSE_Period*(1.0 - AltairSE_PeriodCut*(stacks - 1)) // 0.25 x (1 - 0.1 x (стаки - 1)): 0.25 -> 0.125 на 6
                     set tickTimer = tickTimer + 0.03
-                    if tickTimer >= AltairSE_Period then // AltairSE_Period = 0.25
-                        set tickTimer = tickTimer - AltairSE_Period
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_erdaoliujianqi.mdx", GetUnitX(c), GetUnitY(c), GetRandomReal(0.0, 359.0), 2.0, 0.8, 30.0))
+                    if tickTimer >= period then
+                        set tickTimer = tickTimer - period
                         call GroupEnumUnitsInRange(AltairGroup, GetUnitX(c), GetUnitY(c), AltairSE_Aoe, NoDecor_Cond) // AltairSE_Aoe = 300
                         loop
                             set u = FirstOfGroup(AltairGroup)
@@ -3330,7 +3978,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                                 call DamageSource(AltairSE_ID)
                                 call dmgatk(c, u, dmg*(1.0 + AltairSE_PowerStep*(stacks - 1))) // AltairSE_PowerStep = 0.2: x1 .. x2
                                 call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
-                                call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_daoguang_blue_hitsword.mdx", u, "chest"))
                             endif
                         endloop
                         call DecorRemove(c, GetUnitX(c), GetUnitY(c), AltairSE_Aoe, AltairSE_Decor) // AltairSE_Aoe = 300, AltairSE_Decor = 30
@@ -3338,9 +3985,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     endif
                 else
                     // КОНЕЦ: кольцо гаснет, стаки и цена сброшены, счётчик и полоска убраны.
-                    call BlzPlaySpecialEffect(e, ANIM_TYPE_DEATH)
-                    call ColorEffDummy3(e, 0.3, 255, 255, 255, 0.2)
-                    set e = null
+                    call ClearRings()
                     call TasAbilityChargeBox_SetValue(c, AltairSE_ID, "")
                     call WUI_HeroProgress(c, AltairSE_ID, "Spinning Swords", 0.0, 0.0, true)
                     set h = AltairHero.AltairHero_Get(c)
@@ -3379,8 +4024,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set m_AltairSE[MUI_AltairSE] = this
                 set c = NewC
                 set stacks = 0
+                set ringCount = 0
                 set tickTimer = AltairSE_Period // 0.25: первый удар сразу
-                set e = EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdl", GetUnitX(c), GetUnitY(c), 0.0, 1.0, AltairSE_Radius/857.0, AltairSE_Height) // AltairSE_Radius = 260, AltairSE_Height = 40
                 call SaveInteger(AltairTable, GetHandleId(c), 5, this)
                 if MUI_AltairSE == 0 then
                     call AltairTick_On(13)
@@ -3389,9 +4034,10 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             // Создание / пересоздание: +1 стак, отсчёт с 0, анимация кольца быстрее.
             set stacks = IMinBJ(AltairSE_MaxStacks, stacks + 1) // AltairSE_MaxStacks = 6
             set r = 0.0
-            set rmax = AltairSE_Duration // 3
+            set rmax = AltairSE_Duration // 4
             set dmg = GetHeroInt(c, true)*(AltairSE_DamageIntBase + AltairSE_DamageIntStep*(lvl - 1)) + GetAttack(c)*AltairSE_DamageAtk // Int x (0.3 + 0.05/ур.) + атака x 0.15
-            call BlzSetSpecialEffectTimeScale(e, 1.0 + AltairSE_SpinStep*(stacks - 1)) // AltairSE_SpinStep = 0.3: x1 .. x2.5
+            set ringCount = (stacks + 1)/2
+            call UpdateRings()
             call TasAbilityChargeBox_SetValue(c, AltairSE_ID, I2S(stacks) + "/" + I2S(AltairSE_MaxStacks)) // «1/6», «2/6»...
             call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.0, 0.5, 10.0, 0.2, 0.5, AltairSE_Aoe/110.0), 0.25, 255, 255, 255, 0.35) // AltairSE_Aoe = 300
             call SetUnitAnimation(c, "spell")
@@ -3404,9 +4050,10 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
 
     // ==================== SR: Shield of Swords ====================
     // КАК РАБОТАЕТ SR:
-    //   AltairSR.AltairSR_Start  платит AltairSR_Cost стаков; Altair на паузе (StartSpellUnit2) и неуязвима
+    //   AltairSR.AltairSR_Start  платит AltairSR_Cost стаков; Altair на паузе (StartSpellUnit, Avul) и неуязвима
     //                            (KEY_INVUL: DmgSys блокирует удары); перед ней в сторону каста встаёт вертикальное
-    //                            колесо сабель (jundaoluopan_02, pitch -90) и крутится на месте.
+    //                            колесо сабель (jundaoluopan_02, pitch -90): проявляется за 0.3 с, выходит из неё
+    //                            на AltairSR_Front (165) и там стоит.
     //   AltairSR.AltairSR_Loop   каждые AltairSR_Period небольшой урон врагам перед Altair (AltairSR_Aoe);
     //                            полоска времени; конец через AltairSR_Duration (2 с), при смерти или по клавише S.
     //   Отмена по S (как Tomioka F): AltairSR_OnStopKey — своя клавиша S (работает и в TEST),
@@ -3422,6 +4069,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real dmg
         boolean cancel // нажата S
         effect e // колесо сабель
+        real offset // текущее расстояние колеса от Altair
+        boolean slowed // анимация уже замедлена
 
         static method AltairSR_Loop takes nothing returns nothing
             local thistype this
@@ -3434,16 +4083,29 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set this = m_AltairSR[i]
                 set r = r + 0.03
                 if r < rmax and AltairAlive(c) and not cancel and LoadInteger(hs, GetHandleId(c), AltairSR_EscKey) == 0 then
-                    call WUI_HeroProgress(c, AltairSR_ID, "Shield of Swords (S - cancel)", rmax - r, rmax, true)
+                    call WUI_HeroProgress(c, AltairSR_ID, "Shield of Swords", rmax - r, rmax, true)
+                    // АНИМАЦИЯ: через AltairSR_AnimSlowAt (0.75 с) поза почти замирает — скорость AltairSR_AnimSlowScale (5%).
+                    if not slowed and r >= AltairSR_AnimSlowAt then
+                        set slowed = true
+                        call SetUnitTimeScale(c, AltairSR_AnimSlowScale)
+                    endif
+                    // ДВИЖЕНИЕ: колесо выходит из Altair на AltairSR_Front за AltairSR_SlideTime и дальше стоит.
+                    set offset = AltairSR_Front*RMinBJ(1.0, r/AltairSR_SlideTime) // 165 за 1 с
+                    call BlzSetSpecialEffectPosition(e, GetUnitX(c) + offset*Cos(a), GetUnitY(c) + offset*Sin(a), BlzGetUnitZ(c) + AltairSR_WheelHeight) // AltairSR_WheelHeight = 250
                     // УРОН перед Altair каждые AltairSR_Period.
                     set tickTimer = tickTimer + 0.03
                     if tickTimer >= AltairSR_Period then // AltairSR_Period = 0.3
                         set tickTimer = tickTimer - AltairSR_Period
-                        set x = GetUnitX(c) + (AltairSR_Front + 50.0)*Cos(a) // AltairSR_Front = 150
-                        set y = GetUnitY(c) + (AltairSR_Front + 50.0)*Sin(a)
-                        call DecorRemove(c, x, y, AltairSR_Aoe, AltairSR_Decor) // AltairSR_Aoe = 260, AltairSR_Decor = 20
+                        // Зона урона: от мечей колеса (offset + AltairSR_Aoe) до AltairSR_AoeBack за спиной Altair.
+                        set x = GetUnitX(c) + (offset + AltairSR_Aoe - AltairSR_AoeBack)*0.5*Cos(a)
+                        set y = GetUnitY(c) + (offset + AltairSR_Aoe - AltairSR_AoeBack)*0.5*Sin(a)
+                        // Воздух под Altair: kuosan3, 50% прозрачности, масштаб 0.75.
+                        call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_3.mdx", GetUnitX(c), GetUnitY(c), GetRandomReal(0.0, 359.0), 1, 1.75, 1.0, 255, 255, 255, 128))
+                        // Вертикальный порыв ветра на высоте мечей колеса.
+                        call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_1.mdx", GetUnitX(c) + offset*Cos(a), GetUnitY(c) + offset*Sin(a), a*bj_RADTODEG, 1.25, 3.2, AltairSR_WheelHeight), 0.0, 155, 155, 155, 0.3)
+                        call DecorRemove(c, x, y, (offset + AltairSR_Aoe + AltairSR_AoeBack)*0.5, AltairSR_Decor) // AltairSR_Decor = 20
                         call VisionTimed(GetOwningPlayer(c), x, y, 600.0, 0.5)
-                        call GroupEnumUnitsInRange(AltairGroup, x, y, AltairSR_Aoe, NoDecor_Cond) // AltairSR_Aoe = 260
+                        call GroupEnumUnitsInRange(AltairGroup, x, y, (offset + AltairSR_Aoe + AltairSR_AoeBack)*0.75, NoDecor_Cond) // на 165: радиус ~143
                         loop
                             set u = FirstOfGroup(AltairGroup)
                             exitwhen u == null
@@ -3451,7 +4113,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                             if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
                                 call DamageSource(AltairSR_ID)
                                 call dmgatk(c, u, dmg)
-                                call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_daoguang_blue_hitsword.mdx", u, "chest"))
+                                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
                             endif
                         endloop
                     endif
@@ -3462,7 +4124,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     set e = null
                     call SaveInteger(hs, GetHandleId(c), KEY_INVUL, 0)
                     call SaveInteger(hs, GetHandleId(c), AltairSR_EscKey, 0)
-                    call StopSpellUnit2(c)
+                    call SetUnitTimeScale(c, 1.0) // скорость анимации восстановлена
+                    call StopSpellUnit(c)
                     call WUI_HeroProgress(c, AltairSR_ID, "Shield of Swords (S - cancel)", 0.0, 0.0, true)
                     call RemoveSavedInteger(AltairTable, GetHandleId(c), 6)
                     set c = null
@@ -3513,14 +4176,18 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set a = GAngle2(c, NewX, NewY)
             set tickTimer = AltairSR_Period // 0.3: первый удар сразу
             set cancel = false
+            set slowed = false
             set dmg = GetHeroInt(c, true)*AltairSR_DamageInt + GetAttack(c)*AltairSR_DamageAtk // Int x 0.15 + атака x 0.1
-            call StartSpellUnit2(c)
+            call StartSpellUnit(c) // пауза + неуязвимость (Avul)
             call SaveInteger(hs, GetHandleId(c), AltairSR_EscKey, 0)
             call SaveInteger(hs, GetHandleId(c), KEY_INVUL, 1) // неуязвима, пока стоит щит
             call SetUnitFacing(c, a*bj_RADTODEG)
-            call SetUnitAnimation(c, "spell")
+            call SetUnitAnimationByIndex(c, AltairSR_Anim) // AltairSR_Anim = 6
             // Колесо: горизонтальное кольцо, pitch -90 = стоймя, плоскостью к направлению каста.
-            set e = EffectSpawn3("war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdl", GetUnitX(c) + AltairSR_Front*Cos(a), GetUnitY(c) + AltairSR_Front*Sin(a), a*bj_RADTODEG, AltairSR_SpinScale, AltairSR_Radius/857.0, AltairSR_WheelHeight, -90.0) // AltairSR_Front = 150, AltairSR_SpinScale = 1.5, AltairSR_Radius = 230, AltairSR_WheelHeight = 250
+            // Колесо рождается в Altair (offset 0) и проявляется за AltairSR_FadeTime (0.3 с), выезжая вперёд.
+            set offset = 0.0
+            set e = EffectSpawn3("war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdl", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, AltairSR_SpinScale, AltairSR_Radius/915, AltairSR_WheelHeight, -90.0) // AltairSR_SpinScale = 1.5, AltairSR_Radius = 291, AltairSR_WheelHeight = 250
+            call ColorEffDummy4(e, 0.0, 255, 255, 255, AltairSR_FadeTime)
             call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.0, 0.5, 10.0, 0.2, 0.5, 2.0), 0.25, 255, 255, 255, 0.35)
             call MakeSound("war3mapImported\\Hero_Altair_GR" + I2S(GetRandomInt(1, 2)))
             call SaveInteger(AltairTable, GetHandleId(c), 6, this)
@@ -3537,51 +4204,63 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
 
     // ==================== ST: Rain of Swords ====================
     // КАК РАБОТАЕТ ST:
-    //   AltairST.AltairST_Start  платит AltairST_Cost стаков, Altair неуязвима (StartSpellUnit), взлетает (SetFly)
-    //                            и держит анимацию AltairST_Anim (15).
-    //   AltairST.AltairST_Loop   каждый тик (AltairST_SpawnPeriod, ~33 в секунду) роняет саблю (AltairSTSword)
-    //                            в случайную точку круга; раз в 1 с ломает декор; r == AltairST_Duration (3 с)
-    //                            или смерть — посадка.
-    //   AltairSTSword.AltairSTSword_Loop  модель сама падает сверху вниз остриём и втыкается в землю за
-    //                            AltairST_FallTime (0.3 с) — в этот момент урон по AltairST_ImpactAoe.
+    //   AltairST.AltairST_Start  каст НА ТОЧКУ. Платит AltairST_Cost стаков, Altair неуязвима (StartSpellUnit), плавно
+    //                            взмывает до AltairST_Height (800) за AltairST_RiseTime, анимация AltairST_Anim (15) x 0.8,
+    //                            на origin — Windwalk Blue Soul (AltairST_SoulModel) со скоростью анимации 0.6.
+    //   AltairST.AltairST_Loop   0..AltairST_FlyTime (0.6 с): плавно (smoothstep) летит к точке каста; дождь и урон
+    //                            уже идут — это ДОП. урон, область растёт с AltairST_GrowFrom (500) до AltairST_Aoe (850)
+    //                            за AltairST_GrowTime (0.6 с). Затем ОСНОВНОЙ дождь AltairST_Duration (3 с) над точкой.
+    //                            Держит высоту 800 +- AltairST_HeightWave; раз в AltairST_DamagePeriod (0.2 с)
+    //                            бьёт всех врагов в текущей области вокруг Altair;
+    //                            каждый тик роняет саблю с высоты Altair + 500 (AltairSTSword, только визуал);
+    //                            раз в 1 с ломает декор; конец (полёт + 3 с) или смерть — посадка.
+    //   AltairSTSword.AltairSTSword_Loop  сабля с Blue Soul на верху падает с AltairST_SwordStartZ (1000)
+    //                            до земли за AltairST_FallTime (0.3 с), торчит AltairST_SwordHold и гаснет. Урона нет.
 
-    // Одна падающая сабля ST. Модель jundaozhouyu_01_danti: единственная анимация (падение 0.3 с + торчит в земле),
-    // поэтому эффект сразу отдаётся DestroyEffect — он доиграет её и исчезнет сам; здесь только время до удара.
+    // Одна падающая сабля ST (визуал). Модель jundaozhouyu_01_danti сама умеет падать только с 700 x scale,
+    // поэтому её анимация заморожена на кадре «воткнута» (время 0.4, скорость 0), а падение ведёт код.
     private struct AltairSTSword
         private static integer array m_AltairSTSword
         private static integer MUI_AltairSTSword = -1
-        unit c
-        real x // куда падает
+        private static integer soundCount = 0
+        effect e // сабля
+        effect soul // Blue Soul на верху сабли
+        real x
         real y
+        real groundZ
+        real startZ // высота появления: Altair + AltairST_SwordStartZ
         real r // прошло с появления
-        real dmg
 
         static method AltairSTSword_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
-            local unit u
+            local real z
             loop
                 exitwhen i > MUI_AltairSTSword
                 set this = m_AltairSTSword[i]
                 set r = r + 0.03
-                if r >= AltairST_FallTime then // AltairST_FallTime = 0.3
-                    // УДАР О ЗЕМЛЮ: урон вокруг.
-                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_jingzi_jiansheng01_e1_l2.mdl", x, y, GetRandomReal(0.0, 359.0), 1.5, 0.6, 5.0))
-                    if GetRandomInt(1, 4) == 1 then
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_dustbrown.mdl", x, y, GetRandomReal(0.0, 359.0), 1.5, 0.6, 0.0))
+                if r < AltairST_FallTime then // AltairST_FallTime = 0.3
+                    // ПАДЕНИЕ: с высоты Altair + 500 до земли равномерно.
+                    set z = groundZ + (startZ - groundZ)*(1.0 - r/AltairST_FallTime)
+                    call BlzSetSpecialEffectZ(e, z)
+                    call BlzSetSpecialEffectZ(soul, z + AltairST_SoulTop) // AltairST_SoulTop = 140
+                else
+                    // УДАР О ЗЕМЛЮ: только визуал, урон наносит AltairST по площади.
+                    call BlzSetSpecialEffectZ(e, groundZ)
+                    call DestroyEffect(soul)
+                    set soul = null
+                    //call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_jingzi_jiansheng01_e1_l2.mdl", x, y, GetRandomReal(0.0, 359.0), 1.5, 0.6, 5.0))
+                    if GetRandomInt(1, 3) == 1 then
+                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_YC_BlackRockCrack.mdl", x, y, GetRandomReal(0.0, 359.0), 1.35, 1.25, 1.0))
+                        //call DestroyEffect(EffectSpawn("war3mapImported\\wos_dustbrown.mdl", x, y, GetRandomReal(0.0, 359.0), 1.5, 0.6, 0.0))
                     endif
-                    call GroupEnumUnitsInRange(AltairGroup, x, y, AltairST_ImpactAoe, NoDecor_Cond) // AltairST_ImpactAoe = 160
-                    loop
-                        set u = FirstOfGroup(AltairGroup)
-                        exitwhen u == null
-                        call GroupRemoveUnit(AltairGroup, u)
-                        if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
-                            call DamageSource(AltairST_ID)
-                            call dmgatk(c, u, dmg)
-                            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
-                        endif
-                    endloop
-                    set c = null
+                    call ColorEffDummy3(e, AltairST_SwordHold, 255, 255, 255, 0.2) // AltairST_SwordHold = 0.4
+                    set soundCount = soundCount + 1
+                    if soundCount >= AltairST_SoundEvery then // AltairST_SoundEvery = 3: ~11 звуков в секунду (пул ограничит наложение)
+                        set soundCount = 0
+                        call MakeSoundVolume("war3mapImported\\Hero_Raiden_T_Atk3", AltairST_SoundVolume) // AltairST_SoundVolume = 80
+                    endif
+                    set e = null
                     set m_AltairSTSword[i] = m_AltairSTSword[MUI_AltairSTSword]
                     set MUI_AltairSTSword = MUI_AltairSTSword - 1
                     set i = i - 1
@@ -3592,22 +4271,30 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 endif
                 set i = i + 1
             endloop
-            set u = null
         endmethod
 
-        // Сабля появляется высоко над случайной точкой круга (равномерно по площади) и падает остриём вниз.
-        static method AltairSTSword_Drop takes unit NewC, real centerX, real centerY returns nothing
+        // Сабля появляется на высоте NewZ (Altair + 500) над случайной точкой круга (равномерно по площади) остриём вниз.
+        static method AltairSTSword_Drop takes real centerX, real centerY, real radius, real NewZ returns nothing
             local thistype this = thistype.create()
-            local real distance = AltairST_Aoe*SquareRoot(GetRandomReal(0.0, 1.0)) // AltairST_Aoe = 700
+            local real distance = radius*SquareRoot(GetRandomReal(0.0, 1.0)) // текущая область дождя (до AltairST_Aoe = 850)
             local real angle = GetRandomReal(0.0, 2.0*bj_PI)
             set MUI_AltairSTSword = MUI_AltairSTSword + 1
             set m_AltairSTSword[MUI_AltairSTSword] = this
-            set c = NewC
             set x = centerX + distance*Cos(angle)
             set y = centerY + distance*Sin(angle)
+            set groundZ = AltairGroundZ(x, y)
+            set startZ = RMaxBJ(groundZ, NewZ)
             set r = 0.0
-            set dmg = GetHeroInt(c, true)*AltairST_DamageInt + GetAttack(c)*AltairST_DamageAtk // Int x 0.5 + атака x 0.3
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_Moon_texiao_jundaozhouyu_01_danti.mdl", x, y, GetRandomReal(0.0, 359.0), 1.0, AltairST_SwordScale, 0.0)) // AltairST_SwordScale = 3
+            set e = AddSpecialEffect("war3mapImported\\wos_Moon_texiao_jundaozhouyu_01_danti.mdl", x, y)
+            call BlzSetSpecialEffectScale(e, AltairST_SwordScale) // AltairST_SwordScale = 3
+            call BlzSetSpecialEffectYaw(e, GetRandomReal(0.0, 2.0*bj_PI))
+            call BlzSetSpecialEffectTime(e, 0.4) // кадр «сабля внизу», дальше двигаем сами
+            call BlzSetSpecialEffectTimeScale(e, 0.0)
+            call BlzSetSpecialEffectZ(e, startZ)
+            set soul = AddSpecialEffect("war3mapImported\\wos_AltairF_BlueSoul.mdx", x, y)
+            call BlzSetSpecialEffectScale(soul, AltairST_SoulScale) // AltairST_SoulScale = 0.7
+            call BlzSetSpecialEffectZ(soul, startZ + AltairST_SoulTop)
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_Opdef (571)2.mdl", x, y, GetRandomReal(0.0, 359.0), 1.35, 1, startZ + AltairST_SoulTop))
             if MUI_AltairSTSword == 0 then
                 call AltairTick_On(15)
             endif
@@ -3618,46 +4305,108 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         private static integer array m_AltairST
         private static integer MUI_AltairST = -1
         unit c
-        real x // центр дождя (где Altair взлетела)
+        real x // центр дождя = где Altair сейчас
         real y
+        real sx // откуда взлетела
+        real sy
+        real tx // точка каста
+        real ty
         real r // прошло с каста
-        real rmax // AltairST_Duration
+        real rmax // AltairST_FlyTime + AltairST_Duration
+        real dmg // урон за один удар площадью (DPS x AltairST_DamagePeriod)
+        real damageTimer
         real spawnTimer // накопитель до следующей сабли
         real decorTimer
+        real aoe // текущая область дождя: 500 -> 850
+        real damageAoe // текущий радиус урона: 500 -> 850
         effect e // круг на земле
+        effect soul // Windwalk Blue Soul на origin
+
+        // УРОН: все враги в текущем радиусе damageAoe вокруг Altair.
+        private method DamageAround takes nothing returns nothing
+            local unit u
+            call GroupEnumUnitsInRange(AltairGroup, GetUnitX(c), GetUnitY(c), damageAoe, NoDecor_Cond) // до AltairST_DamageAoe = 850
+            loop
+                set u = FirstOfGroup(AltairGroup)
+                exitwhen u == null
+                call GroupRemoveUnit(AltairGroup, u)
+                if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
+                    call DamageSource(AltairST_ID)
+                    call dmgatk(c, u, dmg)
+                    call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
+                endif
+            endloop
+            set u = null
+        endmethod
 
         static method AltairST_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
+            local real k
+            local real nx
+            local real ny
             loop
                 exitwhen i > MUI_AltairST
                 set this = m_AltairST[i]
                 if AltairAlive(c) and r < rmax then
                     set r = RoundReal(r + 0.03, 2)
-                    // ПОДЪЁМ за AltairST_RiseTime, потом держится на высоте.
-                    call SetFly(c, AltairST_Height*RMinBJ(1.0, r/AltairST_RiseTime)) // AltairST_Height = 450, AltairST_RiseTime = 0.4
+                    // ПОЛЁТ К ТОЧКЕ за AltairST_FlyTime (0.6 с): плавный старт и плавное торможение (smoothstep).
+                    if r <= AltairST_FlyTime then
+                        set k = r/AltairST_FlyTime
+                        set k = k*k*(3.0 - 2.0*k)
+                        set nx = sx + (tx - sx)*k
+                        set ny = sy + (ty - sy)*k
+                        if PathableCheck(nx, ny) then
+                            call SetUnitX(c, nx)
+                            call SetUnitY(c, ny)
+                        endif
+                    endif
+                    set x = GetUnitX(c)
+                    set y = GetUnitY(c)
+                    // ОБЛАСТЬ растёт 500 -> 850 за AltairST_GrowTime (0.6 с), пока летит (это доп. урон).
+                    set k = RMinBJ(1.0, r/AltairST_GrowTime)
+                    set aoe = AltairST_GrowFrom + (AltairST_Aoe - AltairST_GrowFrom)*k // 500 -> 850
+                    set damageAoe = AltairST_GrowFrom + (AltairST_DamageAoe - AltairST_GrowFrom)*k // 500 -> 850
+                    // ВЫСОТА 800 +- 25 (лёгкое покачивание, период 1.5 с).
+                    if r < AltairST_RiseTime then
+                        // ВЗЛЁТ: плавно (smoothstep) с земли до 800 за AltairST_RiseTime (0.6 с).
+                        set k = r/AltairST_RiseTime
+                        call SetFly(c, AltairST_Height*k*k*(3.0 - 2.0*k)) // AltairST_Height = 800
+                    else
+                        call SetFly(c, AltairST_Height + AltairST_HeightWave*Sin((r - AltairST_RiseTime)*4.19)) // AltairST_Height = 800, AltairST_HeightWave = 25
+                    endif
+                    // DPS раз в 0.2 с.
+                    set damageTimer = damageTimer + 0.03
+                    if damageTimer >= AltairST_DamagePeriod then // AltairST_DamagePeriod = 0.2
+                        set damageTimer = damageTimer - AltairST_DamagePeriod
+                        call this.DamageAround()
+                    endif
                     // ДЕКОР раз в 1 с по всему кругу.
                     set decorTimer = decorTimer + 0.03
                     if decorTimer >= 1.0 then
                         set decorTimer = decorTimer - 1.0
-                        call DecorRemove(c, x, y, AltairST_Aoe, AltairST_Decor) // AltairST_Aoe = 700, AltairST_Decor = 50
-                        call VisionTimed(GetOwningPlayer(c), x, y, AltairST_Aoe*1.4, 1.2)
+                        call DecorRemove(c, x, y, aoe, AltairST_Decor) // до AltairST_Aoe = 850, AltairST_Decor = 50
+                        call VisionTimed(GetOwningPlayer(c), x, y, aoe*1.4, 1.2)
                     endif
-                    // САБЛИ каждые AltairST_SpawnPeriod (0.03 = каждый тик, ~33 в секунду).
+                    // САБЛИ каждые AltairST_SpawnPeriod (0.03 = каждый тик, ~33 в секунду), только визуал.
                     set spawnTimer = spawnTimer + 0.03
                     loop
                         exitwhen spawnTimer < AltairST_SpawnPeriod // AltairST_SpawnPeriod = 0.03
                         set spawnTimer = spawnTimer - AltairST_SpawnPeriod
-                        call AltairSTSword.AltairSTSword_Drop(c, x, y)
+                        call AltairSTSword.AltairSTSword_Drop(x, y, aoe, BlzGetUnitZ(c) + GetUnitFlyHeight(c) + AltairST_SwordStartZ) // Altair + 500
                     endloop
                     call WUI_HeroProgress(c, AltairST_ID, "Rain of Swords", rmax - r, rmax, true)
                 else
-                    // КОНЕЦ: посадка, неуязвимость снимается.
+                    // КОНЕЦ: посадка (на проходимое место), скорость анимации и неуязвимость возвращаются.
                     call SetFly(c, 0.0)
+                    call SetUnitPosition(c, GetUnitX(c), GetUnitY(c))
+                    call SetUnitTimeScale(c, 1.0)
                     call StopSpellUnit(c)
-                    call ColorEffDummy3(e, 0.0, 255, 255, 255, 0.3)
-                    set e = null
-                    call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.0, 0.5, 10.0, 0.3, 0.5, AltairST_Aoe/100.0), 0.25, 255, 255, 255, 0.35) // AltairST_Aoe = 700
+                    call DestroyEffect(soul)
+                    set soul = null
+                   // call ColorEffDummy3(e, 0.0, 255, 255, 255, 0.3)
+                  //  set e = null
+                    call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.5, 0.5, 10.0, 0.2, 0.5, AltairST_Aoe*0.9/100.0), 0.17, 255, 255, 255, 0.23) // x1.5 быстрее, на 10% меньше; AltairST_Aoe = 850
                     call WUI_HeroProgress(c, AltairST_ID, "Rain of Swords", 0.0, 0.0, true)
                     call RemoveSavedInteger(AltairTable, GetHandleId(c), 7)
                     set c = null
@@ -3674,7 +4423,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         endmethod
 
         // false = не хватает стаков (или дождь уже идёт — тогда каст не засчитан).
-        static method AltairST_Start takes unit NewC returns boolean
+        static method AltairST_Start takes unit NewC, real NewX, real NewY returns boolean
             local AltairHero h = AltairHero.AltairHero_Get(NewC)
             local thistype this = LoadInteger(AltairTable, GetHandleId(NewC), 7)
             if this != 0 then
@@ -3691,15 +4440,28 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set c = NewC
             set x = GetUnitX(c)
             set y = GetUnitY(c)
+            set sx = x
+            set sy = y
+            set tx = NewX
+            set ty = NewY
             set r = 0.0
-            set rmax = AltairST_Duration // 3
+            set rmax = AltairST_FlyTime + AltairST_Duration // 0.6 полёт (доп. урон) + 3 основной дождь
+            set aoe = AltairST_GrowFrom // 500
+            set damageAoe = AltairST_GrowFrom
+            set dmg = (GetHeroInt(c, true)*AltairST_DamageInt + GetAttack(c)*AltairST_DamageAtk)*AltairST_DamagePeriod // (Int x 0.9 + атака x 0.5) в секунду, x 0.2
+            set damageTimer = 0.0
             set spawnTimer = 0.0
             set decorTimer = 1.0 // декор ломается на первом тике
-            set e = EffectSpawn("war3mapImported\\wos_yc_bluemorphcircle2.mdl", x, y, 0.0, 1.0, AltairST_Aoe/150.0, 5.0) // AltairST_Aoe = 700
+           // set e = EffectSpawn("war3mapImported\\wos_yc_bluemorphcircle2.mdl", x, y, 0.0, 1.0, AltairST_Aoe/150.0, 5.0) // AltairST_Aoe = 700
             call StartSpellUnit(c) // неуязвимость на время дождя
-            call SetUnitAnimationByIndex(c, AltairST_Anim) // AltairST_Anim = 15
+            // ВЗЛЁТ: вспышка на земле, дальше Altair плавно взмывает (AltairST_Loop, AltairST_RiseTime).
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_blackblink.mdx", x, y, 0.0, 1.0, 1.2, 0.0))
-            call EffectSpawn2("war3mapImported\\wos_Altair4.mdx", x, y, 0.0, 1.0, AltairST_Aoe/550.0, 0.0, 2.5) // AltairST_Aoe = 700
+            call SetUnitAnimationByIndex(c, AltairST_Anim) // AltairST_Anim = 15
+            call SetUnitTimeScale(c, AltairST_AnimSpeed) // AltairST_AnimSpeed = 0.8
+            call SetUnitFacing(c, GAngle2(c, tx, ty)*bj_RADTODEG)
+            set soul = AddSpecialEffectTarget(AltairST_SoulModel, c, "origin")
+            call BlzSetSpecialEffectTimeScale(soul, AltairST_SoulAnimSpeed) // 0.6
+            //call EffectSpawn2("war3mapImported\\wos_Altair4.mdx", x, y, 0.0, 1.0, AltairST_Aoe/550.0, 0.0, 2.5) // AltairST_Aoe = 700
             call SaveInteger(AltairTable, GetHandleId(c), 7, this)
             if MUI_AltairST == 0 then
                 call AltairTick_On(16)
@@ -3743,9 +4505,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             if AltairTick_Active[3] then
                 call AltairW.AltairW_Loop()
             endif
-            if AltairTick_Active[4] then
-                call AltairWBlock.AltairWBlock_Loop()
-            endif
             if AltairTick_Active[5] then
                 call AltairE.AltairE_Loop()
             endif
@@ -3764,9 +4523,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             if AltairTick_Active[10] then
                 call AltairF.AltairF_Loop()
             endif
-            if AltairTick_Active[11] then
-                call AltairFReflect.AltairFReflect_Loop()
-            endif
             if AltairTick_Active[12] then
                 call AltairSQ.AltairSQ_Loop()
             endif
@@ -3784,6 +4540,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endif
             if AltairTick_Active[17] then
                 call AltairHero.AltairHero_Loop()
+                call AltairTrain.AltairTrain_Watch() // поезда RoundEnd для E (сам считает свой период)
             endif
             if AltairTick_Active[18] then
                 call AltairVoice.AltairVoice_Loop()
@@ -3792,7 +4549,10 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 call AltairWAura.AltairWAura_Loop()
             endif
             if AltairTick_Active[20] then
-                call AltairSW.AltairSW_Loop()
+                call AltairTrain.AltairTrain_Loop()
+            endif
+            if AltairTick_Active[21] then
+                call AltairWCounter.AltairWCounter_Loop()
             endif
         endmethod
 
@@ -3806,12 +4566,17 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         if GetUnitTypeId(hero) != Altair_ID or IsUnitIllusion(hero) then
             return
         endif
+        // Только при первой регистрации: SetFlyInit сбрасывает высоту полёта (а Register зовётся на каждом касте).
+        // Как при пике в MAIN: без трюка Arav SetFly не поднимает пешего героя (TEST создаёт его CreateUnit).
+        if AltairHero.AltairHero_Get(hero) == 0 then
+            call SetFlyInit(hero)
+        endif
         call AltairHero.AltairHero_Register(hero)
     endfunction
 
-    // TEST (Escape): полные стаки, сброс цены SE и КД ВСЕХ кнопок обеих форм (+ W2), включая КД,
+    // TEST (Escape): полные стаки, сброс цены SE и КД ВСЕХ кнопок обеих форм, включая КД,
     // выставленные вручную (BlzStartUnitAbilityCooldown: R, T, G/SG-блок смены формы). Адаптер TEST
-    // сам снимает только Q..G, кнопки Sword Princess и W2 — здесь.
+    // сам снимает только Q..G, кнопки Sword Princess — здесь.
     function Altair_ResetForTest takes unit hero returns nothing
         local AltairHero h
         local integer slot = 0
@@ -3828,7 +4593,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             call BlzEndUnitAbilityCooldown(hero, AltairSwordAbility[slot])
             set slot = slot + 1
         endloop
-        call BlzEndUnitAbilityCooldown(hero, AltairW2_ID)
     endfunction
 
     // Death.j: смерть Altair закрывает её реалм, гасит F и SF; смерть любого героя даёт стаки.
@@ -3848,9 +4612,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     endfunction
 
     // DmgSys, входящий урон (до DamageCheck). Порядок проверок:
-    //   1) блок W на любом союзнике; 2) F (удар от 200 — блок и отражение);
-    //   3) SF-тоггл (атаки -10%, 2 стака за удар). LustSin = блок, который Lust Sin пробивает.
-    //   Щит барьера W2 (KEY_SHIELD) и неуязвимость SR (KEY_INVUL) блокирует сам DmgSys — здесь их нет.
+    //   F (удар свыше 150 — блок и залп мечей);
+    //   SF-тоггл (атаки -15%, 2 стака за удар). LustSin = блок, который Lust Sin пробивает.
+    //   Неуязвимость SR (KEY_INVUL) блокирует сам DmgSys — здесь её нет.
     function Altair_IncomingDamage takes unit source, unit target, real damage, integer damageType returns real
         local AltairHero h
         local boolean enemy
@@ -3858,9 +4622,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             return damage
         endif
         set enemy = IsUnitEnemy(source, GetOwningPlayer(target))
-        if enemy and AltairWBlock.AltairWBlock_Use(target) then
-            return LustSin(source, target, damage, damage)
-        endif
         if GetUnitTypeId(target) != Altair_ID then
             return damage
         endif
@@ -3872,15 +4633,26 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             return LustSin(source, target, damage, damage)
         endif
         if h.swordToggle and damageType == 0 then
-            set damage = damage*AltairSF_AttackTaken // AltairSF_AttackTaken = 0.9
+            set damage = damage*AltairSF_AttackTaken // AltairSF_AttackTaken = 0.85
             call h.AddStacks(-AltairSF_AttackCost) // AltairSF_AttackCost = 2
+        endif
+        // GE (кольцо SE крутится): враг, ударивший Altair атакой, — атака -30..70% на 3 с (A189 -> B07E).
+        if enemy and damageType == 0 and LoadInteger(AltairTable, GetHandleId(target), 5) != 0 and IntegerCdKey(source, AltairSE_DebuffKey, 0.5) then
+            call BuffUnit01(target, source, AltairSE_DebuffSpell_ID, "cripple", IMaxBJ(1, GetUnitAbilityLevel(target, AltairSE_ID)))
         endif
         return damage
     endfunction
 
+    // DmgSys (профиль TEST): враг ударил союзника под щитом W (B076) — до того, как щит снимется.
+    function Altair_ShieldCounter takes unit source, unit target returns nothing
+        if source != null and target != null and GetUnitAbilityLevel(target, AltairW_ShieldBuff_ID) > 0 and IsUnitEnemy(source, GetOwningPlayer(target)) then
+            call AltairWCounter.AltairWCounter_Start(source, target)
+        endif
+    endfunction
+
     // ==================== ВХОДЫ ИЗ CastCheck.j ====================
     // Каждая функция: Altair_Register (состояние героя) -> <Способность>.<Способность>_Start.
-    // false у SQ/SW/SE/SR/ST/R/T/W/W2 = каст не засчитан.
+    // false у SQ/SW/SE/SR/ST/R/T/W = каст не засчитан.
     function AltairQ_Start takes unit hero, real x, real y returns nothing
         call Altair_Register(hero)
         call AltairQ.AltairQ_Start(hero, x, y)
@@ -3891,18 +4663,6 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         return AltairW.AltairW_Start(hero, target)
     endfunction
 
-    // W2: барьер. Кнопка видна только 4 с после прибытия W; нажатие закрывает окно (возвращает кнопку W).
-    function AltairW2_Start takes unit hero returns boolean
-        local AltairHero h
-        call Altair_Register(hero)
-        set h = AltairHero.AltairHero_Get(hero)
-        if h == 0 then
-            return false
-        endif
-        call h.CloseW2()
-        call AltairWAura.AltairWAura_Barrier(hero, IMaxBJ(1, GetUnitAbilityLevel(hero, AltairW_ID)))
-        return true
-    endfunction
 
     function AltairE_Start takes unit hero returns nothing
         call Altair_Register(hero)
@@ -3914,13 +4674,21 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         if AltairR.AltairR_Start(hero, x, y) then
             return true
         endif
-        call AltairHero.AltairHero_Get(hero).RefuseCast(AltairR_ID, "Factor Mimic: no decorations to copy here")
+        // Копировать нечего: не сброс, а короткий КД AltairR_EmptyCooldown (5 с).
+        call AltairHero.AltairHero_Get(hero).DelayCooldown(AltairR_ID, AltairR_EmptyCooldown)
+        call DisplayTimedTextToPlayer(GetOwningPlayer(hero), 0.0, 0.0, 2.0, "|cffff6060Factor Mimic: no decorations to copy here|r")
         return false
     endfunction
 
     function AltairT_Start takes unit hero, real x, real y returns boolean
         call Altair_Register(hero)
         return AltairT.AltairT_Start(hero, x, y)
+    endfunction
+
+    // Кнопка «закрыть реалм» (на месте G, пока реалм T открыт).
+    function AltairTClose_Start takes unit hero returns nothing
+        call Altair_Register(hero)
+        call AltairT.AltairT_CloseFor(hero)
     endfunction
 
     function AltairF_Start takes unit hero returns nothing
@@ -3931,7 +4699,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     // ---------- G: Meta Change (Holopsicon -> Sword Princess) ----------
     // Пока реалм T открыт — G только закрывает его: форма не меняется, КД G снимается, чтобы следующим
     // нажатием сменить форму. Иначе — смена формы:
-    //   кнопки Sword Princess вместо Holopsicon (ApplyForm), КД G и SG = Altair_SwitchLock,
+    //   G серая, пока стаков меньше AltairG_RequiredStacks (6; AltairHero.RefreshSwordButtons);
+    //   кнопки Sword Princess вместо Holopsicon (ApplyForm), +AltairG_EnterStacks (6) стаков, КД G и SG = Altair_SwitchLock,
     //   вспышка + образ + белое кольцо, 12 мечей разлетаются кругом (AltairSword без урона), звук.
     function AltairG_Start takes unit hero returns nothing
         local AltairHero h
@@ -3945,7 +4714,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             call h.RefundCooldown(AltairG_ID)
             return
         endif
+        if h.stacks < AltairG_RequiredStacks then // кнопка серая, но на всякий случай (AltairG_RequiredStacks = 6)
+            call h.RefuseCast(AltairG_ID, "Meta Change requires " + I2S(AltairG_RequiredStacks) + " sword stacks")
+            return
+        endif
         call h.ApplyForm(Altair_FormSword)
+        call h.AddStacks(AltairG_EnterStacks) // +6 стаков за вход в форму
         call BlzStartUnitAbilityCooldown(hero, AltairG_ID, Altair_SwitchLock) // Altair_SwitchLock = 10
         call BlzStartUnitAbilityCooldown(hero, AltairSG_ID, Altair_SwitchLock) // Altair_SwitchLock = 10
         call DestroyEffect(EffectSpawn("war3mapImported\\wos_blackblink.mdx", x, y, GetUnitFacing(hero), 1.0, 1.2, 0.0))
@@ -3953,7 +4727,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", x, y, 0.0, 1.0, 0.5, 10.0, 0.3, 0.5, 2.5), 0.25, 255, 255, 255, 0.35)
         loop
             exitwhen slot >= AltairG_BurstBlades // AltairG_BurstBlades = 12
-            call AltairSword.AltairSword_Throw(hero, x, y, 90.0, slot*2.0*bj_PI/AltairG_BurstBlades, 1200.0, 260.0, 0.0, 0.0, null)
+            call AltairSword.AltairSword_Throw(x, y, slot*2.0*bj_PI/AltairG_BurstBlades)
             set slot = slot + 1
         endloop
         call SetUnitAnimation(hero, "spell")
@@ -3967,7 +4741,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
 
     function AltairSW_Start takes unit hero, real x, real y returns boolean
         call Altair_Register(hero)
-        return AltairSW.AltairSW_Start(hero, x, y)
+        return AltairGW.AltairGW_Start(hero, x, y)
     endfunction
 
     function AltairSE_Start takes unit hero returns boolean
@@ -3980,9 +4754,16 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         return AltairSR.AltairSR_Start(hero, x, y)
     endfunction
 
+    // ST — каст на точку; CastCheck передаёт только героя, точку берём из события каста.
     function AltairST_Start takes unit hero returns boolean
+        local real x = GetSpellTargetX()
+        local real y = GetSpellTargetY()
         call Altair_Register(hero)
-        return AltairST.AltairST_Start(hero)
+        if x == 0.0 and y == 0.0 then
+            set x = GetUnitX(hero)
+            set y = GetUnitY(hero)
+        endif
+        return AltairST.AltairST_Start(hero, x, y)
     endfunction
 
     function AltairSF_Start takes unit hero returns nothing
@@ -4005,12 +4786,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         call DestroyEffect(EffectSpawn("war3mapImported\\wos_blackblink.mdx", x, y, GetUnitFacing(hero), 1.0, 1.2, 0.0))
         call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx", x, y, GetUnitFacing(hero), 1.0, 1.4, 0.0))
         call ColorEffDummy3(EffectSpawnScale("war3mapImported\\wos_whitering.mdx", x, y, 0.0, 1.0, 0.5, 10.0, 0.3, 0.5, 2.5), 0.25, 255, 255, 255, 0.35)
-        call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_yc_bluemorphcircle3.mdl", x, y, 0.0, 1.0, 1.2, 5.0), 0.25, 255, 255, 255, 0.35)
         call SetUnitAnimation(hero, "spell")
         call MakeSound("war3mapImported\\Hero_Altair_GG1")
     endfunction
 
     private function InitAltairSpells takes nothing returns nothing
+        set AltairG_RequiredStacks = AltairSQ_Cost // G доступна от цены SQ (3 стака)
         set AltairHoloAbility[0] = AltairQ_ID
         set AltairHoloAbility[1] = AltairW_ID
         set AltairHoloAbility[2] = AltairE_ID
@@ -4109,7 +4890,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         call AltairDecor('B019', "war3mapImported\\wos_jiejin.mdl", 0.55, 1)
         call AltairDecor('B01A', "war3mapImported\\Wos_InoriCrystall.mdl", 0.55, 1)
         call AltairDecor('B01B', "land_wos\\city_abandonedbuilding_15_02.mdl", 4.5, 4)
-        // Реалм T строится после таблицы декора (берёт из неё случайный мелкий декор).
-        call AltairT_BuildRealm()
+        // Реалм T. TEST: свой угол арены с оградой и декором (строится после таблицы декора — берёт из неё мелкий декор).
+        // MAIN: готовый регион карты gg_rct_Cage, ничего не строится.
+        static if LIBRARY_WOSTestMinimalRuntime then
+            call AltairT_BuildRealm()
+        else
+            set AltairT_Realm = gg_rct_Cage
+        endif
     endfunction
 endlibrary

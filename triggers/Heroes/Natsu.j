@@ -102,11 +102,11 @@ library NatsuSpells uses GearSystems
         real NatsuE_Damage2StaticStep = 0 // additional static damage for each next level
         real NatsuGE_DamageAgiBonus = 1 // additional number x Agi damage for raienryuu mode
         real NatsuE_DamageAoe = 700
-        integer NatsuE_Slow = 40
+        integer NatsuE_Slow = 50
         integer NatsuE_Duration = 2
 //---------------R ability-----------------------------------------------------
         integer NatsuR_ID = 'A00H'
-        real NatsuR_Stun = 1
+        real NatsuR_Stun = 1.5
         real NatsuGR_DamageAgiBonus = 1 // additional number x Agi damage for raienryuu mode
         real NatsuR_DamageAgiBase = 4 // base number x Agi damage for 1 level
         real NatsuR_DamageAgiStep = 1 // additional number x Agi damage for each next level

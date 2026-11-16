@@ -139,7 +139,9 @@ library KiritoSpells uses GearSystems
         real KiritoR_DurationBase = 10 // in seconds
         real KiritoR_DurationStep = 2 // in seconds
         real KiritoR_DamageAoe = 500// aoe where deal damage and stun at the end
-        integer KiritoR_AS = 'A0DC'
+        real KiritoR_PostComboDuration = 5.0
+        integer KiritoR_AS = 'A0DC' // R marker only (0% on every level: item AS levels do not apply in game)
+        integer KiritoR_ASStacks = 8 // 12.11c: +25% attack speed per R hit (A17E..A185), up to +200%
 //---------------T ability-----------------------------------------------------
         integer KiritoT_ID = 'A0D8'
         integer KiritoT2_ID = 'A0D9'
@@ -160,6 +162,35 @@ library KiritoSpells uses GearSystems
         integer KiritoF_ID = 'A0DA'
 //--------------------------------------Kirito--------------------------------------------------------------
     endglobals
+    // One-level +25% attack speed abilities (tools/stage_kirito_r_as_stacks.py), added one per R hit.
+    function KiritoR_ASStackId takes integer k returns integer
+        if k == 1 then
+            return 'A17E'
+        elseif k == 2 then
+            return 'A17F'
+        elseif k == 3 then
+            return 'A180'
+        elseif k == 4 then
+            return 'A181'
+        elseif k == 5 then
+            return 'A182'
+        elseif k == 6 then
+            return 'A183'
+        elseif k == 7 then
+            return 'A184'
+        endif
+        return 'A185'
+    endfunction
+
+    function KiritoR_ASStacksClear takes unit c returns nothing
+        local integer k = 1
+        loop
+            exitwhen k > KiritoR_ASStacks
+            call UnitRemoveAbility(c, KiritoR_ASStackId(k))
+            set k = k + 1
+        endloop
+    endfunction
+
     globals
         // E clone aura is owned by its dummy: attached effects outlive RemoveUnit.
         private integer SH_KIRITO_CLONE_AURA = StringHash("kirito clone aura")
@@ -884,25 +915,22 @@ library KiritoSpells uses GearSystems
             loop
                 exitwhen i > MUI_KiritoR
                 set this = m_KiritoR[i]
-                if SpellBoolCaster(c) and r <= rmax then
-                    if IsUnitPaused(c) == false then 
-                    set r = r + 0.05
-                    endif
-                        if rmax - r >= 0 then
-                            call WUI_HeroProgress(c, KiritoR_ID, "Starburst Stream", rmax - r, rmax, true)
-                        endif
+                if not IsUnitPaused(c) then
+                    set r = RoundReal(r + 0.05, 3)
+                endif
+                if SpellBoolCaster(c) and r < rmax then
+                    call WUI_HeroProgress(c, KiritoR_ID, "Starburst Stream", rmax - r, rmax, true)
                 else
-            call SetPlayerAbilityAvailable(GetOwningPlayer(c),KiritoR2_ID,false)
-            call SetPlayerAbilityAvailable(GetOwningPlayer(c),KiritoR_ID,true)
+                    call SetPlayerAbilityAvailable(GetOwningPlayer(c), KiritoR2_ID, false)
+                    call SetPlayerAbilityAvailable(GetOwningPlayer(c), KiritoR_ID, true)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
-                                    call WUI_HeroProgress(c, KiritoR_ID, "Starburst Stream", 0.00, 0.00, true)
-                                
-            call AddSpellLevel(c,'A01C',10,false)
+                    call WUI_HeroProgress(c, KiritoR_ID, "Starburst Stream", 0.0, 0.0, true)
+                    call AddSpellLevel(c, 'A01C', 10, false)
                     call UnitRemoveAbility(c, KiritoR_AS)
+                    call KiritoR_ASStacksClear(c)
                     call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_R_ATK_COUNT, 0)
                     call AddUnitAnimationProperties(c, "alternate", false)
-                    set e = null
                     set c = null
                     set e = null
                     set e2 = null
@@ -933,6 +961,7 @@ library KiritoSpells uses GearSystems
             set rmax = KiritoR_DurationBase + (KiritoR_DurationStep *(GetUnitAbilityLevel(c,KiritoR_ID)-1))
             call SetUnitAnimationByIndex(c, 18)
             call UnitAddAbility(c, KiritoR_AS)
+            call KiritoR_ASStacksClear(c)
             call SetUnitTimeScale( c , 1)
             call SetPlayerAbilityAvailable(GetOwningPlayer(c),KiritoR_ID,false)
             call SetPlayerAbilityAvailable(GetOwningPlayer(c),KiritoR2_ID,true)
@@ -952,6 +981,20 @@ library KiritoSpells uses GearSystems
             if MUI_KiritoR == 0 then
                 call KiritoTick05_On(0)
             endif
+        endmethod
+
+        private static method LimitModeAfterCombo takes unit caster returns nothing
+            local integer i = 0
+            local thistype this
+            loop
+                exitwhen i > MUI_KiritoR
+                set this = m_KiritoR[i]
+                if c == caster then
+                    set r = RMaxBJ(r, rmax - KiritoR_PostComboDuration)
+                    return
+                endif
+                set i = i + 1
+            endloop
         endmethod
 
         static method Loop_KiritoR2 takes nothing returns nothing
@@ -1025,6 +1068,7 @@ library KiritoSpells uses GearSystems
             call SaveInteger(hs,GetHandleId(c),SH_ASTA_E,0)
                     call StopSpellUnit(c) // removes pause + Avul
                     call StopSpellUnit2(td)
+                    call LimitModeAfterCombo(c)
                     call DestroyGroup(g)
                     set g = null
                     set c = null
@@ -1169,7 +1213,10 @@ library KiritoSpells uses GearSystems
             local effect fx
             local integer voice
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(NewC)), SH_R_ATK_COUNT, atk + 1)
-            if SR2(NewC, NewTd) > KiritoR_BlinkDistance + 40 and IntegerCdKey(NewC, SH_KIRITO_R_BLINK, KiritoR_BlinkCD) then
+            if atk + 1 <= KiritoR_ASStacks then
+                call UnitAddAbility(NewC, KiritoR_ASStackId(atk + 1))
+            endif
+if SR2(NewC, NewTd) > KiritoR_BlinkDistance + 40 and IntegerCdKey(NewC, SH_KIRITO_R_BLINK, KiritoR_BlinkCD) then
                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_[dz_spell]002_blue5.mdl", GetUnitX(NewC), GetUnitY(NewC), 0, 2, 1.5, 0))
                 call PosUnit(NewC, hx - KiritoR_BlinkDistance * Cos(ha), hy - KiritoR_BlinkDistance * Sin(ha))
                 call BlzSetUnitFacingEx(NewC, ha * bj_RADTODEG)

@@ -29,10 +29,10 @@ def stage(apply=False):
                 obj['modifications'] = list(unique.values())
     abilities = AbilityWorkspace(documents)
     changes = abilities.changes
-    # These variant registries have 15 configured effects. MAIN never casts
+    # These variant registries have 15 and 16 configured effects. MAIN never casts
     # the empty reserved slots; trim the declared range to real definitions.
     abilities.put('A1OB','alev',0,15,kind='int')
-    abilities.put('A1P1','alev',0,15,kind='int')
+    abilities.put('A1P1','alev',0,16,kind='int')
 
     def put(identity, field, level, value, kind=None):
         sample = next((m for (f,l),m in abilities.fields(identity).items() if f==field), None)

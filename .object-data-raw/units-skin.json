@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3u",
-  "source_sha256": "4ca081cf278944c119b27b1ee42303ae019cf0bdb2452b7f1a1a82ea9e353026",
+  "source_sha256": "4c58dd3d71e5931e206a5decc9d031f3a24c0fc2626206ee9e315c2b05064095",
   "kind": "units",
   "record_mode": "simple",
   "format_version": 3,
@@ -26254,6 +26254,330 @@
         }
       ],
       "display_name": "Shield Bar Dummy"
+    },
+    {
+      "old_id": {
+        "text": "Hpal",
+        "hex": "4870616C"
+      },
+      "new_id": {
+        "text": "H004",
+        "hex": "48303034"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "umdl",
+            "hex": "756D646C"
+          },
+          "field_name": "Model / Модель",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Altair.mdx",
+            "_original_value": "war3mapImported\\wos_Altair.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19BbHRhaXIubWR4"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uico",
+            "hex": "7569636F"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9JY29uLmJscA=="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ussi",
+            "hex": "75737369"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9JY29uLmJscA=="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_050",
+            "_original_value": "TRIGSTR_050",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8wNTA=",
+            "resolved_value": "Altair",
+            "_original_resolved_value": "Altair"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "upro",
+            "hex": "7570726F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_051",
+            "_original_value": "TRIGSTR_051",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8wNTE=",
+            "resolved_value": "Military Uniform Princess",
+            "_original_resolved_value": "Military Uniform Princess"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "upru",
+            "hex": "75707275"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uawt",
+            "hex": "75617774"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_142",
+            "_original_value": "TRIGSTR_142",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNDI=",
+            "resolved_value": "Altair",
+            "_original_resolved_value": "Altair"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utpr",
+            "hex": "75747072"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_147",
+            "_original_value": "TRIGSTR_147",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNDc=",
+            "resolved_value": "Re:Creators | Difficulty: Hard. Intelligence hero with two forms: Holopsicon controls the battlefield, Sword Princess fights with sword stacks.",
+            "_original_resolved_value": "Re:Creators | Difficulty: Hard. Intelligence hero with two forms: Holopsicon controls the battlefield, Sword Princess fights with sword stacks."
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uhas",
+            "hex": "75686173"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uspa",
+            "hex": "75737061"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "usnd",
+            "hex": "75736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uimz",
+            "hex": "75696D7A"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 150.0,
+            "_original_value": 150.0,
+            "_raw_hex": "00001643"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ulpz",
+            "hex": "756C707A"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 150.0,
+            "_original_value": 150.0,
+            "_raw_hex": "00001643"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ussc",
+            "hex": "75737363"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 3.0,
+            "_original_value": 3.0,
+            "_raw_hex": "00004040"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        }
+      ],
+      "display_name": "Altair"
     }
   ]
 }

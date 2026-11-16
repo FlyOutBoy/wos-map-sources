@@ -1,11 +1,13 @@
 library GearSystems2 initializer InitGearSystems2 uses TasAbilityChargeBox, WOSUI
     globals
+        constant integer KenjakuF2_Prison_Abi_ID = 'A05Y' // Lifetime owned by Kenjaku F, independent of dispel.
         private timer GearSpellPauseClock = CreateTimer()
         private integer GearSpellPauseCount = 0
         private integer SH_SPELL_EX_PAUSE_OWNERS = StringHash("spell ex pause owners")
         private unit array GearSpellPauseUnits
         private boolean array GearSpellPauseExtended
-        constant real HellBlaze_HealCutPerStack = 5.5
+        constant real HellBlaze_HealCutPerStack = 8.0 // 12.11: 5.5 -> 8 (7 stacks = 56%)
+        boolean SukunaHealDamageBusy = false
         // VisionTimed dedupe: projectiles called it every 0.03 s, keeping ~60 live fog
         // modifiers per ability. One shared game clock; last reveal per player.
         private timer GearVisionClock = CreateTimer()
@@ -91,8 +93,14 @@ globals
     timer AllyCD_Timer = CreateTimer()
 
     integer SH_CROCODILE_T_CHANNEL = StringHash("crocodile t channel")
+    integer SH_NEUV_R_CHANNEL = StringHash("neuvillette r channel")
     integer ItemProcDamageDepth = 0
     boolean GearDamageAttackFollowup = false
+    // GearAttackOnHit -> DmgSys AttackCheck (триггер DmgSys добавляет условие).
+    trigger GearAttackCheckBridge = CreateTrigger()
+    unit GearAttackCheckSource = null
+    unit GearAttackCheckTarget = null
+    real GearAttackCheckAmount = 0.0
     private integer SH_MANA_FLOOR_END = StringHash("mana floor end")
     private integer SH_MANA_FLOOR_FRACTION = StringHash("mana floor fraction")
     private integer GearManaFloorCount = 0
@@ -299,6 +307,19 @@ function MakeSound takes string s returns nothing
         return AinzF_GetBuffStage(whichUnit) >= 4
     endfunction
 
+    // Fairy Tail heroes = the pick category Hero_ID2 (BuildsForChars "Fairy Tail"); new heroes there count automatically.
+    function IsFairyTailHero takes integer unitTypeId returns boolean
+        local integer n = 0
+        loop
+            exitwhen n > 11 or Hero_ID2[n] == 0
+            if Hero_ID2[n] == unitTypeId then
+                return true
+            endif
+            set n = n + 1
+        endloop
+        return false
+    endfunction
+
     // Sum of HP healing amplifiers (active heals in SetHpCurrent2, passive regen in HealAmp_Tick).
     function GetHealAmp takes unit u returns real
         local real amp = 0.00
@@ -308,8 +329,8 @@ function MakeSound takes string s returns nothing
         if GetUnitAbilityLevel(u, ShunShunRikka_Buff_ID) > 0 then
             set amp = amp + ShunShunRikka_HealAmp / 100.0
         endif
-        // Fairy Tail Emblem Evolved: +1% for Fairy Tail heroes.
-        if HasCachedItem(u, FairyTailEvolved_ID) > 0 and (GetUnitTypeId(u) == Natsu_ID or GetUnitTypeId(u) == Erza_ID or GetUnitTypeId(u) == Laxus_ID) then
+        // Fairy Tail Emblem Evolved: +1% for any Fairy Tail hero (pick category Hero_ID2, no hard-coded list).
+        if HasCachedItem(u, FairyTailEvolved_ID) > 0 and IsFairyTailHero(GetUnitTypeId(u)) then
             set amp = amp + FairyTailEvolved_HeroHealAmp / 100.0
         endif
         return amp
@@ -335,7 +356,7 @@ function MakeSound takes string s returns nothing
         return 0.00
     endfunction
 
-    // Sum of mana restoration amplifiers (SetMpCurrent and passive mana regen).
+    // Effective mana restoration modifier (SetMpCurrent and passive mana regen).
     function GetManaAmp takes unit u returns real
         local real amp = 0.00
         if GetUnitAbilityLevel(u, FrozenHeart_Buff_ID) > 0 then
@@ -343,6 +364,9 @@ function MakeSound takes string s returns nothing
         endif
         if HasCachedItem(u, FairyTailEvolved_ID) > 0 then
             set amp = amp + FairyTailEvolved_ManaAmp / 100.0
+        endif
+        if GetUnitAbilityLevel(u, Samehada_Debuff_ID) > 0 then
+            set amp = (1.00 + amp) * (1.00 - Samehada_ManaReduction / 100.0) - 1.00
         endif
         return amp
     endfunction
@@ -488,10 +512,39 @@ endfunction
 function GetScriptMpRegen takes unit u returns real
     return HealRegenRate(u, SH_REGEN_MP_SUM, SH_REGEN_MP_START, SH_REGEN_MP_SHOWN)
 endfunction
+// Sukuna's Finger: the script end time also covers the moment a dispel removed the buff.
+function SukunaFinger_Active takes unit u returns boolean
+    return GetUnitAbilityLevel(u, SukunaFinger_Buff_ID) > 0 or LoadReal(hs, GetHandleId(u), SH_SUKUNA_END) > TimerGetElapsed(HealRegenClock)
+endfunction
+
+// The blocked heal (amount that would have been restored) -> SukunaFinger_HealToDamage % as damage.
+function SukunaFinger_HealDamage takes unit u, real blocked returns nothing
+    local unit src
+    local real dmg
+    if SukunaHealDamageBusy or blocked <= 0.0 or GetWidgetLife(u) <= 0.405 then
+        return
+    endif
+    set src = LoadUnitHandle(hs, GetHandleId(u), SH_SUKUNA_SOURCE)
+    set dmg = blocked * SukunaFinger_HealToDamage / 100.0
+    if src != null and GetUnitTypeId(src) != 0 and dmg >= 1.0 then
+        set SukunaHealDamageBusy = true
+        call UnitDamageTarget(src, u, dmg, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_UNIVERSAL, null)
+        set SukunaHealDamageBusy = false
+    endif
+    set src = null
+endfunction
+
+function GearPrisonBlocksHealing takes unit u returns boolean
+    return GetUnitAbilityLevel(u, KenjakuF2_Prison_Abi_ID) > 0
+endfunction
+
 function SetHpCurrent2 takes unit c,unit td, real r returns nothing
     local integer i = GetPlayerId(GetOwningPlayer(c))
     local real hp
     if td == null or IsUnitType(td, UNIT_TYPE_DEAD) then // no heals (or heal stats) on dead heroes
+        return
+    endif
+    if r > 0.0 and GearPrisonBlocksHealing(td) then
         return
     endif
     if GetUnitAbilityLevel(td,'B01Q')> 0 then 
@@ -504,7 +557,12 @@ function SetHpCurrent2 takes unit c,unit td, real r returns nothing
         set r = r *0.6
         endif
     set r = r * (1.00 - GetHellBlazeCut(td))
-    if r > 0 and (GetUnitAbilityLevel(td, SukunaFinger_Buff_ID) > 0 or GetUnitAbilityLevel(td, CinderFang_Buff_ID) > 0) then // Sukuna's Finger: no HP restoration
+    if r > 0 and SukunaFinger_Active(td) then
+        // Sukuna's Finger: no HP restoration; 40% of the heal hurts instead (activator's damage).
+        call SukunaFinger_HealDamage(td, RMinBJ(r, GetUnitState(td, UNIT_STATE_MAX_LIFE) - GetUnitState(td, UNIT_STATE_LIFE)))
+        set r = 0
+    endif
+    if r > 0 and GetUnitAbilityLevel(td, CinderFang_Buff_ID) > 0 then // Cinder Fang: no HP restoration
         set r = 0
     endif
     // РЎР‚Р ВµР В°Р В»РЎРЉР Р…РЎвЂ№Р в„– Р С—РЎР‚Р С‘РЎР‚Р С•РЎРѓРЎвЂљ РІР‚вЂќ Р Р…Р Вµ Р В±Р С•Р В»РЎРЉРЎв‚¬Р Вµ Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљР В°РЎР‹РЎвЂ°Р ВµР С–Р С• HP
@@ -931,6 +989,10 @@ endfunction
 private struct KS_Flush
     private static integer array m
     private static integer MUI = -1
+    // Pending instances, read by the -perf probe (WOS_PerfSample).
+    static method PerfCount takes nothing returns integer
+        return MUI + 1
+    endmethod
     // Pending instance per (id, child_id): a repeat with the same value is redundant
     // (the first one to fire sets it; the rest cancel on their next tick).
     private static hashtable pending = InitHashtable()
@@ -1521,6 +1583,29 @@ endfunction
     endif
         set GearDamageActiveSource = previousSource
     endfunction
+    // Эффекты атаки (DmgSys AttackCheck) без настоящей атаки: как будто source нанёс target удар на amount.
+    // Возвращает урон «удара» после эффектов — его наносят сами (dmgphys). DmgSys добавляет условие в мост.
+    function GearAttackOnHit takes unit c, unit td, real amount returns real
+        local unit oldSource = GearAttackCheckSource
+        local unit oldTarget = GearAttackCheckTarget
+        local real oldAmount = GearAttackCheckAmount
+        local real result = amount
+        if c != null and td != null and GetWidgetLife(td) > 0.405 and amount > 0.0 then
+            set GearAttackCheckSource = c
+            set GearAttackCheckTarget = td
+            set GearAttackCheckAmount = amount
+            call TriggerEvaluate(GearAttackCheckBridge)
+            set result = GearAttackCheckAmount
+        else
+            set result = 0.0
+        endif
+        set GearAttackCheckSource = oldSource
+        set GearAttackCheckTarget = oldTarget
+        set GearAttackCheckAmount = oldAmount
+        set oldSource = null
+        set oldTarget = null
+        return result
+    endfunction
     function dmgphysattack takes unit c, unit td, real dmg returns nothing
         local integer previousSource = GearDamageActiveSource
         local boolean previousFollowup = GearDamageAttackFollowup
@@ -1551,11 +1636,12 @@ endfunction
    endif
         set GearDamageActiveSource = previousSource
    endfunction
+    // Arena and Kenjaku Prison Realm (gg_rct_Cage): spells are cast in both, so moves/effects work in both.
     function PathableCheck takes real x , real y returns boolean
-        return CheckCoordsInRect(gg_rct_Arena,x,y)
+        return CheckCoordsInRect(gg_rct_Arena,x,y) or CheckCoordsInRect(gg_rct_Cage,x,y)
     endfunction
     function PathableCheck3 takes real x , real y returns boolean
-        return CheckCoordsInRect(gg_rct_Arena,x,y)
+        return CheckCoordsInRect(gg_rct_Arena,x,y) or CheckCoordsInRect(gg_rct_Cage,x,y)
     endfunction
     function PathableCheck2 takes real x , real y returns boolean
         return true
@@ -1893,6 +1979,10 @@ endstruct
     private struct KS_RemoveUnit
         private static integer array m_1
         private static integer MUI_1 = -1
+        // Pending instances, read by the -perf probe (WOS_PerfSample).
+        static method PerfCount takes nothing returns integer
+            return MUI_1 + 1
+        endmethod
         real r
         real r3
         real rmax
@@ -1959,6 +2049,10 @@ endstruct
     private struct KS_RemoveEffect
         private static integer array m_2
         private static integer MUI_2 = -1
+        // Pending instances, read by the -perf probe (WOS_PerfSample).
+        static method PerfCount takes nothing returns integer
+            return MUI_2 + 1
+        endmethod
         real r
         real r3
         effect e
@@ -2022,6 +2116,10 @@ endstruct
 
     endstruct
 
+    function GearIssueMoveAhead takes unit c, real angle, real distance returns nothing
+        call IssuePointOrder(c, "move", GetUnitX(c) + distance * Cos(angle), GetUnitY(c) + distance * Sin(angle))
+    endfunction
+
     private struct KS_MoveUnit
         private static integer array m_3
         private static integer MUI_3 = -1
@@ -2030,6 +2128,7 @@ endstruct
         real rmax
         integer check
         real move
+        real orderAhead
         unit c
 
         public static method Loop_MUE takes nothing returns nothing
@@ -2050,6 +2149,9 @@ endstruct
                             call SetUnitPosition(c, GetUnitX(c) + move * Cos(a), GetUnitY(c) + move * Sin(a))
                         endif
                     else
+                    if orderAhead > 0 and r > rmax and GetUnitTypeId(c) != 0 and not IsUnitType(c, UNIT_TYPE_DEAD) then
+                        call GearIssueMoveAhead(c, a, orderAhead)
+                    endif
                     set c = null
                     set m_3[i] = m_3[MUI_3]
                     set MUI_3 = MUI_3 - 1
@@ -2063,7 +2165,7 @@ endstruct
             endloop
         endmethod
 
-        public static method MUE_Start takes unit NewC, real NewDist, real NewRmax, real NewA, integer typemove returns nothing
+        public static method MUE_Start takes unit NewC, real NewDist, real NewRmax, real NewA, integer typemove, real NewOrderAhead returns nothing
             local thistype this
             if NewC == null then
         return
@@ -2074,6 +2176,7 @@ endstruct
             set c = NewC
             set r = 0
             set check = typemove // 0 - Move unit, 1 - set x y, 2 - set position
+            set orderAhead = NewOrderAhead
             set rmax = NewRmax
             set move = (NewDist / (rmax * 100)) * 3
            
@@ -2913,6 +3016,10 @@ endif
     private struct KS_RemoveAbility
         private static integer array m_14
         private static integer MUI_14 = -1
+        // Pending instances, read by the -perf probe (WOS_PerfSample).
+        static method PerfCount takes nothing returns integer
+            return MUI_14 + 1
+        endmethod
         real r
         boolean b
         boolean b2
@@ -3392,6 +3499,8 @@ else
         real rmax
         integer check
         boolean loud
+        integer requiredBuff
+        boolean waitingForBuff
         real period
         unit td
         unit c
@@ -3403,6 +3512,13 @@ else
             loop
                 exitwhen i > MUI_19
                 set this = m_19[i]
+                if requiredBuff != 0 then
+                    if GetUnitAbilityLevel(td, requiredBuff) > 0 then
+                        set waitingForBuff = false
+                    elseif not waitingForBuff or r >= 0.25 then
+                        set r = rmax + 1.0
+                    endif
+                endif
                 if r <= rmax  then
                     set r = I2R(R2I((r + 0.05) * 1000.0 + 0.5)) / 1000.0
                     if r2 > period - 0.05 then 
@@ -3439,8 +3555,13 @@ else
             endloop
         endmethod
 
-        public static method MarkLastLoud takes nothing returns nothing
-            set thistype(m_19[MUI_19]).loud = true
+        public static method SetLastBuff takes integer buffId returns nothing
+            local thistype this = m_19[MUI_19]
+            set loud = true
+            set requiredBuff = buffId
+            // The dummy needs a short window to apply the buff before the first heal.
+            set waitingForBuff = true
+            set r2 = 0.05
         endmethod
 
         // Shorter ticks keep the same total heal: amount per tick scales with the period.
@@ -3459,6 +3580,8 @@ else
             set td = NewTd
             set r2 = 0
             set loud = false
+            set requiredBuff = 0
+            set waitingForBuff = false
             set period = 1.0
             set check = NewCheck
             set r3 = (NewHeal / (NewMax ))
@@ -4389,9 +4512,17 @@ else
         // Минимальная пауза между применениями, пока у способности еще есть заряды.
         // Меняется в одном месте для всех экземпляров KS_SpellStacks.
         public static real STACK_USE_COOLDOWN = 0.25
+        // Last hero that spent a charge; CastCheck reads it to route item CDR
+        // into the charge recharge instead of the native button cooldown.
+        public static unit lastUsedUnit = null
 
+        // r = progress of the nearest-to-return charge (max of e[]).
+        // Every spent charge has its own timer e[0..pn-1]: charges recover
+        // independently instead of one after another.
         real r
         real rmax
+        real array e[32]
+        integer pn = 0
         integer maxStacks
         integer frameAbilityId
         integer cooldownAbilityId
@@ -4404,6 +4535,56 @@ else
         // Визуал теперь полностью рисует TasAbilityChargeBox.
         framehandle frameRoot
         framehandle frameIcon
+
+        // Matches timer count to the number of missing charges.
+        // New timers start at 0; surplus ones (charge granted) drop the most advanced.
+        method SyncPending takes integer curStack returns nothing
+            local integer missing = maxStacks - curStack
+            local integer i
+            local integer best
+            if missing < 0 then
+                set missing = 0
+            elseif missing > 32 then
+                set missing = 32
+            endif
+            loop
+                exitwhen pn >= missing
+                set e[pn] = 0.00
+                set pn = pn + 1
+            endloop
+            loop
+                exitwhen pn <= missing
+                set best = 0
+                set i = 1
+                loop
+                    exitwhen i >= pn
+                    if e[i] > e[best] then
+                        set best = i
+                    endif
+                    set i = i + 1
+                endloop
+                set e[best] = e[pn - 1]
+                set pn = pn - 1
+            endloop
+            call this.UpdateNearest()
+        endmethod
+
+        method UpdateNearest takes nothing returns nothing
+            local integer i = 0
+            set r = 0.00
+            loop
+                exitwhen i >= pn
+                if e[i] > r then
+                    set r = e[i]
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
+        method ClearPending takes nothing returns nothing
+            set pn = 0
+            set r = 0.00
+        endmethod
 
         private static method FindByUnit takes unit whichUnit returns thistype
             local integer i = 0
@@ -4498,6 +4679,8 @@ else
             local thistype this
             local integer i = 0
             local integer curStack
+            local integer gained
+            local integer k
 
             loop
                 exitwhen i > lastInstance
@@ -4510,25 +4693,38 @@ else
                     set curStack = LoadInteger(hs, GetHandleId(c), SH_STACK_COUNT)
 
                     if not regenEnabled then
-                        set r = 0.00
+                        call this.ClearPending()
                     elseif curStack == 0 and frameAbilityId != 0 and BlzGetUnitAbilityCooldownRemaining(c, frameAbilityId) <= 0.00 then
                         // Если движок не запустил cooldown, не оставляем героя
                         // навсегда с нулевым счётчиком: сразу возвращаем 1 заряд.
-                        set r = 0.00
                         set curStack = 1
                         call SaveInteger(hs, GetHandleId(c), SH_STACK_COUNT, curStack)
+                        call this.SyncPending(curStack)
                         call thistype.UpdateStackFrame(c, curStack)
                     elseif curStack < maxStacks then
                         if instantRecharge then
-                            set r = 0.00
+                            call this.ClearPending()
                             set curStack = maxStacks
                             call SaveInteger(hs, GetHandleId(c), SH_STACK_COUNT, curStack)
                             call thistype.UpdateStackFrame(c, curStack)
                         else
-                            set r = I2R(R2I((r + 0.05) * 1000.0 + 0.5)) / 1000.0
-                            if r >= rmax then
-                                set r = r - rmax
-                                set curStack = curStack + 1
+                            call this.SyncPending(curStack)
+                            set gained = 0
+                            set k = 0
+                            loop
+                                exitwhen k >= pn
+                                set e[k] = I2R(R2I((e[k] + 0.05) * 1000.0 + 0.5)) / 1000.0
+                                if e[k] >= rmax then
+                                    set gained = gained + 1
+                                    set e[k] = e[pn - 1]
+                                    set pn = pn - 1
+                                    set k = k - 1
+                                endif
+                                set k = k + 1
+                            endloop
+                            call this.UpdateNearest()
+                            if gained > 0 then
+                                set curStack = curStack + gained
                                 call SaveInteger(hs, GetHandleId(c), SH_STACK_COUNT, curStack)
                                 if cooldownAbilityId != 0 then
                                     call BlzStartUnitAbilityCooldown(c, cooldownAbilityId, 0.2)
@@ -4536,14 +4732,14 @@ else
                                 // Снимаем ожидание восстановления только когда
                                 // появился первый заряд. Если заряд уже был,
                                 // не прерываем 0.25 между применениями.
-                                if curStack == 1 and frameAbilityId != 0 then
+                                if curStack == gained and frameAbilityId != 0 then
                                     call BlzEndUnitAbilityCooldown(c, frameAbilityId)
                                 endif
                                 call thistype.UpdateStackFrame(c, curStack)
                             endif
                         endif
                     else
-                        set r = 0.00
+                        call this.ClearPending()
                         if curStack != maxStacks then
                             set curStack = maxStacks
                             call SaveInteger(hs, GetHandleId(c), SH_STACK_COUNT, curStack)
@@ -4565,6 +4761,7 @@ else
             local thistype this = thistype.FindByUnit(NewC)
             local integer curStack
             local integer oldAbilityId
+            local integer k
 
             // Reconfigure an existing tracker instead of creating a duplicate.
             if this != 0 then
@@ -4583,9 +4780,15 @@ else
                 if rmax < 0.05 then
                     set rmax = 0.05
                 endif
-                if r > rmax then
-                    set r = rmax
-                endif
+                set k = 0
+                loop
+                    exitwhen k >= pn
+                    if e[k] > rmax then
+                        set e[k] = rmax
+                    endif
+                    set k = k + 1
+                endloop
+                call this.UpdateNearest()
                 set regenEnabled = true
                 set frameSuppressed = false
                 call this.DestroyStackFrame()
@@ -4602,6 +4805,7 @@ else
             set this = thistype.create()
             set c = NewC
             set r = 0.00
+            set pn = 0
             set rmax = NewRmax
             set instantRecharge = rmax <= 0.00
             if rmax < 0.05 then
@@ -4644,6 +4848,7 @@ else
             local unit resetUnit = LoadUnitHandle(hs, timerId, SH_KS_SPELLSTACKS_RESETUNIT)
             local integer abilityId = LoadInteger(hs, timerId, SH_KS_SPELLSTACKS_RESETABILITY)
             local real cooldown = LoadReal(hs, timerId, SH_KS_SPELLSTACKS_RESETCOOLDOWN)
+            local thistype data
 
             // Движок назначает cooldown после spell-event, поэтому меняем его с задержкой.
             if resetUnit != null and GetUnitTypeId(resetUnit) != 0 and abilityId != 0 then
@@ -4656,6 +4861,11 @@ else
                         call BlzEndUnitAbilityCooldown(resetUnit, abilityId)
                     endif
                 else
+                    // Re-read the recharge: item CDR may have advanced it after scheduling.
+                    set data = thistype.FindByUnit(resetUnit)
+                    if data != 0 then
+                        set cooldown = data.rmax - data.r
+                    endif
                     if cooldown < thistype.STACK_USE_COOLDOWN then
                         set cooldown = thistype.STACK_USE_COOLDOWN
                     endif
@@ -4691,11 +4901,14 @@ else
             endif
 
             set curStack = curStack - 1
+            set thistype.lastUsedUnit = cu
             if data.instantRecharge then
                 set curStack = curStack + 1
-                set data.r = 0.00
+                call data.ClearPending()
             endif
             call SaveInteger(hs, hid, SH_STACK_COUNT, curStack)
+            // Потраченный заряд получает собственный таймер восстановления.
+            call data.SyncPending(curStack)
             call thistype.UpdateStackFrame(cu, curStack)
 
             // Пока остались заряды, ставим короткую общую паузу между применениями.
@@ -4746,6 +4959,35 @@ else
             endif
         endmethod
 
+        public static method GetRechargeTime takes unit cu returns real
+            local thistype data = thistype.FindByUnit(cu)
+            if data == 0 then
+                return 0.00
+            endif
+            return data.rmax
+        endmethod
+
+        // Item CDR for charges: advances the current recharge by fraction*rmax.
+        public static method ReduceRecharge takes unit cu, real fraction returns boolean
+            local thistype data = thistype.FindByUnit(cu)
+            local integer i
+            if data == 0 or fraction <= 0.00 then
+                return false
+            endif
+            if data.instantRecharge or LoadInteger(hs, GetHandleId(cu), SH_STACK_COUNT) >= data.maxStacks then
+                return true
+            endif
+            call data.SyncPending(LoadInteger(hs, GetHandleId(cu), SH_STACK_COUNT))
+            set i = 0
+            loop
+                exitwhen i >= data.pn
+                set data.e[i] = RMinBJ(data.rmax, data.e[i] + data.rmax * fraction)
+                set i = i + 1
+            endloop
+            call data.UpdateNearest()
+            return true
+        endmethod
+
         public static method AddStacks takes unit cu, integer amount returns nothing
             call thistype.SetStackCount(cu, thistype.GetStackCount(cu) + amount)
         endmethod
@@ -4753,6 +4995,7 @@ else
         // Меняет время восстановления, не сбрасывая уже накопленный прогресс.
         public static method SetRechargeTime takes unit cu, real newRechargeTime returns nothing
             local thistype data = thistype.FindByUnit(cu)
+            local integer i
             if data == 0 then
                 return
             endif
@@ -4761,9 +5004,15 @@ else
                 set newRechargeTime = 0.05
             endif
             set data.rmax = newRechargeTime
-            if data.r > data.rmax then
-                set data.r = data.rmax
-            endif
+            set i = 0
+            loop
+                exitwhen i >= data.pn
+                if data.e[i] > data.rmax then
+                    set data.e[i] = data.rmax
+                endif
+                set i = i + 1
+            endloop
+            call data.UpdateNearest()
             if data.instantRecharge then
                 call thistype.SetStackCount(cu, data.maxStacks)
             endif
@@ -4814,7 +5063,7 @@ else
                 return
             endif
 
-            set data.r = 0.00
+            call data.ClearPending()
             call thistype.SetStackCount(cu, data.maxStacks)
 
             // Для Escape полный сброс всегда должен сразу разрешать применение,
@@ -4834,7 +5083,7 @@ else
     set data.regenEnabled = false
     set data.frameSuppressed = true
     // Убирает накопленный прогресс текущего восстановления, как и раньше.
-    set data.r = 0.00
+    call data.ClearPending()
     if clearCurrent then
         call thistype.SetStackCount(cu, 0)
     else
@@ -4852,7 +5101,7 @@ endmethod
     endif
     set data.regenEnabled = true
     set data.frameSuppressed = false
-    set data.r = 0.00
+    call data.ClearPending()
     if restoreFull then
         call thistype.SetStackCount(cu, data.maxStacks)
     else
@@ -4912,6 +5161,21 @@ endmethod
 
     function SpellStacksAdd takes unit c, integer amount returns nothing
         call KS_SpellStacks.AddStacks(c, amount)
+    endfunction
+
+    // True once after the hero spent a KS_SpellStacks charge (see CastCheck CDR).
+    function SpellStacksTakeUsed takes unit c returns boolean
+        local boolean used = KS_SpellStacks.lastUsedUnit == c and c != null
+        set KS_SpellStacks.lastUsedUnit = null
+        return used
+    endfunction
+
+    function SpellStacksGetRecharge takes unit c returns real
+        return KS_SpellStacks.GetRechargeTime(c)
+    endfunction
+
+    function SpellStacksReduceRecharge takes unit c, real fraction returns boolean
+        return KS_SpellStacks.ReduceRecharge(c, fraction)
     endfunction
 
     function SpellStacksSetRechargeTime takes unit c, real rechargeTime returns nothing
@@ -5017,6 +5281,12 @@ endfunction
     // Полное пробивание от эффекта Toji на цели.
     if td != null and GetUnitAbilityLevel(td, TojiT_ShieldPierceBuff_ID) > 0 then
         set pierce = pierce + 100.0
+    endif
+    // Altair W (Ninth Movement): дебафф Shield Break на цели — то же полное пробивание, что у Toji T.
+    static if LIBRARY_AltairSpells then
+        if td != null and GetUnitAbilityLevel(td, AltairW_Pierce_ID) > 0 then
+            set pierce = pierce + 100.0
+        endif
     endif
 
     // Постоянное частичное пробивание от предметов.
@@ -5190,10 +5460,10 @@ endfunction
     function HPS takes unit c,unit td, real heal, real max returns nothing
         call KS_HealOverTime.HPS_Start(c,td, 0, heal, max)
     endfunction
-    // Heal over time with floating numbers and no regen tracking (active items such as Angel's Blessing).
-    function HPSLoud takes unit c,unit td, real heal, real max returns nothing
+    // Active healing with floating numbers, interrupted when the target loses the buff.
+    function HPSLoud takes unit c, unit td, real heal, real max, integer buffId returns nothing
         call KS_HealOverTime.HPS_Start(c,td, 0, heal, max)
-        call KS_HealOverTime.MarkLastLoud()
+        call KS_HealOverTime.SetLastBuff(buffId)
     endfunction
     // Quiet heal over time with ticks every `period` sec (same total heal).
     function HPSPeriod takes unit c,unit td, real heal, real max, real period returns nothing
@@ -5251,6 +5521,9 @@ endfunction
     // Same without BlockRegen cuts (BlockRegen already reverts part of every HP gain itself).
     function GetHealMultiplierNoBlock takes unit u returns real
         local real m = 1.00 + GetHealAmp(u)
+        if GearPrisonBlocksHealing(u) then
+            return 0.00
+        endif
         if GetUnitAbilityLevel(u, 'B01Q') > 0 then // Dark Holy Grail aura
             set m = m * (1.00 - DarkHolyGrail_HpRegenReduce / 100.0)
         endif
@@ -5343,6 +5616,10 @@ endfunction
     function SetAnimIndex takes unit c, real r, integer i returns nothing
         call KS_RemoveUnit.MyRemoveUnit_Start(c, r, 2, -1, i, "")
     endfunction
+    // -perf probe: removal queues (timed effects/units/abilities, delayed flags) and the shared tick users.
+    function GearPerf_Queues takes nothing returns string
+        return "eff=" + I2S(KS_RemoveEffect.PerfCount()) + " unit=" + I2S(KS_RemoveUnit.PerfCount()) + " abil=" + I2S(KS_RemoveAbility.PerfCount()) + " flush=" + I2S(KS_Flush.PerfCount()) + " t03=" + I2S(GearTimer03Users)
+    endfunction
     function MyRemoveEff takes effect c, real r returns nothing
         call KS_RemoveEffect.MyRemoveEff_Start(c, r, 0, -1, -1, "")
     endfunction
@@ -5387,7 +5664,7 @@ endfunction
    call MyFlush(hid,KEY_IMM_F,0,0.15)
    endif
    endfunction
-    function MUE takes unit c, real move, real rmax, real angle returns nothing
+    function MUEWithMoveOrder takes unit c, real move, real rmax, real angle, real orderAhead returns nothing
     local integer hid
     local integer level
 
@@ -5421,16 +5698,19 @@ endfunction
         endif
     endif
 
-    call KS_MoveUnit.MUE_Start(c, move, rmax, angle, 0)
+    call KS_MoveUnit.MUE_Start(c, move, rmax, angle, 0, orderAhead)
 endfunction
+    function MUE takes unit c, real move, real rmax, real angle returns nothing
+        call MUEWithMoveOrder(c, move, rmax, angle, 0)
+    endfunction
     function MUE2 takes unit c, real dist, real rmax, real a returns nothing
     if c != null then 
-        call KS_MoveUnit.MUE_Start(c, dist, rmax, a, 1)
+        call KS_MoveUnit.MUE_Start(c, dist, rmax, a, 1, 0)
     endif
     endfunction
     function MUE3 takes unit c, real dist, real rmax, real a returns nothing
        if c != null then 
-     call KS_MoveUnit.MUE_Start(c, dist, rmax, a, 2)
+     call KS_MoveUnit.MUE_Start(c, dist, rmax, a, 2, 0)
     endif
     endfunction
     function ColorDummy4 takes unit c, real preare_time, integer red, integer green, integer blue, real rmax returns nothing
@@ -5634,14 +5914,86 @@ endfunction
         call ColorDummy3(u, timedelay, red, green, blue, timeexpire)
         return u
     endfunction
+    // ===== Round start refills (15.11, LeavesBase) =====
+    globals
+        real Stacks_RoundRefillPercent = 33.0 // hero resource stacks (Altair swords, Kenjaku curses): +33% of max, rounded up
+    endglobals
+
+    // Stacks_RoundRefillPercent of maxStacks, rounded up (4 -> 2, 16 -> 6, 21 -> 7).
+    function Stacks_RoundRefillAmount takes integer maxStacks returns integer
+        local real v = maxStacks*Stacks_RoundRefillPercent/100.0
+        local integer n = R2I(v)
+        if I2R(n) < v - 0.0001 then
+            set n = n + 1
+        endif
+        return n
+    endfunction
+
+    // ===== Damage taken under a mark (15.11, Return by Death) =====
+    // While DamageMark is on for a unit, DmgSys (applied damage) and puredmg add to its counter.
+    globals
+        hashtable DamageMarkTable = InitHashtable()
+    endglobals
+
+    function DamageMark_Start takes unit u returns nothing
+        call SaveReal(DamageMarkTable, GetHandleId(u), 0, 0.0)
+    endfunction
+
+    function DamageMark_Add takes unit u, real amount returns nothing
+        local integer hid = GetHandleId(u)
+        if amount > 0.0 and HaveSavedReal(DamageMarkTable, hid, 0) then
+            call SaveReal(DamageMarkTable, hid, 0, LoadReal(DamageMarkTable, hid, 0) + amount)
+        endif
+    endfunction
+
+    // Returns the counted damage and switches the mark off.
+    function DamageMark_Stop takes unit u returns real
+        local integer hid = GetHandleId(u)
+        local real taken = LoadReal(DamageMarkTable, hid, 0)
+        call RemoveSavedReal(DamageMarkTable, hid, 0)
+        return taken
+    endfunction
+
+    // ===== Held cooldowns (15.11) =====
+    // Inori W/R, Kenjaku R re-start their full cooldown every 0.21–0.45 s while active ("hold"), which wiped any
+    // reduction (Altair E -5 s etc.). HeldCd_Apply marks the hold (child abilId = time of the last re-start) and
+    // subtracts the bank (child -abilId); ReduceCooldown during a hold adds its amount to the bank.
+    // A hold not refreshed for HELD_CD_WINDOW is over — the next HeldCd_Apply starts a fresh, empty bank.
+    globals
+        hashtable HeldCdTable = InitHashtable()
+        constant real HELD_CD_WINDOW = 0.60
+    endglobals
+
+    function HeldCd_IsHeld takes unit u, integer abilId returns boolean
+        local integer hid = GetHandleId(u)
+        return HaveSavedReal(HeldCdTable, hid, abilId) and LoadReal(HeldCdTable, hid, abilId) + HELD_CD_WINDOW >= TimerGetElapsed(HealRegenClock)
+    endfunction
+
+    function HeldCd_Apply takes unit u, integer abilId, real cd, real minCd returns real
+        local integer hid = GetHandleId(u)
+        if not HeldCd_IsHeld(u, abilId) then
+            call SaveReal(HeldCdTable, hid, -abilId, 0.0)
+        endif
+        call SaveReal(HeldCdTable, hid, abilId, TimerGetElapsed(HealRegenClock))
+        return RMaxBJ(minCd, cd - LoadReal(HeldCdTable, hid, -abilId))
+    endfunction
+
+    function HeldCd_Bank takes unit u, integer abilId, real amount returns nothing
+        local integer hid = GetHandleId(u)
+        if amount > 0.0 and HeldCd_IsHeld(u, abilId) then
+            call SaveReal(HeldCdTable, hid, -abilId, LoadReal(HeldCdTable, hid, -abilId) + amount)
+        endif
+    endfunction
+
     function ReduceCooldown takes unit u, integer abilId, real amount returns nothing
-        local real cd = BlzGetUnitAbilityCooldownRemaining(u, abilId) 
+        local real cd = BlzGetUnitAbilityCooldownRemaining(u, abilId)
         local real cd2 = cd - amount
         if cd2 < 0.00 then
             set cd2 = 0.01
         endif
-        if cd>0 then 
+        if cd>0 then
         call BlzStartUnitAbilityCooldown(u, abilId, cd2)
+        call HeldCd_Bank(u, abilId, amount) // held CD: the next re-start keeps this reduction
         endif
     endfunction
     // Same as IntegerCd with a key hashed once at map load (SH_ICD_* globals).

@@ -35,7 +35,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
         real BazzBW_Damage2StaticBase = 175.00
         real BazzBW_Damage2StaticStep = 0.00
         real BazzBW_DamageAoe = 225.00
-        real BazzBW_CastTime = 1.20
+        real BazzBW_CastTime = 0.75
         boolean BazzBW_InvulGain = false
         boolean BazzBW_IsInvul = false
         real BazzBW_DecorDamage = 50.00
@@ -44,7 +44,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
         integer BazzBE_ID = 'A08O'
         real BazzBE_DamageAgiBase = 2.00
         real BazzBE_DamageAgiStep = 1.00
-        real BazzBE_DamageAoe = 600.00
+        real BazzBE_DamageAoe = 625.00
         real BazzBE_PushDuration = 0.42
         real BazzBE_PushRange = 500.00
         real BazzBE_CastTime = 0.25
@@ -56,7 +56,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
         real BazzBR_DamageAgiBase = 4.00
         real BazzBR_DamageAgiStep = 1.00
         real BazzBR_DamageAoe = 500.00
-        real BazzBR_StunDuration = 1.00
+        real BazzBR_StunDuration = 1.50
         real BazzBR_CastTime = 1.20
         boolean BazzBR_IsInvul = true
         real BazzBR_DecorDamage = 100.00

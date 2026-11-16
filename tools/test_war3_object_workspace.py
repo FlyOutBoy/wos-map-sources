@@ -87,5 +87,40 @@ class UnifiedWorkspaceTests(unittest.TestCase):
             self.assertEqual(2, len(list(backup_dir.glob("*/*.w3a"))))
 
 
+class RestoreLostFromBaselineTests(unittest.TestCase):
+    @staticmethod
+    def _rawcode(text):
+        return {"text": text, "hex": text.encode("ascii").hex().upper() if text else "00000000"}
+
+    def _obj(self, old, new, mods):
+        return {"old_id": self._rawcode(old), "new_id": self._rawcode(new) if new else {"text": "", "hex": "00000000"},
+                "modifications": mods}
+
+    @staticmethod
+    def _mod(field, value, level=0, kind="int"):
+        return {"field": {"text": field, "hex": field.encode("ascii").hex().upper()}, "type": kind,
+                "level": level, "data_pointer": 0, "data": {"value": value}}
+
+    def test_restores_dropped_fields_objects_and_lost_strings_but_keeps_we_values(self):
+        lost_text = {"value": "TRIGSTR_9", "_original_value": "TRIGSTR_9", "resolved_value": "Tooltip"}
+        baseline = [{"source_file": "war3map.w3a", "original_objects": [self._obj("Apiv", None, [self._mod("aran", 1.0, 1, "real")])],
+                     "custom_objects": [self._obj("AIx1", "A11E", [self._mod("aher", 1), self._mod("amcs", 5, 1)]),
+                                        self._obj("AIx1", "A11F", [self._mod("aher", 1)]),
+                                        self._obj("AIx1", "A120", [self._mod("aub1", None, 1, "string")])]}]
+        baseline[0]["custom_objects"][2]["modifications"][0]["data"] = dict(lost_text)
+        current = [{"source_file": "war3map.w3a", "original_objects": [self._obj("Apiv", None, [])],
+                    "custom_objects": [self._obj("AIx1", "A11E", [self._mod("amcs", 7, 1)]),
+                                       self._obj("AIx1", "A120", [self._mod("aub1", None, 1, "string")])]}]
+        current[0]["custom_objects"][1]["modifications"][0]["data"] = {"value": "TRIGSTR_9", "_original_value": "TRIGSTR_9"}
+        restored = workspace.restore_lost_from_baseline(baseline, current)
+        custom = {o["new_id"]["text"]: o for o in current[0]["custom_objects"]}
+        a11e = {m["field"]["text"]: m["data"]["value"] for m in custom["A11E"]["modifications"]}
+        self.assertEqual(a11e, {"amcs": 7, "aher": 1})  # WE value kept, dropped field restored
+        self.assertIn("A11F", custom)  # whole object restored
+        self.assertEqual(custom["A120"]["modifications"][0]["data"]["resolved_value"], "Tooltip")
+        self.assertEqual(len(current[0]["original_objects"][0]["modifications"]), 1)  # original object untouched by custom ones
+        self.assertEqual(len(restored), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -300,8 +300,10 @@ globals
     // Checkpoint 22: stock ally-colour minimap button, re-skinned and docked.
     constant integer WUI_ALLY_COLOR_BUTTON = 2
     constant real WUI_ALLY_COLOR_X = 0.150
-    constant real WUI_ALLY_COLOR_Y = 0.0170
-    constant real WUI_ALLY_COLOR_SIZE = 0.018
+    constant real WUI_ALLY_COLOR_Y = 0.0115 // 12.11b: minimap column buttons -25%, packed to the bottom
+    constant real WUI_ALLY_COLOR_SIZE = 0.0135
+    constant real WUI_TERRAIN_Y = 0.0285
+    constant real WUI_MINI_DOTS_Y = 0.0455
     private framehandle WUI_AllyColor = null
     // Glyph variant per GetAllyColorFilterState(): the top gem changes with the mode.
     private framehandle WUI_AllyColorGlyph = null
@@ -393,6 +395,21 @@ globals
     boolean array WUI_MinimapHiddenOf
     boolean array WUI_InfoHiddenOf
     boolean array WUI_MinimapTouched
+    // 12.11: hero markers on the minimap per player: false = round portraits, true = classic colour dots.
+    // Saved in the settings U record (bit 8), read by WOS_UpdateHeroMinimap (Systems1.j).
+    boolean array WUI_MiniDotsOf
+    boolean array WUI_MiniDotsTouched
+    private framehandle WUI_MiniDotsToggle = null
+    // 15.11: stock pause view (button over the top-left of the ability row): while the shown hero is
+    // paused every QWERTFG slot is a black cell (no ShowCD timers, no chains). Settings U record bit 16.
+    boolean array WUI_StockPauseOf
+    boolean array WUI_StockPauseTouched
+    private framehandle WUI_StockPauseToggle = null
+    // 15.11b: = bar height, pressed to the gold divider (.3355): pause on the HP row, camera follow on the MP row.
+    constant real WUI_STOCK_PAUSE_X = 0.34275
+    constant real WUI_STOCK_PAUSE_Y = 0.0835
+    constant real WUI_STOCK_PAUSE_SIZE = 0.011
+    constant real WUI_CAM_FOLLOW_Y = 0.0697
     boolean array WUI_InfoTouched
     private framehandle array WUI_MinimapPart
     private integer WUI_MinimapPartCount = 0
@@ -714,6 +731,23 @@ function WUI_ApplyPanelPreferences takes nothing returns nothing
     if WUI_Terrain != null then
         call BlzFrameSetVisible(WUI_Terrain, minimap and not WUI_OriginHidden)
     endif
+    if WUI_MiniDotsToggle != null then
+        call BlzFrameSetVisible(WUI_MiniDotsToggle, minimap and not WUI_OriginHidden)
+        call WUI_SetToggleState(WUI_MiniDotsToggle, WUI_MiniDotsOf[pid])
+        if WUI_MiniDotsOf[pid] then
+            call WUI_SetToggleGlyph(WUI_MiniDotsToggle, "UI\\WOS\\glyph-minimap-dots.blp")
+        else
+            call WUI_SetToggleGlyph(WUI_MiniDotsToggle, "UI\\WOS\\glyph-minimap-icons.blp")
+        endif
+    endif
+    if WUI_StockPauseToggle != null then
+        call WUI_SetToggleState(WUI_StockPauseToggle, WUI_StockPauseOf[pid])
+        if WUI_StockPauseOf[pid] then
+            call WUI_SetToggleGlyph(WUI_StockPauseToggle, "UI\\WOS\\glyph-pause-stock-on.blp")
+        else
+            call WUI_SetToggleGlyph(WUI_StockPauseToggle, "UI\\WOS\\glyph-pause-stock-off.blp")
+        endif
+    endif
     set i = 0
     loop
         exitwhen i >= WUI_InfoPartCount
@@ -766,6 +800,12 @@ private function WUI_OnPanelToggle takes nothing returns nothing
     elseif BlzGetTriggerFrame() == WUI_InfoToggle then
         set WUI_InfoHiddenOf[pid] = not WUI_InfoHiddenOf[pid]
         set WUI_InfoTouched[pid] = true
+    elseif BlzGetTriggerFrame() == WUI_MiniDotsToggle then
+        set WUI_MiniDotsOf[pid] = not WUI_MiniDotsOf[pid]
+        set WUI_MiniDotsTouched[pid] = true
+    elseif BlzGetTriggerFrame() == WUI_StockPauseToggle then
+        set WUI_StockPauseOf[pid] = not WUI_StockPauseOf[pid]
+        set WUI_StockPauseTouched[pid] = true
     endif
     // All clients apply their own presentation; no listener execution here.
     call WUI_ApplyPanelPreferences()
@@ -783,11 +823,17 @@ function WUI_SettingsUIRecord takes integer pid returns string
     if WUI_HeroGuideHiddenOf[pid] then
         set flags = flags + 4
     endif
+    if WUI_MiniDotsOf[pid] then
+        set flags = flags + 8
+    endif
+    if WUI_StockPauseOf[pid] then
+        set flags = flags + 16
+    endif
     return "U," + I2S(flags) + "|"
 endfunction
 
 function WUI_ApplySettingsUIRecord takes integer pid, integer flags returns nothing
-    if flags < 0 or flags > 7 then
+    if flags < 0 or flags > 31 then
         return
     endif
     if not WUI_MinimapTouched[pid] then
@@ -796,7 +842,13 @@ function WUI_ApplySettingsUIRecord takes integer pid, integer flags returns noth
     if not WUI_InfoTouched[pid] then
         set WUI_InfoHiddenOf[pid] = ModuloInteger(flags, 4) >= 2
     endif
-    set WUI_HeroGuideHiddenOf[pid] = flags >= 4
+    set WUI_HeroGuideHiddenOf[pid] = ModuloInteger(flags, 8) >= 4
+    if not WUI_MiniDotsTouched[pid] then
+        set WUI_MiniDotsOf[pid] = ModuloInteger(flags, 16) >= 8
+    endif
+    if not WUI_StockPauseTouched[pid] then
+        set WUI_StockPauseOf[pid] = flags >= 16
+    endif
 endfunction
 
 
@@ -3934,7 +3986,7 @@ function WUI_InstallNativeLayout takes nothing returns nothing
             call BlzFrameSetVisible(cover, true)
             call WUI_Place(cover, WUI_ALLY_COLOR_X, WUI_ALLY_COLOR_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
         elseif cover != null and i == 1 then
-            call WUI_Place(cover, WUI_ALLY_COLOR_X, 0.0390, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
+            call WUI_Place(cover, WUI_ALLY_COLOR_X, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
             call BlzFrameSetVisible(cover, true)
         elseif cover != null then
             call BlzFrameSetVisible(cover, false)
@@ -5023,8 +5075,18 @@ private function WUI_CreatePanelToggles takes nothing returns nothing
     set WUI_InfoToggle = WUI_ToggleButton("WOSHideInfoPanel", 0.8290, 0.0055, 0.010, "UI\\WOS\\info-panel-hide-off.blp")
     call WUI_PlaceShift(WUI_InfoToggle, 0.8290, 0.0055, 0.010, 0.010)
     call WUI_TooltipSized(WUI_InfoToggle, "|cffd5b876HIDE INFO PANEL|r|nFold the utility panel. Gold moves to the inventory header. Click again to restore it.", 0.190, 0.070, 0.007, 0.007, 0.090)
+    // 12.11: hero markers toggle (round icons / colour dots) above the terrain button, next to ally colours.
+    set WUI_MiniDotsToggle = WUI_ToggleButton("WOSMinimapDots", WUI_ALLY_COLOR_X, WUI_MINI_DOTS_Y, WUI_ALLY_COLOR_SIZE, "UI\\WOS\\glyph-minimap-icons.blp")
+    call WUI_PlaceShiftLeft(WUI_MiniDotsToggle, WUI_ALLY_COLOR_X, WUI_MINI_DOTS_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
+    call WUI_TooltipSized(WUI_MiniDotsToggle, "|cffd5b876HERO MARKERS|r|nSwitch heroes on the minimap between round hero icons and classic colour dots. Your choice is saved with your settings.", 0.190, 0.060, 0.007, 0.007, 0.018)
     call BlzTriggerRegisterFrameEvent(events, WUI_MinimapToggle, FRAMEEVENT_CONTROL_CLICK)
     call BlzTriggerRegisterFrameEvent(events, WUI_InfoToggle, FRAMEEVENT_CONTROL_CLICK)
+    call BlzTriggerRegisterFrameEvent(events, WUI_MiniDotsToggle, FRAMEEVENT_CONTROL_CLICK)
+    // 15.11: stock pause view, top-left corner of the ability block (left of the HP/MP bars).
+    set WUI_StockPauseToggle = WUI_ToggleButton("WOSStockPause", WUI_STOCK_PAUSE_X, WUI_STOCK_PAUSE_Y, WUI_STOCK_PAUSE_SIZE, "UI\\WOS\\glyph-pause-stock-off.blp")
+    call WUI_PlaceShift(WUI_StockPauseToggle, WUI_STOCK_PAUSE_X, WUI_STOCK_PAUSE_Y, WUI_STOCK_PAUSE_SIZE, WUI_STOCK_PAUSE_SIZE)
+    call WUI_TooltipSized(WUI_StockPauseToggle, "|cffd5b876STOCK PAUSE VIEW|r|nWhile your hero is paused, every ability slot (Q W E R T F G) becomes a black cell like in stock Warcraft: no cooldown timers and no chains. Click again to restore the normal view. Saved with your settings.", 0.200, 0.072, 0.007, 0.007, 0.018)
+    call BlzTriggerRegisterFrameEvent(events, WUI_StockPauseToggle, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(events, function WUI_OnPanelToggle)
     set events = null
 endfunction
@@ -5123,18 +5185,18 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     set edge = WUI_Piece("WOSAllyColorFill", panel, WUI_FILL_NORMAL)
     call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_ALLY_COLOR_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     set edge = WUI_Piece("WOSAllyColorGlyph", panel, "UI\\WOS\\glyph-allycolor.blp")
-    call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_ALLY_COLOR_Y, WUI_ALLY_COLOR_SIZE - 0.004, WUI_ALLY_COLOR_SIZE - 0.004)
+    call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_ALLY_COLOR_Y, WUI_ALLY_COLOR_SIZE - 0.003, WUI_ALLY_COLOR_SIZE - 0.003)
     set WUI_AllyColorGlyph = edge
     set edge = WUI_Passive("WOSAllyColorEdgeOwner", panel)
     call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_ALLY_COLOR_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     call BlzFrameSetEnable(edge, false)
     set edge = WUI_GoldFrame("WOSAllyColorEdge", edge, 0.0026, 0.0050)
     set edge = WUI_Piece("WOSTerrainFill", panel, WUI_FILL_NORMAL)
-    call WUI_Place(edge, WUI_ALLY_COLOR_X, 0.0390, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
+    call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     set edge = WUI_Piece("WOSTerrainGlyph", panel, "UI\\WOS\\minimap-terrain.blp")
-    call WUI_Place(edge, WUI_ALLY_COLOR_X, 0.0390, WUI_ALLY_COLOR_SIZE - 0.004, WUI_ALLY_COLOR_SIZE - 0.004)
+    call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE - 0.003, WUI_ALLY_COLOR_SIZE - 0.003)
     set edge = WUI_Passive("WOSTerrainEdgeOwner", panel)
-    call WUI_Place(edge, WUI_ALLY_COLOR_X, 0.0390, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
+    call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     set edge = WUI_GoldFrame("WOSTerrainEdge", edge, 0.0026, 0.0050)
     if WUI_Terrain != null then
         call WUI_Tooltip(WUI_Terrain, "|cffd5b876MINIMAP TERRAIN|r|nToggle terrain background on the minimap.")
@@ -5205,7 +5267,7 @@ function WUI_RestoreCompactNative takes player p returns nothing
         call WUI_Place(WUI_AllyColor, WUI_ALLY_COLOR_X + WUI_HudLeft, WUI_ALLY_COLOR_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     endif
     if WUI_Terrain != null then
-        call WUI_Place(WUI_Terrain, WUI_ALLY_COLOR_X + WUI_HudLeft, 0.0390, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
+        call WUI_Place(WUI_Terrain, WUI_ALLY_COLOR_X + WUI_HudLeft, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     endif
     if WUI_NativeBack != null then
         call BlzFrameSetVisible(WUI_NativeBack, true)
@@ -5637,7 +5699,7 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     local trigger events = CreateTrigger()
     local trigger scroll = CreateTrigger()
     set WUI_TestPage[0] = "|cffd5b876UNITS, RECOVERY & WINDOWS|r|n|n|cffd5b876Arrow Left|r |cffe1e5ebCreate an enemy on the left.|r|n|cffd5b876Arrow Right|r |cffe1e5ebCreate a wounded ally.|r|n|cffd5b876Arrow Down|r |cffe1e5ebRoot yourself for 2 seconds.|r|n|cffd5b876Arrow Up|r |cffe1e5ebStun yourself for 2 seconds.|r|n|n|cffd5b876Esc|r |cffe1e5ebRestore HP, MP and cooldowns.|r|n|cffd5b876Hold Esc (0.15s+)|r |cffe1e5ebMaximum level.|r|n|n|cffd5b876-help|r |cffe1e5ebOpen the beginner guide.|r|n|n|cffd5b876Tab|r |cffe1e5ebShop; try Autobuy if you are new.|r|n|cffd5b876F2|r |cffe1e5ebOpen or close statistics.|r|n|cffd5b876F3 / F4|r |cffe1e5ebClear / load damage statistics.|r|n|cffd5b876Z|r |cffe1e5ebClick an order, then click the map to ping.|r|n|cffd5b876K|r |cffe1e5ebOpen the emote palette.|r"
-    set WUI_TestPage[1] = "|cffd5b876SELECTED UNIT & TEST EFFECTS|r|n|n|cffd5b876-lvl X|r |cffe1e5ebSet level, e.g. -lvl 35.|r|n|cffd5b876-pr X|r |cffe1e5ebSet physical resistance %.|r|n|cffd5b876-mr X|r |cffe1e5ebSet magical resistance %.|r|n|cffd5b876-hp X / -mp X|r |cffe1e5ebSet current HP / MP.|r|n|cffd5b876-X|r |cffe1e5ebPlay animation X, e.g. -0.|r|n|n|cffd5b876-slow|r |cffe1e5ebSlow yourself by 50% for 4s.|r|n|cffd5b876-silence|r |cffe1e5ebSilence yourself for 3s.|r|n|cffd5b876-sukuna|r |cffe1e5ebSummon the round ender.|r|n|cffd5b876-killme|r |cffe1e5ebKill your hero after a delay.|r|n|cffd5b876-s1 / -s2|r |cffe1e5ebRimuru: skip to the next form (-s1 first, then -s2).|r|n|n|cffe1e5ebSelect your hero or an enemy before a unit command. You can also buy shop items for a selected enemy.|r"
+    set WUI_TestPage[1] = "|cffd5b876SELECTED UNIT & TEST EFFECTS|r|n|n|cffd5b876-lvl X|r |cffe1e5ebSet level, e.g. -lvl 35.|r|n|cffd5b876-pr X|r |cffe1e5ebSet physical resistance %.|r|n|cffd5b876-mr X|r |cffe1e5ebSet magical resistance %.|r|n|cffd5b876-hp X / -mp X|r |cffe1e5ebSet current HP / MP.|r|n|cffd5b876-X|r |cffe1e5ebPlay animation X, e.g. -0.|r|n|n|cffd5b876-slow|r |cffe1e5ebSlow yourself by 50% for 4s.|r|n|cffd5b876-silence|r |cffe1e5ebSilence yourself for 3s.|r|n|cffd5b876-sukuna|r |cffe1e5ebSummon the round ender.|r|n|cffd5b876-train|r |cffe1e5ebLaunch the trains right now (as at round end).|r|n|cffd5b876-killme|r |cffe1e5ebKill your hero after a delay.|r|n|cffd5b876-s1 / -s2|r |cffe1e5ebRimuru: skip to the next form (-s1 first, then -s2).|r|n|n|cffe1e5ebSelect your hero or an enemy before a unit command. You can also buy shop items for a selected enemy.|r"
     // Ordinary text needs no lazy-loaded stock FDF template.
     // Checkpoint 20: the block starts BELOW the Menu drawer (lowest drawer row
     // bottom is .4485), so opening Menu in Test Mode is never covered.
@@ -6100,7 +6162,7 @@ function WUI_SetHud takes real shift, real left returns nothing
         call BlzFrameSetAbsPoint(WUI_InfoChrome, FRAMEPOINT_TOPRIGHT, WUI_CHASSIS_RIGHT + shift, WUI_CHASSIS_TOP)
     endif
     if WUI_Terrain != null then
-        call WUI_Place(WUI_Terrain, WUI_ALLY_COLOR_X + left, 0.0390, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
+        call WUI_Place(WUI_Terrain, WUI_ALLY_COLOR_X + left, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     endif
     if WUI_NativeTooltip != null then
         call BlzFrameClearAllPoints(WUI_NativeTooltip)

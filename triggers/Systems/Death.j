@@ -116,6 +116,9 @@ endloop
     // HERO TRANSFER: Frostnova / Death
     elseif td_id == Frostnova_ID then
     call MakeSound("war3mapimported\\Hero_Frostnova_Death")
+    // HERO TRANSFER: Altair / Death
+    elseif td_id == Altair_ID then
+    call MakeSound("war3mapimported\\Hero_Altair_Death")
     else
     call MakeSound("war3mapimported\\Hero_Gojo_RW3")
     endif

@@ -98,7 +98,8 @@ class MainIntegration(unittest.TestCase):
         buffs = json.loads((ROOT / 'object-data/buffs.json').read_text())
         self.assertEqual('H02M', ids['hero'])
         self.assertEqual(ids['hero'], self.vm.g['Crocodile_ID'])
-        self.assertEqual(','.join(ids[x] for x in 'QWERT'), units[ids['hero']]['hero_abilities'])
+        # 15.11: no object-editor hero ability list; LearnHeroSpells registers QWERT (HeroSkill_*).
+        self.assertEqual('', units[ids['hero']]['hero_abilities'])
         self.assertNotIn('Z00A', units)
         for slot in 'Q W E R T T2 F G'.split():
             with self.subTest(slot=slot):

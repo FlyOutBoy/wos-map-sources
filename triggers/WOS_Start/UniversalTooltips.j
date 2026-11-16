@@ -977,6 +977,42 @@ endfunction
         boolean previewChannel = false
         boolean previewDirected = false
         boolean initialTipsQueued = false
+        // > 0: the object's cast range is only a "click anywhere" range (99999);
+        // tooltip and preview show this real reach instead, with no click ring.
+        real fixedReach = 0.0
+
+        method setFixedReach takes real reach returns thistype
+            set this.fixedReach = reach
+            return this
+        endmethod
+
+        // Appends mechanic lines (Iframe, Duration...) to an existing registration.
+        method addMech takes string s returns thistype
+            if s == "" or s == null then
+                return this
+            endif
+            if this.mecha != "" and this.mecha != null and SubString(this.mecha, StringLength(this.mecha) - 2, StringLength(this.mecha)) != "|n" then
+                set this.mecha = this.mecha + "|n"
+            endif
+            if this.mecha == null then
+                set this.mecha = ""
+            endif
+            set this.mecha = this.mecha + s
+            call this.QueueInitialTips()
+            return this
+        endmethod
+
+        // Static (learn/level) Range line: none for self-centred instants,
+        // the real reach for "click anywhere" spells, else the object cast range.
+        method staticRange takes ability ab, integer fromLv, integer toLv returns string
+            if this.fixedReach > 0.0 then
+                return FormatReal(this.fixedReach)
+            endif
+            if this.previewChannel and not this.previewDirected then
+                return ""
+            endif
+            return ListRealField(ab, ABILITY_RLF_CAST_RANGE, fromLv, toLv)
+        endmethod
 
         method setPreviewDirected takes nothing returns thistype
             set this.previewDirected = true
@@ -1084,7 +1120,7 @@ endfunction
             if (this.dmgType2 != 0) then
                 call builder.addCustomDamage(this.dmgType2, this.dmgName2, FormulaList(this.statType2, this.statBase2, this.statStep2, this.staticBase2, this.staticStep2, this.maxLv))
             endif
-            call builder.addRange(ListRealField(ab, ABILITY_RLF_CAST_RANGE, 1, this.maxLv))
+            call builder.addRange(this.staticRange(ab, 1, this.maxLv))
             call builder.addMechanic(FilterIframe(mechanic, false))
             if this.cdFrom != 0 then
                 call builder.addCooldownEx(ListCooldown(this.cdFrom, 1, 1), this.cdAfterDur)
@@ -1121,7 +1157,7 @@ endfunction
                 if (this.dmgType2 != 0) then
                     call builder.addCustomDamage(this.dmgType2, this.dmgName2, FormulaStr(this.statType2, this.statBase2, this.statStep2, this.staticBase2, this.staticStep2, i))
                 endif
-                call builder.addRange(ListRealField(ab, ABILITY_RLF_CAST_RANGE, i, i))
+                call builder.addRange(this.staticRange(ab, i, i))
                 call builder.addMechanic(FilterIframe(mechanic, false))
                 if this.cdFrom != 0 then
                     call builder.addCooldownEx(ListCooldown(this.cdFrom, 1, 1), this.cdAfterDur)
@@ -1279,7 +1315,19 @@ endfunction
     endfunction
 
     private function PreviewMechanic takes unit hero, SpellData data, integer level returns string
-        local string text = ResolveLevelTags(data.mecha, level)
+        local string text
+        // Same template, rank and Lv35 flag always give the same text: cached. The 5 s tooltip
+        // poll asks for every ability of every hero, and resolving is a SubString per character.
+        // Children <= -1002 of HT_DESC never meet ParseLevelTags (0..rank) or the radius cache (-7);
+        // slot - 500 keeps the template the text was built from.
+        local integer slot = -1002 - level * 2
+        if GetHeroLevel(hero) >= 35 then
+            set slot = slot - 1
+        endif
+        if HaveSavedString(HT_DESC, data, slot) and LoadStr(HT_DESC, data, slot - 500) == data.mecha then
+            return LoadStr(HT_DESC, data, slot)
+        endif
+        set text = ParseLevelTags(data.mecha, level)
         // This heal grows at Lv35 in the hero implementation. Keep both the
         // displayed builder Radius and preview tied to the same hero constants.
         if data.abilId == InoriR_ID and GetHeroLevel(hero) >= 35 then
@@ -1294,6 +1342,8 @@ endfunction
         if data.abilId == TsunaW2_ID then
             set text = StringReplace(text, T_RadExp(TsunaW_DamageAoe, TsunaW_DamageAoe + TsunaW_DamageAoeAdd * 5.0), T_Rad(TsunaW_DamageAoe + TsunaW_DamageAoeAdd * 5.0 + 25.0))
         endif
+        call SaveStr(HT_DESC, data, slot, text)
+        call SaveStr(HT_DESC, data, slot - 500, data.mecha)
         return text
     endfunction
 
@@ -1302,7 +1352,13 @@ endfunction
         local integer start
         local integer size = StringLength(text)
         local string c
-        local real radius
+        local real radius = 0.0
+        // Cached per text (child -7 of HT_DESC): the poll and the range preview re-read the
+        // same mechanic lines, and the scan below is a SubString per character.
+        local integer key = StringHash(text)
+        if size > 0 and HaveSavedReal(HT_DESC, key, -7) and LoadStr(HT_DESC, key, -7) == text then
+            return LoadReal(HT_DESC, key, -7)
+        endif
         loop
             exitwhen i + 7 > size
             if SubString(text, i, i + 7) == "Radius:" then
@@ -1333,11 +1389,15 @@ endfunction
                     endloop
                     set radius = RMaxBJ(radius, S2R(SubString(text, start, i)))
                 endif
-                return radius
+                exitwhen true
             endif
             set i = i + 1
         endloop
-        return 0.0
+        if size > 0 then
+            call SaveStr(HT_DESC, key, -7, text)
+            call SaveReal(HT_DESC, key, -7, radius)
+        endif
+        return radius
     endfunction
 
     private function HasAreaImpact takes SpellData data, string text returns boolean
@@ -1419,7 +1479,7 @@ endfunction
             endif
             exitwhen done or n == 64
         endloop
-        return origin + sampled + hitRadius
+        return origin + sampled + hitRadius * 0.5
     endfunction
 
     private function ARules_BreathEnvelope takes real limit, real speed, boolean morph returns real
@@ -1457,64 +1517,64 @@ endfunction
             // Megido falls on the clicked point: preview the clickable cast range.
             return center
         elseif abilId == DarkShikiT_ID then
-            return DarkShikiT_ProjectileOffset + DarkShikiT_Range + DarkShikiT_AoE
+            return DarkShikiT_ProjectileOffset + DarkShikiT_Range + DarkShikiT_AoE * 0.5
         elseif abilId == DarkShikiQ_ID then
-            return DarkShikiQ_RangeBase + DarkShikiQ_RangeStep * (level - 1) + DarkShikiQ_DamageAoe
+            return DarkShikiQ_RangeBase + DarkShikiQ_RangeStep * (level - 1) + DarkShikiQ_DamageAoe * 0.5
         elseif abilId == TojiW_ID then
-            return TojiW_RangeBase + TojiW_RangeStep * (level - 1) + 75.0 + TojiW_DamageAoe
+            return TojiW_RangeBase + TojiW_RangeStep * (level - 1) + 75.0 + TojiW_DamageAoe * 0.5
         elseif abilId == TojiE_ID then
-            return TojiE_RangeBase + TojiE_RangeStep * (level - 1) + TojiE_HitAoe
+            return TojiE_RangeBase + TojiE_RangeStep * (level - 1) + TojiE_HitAoe * 0.5
         elseif abilId == CrocodileQ_ID then
-            return CrocodileQ_Distance + CrocodileQ_Aoe
+            return CrocodileQ_Distance + CrocodileQ_Aoe * 0.5
         elseif abilId == CrocodileE_ID then
-            return CrocodileE_Distance + CrocodileE_Aoe
+            return CrocodileE_Distance + CrocodileE_Aoe * 0.5
         elseif abilId == KiritoQ_ID then
             set limit = KiritoQ_RangeBase + KiritoQ_RangeStep * (level - 1)
-            return (ARules_CeilSteps(limit, 120.0) - 1) * 120.0 + KiritoQ_DamageAoe
+            return (ARules_CeilSteps(limit, 120.0) - 1) * 120.0 + KiritoQ_DamageAoe * 0.5
         elseif abilId == AstaW_ID then
             set limit = AstaW_RangeBase + AstaW_RangeStep * (level - 1)
-            return (ARules_CeilSteps(limit, 120.0) - 1) * 120.0 + AstaW_DamageAoe
+            return (ARules_CeilSteps(limit, 120.0) - 1) * 120.0 + AstaW_DamageAoe * 0.5
         elseif abilId == AlucardQ_ID then
             if LoadInteger(hs, owner, SH_MORPH_R) == 1 then
-                return (ARules_CeilSteps(AlucardRQ_Range, 85.0) + 1) * 85.0 + 130.0 + AlucardRQ_DamageAoe
+                return (ARules_CeilSteps(AlucardRQ_Range, 85.0) + 1) * 85.0 + 130.0 + AlucardRQ_DamageAoe * 0.5
             endif
             set limit = AlucardQ_RangeBase + AlucardQ_RangeStep * (level - 1)
-            return (ARules_CeilSteps(limit, 120.0) + 1) * 120.0 + 130.0 + AlucardQ_DamageAoe
+            return (ARules_CeilSteps(limit, 120.0) + 1) * 120.0 + 130.0 + AlucardQ_DamageAoe * 0.5
         elseif abilId == InoriQ_ID then
             set limit = InoriQ_Range + InoriQ_RangeADD * (level - 1) + GetHeroInt(hero, true)
-            return (ARules_CeilSteps(limit, 150.0) + 1) * 150.0 + 30.0 + InoriQ_DamageAoe
+            return (ARules_CeilSteps(limit, 150.0) + 1) * 150.0 + 30.0 + InoriQ_DamageAoe * 0.5
         elseif abilId == RimuruQ_ID then
             set limit = RimuruQ_RangeBase + RimuruQ_RangeStep * (level - 1)
-            return (ARules_CeilSteps(limit, 100.0) - 1) * 100.0 + 150.0 + RimuruQ_DamageAoe
+            return (ARules_CeilSteps(limit, 100.0) - 1) * 100.0 + 150.0 + RimuruQ_DamageAoe * 0.5
         elseif abilId == RimuruE_ID then
             set n = ARules_CeilSteps(RimuruE_Range, 110.0)
-            return 90.0 + I2R(n) * 110.0 + RimuruE_DamageAoe + I2R(n) * RimuruE_DamageAoeAdd
+            return 90.0 + I2R(n) * 110.0 + (RimuruE_DamageAoe + I2R(n) * RimuruE_DamageAoeAdd) * 0.5
         elseif abilId == RimuruE4_ID then
-            return 180.0 + ARules_BreathEnvelope(RimuruE4_Range, 125.0, false) + RimuruE4_DamageAoe
+            return 180.0 + ARules_BreathEnvelope(RimuruE4_Range, 125.0, false) + RimuruE4_DamageAoe * 0.5
         elseif abilId == RimuruW2_ID then
-            return RimuruW2_Range * 0.95 + RimiruW2_Aoe
+            return RimuruW2_Range * 0.95 + RimiruW2_Aoe * 0.5
         elseif abilId == TsunaQ_ID then
             set limit = TsunaQ_Range
             if GetUnitAbilityLevel(hero, TsunaW_Buff_ID) > 0 then
                 set limit = limit + TsunaWQ_AddRange
             endif
-            return (R2I(limit / TsunaQ_DashSpeed) + 1) * TsunaQ_DashSpeed + TsunaQ_DamageAoe + 25.0
+            return (R2I(limit / TsunaQ_DashSpeed) + 1) * TsunaQ_DashSpeed + (TsunaQ_DamageAoe + 25.0) * 0.5
         elseif abilId == TsunaQ2_ID then
             // The later missile requires an acquired target; this is the initial dash envelope.
-            return (R2I(TsunaQ2_Range / TsunaQ2_DashSpeed) + 1) * TsunaQ2_DashSpeed + TsunaQ2_DamageAoe + 25.0
+            return (R2I(TsunaQ2_Range / TsunaQ2_DashSpeed) + 1) * TsunaQ2_DashSpeed + (TsunaQ2_DamageAoe + 25.0) * 0.5
         elseif abilId == TakeshiQ_ID then
             set limit = TakeshiQ_RangeBase + TakeshiQ_RangeStep * (level - 1)
-            return ARules_CeilSteps(limit, 80.0) * 80.0 + 135.0 + TakeshiQ_DamageAoe
+            return ARules_CeilSteps(limit, 80.0) * 80.0 + 135.0 + TakeshiQ_DamageAoe * 0.5
         elseif abilId == TakeshiW_ID then
-            return (ARules_CeilSteps(TakeshiW_Range, 120.0) + 1) * 120.0 + 110.0 + TakeshiW_DamageAoe
+            return (ARules_CeilSteps(TakeshiW_Range, 120.0) + 1) * 120.0 + 110.0 + TakeshiW_DamageAoe * 0.5
         elseif abilId == MilimE_ID then
-            return MilimE_RangeBase + MilimE_RangeStep * (level - 1) + 300.0 + MilimE_DamageAoe
+            return MilimE_RangeBase + MilimE_RangeStep * (level - 1) + 300.0 + MilimE_DamageAoe * 0.5
         elseif abilId == HarribelQ_ID then
             if LoadInteger(hs, owner, SH_MORPH_E) > 0 then
-                return 80.0 + 19.0 * HarribelQ_RangeBase / 17.0 + HarribelEQ_AoeFinal
+                return 80.0 + 19.0 * HarribelQ_RangeBase / 17.0 + HarribelEQ_AoeFinal * 0.5
             endif
             set limit = HarribelQ_RangeBase + HarribelQ_RangeStep * (level - 1)
-            return 35.0 + 19.0 * limit / 16.0 + 150.0 + HarribelQ_DamageAoeFinal
+            return 35.0 + 19.0 * limit / 16.0 + 150.0 + HarribelQ_DamageAoeFinal * 0.5
         elseif abilId == NatsuQ_ID then
             set limit = center
             set distance = NatsuQ_DamageAoe
@@ -1523,9 +1583,9 @@ endfunction
             elseif LoadInteger(hs, uid, SH_MODE_G) > 0 then
                 set distance = distance + 150.0
             endif
-            return 180.0 + ARules_BreathEnvelope(limit, 60.0, limit != NatsuQ_Range) + distance
+            return 180.0 + ARules_BreathEnvelope(limit, 60.0, limit != NatsuQ_Range) + distance * 0.5
         elseif abilId == NatsuT_ID then
-            return 140.0 + (R2I(NatsuT_Range / 120.0) + 1) * 120.0 + NatsuT_DamageAoe
+            return 140.0 + (R2I(NatsuT_Range / 120.0) + 1) * 120.0 + NatsuT_DamageAoe * 0.5
         elseif abilId == StarrkQ_ID then
             if LoadInteger(hs, uid, SH_STARK_T) == 1 then
                 return center
@@ -1556,7 +1616,7 @@ endfunction
                 set distance = distance + speed
                 set n = n + 1
             endloop
-            return 10.0 + distance + LaxusQ2_DamageAoe2
+            return 10.0 + distance + LaxusQ2_DamageAoe2 * 0.5
         elseif abilId == PatriotQ_ID then
             set limit = PatriotQ_RangeBase + PatriotQ_RangeStep * (level - 1)
             set counted = 0.0
@@ -1570,10 +1630,10 @@ endfunction
                 set counted = counted + speed
                 set n = n + 1
             endloop
-            return 150.0 + distance + PatriotQ_DamageAoe2
+            return 150.0 + distance + PatriotQ_DamageAoe2 * 0.5
         elseif abilId == Erza2R_ID then
             // Last 0.09 damage sample precedes the last two movement ticks.
-            return Erza2R_Range * 0.75 + Erza2R_DamageAoe
+            return Erza2R_Range * 0.75 + Erza2R_DamageAoe * 0.5
         elseif abilId == AstaQ_ID or abilId == AstaQ2_ID then
             set limit = AstaQ_RangeBase + AstaQ_RangeStep * (level - 1)
             if abilId == AstaQ2_ID then
@@ -1593,16 +1653,16 @@ endfunction
                 set n = n + 1
             endloop
             if abilId == AstaQ2_ID then
-                set explosion = SquareRoot((distance + 225.0) * (distance + 225.0) + 2500.0) + AstaQ2_DamageAoe2
-                set flight = SquareRoot((distance - lastSpeed + 230.0) * (distance - lastSpeed + 230.0) + 2500.0) + AstaQ2_DamageAoe
+                set explosion = SquareRoot((distance + 225.0) * (distance + 225.0) + 2500.0) + AstaQ2_DamageAoe2 * 0.5
+                set flight = SquareRoot((distance - lastSpeed + 230.0) * (distance - lastSpeed + 230.0) + 2500.0) + AstaQ2_DamageAoe * 0.5
             else
-                set explosion = distance + 325.0 + AstaQ_DamageAoe2
-                set flight = distance - lastSpeed + 330.0 + AstaQ_DamageAoe
+                set explosion = distance + 325.0 + AstaQ_DamageAoe2 * 0.5
+                set flight = distance - lastSpeed + 330.0 + AstaQ_DamageAoe * 0.5
             endif
             return RMaxBJ(explosion, flight)
         endif
         // A directed hit at a reachable point can affect units outside that point's cast circle.
-        return center + hitRadius
+        return center + hitRadius * 0.5
     endfunction
 
 
@@ -1633,6 +1693,9 @@ endfunction
         endif
         if data == 0 then
             return 0.0
+        endif
+        if data.fixedReach > 0.0 then
+            return data.fixedReach
         endif
         set ab = BlzGetUnitAbility(hero, abilId)
         if ab != null then
@@ -1681,7 +1744,7 @@ endfunction
         if data == 0 then
             set data = LoadInteger(HT_DATA, sourceId, 0)
         endif
-        if data == 0 or (data.previewChannel and not data.previewDirected) then
+        if data == 0 or (data.previewChannel and not data.previewDirected) or data.fixedReach > 0.0 then
             return 0.0
         endif
         set ab = BlzGetUnitAbility(hero, abilId)
@@ -1736,6 +1799,8 @@ endfunction
         local real clickRange
         local integer milimSteps
         local real milimDamage
+        local real statKey = 0.0
+        local integer lvlKey
 
         if (abilId == 0) then
             return
@@ -1825,18 +1890,28 @@ endif
         
         set previewRadius = GetPreviewRadius(hero, abilId)
         set clickRange = GetPreviewCastRange(hero, abilId)
+        // The text shows formulas, not live damage: the hero stat only matters for <V1>/<V2>.
+        // Keying on it rebuilt every tooltip (char-by-char filters) on each buff/stack change.
+        if data.bMult1 != 0.0 or data.bMult2 != 0.0 then
+            set statKey = heroStat
+        endif
+        // Lv35 rewrites some mechanic radii (PreviewMechanic) without an ability rank change.
+        set lvlKey = lvl
+        if GetHeroLevel(hero) >= 35 then
+            set lvlKey = lvl + 1000
+        endif
         if HaveSavedReal(HT_DATA, heroHandle, keyStat) then
             if (data.statBase != 0.0 or data.staticBase != 0.0 or cdBase > 0.0) then
-                if (LoadReal(HT_DATA, heroHandle, keyStat) == heroStat) and (LoadReal(HT_DATA, heroHandle, keyCd) == cdReal) and (LoadInteger(HT_DATA, heroHandle, keyLvl) == lvl) and (LoadReal(HT_DATA, heroHandle, keyDamage) == formulaBase) and HaveSavedReal(HT_DATA, heroHandle, abilId + 4000000) and (LoadReal(HT_DATA, heroHandle, abilId + 4000000) == previewRadius) and (LoadReal(HT_DATA, heroHandle, abilId + 6000000) == clickRange) then
+                if (LoadReal(HT_DATA, heroHandle, keyStat) == statKey) and (LoadReal(HT_DATA, heroHandle, keyCd) == cdReal) and (LoadInteger(HT_DATA, heroHandle, keyLvl) == lvlKey) and (LoadReal(HT_DATA, heroHandle, keyDamage) == formulaBase) and HaveSavedReal(HT_DATA, heroHandle, abilId + 4000000) and (LoadReal(HT_DATA, heroHandle, abilId + 4000000) == previewRadius) and (LoadReal(HT_DATA, heroHandle, abilId + 6000000) == clickRange) then
                     set ab = null
                     return 
                 endif
             endif
         endif
         
-        call SaveReal(HT_DATA, heroHandle, keyStat, heroStat)
+        call SaveReal(HT_DATA, heroHandle, keyStat, statKey)
         call SaveReal(HT_DATA, heroHandle, keyCd, cdReal)
-        call SaveInteger(HT_DATA, heroHandle, keyLvl, lvl)
+        call SaveInteger(HT_DATA, heroHandle, keyLvl, lvlKey)
         call SaveReal(HT_DATA, heroHandle, keyDamage, formulaBase)
         call SaveReal(HT_DATA, heroHandle, abilId + 4000000, previewRadius)
         call SaveReal(HT_DATA, heroHandle, abilId + 6000000, clickRange)
@@ -1888,7 +1963,10 @@ endif
             call builder.addCustomDamage(data.dmgType2, data.dmgName2, dmgStr2)
         endif
         
-        call builder.addRange(FormatRangePair(clickRange, previewRadius))
+        // Self-centred instants have no range: their area is the Radius line.
+        if clickRange > 0.0 or data.fixedReach > 0.0 then
+            call builder.addRange(FormatRangePair(clickRange, previewRadius))
+        endif
         call builder.addMechanic(FilterIframe(mechanic, false))
         call builder.addCooldownEx(cdStr, data.cdAfterDur)
 
@@ -2023,9 +2101,27 @@ endif
         set t = null
     endfunction
 
+    // Skills are learned by code (no EVENT_PLAYER_HERO_SKILL): HeroSkill_NotifyChange marks the hero.
+    private function FlushHeroSkillChanges takes nothing returns nothing
+        local integer i = 0
+        if not HeroSkill_AnyChanged then
+            return
+        endif
+        set HeroSkill_AnyChanged = false
+        loop
+            exitwhen i >= 12
+            if HeroSkill_ChangedUnit[i] != null then
+                call RequestHeroTooltipUpdate(HeroSkill_ChangedUnit[i])
+                set HeroSkill_ChangedUnit[i] = null
+            endif
+            set i = i + 1
+        endloop
+    endfunction
+
     private function OnHeroEvent takes nothing returns nothing
         local unit u = GetTriggerUnit()
         local integer pid = GetPlayerId(GetOwningPlayer(u))
+        call FlushHeroSkillChanges()
         // Re-selecting an already watched hero (F1, held F1 auto-repeat, clicks) changes no
         // tooltip input: level/skill/item/spell events and the5-second poll refresh real changes.
         if GetTriggerEventId() == EVENT_PLAYER_UNIT_SELECTED and pid >= 0 and pid <= 11 and WATCHED_HERO[pid] == u then
@@ -2076,6 +2172,7 @@ endif
         local unit u
         local boolean rangeChanged
 
+        call FlushHeroSkillChanges()
         loop
             exitwhen i > 11
             set u = WATCHED_HERO[i]
@@ -2096,23 +2193,23 @@ endif
     function WOS_UTB_Init_001_CrocodileQ_ID takes nothing returns nothing
 
         // Crocodile: MAIN abilities A0I7-A0IE; Q/W/E/R have five levels.
-        call SpellData.create(CrocodileQ_ID, 5, 1, 2, CrocodileQ_DamageAgiBase, CrocodileQ_DamageAgiStep, CrocodileQ_DamageStatic, 0.0, T_Rad(CrocodileQ_Aoe) + T_Slow(I2R(CrocodileQ_Slow), 2.0) + T_Dur("Sand Mark", CrocodileSand_Duration) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("W Combo", "Detonates quicksand for extra damage and stun.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(CrocodileQ_ID, 5, 1, 2, CrocodileQ_DamageAgiBase, CrocodileQ_DamageAgiStep, CrocodileQ_DamageStatic, 0.0, T_Rad(CrocodileQ_Aoe) + T_Slow(I2R(CrocodileQ_Slow), 2.0) + T_Dur("Sand Mark", CrocodileSand_Duration) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("W Combo", "Detonates quicksand for extra damage and stun.")).setPreviewChannel().setPreviewDirected().setDecor("15 / 25")
     endfunction
 
     function WOS_UTB_Init_002_CrocodileW_ID takes nothing returns nothing
-        call SpellData.createSimple(CrocodileW_ID, 5, 1, 2, CrocodileW_DamageAgi, 0.0, T_Dur("Cast Time", CrocodileW_CastTime) + T_PropS("Radius", I2S(R2I(CrocodileW_AoeBase)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 2)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 3)) + " / " + I2S(R2I(CrocodileW_Aoe))) + T_Dur("Duration", CrocodileW_Duration) + T_Prop("Hits", I2R(CrocodileW_Hits)) + T_Slow(I2R(CrocodileW_Slow), CrocodileW_Duration) + T_Prop("Max Passive Mana Burns", I2R(CrocodileW_ManaBurnHits)) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("Q Combo", FormatReal(CrocodileW_ComboStunEarly) + " sec stun and a partial pull; Agility x " + FormatReal(CrocodileW_ComboDamageAgi) + " physical damage from Q Lv. " + I2S(CrocodileW_ComboDamageQLevel) + ".") + T_Bonus("Hero Lv. " + I2S(CrocodileW_ComboFullLevel), "Q Combo stun " + FormatReal(CrocodileW_ComboStun) + " sec and pulls enemies up to " + I2S(R2I(CrocodileW_ComboPullRangeFactor * 100)) + "% of the way to the center.") + T_Bonus("R Combo", "Extends both abilities by " + FormatReal(CrocodileWR_DurationBonus) + " sec.") + T_Bonus("Hero Lv. 35", "Cast pause is halved. Applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(CrocodileW_ID, 5, 1, 2, CrocodileW_DamageAgi, 0.0, T_Dur("Cast Time", CrocodileW_CastTime) + T_PropS("Radius", I2S(R2I(CrocodileW_AoeBase)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 2)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 3)) + " / " + I2S(R2I(CrocodileW_Aoe))) + T_Dur("Duration", CrocodileW_Duration) + T_Prop("Hits", I2R(CrocodileW_Hits)) + T_Slow(I2R(CrocodileW_Slow), CrocodileW_Duration) + T_Prop("Max Passive Mana Burns", I2R(CrocodileW_ManaBurnHits)) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("Q Combo", FormatReal(CrocodileW_ComboStunEarly) + " sec stun and a partial pull; Agility x " + FormatReal(CrocodileW_ComboDamageAgi) + " physical damage from Q Lv. " + I2S(CrocodileW_ComboDamageQLevel) + ".") + T_Bonus("Hero Lv. " + I2S(CrocodileW_ComboFullLevel), "Q Combo stun " + FormatReal(CrocodileW_ComboStun) + " sec and pulls enemies up to " + I2S(R2I(CrocodileW_ComboPullRangeFactor * 100)) + "% of the way to the center.") + T_Bonus("R Combo", "Extends both abilities by " + FormatReal(CrocodileWR_DurationBonus) + " sec.") + T_Bonus("Hero Lv. 35", "Cast pause is halved. Applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.")).setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_003_CrocodileE_ID takes nothing returns nothing
-        call SpellData.createSimple(CrocodileE_ID, 5, 1, 2, CrocodileE_DamageAgiBase, CrocodileE_DamageAgiStep, T_Rad(CrocodileE_Aoe) + T_Invul(CrocodileE_Duration) + T_Prop("Dash Range", CrocodileE_Distance) + T_PropS("Charges", "<L:1/1/2/2/2>; 3 at Hero Lv. " + FormatInt(CrocodileE_ThirdChargeHeroLevel)) + T_PropS("Recharge", "Matches ability cooldown") + T_Dur("Use Cooldown", CrocodileE_UseCD) + T_Prop("Hits", I2R(CrocodileE_HitTicks)) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(CrocodileE_ID, 5, 1, 2, CrocodileE_DamageAgiBase, CrocodileE_DamageAgiStep, T_Rad(CrocodileE_Aoe) + T_Invul(CrocodileE_Duration) + T_Prop("Dash Range", CrocodileE_Distance) + T_PropS("Charges", "<L:1/1/2/2/2>; 3 at Hero Lv. " + FormatInt(CrocodileE_ThirdChargeHeroLevel)) + T_PropS("Recharge", "Matches ability cooldown") + T_Dur("Use Cooldown", CrocodileE_UseCD) + T_Prop("Hits", I2R(CrocodileE_HitTicks)) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), "").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_004_CrocodileR_ID takes nothing returns nothing
-        call SpellData.createSimple(CrocodileR_ID, 5, 1, 2, CrocodileR_DamageAgi, CrocodileR_DamageStep, T_RadExp(CrocodileR_StartAoe, CrocodileR_EndAoe) + T_Dur("Duration", CrocodileR_Duration) + T_Prop("Hits per Target", I2R(CrocodileR_Hits)) + T_Dur("Damage Window", CrocodileR_HitDuration) + T_PropS("After Hits", "Pull only, toward the center") + T_Stun(CrocodileR_StunTime) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("W Combo", "Combines with quicksand; extends both abilities by " + FormatReal(CrocodileWR_DurationBonus) + " sec.") + T_Bonus("Hero Lv. 35", "Applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(CrocodileR_ID, 5, 1, 2, CrocodileR_DamageAgi, CrocodileR_DamageStep, T_RadExp(CrocodileR_StartAoe, CrocodileR_EndAoe) + T_Dur("Duration", CrocodileR_Duration) + T_Prop("Hits per Target", I2R(CrocodileR_Hits)) + T_Dur("Damage Window", CrocodileR_HitDuration) + T_PropS("After Hits", "Pull only, toward the center") + T_Stun(CrocodileR_StunTime) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("W Combo", "Combines with quicksand; extends both abilities by " + FormatReal(CrocodileWR_DurationBonus) + " sec.") + T_Bonus("Hero Lv. 35", "Applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.")).setPreviewChannel().setPreviewDirected().setDecor("50").addMech(T_CastAuto(CrocodileR_CastTime, true))
     endfunction
 
     function WOS_UTB_Init_005_CrocodileT_ID takes nothing returns nothing
-        call SpellData.createSimple(CrocodileT_ID, 1, 1, 2, CrocodileT2_DamageAgi, 0.0, T_Rad(CrocodileT_MaxAoe) + T_PropS("Damage Source", "T2 detonation") + T_Dur("Channel", CrocodileT_Duration) + T_Dur("Spread", CrocodileT_SpreadTime) + T_PropS("Mana Drain", FormatReal(CrocodileT_ManaDrain*100.0) + "% Max MP / sec; up to " + FormatReal(CrocodileT_ManaDrain*100.0*CrocodileT_Duration) + "% over " + FormatReal(CrocodileT_Duration) + " sec; no passive mana burn") + T_PropS("Damage Reduction", FormatReal(CrocodileT_DamageReduction*100.0) + "% (" + FormatReal(CrocodileT_DamageReduction35*100.0) + "% from Hero Lv. " + I2S(CrocodileT_DamageReductionHeroLevel) + ")") + T_Dur("T2 Unlock", CrocodileT2_UnlockTime) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), "Immune to crowd control while channeling. T2 detonates active sand. From Hero Lv. 35: applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.").setPreviewChannel()
+        call SpellData.createSimple(CrocodileT_ID, 1, 1, 2, CrocodileT2_DamageAgi, 0.0, T_Rad(CrocodileT_MaxAoe) + T_PropS("Damage Source", "T2 detonation") + T_Dur("Channel", CrocodileT_Duration) + T_Dur("Spread", CrocodileT_SpreadTime) + T_PropS("Mana Drain", FormatReal(CrocodileT_ManaDrain*100.0) + "% Max MP / sec; up to " + FormatReal(CrocodileT_ManaDrain*100.0*CrocodileT_Duration) + "% over " + FormatReal(CrocodileT_Duration) + " sec; no passive mana burn") + T_PropS("Damage Reduction", FormatReal(CrocodileT_DamageReduction*100.0) + "% (" + FormatReal(CrocodileT_DamageReduction35*100.0) + "% from Hero Lv. " + I2S(CrocodileT_DamageReductionHeroLevel) + ")") + T_Dur("T2 Unlock", CrocodileT2_UnlockTime) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), "Immune to crowd control while channeling. T2 detonates active sand. From Hero Lv. 35: applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.").setPreviewChannel().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_006_CrocodileT2_ID takes nothing returns nothing
@@ -2120,7 +2217,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_007_CrocodileF_ID takes nothing returns nothing
-        call SpellData.createSimple(CrocodileF_ID, 1, 0, 2, CrocodileF_DamageAgi, 0.0, T_Prop("Required Hero Level", I2R(CrocodileF_MinHeroLevel)) + T_Prop("Max Stacks", I2R(CrocodileF_MaxStacks)) + T_Prop("Attack Range", CrocodileF_Range) + T_PropS("Attack Speed", "+" + FormatReal(CrocodileF_AttackSpeed*100.0) + "%") + T_Dur("Cooldown", CrocodileF_InternalCD) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), "Enhanced normal attack. Each successful cast grants one stack from the required hero level. Three stacks launch three blades with triple damage; each enemy is hit once.")
+        call SpellData.createSimple(CrocodileF_ID, 1, 0, 2, CrocodileF_DamageAgi, 0.0, T_Prop("Required Hero Level", I2R(CrocodileF_MinHeroLevel)) + T_Prop("Max Stacks", I2R(CrocodileF_MaxStacks)) + T_Prop("Attack Range", CrocodileF_Range) + T_PropS("Attack Speed", "+" + FormatReal(CrocodileF_AttackSpeed*100.0) + "%") + T_Dur("Cooldown", CrocodileF_InternalCD) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), "Enhanced normal attack. Each successful cast grants one stack from the required hero level. Three stacks launch three blades with triple damage; each enemy is hit once.").setDecor("20 / 50")
     endfunction
 
     function WOS_UTB_Init_008_CrocodileG_ID takes nothing returns nothing
@@ -2155,7 +2252,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_014_AkainuT_ID takes nothing returns nothing
-        call SpellData.createSimple(AkainuT_ID, 1, 2, 2, AkainuT_DamageAgiBase, 0.0, T_Prop("Meteors", AkainuT_Fists) + T_Prop("Aimed Meteors", I2R(AkainuT_AimedFists)) + T_Dur("Meteor Interval", AkainuT_FistPeriod) + T_PropS("Targeting", "Up to 5 meteors spawn over an enemy in the area; all others are random") + T_Prop("Area Radius", AkainuT_DamageAoe) + T_RadExp(0, AkainuT_DamageAoePunch) + T_CastAuto(AkainuT_CastTime, AkainuT_IsInvul) + T_Slow(AkainuT_Slow, AkainuT_Duration), "").setDecor(T_Decor(AkainuT_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(AkainuT_ID, 1, 2, 2, AkainuT_DamageAgiBase, 0.0, T_Prop("Meteors", AkainuT_Fists) + T_Prop("Aimed Meteors", I2R(AkainuT_AimedFists)) + T_Dur("Meteor Interval", AkainuT_FistPeriod) + T_PropS("Targeting", "Up to 5 meteors spawn over an enemy in the area; all others are random") + T_Prop("Area Radius", AkainuT_DamageAoe) + T_RadExp(0, AkainuT_DamageAoePunch) + T_CastAuto(AkainuT_CastTime, AkainuT_IsInvul) + T_Dur("Meteor Shower Duration", I2R(AkainuT_Fists) * AkainuT_FistPeriod) + T_Slow(AkainuT_Slow, AkainuT_Duration), "").setDecor(T_Decor(AkainuT_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_015_AkainuF_ID takes nothing returns nothing
@@ -2190,7 +2287,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_021_AinzT_ID takes nothing returns nothing
-        call SpellData.createUtility(AinzT_ID, 1, T_Dur("Chant Duration", AinzT_Duration) + T_Dur("T Mode Duration", AinzT_AddDuration) + T_Rad(AinzT_DamageAoe) + T_PropS("All Resistances Reduction", "-" + FormatInt(AinzT_ResistReduce) + "%") + T_PropS("Cooldown Reduction", "10 sec"), T_Bonus("Empowerment", "Instantly cuts remaining basic cooldowns by 10 sec and transforms Q, W, E, R into Super-Tier spells") + T_Bonus("Death Toll", "After 12 sec chant, shreds enemy resistances in a massive area for " + FormatInt(AinzT_AddDuration) + " sec")).setDecor(T_Decor(AinzT_DecorDamage)).setPreviewChannel()
+        call SpellData.createUtility(AinzT_ID, 1, T_Dur("Chant Duration", AinzT_Duration) + T_Dur("T Mode Duration", AinzT_AddDuration) + T_Rad(AinzT_DamageAoe) + T_PropS("All Resistances Reduction", "-" + FormatInt(AinzT_ResistReduce) + "%") + T_PropS("Cooldown Reduction", "10 sec"), T_Bonus("Empowerment", "Instantly cuts remaining basic cooldowns by 10 sec and transforms Q, W, E, R into Super-Tier spells") + T_Bonus("Death Toll", "After 12 sec chant, shreds enemy resistances in a massive area for " + FormatInt(AinzT_AddDuration) + " sec")).setDecor(T_Decor(AinzT_DecorDamage)).setPreviewChannel().addMech(T_PropS("Iframe", "0.51 sec (on chant completion)"))
     endfunction
 
     function WOS_UTB_Init_022_AinzF_ID takes nothing returns nothing
@@ -2487,25 +2584,25 @@ endif
         // ----------------------------------------------------------
         // 9. Кирито ('H023') -> Ловкость (2)
         // ----------------------------------------------------------
-        call SpellData.create(KiritoQ_ID, 5, 1, 2, KiritoQ_DamageAgiBase, KiritoQ_DamageAgiStep, KiritoQ_Damage2StaticBase, KiritoQ_Damage2StaticStep, T_Rad(KiritoQ_DamageAoe) + T_Stun(KiritoQ_StunDuration), T_Bonus("T Mode", "+35% AoE")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(KiritoQ_ID, 5, 1, 2, KiritoQ_DamageAgiBase, KiritoQ_DamageAgiStep, KiritoQ_Damage2StaticBase, KiritoQ_Damage2StaticStep, T_Rad(KiritoQ_DamageAoe) + T_Stun(KiritoQ_StunDuration), T_Bonus("T Mode", "+35% AoE")).setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_083_KiritoW_ID takes nothing returns nothing
-        call SpellData.create(KiritoW_ID, 5, 1, 2, KiritoW_DamageAgiBase, KiritoW_DamageAgiStep, KiritoW_Damage2StaticBase, KiritoW_Damage2StaticStep, T_Rad(KiritoW_DamageAoe) + T_Slow(KiritoW_Slow, KiritoW_SlowDuration), T_Bonus("R Mode", "+200 AoE, Agility x " + FormatReal(KiritoRW_AdditionalDamageAgi) + " Bonus Damage")).setPreviewChannel()
+        call SpellData.create(KiritoW_ID, 5, 1, 2, KiritoW_DamageAgiBase, KiritoW_DamageAgiStep, KiritoW_Damage2StaticBase, KiritoW_Damage2StaticStep, T_Rad(KiritoW_DamageAoe) + T_Slow(KiritoW_Slow, KiritoW_SlowDuration), T_Bonus("R Mode", "+200 AoE, Agility x " + FormatReal(KiritoRW_AdditionalDamageAgi) + " Bonus Damage")).setPreviewChannel().setDecor("40").addMech(T_Invul(0.42))
     endfunction
 
     function WOS_UTB_Init_084_KiritoE_ID takes nothing returns nothing
-        call SpellData.create(KiritoE_ID, 5, 1, 2, KiritoE_DamageAgiBase, KiritoE_DamageAgiStep, KiritoE_Damage2StaticBase, KiritoE_Damage2StaticStep, T_Rad(KiritoE_DamageAoe), "Creates 4 shadow clones" + T_Bonus("Lv. 35", "Can dash to clones " + I2S(KiritoE_Teleports35) + " times per cast")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(KiritoE_ID, 5, 1, 2, KiritoE_DamageAgiBase, KiritoE_DamageAgiStep, KiritoE_Damage2StaticBase, KiritoE_Damage2StaticStep, T_Rad(KiritoE_DamageAoe), "Creates 4 shadow clones" + T_Bonus("Lv. 35", "Can dash to clones " + I2S(KiritoE_Teleports35) + " times per cast")).setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_085_KiritoR_ID takes nothing returns nothing
         
-        call SpellData.createSimple(KiritoR_ID, 5, 1, 2, KiritoR_DamageAgiBase, KiritoR_DamageAgiStep, "Duration: <L:" + FormatReal(KiritoR_DurationBase) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 2) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 3) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 4) + "> sec|n" + T_Rad(KiritoR_DamageAoe) + "|nEach attack: instant strike + poke " + FormatReal(KiritoR_PokeAgi) + "x Agi, blinks to the target (CD " + FormatReal(KiritoR_BlinkCD) + " sec), +attack speed. each strike stuns " + FormatReal(KiritoR_StunDuration) + " sec.", T_Bonus("Final Strike (" + I2S(KiritoR_QuickAttacks + 1) + "th, invulnerable)", "Agility x <L:" + FormatReal(KiritoR_Damage2AgiBase) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 2) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 3) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 4) + "> Dmg")).setPreviewChannel()
+        call SpellData.createSimple(KiritoR_ID, 5, 1, 2, KiritoR_DamageAgiBase, KiritoR_DamageAgiStep, "Duration: <L:" + FormatReal(KiritoR_DurationBase) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 2) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 3) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 4) + "> sec|n" + T_Rad(KiritoR_DamageAoe) + "|nEach attack: instant strike + poke " + FormatReal(KiritoR_PokeAgi) + "x Agi, blinks to the target (CD " + FormatReal(KiritoR_BlinkCD) + " sec). Each quick hit stuns " + FormatReal(KiritoR_StunDuration) + " sec." + T_PropS("Attack Speed", "+25% per R hit, up to +" + I2S(KiritoR_ASStacks * 25) + "%")+ T_PropS("After Combo", "Up to " + FormatReal(KiritoR_PostComboDuration) + " sec of R mode remain"), T_Bonus("Final Strike (" + I2S(KiritoR_QuickAttacks + 1) + "th, invulnerable)", "Agility x <L:" + FormatReal(KiritoR_Damage2AgiBase) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 2) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 3) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 4) + "> Dmg")).setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_086_KiritoT_ID takes nothing returns nothing
         
-        call SpellData.createSimple(KiritoT_ID, 1, 1, 2, KiritoT_DamageAgiBase, 0.0, T_Rad(KiritoT_DamageAoe) + "Blocks " + FormatReal(KiritoT_BlockHpRegenAmount) + "% HP Regen for " + FormatReal(KiritoT_BlockHpRegenTime) + " sec", "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(KiritoT_ID, 1, 1, 2, KiritoT_DamageAgiBase, 0.0, T_Rad(KiritoT_DamageAoe) + "Blocks " + FormatReal(KiritoT_BlockHpRegenAmount) + "% HP Regen for " + FormatReal(KiritoT_BlockHpRegenTime) + " sec", "").setPreviewChannel().setPreviewDirected().addMech(T_PropS("Iframe", "1.8 sec (Kirito and the target)"))
     endfunction
 
     function WOS_UTB_Init_087_KiritoF_ID takes nothing returns nothing
@@ -2518,11 +2615,11 @@ endif
 
     function WOS_UTB_Init_089_KiritoE2_ID takes nothing returns nothing
         
-        call SpellData.createUtility(KiritoE2_ID, 1, "Teleports to a shadow clone", "").setPreviewChannel()
+        call SpellData.createUtility(KiritoE2_ID, 1, "Teleports to a shadow clone", "").setPreviewChannel().setDecor("25").addMech(T_PropS("Iframe", "during the dash"))
     endfunction
 
     function WOS_UTB_Init_090_KiritoR2_ID takes nothing returns nothing
-        call SpellData.createSimple(KiritoR2_ID, 5, 1, 4, 1.0, 0.0, "Final Strike of Starburst Stream", "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(KiritoR2_ID, 5, 1, 4, 1.0, 0.0, "Final Strike of Starburst Stream", "").setPreviewChannel().setPreviewDirected().setDecor("25").addMech(T_Invul(0.8))
     endfunction
 
     function WOS_UTB_Init_091_KiritoR_AS takes nothing returns nothing
@@ -2530,7 +2627,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_092_KiritoT2_ID takes nothing returns nothing
-        call SpellData.createSimple(KiritoT2_ID, 1, 1, 2, KiritoT2_DamageAgiBase, 0.0, T_Rad(800) + T_Stun(KiritoT2_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(KiritoT2_ID, 1, 1, 2, KiritoT2_DamageAgiBase, 0.0, T_Rad(800) + T_Stun(KiritoT2_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("50").addMech(T_Invul(1.02))
     endfunction
 
     function WOS_UTB_Init_093_KiritoG2_ID takes nothing returns nothing
@@ -2549,7 +2646,7 @@ endif
         // ===================================
         // 10. Алукард (Alucard_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(AlucardQ_ID, 5, 1, 2, AlucardQ_DamageAgiBase, AlucardQ_DamageAgiStep, AlucardQ_Damage2StaticBase, AlucardQ_Damage2StaticStep, T_Rad(AlucardQ_DamageAoe), T_Bonus("Ability Lv. 5", "Unlocks Q2")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(AlucardQ_ID, 5, 1, 2, AlucardQ_DamageAgiBase, AlucardQ_DamageAgiStep, AlucardQ_Damage2StaticBase, AlucardQ_Damage2StaticStep, T_Rad(AlucardQ_DamageAoe), T_Bonus("Ability Lv. 5", "Unlocks Q2")).setPreviewChannel().setPreviewDirected().setDecor("25 / 50")
     endfunction
 
     function WOS_UTB_Init_096_AlucardW_ID takes nothing returns nothing
@@ -2557,11 +2654,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_097_AlucardE_ID takes nothing returns nothing
-        call SpellData.create(AlucardE_ID, 5, 1, 2, AlucardE_DamageAgiBase, AlucardE_DamageAgiStep, AlucardE_DamageStatic, 0.0, T_Rad(AlucardE_DamageAoe) + T_Slow(AlucardE_Slow, AlucardE_Duration), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(AlucardE_ID, 5, 1, 2, AlucardE_DamageAgiBase, AlucardE_DamageAgiStep, AlucardE_DamageStatic, 0.0, T_Rad(AlucardE_DamageAoe) + T_Slow(AlucardE_Slow, AlucardE_Duration), "").setPreviewChannel().setPreviewDirected().setDecor("25 / 100")
     endfunction
 
     function WOS_UTB_Init_098_AlucardR_ID takes nothing returns nothing
-        call SpellData.createUtility(AlucardR_ID, 5, "Duration: <L:" + FormatReal(AlucardR_DurationBase) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep*2) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep*3) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep*4) + "> sec|nEnhances Q, W, E abilities", "").setPreviewChannel()
+        call SpellData.createUtility(AlucardR_ID, 5, "Duration: <L:" + FormatReal(AlucardR_DurationBase) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep*2) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep*3) + "/" + FormatReal(AlucardR_DurationBase+AlucardR_DurationStep*4) + "> sec|nEnhances Q, W, E abilities", "").setPreviewChannel().setDecor("10")
     endfunction
 
     function WOS_UTB_Init_099_AlucardT_ID takes nothing returns nothing
@@ -2578,24 +2675,24 @@ endif
 
     function WOS_UTB_Init_102_AlucardQ_ID takes nothing returns nothing
         
-        call SpellData.createAlt(AlucardQ_ID, 1, 5, 1, 2, AlucardQ_DamageAgiBase, AlucardQ_DamageAgiStep, AlucardQ_Damage2StaticBase, AlucardQ_Damage2StaticStep, T_Rad(AlucardRQ_DamageAoe) + "Below " + I2S(R2I(AlucardRQ_HpToAddDamageCondition)) + "% HP: +" + FormatReal(AlucardRQ_AddDamageFromMissedHp) + "% Missing HP Dmg", T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(AlucardQ_ID, 1, 5, 1, 2, AlucardQ_DamageAgiBase, AlucardQ_DamageAgiStep, AlucardQ_Damage2StaticBase, AlucardQ_Damage2StaticStep, T_Rad(AlucardRQ_DamageAoe) + "Below " + I2S(R2I(AlucardRQ_HpToAddDamageCondition)) + "% HP: +" + FormatReal(AlucardRQ_AddDamageFromMissedHp) + "% Missing HP Dmg", T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("25 / 50")
     endfunction
 
     function WOS_UTB_Init_103_AlucardE_ID takes nothing returns nothing
-        call SpellData.createAlt(AlucardE_ID, 1, 5, 1, 2, AlucardE_DamageAgiBase + AlucardRE_DamageAgiIncrease, AlucardE_DamageAgiStep, AlucardE_DamageStatic, 0.0, T_Rad(AlucardE_DamageAoe) + T_Slow(AlucardE_Slow, AlucardE_Duration) + "Continuous Knockback", T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(AlucardE_ID, 1, 5, 1, 2, AlucardE_DamageAgiBase + AlucardRE_DamageAgiIncrease, AlucardE_DamageAgiStep, AlucardE_DamageStatic, 0.0, T_Rad(AlucardE_DamageAoe) + T_Slow(AlucardE_Slow, AlucardE_Duration) + "Continuous Knockback", T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("25 / 100")
     endfunction
 
     function WOS_UTB_Init_104_AlucardQ2_ID takes nothing returns nothing
         
-        call SpellData.create(AlucardQ2_ID, 5, 1, 2, AlucardQ2_DamageAgiBase, AlucardQ2_DamageAgiStep, AlucardQ2_Damage2StaticBase, AlucardQ2_Damage2StaticStep, T_Stun(AlucardQ2_StunTime) + T_Dur("Cast window", AlucardQ_TimeBeforeQ2Expire), "").setPreviewChannel()
+        call SpellData.create(AlucardQ2_ID, 5, 1, 2, AlucardQ2_DamageAgiBase, AlucardQ2_DamageAgiStep, AlucardQ2_Damage2StaticBase, AlucardQ2_Damage2StaticStep, T_Stun(AlucardQ2_StunTime) + T_Dur("Cast window", AlucardQ_TimeBeforeQ2Expire), "").setPreviewChannel().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_105_AlucardW2_ID takes nothing returns nothing
-        call SpellData.createSimple(AlucardW2_ID, 5, 1, 2, AlucardRW_DamageAgiBase, AlucardRW_DamageAgiStep, T_Rad(AlucardRW_DamageAoe) + T_Dur("Duration", AlucardRW_Duration + 0.33) + "Speed: " + I2S(R2I(AlucardRW_Speed)), "").setPreviewChannel()
+        call SpellData.createSimple(AlucardW2_ID, 5, 1, 2, AlucardRW_DamageAgiBase, AlucardRW_DamageAgiStep, T_Rad(AlucardRW_DamageAoe) + T_Dur("Duration", AlucardRW_Duration + 0.33) + "Speed: " + I2S(R2I(AlucardRW_Speed)), "").setPreviewChannel().setDecor("20").addMech(T_Invul(AlucardRW_Duration + 0.33))
     endfunction
 
     function WOS_UTB_Init_106_AlucardT2_ID takes nothing returns nothing
-        call SpellData.createSimple(AlucardT2_ID, 1, 1, 2, AlucardT2_DamageAgiBase, 0.0, T_Rad(AlucardT2_DamageAoe) + T_Cast(0.25) + "(Expands by " + I2S(R2I(AlucardT2_DamageAoeStep)) + " x4)|nHP Cost: " + FormatReal(AlucardT2_HpCost) + "% Current HP|nLesser Approval: " + FormatReal(AlucardT_Duration / 2) + " sec, +" + FormatReal(AlucardT_AdditionalDamageToTarget * (AlucardT2_PercentageCrumwell / 100)) + "% Dmg Amp, " + FormatReal(AlucardT2_Heal) + "% Lifesteal", "").setPreviewChannel()
+        call SpellData.createSimple(AlucardT2_ID, 1, 1, 2, AlucardT2_DamageAgiBase, 0.0, T_Rad(AlucardT2_DamageAoe) + T_Cast(0.25) + "(Expands by " + I2S(R2I(AlucardT2_DamageAoeStep)) + " x4)|nHP Cost: " + FormatReal(AlucardT2_HpCost) + "% Current HP|nLesser Approval: " + FormatReal(AlucardT_Duration / 2) + " sec, +" + FormatReal(AlucardT_AdditionalDamageToTarget * (AlucardT2_PercentageCrumwell / 100)) + "% Dmg Amp, " + FormatReal(AlucardT2_Heal) + "% Lifesteal", "").setPreviewChannel().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_107_Alucard_ID takes nothing returns nothing
@@ -2614,23 +2711,23 @@ endif
         // ===================================
         // 11. Старрк (Starrk_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(StarrkQ_ID, 5, 2, 2, StarrkQ_DamageAgiBase, StarrkQ_DamageAgiStep, StarrkQ_Damage2StaticBase, StarrkQ_Damage2StaticStep, T_Rad(StarrkQ_DamageAoe) + T_Cast(StarrkQ_CastTime), "") .setPreviewChannel().setPreviewDirected()
+        call SpellData.create(StarrkQ_ID, 5, 2, 2, StarrkQ_DamageAgiBase, StarrkQ_DamageAgiStep, StarrkQ_Damage2StaticBase, StarrkQ_Damage2StaticStep, T_Rad(StarrkQ_DamageAoe) + T_Cast(StarrkQ_CastTime), "") .setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_110_StarrkW_ID takes nothing returns nothing
-        call SpellData.create(StarrkW_ID, 5, 1, 2, StarrkW_DamageAgiBase, StarrkW_DamageAgiStep, StarrkW_Damage2StaticBase, StarrkW_Damage2StaticStep, T_Rad(StarrkW_DamageAoe) + T_Stun(StarrkW_StunDuration), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(StarrkW_ID, 5, 1, 2, StarrkW_DamageAgiBase, StarrkW_DamageAgiStep, StarrkW_Damage2StaticBase, StarrkW_Damage2StaticStep, T_Rad(StarrkW_DamageAoe) + T_Stun(StarrkW_StunDuration), "").setPreviewChannel().setPreviewDirected().setDecor("20 / 25 / 50")
     endfunction
 
     function WOS_UTB_Init_111_StarrkE_ID takes nothing returns nothing
-        call SpellData.createUtility(StarrkE_ID, 5, "Duration: <L:" + FormatReal(StarrkE_DurationBase) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep*2) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep*3) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep*4) + "> sec|nBonus MS: " + I2S(StarrkE_MS) + "%|nBonus Attack Range: " + I2S(R2I(StarrkE_AttackRange)), T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(StarrkE_ReduceR_CD)) + " sec"))        .setPreviewChannel()
+        call SpellData.createUtility(StarrkE_ID, 5, "Duration: <L:" + FormatReal(StarrkE_DurationBase) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep*2) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep*3) + "/" + FormatReal(StarrkE_DurationBase+StarrkE_DurationStep*4) + "> sec|nBonus MS: " + I2S(StarrkE_MS) + "%|nAttack Range: " + I2S(R2I(StarrkE_AttackRange)), T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(StarrkE_ReduceR_CD)) + " sec"))        .setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_112_StarrkR_ID takes nothing returns nothing
-        call SpellData.createSimple(StarrkR_ID, 5, 2, 2, StarrkR_DamageAgiBase, StarrkR_DamageAgiStep, T_Rad(StarrkR_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(StarrkR_ID, 5, 2, 2, StarrkR_DamageAgiBase, StarrkR_DamageAgiStep, T_Rad(StarrkR_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_113_StarrkT_ID takes nothing returns nothing
-        call SpellData.createSimple(StarrkT_ID, 1, 2, 2, StarrkT_DamageAgiBase, 0.0, T_Dur("Duration", StarrkT_Duration) + T_Prop("Search Radius", StarrkT_SearchAoe), "Summons wolves that hunt down enemies").setPreviewChannel()
+        call SpellData.createSimple(StarrkT_ID, 1, 2, 2, StarrkT_DamageAgiBase, 0.0, T_Dur("Duration", StarrkT_Duration) + T_Prop("Search Radius", StarrkT_SearchAoe), "Summons wolves that hunt down enemies").setPreviewChannel().addMech(T_Invul(0.5))
     endfunction
 
     function WOS_UTB_Init_114_StarrkF_ID takes nothing returns nothing
@@ -2643,20 +2740,20 @@ endif
 
     function WOS_UTB_Init_116_StarrkQ_ID takes nothing returns nothing
 
-        call SpellData.createAlt(StarrkQ_ID, 1, 5, 2, 2, StarrkQ_DamageAgiBase + StarrkQ_DamageMorphIntImprove, StarrkQ_DamageAgiStep, StarrkQ_Damage2StaticBase, StarrkQ_Damage2StaticStep, T_Rad(StarrkQ_DamageAoe * StarrkEQ_AoeMultiplier) + T_Cast(StarrkEQ_CastTime) + T_Push(StarrkEQ_PushDistance), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(StarrkQ_ID, 1, 5, 2, 2, StarrkQ_DamageAgiBase + StarrkQ_DamageMorphIntImprove, StarrkQ_DamageAgiStep, StarrkQ_Damage2StaticBase, StarrkQ_Damage2StaticStep, T_Rad(StarrkQ_DamageAoe * StarrkEQ_AoeMultiplier) + T_Cast(StarrkEQ_CastTime) + T_Push(StarrkEQ_PushDistance), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_117_StarrkW_ID takes nothing returns nothing
-        call SpellData.createAlt(StarrkW_ID, 1, 5, 1, 2, StarrkW_DamageAgiBase + StarrkEW_DamageMorphIntImprove, StarrkW_DamageAgiStep, StarrkW_Damage2StaticBase, StarrkW_Damage2StaticStep, T_Rad(StarrkEW_DamageAoe) + T_Prop("Strikes", StarrkEW_AttackCount), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(StarrkW_ID, 1, 5, 1, 2, StarrkW_DamageAgiBase + StarrkEW_DamageMorphIntImprove, StarrkW_DamageAgiStep, StarrkW_Damage2StaticBase, StarrkW_Damage2StaticStep, T_Rad(StarrkEW_DamageAoe) + T_Prop("Strikes", StarrkEW_AttackCount), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("20 / 25 / 50")
     endfunction
 
     function WOS_UTB_Init_118_StarrkQ_ID takes nothing returns nothing
         
-        call SpellData.createAlt(StarrkQ_ID, 2, 5, 2, 2, StarrkQ_DamageAgiBase + StarrkQ_DamageMorphIntImprove + StarrkQ_DamageTIntImprove, StarrkQ_DamageAgiStep, StarrkQ_Damage2StaticBase, StarrkQ_Damage2StaticStep, T_Rad(StarrkTQ_Aoe) + T_Cast(StarrkTQ_CastTime) + T_Stun(StarrkTQ_Stun), T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(StarrkQ_ID, 2, 5, 2, 2, StarrkQ_DamageAgiBase + StarrkQ_DamageMorphIntImprove + StarrkQ_DamageTIntImprove, StarrkQ_DamageAgiStep, StarrkQ_Damage2StaticBase, StarrkQ_Damage2StaticStep, T_Rad(StarrkTQ_Aoe) + T_Cast(StarrkTQ_CastTime) + T_Stun(StarrkTQ_Stun) + "Consumes up to 2 nearby wolves on cast.", T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_119_StarrkW_ID takes nothing returns nothing
-        call SpellData.createAlt(StarrkW_ID, 2, 5, 1, 2, StarrkW_DamageAgiBase + StarrkEW_DamageMorphIntImprove + StarrkTW_DamageImprove, StarrkW_DamageAgiStep, StarrkW_Damage2StaticBase, StarrkW_Damage2StaticStep, T_Rad(StarrkEW_DamageAoe), T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(StarrkW_ID, 2, 5, 1, 2, StarrkW_DamageAgiBase + StarrkEW_DamageMorphIntImprove + StarrkTW_DamageImprove, StarrkW_DamageAgiStep, StarrkW_Damage2StaticBase, StarrkW_Damage2StaticStep, T_Rad(StarrkEW_DamageAoe), T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setPreviewDirected().setDecor("20 / 25 / 50")
     endfunction
 
     function WOS_UTB_Init_120_StarrkE2_ID takes nothing returns nothing
@@ -2669,11 +2766,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_122_StarrkT2_ID takes nothing returns nothing
-        call SpellData.createSimple(StarrkT2_ID, 1, 2, 2, StarrkT_DamageAgiBase2, 0.0, T_Rad(StarrkT_DamageAoe) + "Damage is multiplied by the number of active wolves (Max 10)", T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(StarrkT2_ID, 1, 2, 2, StarrkT_DamageAgiBase2, 0.0, T_Rad(StarrkT_DamageAoe) + "Damage is multiplied by the number of active wolves (Max 10)", T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_123_StarrkR3_ID takes nothing returns nothing
-        call SpellData.createSimple(StarrkR3_ID, 1, 2, 2, StarrkTR_DamageAgiBase, 0.0, T_Rad(StarrkT_DamageAoe) + T_Invul(1.6) + "Damage is multiplied by the number of active wolves (Max 10)", T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel()
+        call SpellData.createSimple(StarrkR3_ID, 1, 2, 2, StarrkTR_DamageAgiBase, 0.0, T_Rad(StarrkT_DamageAoe) + T_Invul(1.6) + "Damage is multiplied by the number of active wolves (Max 10)", T_Bonus("Form", "|cffFF0000Wolf State|r")).setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_124_Starrk_ID takes nothing returns nothing
@@ -2702,23 +2799,23 @@ endif
         // ===================================
         // 12. Такеши Ямамото (Takeshi_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(TakeshiQ_ID, 5, 1, 2, TakeshiQ_DamageAgiBase, TakeshiQ_DamageAgiStep, TakeshiQ_Damage2StaticBase, TakeshiQ_Damage2StaticStep, T_Rad(TakeshiQ_DamageAoe), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(TakeshiQ_ID, 5, 1, 2, TakeshiQ_DamageAgiBase, TakeshiQ_DamageAgiStep, TakeshiQ_Damage2StaticBase, TakeshiQ_Damage2StaticStep, T_Rad(TakeshiQ_DamageAoe), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_128_TakeshiW_ID takes nothing returns nothing
-        call SpellData.create(TakeshiW_ID, 5, 1, 2, TakeshiW_DamageAgiBase, TakeshiW_DamageAgiStep, TakeshiW_Damage2StaticBase, TakeshiW_Damage2StaticStep, T_Rad(TakeshiW_DamageAoe) + T_Push(TakeshiW_PushRange) + T_Stun(TakeshiW_Stun), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(TakeshiW_ID, 5, 1, 2, TakeshiW_DamageAgiBase, TakeshiW_DamageAgiStep, TakeshiW_Damage2StaticBase, TakeshiW_Damage2StaticStep, T_Rad(TakeshiW_DamageAoe) + T_Push(TakeshiW_PushRange) + T_Stun(TakeshiW_Stun), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_129_TakeshiE_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiE_ID, 5, 1, 2, TakeshiE_DamageAgiBase, TakeshiE_DamageAgiStep, T_Rad(TakeshiE_DamageAoe), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(TakeshiE_ID, 5, 1, 2, TakeshiE_DamageAgiBase, TakeshiE_DamageAgiStep, T_Rad(TakeshiE_DamageAoe), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected().setDecor("40").addMech(T_PropS("Iframe", "during the dash"))
     endfunction
 
     function WOS_UTB_Init_130_TakeshiR_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiR_ID, 5, 2, 2, TakeshiR_DamageAgiBase, TakeshiR_DamageAgiStep, T_Rad(TakeshiR_DamageAoe) + T_Stun(TakeshiR_Stun), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(TakeshiR_ID, 5, 2, 2, TakeshiR_DamageAgiBase, TakeshiR_DamageAgiStep, T_Rad(TakeshiR_DamageAoe) + T_Stun(TakeshiR_Stun), T_Bonus("State", "|cffFF3333Offensive State|r")).setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "during the dash (up to 2.2 sec)"))
     endfunction
 
     function WOS_UTB_Init_131_TakeshiT_ID takes nothing returns nothing
-        call SpellData.createUtility(TakeshiT_ID, 1, T_Rad(TakeshiT_DamageAoe) + T_Dur("Duration", TakeshiT_Duration) + T_Slow(TakeshiT_Slow, TakeshiT_SlowDuration), "Reduces all CDs by " + FormatReal(TakeshiT_ReduceCD) + " sec per second|nAdds Agility x" + FormatReal(TakeshiT_AddDmg) + " to abilities").setPreviewChannel().setPreviewDirected()
+        call SpellData.createUtility(TakeshiT_ID, 1, T_Rad(TakeshiT_DamageAoe) + T_Dur("Duration", TakeshiT_Duration) + T_Slow(TakeshiT_Slow, TakeshiT_SlowDuration), "Reduces all CDs by " + FormatReal(TakeshiT_ReduceCD) + " sec per second|nAdds Agility x" + FormatReal(TakeshiT_AddDmg) + " to abilities").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "during the strikes"))
     endfunction
 
     function WOS_UTB_Init_132_TakeshiF_ID takes nothing returns nothing
@@ -2726,16 +2823,16 @@ endif
     endfunction
 
     function WOS_UTB_Init_133_TakeshiG_ID takes nothing returns nothing
-        call SpellData.createUtility(TakeshiG_ID, 1, "Passive|nDealing " + I2S(R2I(TakeshiG_TakenDamageToEnter)) + " damage to enemy heroes (after resistances) unlocks Vongola Primo Form|nWith a full gauge, every enemy hero hit by his abilities adds " + FormatReal(TakeshiG_ExtendPerCast) + " sec to the form (up to +" + I2S(R2I(TakeshiG_ExtendMax)) + " sec)", "").setPreviewChannel()
+        call SpellData.createUtility(TakeshiG_ID, 1, "Passive|nDealing " + I2S(R2I(TakeshiG_TakenDamageToEnter)) + " damage to enemy heroes (after resistances) unlocks Vongola Primo Form|nWith a full gauge, every enemy hero hit by his abilities adds " + FormatReal(TakeshiG_ExtendPerCast) + " sec to the form (up to +" + I2S(R2I(TakeshiG_ExtendMax)) + " sec)", "").setPreviewChannel().setDecor("50").addMech(T_PropS("Iframe", "during the transformation"))
     endfunction
 
     function WOS_UTB_Init_134_TakeshiQ2_ID takes nothing returns nothing
         
-        call SpellData.createUtility(TakeshiQ2_ID, 5, T_Rad(TakeshiQ2_Aoe) + T_Push(TakeshiQ2_PushDistance) + T_Stun(TakeshiQ2_Stun), "Lv. 12: Unlocks Utsushi Ame (Q3)|n" + T_Bonus("State", "|cff00FFFFDefensive State|r")).setPreviewChannel()
+        call SpellData.createUtility(TakeshiQ2_ID, 5, T_Rad(TakeshiQ2_Aoe) + T_Push(TakeshiQ2_PushDistance) + T_Stun(TakeshiQ2_Stun), "Lv. 12: Unlocks Utsushi Ame (Q3)|n" + T_Bonus("State", "|cff00FFFFDefensive State|r")).setPreviewChannel().setDecor("30")
     endfunction
 
     function WOS_UTB_Init_135_TakeshiQ3_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiQ3_ID, 1, 1, 2, TakeshiQ3_DamageAgiBase, 0.0, T_Stun(TakeshiQ3_Stun), T_Bonus("State", "|cff00FFFFDefensive State|r")).setPreviewChannel()
+        call SpellData.createSimple(TakeshiQ3_ID, 1, 1, 2, TakeshiQ3_DamageAgiBase, 0.0, T_Stun(TakeshiQ3_Stun), T_Bonus("State", "|cff00FFFFDefensive State|r")).setPreviewChannel().addMech(T_Invul(0.9))
     endfunction
 
     function WOS_UTB_Init_136_TakeshiW2_ID takes nothing returns nothing
@@ -2747,7 +2844,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_138_TakeshiR2_ID takes nothing returns nothing
-        call SpellData.createUtility(TakeshiR2_ID, 5, "Duration: <L:" + FormatReal(TakeshiR2_DurationBase) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep*2) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep*3) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep*4) + "> sec", T_Bonus("State", "|cff00FFFFDefensive State|r")).setPreviewChannel()
+        call SpellData.createUtility(TakeshiR2_ID, 5, "Duration: <L:" + FormatReal(TakeshiR2_DurationBase) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep*2) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep*3) + "/" + FormatReal(TakeshiR2_DurationBase+TakeshiR2_DurationStep*4) + "> sec", T_Bonus("State", "|cff00FFFFDefensive State|r")).setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_139_TakeshiG2_ID takes nothing returns nothing
@@ -2756,19 +2853,19 @@ endif
     endfunction
 
     function WOS_UTB_Init_140_TakeshiGQ_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiGQ_ID, 1, 1, 2, TakeshiGQ_DamageAgiBase, 0.0, T_Rad(TakeshiGQ_DamageAoe) + T_Stun(TakeshiGQ_Stun), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(TakeshiGQ_ID, 1, 1, 2, TakeshiGQ_DamageAgiBase, 0.0, T_Rad(TakeshiGQ_DamageAoe) + T_Stun(TakeshiGQ_Stun), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_141_TakeshiGW_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiGW_ID, 1, 1, 2, TakeshiGW_DamageAgiBase, 0.0, T_Rad(TakeshiGW_DamageAoe) + T_Dur("Summon Duration", TakeshiGW_Time), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(TakeshiGW_ID, 1, 1, 2, TakeshiGW_DamageAgiBase, 0.0, T_Rad(TakeshiGW_DamageAoe) + T_Dur("Summon Duration", TakeshiGW_Time), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_142_TakeshiGE_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiGE_ID, 1, 2, 2, TakeshiGE_DamageAgiBase, 0.0, T_Rad(TakeshiGE_DamageAoe), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel()
+        call SpellData.createSimple(TakeshiGE_ID, 1, 2, 2, TakeshiGE_DamageAgiBase, 0.0, T_Rad(TakeshiGE_DamageAoe), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel().setDecor("50").addMech(T_Invul(0.99))
     endfunction
 
     function WOS_UTB_Init_143_TakeshiGR_ID takes nothing returns nothing
-        call SpellData.createSimple(TakeshiGR_ID, 1, 2, 2, TakeshiGR_DamageAgiBase, 0.0, T_Rad(TakeshiGR_DamageAoe) + T_Stun(TakeshiGR_Stun), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel()
+        call SpellData.createSimple(TakeshiGR_ID, 1, 2, 2, TakeshiGR_DamageAgiBase, 0.0, T_Rad(TakeshiGR_DamageAoe) + T_Stun(TakeshiGR_Stun), T_Bonus("Form", "|cffFF6600Primo Form|r")).setPreviewChannel().setDecor("100").addMech(T_PropS("Iframe", "up to 3 sec"))
     endfunction
 
     function WOS_UTB_Init_144_TakeshiGF_ID takes nothing returns nothing
@@ -2787,19 +2884,19 @@ endif
         // ===================================
         // 13. Барраган (Barragan_ID) -> Интеллект (3)
         // ===================================
-        call SpellData.create(BarraganQ_ID, 5, 2, 3, BarraganQ_DamageIntBase, BarraganQ_DamageIntStep, BarraganQ_Damage2StaticBase, BarraganQ_Damage2StaticStep, T_Rad(BarraganQ_DamageAoe) + T_Cast(BarraganQ_CastTime), T_Bonus("Lv. 35", "Applies Senescencia (G) passive")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(BarraganQ_ID, 5, 2, 3, BarraganQ_DamageIntBase, BarraganQ_DamageIntStep, BarraganQ_Damage2StaticBase, BarraganQ_Damage2StaticStep, T_Rad(BarraganQ_DamageAoe) + T_Cast(BarraganQ_CastTime), T_Bonus("Lv. 35", "Applies Senescencia (G) passive")).setPreviewChannel().setPreviewDirected().setDecor("25 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_147_BarraganW_ID takes nothing returns nothing
-        call SpellData.create(BarraganW_ID, 5, 1, 3, BarraganW_DamageIntBase, BarraganW_DamageIntStep, BarraganW_Damage2StaticBase, BarraganW_Damage2StaticStep, T_Rad(BarraganW_DamageAoe), T_Bonus("Ability Lv. 5", "Unlocks W2")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(BarraganW_ID, 5, 1, 3, BarraganW_DamageIntBase, BarraganW_DamageIntStep, BarraganW_Damage2StaticBase, BarraganW_Damage2StaticStep, T_Rad(BarraganW_DamageAoe), T_Bonus("Ability Lv. 5", "Unlocks W2")).setPreviewChannel().setPreviewDirected().setDecor("40 / 80")
     endfunction
 
     function WOS_UTB_Init_148_BarraganE_ID takes nothing returns nothing
-        call SpellData.createUtility(BarraganE_ID, 5, "Duration: <L:" + FormatReal(BarraganE_DurationBase) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*2) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*3) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*4) + "> sec|nBonus Max HP: <L:" + I2S(BarraganE_HP_Base) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*2) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*3) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*4) + ">", T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(BarraganE_ReduceR_CD)) + " sec")).setPreviewChannel()
+        call SpellData.createUtility(BarraganE_ID, 5, "Duration: <L:" + FormatReal(BarraganE_DurationBase) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*2) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*3) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*4) + "> sec|nBonus Max HP: <L:" + I2S(BarraganE_HP_Base) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*2) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*3) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*4) + ">", T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(BarraganE_ReduceR_CD)) + " sec")).setPreviewChannel().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_149_BarraganR_ID takes nothing returns nothing
-        call SpellData.create(BarraganR_ID, 5, 2, 3, BarraganR_DamageIntBase, BarraganR_DamageIntStep, BarraganR_Damage2StaticBase, BarraganR_Damage2StaticStep, T_Rad(BarraganR_DamageAoe) + "|cffff3333Iframe: <L:" + FormatReal(BarraganR_DamageInvulBase) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep*2) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep*3) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep*4) + "> sec|r|nRestores " + FormatReal(BarraganR_ManaRestore) + "% Max MP|n" + T_Slow(BarraganR_Slow, BarraganR_SlowDuration), "").setPreviewChannel()
+        call SpellData.create(BarraganR_ID, 5, 2, 3, BarraganR_DamageIntBase, BarraganR_DamageIntStep, BarraganR_Damage2StaticBase, BarraganR_Damage2StaticStep, T_Rad(BarraganR_DamageAoe) + "|cffff3333Iframe: <L:" + FormatReal(BarraganR_DamageInvulBase) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep*2) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep*3) + "/" + FormatReal(BarraganR_DamageInvulBase+BarraganR_DamageInvulStep*4) + "> sec|r|nRestores " + FormatReal(BarraganR_ManaRestore) + "% Max MP|n" + T_Slow(BarraganR_Slow, BarraganR_SlowDuration), "").setPreviewChannel().setDecor("35")
     endfunction
 
     function WOS_UTB_Init_150_BarraganT_ID takes nothing returns nothing
@@ -2811,36 +2908,36 @@ endif
     endfunction
 
     function WOS_UTB_Init_152_BarraganW2_ID takes nothing returns nothing
-        call SpellData.create(BarraganW2_ID, 5, 1, 3, BarraganW2_DamageIntBase, 0.0, BarraganW2_Damage2StaticBase, 0.0, T_Rad(BarraganW2_DamageAoe), "").setPreviewChannel()
+        call SpellData.create(BarraganW2_ID, 5, 1, 3, BarraganW2_DamageIntBase, 0.0, BarraganW2_Damage2StaticBase, 0.0, T_Rad(BarraganW2_DamageAoe), "").setPreviewChannel().setDecor("50").addMech(T_Invul(0.42))
     endfunction
 
     function WOS_UTB_Init_153_BarraganE2_ID takes nothing returns nothing
-        call SpellData.createSimple(BarraganE2_ID, 5, 1, 3, BarraganE2_DamageIntBase, 0.0, T_Rad(BarraganE2_DamageAoe), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(BarraganE2_ID, 5, 1, 3, BarraganE2_DamageIntBase, 0.0, T_Rad(BarraganE2_DamageAoe), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("60")
     endfunction
 
     function WOS_UTB_Init_154_BarraganT2_ID takes nothing returns nothing
-        call SpellData.create(BarraganT2_ID, 1, 2, 3, BarraganT2_DamageIntBase, 0.0, BarraganT2_Damage2StaticBase, 0.0, T_Rad(BarraganT2_DamageAoe) + T_Stun(BarraganT2_StunDuration), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(BarraganT2_ID, 1, 2, 3, BarraganT2_DamageIntBase, 0.0, BarraganT2_Damage2StaticBase, 0.0, T_Rad(BarraganT2_DamageAoe) + T_Stun(BarraganT2_StunDuration), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(0.81))
     endfunction
 
     function WOS_UTB_Init_155_BarraganQ_ID takes nothing returns nothing
         
-        call SpellData.createAlt(BarraganQ_ID, 1, 5, 2, 3, BarraganQ_DamageIntBase + BarraganQ_DamageMorphIntImprove, BarraganQ_DamageIntStep, BarraganQ_Damage2StaticBase, BarraganQ_Damage2StaticStep, T_Rad(BarraganQ_DamageAoe) + T_Cast(BarraganEQ_CastTime) + T_Prop("Bonus Range", BarraganEQ_RangeAdd), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(BarraganQ_ID, 1, 5, 2, 3, BarraganQ_DamageIntBase + BarraganQ_DamageMorphIntImprove, BarraganQ_DamageIntStep, BarraganQ_Damage2StaticBase, BarraganQ_Damage2StaticStep, T_Rad(BarraganQ_DamageAoe) + T_Cast(BarraganEQ_CastTime) + T_Prop("Bonus Range", BarraganEQ_RangeAdd), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("25 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_156_BarraganQ_ID takes nothing returns nothing
-        call SpellData.createAlt(BarraganQ_ID, 2, 5, 2, 3, BarraganQ_DamageIntBase + BarraganQ_DamageMorphIntImprove + BarraganQ_DamageTIntImprove, BarraganQ_DamageIntStep, BarraganQ_Damage2StaticBase, BarraganQ_Damage2StaticStep, T_Rad(BarraganQ_DamageAoe) + T_Cast(BarraganTQ_CastTime) + T_Stun(BarraganETQ_Stun) + T_Prop("Bonus Range", BarraganEQ_RangeAdd), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Enhanced Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(BarraganQ_ID, 2, 5, 2, 3, BarraganQ_DamageIntBase + BarraganQ_DamageMorphIntImprove + BarraganQ_DamageTIntImprove, BarraganQ_DamageIntStep, BarraganQ_Damage2StaticBase, BarraganQ_Damage2StaticStep, T_Rad(BarraganQ_DamageAoe) + T_Cast(BarraganTQ_CastTime) + T_Stun(BarraganETQ_Stun) + T_Prop("Bonus Range", BarraganEQ_RangeAdd), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Enhanced Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("25 / 50 / 100").addMech(T_Invul(BarraganTQ_CastTime + BarraganEQ_CastTime + 0.096))
     endfunction
 
     function WOS_UTB_Init_157_BarraganW_ID takes nothing returns nothing
-        call SpellData.createAlt(BarraganW_ID, 1, 5, 2, 3, BarraganW_DamageIntBase + BarraganW_DamageMorphIntImprove, BarraganW_DamageIntStep, BarraganW_Damage2StaticBase, BarraganW_Damage2StaticStep, T_Rad(BarraganW_DamageAoe) + T_Prop("Cast Range", BarraganW_MorphRange) + T_Slow(BarraganW_Slow, BarraganW_SlowDuration), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(BarraganW_ID, 1, 5, 2, 3, BarraganW_DamageIntBase + BarraganW_DamageMorphIntImprove, BarraganW_DamageIntStep, BarraganW_Damage2StaticBase, BarraganW_Damage2StaticStep, T_Rad(BarraganW_DamageAoe) + T_Slow(BarraganW_Slow, BarraganW_SlowDuration), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("40 / 80")
     endfunction
 
     function WOS_UTB_Init_158_BarraganR_ID takes nothing returns nothing
-        call SpellData.createAlt(BarraganR_ID, 1, 5, 2, 3, BarraganER_DamageIntBase, BarraganER_DamageIntStep, BarraganER_Damage2StaticBase, BarraganER_Damage2StaticStep, T_Rad(BarraganER_DamageAoe) + T_Dur("Damage over Time", BarraganER_DamageDuration) + T_Slow(BarraganR_Slow, BarraganR_SlowDuration), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel()
+        call SpellData.createAlt(BarraganR_ID, 1, 5, 2, 3, BarraganER_DamageIntBase, BarraganER_DamageIntStep, BarraganER_Damage2StaticBase, BarraganER_Damage2StaticStep, T_Rad(BarraganER_DamageAoe) + T_Dur("Damage over Time", BarraganER_DamageDuration) + T_Slow(BarraganR_Slow, BarraganR_SlowDuration), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setDecor("35")
     endfunction
 
     function WOS_UTB_Init_159_BarraganE2_ID takes nothing returns nothing
-        call SpellData.createAlt(BarraganE2_ID, 2, 5, 1, 3, BarraganE2_DamageIntBase + BarraganE2_DamageIntBaseTAdd, 0.0, 0.0, 0.0, T_Rad(BarraganE2_DamageAoe) + T_Stun(BarraganE2T_Stun), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Enhanced Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(BarraganE2_ID, 2, 5, 1, 3, BarraganE2_DamageIntBase + BarraganE2_DamageIntBaseTAdd, 0.0, 0.0, 0.0, T_Rad(BarraganE2_DamageAoe) + T_Stun(BarraganE2T_Stun), T_Bonus("Lv. 35", "Applies Senescencia (G) passive|n") + T_Bonus("Form", "|cffFF0000Enhanced Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("60")
     endfunction
 
     function WOS_UTB_Init_160_Barragan_ID takes nothing returns nothing
@@ -2864,15 +2961,15 @@ endif
         // ===================================
         // 14. Махорага (Mahoraga_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(MahoragaQ_ID, 5, 1, 2, MahoragaQ_DamageAgiBase, MahoragaQ_DamageAgiStep, MahoragaQ_Damage2StaticBase, MahoragaQ_Damage2StaticStep, T_Rad(MahoragaQ_DamageAoe) + T_Stun(MahoragaQ_Stun), T_Bonus("Lv. 35", "Unlocks Q2 for " + I2S(R2I(MahoragaQ2_TimeSwap)) + " sec on hit")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(MahoragaQ_ID, 5, 1, 2, MahoragaQ_DamageAgiBase, MahoragaQ_DamageAgiStep, MahoragaQ_Damage2StaticBase, MahoragaQ_Damage2StaticStep, T_Rad(MahoragaQ_DamageAoe) + T_Stun(MahoragaQ_Stun), T_Bonus("Lv. 35", "Unlocks Q2 for " + I2S(R2I(MahoragaQ2_TimeSwap)) + " sec on hit")).setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_164_MahoragaW_ID takes nothing returns nothing
-        call SpellData.create(MahoragaW_ID, 5, 1, 2, MahoragaW_DamageAgiBase, MahoragaW_DamageAgiStep, MahoragaW_Damage2StaticBase, MahoragaW_Damage2StaticStep, T_Rad(MahoragaW_DamageAoe) + T_Slow(MahoragaW_Slow, MahoragaW_SlowDuration), T_Bonus("T", "3 Adaptation Stacks: Unlocks W2")).setPreviewChannel()
+        call SpellData.create(MahoragaW_ID, 5, 1, 2, MahoragaW_DamageAgiBase, MahoragaW_DamageAgiStep, MahoragaW_Damage2StaticBase, MahoragaW_Damage2StaticStep, T_Rad(MahoragaW_DamageAoe) + T_Slow(MahoragaW_Slow, MahoragaW_SlowDuration), T_Bonus("T", "3 Adaptation Stacks: Unlocks W2")).setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_165_MahoragaE_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaE_ID, 5, 1, 2, MahoragaE_DamageAgiBase, MahoragaE_DamageAgiStep, T_Rad(MahoragaE_DamageAoe), T_Bonus("Lv. 25", "Unlocks E2 for " + I2S(R2I(MahoragaE2_TimeSwap)) + " sec")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MahoragaE_ID, 5, 1, 2, MahoragaE_DamageAgiBase, MahoragaE_DamageAgiStep, T_Rad(MahoragaE_DamageAoe), T_Bonus("Lv. 25", "Unlocks E2 for " + I2S(R2I(MahoragaE2_TimeSwap)) + " sec")).setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(1.2))
     endfunction
 
     function WOS_UTB_Init_166_MahoragaR_ID takes nothing returns nothing
@@ -2880,11 +2977,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_167_MahoragaT_ID takes nothing returns nothing
-        call SpellData.createUtility(MahoragaT_ID, 1, "Passive (Adaptation)|nTaking " + I2S(MahoragaT_DamageToReduceCD) + " damage grants an Adaptation stack (Max 8)|nEach stack grants " + FormatReal(MahoragaT_DamageReductionPerStack) + "% Damage Reduction|nEach adaptation debuff on an enemy increases Mahoraga's ability damage against it by " + FormatReal(MahoragaT_DamageBonusPerStack) + "%", "")
+        call SpellData.createUtility(MahoragaT_ID, 1, "Passive (Adaptation)|nTaking " + I2S(MahoragaT_DamageToReduceCD) + " damage grants an Adaptation stack (Max 8)|nEach stack grants " + FormatReal(MahoragaT_DamageReductionPerStack) + "% Damage Reduction|nEach adaptation debuff on an enemy increases Mahoraga's ability damage against it by " + FormatReal(MahoragaT_DamageBonusPerStack) + "%", "").setDecor("100").addMech(T_PropS("Iframe", "during the dash (up to 2 sec)"))
     endfunction
 
     function WOS_UTB_Init_168_MahoragaF_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaF_ID, 1, 1, 2, MahoragaF_DamageAgiBase, 0.0, T_Rad(MahoragaF_DamageAoe) + T_Push(MahoragaF_PushRange), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MahoragaF_ID, 1, 1, 2, MahoragaF_DamageAgiBase, 0.0, T_Rad(MahoragaF_DamageAoe) + T_Push(MahoragaF_PushRange), "").setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_169_MahoragaG_ID takes nothing returns nothing
@@ -2893,7 +2990,7 @@ endif
 
     function WOS_UTB_Init_170_MahoragaQ2_ID takes nothing returns nothing
         
-        call SpellData.createSimple(MahoragaQ2_ID, 5, 1, 2, MahoragaQ2_DamageAgiBase, 0.0, T_Rad(MahoragaQ2_DamageAoe) + T_Stun(MahoragaQ2_Stun), "").setPreviewChannel()
+        call SpellData.createSimple(MahoragaQ2_ID, 5, 1, 2, MahoragaQ2_DamageAgiBase, 0.0, T_Rad(MahoragaQ2_DamageAoe) + T_Stun(MahoragaQ2_Stun), "").setPreviewChannel().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_171_MahoragaW2_ID takes nothing returns nothing
@@ -2901,11 +2998,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_172_MahoragaE2_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaE2_ID, 5, 1, 2, MahoragaE2_DamageAgiBase, 0.0, T_Rad(MahoragaE2_DamageAoe), "").setPreviewChannel()
+        call SpellData.createSimple(MahoragaE2_ID, 5, 1, 2, MahoragaE2_DamageAgiBase, 0.0, T_Rad(MahoragaE2_DamageAoe), "").setPreviewChannel().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_173_MahoragaE3_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaE3_ID, 5, 1, 2, MahoragaE3_DamageAgiBase, 0.0, T_Rad(MahoragaE3_DamageAoe) + T_Prop("Bonus Damage to Buildings %", MahoragaE3_DamageAddForBuildings), "").setPreviewChannel()
+        call SpellData.createSimple(MahoragaE3_ID, 5, 1, 2, MahoragaE3_DamageAgiBase, 0.0, T_Rad(MahoragaE3_DamageAoe) + T_Prop("Bonus Damage to Buildings %", MahoragaE3_DamageAddForBuildings), "").setPreviewChannel().setDecor("100").addMech(T_PropS("Iframe", "1.5 sec (Mahoraga and the target)"))
     endfunction
 
     function WOS_UTB_Init_493_MahoragaGE2_ID takes nothing returns nothing
@@ -2924,23 +3021,23 @@ endif
         // ===================================
         // 15. Тия Харрибел (Harribel_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(HarribelQ_ID, 5, 2, 2, HarribelQ_DamageAgiBase, HarribelQ_DamageAgiStep, HarribelQ_Damage2StaticBase, HarribelQ_Damage2StaticStep, T_Rad(HarribelQ_DamageAoe) + T_Cast(HarribelQ_CastTime), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(HarribelQ_ID, 5, 2, 2, HarribelQ_DamageAgiBase, HarribelQ_DamageAgiStep, HarribelQ_Damage2StaticBase, HarribelQ_Damage2StaticStep, T_Rad(HarribelQ_DamageAoe) + T_Cast(HarribelQ_CastTime), "").setPreviewChannel().setPreviewDirected().setDecor("20 / 25 / 40 / 50")
     endfunction
 
     function WOS_UTB_Init_176_HarribelW_ID takes nothing returns nothing
-        call SpellData.create(HarribelW_ID, 5, 1, 2, HarribelW_DamageAgiBase, HarribelW_DamageAgiStep, HarribelW_Damage2StaticBase, HarribelW_Damage2StaticStep, T_Stun(HarribelW_StunDuration), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(HarribelW_ID, 5, 1, 2, HarribelW_DamageAgiBase, HarribelW_DamageAgiStep, HarribelW_Damage2StaticBase, HarribelW_Damage2StaticStep, T_Stun(HarribelW_StunDuration), "").setPreviewChannel().setPreviewDirected().setDecor("25 / 60")
     endfunction
 
     function WOS_UTB_Init_177_HarribelE_ID takes nothing returns nothing
-        call SpellData.createUtility(HarribelE_ID, 5, "Duration: <L:" + FormatReal(HarribelE_DurationBase) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep*2) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep*3) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep*4) + "> sec", T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(HarribelE_ReduceR_CD)) + " sec")).setPreviewChannel()
+        call SpellData.createUtility(HarribelE_ID, 5, "Duration: <L:" + FormatReal(HarribelE_DurationBase) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep*2) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep*3) + "/" + FormatReal(HarribelE_DurationBase+HarribelE_DurationStep*4) + "> sec", T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(HarribelE_ReduceR_CD)) + " sec")).setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_178_HarribelR_ID takes nothing returns nothing
-        call SpellData.createSimple(HarribelR_ID, 5, 1, 2, HarribelR_DamageAgiBase, HarribelR_DamageAgiStep, T_Rad(HarribelR_DamageAoe) + T_Cast(HarribelR_CastDelay), "").setPreviewChannel()
+        call SpellData.createSimple(HarribelR_ID, 5, 1, 2, HarribelR_DamageAgiBase, HarribelR_DamageAgiStep, T_Rad(HarribelR_DamageAoe) + T_Cast(HarribelR_CastDelay), "").setPreviewChannel().setDecor("40 / 50").addMech(T_Invul(1.02 + HarribelR_CastDelay))
     endfunction
 
     function WOS_UTB_Init_179_HarribelT_ID takes nothing returns nothing
-        call SpellData.createSimple(HarribelT_ID, 1, 2, 2, HarribelT_DamageAgiBase, 0.0, T_Rad(HarribelT_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(HarribelT_ID, 1, 2, 2, HarribelT_DamageAgiBase, 0.0, T_Rad(HarribelT_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "until landing (~2.3 sec)"))
     endfunction
 
     function WOS_UTB_Init_180_HarribelG_ID takes nothing returns nothing
@@ -2949,15 +3046,15 @@ endif
 
     function WOS_UTB_Init_181_HarribelQ_ID takes nothing returns nothing
         
-        call SpellData.createAlt(HarribelQ_ID, 1, 5, 2, 2, HarribelQ_DamageAgiBase, HarribelQ_DamageAgiStep, HarribelQ_Damage2StaticBase, HarribelQ_Damage2StaticStep, T_Rad(HarribelEQ_AoeFinal) + T_Cast(HarribelEQ_CastTime), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(HarribelQ_ID, 1, 5, 2, 2, HarribelQ_DamageAgiBase, HarribelQ_DamageAgiStep, HarribelQ_Damage2StaticBase, HarribelQ_Damage2StaticStep, T_Rad(HarribelEQ_AoeFinal) + T_Cast(HarribelEQ_CastTime), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("20 / 25 / 40 / 50")
     endfunction
 
     function WOS_UTB_Init_182_HarribelW_ID takes nothing returns nothing
-        call SpellData.createAlt(HarribelW_ID, 1, 5, 1, 2, HarribelW_DamageAgiBase, HarribelW_DamageAgiStep, HarribelW_Damage2StaticBase, HarribelW_Damage2StaticStep, T_Rad(HarribelEW_DamageAoe) + T_Stun(HarribelW_StunDuration) + T_PropS("Max Charge Bonus", "2x Agility; 4x at Hero Lv. 35") + T_Dur("Max Charge Time", HarribelEW_MaxCastDuration), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(HarribelW_ID, 1, 5, 1, 2, HarribelW_DamageAgiBase, HarribelW_DamageAgiStep, HarribelW_Damage2StaticBase, HarribelW_Damage2StaticStep, T_Rad(HarribelEW_DamageAoe) + T_Stun(HarribelW_StunDuration) + T_PropS("Max Charge Bonus", "2x Agility; 4x at Hero Lv. 35") + T_Dur("Max Charge Time", HarribelEW_MaxCastDuration), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setPreviewDirected().setDecor("25 / 60").addMech(T_PropS("Iframe", "during the dash after the charge is released"))
     endfunction
 
     function WOS_UTB_Init_183_HarribelE2_ID takes nothing returns nothing
-        call SpellData.createSimple(HarribelE2_ID, 5, 1, 2, HarribelEE_DamageAgiBase, HarribelEE_DamageAgiStep, T_Rad(HarribelEE_DamageAoe) + T_Push(HarribelEE_PushRange), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel()
+        call SpellData.createSimple(HarribelE2_ID, 5, 1, 2, HarribelEE_DamageAgiBase, HarribelEE_DamageAgiStep, T_Rad(HarribelEE_DamageAoe) + T_Push(HarribelEE_PushRange), T_Bonus("Form", "|cffFF0000Release State|r")).setPreviewChannel().setDecor("60")
     endfunction
 
     function WOS_UTB_Init_184_HarribelR2_ID takes nothing returns nothing
@@ -2986,7 +3083,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_188_TsunaW_ID takes nothing returns nothing
-        call SpellData.create(TsunaW_ID, 5, 2, 2, TsunaW_DamageAgiBase, TsunaW_DamageAgiStep, TsunaW_Damage2StaticBase, TsunaW_Damage2StaticStep, T_Dur("Stance Duration", TsunaW_BuffDuration) + T_Root(TsunaW_Root), T_Bonus("Stance Effect", "Replaces with an offensive strike (W2)|nAttacks deal bonus damage and root"))
+        call SpellData.create(TsunaW_ID, 5, 2, 2, TsunaW_DamageAgiBase, TsunaW_DamageAgiStep, TsunaW_Damage2StaticBase, TsunaW_Damage2StaticStep, T_Dur("Stance Duration", TsunaW_BuffDuration) + T_Root(TsunaW_Root), T_Bonus("Stance Effect", "Replaces with an offensive strike (W2)|nAttacks deal bonus damage and root")).addMech(T_PropS("Iframe", "0.6 sec (Hero Lv. 35)"))
     endfunction
 
     function WOS_UTB_Init_189_TsunaW2_ID takes nothing returns nothing
@@ -3065,7 +3162,7 @@ endif
         // ===================================
         // 17. Римуру Темпест (Rimuru_ID) -> Интеллект (3)
         // ===================================
-        call SpellData.create(RimuruQ_ID, 5, 1, 3, RimuruQ_DamageIntBase, RimuruQ_DamageIntStep, RimuruQ_Damage2StaticBase, RimuruQ_Damage2StaticStep, T_Rad(RimuruQ_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(RimuruQ_ID, 5, 1, 3, RimuruQ_DamageIntBase, RimuruQ_DamageIntStep, RimuruQ_Damage2StaticBase, RimuruQ_Damage2StaticStep, T_Rad(RimuruQ_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_205_RimuruW_ID takes nothing returns nothing
@@ -3073,11 +3170,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_206_RimuruE_ID takes nothing returns nothing
-        call SpellData.createSimple(RimuruE_ID, 5, 2, 3, RimuruE_DamageIntBase, RimuruE_DamageIntStep, T_Rad(RimuruE_DamageAoe) + "(Expands by " + I2S(R2I(RimuruE_DamageAoeAdd)) + ")|n" + T_Slow(RimuruE_SlowPercent, RimuruE_SlowTime), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(RimuruE_ID, 5, 2, 3, RimuruE_DamageIntBase, RimuruE_DamageIntStep, T_Rad(RimuruE_DamageAoe) + "(Expands by " + I2S(R2I(RimuruE_DamageAoeAdd)) + ")|n" + T_Slow(RimuruE_SlowPercent, RimuruE_SlowTime), "").setPreviewChannel().setPreviewDirected().setDecor("20").addMech(T_Invul(2.1))
     endfunction
 
     function WOS_UTB_Init_207_RimuruR_ID takes nothing returns nothing
-        call SpellData.createSimple(RimuruR_ID, 5, 1, 3, RimuruR_DamageIntBase, RimuruR_DamageIntStep, "Single Target Damage", "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(RimuruR_ID, 5, 1, 3, RimuruR_DamageIntBase, RimuruR_DamageIntStep, "Single Target Damage", "").setPreviewChannel().setPreviewDirected().addMech(T_PropS("Iframe", "1.5 sec (after a 0.6 sec windup)"))
     endfunction
 
     function WOS_UTB_Init_208_RimuruT_ID takes nothing returns nothing
@@ -3110,7 +3207,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_215_RimuruT2_ID takes nothing returns nothing
-        call SpellData.createSimple(RimuruT2_ID, 1, 2, 3, RimuruT2_DamageIntBase, 0.0, T_Rad(RimuruT2_DamageAoe) + T_Root(RimuruT2_Root) + T_Slow(RimuruT2_SlowPercent, RimuruT2_SlowTime), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(RimuruT2_ID, 1, 2, 3, RimuruT2_DamageIntBase, 0.0, T_Rad(RimuruT2_DamageAoe) + T_Root(RimuruT2_Root) + T_Slow(RimuruT2_SlowPercent, RimuruT2_SlowTime), "").setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_216_RimuruF2_ID takes nothing returns nothing
@@ -3171,27 +3268,27 @@ endif
         // ===================================
         // 18. Дарк Шики / Рёги (DarkShiki_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(DarkShikiQ_ID, 5, 1, 2, DarkShikiQ_DamageAgiBase, DarkShikiQ_DamageAgiStep, DarkShikiQ_Damage2StaticBase, DarkShikiQ_Damage2StaticStep, T_Rad(DarkShikiQ_DamageAoe), T_Bonus("Unlocks Q2", "Return to cast position (<L:" + FormatReal(DarkShikiQ_BackToPosDurationBase) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep*2) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep*3) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep*4) + "> sec window)")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(DarkShikiQ_ID, 5, 1, 2, DarkShikiQ_DamageAgiBase, DarkShikiQ_DamageAgiStep, DarkShikiQ_Damage2StaticBase, DarkShikiQ_Damage2StaticStep, T_Rad(DarkShikiQ_DamageAoe), T_Bonus("Unlocks Q2", "Return to cast position (<L:" + FormatReal(DarkShikiQ_BackToPosDurationBase) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep*2) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep*3) + "/" + FormatReal(DarkShikiQ_BackToPosDurationBase+DarkShikiQ_BackToPosDurationStep*4) + "> sec window)")).setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_229_DarkShikiW_ID takes nothing returns nothing
-        call SpellData.create(DarkShikiW_ID, 5, 1, 2, DarkShikiW_DamageAgiBase, DarkShikiW_DamageAgiStep, DarkShikiW_Damage2StaticBase, DarkShikiW_Damage2StaticStep, "", "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(DarkShikiW_ID, 5, 1, 2, DarkShikiW_DamageAgiBase, DarkShikiW_DamageAgiStep, DarkShikiW_Damage2StaticBase, DarkShikiW_Damage2StaticStep, "", "").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_230_DarkShikiE_ID takes nothing returns nothing
-        call SpellData.createSimple(DarkShikiE_ID, 5, 1, 2, DarkShikiE_DamageAgiBase, DarkShikiE_DamageAgiStep, T_Stun(DarkShikiE_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(DarkShikiE_ID, 5, 1, 2, DarkShikiE_DamageAgiBase, DarkShikiE_DamageAgiStep, T_Stun(DarkShikiE_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_231_DarkShikiR_ID takes nothing returns nothing
-        call SpellData.createSimple(DarkShikiR_ID, 5, 1, 2, DarkShikiR_DamageAgiBase, DarkShikiR_DamageAgiStep, T_Rad(DarkShikiR_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(DarkShikiR_ID, 5, 1, 2, DarkShikiR_DamageAgiBase, DarkShikiR_DamageAgiStep, T_Rad(DarkShikiR_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("50").addMech(T_Invul(0.75))
     endfunction
 
     function WOS_UTB_Init_232_DarkShikiT_ID takes nothing returns nothing
-        call SpellData.createSimple(DarkShikiT_ID, 1, 1, 2, DarkShikiT_DamageAgiBase, 0.0, T_Rad(DarkShikiT_AoE), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(DarkShikiT_ID, 1, 1, 2, DarkShikiT_DamageAgiBase, 0.0, T_Rad(DarkShikiT_AoE), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_233_DarkShikiG_ID takes nothing returns nothing
-        call SpellData.createSimple(DarkShikiG_ID, 1, 1, 2, DarkShikiG_DamageAgiBase, 0.0, T_Rad(DarkShikiG_DamageAoe), "").setPreviewChannel()
+        call SpellData.createSimple(DarkShikiG_ID, 1, 1, 2, DarkShikiG_DamageAgiBase, 0.0, T_Rad(DarkShikiG_DamageAoe), "").setPreviewChannel().setDecor("50").addMech(T_Invul(0.27))
     endfunction
 
     function WOS_UTB_Init_234_DarkShikiF_ID takes nothing returns nothing
@@ -3261,7 +3358,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_247_NeuvilletteR_ID takes nothing returns nothing
-        call SpellData.createSimple(NeuvilletteR_ID, 5, 2, 3, NeuvilletteR_DamageIntBase, NeuvilletteR_DamageIntStep, T_Rad(NeuvilletteR_DamageAoe) + T_CastDurationAuto(NeuvilletteR_CastTime, NeuvilletteR_IsInvul, NeuvilletteR_Duration, false) + T_Dur("Damage Interval", NeuvilletteR_DamageInterval) + T_Push(NeuvilletteR_PushRange), T_Bonus("Lv. 35", "Applies Water debuff")).setDecor(T_Decor(NeuvilletteR_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(NeuvilletteR_ID, 5, 2, 3, NeuvilletteR_DamageIntBase, NeuvilletteR_DamageIntStep, T_Rad(NeuvilletteR_DamageAoe) + T_CastDurationAuto(NeuvilletteR_CastTime, NeuvilletteR_IsInvul, NeuvilletteR_Duration, false) + T_Dur("Damage Interval", NeuvilletteR_DamageInterval) + T_Push(NeuvilletteR_PushRange) + T_PropS("Damage Resistance", FormatInt(NeuvilletteR_ChannelResist) + "% while the beam fires"),T_Bonus("Lv. 35", "Applies Water debuff")).setDecor(T_Decor(NeuvilletteR_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_248_NeuvilletteT_ID takes nothing returns nothing
@@ -3283,7 +3380,7 @@ endif
         // ===================================
         // 22. Окарун (Okarun_ID) -> Интеллект (3)
         // ===================================
-        call SpellData.create(OkarunQ_ID, 5, 1, 3, OkarunQ_DamageIntBase, OkarunQ_DamageIntStep, OkarunQ_Damage2StaticBase, OkarunQ_Damage2StaticStep, T_RadExp(OkarunQ_DamageAoe, OkarunQ_DamageAoeFinal) + T_Push(OkarunQ_PushRange), "Damage increased by <L:" + I2S(R2I(OkarunQ_DamageSpeedBonusBase)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep*2)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep*3)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep*4)) + ">% of Current Speed").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(OkarunQ_ID, 5, 1, 3, OkarunQ_DamageIntBase, OkarunQ_DamageIntStep, OkarunQ_Damage2StaticBase, OkarunQ_Damage2StaticStep, T_RadExp(OkarunQ_DamageAoe, OkarunQ_DamageAoeFinal) + T_Push(OkarunQ_PushRange), "Damage increased by <L:" + I2S(R2I(OkarunQ_DamageSpeedBonusBase)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep*2)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep*3)) + "/" + I2S(R2I(OkarunQ_DamageSpeedBonusBase+OkarunQ_DamageSpeedBonusStep*4)) + ">% of Current Speed").setPreviewChannel().setPreviewDirected().setDecor("50 / 100")
     endfunction
 
     function WOS_UTB_Init_252_OkarunW_ID takes nothing returns nothing
@@ -3291,15 +3388,15 @@ endif
     endfunction
 
     function WOS_UTB_Init_253_OkarunE_ID takes nothing returns nothing
-        call SpellData.createSimple(OkarunE_ID, 5, 2, 3, OkarunE_DamageIntBase, OkarunE_DamageIntStep, T_Push(OkarunE_PushRange), "Damage increased by " + I2S(R2I(OkarunE_DamageSpeedBonus)) + "% of Current Speed").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(OkarunE_ID, 5, 2, 3, OkarunE_DamageIntBase, OkarunE_DamageIntStep, T_Push(OkarunE_PushRange), "Damage increased by " + I2S(R2I(OkarunE_DamageSpeedBonus)) + "% of Current Speed").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_254_OkarunR_ID takes nothing returns nothing
-        call SpellData.createSimple(OkarunR_ID, 5, 1, 3, OkarunR_DamageIntBase, OkarunR_DamageIntStep, T_Prop("Dash Range", OkarunR_Range) + "Throws target " + I2S(R2I(OkarunR_PushFly)) + " units in the air and knocks back " + I2S(R2I(OkarunR_PushRange)) + " units|n" + T_Stun(OkarunR_StunFinal) + T_PropS("Iframe", "combo only, not during the dash"), "Damage increased by <L:" + I2S(R2I(OkarunR_DamageSpeedBonusBase)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep*2)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep*3)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep*4)) + ">% of Current Speed").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(OkarunR_ID, 5, 1, 3, OkarunR_DamageIntBase, OkarunR_DamageIntStep, T_Prop("Dash Range", OkarunR_Range) + "Throws target " + I2S(R2I(OkarunR_PushFly)) + " units in the air and knocks back " + I2S(R2I(OkarunR_PushRange)) + " units|n" + T_Stun(OkarunR_StunFinal) + T_PropS("Iframe", "combo only, not during the dash"), "Damage increased by <L:" + I2S(R2I(OkarunR_DamageSpeedBonusBase)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep*2)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep*3)) + "/" + I2S(R2I(OkarunR_DamageSpeedBonusBase+OkarunR_DamageSpeedBonusStep*4)) + ">% of Current Speed").setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_255_OkarunT_ID takes nothing returns nothing
-        call SpellData.createSimple(OkarunT_ID, 1, 1, 3, OkarunT_DamageIntBase, 0.0, T_Rad(OkarunT_DamageAoe) + T_Slow(OkarunT_Slow, OkarunT_SlowDuration) + "Movement Speed: " + FormatReal(OkarunT_MoveSpeed) + " (fixed; does not decay) for " + FormatReal(OkarunT_Buff_Duration) + " sec", "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(OkarunT_ID, 1, 1, 3, OkarunT_DamageIntBase, 0.0, T_Rad(OkarunT_DamageAoe) + T_Slow(OkarunT_Slow, OkarunT_SlowDuration) + "Movement Speed: " + FormatReal(OkarunT_MoveSpeed) + " (fixed; does not decay) for " + FormatReal(OkarunT_Buff_Duration) + " sec", "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(3))
     endfunction
 
     function WOS_UTB_Init_256_OkarunF_ID takes nothing returns nothing
@@ -3317,7 +3414,7 @@ endif
         // ===================================
         // 23. Инори (Inori_ID) -> Интеллект (3)
         // ===================================
-        call SpellData.create(InoriQ_ID, 5, 2, 3, InoriQ_DamageIntBase, InoriQ_DamageIntStep, InoriQ_Damage2StaticBase, InoriQ_Damage2StaticStep, T_Rad(InoriQ_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(InoriQ_ID, 5, 2, 3, InoriQ_DamageIntBase, InoriQ_DamageIntStep, InoriQ_Damage2StaticBase, InoriQ_Damage2StaticStep, T_Rad(InoriQ_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("25 / 50").addMech(T_PropS("Iframe", "1.45 sec (F mode)"))
     endfunction
 
     function WOS_UTB_Init_259_InoriW_ID takes nothing returns nothing
@@ -3329,11 +3426,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_261_InoriR_ID takes nothing returns nothing
-        call SpellData.createUtility(InoriR_ID, 5, "Duration: " + I2S(R2I(InoriR_HealTime)) + " sec.|n" + T_Rad(InoriR_HealAoe) + "Heals allies in the area over time for Intelligence x <L:" + FormatReal(InoriR_HealIntBase) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep*2) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep*3) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep*4) + "> + <L:" + FormatReal(InoriR_HealStaticBase) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep*2) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep*3) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep*4) + "> per sec|nCooldown starts after healing ends", T_Bonus("Lv. 35", "+" + I2S(R2I(InoriR_HealAoeAdd)) + " Radius. After the healing the zone turns red and stays for " + I2S(R2I(InoriR_DmgBuffPhase)) + " sec without healing: every " + I2S(R2I(InoriR_DmgBuffPulse)) + " sec allies inside get +" + I2S(R2I(InoriR_DmgBuffBonus)) + "% damage dealt for " + I2S(R2I(InoriR_DmgBuffDuration)) + " sec. Casting abilities clears debuffs from allies in the radius")).setPreviewChannel()
+        call SpellData.createUtility(InoriR_ID, 5, "Duration: " + I2S(R2I(InoriR_HealTime)) + " sec.|n" + T_Rad(InoriR_HealAoe) + "Heals allies in the area over time for Intelligence x <L:" + FormatReal(InoriR_HealIntBase) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep*2) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep*3) + "/" + FormatReal(InoriR_HealIntBase+InoriR_HealIntStep*4) + "> + <L:" + FormatReal(InoriR_HealStaticBase) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep*2) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep*3) + "/" + FormatReal(InoriR_HealStaticBase+InoriR_HealStaticStep*4) + "> per sec|nCooldown starts after healing ends", T_Bonus("Lv. 35", "+" + I2S(R2I(InoriR_HealAoeAdd)) + " Radius. After the healing the zone turns red and stays for " + I2S(R2I(InoriR_DmgBuffPhase)) + " sec without healing: every " + I2S(R2I(InoriR_DmgBuffPulse)) + " sec allies inside get +" + I2S(R2I(InoriR_DmgBuffBonus)) + "% damage dealt for " + I2S(R2I(InoriR_DmgBuffDuration)) + " sec. Casting abilities clears debuffs from allies in the radius")).setPreviewChannel().setDecor("40").addMech(T_PropS("Iframe", "1.2 sec (E-R)"))
     endfunction
 
     function WOS_UTB_Init_262_InoriT_ID takes nothing returns nothing
-        call SpellData.createSimple(InoriT_ID, 1, 2, 3, InoriT_DamageIntBase, 0.0, T_Rad(InoriT_DamageAoe) + "(Max " + I2S(R2I(InoriT_DamageMaxAoe)) + ")|n" + T_Root(InoriT_RootTime), T_Bonus("Lv. 25, T1 selected", "The allied E aura grants 10% physical and 10% magic resistance. Instability stacks remain available.")).setPreviewChannel()
+        call SpellData.createSimple(InoriT_ID, 1, 2, 3, InoriT_DamageIntBase, 0.0, T_Rad(InoriT_DamageAoe) + "(Max " + I2S(R2I(InoriT_DamageMaxAoe)) + ")|n" + T_Root(InoriT_RootTime), T_Bonus("Lv. 25, T1 selected", "The allied E aura grants 10% physical and 10% magic resistance. Instability stacks remain available.")).setPreviewChannel().addMech(T_Invul(3))
     endfunction
 
     function WOS_UTB_Init_263_InoriF_ID takes nothing returns nothing
@@ -3345,16 +3442,16 @@ endif
     endfunction
 
     function WOS_UTB_Init_265_InoriT2_ID takes nothing returns nothing
-        call SpellData.createSimple(InoriT2_ID, 1, 2, 3, InoriT2_DamageIntBase, 0.0, T_Prop("Beam Radius", InoriT2_DamageAoeBeam) + T_Dur("Duration", InoriT2_Duration), T_Bonus("Enemy Aura", "Enemies within " + I2S(R2I(InoriE_AuraRange)) + " range lose " + FormatReal(InoriT2_AuraResistDown) + "% physical and magic resistance, capped at zero. The allied E aura and Instability are disabled during this form.")).setPreviewChannel()
+        call SpellData.createSimple(InoriT2_ID, 1, 2, 3, InoriT2_DamageIntBase, 0.0, T_Prop("Beam Radius", InoriT2_DamageAoeBeam) + T_Dur("Duration", InoriT2_Duration), T_Bonus("Enemy Aura", "Enemies within " + I2S(R2I(InoriE_AuraRange)) + " range lose " + FormatReal(InoriT2_AuraResistDown) + "% physical and magic resistance, capped at zero. The allied E aura and Instability are disabled during this form.")).setPreviewChannel().setDecor("50").addMech(T_Invul(3))
     endfunction
 
     function WOS_UTB_Init_266_InoriQ2_ID takes nothing returns nothing
         
-        call SpellData.create(InoriQ2_ID, 5, 2, 3, InoriEQ_DamageIntBase, InoriEQ_DamageIntStep, InoriEQ_Damage2StaticBase, InoriEQ_Damage2StaticStep, T_Rad(InoriEQ_DamageAoe) + T_Stun(InoriEQ_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(InoriQ2_ID, 5, 2, 3, InoriEQ_DamageIntBase, InoriEQ_DamageIntStep, InoriEQ_Damage2StaticBase, InoriEQ_Damage2StaticStep, T_Rad(InoriEQ_DamageAoe) + T_Stun(InoriEQ_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("110")
     endfunction
 
     function WOS_UTB_Init_267_InoriW2_ID takes nothing returns nothing
-        call SpellData.create(InoriW2_ID, 5, 2, 3, InoriEW_DamageIntBase, InoriEW_DamageIntStep, InoriEW_DamageStaticBase, InoriEW_DamageStaticStep, T_Stun(InoriEW_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(InoriW2_ID, 5, 2, 3, InoriEW_DamageIntBase, InoriEW_DamageIntStep, InoriEW_DamageStaticBase, InoriEW_DamageStaticStep, T_Stun(InoriEW_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_268_InoriER_ID takes nothing returns nothing
@@ -3370,7 +3467,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_271_InoriR2_ID takes nothing returns nothing
-        call SpellData.createSimple(InoriR2_ID, 5, 2, 3, InoriR2_DamageIntBase, InoriR2_DamageIntStep, T_Rad(InoriR2_DamageAoe) + "(Grows by " + I2S(R2I(InoriR2_DamageAoeAdd)) + ")|n" + T_Stun(InoriR2_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(InoriR2_ID, 5, 2, 3, InoriR2_DamageIntBase, InoriR2_DamageIntStep, T_Rad(InoriR2_DamageAoe) + "(Grows by " + I2S(R2I(InoriR2_DamageAoeAdd)) + ")|n" + T_Stun(InoriR2_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(2.22))
     endfunction
 
     function WOS_UTB_Init_272_Inori_ID takes nothing returns nothing
@@ -3393,7 +3490,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_275_KenjakuE_ID takes nothing returns nothing
-        call SpellData.create(KenjakuE_ID, 5, 2, 3, KenjakuE_DamageIntBase, KenjakuE_DamageIntStep, KenjakuE_Damage2StaticBase, KenjakuE_Damage2StaticStep, T_Rad(KenjakuE_DamageAoe) + T_Slow(KenjakuE_SlowPercent, KenjakuE_SlowTime), "").setPreviewChannel()
+        call SpellData.create(KenjakuE_ID, 5, 2, 3, KenjakuE_DamageIntBase, KenjakuE_DamageIntStep, KenjakuE_Damage2StaticBase, KenjakuE_Damage2StaticStep, T_Rad(KenjakuE_DamageAoe) + T_Slow(KenjakuE_SlowPercent, KenjakuE_SlowTime), "").setPreviewChannel().setDecor("40").addMech(T_Invul(KenjakuE_DurationBase + 0.27))
     endfunction
 
     function WOS_UTB_Init_276_KenjakuR_ID takes nothing returns nothing
@@ -3401,7 +3498,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_277_KenjakuT_ID takes nothing returns nothing
-        call SpellData.createSimple(KenjakuT_ID, 1, 2, 3, KenjakuT_DamageIntBase, 0.0, T_Rad(KenjakuT_DamageAoe) + "Duration: 3.42 sec|n" + T_Slow(KenjakuT_SlowPercent, KenjakuT_SlowTime), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(KenjakuT_ID, 1, 2, 3, KenjakuT_DamageIntBase, 0.0, T_Rad(KenjakuT_DamageAoe) + T_DurationInvul(3.42) +T_Slow(KenjakuT_SlowPercent, KenjakuT_SlowTime), "").setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_278_KenjakuF_ID takes nothing returns nothing
@@ -3418,15 +3515,15 @@ endif
 
     function WOS_UTB_Init_281_KenjakuQ2_ID takes nothing returns nothing
         
-        call SpellData.createUtility(KenjakuQ2_ID, 5, "Summons Spirit|nCost: " + I2S(KenjakuQ2_CostCurse) + " Curse Stacks|nHP: <L:" + I2S(KenjakuQ2_SummonHpBase) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep*2) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep*3) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep*4) + ">", "").setPreviewChannel()
+        call SpellData.createUtility(KenjakuQ2_ID, 5, "Summons Spirit|nCost: " + I2S(KenjakuQ2_CostCurse) + " Curse Stacks|nHP: <L:" + I2S(KenjakuQ2_SummonHpBase) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep*2) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep*3) + "/" + I2S(KenjakuQ2_SummonHpBase+KenjakuQ2_SummonHpStep*4) + ">", "").setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_282_KenjakuW2_ID takes nothing returns nothing
-        call SpellData.createUtility(KenjakuW2_ID, 5, "Summons Spirit|nCost: " + I2S(KenjakuW2_CostCurse) + " Curse Stacks|nHP: <L:" + I2S(KenjakuW2_SummonHpBase) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep*2) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep*3) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep*4) + ">", "").setPreviewChannel()
+        call SpellData.createUtility(KenjakuW2_ID, 5, "Summons Spirit|nCost: " + I2S(KenjakuW2_CostCurse) + " Curse Stacks|nHP: <L:" + I2S(KenjakuW2_SummonHpBase) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep*2) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep*3) + "/" + I2S(KenjakuW2_SummonHpBase+KenjakuW2_SummonHpStep*4) + ">", "").setPreviewChannel().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_283_KenjakuE2_ID takes nothing returns nothing
-        call SpellData.createUtility(KenjakuE2_ID, 5, "Summons Spirit|nCost: " + I2S(KenjakuE2_CostCurse) + " Curse Stacks|nHP: <L:" + I2S(KenjakuE2_SummonHpBase) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep*2) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep*3) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep*4) + ">", "").setPreviewChannel()
+        call SpellData.createUtility(KenjakuE2_ID, 5, "Summons Spirit|nCost: " + I2S(KenjakuE2_CostCurse) + " Curse Stacks|nHP: <L:" + I2S(KenjakuE2_SummonHpBase) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep*2) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep*3) + "/" + I2S(KenjakuE2_SummonHpBase+KenjakuE2_SummonHpStep*4) + ">", "").setPreviewChannel().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_284_KenjakuQ3_ID takes nothing returns nothing
@@ -3442,7 +3539,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_287_KenjakuR2_ID takes nothing returns nothing
-        call SpellData.createSimple(KenjakuR2_ID, 5, 2, 3, KenjakuR2_DamageIntBase, KenjakuR2_DamageIntStep, T_Rad(KenjakuR2_DamageAoe) + T_Stun(KenjakuR2_Stun), "Damage increased by Intelligence x " + FormatReal(KenjakuR2_DamageIntBonusPerCurse) + " per Curse Stack").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(KenjakuR2_ID, 5, 2, 3, KenjakuR2_DamageIntBase, KenjakuR2_DamageIntStep, T_Rad(KenjakuR2_DamageAoe) + T_Stun(KenjakuR2_Stun), "Damage increased by Intelligence x " + FormatReal(KenjakuR2_DamageIntBonusPerCurse) + " per Curse Stack").setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_288_Kenjaku_ID takes nothing returns nothing
@@ -3457,7 +3554,7 @@ endif
         // ===================================
         // 25. Альтер Сейбер (AlterSaber_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(AlterSaberQ_ID, 5, 1, 2, AlterSaberQ_DamageAgiBase, AlterSaberQ_DamageAgiStep, AlterSaberQ_Damage2StaticBase, AlterSaberQ_Damage2StaticStep, T_RadExp(AlterSaberQ_DamageAoe, AlterSaberQ_DamageAoe2) + T_Push(AlterSaberQ_PushRange), T_Bonus("Morph", "+Attack x " + FormatReal(AlterSaberRQ_DamageAttackBonus) + " Bonus Damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(AlterSaberQ_ID, 5, 1, 2, AlterSaberQ_DamageAgiBase, AlterSaberQ_DamageAgiStep, AlterSaberQ_Damage2StaticBase, AlterSaberQ_Damage2StaticStep, T_RadExp(AlterSaberQ_DamageAoe, AlterSaberQ_DamageAoe2) + T_Push(AlterSaberQ_PushRange), T_Bonus("Morph", "+Attack x " + FormatReal(AlterSaberRQ_DamageAttackBonus) + " Bonus Damage")).setPreviewChannel().setPreviewDirected().setDecor("20 / 30 / 40")
     endfunction
 
     function WOS_UTB_Init_290_AlterSaberW_ID takes nothing returns nothing
@@ -3469,11 +3566,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_292_AlterSaberR_ID takes nothing returns nothing
-        call SpellData.createUtility(AlterSaberR_ID, 5, "Morph Duration: <L:" + I2S(AlterSaberR_DurationBase) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep*2) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep*3) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep*4) + "> sec|n" + T_Dur("Transformation", AlterSaberR_MorphTime), "").setPreviewChannel()
+        call SpellData.createUtility(AlterSaberR_ID, 5, "Morph Duration: <L:" + I2S(AlterSaberR_DurationBase) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep*2) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep*3) + "/" + I2S(AlterSaberR_DurationBase+AlterSaberR_DurationStep*4) + "> sec|n" + T_Dur("Transformation", AlterSaberR_MorphTime), "").setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_293_AlterSaberT_ID takes nothing returns nothing
-        call SpellData.createSimple(AlterSaberT_ID, 1, 2, 2, AlterSaberT_DamageAgiBase, 0.0, T_Rad(AlterSaberT_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(AlterSaberT_ID, 1, 2, 2, AlterSaberT_DamageAgiBase, 0.0, T_Rad(AlterSaberT_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_294_AlterSaberF_ID takes nothing returns nothing
@@ -3485,11 +3582,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_296_AlterSaberW2_ID takes nothing returns nothing
-        call SpellData.create(AlterSaberW2_ID, 5, 2, 2, AlterSaberW2_DamageAgiBase, AlterSaberW2_DamageAgiStep, AlterSaberW2_Damage2StaticBase, AlterSaberW2_Damage2StaticStep, T_Rad(AlterSaberW2_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(AlterSaberW2_ID, 5, 2, 2, AlterSaberW2_DamageAgiBase, AlterSaberW2_DamageAgiStep, AlterSaberW2_Damage2StaticBase, AlterSaberW2_Damage2StaticStep, T_Rad(AlterSaberW2_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_297_AlterSaberRR_ID takes nothing returns nothing
-        call SpellData.createSimple(AlterSaberRR_ID, 5, 1, 2, AlterSaberRR_DamageAgiBase, AlterSaberRR_DamageAgiStep, T_Rad(AlterSaberRR_Aoe) + T_Dur("Area Duration", AlterSaberRR_Time) + T_Dur("Root Duration", AlterSaberRR_RootDurationBase), "").setPreviewChannel()
+        call SpellData.createSimple(AlterSaberRR_ID, 5, 1, 2, AlterSaberRR_DamageAgiBase, AlterSaberRR_DamageAgiStep, T_Rad(AlterSaberRR_Aoe) + T_Dur("Area Duration", AlterSaberRR_Time) + T_Dur("Root Duration", AlterSaberRR_RootDurationBase), "").setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_298_AlterSaberComboE_ID takes nothing returns nothing
@@ -3532,7 +3629,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_306_RaidenF_ID takes nothing returns nothing
-        call SpellData.createUtility(RaidenF_ID, 1, T_Slow(RaidenF_Slow, RaidenF_SlowDuration) + T_PropS("Range", "Global"), T_Bonus("Trigger Condition", "Becomes available after Thunder Blade (G) triggers")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createUtility(RaidenF_ID, 1, T_Slow(RaidenF_Slow, RaidenF_SlowDuration), T_Bonus("Trigger Condition", "Becomes available after Thunder Blade (G) triggers")).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_307_RaidenG_ID takes nothing returns nothing
@@ -3599,23 +3696,23 @@ endif
         // ===================================
         // 27. Нацу (Natsu_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(NatsuQ_ID, 5, 2, 2, NatsuQ_DamageAgiBase, NatsuQ_DamageAgiStep, NatsuQ_Damage2StaticBase, NatsuQ_Damage2StaticStep, T_Rad(NatsuQ_DamageAoe), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGQ_DamageAgiBonus) + " Damage|nEnhanced Roar: + Agility x " + FormatReal(NatsuGQ2_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(NatsuQ_ID, 5, 2, 2, NatsuQ_DamageAgiBase, NatsuQ_DamageAgiStep, NatsuQ_Damage2StaticBase, NatsuQ_Damage2StaticStep, T_Rad(NatsuQ_DamageAoe), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGQ_DamageAgiBonus) + " Damage|nEnhanced Roar: + Agility x " + FormatReal(NatsuGQ2_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_321_NatsuW_ID takes nothing returns nothing
-        call SpellData.create(NatsuW_ID, 5, 1, 2, NatsuW_DamageAgiBase, NatsuW_DamageAgiStep, NatsuW_Damage2StaticBase, NatsuW_Damage2StaticStep, T_Push(NatsuW_PushRange) + T_Stun(NatsuW_Stun), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGW_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(NatsuW_ID, 5, 1, 2, NatsuW_DamageAgiBase, NatsuW_DamageAgiStep, NatsuW_Damage2StaticBase, NatsuW_Damage2StaticStep, T_Push(NatsuW_PushRange) + T_Stun(NatsuW_Stun), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGW_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_322_NatsuE_ID takes nothing returns nothing
-        call SpellData.create(NatsuE_ID, 5, 2, 2, NatsuE_DamageAgiBase, NatsuE_DamageAgiStep, NatsuE_Damage2StaticBase, NatsuE_Damage2StaticStep, T_Rad(NatsuE_DamageAoe) + T_Slow(NatsuE_Slow, NatsuE_Duration), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGE_DamageAgiBonus) + " Damage and applies Overload")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(NatsuE_ID, 5, 2, 2, NatsuE_DamageAgiBase, NatsuE_DamageAgiStep, NatsuE_Damage2StaticBase, NatsuE_Damage2StaticStep, T_Rad(NatsuE_DamageAoe) + T_Slow(NatsuE_Slow, NatsuE_Duration), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGE_DamageAgiBonus) + " Damage and applies Overload")).setPreviewChannel().setPreviewDirected().setDecor("25 / 50").addMech(T_Invul(1.02))
     endfunction
 
     function WOS_UTB_Init_323_NatsuR_ID takes nothing returns nothing
-        call SpellData.create(NatsuR_ID, 5, 1, 2, NatsuR_DamageAgiBase, NatsuR_DamageAgiStep, NatsuR_Damage2StaticBase, NatsuR_Damage2StaticStep, T_Push(NatsuR_PushRange), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGR_DamageAgiBonus) + " Damage and Stuns for " + FormatReal(NatsuR_Stun) + " sec|nConsecutive Casts: Damage increases by " + FormatReal(NatsuR_BonusAdd) + "% (Max " + FormatReal(NatsuR_BonusMax) + "%)")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(NatsuR_ID, 5, 1, 2, NatsuR_DamageAgiBase, NatsuR_DamageAgiStep, NatsuR_Damage2StaticBase, NatsuR_Damage2StaticStep, T_Push(NatsuR_PushRange), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGR_DamageAgiBonus) + " Damage and Stuns for " + FormatReal(NatsuR_Stun) + " sec|nConsecutive Casts: Damage increases by " + FormatReal(NatsuR_BonusAdd) + "% (Max " + FormatReal(NatsuR_BonusMax) + "%)")).setPreviewChannel().setPreviewDirected().setDecor("10").addMech(T_PropS("Iframe", "2.7 sec (Natsu and the target)"))
     endfunction
 
     function WOS_UTB_Init_324_NatsuT_ID takes nothing returns nothing
-        call SpellData.createSimple(NatsuT_ID, 1, 2, 2, NatsuT_DamageAgiBase, 0.0, T_Rad(NatsuT_DamageAoe) + T_Push(NatsuT_PushRange), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGT_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(NatsuT_ID, 1, 2, 2, NatsuT_DamageAgiBase, 0.0, T_Rad(NatsuT_DamageAoe) + T_Push(NatsuT_PushRange), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGT_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_325_NatsuG_ID takes nothing returns nothing
@@ -3631,11 +3728,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_328_NatsuFR_ID takes nothing returns nothing
-        call SpellData.create(NatsuFR_ID, 5, 1, 2, NatsuFR_DamageAgiBase, NatsuFR_DamageAgiStep, NatsuFR_Damage2StaticBase, NatsuFR_Damage2StaticStep, T_Stun(NatsuFR_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(NatsuFR_ID, 5, 1, 2, NatsuFR_DamageAgiBase, NatsuFR_DamageAgiStep, NatsuFR_Damage2StaticBase, NatsuFR_Damage2StaticStep, T_Stun(NatsuFR_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("40 / 100").addMech(T_PropS("Iframe", "up to 4 sec"))
     endfunction
 
     function WOS_UTB_Init_329_NatsuFT_ID takes nothing returns nothing
-        call SpellData.createSimple(NatsuFT_ID, 1, 2, 2, NatsuFT_DamageAgiBase, 0.0, T_Stun(NatsuFT_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(NatsuFT_ID, 1, 2, 2, NatsuFT_DamageAgiBase, 0.0, T_Stun(NatsuFT_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "up to 6 sec"))
     endfunction
 
     function WOS_UTB_Init_330_Natsu_ID takes nothing returns nothing
@@ -3649,27 +3746,27 @@ endif
         // ===================================
         // 28. Кёраку (Kyoraku_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(KyorakuQ_ID, 5, 1, 2, KyorakuQ_DamageAgiBase, KyorakuQ_DamageAgiStep, KyorakuQ_Damage2StaticBase, KyorakuQ_Damage2StaticStep, T_Rad(KyorakuQ_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(KyorakuQ_ID, 5, 1, 2, KyorakuQ_DamageAgiBase, KyorakuQ_DamageAgiStep, KyorakuQ_Damage2StaticBase, KyorakuQ_Damage2StaticStep, T_Rad(KyorakuQ_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_332_KyorakuW_ID takes nothing returns nothing
-        call SpellData.create(KyorakuW_ID, 5, 1, 2, KyorakuW_DamageAgiBase, KyorakuW_DamageAgiStep, KyorakuW_Damage2StaticBase, KyorakuW_Damage2StaticStep, T_Rad(KyorakuW_DamageAoe) + "Shadow Area: <L:" + I2S(R2I(KyorakuW_ShadowAoeBase)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep*2)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep*3)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep*4)) + ">|n" + T_Prop("Shadow Duration", KyorakuW_ShadowDuration), T_Bonus("Effect", "Unlocks secondary shadow abilities Q2, W2, and E2")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(KyorakuW_ID, 5, 1, 2, KyorakuW_DamageAgiBase, KyorakuW_DamageAgiStep, KyorakuW_Damage2StaticBase, KyorakuW_Damage2StaticStep, T_Rad(KyorakuW_DamageAoe) + "Shadow Area: <L:" + I2S(R2I(KyorakuW_ShadowAoeBase)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep*2)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep*3)) + "/" + I2S(R2I(KyorakuW_ShadowAoeBase+KyorakuW_ShadowAoeStep*4)) + ">|n" + T_Prop("Shadow Duration", KyorakuW_ShadowDuration), T_Bonus("Effect", "Unlocks secondary shadow abilities Q2, W2, and E2")).setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_333_KyorakuE_ID takes nothing returns nothing
-        call SpellData.create(KyorakuE_ID, 5, 2, 2, KyorakuE_DamageAgiBase, KyorakuE_DamageAgiStep, KyorakuE_Damage2StaticBase, KyorakuE_Damage2StaticStep, T_Rad(KyorakuE_DamageAoe) + T_Dur("Duration", KyorakuE_DurationBase), T_Bonus("Lv. 25", "Unlocks E2 ability.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(KyorakuE_ID, 5, 2, 2, KyorakuE_DamageAgiBase, KyorakuE_DamageAgiStep, KyorakuE_Damage2StaticBase, KyorakuE_Damage2StaticStep, T_Rad(KyorakuE_DamageAoe) + T_Dur("Duration", KyorakuE_DurationBase), T_Bonus("Lv. 25", "Unlocks E2 ability.")).setPreviewChannel().setPreviewDirected().setDecor("30")
     endfunction
 
     function WOS_UTB_Init_334_KyorakuR_ID takes nothing returns nothing
-        call SpellData.create(KyorakuR_ID, 5, 1, 2, KyorakuR_DamageAgiBase, KyorakuR_DamageAgiStep, KyorakuR_Damage2StaticBase, KyorakuR_Damage2StaticStep, T_Stun(KyorakuR_Stun), "").setPreviewChannel()
+        call SpellData.create(KyorakuR_ID, 5, 1, 2, KyorakuR_DamageAgiBase, KyorakuR_DamageAgiStep, KyorakuR_Damage2StaticBase, KyorakuR_Damage2StaticStep, T_Stun(KyorakuR_Stun), "").setPreviewChannel().addMech(T_Invul(1.45))
     endfunction
 
     function WOS_UTB_Init_335_KyorakuT_ID takes nothing returns nothing
-        call SpellData.createUtility(KyorakuT_ID, 1, T_Rad(KyorakuT_DamageAoe), "|cFFFFFF00Act 1: Reverses " + FormatReal(KyorakuT_Dan1_Reverse * 100) + "% damage|r|n|cffff0000Act 2: Deals Agility x " + FormatReal(KyorakuT_Dan2_DamageAgi) + " Physical Damage per sec and heals " + FormatReal(KyorakuT_Dan2_KyorakuSelfHealEnter) + "% Max HP per each debuff from act 1|r|n|cFF00BFFFAct 3: Deals Agility x " + FormatReal(KyorakuT_Dan3_Dmg) + " Magical Damage per sec and drains " + FormatReal(KyorakuT_Dan3_ManaBurn) + "% Max Mana per sec|r|nFinal Act: Deals Agility x " + FormatReal(KyorakuT_DanFinal_Dmg) + " Physical Damage and stuns for " + FormatReal(KyorakuT_DanFinal_Stun) + " sec").setPreviewChannel()
+        call SpellData.createUtility(KyorakuT_ID, 1, T_Rad(KyorakuT_DamageAoe), "|cFFFFFF00Act 1: Reverses " + FormatReal(KyorakuT_Dan1_Reverse * 100) + "% damage|r|n|cffff0000Act 2: Deals Agility x " + FormatReal(KyorakuT_Dan2_DamageAgi) + " Physical Damage per sec and heals " + FormatReal(KyorakuT_Dan2_KyorakuSelfHealEnter) + "% Max HP per each debuff from act 1|r|n|cFF00BFFFAct 3: Deals Agility x " + FormatReal(KyorakuT_Dan3_Dmg) + " Magical Damage per sec and drains " + FormatReal(KyorakuT_Dan3_ManaBurn) + "% Max Mana per sec|r|nFinal Act: Deals Agility x " + FormatReal(KyorakuT_DanFinal_Dmg) + " Physical Damage and stuns for " + FormatReal(KyorakuT_DanFinal_Stun) + " sec").setPreviewChannel().addMech(T_Invul(3.75))
     endfunction
 
     function WOS_UTB_Init_336_KyorakuF_ID takes nothing returns nothing
-        call SpellData.createSimple(KyorakuF_ID, 1, 2, 2, KyorakuF_DamageAgiBase, 0.0, T_Rad(KyorakuF_DamageAoe) + T_Silence(KyorakuF_SilenceDuration), "").setPreviewChannel()
+        call SpellData.createSimple(KyorakuF_ID, 1, 2, 2, KyorakuF_DamageAgiBase, 0.0, T_Rad(KyorakuF_DamageAoe) + T_Silence(KyorakuF_SilenceDuration), "").setPreviewChannel().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_337_KyorakuQ2_ID takes nothing returns nothing
@@ -3677,15 +3774,15 @@ endif
     endfunction
 
     function WOS_UTB_Init_338_KyorakuW2_ID takes nothing returns nothing
-        call SpellData.createUtility(KyorakuW2_ID, 5, "Speed: " + I2S(R2I(KyorakuW2_Speed)) + "|n" + T_Dur("Duration", KyorakuW2_Duration), "").setPreviewChannel()
+        call SpellData.createUtility(KyorakuW2_ID, 5, "Speed: " + I2S(R2I(KyorakuW2_Speed)) + "|n" + T_Dur("Duration", KyorakuW2_Duration), "").setPreviewChannel().addMech(T_Invul(KyorakuW2_Duration))
     endfunction
 
     function WOS_UTB_Init_339_KyorakuE2_ID takes nothing returns nothing
-        call SpellData.create(KyorakuE2_ID, 5, 1, 2, KyorakuE2_DamageAgiBase, KyorakuE2_DamageAgiStep, KyorakuE2_Damage2StaticBase, KyorakuE2_Damage2StaticStep, T_Rad(KyorakuE2_DamageAoe) + T_Stun(KyorakuE2_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(KyorakuE2_ID, 5, 1, 2, KyorakuE2_DamageAgiBase, KyorakuE2_DamageAgiStep, KyorakuE2_Damage2StaticBase, KyorakuE2_Damage2StaticStep, T_Rad(KyorakuE2_DamageAoe) + T_Stun(KyorakuE2_Stun), "").setPreviewChannel().setPreviewDirected().addMech(T_Invul(KyorakuE2_FlyTime))
     endfunction
 
     function WOS_UTB_Init_340_KyorakuT4_ID takes nothing returns nothing
-        call SpellData.createSimple(KyorakuT4_ID, 1, 1, 2, KyorakuT_DanFinal_Dmg, 0.0, T_Stun(KyorakuT_DanFinal_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(KyorakuT4_ID, 1, 1, 2, KyorakuT_DanFinal_Dmg, 0.0, T_Stun(KyorakuT_DanFinal_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "until the final strike lands"))
     endfunction
 
     function WOS_UTB_Init_341_Kyoraku_ID takes nothing returns nothing
@@ -3700,31 +3797,31 @@ endif
         // ===================================
         // 29. Томиока Гию (Tomioka_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(TomiokaQ_ID, 5, 1, 2, TomiokaQ_DamageAgiBase, TomiokaQ_DamageAgiStep, TomiokaQ_Damage2StaticBase, TomiokaQ_Damage2StaticStep, T_Rad(TomiokaQ_DamageAoe) + T_Stun(TomiokaQ_Stun), T_Bonus("Combo W+Q", "Stun increased to " + FormatReal(TomiokaCombo_WQ_Stun) + " sec")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(TomiokaQ_ID, 5, 1, 2, TomiokaQ_DamageAgiBase, TomiokaQ_DamageAgiStep, TomiokaQ_Damage2StaticBase, TomiokaQ_Damage2StaticStep, T_Rad(TomiokaQ_DamageAoe) + T_Stun(TomiokaQ_Stun), T_Bonus("Combo W+Q", "Stun increased to " + FormatReal(TomiokaCombo_WQ_Stun) + " sec")).setPreviewChannel().setPreviewDirected().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_343_TomiokaW_ID takes nothing returns nothing
-        call SpellData.create(TomiokaW_ID, 5, 1, 2, TomiokaW_DamageAgiBase, TomiokaW_DamageAgiStep, TomiokaW_Damage2StaticBase, TomiokaW_Damage2StaticStep, T_Rad(TomiokaW_DamageAoe) + T_Push(TomiokaW_PushRange) + T_Slow(TomiokaW_Slow, TomiokaW_Duration), T_Bonus("Combo Q+W", "Knockback increased by " + I2S(R2I(TomiokaCombo_QW_PushRange)))).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(TomiokaW_ID, 5, 1, 2, TomiokaW_DamageAgiBase, TomiokaW_DamageAgiStep, TomiokaW_Damage2StaticBase, TomiokaW_Damage2StaticStep, T_Rad(TomiokaW_DamageAoe) + T_Push(TomiokaW_PushRange) + T_Slow(TomiokaW_Slow, TomiokaW_Duration), T_Bonus("Combo Q+W", "Knockback increased by " + I2S(R2I(TomiokaCombo_QW_PushRange)))).setPreviewChannel().setPreviewDirected().setDecor("40").addMech(T_PropS("Iframe", "up to " + FormatReal(TomiokaW_MaxDuration) + " sec (Hero Lv. " + I2S(TomiokaW_InvulHeroLevel) + "+)"))
     endfunction
 
     function WOS_UTB_Init_344_TomiokaE_ID takes nothing returns nothing
-        call SpellData.createSimple(TomiokaE_ID, 5, 4, 4, TomiokaE_DamageAtkBase, TomiokaE_DamageAtkStep, T_PropS("Hit Type", "Autoattack damage; each strike can trigger attack effects") + T_Rad(TomiokaE_DamageAoe) + "Strikes: <L:" + I2S(TomiokaE_AtkCountBase) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep)) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep*2)) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep*3)) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep*4)) + ">", T_Bonus("Combo Q+E", "Each strike stuns for " + FormatReal(TomiokaCombo_QE_Stun) + " sec|nCombo W+E: Strikes slow by " + I2S(TomiokaCombo_WE_Slow) + "% for " + I2S(TomiokaCombo_WE_SlowDuration) + " sec")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(TomiokaE_ID, 5, 4, 4, TomiokaE_DamageAtkBase, TomiokaE_DamageAtkStep, T_PropS("Hit Type", "Autoattack damage per strike; each strike can trigger attack effects") + T_Rad(TomiokaE_DamageAoe) + "Extra strike: +1 per " + I2S(Tomioka_G_EStacksPerHit) + " Flowing Water stacks|nStrikes: <L:" + I2S(TomiokaE_AtkCountBase) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep)) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep*2)) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep*3)) + "/" + I2S(IMinBJ(TomiokaE_AtkCountMax, TomiokaE_AtkCountBase+TomiokaE_AtkCountStep*4)) + ">", T_Bonus("Combo Q+E", "Each strike stuns for " + FormatReal(TomiokaCombo_QE_Stun) + " sec|nCombo W+E: Strikes slow by " + I2S(TomiokaCombo_WE_Slow) + "% for " + I2S(TomiokaCombo_WE_SlowDuration) + " sec")).setPreviewChannel().setPreviewDirected().setDecor("25").addMech(T_PropS("Iframe", "during the strike series"))
     endfunction
 
     function WOS_UTB_Init_345_TomiokaR_ID takes nothing returns nothing
-        call SpellData.createSimple(TomiokaR_ID, 5, 1, 2, TomiokaR_DamageAgiBase, TomiokaR_DamageAgiStep, T_Rad(TomiokaR_DamageAoe) + "Pulls enemies towards the center (Duration: 2.62 sec)", "").setPreviewChannel()
+        call SpellData.createSimple(TomiokaR_ID, 5, 1, 2, TomiokaR_DamageAgiBase, TomiokaR_DamageAgiStep, T_Rad(TomiokaR_DamageAoe) + "Pulls enemies towards the center (Duration: 2.62 sec)", "").setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_346_TomiokaT_ID takes nothing returns nothing
-        call SpellData.createSimple(TomiokaT_ID, 1, 2, 2, TomiokaT_DamageAgiBase, 0.0, T_Rad(TomiokaT_DamageAoe) + T_Push(350), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(TomiokaT_ID, 1, 2, 2, TomiokaT_DamageAgiBase, 0.0, T_Rad(TomiokaT_DamageAoe) + T_Push(350), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "until the final strike"))
     endfunction
 
     function WOS_UTB_Init_347_TomiokaF_ID takes nothing returns nothing
-        call SpellData.createSimple(TomiokaF_ID, 1, 2, 2, TomiokaF_DamageAgiBase, 0.0, T_Rad(TomiokaF_DamageAoe) + T_Dur("Duration", TomiokaF_Duration) + "Grants a Shield", "").setPreviewChannel()
+        call SpellData.createSimple(TomiokaF_ID, 1, 2, 2, TomiokaF_DamageAgiBase, 0.0, T_Rad(TomiokaF_DamageAoe) + T_Dur("Duration", TomiokaF_Duration) + "Grants a Shield", "").setPreviewChannel().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_348_TomiokaG_ID takes nothing returns nothing
-        call SpellData.createUtility(TomiokaG_ID, 1, "Passive|nCasting spells grants stacks (Max " + I2S(Tomioka_G_AddDamageMaxStacks) + ")|n" + T_Dur("Buff Duration", Tomioka_G_BuffDuration) + "When the buff expires, loses 1 stack|nEvery " + I2S(Tomioka_G_EStacksPerHit) + " stacks grants E one additional strike|n", T_Bonus("Bonus Damage", "Agility x " + FormatReal(Tomioka_G_AddDamageBase) + " + " + FormatReal(Tomioka_G_AddDamageStep) + " per additional stack"))
+        call SpellData.createUtility(TomiokaG_ID, 1, "Passive|nCasting spells grants stacks (Max " + I2S(Tomioka_G_AddDamageMaxStacks) + ")|n" + T_Dur("Buff Duration", Tomioka_G_BuffDuration) + "When the buff expires, loses 1 stack (never more) and the timer restarts|nEvery " + I2S(Tomioka_G_EStacksPerHit) + " stacks grants E one additional strike|n", T_Bonus("Bonus Damage", "Agility x " + FormatReal(Tomioka_G_AddDamageBase) + " + " + FormatReal(Tomioka_G_AddDamageStep) + " per additional stack"))
     endfunction
 
     function WOS_UTB_Init_349_Tomioka_ID takes nothing returns nothing
@@ -3738,23 +3835,23 @@ endif
         // ===================================
         // 30. Фрирен (Frieren_ID) -> Интеллект (3)
         // ===================================
-        call SpellData.create(FrierenQ_ID, 5, 2, 3, FrierenQ_DamageIntBase, FrierenQ_DamageIntStep, FrierenQ_Damage2StaticBase, FrierenQ_Damage2StaticStep, T_Rad(FrierenQ_DamageAoe) + T_Cast(FrierenQ_CastTime), T_Bonus("Morph (T)", "Replaced by Enhanced Zoltraak (Radius " + I2S(R2I(FrierenQ3_DamageAoe)) + ", Int x " + FormatReal(FrierenQ3_DamageIntBase) + " Damage)")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(FrierenQ_ID, 5, 2, 3, FrierenQ_DamageIntBase, FrierenQ_DamageIntStep, FrierenQ_Damage2StaticBase, FrierenQ_Damage2StaticStep, T_Rad(FrierenQ_DamageAoe) + T_Cast(FrierenQ_CastTime), T_Bonus("Morph (T)", "Replaced by Enhanced Zoltraak (Radius " + I2S(R2I(FrierenQ3_DamageAoe)) + ", Int x " + FormatReal(FrierenQ3_DamageIntBase) + " Damage)")).setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_351_FrierenW_ID takes nothing returns nothing
-        call SpellData.create(FrierenW_ID, 5, 2, 3, FrierenW_DamageIntBase, FrierenW_DamageIntStep, FrierenW_Damage2StaticBase, FrierenW_Damage2StaticStep, T_Rad(FrierenW_DamageAoe) + T_Stun(FrierenW_Stun), T_Bonus("Morph (T)", "Replaced by massive AoE strike (Radius " + I2S(R2I(FrierenW2_DamageAoe)) + ")")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(FrierenW_ID, 5, 2, 3, FrierenW_DamageIntBase, FrierenW_DamageIntStep, FrierenW_Damage2StaticBase, FrierenW_Damage2StaticStep, T_Rad(FrierenW_DamageAoe) + T_Stun(FrierenW_Stun), T_Bonus("Morph (T)", "Replaced by massive AoE strike (Radius " + I2S(R2I(FrierenW2_DamageAoe)) + ")")).setPreviewChannel().setPreviewDirected().setDecor("20 / 25")
     endfunction
 
     function WOS_UTB_Init_352_FrierenE_ID takes nothing returns nothing
-        call SpellData.create(FrierenE_ID, 5, 2, 3, FrierenE_DamageIntBase, FrierenE_DamageIntStep, FrierenE_Damage2StaticBase, FrierenE_Damage2StaticStep, T_Prop("Pillar Radius", FrierenE_DamageAoe) + T_Prop("Pillars", I2R(FrierenE_Columns)) + "Spawn Distance: 275 - 455|n" + T_Slow(FrierenE_Slow, FrierenE_Duration), T_Bonus("Morph (T)", "Spawn Distance 355 - 665, Pillar Radius increased by " + I2S(R2I(FrierenTE_DamageAoeIncrease)) + "% and deals + Int x " + FormatReal(FrierenTE_DamageIncrease) + " Damage")).setPreviewChannel()
+        call SpellData.create(FrierenE_ID, 5, 2, 3, FrierenE_DamageIntBase, FrierenE_DamageIntStep, FrierenE_Damage2StaticBase, FrierenE_Damage2StaticStep, T_Prop("Pillar Radius", FrierenE_DamageAoe) + T_Prop("Pillars", I2R(FrierenE_Columns)) + "Spawn Distance: 275 - 455|n" + T_Slow(FrierenE_Slow, FrierenE_Duration), T_Bonus("Morph (T)", "Spawn Distance 355 - 665, Pillar Radius increased by " + I2S(R2I(FrierenTE_DamageAoeIncrease)) + "% and deals + Int x " + FormatReal(FrierenTE_DamageIncrease) + " Damage")).setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_353_FrierenR_ID takes nothing returns nothing
-        call SpellData.createUtility(FrierenR_ID, 5, "Duration: 8 sec|n" + T_Prop("Cast Range", FrierenR_CloneRangeCast) + "Creates an illusion of Frieren that mirrors your spellcasts|nClone Damage: " + FormatReal(FrierenR_CloneDamageMultiplier1) + "%|nHeight of Magic Clone Damage: " + FormatReal(FrierenR_CloneDamageMultiplier2) + "%", T_Bonus("Morph (T)", "Replaced by a Golem drop (Radius " + I2S(R2I(FrierenTR_DamageAoe)) + ", Stun " + FormatReal(FrierenTR_Stun) + " sec, Golem Duration: " + FormatReal(FrierenTR_Duration) + " sec, Int x " + FormatReal(FrierenTR_DamageIntBase) + " Damage)")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createUtility(FrierenR_ID, 5, "Duration: 8 sec|n" + T_Prop("Clone Mirror Range", FrierenR_CloneRangeCast) + "Creates an illusion of Frieren that mirrors your spellcasts|nClone Damage: " + FormatReal(FrierenR_CloneDamageMultiplier1) + "%|nHeight of Magic Clone Damage: " + FormatReal(FrierenR_CloneDamageMultiplier2) + "%", T_Bonus("Morph (T)", "Replaced by a Golem drop (Radius " + I2S(R2I(FrierenTR_DamageAoe)) + ", Stun " + FormatReal(FrierenTR_Stun) + " sec, Golem Duration: " + FormatReal(FrierenTR_Duration) + " sec, Int x " + FormatReal(FrierenTR_DamageIntBase) + " Damage)")).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_354_FrierenT_ID takes nothing returns nothing
-        call SpellData.createSimple(FrierenT_ID, 1, 1, 3, FrierenT_DamageIntBase, 0.0, T_Rad(FrierenT_DamageAoe) + T_Dur("Duration", FrierenT_Duration) + "Reduces basic abilities cooldowns by " + FormatReal(FrierenT_ReduceCD) + " sec", T_Bonus("Height of Magic", "Enters mode, greatly enhancing all basic abilities")).setPreviewChannel()
+        call SpellData.createSimple(FrierenT_ID, 1, 1, 3, FrierenT_DamageIntBase, 0.0, T_Rad(FrierenT_DamageAoe) + T_Dur("Duration", FrierenT_Duration) + "Reduces basic abilities cooldowns by " + FormatReal(FrierenT_ReduceCD) + " sec", T_Bonus("Height of Magic", "Enters mode, greatly enhancing all basic abilities")).setPreviewChannel().setDecor("20 / 50").addMech(T_Invul(0.6))
     endfunction
 
     function WOS_UTB_Init_355_FrierenF_ID takes nothing returns nothing
@@ -3762,23 +3859,23 @@ endif
     endfunction
 
     function WOS_UTB_Init_356_FrierenG_ID takes nothing returns nothing
-        call SpellData.createUtility(FrierenG_ID, 1, T_Rad(FrierenG_DamageAoe) + "Consumes Magic Stacks to grant a protective buff|n" + T_Dur("Barrier Duration", FrierenG_ShieldDuration), "").setPreviewChannel()
+        call SpellData.createUtility(FrierenG_ID, 1, T_Rad(FrierenG_DamageAoe) + "Consumes Magic Stacks to grant a protective buff|n" + T_Dur("Barrier Duration", FrierenG_ShieldDuration), "").setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_357_FrierenQ2_ID takes nothing returns nothing
-        call SpellData.create(FrierenQ2_ID, 5, 2, 3, FrierenQ2_DamageIntBase, FrierenQ2_DamageIntStep, FrierenQ2_Damage2StaticBase, FrierenQ2_Damage2StaticStep, "Secondary Zoltraak attack", "").setPreviewChannel()
+        call SpellData.create(FrierenQ2_ID, 5, 2, 3, FrierenQ2_DamageIntBase, FrierenQ2_DamageIntStep, FrierenQ2_Damage2StaticBase, FrierenQ2_Damage2StaticStep, "Secondary Zoltraak attack", "").setPreviewChannel().setDecor("10")
     endfunction
 
     function WOS_UTB_Init_358_FrierenQ3_ID takes nothing returns nothing
-        call SpellData.create(FrierenQ3_ID, 5, 2, 3, FrierenQ3_DamageIntBase, FrierenQ3_DamageIntStep, FrierenQ3_Damage2StaticBase, FrierenQ3_Damage2StaticStep, T_Rad(FrierenQ3_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(FrierenQ3_ID, 5, 2, 3, FrierenQ3_DamageIntBase, FrierenQ3_DamageIntStep, FrierenQ3_Damage2StaticBase, FrierenQ3_Damage2StaticStep, T_Rad(FrierenQ3_DamageAoe), "").setPreviewChannel().setPreviewDirected().addMech(T_Invul(0.75))
     endfunction
 
     function WOS_UTB_Init_359_FrierenW2_ID takes nothing returns nothing
-        call SpellData.create(FrierenW2_ID, 5, 2, 3, FrierenW2_DamageIntBase, 0.0, FrierenW2_Damage2StaticBase, 0.0, T_Rad(FrierenW2_DamageAoe) + T_Dur("Orb Growth", FrierenW2_GrowTime) + "Stationary orb at the target point; deals damage only after it has formed.|n" + T_PropS("Hits per target", "Up to " + I2S(FrierenW2_MaxHits) + ", once per " + FormatReal(FrierenW2_HitWindow) + " sec"), T_Bonus("With Clone", "Creates one orb: +" + FormatReal(FrierenR_CloneDamageMultiplier2) + "% damage, double radius and lightning reach")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(FrierenW2_ID, 5, 2, 3, FrierenW2_DamageIntBase, 0.0, FrierenW2_Damage2StaticBase, 0.0, T_Rad(FrierenW2_DamageAoe) + T_Dur("Orb Growth", FrierenW2_GrowTime) + "Stationary orb at the target point; deals damage only after it has formed.|n" + T_PropS("Hits per target", "Up to " + I2S(FrierenW2_MaxHits) + ", once per " + FormatReal(FrierenW2_HitWindow) + " sec"), T_Bonus("With Clone", "Creates one orb: +" + FormatReal(FrierenR_CloneDamageMultiplier2) + "% damage, double radius and lightning reach")).setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_360_FrierenT2_ID takes nothing returns nothing
-        call SpellData.createSimple(FrierenT2_ID, 1, 2, 3, FrierenT2_DamageIntBase, 0.0, T_Rad(FrierenT2_DamageAoe) + T_Cast(FrierenT2_CastTime) + T_Dur("Effect Growth", FrierenT2_GrowTime) + T_Slow(FrierenT2_Slow, FrierenT2_SlowDuration), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(FrierenT2_ID, 1, 2, 3, FrierenT2_DamageIntBase, 0.0, T_Rad(FrierenT2_DamageAoe) + T_Cast(FrierenT2_CastTime) + T_Dur("Effect Growth", FrierenT2_GrowTime) + T_Slow(FrierenT2_Slow, FrierenT2_SlowDuration), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_361_FrierenTF_ID takes nothing returns nothing
@@ -3856,23 +3953,23 @@ endif
         // 32. Милим Нава (Milim_ID) -> Ловкость (2)
         // ===========================================================================
         // --- БАЗОВЫЕ СПОСОБНОСТИ ---
-        call SpellData.create(MilimQ_ID, 5, 1, 2, MilimQ_DamageAgiBase, MilimQ_DamageAgiStep, MilimQ_Damage2StaticBase, MilimQ_Damage2StaticStep, T_Prop("Dash Range", MilimQ_Range) + T_Rad(MilimQ_DamageAoe2) + T_Push(MilimQ_PushRange) + T_Dur("Knockback Duration", MilimQ_PushDuration), T_Bonus("True Form (T)", "+Agility x 1 damage") + T_Bonus("Passive thresholds", "Each reached passive damage threshold adds Agility x " + FormatReal(MilimQ_ThresholdAgiBonus) + " damage (up to Agility x " + FormatReal(MilimQ_ThresholdAgiBonus * 3.00) + ")")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(MilimQ_ID, 5, 1, 2, MilimQ_DamageAgiBase, MilimQ_DamageAgiStep, MilimQ_Damage2StaticBase, MilimQ_Damage2StaticStep, T_Prop("Dash Range", MilimQ_Range) + T_Rad(MilimQ_DamageAoe2) + T_Push(MilimQ_PushRange) + T_Dur("Knockback Duration", MilimQ_PushDuration), T_Bonus("True Form (T)", "+Agility x 1 damage") + T_Bonus("Passive thresholds", "Each reached passive damage threshold adds Agility x " + FormatReal(MilimQ_ThresholdAgiBonus) + " damage (up to Agility x " + FormatReal(MilimQ_ThresholdAgiBonus * 3.00) + ")")).setPreviewChannel().setPreviewDirected().setDecor("20 / 25")
     endfunction
 
     function WOS_UTB_Init_376_MilimW_ID takes nothing returns nothing
-        call SpellData.create(MilimW_ID, 5, 1, 2, MilimW_DamageAgiBase, MilimW_DamageAgiStep, MilimW_Damage2StaticBase, MilimW_Damage2StaticStep, T_Rad(MilimW_DamageAoe) + T_Push(MilimW_PushRange) + T_Dur("Knockback Duration", MilimW_PushTime) + T_Dur("W2 Window", MilimW_TimetoSwapAbi), T_Bonus("Ability Lv. 5", "Unlocks Drago Fear (W2) after landing") + T_Bonus("True Form (T)", "+Agility x 1 damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(MilimW_ID, 5, 1, 2, MilimW_DamageAgiBase, MilimW_DamageAgiStep, MilimW_Damage2StaticBase, MilimW_Damage2StaticStep, T_Rad(MilimW_DamageAoe) + T_Push(MilimW_PushRange) + T_Dur("Knockback Duration", MilimW_PushTime) + T_Dur("W2 Window", MilimW_TimetoSwapAbi), T_Bonus("Ability Lv. 5", "Unlocks Drago Fear (W2) after landing") + T_Bonus("True Form (T)", "+Agility x 1 damage")).setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_377_MilimE_ID takes nothing returns nothing
-        call SpellData.createSimple(MilimE_ID, 5, 2, 2, MilimE_DamageAgiBase, MilimE_DamageAgiStep, T_Rad(MilimE_DamageAoe) + T_PropS("Travel Range", "<L:" + FormatInt(MilimE_RangeBase) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep*2) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep*3) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep*4) + ">"), T_Bonus("True Form (T)", "+Agility x 1 damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MilimE_ID, 5, 2, 2, MilimE_DamageAgiBase, MilimE_DamageAgiStep, T_Rad(MilimE_DamageAoe) + T_PropS("Travel Range", "<L:" + FormatInt(MilimE_RangeBase) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep*2) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep*3) + "/" + FormatInt(MilimE_RangeBase+MilimE_RangeStep*4) + ">"), T_Bonus("True Form (T)", "+Agility x 1 damage")).setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_378_MilimR_ID takes nothing returns nothing
-        call SpellData.createSimple(MilimR_ID, 5, 2, 2, MilimR_DamageAgiBase, MilimR_DamageAgiStep, T_Rad(MilimR_DamageAoe) + T_Prop("Carry Radius", MilimR_CarryAoe) + T_Slow(I2R(MilimR_Slow), I2R(MilimR_SlowDuration)), T_Bonus("Projectile", "Enemies caught by the travelling star are carried toward its destination") + T_Bonus("True Form (T)", "+Agility x 1 damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MilimR_ID, 5, 2, 2, MilimR_DamageAgiBase, MilimR_DamageAgiStep, T_Rad(MilimR_DamageAoe) + T_Prop("Carry Radius", MilimR_CarryAoe) + T_Slow(I2R(MilimR_Slow), I2R(MilimR_SlowDuration)), T_Bonus("Projectile", "Enemies caught by the travelling star are carried toward its destination") + T_Bonus("True Form (T)", "+Agility x 1 damage")).setPreviewChannel().setPreviewDirected().setDecor("40").addMech(T_Invul(1.5))
     endfunction
 
     function WOS_UTB_Init_379_MilimT_ID takes nothing returns nothing
-        call SpellData.createUtility(MilimT_ID, 1, T_Dur("Duration", MilimT_Duration) + T_Prop("Bonus Max HP", I2R(MilimT_MaxHpBonus)) + T_Prop("HP Regen", MilimT_HpRegenAbi_Amount), T_Bonus("True Form", "Adds Agility x 1 damage to Q/W/W2/E/R and unlocks Drago Nova (T2)")).setPreviewChannel()
+        call SpellData.createUtility(MilimT_ID, 1, T_Dur("Duration", MilimT_Duration) + T_Prop("Bonus Max HP", I2R(MilimT_MaxHpBonus)) + T_Prop("HP Regen", MilimT_HpRegenAbi_Amount), T_Bonus("True Form", "Adds Agility x 1 damage to Q/W/W2/E/R and unlocks Drago Nova (T2)")).setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_380_MilimF_ID takes nothing returns nothing
@@ -3886,11 +3983,11 @@ endif
     function WOS_UTB_Init_382_MilimW2_ID takes nothing returns nothing
 
         // --- ДОПОЛНИТЕЛЬНЫЕ И СВЯЗАННЫЕ СПОСОБНОСТИ ---
-        call SpellData.createSimple(MilimW2_ID, 5, 2, 3, MilimW2_DamageAgiBase, MilimW2_DamageAgiStep, T_Rad(MilimW2_DamageAoe) + T_Slow(I2R(MilimW2_Slow), I2R(MilimW2_SlowDuration)) + T_Prop("Pull Distance", MilimW2_TightRange) + T_Dur("Pull Duration", MilimW2_TightDuration), T_Bonus("Drago Fear", "Pulls nearby enemies toward Milim") + T_Bonus("True Form (T)", "+Agility x 1 bonus damage")).setPreviewChannel()
+        call SpellData.createSimple(MilimW2_ID, 5, 2, 3, MilimW2_DamageAgiBase, MilimW2_DamageAgiStep, T_Rad(MilimW2_DamageAoe) + T_Slow(I2R(MilimW2_Slow), I2R(MilimW2_SlowDuration)) + T_Prop("Pull Distance", MilimW2_TightRange) + T_Dur("Pull Duration", MilimW2_TightDuration), T_Bonus("Drago Fear", "Pulls nearby enemies toward Milim") + T_Bonus("True Form (T)", "+Agility x 1 bonus damage")).setPreviewChannel().setDecor("35")
     endfunction
 
     function WOS_UTB_Init_383_MilimT2_ID takes nothing returns nothing
-        call SpellData.createSimple(MilimT2_ID, 1, 2, 2, MilimT2_DamageAgiBase, 0.0, T_Rad(MilimT2_DamageAoe) + T_Cast(MilimT2_ChargeTime) + T_Dur("Beam Duration", MilimT2_BeamDuration) + T_Prop("Beam Range", MilimT2_BeamRange) + T_Prop("Damage Ticks", I2R(MilimT2_DamageTicks)) + T_Prop("Lv. 35 AGI per threshold", MilimT2_ThresholdAgiBonus) + T_Slow(I2R(MilimT2_Slow), I2R(MilimT2_SlowDuration)), T_Bonus("Drago Nova", "Fires a steerable stardust beam; RMB changes its direction during the beam") + T_Bonus("Lv. 35", "Each reached passive damage threshold adds Agility x " + FormatReal(MilimT2_ThresholdAgiBonus) + " total damage")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MilimT2_ID, 1, 2, 2, MilimT2_DamageAgiBase, 0.0, T_Rad(MilimT2_DamageAoe) + T_Cast(MilimT2_ChargeTime) + T_Dur("Beam Duration", MilimT2_BeamDuration) + T_Prop("Beam Range", MilimT2_BeamRange) + T_Prop("Damage Ticks", I2R(MilimT2_DamageTicks)) + T_Prop("Lv. 35 AGI per threshold", MilimT2_ThresholdAgiBonus) + T_Slow(I2R(MilimT2_Slow), I2R(MilimT2_SlowDuration)), T_Bonus("Drago Nova", "Fires a steerable stardust beam; RMB changes its direction during the beam") + T_Bonus("Lv. 35", "Each reached passive damage threshold adds Agility x " + FormatReal(MilimT2_ThresholdAgiBonus) + " total damage")).setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(MilimT2_ChargeTime + MilimT2_BeamDuration))
     endfunction
 
     function WOS_UTB_Init_384_Milim_ID takes nothing returns nothing
@@ -3937,89 +4034,89 @@ endif
     function WOS_UTB_Init_392_Erza1Q_ID takes nothing returns nothing
 
         // --- ФОРМА 1: HEAVEN'S WHEEL (Q) ---
-        call SpellData.create(Erza1Q_ID, 5, 1, 2, Erza1Q_DamageAgiBase, Erza1Q_DamageAgiStep, Erza1Q_Damage2StaticBase, Erza1Q_Damage2StaticStep, T_Rad(Erza1Q_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(Erza1Q_ID, 5, 1, 2, Erza1Q_DamageAgiBase, Erza1Q_DamageAgiStep, Erza1Q_Damage2StaticBase, Erza1Q_Damage2StaticStep, T_Rad(Erza1Q_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_393_Erza1W_ID takes nothing returns nothing
-        call SpellData.create(Erza1W_ID, 5, 1, 2, Erza1W_DamageAgiBase, Erza1W_DamageAgiStep, Erza1W_Damage2StaticBase, Erza1W_Damage2StaticStep, T_Rad(Erza1W_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(Erza1W_ID, 5, 1, 2, Erza1W_DamageAgiBase, Erza1W_DamageAgiStep, Erza1W_Damage2StaticBase, Erza1W_Damage2StaticStep, T_Rad(Erza1W_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_394_Erza1E_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza1E_ID, 5, 2, 2, Erza1E_DamageAgiBase, Erza1E_DamageAgiStep, T_Rad(Erza1E_DamageAoe) + "Cooldown: <L:" + FormatReal(Erza1E_CD_TIME_Base) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step*2) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step*3) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step*4) + "> sec", T_Bonus("Passive", "Casting Q or W triggers an automatic magical explosion around Erza."))
+        call SpellData.createSimple(Erza1E_ID, 5, 2, 2, Erza1E_DamageAgiBase, Erza1E_DamageAgiStep, T_Rad(Erza1E_DamageAoe) + "Cooldown: <L:" + FormatReal(Erza1E_CD_TIME_Base) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step*2) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step*3) + "/" + FormatReal(Erza1E_CD_TIME_Base-Erza1E_CD_TIME_Step*4) + "> sec", T_Bonus("Passive", "Casting Q or W triggers an automatic magical explosion around Erza.")).setDecor("20")
     endfunction
 
     function WOS_UTB_Init_395_Erza1R_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza1R_ID, 5, 2, 2, Erza1R_DamageAgiBase, Erza1R_DamageAgiStep, T_Rad(Erza1R_DamageAoe) + T_Dur("Duration", Erza1R_Duration), "|cFFFF4500[Flame Zone]|r Deals damage every 1 sec.|n" + T_Bonus("Synergy", "Summons a Fire Element if Natsu or Gray are nearby.")).setPreviewChannel()
+        call SpellData.createSimple(Erza1R_ID, 5, 2, 2, Erza1R_DamageAgiBase, Erza1R_DamageAgiStep, T_Rad(Erza1R_DamageAoe) + T_Dur("Duration", Erza1R_Duration), "|cFFFF4500[Flame Zone]|r Deals damage every 1 sec.|n" + T_Bonus("Synergy", "Summons a Fire Element if Natsu or Gray are nearby.")).setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_396_Erza1T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza1T_ID, 1, 2, 2, Erza1T_DamageAgiBase, 0.0, T_Rad(Erza1T_DamageAoe) + T_Stun(Erza1T_Stun), T_Bonus("Flame Zone Combo", "If cast within R's zone, releases a phoenix dealing Agility x " + FormatReal(Erza1T2_DamageAgiBase) + " Damage.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza1T_ID, 1, 2, 2, Erza1T_DamageAgiBase, 0.0, T_Rad(Erza1T_DamageAoe) + T_Stun(Erza1T_Stun), T_Bonus("Flame Zone Combo", "If cast within R's zone, releases a phoenix dealing Agility x " + FormatReal(Erza1T2_DamageAgiBase) + " Damage.")).setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_397_Erza2Q_ID takes nothing returns nothing
 
         // --- ФОРМА 2: BLACK WING (W) ---
-        call SpellData.create(Erza2Q_ID, 5, 1, 2, Erza2Q_DamageAgiBase, Erza2Q_DamageAgiStep, Erza2Q_Damage2StaticBase, Erza2Q_Damage2StaticStep, T_Rad(Erza2Q_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(Erza2Q_ID, 5, 1, 2, Erza2Q_DamageAgiBase, Erza2Q_DamageAgiStep, Erza2Q_Damage2StaticBase, Erza2Q_Damage2StaticStep, T_Rad(Erza2Q_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_398_Erza2W_ID takes nothing returns nothing
-        call SpellData.createUtility(Erza2W_ID, 5, T_Rad(Erza2W_Aoe) + T_Push(Erza2W_PushDistance) + T_Dur("Jump Duration", Erza2W_DurationBase), "Applies Water debuff to enemies.|nGrants nearby allies Bonus Physical Resistance, Invisibility, and heals " + FormatReal(Erza2W_AllyBuffHealBase) + " HP over " + FormatReal(Erza2W_AllyBuffDurationBase) + " sec.").setPreviewChannel()
+        call SpellData.createUtility(Erza2W_ID, 5, T_Rad(Erza2W_Aoe) + T_Push(Erza2W_PushDistance) + T_Dur("Jump Duration", Erza2W_DurationBase), "Applies Water debuff to enemies.|nGrants nearby allies Bonus Physical Resistance, Invisibility, and heals " + FormatReal(Erza2W_AllyBuffHealBase) + " HP over " + FormatReal(Erza2W_AllyBuffDurationBase) + " sec.").setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_399_Erza2E_ID takes nothing returns nothing
-        call SpellData.createUtility(Erza2E_ID, 5, T_Rad(Erza2E_Aoe), "Applies Water debuff to enemies.").setPreviewChannel().setPreviewDirected()
+        call SpellData.createUtility(Erza2E_ID, 5, T_Rad(Erza2E_Aoe), "Applies Water debuff to enemies.").setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_400_Erza2R_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza2R_ID, 5, 1, 2, Erza2R_DamageAgiBase, Erza2R_DamageAgiStep, T_Rad(Erza2R_DamageAoe) + T_Prop("Dash Range", Erza2R_Range), "Applies Fire debuff to enemies.").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza2R_ID, 5, 1, 2, Erza2R_DamageAgiBase, Erza2R_DamageAgiStep, T_Rad(Erza2R_DamageAoe) + T_Prop("Dash Range", Erza2R_Range), "Applies Fire debuff to enemies.").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_401_Erza2T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza2T_ID, 1, 2, 2, Erza2T_DamageAgiBase, 0.0, T_Rad(Erza2T_DamageAoe), "Applies Water debuff to enemies.").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza2T_ID, 1, 2, 2, Erza2T_DamageAgiBase, 0.0, T_Rad(Erza2T_DamageAoe), "Applies Water debuff to enemies.").setPreviewChannel().setPreviewDirected().setDecor("70")
     endfunction
 
     function WOS_UTB_Init_402_Erza3Q_ID takes nothing returns nothing
 
         // --- ФОРМА 3: FLIGHT ARMOR (E) ---
-        call SpellData.create(Erza3Q_ID, 5, 2, 2, Erza3Q_DamageAgiBase, Erza3Q_DamageAgiStep, Erza3Q_Damage2StaticBase, Erza3Q_Damage2StaticStep, T_Rad(Erza3Q_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(Erza3Q_ID, 5, 2, 2, Erza3Q_DamageAgiBase, Erza3Q_DamageAgiStep, Erza3Q_Damage2StaticBase, Erza3Q_Damage2StaticStep, T_Rad(Erza3Q_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_403_Erza3W_ID takes nothing returns nothing
-        call SpellData.createUtility(Erza3W_ID, 5, T_Rad(Erza3W_Aoe) + "Area Duration: <L:" + FormatReal(Erza3W_AreaDurationBase) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep*2) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep*3) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep*4) + "> sec", "After " + FormatReal(Erza3W_AbilityDelay) + " sec, restores <L:" + FormatReal(Erza3W_ManarestoreBase) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep*2) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep*3) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep*4) + ">% Max Mana.|n|cFF00BFFFAura:|r Boosts allies' Speed, slows enemies, and summons a Lightning Elemental.").setPreviewChannel()
+        call SpellData.createUtility(Erza3W_ID, 5, T_Rad(Erza3W_Aoe) + "Area Duration: <L:" + FormatReal(Erza3W_AreaDurationBase) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep*2) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep*3) + "/" + FormatReal(Erza3W_AreaDurationBase+Erza3W_AreaDurationStep*4) + "> sec", "After " + FormatReal(Erza3W_AbilityDelay) + " sec, restores <L:" + FormatReal(Erza3W_ManarestoreBase) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep*2) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep*3) + "/" + FormatReal(Erza3W_ManarestoreBase+Erza3W_ManarestoreStep*4) + ">% Max Mana.|n|cFF00BFFFAura:|r Boosts allies' Speed, slows enemies, and summons a Lightning Elemental.").setPreviewChannel().setDecor("20 / 50")
     endfunction
 
     function WOS_UTB_Init_404_Erza3E_ID takes nothing returns nothing
-        call SpellData.createUtility(Erza3E_ID, 5, T_Rad(Erza3E_Aoe), T_Bonus("Mana Shield", "Grants Damage Immunity to nearby allies. Channeling breaks if Mana falls below " + FormatReal(Erza3E_ManaShieldOff) + "%.")).setPreviewChannel()
+        call SpellData.createUtility(Erza3E_ID, 5, T_Rad(Erza3E_Aoe), T_Bonus("Mana Shield", "Grants Damage Immunity to nearby allies. Channeling breaks if Mana falls below " + FormatReal(Erza3E_ManaShieldOff) + "%.")).setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_405_Erza3R_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza3R_ID, 5, 2, 2, Erza3R_DamageAgiBase, Erza3R_DamageAgiStep, T_Rad(Erza3R_DamageAoe) + T_Stun(Erza3R_Stun) + T_Dur("Duration", 2.12), "Deals damage every 1 sec.").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza3R_ID, 5, 2, 2, Erza3R_DamageAgiBase, Erza3R_DamageAgiStep, T_Rad(Erza3R_DamageAoe) + T_Stun(Erza3R_Stun) + T_Dur("Duration", 2.12), "Deals damage every 1 sec.").setPreviewChannel().setPreviewDirected().setDecor("50").addMech(T_Invul(2.12))
     endfunction
 
     function WOS_UTB_Init_406_Erza3T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza3T_ID, 1, 2, 2, Erza3T_DamageAgiBase, 0.0, T_Rad(Erza3T_DamageAoe) + T_Cast(Erza3T_CastTime) + T_Stun(Erza3T_Stun) + T_Push(Erza3T_PushDistance), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza3T_ID, 1, 2, 2, Erza3T_DamageAgiBase, 0.0, T_Rad(Erza3T_DamageAoe) + T_Cast(Erza3T_CastTime) + T_Stun(Erza3T_Stun) + T_Push(Erza3T_PushDistance), "").setPreviewChannel().setPreviewDirected().setDecor("80 / 100")
     endfunction
 
     function WOS_UTB_Init_407_Erza4Q_ID takes nothing returns nothing
 
         // --- ФОРМА 4: LIGHTNING EMPRESS (R) / ELEMENTAL SWORDS ---
-        call SpellData.create(Erza4Q_ID, 5, 1, 2, Erza4Q_DamageAgiBase, Erza4Q_DamageAgiStep, Erza4Q_Damage2StaticBase, Erza4Q_Damage2StaticStep, T_Rad(Erza4Q_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(Erza4Q_ID, 5, 1, 2, Erza4Q_DamageAgiBase, Erza4Q_DamageAgiStep, Erza4Q_Damage2StaticBase, Erza4Q_Damage2StaticStep, T_Rad(Erza4Q_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_408_Erza4W_ID takes nothing returns nothing
-        call SpellData.create(Erza4W_ID, 5, 1, 2, Erza4W_DamageAgiBase, Erza4W_DamageAgiStep, Erza4W_DamageStatic, 0.0, T_Rad(Erza4W_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(Erza4W_ID, 5, 1, 2, Erza4W_DamageAgiBase, Erza4W_DamageAgiStep, Erza4W_DamageStatic, 0.0, T_Rad(Erza4W_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("40")
     endfunction
 
     function WOS_UTB_Init_409_Erza4E_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza4E_ID, 5, 1, 2, Erza4E_DamageAgiFastBase, Erza4E_DamageAgiFastStep, T_Rad(Erza4E_DamageAoe) + "Stun: " + FormatReal(Erza4E_Stun) + " sec per tick", T_PropS("Iframe", "at 3 stacks") + T_Bonus("Chargeable", "3 Stacks: Casts instantly and deals Agility x <L:" + FormatReal(Erza4E_DamageAgiLongBase) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep*2) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep*3) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep*4) + ">.")).setPreviewChannel()
+        call SpellData.createSimple(Erza4E_ID, 5, 1, 2, Erza4E_DamageAgiFastBase, Erza4E_DamageAgiFastStep, T_Rad(Erza4E_DamageAoe) + "Stun: " + FormatReal(Erza4E_Stun) + " sec per tick", T_PropS("Iframe", "at 3 stacks") + T_Bonus("Chargeable", "3 Stacks: Casts instantly and deals Agility x <L:" + FormatReal(Erza4E_DamageAgiLongBase) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep*2) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep*3) + "/" + FormatReal(Erza4E_DamageAgiLongBase+Erza4E_DamageAgiLongStep*4) + ">.")).setPreviewChannel().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_410_Erza4R_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza4R_ID, 5, 2, 2, Erza4R_DamageAgiBase, Erza4R_DamageAgiStep, T_Rad(Erza4R_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza4R_ID, 5, 2, 2, Erza4R_DamageAgiBase, Erza4R_DamageAgiStep, T_Rad(Erza4R_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("100")
     endfunction
 
     function WOS_UTB_Init_411_Erza4T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza4T_ID, 1, 2, 2, Erza4T_DamageAgiBase, 0.0, T_Rad(Erza4T_DamageAoe) + T_Stun(Erza4T_Stun), T_Bonus("Benihizakura Buff", "Duration: " + FormatReal(Erza4TT_Duration) + " sec. Adds Agility x " + FormatReal(Erza4TT_AdditionalAgiDmgPerAtk) + " Magical Damage to auto-attacks.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza4T_ID, 1, 2, 2, Erza4T_DamageAgiBase, 0.0, T_Rad(Erza4T_DamageAoe) + T_Stun(Erza4T_Stun), T_Bonus("Benihizakura Buff", "Duration: " + FormatReal(Erza4TT_Duration) + " sec. Adds Agility x " + FormatReal(Erza4TT_AdditionalAgiDmgPerAtk) + " Magical Damage to auto-attacks.")).setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(1.35))
     endfunction
 
     function WOS_UTB_Init_412_Erza4F_ID takes nothing returns nothing
@@ -4029,71 +4126,71 @@ endif
     function WOS_UTB_Init_413_Erza5Q_ID takes nothing returns nothing
 
         // --- ФОРМА 5: NAKAGAMI (T) ---
-        call SpellData.createSimple(Erza5Q_ID, 1, 1, 2, Erza5Q_DamageAgiBase, 0.0, T_Rad(Erza5Q_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza5Q_ID, 1, 1, 2, Erza5Q_DamageAgiBase, 0.0, T_Rad(Erza5Q_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_414_Erza5W_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza5W_ID, 1, 1, 2, Erza5W_DamageAgiBase, 0.0, T_Rad(Erza5W_DamageAoe) + T_Prop("Sword Flight Distance", Erza5W_Range), "").setPreviewChannel()
+        call SpellData.createSimple(Erza5W_ID, 1, 1, 2, Erza5W_DamageAgiBase, 0.0, T_Rad(Erza5W_DamageAoe) + T_Prop("Sword Flight Distance", Erza5W_Range), "").setPreviewChannel().setDecor("50").addMech(T_Invul(2.1))
     endfunction
 
     function WOS_UTB_Init_415_Erza5E_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza5E_ID, 1, 2, 2, Erza5E_DamageAgiBase, 0.0, T_Rad(Erza5E_DamageAoe) + T_Cast(Erza5E_CastTime), T_Bonus("Nakagami Shield", "Grants Damage Immunity.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza5E_ID, 1, 2, 2, Erza5E_DamageAgiBase, 0.0, T_Rad(Erza5E_DamageAoe) + T_Cast(Erza5E_CastTime), T_Bonus("Nakagami Shield", "Grants Damage Immunity.")).setPreviewChannel().setPreviewDirected().setDecor("80")
     endfunction
 
     function WOS_UTB_Init_416_Erza5R_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza5R_ID, 1, 2, 2, Erza5R_DamageAgiBase, 0.0, T_Rad(Erza5R_DamageAoe) + T_Cast(Erza5R_CastTime) + T_Dur("Sword Barrage", 2.1), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza5R_ID, 1, 2, 2, Erza5R_DamageAgiBase, 0.0, T_Rad(Erza5R_DamageAoe) + T_Cast(Erza5R_CastTime) + T_Dur("Sword Barrage", 2.1), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_417_Erza5T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza5T_ID, 1, 1, 2, Erza5T_DamageAgiBase, 0.0, T_Rad(Erza5T_DamageAoe) + T_Stun(Erza5T_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza5T_ID, 1, 1, 2, Erza5T_DamageAgiBase, 0.0, T_Rad(Erza5T_DamageAoe) + T_Stun(Erza5T_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "1.83 sec (Erza and the target)"))
     endfunction
 
     function WOS_UTB_Init_418_Erza5F_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza5F_ID, 1, 1, 2, Erza5F_DamageAgiBase, 0.0, T_Rad(Erza5F_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza5F_ID, 1, 1, 2, Erza5F_DamageAgiBase, 0.0, T_Rad(Erza5F_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_419_Erza6Q_ID takes nothing returns nothing
 
         // --- ФОРМА 6: PURGATORY (G1) ---
-        call SpellData.createSimple(Erza6Q_ID, 1, 1, 2, Erza6Q_DamageAgiBase, 0.0, T_Rad(Erza6Q_DamageAoe) + T_Prop("Dash Range", Erza6Q_Range), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza6Q_ID, 1, 1, 2, Erza6Q_DamageAgiBase, 0.0, T_Rad(Erza6Q_DamageAoe) + T_Prop("Dash Range", Erza6Q_Range), "").setPreviewChannel().setPreviewDirected().setDecor("20 / 50")
     endfunction
 
     function WOS_UTB_Init_420_Erza6W_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza6W_ID, 1, 1, 2, Erza6W_DamageAgiBase, 0.0, T_Rad(Erza6W_DamageAoe), "").setPreviewChannel()
+        call SpellData.createSimple(Erza6W_ID, 1, 1, 2, Erza6W_DamageAgiBase, 0.0, T_Rad(Erza6W_DamageAoe), "").setPreviewChannel().setDecor("100").addMech(T_Invul(0.51))
     endfunction
 
     function WOS_UTB_Init_421_Erza6E_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza6E_ID, 1, 1, 2, Erza6E_DamageAgiBase, 0.0, T_Rad(Erza6E_DamageAoe), T_Bonus("Passive", "Automatically triggers when an enemy enters " + I2S(R2I(Erza6E_RangePassiveWork)) + " range.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza6E_ID, 1, 1, 2, Erza6E_DamageAgiBase, 0.0, T_Rad(Erza6E_DamageAoe), T_Bonus("Passive", "Automatically triggers when an enemy enters " + I2S(R2I(Erza6E_RangePassiveWork)) + " range.")).setPreviewChannel().setPreviewDirected().setDecor("50").addMech(T_PropS("Iframe", "0.51 sec (Erza and the target)"))
     endfunction
 
     function WOS_UTB_Init_422_Erza6R_ID takes nothing returns nothing
-        call SpellData.createUtility(Erza6R_ID, 1, T_Rad(Erza6R_Aoe) + T_Silence(Erza6R_Silence), "").setPreviewChannel()
+        call SpellData.createUtility(Erza6R_ID, 1, T_Rad(Erza6R_Aoe) + T_Silence(Erza6R_Silence), "").setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_423_Erza6T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza6T_ID, 1, 1, 2, Erza6T_DamageAgiBase, 0.0, T_Rad(Erza6T_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza6T_ID, 1, 1, 2, Erza6T_DamageAgiBase, 0.0, T_Rad(Erza6T_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(2.01))
     endfunction
 
     function WOS_UTB_Init_424_Erza7Q_ID takes nothing returns nothing
 
         // --- ФОРМА 7: CLEAR HEART CLOTHING (G2) ---
-        call SpellData.createSimple(Erza7Q_ID, 1, 2, 2, Erza7Q_DamageAgiBase, 0.0, T_Rad(Erza7Q_DamageAoe) + T_Prop("Dash Range", Erza7Q_Range) + T_Push(Erza7Q_PushRange), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza7Q_ID, 1, 2, 2, Erza7Q_DamageAgiBase, 0.0, T_Rad(Erza7Q_DamageAoe) + T_Prop("Dash Range", Erza7Q_Range) + T_Push(Erza7Q_PushRange), "").setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_425_Erza7W_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza7W_ID, 1, 2, 2, Erza7W_DamageAgiBase, 0.0, T_Rad(Erza7W_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza7W_ID, 1, 2, 2, Erza7W_DamageAgiBase, 0.0, T_Rad(Erza7W_DamageAoe), "").setPreviewChannel().setPreviewDirected().setDecor("50 / 100")
     endfunction
 
     function WOS_UTB_Init_426_Erza7E_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza7E_ID, 1, 2, 2, Erza7E_DamageAgiBase, 0.0, T_Rad(Erza7E_DamageAoe) + T_Stun(1.50), T_Bonus("Passive", "Automatically triggers when an enemy enters " + I2S(R2I(Erza7E_RangePassiveWork)) + " range.")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza7E_ID, 1, 2, 2, Erza7E_DamageAgiBase, 0.0, T_Rad(Erza7E_DamageAoe) + T_Stun(1.50), T_Bonus("Passive", "Automatically triggers when an enemy enters " + I2S(R2I(Erza7E_RangePassiveWork)) + " range.")).setPreviewChannel().setPreviewDirected().setDecor("40").addMech(T_PropS("Iframe", "up to 1.2 sec"))
     endfunction
 
     function WOS_UTB_Init_427_Erza7R_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza7R_ID, 1, 2, 2, Erza7R_DamageAgiBase, 0.0, T_Rad(Erza7R_Aoe) + T_Push(Erza7R_PushRange), "Restores " + I2S(R2I(Erza7R_ManaRestore)) + "% Max Mana.").setPreviewChannel()
+        call SpellData.createSimple(Erza7R_ID, 1, 2, 2, Erza7R_DamageAgiBase, 0.0, T_Rad(Erza7R_Aoe) + T_Push(Erza7R_PushRange), "Restores " + I2S(R2I(Erza7R_ManaRestore)) + "% Max Mana.").setPreviewChannel().setDecor("20").addMech(T_Invul(2.11))
     endfunction
 
     function WOS_UTB_Init_428_Erza7T_ID takes nothing returns nothing
-        call SpellData.createSimple(Erza7T_ID, 1, 2, 2, Erza7T_DamageAgiBase, 0.0, T_Rad(Erza7T_DamageAoe) + T_Stun(Erza7T_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(Erza7T_ID, 1, 2, 2, Erza7T_DamageAgiBase, 0.0, T_Rad(Erza7T_DamageAoe) + T_Stun(Erza7T_Stun), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_PropS("Iframe", "up to 2.01 sec"))
     endfunction
 
     function WOS_UTB_Init_429_Erza_ID takes nothing returns nothing
@@ -4220,11 +4317,11 @@ endif
         // ===================================
         // 7. Годжо Сатору (Gojo_ID) -> Интеллект (3)
         // ===================================
-        call SpellData.create(GojoQ_ID, 5, 1, 3, GojoQ_DamageIntBase, GojoQ_DamageIntStep, GojoQ_Damage2StaticBase, GojoQ_Damage2StaticStep, "Radius: <L:" + I2S(R2I(GojoQ_DamageAoe)) + "/" + I2S(R2I(GojoQ_DamageAoe)) + "/" + I2S(R2I(GojoQLvl2_DamageAoe)) + "/" + I2S(R2I(GojoQLvl2_DamageAoe)) + "/" + I2S(R2I(GojoQLvl3_DamageAoe)) + ">|n" + T_Push(GojoQ_PushRange), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(GojoQ_ID, 5, 1, 3, GojoQ_DamageIntBase, GojoQ_DamageIntStep, GojoQ_Damage2StaticBase, GojoQ_Damage2StaticStep, "Radius: <L:" + I2S(R2I(GojoQ_DamageAoe)) + "/" + I2S(R2I(GojoQ_DamageAoe)) + "/" + I2S(R2I(GojoQLvl2_DamageAoe)) + "/" + I2S(R2I(GojoQLvl2_DamageAoe)) + "/" + I2S(R2I(GojoQLvl3_DamageAoe)) + ">|n" + T_Push(GojoQ_PushRange), "").setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_454_GojoW_ID takes nothing returns nothing
-        call SpellData.create(GojoW_ID, 5, 2, 3, GojoW_DamageIntBase, GojoW_DamageIntStep, GojoW_Damage2StaticBase, GojoW_Damage2StaticStep, "Radius: <L:" + I2S(R2I(GojoW_DamageAoe)) + "/" + I2S(R2I(GojoW_DamageAoe)) + "/" + I2S(R2I(GojoWLvl2_DamageAoe)) + "/" + I2S(R2I(GojoWLvl2_DamageAoe)) + "/" + I2S(R2I(GojoWLvl3_DamageAoe)) + ">|n" + T_Push(GojoW_PushRange), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(GojoW_ID, 5, 2, 3, GojoW_DamageIntBase, GojoW_DamageIntStep, GojoW_Damage2StaticBase, GojoW_Damage2StaticStep, "Radius: <L:" + I2S(R2I(GojoW_DamageAoe)) + "/" + I2S(R2I(GojoW_DamageAoe)) + "/" + I2S(R2I(GojoWLvl2_DamageAoe)) + "/" + I2S(R2I(GojoWLvl2_DamageAoe)) + "/" + I2S(R2I(GojoWLvl3_DamageAoe)) + ">|n" + T_Push(GojoW_PushRange), "").setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100").addMech(T_PropS("Iframe", "1.59 sec (Lv. 5)"))
     endfunction
 
     function WOS_UTB_Init_455_GojoE_ID takes nothing returns nothing
@@ -4232,11 +4329,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_456_GojoR_ID takes nothing returns nothing
-        call SpellData.createSimple(GojoR_ID, 5, 2, 3, GojoR_DamageIntFirst, GojoR_DamageIntFirst, T_Rad(GojoR_DamageAoe) + "Duration: <L:" + FormatReal(GojoR_DurationBase) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep*2) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep*3) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep*4) + "> sec|n" + T_Stun(GojoR_StunTime) + "Tick Damage: Intelligence x <L:" + FormatReal(GojoR_DamageIntBase) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep*2) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep*3) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep*4) + "> every 1.8 sec", T_Bonus("Lv. 35", "+" + I2S(R2I(GojoR_35lvl_AddAoe)) + " Radius")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(GojoR_ID, 5, 2, 3, GojoR_DamageIntFirst, GojoR_DamageIntFirst, T_Rad(GojoR_DamageAoe) + "Duration: <L:" + FormatReal(GojoR_DurationBase) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep*2) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep*3) + "/" + FormatReal(GojoR_DurationBase+GojoR_DurationStep*4) + "> sec|n" + T_Stun(GojoR_StunTime) + "Tick Damage: Intelligence x <L:" + FormatReal(GojoR_DamageIntBase) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep*2) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep*3) + "/" + FormatReal(GojoR_DamageIntBase+GojoR_DamageIntStep*4) + "> every 1.8 sec", T_Bonus("Lv. 35", "+" + I2S(R2I(GojoR_35lvl_AddAoe)) + " Radius")).setPreviewChannel().setPreviewDirected().setDecor("50 / 100").addMech(T_Invul(1.5))
     endfunction
 
     function WOS_UTB_Init_457_GojoT_ID takes nothing returns nothing
-        call SpellData.createSimple(GojoT_ID, 1, 2, 3, GojoT_DamageIntBase, 0.0, T_Rad(GojoT_DamageAoe) + T_Push(GojoT_PushRange), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(GojoT_ID, 1, 2, 3, GojoT_DamageIntBase, 0.0, T_Rad(GojoT_DamageAoe) + T_Push(GojoT_PushRange), "").setPreviewChannel().setPreviewDirected().setDecor("100").addMech(T_Invul(4.89))
     endfunction
 
     function WOS_UTB_Init_458_GojoF_ID takes nothing returns nothing
@@ -4248,7 +4345,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_460_GojoW2_ID takes nothing returns nothing
-        call SpellData.create(GojoW2_ID, 1, 2, 3, GojoW_DamageIntBase + (GojoW_DamageIntStep * 6.0), 0.0, GojoW_Damage2StaticBase + (GojoW_Damage2StaticStep * 5.0), 0.0, T_Rad(GojoWLvl3_DamageAoe), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.create(GojoW2_ID, 1, 2, 3, GojoW_DamageIntBase + (GojoW_DamageIntStep * 6.0), 0.0, GojoW_Damage2StaticBase + (GojoW_Damage2StaticStep * 5.0), 0.0, T_Rad(GojoWLvl3_DamageAoe), "").setPreviewChannel().setPreviewDirected().addMech(T_Invul(1.2))
     endfunction
 
     function WOS_UTB_Init_461_GojoE2_ID takes nothing returns nothing
@@ -4327,7 +4424,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_477_BambiettaT2_ID takes nothing returns nothing
-        call SpellData.createSimple(BambiettaT2_ID, 1, 2, 2, BambiettaTT_DamageAgiBase, 0.0, T_RadExp(BambiettaTT_DamageAoe, BambiettaTT_DamageAoe2) + T_Dur("Duration", BambiettaTT_Duration) + "Vulnerable during takeoff; invulnerable from 0.9 sec until landing.|n" + T_Prop("Explosions", 21), T_Bonus("Form", "|cffFF0000Vollstandig Form|r")).setDecor(T_Decor(BambiettaTT_DecorDamage)).setPreviewChannel()
+        call SpellData.createSimple(BambiettaT2_ID, 1, 2, 2, BambiettaTT_DamageAgiBase, 0.0, T_RadExp(BambiettaTT_DamageAoe, BambiettaTT_DamageAoe2) + T_Dur("Duration", BambiettaTT_Duration) + T_PropS("Iframe", FormatReal(BambiettaTT_Duration - 0.9) + " sec (from 0.9 sec until landing)") + T_Prop("Explosions", 21), T_Bonus("Form", "|cffFF0000Vollstandig Form|r")).setDecor(T_Decor(BambiettaTT_DecorDamage)).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_478_Bambietta_ID takes nothing returns nothing
@@ -4361,7 +4458,7 @@ endif
 
     // One job per ability: a single Frostnova job exceeded the op limit and skipped T/F/HeroData.
     function WOS_UTB_Init_484_FrostnovaQ_ID takes nothing returns nothing
-        call SpellData.create(FrostnovaQ_ID, 5, 2, 3, FrostnovaQ_DamageIntBase, FrostnovaQ_DamageIntStep, FrostnovaQ_DamageStatic, 0.0, T_Rad(FrostnovaQ_Aoe) + T_Dur("Between Throws", FrostnovaQ_UseCooldown) + T_Stun(FrostnovaQ_Stun) + T_PropS("Charges", "2/2/4/4/6") + T_PropS("Recharge", "<L:17/16/15/14/13> sec"), T_Bonus("Hero Lv. 35", "+150 range.") + T_Bonus("Winter's Scar", "Pierces enemies, +" + I2S(R2I((FrostnovaTQ_SpeedMultiplier - 1.0) * 100.0 + 0.5)) + "% speed.")).setDecor(T_Decor(FrostnovaQ_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(FrostnovaQ_ID, 5, 2, 3, FrostnovaQ_DamageIntBase, FrostnovaQ_DamageIntStep, FrostnovaQ_DamageStatic, 0.0, T_Rad(FrostnovaQ_Aoe) + T_Dur("Between Throws", FrostnovaQ_UseCooldown) + T_Stun(FrostnovaQ_Stun) + T_PropS("Charges", "<L:2/3/4/5/6>") + T_Dur("Recharge", FrostnovaQ_Recharge), T_Bonus("Hero Lv. 35", "+150 range.") + T_Bonus("Winter's Scar", "Pierces enemies, +" + I2S(R2I((FrostnovaTQ_SpeedMultiplier - 1.0) * 100.0 + 0.5)) + "% speed.")).setDecor(T_Decor(FrostnovaQ_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_485_FrostnovaW_ID takes nothing returns nothing
@@ -4395,6 +4492,78 @@ endif
 
     function WOS_UTB_Init_492_FrierenTR_ID takes nothing returns nothing
         call SpellData.createAlt(FrierenR_ID, 1, 5, 1, 3, FrierenTR_DamageIntBase, 0.0, 0.0, 0.0, T_Rad(FrierenTR_DamageAoe) + T_Stun(FrierenTR_Stun) + T_Dur("Golem Duration", FrierenTR_Duration), "Drops a golem at the target point. Impact deals physical damage and stuns enemies. The golem remains as a summon; it does not mirror Frieren's spells.").setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    // Altair (Re:Creators): one job per ability (op limit).
+    function WOS_UTB_Init_494_AltairQ_ID takes nothing returns nothing
+        call SpellData.create(AltairQ_ID, 5, 1, 3, AltairQ_DamageIntBase, AltairQ_DamageIntStep, AltairQ_DamageStatic, AltairQ_DamageStaticStep, T_Rad(AltairQ_Aoe) + T_Stun(AltairQ_Stun), "Physical damage is the total of the burst (4 pulses).").setDecor(T_Decor(AltairQ_Decor)).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_495_AltairW_ID takes nothing returns nothing
+        call SpellData.create(AltairW_ID, 5, 1, 3, AltairW_DamageIntBase, AltairW_DamageIntStep, AltairW_DamageStatic, AltairW_DamageStaticStep, T_PropS("Shield Break", "4 sec"), T_Bonus("Ally", "Shield blocks one hit of " + FormatInt(AltairW_ShieldMinDamage) + "+ for 3 sec; heals INT x <L:1/1.25/1.5/1.75/2> over <L:3/4/5/6/7> sec. Enemies hitting the ally take INT x <L:1/2/3/4/5> physical damage from falling blades.") + T_Bonus("Hero Lv. " + I2S(AltairW_SelfShieldLevel), "Altair also gains the shield, whether W targets an ally or an enemy.") + T_Bonus("Hero Lv. 35", "Shield Break +3 sec (7 sec). Enemy is Erased for " + FormatReal(AltairW_EnhancedTime) + " sec: positive buffs are removed constantly.")).setDecor(T_Decor(AltairW_Decor)).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_496_AltairE_ID takes nothing returns nothing
+        call SpellData.createSimple(AltairE_ID, 5, 2, 3, AltairE_DamageIntBase, AltairE_DamageIntStep, T_Rad(AltairE_Aoe) + T_PropS("Hero cooldowns", "-" + FormatInt(AltairE_CooldownReduction) + " sec"), "Restores destroyed decorations and a derailed round-end train in the area.").setPreviewChannel()
+    endfunction
+
+    function WOS_UTB_Init_497_AltairR_ID takes nothing returns nothing
+        call SpellData.createSimple(AltairR_ID, 5, 1, 3, 1.0, 0.5, T_Rad(AltairR_Aoe) + T_PropS("Copies", "<L:3/4/5/6/7>") + T_Prop("Throw range", AltairR_FlightRange) + T_Dur("Copies kept", AltairR_Window) + T_Dur("Cooldown after volley", AltairR_Cooldown), "Phys. damage above: each copy in flight hits an enemy once and carries it to the blast." + T_Bonus("Explosion", "100 / 200 / 200 / 400 by object size + INT x " + FormatReal(AltairR_DamageInt) + " physical damage and a stun. Barrels, hydrants, vending machines and cars explode too (red barrel x1.5); barrel + vending machine = Overload.") + T_Bonus("Nothing to copy", FormatInt(AltairR_EmptyCooldown) + " sec cooldown.") + T_Bonus("Hero Lv. 35", "Can copy the round-end train: x" + FormatReal(AltairR_TrainRangeMult) + " range; its blast deals only the train's pure damage (no physical) and applies Overload.")).setDecor(T_Decor(AltairR_DecorSmall) + " (buildings, train: " + T_Decor(AltairR_DecorHeavy) + ")").setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_498_AltairT_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairT_ID, 1, T_PropS("Units", "up to " + I2S(AltairT_MaxMembers)) + T_Rad(AltairT_Aoe) + T_Prop("Pull range", AltairT_EscapeRadius) + T_Dur("Duration", AltairT_Duration) + T_Dur("Portal grows", AltairT_GrowTime) + T_Silence(AltairT_SilenceTime) + T_Slow(AltairT_SlowPercent, AltairT_SlowTime), "Every " + FormatReal(AltairT_PulsePeriod) + " sec the open portal silences and slows enemies under it that are not silenced; allies under it get the Fate Reconstruction buff instead (no silence or slow). Any unit silenced, slowed or with that buff within " + FormatInt(R2I(AltairT_EscapeRadius)) + " range is pulled toward the portal for " + FormatReal(AltairT_PullTime) + " sec (never through it) and blinked into the realm; allies walking away from the portal are not pulled; with all places taken allies get no buff; escaping beyond " + FormatInt(R2I(AltairT_EscapeRadius)) + " or dashing/jumping away cancels the pull and removes these effects; the portal ignores that unit for " + R2SW(AltairT_EscapeGrace, 1, 1) + " sec. If all of them are removed (dispel), the pull stops and waits for a new one. Units cannot simply walk in: only pulled units enter." + T_Bonus("Relocate (T2)", "While the realm is open, T becomes Relocate Portal: no cooldown, any distance, only inside the Arena; the old portal fades in " + FormatReal(AltairT_RelocateFade) + " sec, the new one appears in " + FormatReal(AltairT2_AppearTime) + " sec.") + T_Bonus("Close (G)", "Ends the realm early.") + T_Bonus("Hero Lv. 35", "+" + FormatInt(AltairT_DurationLevel35) + " sec (" + FormatInt(AltairT_Duration + AltairT_DurationLevel35) + " sec).")).setDecor(T_Decor(AltairT_Decor) + " / sec")
+    endfunction
+
+    function WOS_UTB_Init_499_AltairF_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairF_ID, 1, T_Prop("Blocks a hit above", AltairF_MinDamage) + T_PropS("Swords", I2S(AltairF_Swords)) + T_Dur("Duration", AltairF_Duration), T_Bonus("Sword stacks", "From hero level " + I2S(AltairSF_StackStartLevel) + ": +1 every 7 / 6 / 5 / 4 / 3 sec (hero level 12 / 18 / 25 / 30 / 35), +" + I2S(AltairSF_DeathStacks) + " per hero death, +" + I2S(AltairSF_UnitDeathStacks) + " per unit death. Max: hero level + " + I2S(AltairSF_StackBonus) + "."))
+    endfunction
+
+    function WOS_UTB_Init_500_AltairG_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairG_ID, 1, T_PropS("Requires", I2S(AltairG_RequiredStacks) + " sword stacks") + T_PropS("On entry", "+" + I2S(AltairG_EnterStacks) + " sword stacks") + T_Dur("Form lock", Altair_SwitchLock), "")
+    endfunction
+
+    function WOS_UTB_Init_501_AltairSQ_ID takes nothing returns nothing
+        call SpellData.create(AltairSQ_ID, 5, 1, 3, AltairSQ_DamageIntBase, AltairSQ_DamageIntStep, AltairSQ_DamageStatic, 0.0, T_PropS("Cost", I2S(AltairSQ_Cost) + " sword stacks"),"Physical spell. Every hit also triggers attack effects as a hit for " + FormatReal(AltairSQ_OnHitAtk) + " x attack (bonus damage).").setDecor(T_Decor(AltairSQ_Decor)).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_502_AltairSW_ID takes nothing returns nothing
+        call SpellData.create(AltairSW_ID, 5, 1, 3, AltairGW_DamageIntBase, AltairGW_DamageIntStep, AltairGW_DamageStatic, 0.0, T_PropS("Cost", I2S(AltairSW_Cost) + " sword stacks") + T_PropS("Swords", I2S(AltairGW_Swords)) + T_Rad(AltairGW_Aoe2) + T_Stun(AltairGW_Stun) + T_PropS("Sword Flight", "<L:1000/1100/1200/1300/1400>"), "Physical damage per sword. The first sword on each target triggers attack effects as a hit for " + FormatReal(AltairGW_OnHitAtk) + " x attack (bonus damage).").setDecor(T_Decor(AltairGW_ExplosionDecor)).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_503_AltairSE_ID takes nothing returns nothing
+        call SpellData.createSimple(AltairSE_ID, 5, 1, 3, AltairSE_DamageIntBase, AltairSE_DamageIntStep, T_PropS("Cost", "2 / 4 / 6 sword stacks") + T_Rad(AltairSE_Aoe) + T_Dur("Duration", AltairSE_Duration) + T_PropS("Hit every", "<L:0.75/0.65/0.55/0.45/0.35> sec"), T_Bonus("Recast", "Up to " + I2S(AltairSE_MaxStacks) + " stacks: faster hits, +20% damage per stack.") + T_Bonus("Attack effects", "As a hit for " + FormatReal(AltairSE_OnHitAtk) + " x attack, at most once per " + FormatReal(AltairSE_OnHitCd) + " sec.") + T_Bonus("Attackers", "-<L:30/40/50/60/70>% attack damage for 3 sec.")).setDecor(T_Decor(AltairSE_Decor)).setPreviewChannel()
+    endfunction
+
+    function WOS_UTB_Init_504_AltairSR_ID takes nothing returns nothing
+        call SpellData.createSimple(AltairSR_ID, 5, 1, 3, AltairSR_DamageInt, 0.0, T_PropS("Cost", I2S(AltairSR_Cost) + " sword stacks") + T_Invul(AltairSR_Duration) + T_Dur("Hit every", AltairSR_Period), "Damage is per second. Attack effects as a hit for " + FormatReal(AltairSR_OnHitAtk) + " x attack (bonus damage), at most once per " + FormatReal(AltairSR_OnHitCd) + " sec. Press S to end it early.").setDecor(T_Decor(AltairSR_Decor)).setPreviewChannel().setPreviewDirected().setFixedReach(AltairSR_Front)
+    endfunction
+
+    function WOS_UTB_Init_505_AltairST_ID takes nothing returns nothing
+        call SpellData.createSimple(AltairST_ID, 1, 1, 3, AltairST_DamageInt, 0.0, T_PropS("Cost", I2S(AltairST_Cost) + " sword stacks") + T_Rad(AltairST_Aoe) + T_Invul(AltairST_Duration), "Physical damage per second: " + FormatReal(AltairST_Duration) + " sec at the point = INT x " + FormatReal(AltairST_DamageInt*AltairST_Duration) + ". The flight to the point is bonus damage. Attack effects as a hit for " + FormatReal(AltairST_OnHitAtk) + " x attack, at most once per " + FormatReal(AltairST_OnHitCd) + " sec.").setDecor(T_Decor(AltairST_Decor)).setPreviewChannel()
+    endfunction
+
+    function WOS_UTB_Init_506_AltairSF_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairSF_ID, 1, T_PropS("Max stacks", "hero level + " + I2S(AltairSF_StackBonus)) + T_PropS("+1 stack every", "7 / 6 / 5 / 4 / 3 sec (hero level 12 / 18 / 25 / 30 / 35)") + T_PropS("Hero death", "+" + I2S(AltairSF_DeathStacks) + " stacks (enemy or ally)") + T_PropS("Unit / illusion death", "+" + I2S(AltairSF_UnitDeathStacks) + " stacks"), T_Bonus("Stacks", "Gained from hero level " + I2S(AltairSF_StackStartLevel) + " in both forms.") + T_Bonus("Toggle", "Attacks against Altair deal 15% less damage; each costs " + I2S(AltairSF_AttackCost) + " stacks."))
+    endfunction
+
+    function WOS_UTB_Init_507_AltairSG_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairSG_ID, 1, T_Dur("Form lock", Altair_SwitchLock), "")
+    endfunction
+
+    function WOS_UTB_Init_508_AltairTClose_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairTClose_ID, 1, "", "")
+    endfunction
+
+    function WOS_UTB_Init_509_AltairT2_ID takes nothing returns nothing
+        call SpellData.createUtility(AltairT2_ID, 1, T_Dur("Old portal fades", AltairT_RelocateFade) + T_Dur("New portal appears", AltairT2_AppearTime), "Only inside the Arena. The pull in progress is cancelled.").setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_510_Altair takes nothing returns nothing
+        local HeroData form
+        // Holopsicon and Sword Princess use different ability IDs: one set holds both forms.
+        set form = HeroData.create(Altair_ID, 0, AltairQ_ID, AltairW_ID, AltairE_ID, AltairR_ID, AltairT_ID, AltairF_ID, AltairG_ID, AltairTClose_ID, AltairT2_ID, 0)
+        call form.addExtra(AltairSQ_ID, AltairSW_ID, AltairSE_ID, AltairSR_ID, AltairST_ID, AltairSF_ID, AltairSG_ID, 0, 0, 0)
     endfunction
 
     private function InitTooltipQueue takes nothing returns nothing
@@ -4891,7 +5060,24 @@ endif
         set UTB_InitJobs[491] = "WOS_UTB_Init_491_InoriE2_ID"
         set UTB_InitJobs[492] = "WOS_UTB_Init_492_FrierenTR_ID"
         set UTB_InitJobs[493] = "WOS_UTB_Init_493_MahoragaGE2_ID"
-        set UTB_InitJobCount = 493
+        set UTB_InitJobs[494] = "WOS_UTB_Init_494_AltairQ_ID"
+        set UTB_InitJobs[495] = "WOS_UTB_Init_495_AltairW_ID"
+        set UTB_InitJobs[496] = "WOS_UTB_Init_496_AltairE_ID"
+        set UTB_InitJobs[497] = "WOS_UTB_Init_497_AltairR_ID"
+        set UTB_InitJobs[498] = "WOS_UTB_Init_498_AltairT_ID"
+        set UTB_InitJobs[499] = "WOS_UTB_Init_499_AltairF_ID"
+        set UTB_InitJobs[500] = "WOS_UTB_Init_500_AltairG_ID"
+        set UTB_InitJobs[501] = "WOS_UTB_Init_501_AltairSQ_ID"
+        set UTB_InitJobs[502] = "WOS_UTB_Init_502_AltairSW_ID"
+        set UTB_InitJobs[503] = "WOS_UTB_Init_503_AltairSE_ID"
+        set UTB_InitJobs[504] = "WOS_UTB_Init_504_AltairSR_ID"
+        set UTB_InitJobs[505] = "WOS_UTB_Init_505_AltairST_ID"
+        set UTB_InitJobs[506] = "WOS_UTB_Init_506_AltairSF_ID"
+        set UTB_InitJobs[507] = "WOS_UTB_Init_507_AltairSG_ID"
+        set UTB_InitJobs[508] = "WOS_UTB_Init_508_AltairTClose_ID"
+        set UTB_InitJobs[509] = "WOS_UTB_Init_509_AltairT2_ID"
+        set UTB_InitJobs[510] = "WOS_UTB_Init_510_Altair"
+        set UTB_InitJobCount = 510
         set UTB_InitJobIndex = 1
     endfunction
 

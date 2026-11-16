@@ -132,6 +132,7 @@ library MilimSpells uses GearSystems, WOSUI
         real MilimT2_ThresholdAgiBonus = 1.00 // +Agi x per passive (G) threshold reached
         real MilimT2_DamageAgiBase = 12 // overall
         real MilimT2_DamageAoe = 550 // 
+        real MilimT2_DamageAoeBonus = 115 // 12.11: flat radius added to the beam cone so damage matches the visual
         integer MilimT2_Slow = 90 // Caused slow %
         integer MilimT2_SlowDuration = 2 // slow time 2, 3, 4 sec only
         real MilimT2_ChargeTime = 2.00
@@ -1700,7 +1701,7 @@ private struct MilimT2KS
                     endif
                     // Êîíè÷åñêîå AOE: îò 20% âîçëå êàñòåðà äî 65% â êîíöå ëó÷à.
                     // Ðàäèóñ ìåíÿåòñÿ ïëàâíî îòíîñèòåëüíî ïðîéäåííîé äëèíû.
-                    set aoe = MilimT2_DamageAoe * (AOE_START_FACTOR + (AOE_END_FACTOR - AOE_START_FACTOR) * move / MilimT2_BeamRange)
+                    set aoe = MilimT2_DamageAoe * (AOE_START_FACTOR + (AOE_END_FACTOR - AOE_START_FACTOR) * move / MilimT2_BeamRange) + MilimT2_DamageAoeBonus
                     set x1 = x + move * Cos(a)
                     set y1 = y + move * Sin(a)
                     call DecorRemove(c, x1, y1, MilimT2_DamageAoe, 100)
@@ -1718,7 +1719,7 @@ private struct MilimT2KS
                         call GroupClear(g2)
                         set damageMove = 0.00
                         loop
-                            set damageAoe = MilimT2_DamageAoe * (AOE_START_FACTOR + (AOE_END_FACTOR - AOE_START_FACTOR) * damageMove / MilimT2_BeamRange)
+                            set damageAoe = MilimT2_DamageAoe * (AOE_START_FACTOR + (AOE_END_FACTOR - AOE_START_FACTOR) * damageMove / MilimT2_BeamRange) + MilimT2_DamageAoeBonus
                             set damageX = x + damageMove * Cos(a)
                             set damageY = y + damageMove * Sin(a)
                             call GroupClear(g)
@@ -1829,7 +1830,7 @@ private struct MilimT2KS
         set castFrontFx = null
         set castFrontGlowFx = null
         set castFrontBallFx = null
-        set aoe = MilimT2_DamageAoe * AOE_START_FACTOR
+        set aoe = MilimT2_DamageAoe * AOE_START_FACTOR + MilimT2_DamageAoeBonus
         set thresholdBonus = MilimT2_GetThresholdBonus(c)
         set dmg = GetHeroAgi(c, true) * (MilimT2_DamageAgiBase + thresholdBonus) / I2R(MilimT2_DamageTicks)
         call SetFly(c,150)

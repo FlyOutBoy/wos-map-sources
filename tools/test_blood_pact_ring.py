@@ -199,36 +199,61 @@ class BloodPactRing(unittest.TestCase):
         self.assertIn('call dmgphysattack(c, td, dmg)', micro)
         self.assertIn('KiritoR_AS) > 0 and not GearDamageAttackFollowup then', source('Systems/DmgSys.j'))
 
-    def test_kirito_quick_two_and_strong_four_hits_keep_their_total_damage(self):
+    def test_kirito_r_builds_speed_and_caps_duration_after_the_four_hit_finisher(self):
         text = re.sub(r'//[^\n]*', '', source('Heroes/Kirito.j'))
-        for strong, count, expected_times in ((True, 4, [.05, .15, .25, .35]),):  # quick hits are instant now (no loop)
-            with self.subTest(strong=strong):
-                start = text.index('    private struct KiritoSpells_R')
-                end = text.index('    endstruct', start) + len('    endstruct')
-                constants = '\n'.join(re.findall(r'^        (?:integer|real) \w+ = [^\n]+', text[:start], re.M))
-                vm = JassState('globals\n'+constants+'\nendglobals\n'+text[start:end])
-                c, u = vm.unit(owner=0), vm.unit(owner=1)
+        start = text.index('    private struct KiritoSpells_R')
+        end = text.index('    endstruct', start) + len('    endstruct')
+        constants = '\n'.join(re.findall(r'^        (?:integer|real) \w+ = [^\n]+', text[:start], re.M))
+        # 12.11c: +25% attack speed per R hit as separate one-level abilities (item AS levels do not apply).
+        stacks = re.search(r'    function KiritoR_ASStackId takes.*?endfunction\s*function KiritoR_ASStacksClear takes.*?endfunction', text, re.S)[0]
+        for elapsed, remaining in ((1.0, 5.0), (8.0, 2.0)):
+            with self.subTest(elapsed=elapsed):
+                vm = JassState('globals\n'+constants+'\nendglobals\n'+stacks+'\n'+text[start:end])
+                caster, target = vm.unit(owner=0), vm.unit(owner=1)
                 clock, hits = [0.], []
                 vm.g.update(hs={}, GetPlayerId=lambda x: x, PosUnit=lambda *_: None,
-                            DebugUnit2=lambda *_: None, GAngle=lambda *_: 0.,
+                            DebugUnit2=lambda *_: None, GAngle=lambda *_: 0., SR2=lambda *_: 0.,
                             KiritoTick05_On=lambda *_: None, KiritoTick05_Off=lambda *_: None,
                             SetPlayerAbilityAvailable=lambda *_: None,
+                            AddUnitAnimationProperties=lambda *_: None, AddSpellLevel=lambda *_: None,
                             BlzSetSpecialEffectRoll=lambda *_: None,
+                            ModuloInteger=lambda a, b: a % b,
+                            LimitModeAfterCombo=lambda unit: vm.run('LimitModeAfterCombo', (unit,)),
+                            SetUnitAbilityLevel=lambda u, ability, level: u.abilities[ability].update(level=level),
                             deallocate=lambda *_: None,
                             dmgphysattack=lambda c, u, d: hits.append((round(clock[0], 2), d)))
                 ns = vm.structs['KiritoSpells_R']
-                ns.statics.update(MUI_KiritoR2=-1, MUI_KiritoR3=-1, m_KiritoR2={}, m_KiritoR3={})
-                suffix = '2' if strong else '3'
-                vm.run('KiritoR'+suffix+'_Start', (c, u, 600.))
-                getattr(ns, 'm_KiritoR'+suffix)[0].deallocate = lambda *_: None
-                for _ in range(30):
+                ns.statics.update(MUI_KiritoR=-1, MUI_KiritoR2=-1, MUI_KiritoR3=-1,
+                                  m_KiritoR={}, m_KiritoR2={}, m_KiritoR3={})
+                ability = vm.g['KiritoR_AS']
+                vm.add_ability(caster, vm.g['KiritoR_ID'])
+                vm.run('KiritoR_Start', (caster,))
+                self.assertIn(ability, caster.abilities)
+                stack_ids = [vm.run('KiritoR_ASStackId', (k,)) for k in range(1, 9)]
+                for hit in range(1, 12):
+                    vm.run('KiritoR3_Start', (caster, target, 1.))
+                    owned = [s for s in stack_ids if s in caster.abilities]
+                    self.assertEqual(stack_ids[:min(hit, 8)], owned)  # +25% per hit, capped at +200%
+                mode = ns.m_KiritoR[0]
+                mode.r = elapsed
+                mode.deallocate = lambda *_: None
+                hits.clear()
+                vm.run('KiritoR2_Start', (caster, target, 600.))
+                ns.m_KiritoR2[0].deallocate = lambda *_: None
+                for _ in range(9):
                     clock[0] += .05
-                    vm.run('Loop_KiritoR'+suffix)
-                    if getattr(ns, 'MUI_KiritoR'+suffix) == -1:
-                        break
-                self.assertEqual(count, len(hits))
-                self.assertEqual(expected_times, [t for t, _ in hits])
+                    vm.run('Loop_KiritoR')
+                    vm.run('Loop_KiritoR2')
+                    self.assertEqual(elapsed, mode.r)
+                self.assertEqual([.15, .25, .35, .45], [t for t, _ in hits])
                 self.assertEqual(600., sum(d for _, d in hits))
+                vm.run('Loop_KiritoR2')
+                self.assertEqual(remaining, mode.rmax - mode.r)
+                for _ in range(round(remaining / .05) - 1):
+                    vm.run('Loop_KiritoR')
+                self.assertIn(ability, caster.abilities)
+                vm.run('Loop_KiritoR')
+                self.assertNotIn(ability, caster.abilities)
 
     def test_yata_checks_naofumi_on_attacker_not_mirror_owner(self):
         vm = JassState(functions(source('Systems/DmgSys.j'), 'I02HReflect'))
@@ -236,7 +261,8 @@ class BloodPactRing(unittest.TestCase):
         hits = []
         vm.g.update(hs={}, I02H_ReflectActive=False, SH_DmgSys_NAOFUMI_SHIELD='naofumi shield',
                     YataMirrorEvolved_ID='I05E', YataMirrorEvolved_Reflect=25.,
-                    YataMirror_ReversedDmg=30., IntegerCdKey=lambda *_: False,
+                    YataMirrorEvolved_Buff_ID='B05F', YataMirrorEvolved_ReflectActive=75.,
+                    YataMirror_ReversedDmg=25., IntegerCdKey=lambda *_: False,
                     HasCachedItem=lambda *_: 0, dmgmag=lambda *a: hits.append(a),
                     dmgphys=lambda *a: hits.append(a))
         vm.add_ability(attacker, 'B005')
@@ -249,12 +275,21 @@ class BloodPactRing(unittest.TestCase):
         vm.g['hs'][id(attacker), 'naofumi shield'] = 0
         vm.add_ability(owner, 'B005')
         vm.run('I02HReflect', (attacker, owner, 100., 1))
-        self.assertEqual([(owner, attacker, 30.)], hits)
+        self.assertEqual([(owner, attacker, 25.)], hits)
         vm.g['HasCachedItem'] = lambda unit, item: int(unit is owner and item == 'I05E')
         for damage_type in (1, 0):
             hits.clear()
             vm.run('I02HReflect', (attacker, owner, 100., damage_type))
             self.assertEqual([(owner, attacker, 25.)], hits)
+        vm.add_ability(owner, 'B05F')
+        for damage_type in (1, 0):
+            hits.clear()
+            vm.run('I02HReflect', (attacker, owner, 100., damage_type))
+            self.assertEqual([(owner, attacker, 75.)], hits)
+        vm.remove_ability(owner, 'B05F')
+        hits.clear()
+        vm.run('I02HReflect', (attacker, owner, 100., 1))
+        self.assertEqual([(owner, attacker, 25.)], hits)
         self.assertFalse(vm.g['I02H_ReflectActive'])
 
 

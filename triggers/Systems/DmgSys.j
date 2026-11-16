@@ -36,84 +36,6 @@ boolean MurasameTrigger = false
 boolean KurikaraTrigger = false
 boolean AshisogiTrigger = false // Ashisogi Jizo poison tick in progress
 endglobals
-globals
-    // Damage numbers: hits on one target from one player of one kind merge into a
-    // single text tag per window (DoT ticks and multi-hits were one tag per hit).
-    constant real DMG_TEXT_WINDOW = 0.10
-    constant integer DMG_TEXT_SLOTS = 64
-    hashtable DmgTextIndex = InitHashtable()
-    timer DmgTextTimer = CreateTimer()
-    integer DmgTextCount = 0
-    integer array DmgTextHid
-    integer array DmgTextKey
-    integer array DmgTextSource
-    integer array DmgTextTarget
-    integer array DmgTextKind
-    integer array DmgTextAmount
-    real array DmgTextX
-    real array DmgTextY
-    real array DmgTextAngle
-endglobals
-
-// Synced timer callback: creation stays synced, only visibility is local
-// (source and target owners, like the heal numbers).
-function DmgTextFlush takes nothing returns nothing
-    local integer i = 0
-    local integer localId = GetPlayerId(GetLocalPlayer())
-    local texttag t
-    local real a
-    loop
-        exitwhen i >= DmgTextCount
-        call RemoveSavedInteger(DmgTextIndex, DmgTextHid[i], DmgTextKey[i])
-        set t = CreateTextTag()
-        set a = DmgTextAngle[i]
-        if DmgTextKind[i] == 1 then
-            call SetTextTagPos(t, DmgTextX[i] + 185.0 * Cos(a + 315.0 * bj_DEGTORAD), DmgTextY[i] - 185.0 * Sin(a + 315.0 * bj_DEGTORAD), 160)
-            call SetTextTagText(t, I2S(DmgTextAmount[i]), 0.01825)
-            call SetTextTagColor(t, 47, 99, 255, 255)
-        else
-            call SetTextTagPos(t, DmgTextX[i] + 185.0 * Cos(a + 45.0 * bj_DEGTORAD), DmgTextY[i] + 185.0 * Sin(a + 45.0 * bj_DEGTORAD), 160)
-            call SetTextTagText(t, I2S(DmgTextAmount[i]), 0.01725)
-            call SetTextTagColor(t, 255, 0, 0, 255)
-        endif
-        call SetTextTagLifespan(t, 0.9)
-        call SetTextTagFadepoint(t, 0.45)
-        call SetTextTagPermanent(t, false)
-        call SetTextTagVelocity(t, 0, 0.1)
-        call SetTextTagVisibility(t, localId == DmgTextTarget[i] or (localId == DmgTextSource[i] and IsVisibleToPlayer(DmgTextX[i], DmgTextY[i], GetLocalPlayer())))
-        set i = i + 1
-    endloop
-    set DmgTextCount = 0
-    set t = null
-endfunction
-
-// Per hit: one hashtable read (+ one write for a new slot), no handles or strings.
-function DmgTextAdd takes unit c, unit td, integer sourcePid, integer targetPid, integer kind, integer amount returns nothing
-    local integer hid = GetHandleId(td)
-    local integer key = sourcePid * 2 + kind
-    local integer slot = LoadInteger(DmgTextIndex, hid, key) - 1
-    if slot < 0 then
-        if DmgTextCount >= DMG_TEXT_SLOTS then
-            call DmgTextFlush()
-        endif
-        set slot = DmgTextCount
-        set DmgTextCount = DmgTextCount + 1
-        call SaveInteger(DmgTextIndex, hid, key, slot + 1)
-        set DmgTextHid[slot] = hid
-        set DmgTextKey[slot] = key
-        set DmgTextSource[slot] = sourcePid
-        set DmgTextTarget[slot] = targetPid
-        set DmgTextKind[slot] = kind
-        set DmgTextAmount[slot] = 0
-        set DmgTextAngle[slot] = GAngle(c, td)
-        if slot == 0 then
-            call TimerStart(DmgTextTimer, DMG_TEXT_WINDOW, false, function DmgTextFlush)
-        endif
-    endif
-    set DmgTextAmount[slot] = DmgTextAmount[slot] + amount
-    set DmgTextX[slot] = GetUnitX(td)
-    set DmgTextY[slot] = GetUnitY(td)
-endfunction
 // Applied exactly once to the source damage before DamageCheck/shield previews.
 function CrocodileG_OffensiveDamage takes unit c, unit td, real amount returns real
     local real maxMana
@@ -327,6 +249,44 @@ endif
     call AlterSaberW_PasTrigger(c, td)
     return dmg
 endfunction
+// Lostvayne / Dark Repulser: extra hit on a cooldown. Native attacks (DamageCheck) and ability on-hit (bridge below).
+function DmgSys_LostvayneHit takes unit c, unit td returns nothing
+    // Dark Repulser (Lostvayne upgrade): the same extra hit on a shorter cooldown; replaces Lostvayne.
+    if HasCachedItem(c, DarkRepulser_ID) > 0 then
+        if GetUnitAbilityLevel(c, DarkRepulser_CD_ID) > 0 and BlzGetUnitAbilityCooldownRemaining(c, DarkRepulser_CD_ID) == 0 then
+            call DamageSource(DarkRepulser_ID)
+            call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.5)
+            call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_daoguang_blue_hitsword.mdx",td,"origin"))
+            call BlzStartUnitAbilityCooldown(c,DarkRepulser_CD_ID,DarkRepulser_CD)
+        endif
+    elseif HasCachedItem(c,'I03X') > 0 and GetUnitAbilityLevel(c, 'A0HT') > 0 and BlzGetUnitAbilityCooldownRemaining(c, 'A0HT') == 0 then
+        call DamageSource('I03X')
+        call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.5)
+        call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_daoguang_blue_hitsword.mdx",td,"origin"))
+        call BlzStartUnitAbilityCooldown(c,'A0HT',1)
+    endif
+endfunction
+
+// GearAttackOnHit (Systems2): эффекты атаки для спеллов, которые «бьют как атака» (Altair G-способности).
+// Кроме AttackCheck — предметы, которые в DamageCheck висят только на нативной атаке: Lostvayne/Dark Repulser, Samehada.
+function DmgSys_AttackCheckBridge takes nothing returns boolean
+    local unit c = GearAttackCheckSource
+    local unit td = GearAttackCheckTarget
+    local boolean blocked = false
+    static if LIBRARY_ItemsSpells then
+        set blocked = GetUnitAbilityLevel(td, Tekkai_Buff_ID) > 0 // Tekkai: как у атаки, он-хит не проходит
+    endif
+    if not blocked and IsUnitEnemy(td, GetOwningPlayer(c)) then
+        call DmgSys_LostvayneHit(c, td)
+        static if LIBRARY_ItemsSpells then
+            call ItemsAnime_OnAttack(c, td) // Samehada
+        endif
+    endif
+    set GearAttackCheckAmount = AttackCheck(c, td, GearAttackCheckAmount)
+    set c = null
+    set td = null
+    return false
+endfunction
 function I02HReflect takes unit source, unit target, real dmg, integer typedmg returns nothing
 if I02H_ReflectActive or source == null or target == null or source == target or dmg <= 1.0 or GetWidgetLife(source) <= 0.405 or GetUnitAbilityLevel(source, 'B005') > 0 or LoadInteger(hs, GetHandleId(source), SH_DmgSys_NAOFUMI_SHIELD) == 1 then
 return
@@ -336,7 +296,11 @@ if IntegerCdKey(target, SH_ICD_I02H_REFLECT_SFX,0.15) then
 call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Opdef (571)2.mdx",source,"chest"))
 endif
 if HasCachedItem(target, YataMirrorEvolved_ID) > 0 then
-set dmg = dmg*(YataMirrorEvolved_Reflect/100)
+    if GetUnitAbilityLevel(target, YataMirrorEvolved_Buff_ID) > 0 then
+        set dmg = dmg*(YataMirrorEvolved_ReflectActive/100)
+    else
+        set dmg = dmg*(YataMirrorEvolved_Reflect/100)
+    endif
 else
 set dmg = dmg*(YataMirror_ReversedDmg/100)
 endif
@@ -465,20 +429,7 @@ function Trig_DmgSys_Actions takes nothing returns nothing
         endif
     endif
     if eventIsAttack or typedmg == 0 then // for attacks only
-    // Dark Repulser (Lostvayne upgrade): the same extra hit on a shorter cooldown; replaces Lostvayne.
-    if HasCachedItem(c, DarkRepulser_ID) > 0 then
-    if GetUnitAbilityLevel(c, DarkRepulser_CD_ID) > 0 and BlzGetUnitAbilityCooldownRemaining(c, DarkRepulser_CD_ID) == 0 then
-    call DamageSource(DarkRepulser_ID)
-    call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.5)
-    call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_daoguang_blue_hitsword.mdx",td,"origin"))
-    call BlzStartUnitAbilityCooldown(c,DarkRepulser_CD_ID,DarkRepulser_CD)
-    endif
-    elseif HasCachedItem(c,'I03X') > 0 and GetUnitAbilityLevel(c, 'A0HT') > 0 and BlzGetUnitAbilityCooldownRemaining(c, 'A0HT') == 0 then
-    call DamageSource('I03X')
-    call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.5)
-    call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_daoguang_blue_hitsword.mdx",td,"origin"))
-    call BlzStartUnitAbilityCooldown(c,'A0HT',1)
-    endif
+    call DmgSys_LostvayneHit(c, td)
     if eventIsAttack and sourceId == Starrk_ID and LoadInteger(hs, sourceOwnerHid, SH_DmgSys_MORPH_E) == 1 then
         // The native attack pays Samehada once; the piercing Cero hits are spell events.
         static if LIBRARY_ItemsSpells then
@@ -510,6 +461,13 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     set dmg = CrocodileG_OffensiveDamage(c,td,dmg)
     // Crocodile T channel resistance is applied inside DamageBlock (before I00J/I00R penetration).
     static if LIBRARY_AltairSpells then
+        if isEnemy then
+            call Altair_ShieldCounter(c, td) // W: падающий меч врагу, ударившему союзника под щитом B076
+        endif
+        if isEnemy and dmg >= AltairW_ShieldMinDamage and not shieldPen and GetUnitAbilityLevel(td, AltairW_ShieldBuff_ID) > 0 then
+            call UnitRemoveAbility(td, AltairW_ShieldBuff_ID)
+            set dmg = ApplyFullDamageShield(c, td, dmg, dmg, typedmg, DAMAGE_SHIELD_TYPE_ALL)
+        endif
         set dmg = Altair_IncomingDamage(c, td, dmg, typedmg)
     endif
     set dmg = GearDamageRun(c, td, dmg, typedmg, 2)
@@ -1052,6 +1010,9 @@ endif
     endif
     set appliedInteger = R2I(dmg)
     if dmg > 0 then
+        if targetIsHero and GetUnitAbilityLevel(td, 'B063') > 0 then // B063 = ReturnByDeath_Buff_ID (literal: TEST has no Items library)
+            call DamageMark_Add(td, dmg) // Return by Death: 40% of this comes back on return
+        endif
         if typedmg == 0 or typedmg == 2 then
             set s2 = "|cffff0000"
             if targetIsIllusion==false and targetIsHero then
@@ -1108,6 +1069,7 @@ function InitTrig_DmgSys takes nothing returns nothing
     call TriggerRegisterAnyUnitEventBJ( gg_trg_DmgSys, EVENT_PLAYER_UNIT_DAMAGING )
     // The handler runs inside the condition: no extra action thread per damage event.
     call TriggerAddCondition(gg_trg_DmgSys, Condition(function DmgSys_Condition))
+    call TriggerAddCondition(GearAttackCheckBridge, Condition(function DmgSys_AttackCheckBridge))
 endfunction
 
 

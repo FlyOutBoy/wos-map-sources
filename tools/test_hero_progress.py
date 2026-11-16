@@ -329,7 +329,8 @@ class RoundWarnings(unittest.TestCase):
         vm.g.update(GetRandomInt=lambda a,b: draws.append((a,b)) or 4,
                     SukunaSpawnPrepared=False, SukunaSpawnX=0., SukunaSpawnY=0.,
                     GetRectCenterX=lambda _:100., GetRectCenterY=lambda _:200.,
-                    gg_rct_Arena='arena', PingMinimapEx=lambda *a:pings.append(a))
+                    gg_rct_Arena='arena', PingMinimapEx=lambda *a:pings.append(a),
+                    WOS_MiniSukunaHide=lambda:None, WOS_MiniSukunaShow=lambda *a:None)
         vm.run('SukunaResetSpawn')
         vm.run('SukunaWarnSpawn')
         point = (vm.g['SukunaSpawnX'], vm.g['SukunaSpawnY'])

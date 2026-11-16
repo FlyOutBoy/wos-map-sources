@@ -97,6 +97,8 @@ globals
     // Deselect is confirmed on the next periodic tick: F1 / re-click fires
     // deselect + select of the same hero and must not rebuild the whole row.
     private boolean array AHUI_DeselectPending
+    // Stock pause view: state drawn by the last refresh; a change redraws on the next 0.05 tick, not after 0.25 s.
+    private boolean array AHUI_StockPauseSeen
     // Created once (synced); filled only with the local player's selection.
     private group AHUI_SelGroup = CreateGroup()
     private boolean AHUI_MultiShown = false
@@ -135,6 +137,7 @@ globals
     private framehandle array AHUI_CooldownFill
     private framehandle array AHUI_CooldownText
     private framehandle array AHUI_ChargeText
+    private integer array AHUI_ChargeLen // last fitted text length of AHUI_ChargeBox
     private framehandle array AHUI_KeyText
     private framehandle array AHUI_KeyBox
     private constant string AHUI_KEY_BOX_TEXTURE = "UI\\WOS\\panel.blp"
@@ -163,7 +166,6 @@ globals
     private constant real AHUI_PIP_STEP = 0.0063
     // Warcraft default for "Hero Ability Level Skip" (not overridden in Misc).
     private constant integer AHUI_DEFAULT_LEVEL_SKIP = 2
-    private hashtable AHUI_LevelData = InitHashtable()
     private integer array AHUI_BaseAbility
     private framehandle array AHUI_Pip
     private string array AHUI_PipTexture
@@ -549,7 +551,25 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
     local integer heroId = GetUnitTypeId(whichHero)
     // Проверяются только базовые unit type ID. Скины и вторичные model ID не
     // меняют GetUnitTypeId героя и поэтому здесь намеренно не перечисляются.
-    if heroId == Frostnova_ID then
+    if heroId == Altair_ID then
+        // Две формы (Holopsicon / Sword Princess) и кнопка закрытия реалма T меняются через SetPlayerAbilityAvailable.
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, AltairQ_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, AltairSQ_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, AltairW_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, AltairSW_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_E, AltairE_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_E, AltairSE_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, AltairR_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, AltairSR_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, AltairT_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, AltairST_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, AltairT2_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, AltairF_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, AltairSF_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AltairG_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AltairSG_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AltairTClose_ID)
+    elseif heroId == Frostnova_ID then
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, FrostnovaQ_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, FrostnovaW_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_E, FrostnovaE_ID)
@@ -1005,416 +1025,7 @@ endfunction
 
 // ===== Checkpoint 21: ability levels and learning =====
 
-private function AHUI_SetLevelInfo takes integer abilityId, integer levels, integer required, integer skip returns nothing
-    call SaveInteger(AHUI_LevelData, abilityId, 0, levels)
-    call SaveInteger(AHUI_LevelData, abilityId, 1, required)
-    call SaveInteger(AHUI_LevelData, abilityId, 2, skip)
-endfunction
-
-// Object-editor values for every listed hero skill (unlearned skills have no
-// ability handle, so these cannot be read at runtime). Regenerate with
-// tools/build_ability_level_table.py after editing abilities.
-private function AHUI_InitLevelTable takes nothing returns nothing
-    // BEGIN GENERATED ABILITY LEVELS (tools/build_ability_level_table.py)
-    call AHUI_SetLevelInfo('A116', 5, 1, 4)
-    call AHUI_SetLevelInfo('A117', 5, 1, 4)
-    call AHUI_SetLevelInfo('A118', 5, 6, 4)
-    call AHUI_SetLevelInfo('A119', 5, 10, 4)
-    call AHUI_SetLevelInfo('A11A', 1, 25, 3)
-    call AHUI_SetLevelInfo('A11B', 1, 1, 3)
-    call AHUI_SetLevelInfo('A0I7', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0I8', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0I9', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0IA', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0IB', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0IC', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0ID', 1, 12, 0)
-    call AHUI_SetLevelInfo('A0IE', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0FH', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0FI', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0FJ', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0FK', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0FL', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0FM', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0FN', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0FO', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0FP', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0FQ', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0FR', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0FS', 5, 10, 0)
-    call AHUI_SetLevelInfo('A0FT', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0FU', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0FV', 1, 1, 0)
-    call AHUI_SetLevelInfo('A000', 5, 1, 4)
-    call AHUI_SetLevelInfo('A001', 5, 1, 4)
-    call AHUI_SetLevelInfo('A002', 5, 6, 4)
-    call AHUI_SetLevelInfo('A003', 5, 10, 4)
-    call AHUI_SetLevelInfo('A004', 1, 25, 0)
-    call AHUI_SetLevelInfo('A005', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0GF', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0GD', 1, 1, 0)
-    call AHUI_SetLevelInfo('A07R', 5, 1, 4)
-    call AHUI_SetLevelInfo('A07S', 5, 1, 4)
-    call AHUI_SetLevelInfo('A07T', 5, 6, 4)
-    call AHUI_SetLevelInfo('A07U', 5, 10, 4)
-    call AHUI_SetLevelInfo('A07V', 1, 25, 0)
-    call AHUI_SetLevelInfo('A07W', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0E7', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0E8', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0E9', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0EA', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0EB', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0EC', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0EE', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0ED', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0EF', 1, 12, 0)
-    call AHUI_SetLevelInfo('A050', 5, 1, 4)
-    call AHUI_SetLevelInfo('A056', 5, 1, 4)
-    call AHUI_SetLevelInfo('A051', 5, 1, 4)
-    call AHUI_SetLevelInfo('A057', 5, 1, 4)
-    call AHUI_SetLevelInfo('A052', 5, 6, 4)
-    call AHUI_SetLevelInfo('A058', 5, 6, 4)
-    call AHUI_SetLevelInfo('A114', 5, 6, 4)
-    call AHUI_SetLevelInfo('A053', 5, 10, 4)
-    call AHUI_SetLevelInfo('A054', 1, 25, 0)
-    call AHUI_SetLevelInfo('A05D', 1, 1, 0)
-    call AHUI_SetLevelInfo('A05A', 1, 1, 0)
-    call AHUI_SetLevelInfo('A05B', 1, 1, 0)
-    call AHUI_SetLevelInfo('A05C', 1, 1, 0)
-    call AHUI_SetLevelInfo('A05E', 1, 25, 0)
-    call AHUI_SetLevelInfo('A055', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0DY', 1, 25, 0)
-    call AHUI_SetLevelInfo('A059', 1, 25, 0)
-    call AHUI_SetLevelInfo('A08M', 5, 1, 4)
-    call AHUI_SetLevelInfo('A08N', 5, 1, 4)
-    call AHUI_SetLevelInfo('A08O', 5, 6, 4)
-    call AHUI_SetLevelInfo('A08P', 5, 10, 4)
-    call AHUI_SetLevelInfo('A08Q', 1, 25, 3)
-    call AHUI_SetLevelInfo('A08R', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0AM', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0AN', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0AO', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0AT', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0AP', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0AQ', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0AR', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0AS', 1, 12, 0)
-    call AHUI_SetLevelInfo('A0B1', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0B2', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0B7', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0B3', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0BG', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0B4', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0B5', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0B6', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0B8', 4, 1, 0)
-    call AHUI_SetLevelInfo('A0BH', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0BI', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0BJ', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0BQ', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0BP', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0BK', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0BN', 1, 10, 4)
-    call AHUI_SetLevelInfo('A0BL', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0BM', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0F2', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0BO', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0DE', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0DF', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0DG', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0DH', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0DI', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0DK', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0DJ', 1, 12, 0)
-    call AHUI_SetLevelInfo('A00E', 5, 1, 4)
-    call AHUI_SetLevelInfo('A00F', 5, 1, 4)
-    call AHUI_SetLevelInfo('A00G', 5, 6, 4)
-    call AHUI_SetLevelInfo('A00H', 5, 10, 4)
-    call AHUI_SetLevelInfo('A00N', 5, 10, 4)
-    call AHUI_SetLevelInfo('A00I', 1, 25, 0)
-    call AHUI_SetLevelInfo('A00O', 1, 25, 0)
-    call AHUI_SetLevelInfo('A00L', 1, 12, 0)
-    call AHUI_SetLevelInfo('A00J', 1, 1, 0)
-    call AHUI_SetLevelInfo('A00K', 1, 1, 0)
-    call AHUI_SetLevelInfo('A02V', 5, 1, 4)
-    call AHUI_SetLevelInfo('A032', 5, 1, 4)
-    call AHUI_SetLevelInfo('A037', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03C', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03H', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03N', 1, 1, 4)
-    call AHUI_SetLevelInfo('A04A', 1, 1, 4)
-    call AHUI_SetLevelInfo('A04F', 1, 1, 4)
-    call AHUI_SetLevelInfo('A02W', 5, 1, 4)
-    call AHUI_SetLevelInfo('A033', 5, 1, 4)
-    call AHUI_SetLevelInfo('A038', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03D', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03I', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03O', 1, 1, 4)
-    call AHUI_SetLevelInfo('A04B', 1, 1, 4)
-    call AHUI_SetLevelInfo('A04G', 1, 1, 4)
-    call AHUI_SetLevelInfo('A02X', 5, 6, 4)
-    call AHUI_SetLevelInfo('A034', 5, 6, 4)
-    call AHUI_SetLevelInfo('A039', 5, 6, 4)
-    call AHUI_SetLevelInfo('A03E', 5, 6, 4)
-    call AHUI_SetLevelInfo('A03J', 5, 6, 4)
-    call AHUI_SetLevelInfo('A03P', 1, 6, 4)
-    call AHUI_SetLevelInfo('A04C', 1, 6, 4)
-    call AHUI_SetLevelInfo('A04H', 1, 6, 4)
-    call AHUI_SetLevelInfo('A02Y', 5, 10, 4)
-    call AHUI_SetLevelInfo('A035', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03A', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03F', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03K', 5, 1, 4)
-    call AHUI_SetLevelInfo('A03Q', 1, 1, 4)
-    call AHUI_SetLevelInfo('A04D', 1, 1, 4)
-    call AHUI_SetLevelInfo('A04I', 1, 1, 4)
-    call AHUI_SetLevelInfo('A02Z', 1, 25, 0)
-    call AHUI_SetLevelInfo('A036', 1, 1, 3)
-    call AHUI_SetLevelInfo('A03B', 1, 1, 3)
-    call AHUI_SetLevelInfo('A03G', 1, 1, 3)
-    call AHUI_SetLevelInfo('A03L', 1, 1, 3)
-    call AHUI_SetLevelInfo('A03R', 1, 1, 3)
-    call AHUI_SetLevelInfo('A04E', 1, 1, 3)
-    call AHUI_SetLevelInfo('A04J', 1, 25, 0)
-    call AHUI_SetLevelInfo('A030', 1, 1, 0)
-    call AHUI_SetLevelInfo('A031', 1, 1, 0)
-    call AHUI_SetLevelInfo('A049', 1, 1, 0)
-    call AHUI_SetLevelInfo('A03M', 1, 1, 3)
-    call AHUI_SetLevelInfo('A03S', 1, 1, 3)
-    call AHUI_SetLevelInfo('A0EH', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0EI', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0EJ', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0EK', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0EL', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0EM', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0ES', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0F1', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0ET', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0EU', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0EV', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0EW', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0EX', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0EY', 1, 10, 4)
-    call AHUI_SetLevelInfo('A0EZ', 2, 1, 0)
-    call AHUI_SetLevelInfo('A06V', 5, 1, 4)
-    call AHUI_SetLevelInfo('A06W', 5, 1, 4)
-    call AHUI_SetLevelInfo('A06X', 5, 6, 4)
-    call AHUI_SetLevelInfo('A06Y', 5, 10, 4)
-    call AHUI_SetLevelInfo('A06Z', 1, 25, 0)
-    call AHUI_SetLevelInfo('A070', 1, 35, 0)
-    call AHUI_SetLevelInfo('A01J', 5, 1, 4)
-    call AHUI_SetLevelInfo('A01L', 1, 1, 4)
-    call AHUI_SetLevelInfo('A01Q', 5, 1, 4)
-    call AHUI_SetLevelInfo('A01K', 5, 1, 4)
-    call AHUI_SetLevelInfo('A01M', 1, 1, 4)
-    call AHUI_SetLevelInfo('A01R', 5, 1, 4)
-    call AHUI_SetLevelInfo('A01N', 5, 6, 0)
-    call AHUI_SetLevelInfo('A01O', 1, 6, 4)
-    call AHUI_SetLevelInfo('A01P', 5, 10, 4)
-    call AHUI_SetLevelInfo('A01S', 5, 10, 4)
-    call AHUI_SetLevelInfo('A01X', 1, 25, 0)
-    call AHUI_SetLevelInfo('A01T', 1, 25, 0)
-    call AHUI_SetLevelInfo('A01U', 1, 1, 0)
-    call AHUI_SetLevelInfo('A09Q', 1, 6, 3)
-    call AHUI_SetLevelInfo('A05I', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05N', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05O', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05J', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05P', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05Q', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05K', 5, 6, 4)
-    call AHUI_SetLevelInfo('A05R', 5, 6, 4)
-    call AHUI_SetLevelInfo('A05S', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05L', 5, 10, 4)
-    call AHUI_SetLevelInfo('A05T', 5, 10, 4)
-    call AHUI_SetLevelInfo('A05M', 1, 25, 0)
-    call AHUI_SetLevelInfo('A05V', 1, 1, 0)
-    call AHUI_SetLevelInfo('A05W', 1, 1, 0)
-    call AHUI_SetLevelInfo('A05U', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0CD', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0CE', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0CF', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0CG', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0CH', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0CI', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0CJ', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0CK', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0CL', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0CM', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0CN', 1, 1, 4)
-    call AHUI_SetLevelInfo('A021', 5, 1, 4)
-    call AHUI_SetLevelInfo('A022', 5, 1, 4)
-    call AHUI_SetLevelInfo('A023', 5, 6, 4)
-    call AHUI_SetLevelInfo('A024', 5, 10, 4)
-    call AHUI_SetLevelInfo('A025', 1, 25, 0)
-    call AHUI_SetLevelInfo('A027', 1, 1, 0)
-    call AHUI_SetLevelInfo('A026', 1, 1, 0)
-    call AHUI_SetLevelInfo('A01F', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05F', 5, 1, 4)
-    call AHUI_SetLevelInfo('A05G', 5, 1, 4)
-    call AHUI_SetLevelInfo('A029', 5, 6, 4)
-    call AHUI_SetLevelInfo('A02A', 5, 10, 4)
-    call AHUI_SetLevelInfo('A02B', 1, 25, 0)
-    call AHUI_SetLevelInfo('A02C', 1, 1, 0)
-    call AHUI_SetLevelInfo('A115', 1, 1, 0)
-    call AHUI_SetLevelInfo('A02F', 3, 12, 0)
-    call AHUI_SetLevelInfo('A05Z', 5, 1, 4)
-    call AHUI_SetLevelInfo('A067', 5, 1, 4)
-    call AHUI_SetLevelInfo('A068', 1, 1, 4)
-    call AHUI_SetLevelInfo('A060', 5, 1, 4)
-    call AHUI_SetLevelInfo('A069', 5, 1, 4)
-    call AHUI_SetLevelInfo('A06A', 1, 1, 4)
-    call AHUI_SetLevelInfo('A09S', 5, 6, 4)
-    call AHUI_SetLevelInfo('A09T', 1, 1, 0)
-    call AHUI_SetLevelInfo('A061', 6, 6, 0)
-    call AHUI_SetLevelInfo('A06U', 5, 6, 3)
-    call AHUI_SetLevelInfo('A06D', 1, 1, 4)
-    call AHUI_SetLevelInfo('A062', 5, 10, 4)
-    call AHUI_SetLevelInfo('A06B', 5, 10, 4)
-    call AHUI_SetLevelInfo('A06C', 1, 10, 4)
-    call AHUI_SetLevelInfo('A063', 1, 25, 0)
-    call AHUI_SetLevelInfo('A064', 1, 25, 0)
-    call AHUI_SetLevelInfo('A06E', 1, 6, 3)
-    call AHUI_SetLevelInfo('A065', 1, 1, 0)
-    call AHUI_SetLevelInfo('A066', 1, 1, 0)
-    call AHUI_SetLevelInfo('A077', 5, 1, 4)
-    call AHUI_SetLevelInfo('A078', 5, 1, 4)
-    call AHUI_SetLevelInfo('A079', 5, 6, 4)
-    call AHUI_SetLevelInfo('A07A', 5, 10, 4)
-    call AHUI_SetLevelInfo('A07B', 1, 25, 0)
-    call AHUI_SetLevelInfo('A07C', 1, 1, 0)
-    call AHUI_SetLevelInfo('A082', 5, 1, 4)
-    call AHUI_SetLevelInfo('A08C', 1, 1, 4)
-    call AHUI_SetLevelInfo('A083', 5, 1, 4)
-    call AHUI_SetLevelInfo('A084', 5, 1, 4)
-    call AHUI_SetLevelInfo('A08D', 1, 1, 4)
-    call AHUI_SetLevelInfo('A085', 5, 6, 4)
-    call AHUI_SetLevelInfo('A08E', 1, 1, 4)
-    call AHUI_SetLevelInfo('A086', 5, 10, 4)
-    call AHUI_SetLevelInfo('A08F', 1, 1, 4)
-    call AHUI_SetLevelInfo('A087', 1, 25, 0)
-    call AHUI_SetLevelInfo('A088', 1, 25, 0)
-    call AHUI_SetLevelInfo('A08G', 1, 1, 3)
-    call AHUI_SetLevelInfo('A089', 1, 12, 0)
-    call AHUI_SetLevelInfo('A08A', 1, 1, 0)
-    call AHUI_SetLevelInfo('A08B', 1, 1, 0)
-    call AHUI_SetLevelInfo('A08H', 1, 1, 0)
-    call AHUI_SetLevelInfo('A08S', 5, 1, 4)
-    call AHUI_SetLevelInfo('A08Z', 5, 1, 4)
-    call AHUI_SetLevelInfo('A093', 1, 1, 4)
-    call AHUI_SetLevelInfo('A095', 1, 1, 4)
-    call AHUI_SetLevelInfo('A08T', 5, 1, 4)
-    call AHUI_SetLevelInfo('A090', 5, 1, 4)
-    call AHUI_SetLevelInfo('A096', 1, 1, 4)
-    call AHUI_SetLevelInfo('A08U', 5, 6, 4)
-    call AHUI_SetLevelInfo('A091', 5, 6, 4)
-    call AHUI_SetLevelInfo('A097', 1, 1, 4)
-    call AHUI_SetLevelInfo('A08V', 5, 10, 4)
-    call AHUI_SetLevelInfo('A092', 5, 10, 4)
-    call AHUI_SetLevelInfo('A098', 1, 1, 4)
-    call AHUI_SetLevelInfo('A08W', 1, 25, 0)
-    call AHUI_SetLevelInfo('A08Y', 1, 1, 0)
-    call AHUI_SetLevelInfo('A09A', 1, 1, 0)
-    call AHUI_SetLevelInfo('A08X', 2, 1, 0)
-    call AHUI_SetLevelInfo('A099', 1, 1, 0)
-    call AHUI_SetLevelInfo('A09D', 5, 1, 4)
-    call AHUI_SetLevelInfo('A09E', 1, 1, 4)
-    call AHUI_SetLevelInfo('A09F', 5, 1, 4)
-    call AHUI_SetLevelInfo('A09G', 5, 6, 4)
-    call AHUI_SetLevelInfo('A09H', 5, 10, 4)
-    call AHUI_SetLevelInfo('A09I', 1, 25, 3)
-    call AHUI_SetLevelInfo('A09J', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0CO', 1, 1, 4)
-    call AHUI_SetLevelInfo('A09V', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0A3', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0AA', 1, 1, 4)
-    call AHUI_SetLevelInfo('A09W', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0A4', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0AB', 1, 1, 4)
-    call AHUI_SetLevelInfo('A09Y', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0A5', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0AD', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0AC', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0AE', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0A0', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0A6', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0AF', 1, 10, 4)
-    call AHUI_SetLevelInfo('A09Z', 1, 18, 3)
-    call AHUI_SetLevelInfo('A0A7', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0AG', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0A1', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0A8', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0AH', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0A2', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0A9', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0AI', 1, 1, 0)
-    call AHUI_SetLevelInfo('A113', 1, 10, 0)
-    call AHUI_SetLevelInfo('A0C0', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0C1', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0C2', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0C4', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0C5', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0C3', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0C6', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0C7', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0C8', 1, 12, 0)
-    call AHUI_SetLevelInfo('A0C9', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0D3', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0D4', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0D5', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0E2', 1, 6, 4)
-    call AHUI_SetLevelInfo('A0D6', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0D7', 1, 10, 4)
-    call AHUI_SetLevelInfo('A0D8', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0D9', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0DA', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0DB', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0E3', 2, 6, 4)
-    call AHUI_SetLevelInfo('A0DL', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0DS', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0DM', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0DT', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0DN', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0DO', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0DU', 1, 12, 4)
-    call AHUI_SetLevelInfo('A0DP', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0DV', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0DR', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0DQ', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0GK', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0GL', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0GM', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0GN', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0GO', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0GP', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0GQ', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0GR', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0GT', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0GW', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0GV', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0GU', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0GY', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0GZ', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0H0', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0H1', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0H2', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0H3', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0H4', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0H5', 1, 25, 0)
-    call AHUI_SetLevelInfo('A0H6', 1, 1, 4)
-    call AHUI_SetLevelInfo('A0H7', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0H8', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0HG', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0HH', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0HI', 5, 1, 4)
-    call AHUI_SetLevelInfo('A0HJ', 5, 6, 4)
-    call AHUI_SetLevelInfo('A0HK', 5, 10, 4)
-    call AHUI_SetLevelInfo('A0HL', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0HM', 1, 25, 3)
-    call AHUI_SetLevelInfo('A0HN', 1, 1, 0)
-    call AHUI_SetLevelInfo('A0HO', 1, 1, 0)
-    // END GENERATED ABILITY LEVELS
-endfunction
+// Level table (levels / arlv / alsk) lives in GearSystems: HeroSkill_InitLevelTable.
 
 // Level count: object data first, then the live ability, else one level.
 private function AHUI_MaxLevel takes unit hero, integer abilityId returns integer
@@ -1422,8 +1033,8 @@ private function AHUI_MaxLevel takes unit hero, integer abilityId returns intege
     if abilityId == 0 then
         return 0
     endif
-    if HaveSavedInteger(AHUI_LevelData, abilityId, 0) then
-        set levels = LoadInteger(AHUI_LevelData, abilityId, 0)
+    if HaveSavedInteger(HeroSkillLevelData, abilityId, 0) then
+        set levels = LoadInteger(HeroSkillLevelData, abilityId, 0)
     endif
     if levels < 1 then
         return 1
@@ -1438,30 +1049,27 @@ endfunction
 private function AHUI_RequiredHeroLevel takes integer abilityId, integer level returns integer
     local integer required = 1
     local integer skip = AHUI_DEFAULT_LEVEL_SKIP
-    if HaveSavedInteger(AHUI_LevelData, abilityId, 1) then
-        set required = IMaxBJ(1, LoadInteger(AHUI_LevelData, abilityId, 1))
-        if LoadInteger(AHUI_LevelData, abilityId, 2) > 0 then
-            set skip = LoadInteger(AHUI_LevelData, abilityId, 2)
+    if HaveSavedInteger(HeroSkillLevelData, abilityId, 1) then
+        set required = IMaxBJ(1, LoadInteger(HeroSkillLevelData, abilityId, 1))
+        if LoadInteger(HeroSkillLevelData, abilityId, 2) > 0 then
+            set skip = LoadInteger(HeroSkillLevelData, abilityId, 2)
         endif
     endif
     return required + IMaxBJ(0, level - 1) * skip
 endfunction
 
 private function AHUI_IsLearnableSkill takes integer abilityId returns boolean
-    return abilityId != 0 and HaveSavedInteger(AHUI_LevelData, abilityId, 0)
+    return abilityId != 0 and HaveSavedInteger(HeroSkillLevelData, abilityId, 0)
 endfunction
 
 // True when one more level could be learned right now.
 private function AHUI_CanLearn takes unit hero, integer abilityId returns boolean
     local integer level = 0
-    if hero == null or not AHUI_IsLearnableSkill(abilityId) or GetHeroSkillPoints(hero) <= 0 then
+    // Registered base skills only (former object-editor hero list), derived points.
+    if hero == null or not AHUI_IsLearnableSkill(abilityId) then
         return false
     endif
-    set level = GetUnitAbilityLevel(hero, abilityId)
-    if level >= AHUI_MaxLevel(hero, abilityId) then
-        return false
-    endif
-    return GetHeroLevel(hero) >= AHUI_RequiredHeroLevel(abilityId, level + 1)
+    return HeroSkill_CanLearn(hero, abilityId)
 endfunction
 
 // "Lv 1 · 5 · 9 · 13 · 17" with learned levels gold, the next one green when
@@ -1493,7 +1101,7 @@ endfunction
 // Synced: runs on every client from a frame click. Uses only global state.
 private function AHUI_TryLearn takes unit hero, integer slot returns nothing
     local integer abilityId = 0
-    if hero == null or slot < 0 or slot >= AHUI_LEARN_SLOTS or GetHeroSkillPoints(hero) <= 0 then
+    if hero == null or slot < 0 or slot >= AHUI_LEARN_SLOTS or HeroSkill_Points(hero) <= 0 then
         return
     endif
     call AHUI_ClearResolvedAbilities()
@@ -1504,7 +1112,7 @@ private function AHUI_TryLearn takes unit hero, integer slot returns nothing
         return
     endif
     if AHUI_CanLearn(hero, abilityId) then
-        call SelectHeroSkill(hero, abilityId)
+        call HeroSkill_Learn(hero, abilityId)
     endif
 endfunction
 
@@ -1583,7 +1191,7 @@ private function AHUI_RefreshLearning takes integer pid returns nothing
     endif
     // Learning targets the player's own main hero, exactly like the click handler.
     set ownMain = hero == Hero[pid] and GetOwningPlayer(hero) == Player(pid)
-    set hasPoints = ownMain and GetHeroSkillPoints(hero) > 0
+    set hasPoints = ownMain and HeroSkill_Points(hero) > 0
     loop
         exitwhen slot >= AHUI_PIP_SLOTS
         set abilityId = AHUI_BaseAbility[slot]
@@ -1800,10 +1408,33 @@ endfunction
 // table): below it the slot is drawn like an unlearned skill (DISBTN). Runs
 // locally, so no ability handle is requested here.
 private function AHUI_PassiveLocked takes unit hero, integer slot, integer abilityId returns boolean
-    if slot < AHUI_SLOT_F or abilityId == 0 or hero == null or not HaveSavedInteger(AHUI_LevelData, abilityId, 1) then
+    if slot < AHUI_SLOT_F or abilityId == 0 or hero == null or not HaveSavedInteger(HeroSkillLevelData, abilityId, 1) then
         return false
     endif
-    return GetHeroLevel(hero) < LoadInteger(AHUI_LevelData, abilityId, 1)
+    return GetHeroLevel(hero) < LoadInteger(HeroSkillLevelData, abilityId, 1)
+endfunction
+
+// 15.11: stock pause view (WUI toggle over the ability row). While the shown
+// hero is paused every QWERTFG slot is one opaque black cell, like the stock
+// command card: no ShowCD timer, charges, key or chains. Local presentation.
+private function AHUI_StockPauseBlack takes integer pid returns boolean
+    return WUI_StockPauseOf[pid] and AHUI_SelectedHero[pid] != null and IsUnitPaused(AHUI_SelectedHero[pid]) and not IsUnitType(AHUI_SelectedHero[pid], UNIT_TYPE_DEAD) and not WUI_IsHotkeyEditing()
+endfunction
+
+// -3: black cell already drawn; the next normal refresh re-sets the icon.
+private function AHUI_DrawStockPauseBlack takes integer pid, integer slot, integer index returns nothing
+    if AHUI_RenderedAbility[index] != -3 or not AHUI_SlotVisible[index] then
+        call AHUI_HideSlot(pid, slot)
+        call BlzFrameSetTexture(AHUI_Icon[index], "UI\\WOS\\ability-pause-black.blp", 0, true)
+        set AHUI_RenderedAbility[index] = -3
+    endif
+    set AHUI_SlotVisible[index] = true
+    call AHUI_SetIconAlpha(index, 255)
+    call AHUI_ShowPart(index, 0, AHUI_Root[index], true)
+    call AHUI_ShowPart(index, 1, AHUI_Icon[index], true)
+    if AHUI_HoveredSlot[pid] == slot then
+        call AHUI_HideTooltip(pid)
+    endif
 endfunction
 
 private function AHUI_RefreshSlot takes integer pid, integer slot returns nothing
@@ -1884,6 +1515,11 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         endif
     endif
 
+    if AHUI_StockPauseBlack(pid) then
+        call AHUI_DrawStockPauseBlack(pid, slot, index)
+        return
+    endif
+
     if abilityId == 0 then
         // -1: empty-slot placeholder already drawn; only the first refresh
         // clears the slot and sets the texture.
@@ -1941,6 +1577,11 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         set charge = TasAbilityChargeBox_GetValue(AHUI_SelectedHero[pid], abilityId)
     endif
     call WUI_SetText(AHUI_ChargeText[index], charge)
+    // Same width rule as the native Tas box: "1/6" must not be cut to "1/".
+    if charge != null and StringLength(charge) != AHUI_ChargeLen[index] then
+        set AHUI_ChargeLen[index] = StringLength(charge)
+        call TasAbilityChargeBox_FitLabel(AHUI_ChargeBox[index], charge)
+    endif
     call AHUI_ShowPart(index, 4, AHUI_ChargeBox[index], charge != "" and charge != null)
 
     // Неизученная или сейчас отсутствующая способность остаётся видимой как
@@ -2025,6 +1666,14 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
     set iconPath = null
 endfunction
 
+// Someone else's hero this player can command (ally shared control).
+private function AHUI_SharedControl takes unit hero, integer pid returns boolean
+    local player owner = GetOwningPlayer(hero)
+    local boolean result = hero != null and owner != Player(pid) and GetPlayerAlliance(owner, Player(pid), ALLIANCE_SHARED_CONTROL)
+    set owner = null
+    return result
+endfunction
+
 private function AHUI_RefreshTooltip takes integer pid returns nothing
     local integer slot = AHUI_HoveredSlot[pid]
     local integer index = 0
@@ -2061,6 +1710,12 @@ local boolean buildText = true
         call AHUI_HideTooltip(pid)
         return
     endif
+    // Ally hero under shared control: the native command card already shows
+    // these descriptions, a second box would only overlap it.
+    if not AHUI_HoverPips[pid] and AHUI_SharedControl(AHUI_SelectedHero[pid], pid) then
+        call AHUI_HideTooltip(pid)
+        return
+    endif
 
     set abilityId = AHUI_CurrentAbility[slot]
     if AHUI_HoverPips[pid] and GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID and slot == AHUI_SLOT_E then
@@ -2079,7 +1734,7 @@ local boolean buildText = true
     if AHUI_HoverPips[pid] then
         set cacheIndex = cacheIndex + 1
     endif
-    set skillPoints = GetHeroSkillPoints(AHUI_SelectedHero[pid])
+    set skillPoints = HeroSkill_Points(AHUI_SelectedHero[pid])
     set heroLevel = GetHeroLevel(AHUI_SelectedHero[pid])
     set heroType = GetUnitTypeId(AHUI_SelectedHero[pid])
     set validCache = AHUI_TCHero[cacheIndex] == AHUI_SelectedHero[pid] and AHUI_TCAbility[cacheIndex] == abilityId and AHUI_TCLevel[cacheIndex] == abilityLevel and AHUI_TCPoints[cacheIndex] == skillPoints and AHUI_TCHeroLevel[cacheIndex] == heroLevel and AHUI_TCType[cacheIndex] == heroType and AHUI_TCSettings[cacheIndex] == WUI_SettingsRevision
@@ -2109,9 +1764,9 @@ if slot < AHUI_LEARN_SLOTS and AHUI_IsLearnableSkill(AHUI_BaseAbility[slot]) the
             if AHUI_CurrentAbility[slot] != AHUI_BaseAbility[slot] and GetUnitTypeId(AHUI_SelectedHero[pid]) != Rimuru_ID and not (GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID and slot == AHUI_SLOT_E) then
                 // Replacement shown: learning waits for the base skill.
             elseif AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) then
-                set description = description + "|n|cff7ee870Click the level strip below the ability to upgrade|r |cff9aa0a8(skill points: " + I2S(GetHeroSkillPoints(AHUI_SelectedHero[pid])) + ")|r"
-            elseif GetHeroSkillPoints(AHUI_SelectedHero[pid]) > 0 then
-                set description = description + "|n|cff9aa0a8Skill points: " + I2S(GetHeroSkillPoints(AHUI_SelectedHero[pid])) + " - this ability cannot be upgraded at the current hero level.|r"
+                set description = description + "|n|cff7ee870Click the level strip below the ability to upgrade|r |cff9aa0a8(skill points: " + I2S(skillPoints) + ")|r"
+            elseif skillPoints > 0 then
+                set description = description + "|n|cff9aa0a8Skill points: " + I2S(skillPoints) + " - this ability cannot be upgraded at the current hero level.|r"
             endif
         endif
         set manaCost = 0
@@ -2293,7 +1948,8 @@ function AHUI_RequestCooldownPing takes integer pid, real x, real y returns noth
         return
     endif
     set QB_LocalSequence = QB_LocalSequence + 1
-    call BlzSendSyncData(QB_SYNC, "P," + I2S(QB_Hero[pid]) + "," + I2S(QB_Version[pid]) + "," + I2S(QB_LocalSequence) + "," + I2S(slot) + "," + I2S(GetHandleId(Hero[pid])))
+    // No handle ids in sync data: handle numbering differs between clients (probe 16.11).
+    call BlzSendSyncData(QB_SYNC, "P," + I2S(QB_Hero[pid]) + "," + I2S(QB_Version[pid]) + "," + I2S(QB_LocalSequence) + "," + I2S(slot))
 endfunction
 
 function AHUI_ReleaseCooldownPing takes integer pid returns nothing
@@ -2429,11 +2085,17 @@ private function AHUI_UpdateHoveredSlot takes integer pid returns nothing
                 call AR_Request(pid, AHUI_SelectedHero[pid], AHUI_CurrentAbility[slot])
                 return
             endif
+            if AHUI_RenderedAbility[index] == -3 and AHUI_SlotVisible[index] and mouseY >= centerY - halfSize and mouseY <= centerY + halfSize then
+                if BlzFrameIsVisible(AHUI_TooltipRoot[pid]) then
+                    call AHUI_HideTooltip(pid)
+                endif
+                return
+            endif
             if AHUI_SlotVisible[index] and mouseY >= centerY - halfSize and mouseY <= centerY + halfSize then
                 set AHUI_HoveredSlot[pid] = slot
                 set AHUI_PingHoverGrace[pid] = AHUI_TOOLTIP_LEAVE_TICKS
                 call AHUI_RefreshTooltip(pid)
-                if BlzFrameIsVisible(AHUI_TooltipRoot[pid]) then
+                if BlzFrameIsVisible(AHUI_TooltipRoot[pid]) or AHUI_SharedControl(AHUI_SelectedHero[pid], pid) then
                     call AR_Request(pid, AHUI_SelectedHero[pid], AHUI_CurrentAbility[slot])
                 endif
                 return
@@ -2591,8 +2253,9 @@ private function AHUI_Periodic takes nothing returns nothing
     endif
     if pid < bj_MAX_PLAYER_SLOTS then
         if AHUI_SelectedHero[pid] != null then
-            if refreshAbilities then
+            if refreshAbilities or AHUI_StockPauseBlack(pid) != AHUI_StockPauseSeen[pid] then
                 call AHUI_Refresh(pid)
+                set AHUI_StockPauseSeen[pid] = AHUI_StockPauseBlack(pid)
             endif
             if AHUI_SelectedHero[pid] != null then
                 call AHUI_UpdateHoveredSlot(pid)
@@ -2936,10 +2599,13 @@ private function AHUI_CreateLearnFrames takes nothing returns nothing
     set root = null
 endfunction
 
-private function AHUI_OnShiftKey takes nothing returns nothing
+// Synced key event that auto-repeats (~30/s) while any player holds Shift (order queueing):
+// a condition, so every repeat on every client costs no action thread.
+private function AHUI_OnShiftKey takes nothing returns boolean
     local integer pid = GetPlayerId(GetTriggerPlayer())
     set AHUI_ShiftHeld[pid] = BlzGetTriggerPlayerIsKeyDown()
     set AHUI_ShiftAge[pid] = 0
+    return false
 endfunction
 
 // Synced Shift state (shop: Shift + RMB on a Quick Buy slot shows its final recipe).
@@ -2976,7 +2642,7 @@ private function AHUI_InitEvents takes nothing returns nothing
     call TriggerAddAction(AHUI_SelectTrigger, function AHUI_OnSelect)
     call TriggerAddAction(AHUI_DeselectTrigger, function AHUI_OnDeselect)
     set AHUI_ShiftTrigger = CreateTrigger()
-    call TriggerAddAction(AHUI_ShiftTrigger, function AHUI_OnShiftKey)
+    call TriggerAddCondition(AHUI_ShiftTrigger, Condition(function AHUI_OnShiftKey))
     set AHUI_DeadHeroKey = CreateTrigger()
     call TriggerAddAction(AHUI_DeadHeroKey, function AHUI_OnDeadHeroKey)
 
@@ -3015,7 +2681,7 @@ private function AHUI_StartUI takes nothing returns nothing
     set AHUI_GameUI = WUI_GetRoot()
     set AHUI_ConsoleBackdrop = BlzGetFrameByName("ConsoleUIBackdrop", 0)
 
-    call AHUI_InitLevelTable()
+    call HeroSkill_EnsureTable()
     call AHUI_InitPlayerState()
     call AHUI_InitEvents()
     call AHUI_CreateSlotFrames()

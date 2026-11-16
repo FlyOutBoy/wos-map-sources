@@ -978,6 +978,9 @@ private function DS_SourceIcon takes integer sourceId returns string
     if sourceId == 'I01N' then
         return "ReplaceableTextures\\CommandButtons\\BTNItem_Hiraishin.blp"
     endif
+    if sourceId == 'I07B' then // Hiraishin Evolved
+        return "ReplaceableTextures\\CommandButtons\\BTNItem_HiraishinEvolved.blp"
+    endif
     if sourceId == 'I01P' then
         return "ReplaceableTextures\\CommandButtons\\BTNItem_SogyoNoKotowari.blp"
     endif

@@ -436,7 +436,10 @@ def add_learn_spells(text: str, hero: str) -> str:
     if part in text:
         return text
     def editor(body: str) -> str:
-        anchor = "endif\nloop\nexitwhen i == 5"
+        # 15.11: the SelectHeroSkill loop became HeroSkill_Register/AutoLearn (Systems1).
+        anchor = "endif\n// Навыки выдаются кодом"
+        if anchor not in body:
+            anchor = "endif\nloop\nexitwhen i == 5"
         block = (
             f"// {part}\n"
             f"elseif id == {hero}_ID then\n"

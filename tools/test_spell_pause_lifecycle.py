@@ -29,7 +29,7 @@ class SpellPause(unittest.TestCase):
             IssueImmediateOrder=lambda u,o:(self.orders.append(o),setattr(u,'order',o)),
             UNIT_TYPE_DEAD='dead',IsUnitType=lambda u,t:u.life<=0,
             IceCoffin_Duration=2.,IceCoffin_BuffAbi_ID='coffin ability',IceCoffin_Buff_ID='coffin',CurrentRound=1,
-            KIND_COFFIN=3,KIND_SUKUNA=1,KIND_SEAL=2,KIND_WILL=5,KIND_RETURN=4,KIND_SPEAR=6,
+            KIND_COFFIN=3,KIND_SUKUNA=1,KIND_SEAL=2,KIND_WILL=5,KIND_RETURN=4,KIND_SPEAR=6,KIND_KAIRO=7,
             AddSpecialEffectTarget=lambda model,u,point:vm.effect(model),AddSpecialEffect=lambda model,x,y:vm.effect(model),
             BuffUnit01=lambda *a:None,count=0,list=[None]*32,clock='coffin tick')
         self.u=vm.unit();self.u.order='move'
@@ -71,6 +71,7 @@ class SpellPause(unittest.TestCase):
         fx.destroy=lambda:None
         def add(*a):vm.g['list'][0]=fx;vm.g['count']=1;return fx
         vm.g['ItemsAnimeEffect']=SimpleNamespace(KIND_COFFIN=3,Find=lambda *a:fx if vm.g['count'] else 0,Add=add)
+        vm.g.update(SetHpCurrent2=lambda *a:None,IceCoffin_HealMaxHp=8.,UNIT_STATE_MAX_LIFE='max-life',GetUnitState=lambda *a:1000.)  # 12.11: coffin heals 8% max HP
         fx.Finish=lambda i:vm.run('Finish',(i,),obj=fx)
         return fx
     def test_coffin_double_hotkey_and_expiry_release_exactly_one_pause(self):

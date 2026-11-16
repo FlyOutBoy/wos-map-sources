@@ -108,6 +108,10 @@ function HasFullShieldVisual takes unit u returns boolean
     if u == null or GetUnitTypeId(u) == 0 then
         return false
     endif
+    // Invulnerable (Avul) units show only the invul title, never "Shielded".
+    if GetUnitAbilityLevel(u, 'Avul') > 0 then
+        return false
+    endif
 
     set unitHid = GetHandleId(u)
     set playerHid = GetHandleId(GetOwningPlayer(u))
@@ -127,6 +131,11 @@ function HasFullShieldVisual takes unit u returns boolean
     endif
 
     // Full blocks represented by buffs/abilities on the damaged unit.
+    static if LIBRARY_AltairSpells then
+        if GetUnitAbilityLevel(u, AltairW_ShieldBuff_ID) > 0 then
+            return true
+        endif
+    endif
     static if LIBRARY_FrostnovaSpells then
         if GetUnitAbilityLevel(u, FrostnovaT_ShieldBuffID) > 0 then
             return true
@@ -460,7 +469,7 @@ local real pct = MeraMera_MaxHpDamage
 local real dmg = 0
 local integer src = 'I02G'
 local integer id = GetPlayerId(GetOwningPlayer(hero))
-if HasCachedItem(hero, MeraMeraEvolved_ID) > 0 then // Evolved: +0.2% max hp
+if HasCachedItem(hero, MeraMeraEvolved_ID) > 0 then // Evolved aura bonuses
 set pct = pct + MeraMeraEvolved_MaxHpDamageBonus
 set src = MeraMeraEvolved_ID
 endif
@@ -581,35 +590,51 @@ endfunction
 
 function WOS_UpdateArenaCamera takes integer pid returns nothing
     local unit u = Hero[pid]
-    local boolean atBase = CondArena == 0
-    local integer area = 2
-    if u != null and GetUnitTypeId(u) != 0 then
-        set atBase = CheckCoordsInRect(gg_rct_Base, GetUnitX(u), GetUnitY(u))
-    endif
-    if atBase then
-        set area = 1
+    local integer area = 0
+    local rect r = null
+    local real x = 0.00
+    local real y = 0.00
+    // Slots 1-10 with a hero: camera bounds + zoomed minimap follow where the hero is
+    // (2026-11-12). Dead -> arena; base -> base; Kenjaku Prison Realm (gg_rct_Cage) -> cage;
+    // arena -> arena. Anywhere else (pick, test/train areas) and observers: whole map, no lock.
+    if pid < 10 and u != null and GetUnitTypeId(u) != 0 then
+        set x = GetUnitX(u)
+        set y = GetUnitY(u)
+        if IsUnitType(u, UNIT_TYPE_DEAD) or GetWidgetLife(u) <= 0.405 then
+            set area = 2
+        elseif CheckCoordsInRect(gg_rct_Cage, x, y) then
+            set area = 3
+        elseif CheckCoordsInRect(gg_rct_Base, x, y) then
+            set area = 1
+        elseif CheckCoordsInRect(gg_rct_Arena, x, y) then
+            set area = 2
+        endif
     endif
     if WOS_CameraArea[pid] != area then
         set WOS_CameraArea[pid] = area
-        // Base: no lock, the usual map camera and minimap. Arena: camera
-        // locked to the arena and the Arena.png minimap overlay.
-        // ARENA LOCK DISABLED (test): minimap overlay + camera bounds on gg_rct_Arena.
-        //call ArenaMinimap_SetArena(Player(pid), not atBase, gg_rct_Arena)
-        if atBase then
-            call SetCameraBoundsToRectForPlayerBJ(Player(pid), bj_mapInitialCameraBounds)
+        if area == 1 then
+            set r = gg_rct_Base
+        elseif area == 2 then
+            set r = gg_rct_Arena
+        elseif area == 3 then
+            set r = gg_rct_Cage
+        endif
+        // Camera bounds (view minus margins) + minimap picture: WOS_MiniSetArea.
+        call WOS_MiniSetArea(pid, area, r)
+        if r == null then
             if u != null and GetUnitTypeId(u) != 0 then
-                call PanCameraToTimedForPlayer(Player(pid), GetUnitX(u), GetUnitY(u), 0.0)
+                call PanCameraToTimedForPlayer(Player(pid), x, y, 0.0)
             endif
         else
-            //call SetCameraBoundsToRectForPlayerBJ(Player(pid), gg_rct_Arena)
-            if u != null and GetUnitTypeId(u) != 0 then
-                call PanCameraToTimedForPlayer(Player(pid), GetUnitX(u), GetUnitY(u), 0.0)
+            if CheckCoordsInRect(r, x, y) then
+                call PanCameraToTimedForPlayer(Player(pid), x, y, 0.0)
             else
-                call PanCameraToTimedForPlayer(Player(pid), GetRectCenterX(gg_rct_Arena), GetRectCenterY(gg_rct_Arena), 0.0)
+                call PanCameraToTimedForPlayer(Player(pid), GetRectCenterX(r), GetRectCenterY(r), 0.0)
             endif
         endif
     endif
     set u = null
+    set r = null
 endfunction
 
 function CamSetup takes nothing returns nothing

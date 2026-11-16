@@ -140,7 +140,7 @@ library StarrkSpells uses GearSystems
         integer StarrkE_Atk_ID = 'A0BX'
         real StarrkE_DurationBase = 12 // in seconds , how long clone would live 10 = 10 sec
         real StarrkE_DurationStep = 2 // in seconds , how much time added with next level
-        real StarrkE_AttackRange = 800 // additional attack range to morph, it mean count as basical attack range + this
+        real StarrkE_AttackRange = 675 // attack range in Release State
         real StarrkE_AttackRangeBase = 125 // additional attack range to morph, it mean count as basical attack range + this
         integer StarrkE_IdDummy = 'h00E'//'h0CO'
         real StarrkEAtk_Aoe = 330
@@ -352,6 +352,29 @@ library StarrkSpells uses GearSystems
         endmethod
 
     endstruct
+
+    private function StarrkTQ_ConsumeWolves takes unit caster returns nothing
+        local group wolves = LoadGroupHandle(hs, GetHandleId(caster), SH_WOLF_GROUP)
+        local unit wolf
+        local integer index
+        local integer consumed = 0
+        if wolves != null then
+            set index = BlzGroupGetSize(wolves) - 1
+            loop
+                exitwhen index < 0 or consumed == 2
+                set wolf = BlzGroupUnitAt(wolves, index)
+                if GetUnitTypeId(wolf) == StarrkWolf_ID and not IsUnitType(wolf, UNIT_TYPE_DEAD) and not IsUnitPaused(wolf) then
+                    call GroupRemoveUnit(wolves, wolf)
+                    call StarrkWolfDropTrail(wolf)
+                    call RemoveUnit(wolf)
+                    set consumed = consumed + 1
+                endif
+                set index = index - 1
+            endloop
+        endif
+        set wolf = null
+        set wolves = null
+    endfunction
 
     private struct StarrkSpells_Q
         private static integer array m_StarrkQ
@@ -740,6 +763,7 @@ library StarrkSpells uses GearSystems
                 endif
             else
                 set k2 = 2
+                call StarrkTQ_ConsumeWolves(c)
                 set rmax = StarrkTQ_CastTime
                 call SetUnitTimeScale(c, 0.03 / StarrkTQ_CastTime)
                 call SaveInteger(hs, GetHandleId(c), SH_STARRK_T_ACTION, 1)

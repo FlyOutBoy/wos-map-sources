@@ -37,6 +37,11 @@ if GetLocalPlayer() == p then
         call ReviveHero(selected, GetUnitX(selected), GetUnitY(selected), false)
         call SetHpCurrent(selected, 9999999)
         call SpellStacksResetForEscape(selected)
+        static if LIBRARY_AltairSpells then
+            if GetUnitTypeId(selected) == Altair_ID then
+                call Altair_ResetForTest(selected)
+            endif
+        endif
         if GetUnitTypeId(selected) != Toji_ID then
             call SetMpCurrent(selected, 999999)
         endif

@@ -36,6 +36,8 @@ local integer k2 = 0
 local unit c = GetTriggerUnit()
 local integer id = GetUnitTypeId(c)
 local real hp = GetUnitState(GetTriggerUnit(),UNIT_STATE_LIFE)/GetUnitState(GetTriggerUnit(),UNIT_STATE_MAX_LIFE)
+    // Навыки учатся через HeroSkill (очки = уровень - изученные): стоковые очки всегда 0, без кнопки изучения.
+    call HeroSkill_ClearNativePoints(c)
     static if LIBRARY_FrostnovaSpells then
     if Frostnova_ID == id then
         call Frostnova_Register(c)
@@ -66,9 +68,9 @@ if (CheckAllow1(GetTriggerUnit()) or CheckAllow2(GetTriggerUnit()) ) and LoadInt
     endif
     set k2 = k - level_id[i]
     set level_id[i] = k
-    // Формула: старт 20 HP на 1-м уровне, шаг +7.227 HP за каждый следующий уровень
+    // Apply the 15% reduction before rounding the level-up HP gain.
    if k >= 3 then
-    call BlzSetUnitMaxHP(GetTriggerUnit(), BlzGetUnitMaxHP(GetTriggerUnit()) + R2I(75.0 + (5 * (k - 1)) * k2))
+    call BlzSetUnitMaxHP(GetTriggerUnit(), BlzGetUnitMaxHP(GetTriggerUnit()) + R2I((75.0 + (5 * (k - 1)) * k2) * 0.85))
 endif
   //  call BlzSetUnitMaxHP(GetTriggerUnit(), BlzGetUnitMaxHP(GetTriggerUnit()) + R2I((150.0 - 3.0 * (k - 1)) * k2))
   //  call BlzSetUnitMaxMana(GetTriggerUnit(), BlzGetUnitMaxMana(GetTriggerUnit()) + 5 * k2)
@@ -401,15 +403,6 @@ if Laxus_ID == id then
     call UnitMakeAbilityPermanent(c,true,RimuruF_ID)
     call SaveInteger(hs,GetHandleId(c),SH_LvlUpCheck_S1,1)
     endif
-    // T unlocks at 18 (earlier than other heroes' T): learn it right away so no
-    // skill point / learn prompt is left until the next round's auto-learn.
-    if GetHeroLevel(c) >= 18 and GetUnitAbilityLevel(c, RimuruT_ID) == 0 and GetHeroSkillPoints(c) > 0 then
-    call SelectHeroSkill(c, RimuruT_ID)
-    endif
-    // Evolved forms remove the base skills: points left then can never be spent.
-    if GetUnitAbilityLevel(c, RimuruQ_ID) == 0 and (GetUnitAbilityLevel(c, RimuruQ2_ID) > 0 or GetUnitAbilityLevel(c, RimuruQ3_ID) > 0) and GetHeroSkillPoints(c) > 0 then
-    call UnitModifySkillPoints(c, -GetHeroSkillPoints(c))
-    endif
     endif
     if Neuvillette_ID == id and GetUnitAbilityLevel(c,NeuvilletteF_ID) == 0 then 
     call UnitAddAbility(c,NeuvilletteF_ID)
@@ -429,6 +422,17 @@ if Laxus_ID == id then
     if Frostnova_ID == id and GetUnitAbilityLevel(c,FrostnovaF_ID) == 0 then
     call UnitAddAbility(c,FrostnovaF_ID)
     call UnitMakeAbilityPermanent(c,true,FrostnovaF_ID)
+    endif
+    // HERO TRANSFER: Altair / LvlUpCheck
+    if Altair_ID == id and GetUnitAbilityLevel(c,AltairG_ID) == 0 then
+    call UnitAddAbility(c,AltairF_ID)
+    call UnitMakeAbilityPermanent(c,true,AltairF_ID)
+    call UnitAddAbility(c,AltairG_ID)
+    call UnitMakeAbilityPermanent(c,true,AltairG_ID)
+    endif
+    // Altair: состояние героя (кнопки Sword Princess спрятаны, стаки мечей, кнопка закрытия реалма) — один раз.
+    if Altair_ID == id then
+    call Altair_Register(c)
     endif
     set c = null
 endfunction

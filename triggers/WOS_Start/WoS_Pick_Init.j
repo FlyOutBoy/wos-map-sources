@@ -17,7 +17,7 @@ globals
     framehandle FRAME_BanLockNotice = null
 endglobals
 globals
-    constant string MAP_VERSION = "0.34i"
+    constant string MAP_VERSION = "0.34m"
 endglobals
 globals
     integer MaxHeroBans = 4          // Р РЋР С“Р В РЎвЂќР В РЎвЂўР В Р’В»Р РЋР Р‰Р В РЎвЂќР В РЎвЂў Р В РЎвЂ“Р В Р’ВµР РЋР вЂљР В РЎвЂўР В Р’ВµР В Р вЂ  Р В Р’В±Р В Р’В°Р В Р вЂ¦Р В РЎвЂР РЋРІР‚С™Р РЋР С“Р РЋР РЏ Р В Р’В·Р В Р’В° Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР РЋРЎвЂњ Р Р†Р вЂљРІР‚Сњ Р В РЎВР В Р’ВµР В Р вЂ¦Р РЋР РЏР В РІвЂћвЂ“ Р РЋРІР‚С™Р РЋРЎвЂњР РЋРІР‚С™
@@ -25,7 +25,7 @@ globals
     // BAN IMMUNITY: put the three protected hero rawcodes here.
     // Example: integer BanImmuneHero1 = 'H00A'
     // Leave a slot equal to 0 when it is not used.
-    integer BanImmuneHero1 = Frostnova_ID
+    integer BanImmuneHero1 = Altair_ID
     integer BanImmuneHero2 = 0
     integer BanImmuneHero3 = 0
     // =========================================================================
@@ -871,6 +871,19 @@ function WOS_HeroVoicePath takes integer heroId, integer i returns string
     // HERO TRANSFER: Frostnova / OnClick sounds
     elseif heroId == Frostnova_ID then
         return "war3mapimported\\Hero_Frostnova_Pick" + I2S(i + 1)
+    // HERO TRANSFER: Altair / OnClick sounds
+    elseif heroId == Altair_ID then
+        if i == 0 then
+            return "war3mapimported\\Hero_Altair_Pick1"
+        elseif i == 1 then
+            return "war3mapimported\\Hero_Altair_Pick2"
+        elseif i == 2 then
+            return "war3mapimported\\Hero_Altair_Pick3"
+        elseif i == 3 then
+            return "war3mapimported\\Hero_Altair_Pick4"
+        elseif i == 4 then
+            return "war3mapimported\\Hero_Altair_Pick5"
+        endif
     endif
     return ""
 endfunction
@@ -963,6 +976,7 @@ function WOS_PickStatsInit takes nothing returns nothing
     call WOS_PickStatRow('H01C', 15, 15, 30, 185, 175, 200, 2, 1, 20, 0, 310, 170, 125)
     call WOS_PickStatRow('H02A', 10, 32, 18, 210, 190, 150, 3, 1, 20, 0, 280, 170, 135)
     call WOS_PickStatRow('H002', 15, 15, 30, 145, 185, 200, 2, 0, 20, 0, 290, 150, 725)
+    call WOS_PickStatRow('H004', 15, 15, 30, 145, 185, 185, 2, 1, 20, 0, 290, 150, 125) // Altair: INT, melee
     call WOS_PickStatRow('H00U', 15, 35, 10, 200, 200, 150, 3, 1, 20, 0, 300, 150, 125)
     call WOS_PickStatRow('H01G', 20, 25, 15, 190, 260, 115, 3, 1, 20, 0, 270, 170, 125)
     call WOS_PickStatRow('H01P', 15, 25, 20, 180, 265, 120, 3, 1, 20, 0, 290, 150, 125)
@@ -1924,6 +1938,10 @@ function RandomPick takes player p returns nothing
         // HERO TRANSFER: Frostnova / RandomPick
         elseif k2 == Hero_ID0[3] then
             set FRAME_PlayerPickString[pid] = "Frostnova"
+        // HERO TRANSFER: Altair / RandomPick
+        elseif k2 == Hero_ID5[14] then
+            set FRAME_PlayerPickString[pid] = "Altair"
+            call MakeSoundLocal("war3mapimported\\Hero_Altair_Pick1", p)
         endif
         call MakeSoundLocal("Pick\\PickPick2",p)
         set PickedOnce[pid] = PickedOnce[pid] + 1
@@ -2157,6 +2175,8 @@ function WOS_HeroAnime takes string hero returns string
         return "Overlord"
     elseif hero == "Frieren" then
         return "Frieren: Beyond Journey's End"
+    elseif hero == "Altair" then
+        return "Re:Creators"
     endif
     return ""
 endfunction
@@ -2879,6 +2899,25 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
             elseif hoverSlot == 5 then
                 set id = FrostnovaF_ID
             endif
+        // HERO TRANSFER: Altair / GuideRefreshAbilityTooltip
+        elseif PlayerFrameCurrent_ID[pid] == Hero_ID5[14] then
+            set i = 14
+            set d = Hero_ID5_Dummy[i]
+            if hoverSlot == 0 then
+                set id = AltairQ_ID
+            elseif hoverSlot == 1 then
+                set id = AltairW_ID
+            elseif hoverSlot == 2 then
+                set id = AltairE_ID
+            elseif hoverSlot == 3 then
+                set id = AltairR_ID
+            elseif hoverSlot == 4 then
+                set id = AltairT_ID
+            elseif hoverSlot == 5 then
+                set id = AltairF_ID
+            elseif hoverSlot == 6 then
+                set id = AltairG_ID
+            endif
         endif
         if id != 0 then
             // Read the same global research text written by UniversalTooltips.
@@ -3359,6 +3398,14 @@ endif
                     if GetLocalPlayer() == p then
                         call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
+                // HERO TRANSFER: Altair / OnClick details
+                elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Altair_ID then
+                    set s = "Altair"
+                    set b = 2
+                    set s_name = "Altair"
+                    if GetLocalPlayer() == p then
+                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                    endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = GetHeroId(PlayerFrameCurrentPage_ID[pid], k3)
                 set d = GetHeroDummy(PlayerFrameCurrentPage_ID[pid], k3)
@@ -3631,6 +3678,10 @@ endif
         // HERO TRANSFER: Frostnova / OnClick confirm
         elseif id == Hero_ID0[3] then
             set FRAME_PlayerPickString[pid] = "Frostnova"
+        // HERO TRANSFER: Altair / OnClick confirm
+        elseif id == Hero_ID5[14] then
+            set FRAME_PlayerPickString[pid] = "Altair"
+            call MakeSoundLocal("war3mapimported\\Hero_Altair_Pick2", p)
         endif
        // set Hero_ID0[0] = 12
        // call BlzFrameSetTexture(FRAME_ICON2[0], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false) 
@@ -5091,8 +5142,6 @@ function PrepareStart takes nothing returns nothing
     local real y1
     local real x2
     local real y2
-    local integer lender = 0
-    local integer borrower
     local integer timeLeft
     local integer reward = 0
     if TestRepickRoundEndPending then
@@ -5146,7 +5195,7 @@ if PickPhaseActive == false then
                     call BlzFrameSetTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
                     call BlzFrameSetEnable(FRAME_Pick[3], true)
                   
-                    if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "soldiersPL") and (PlayerFrameCurrent_ID[i] == Frostnova_ID) then
+                    if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "Soul") and (PlayerFrameCurrent_ID[i] == Altair_ID) then
                         call BlzFrameSetTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
                         call BlzFrameSetEnable(FRAME_Pick[2], true)
                     endif
@@ -5595,6 +5644,9 @@ endloop
                 static if LIBRARY_ItemsSpells then
                     call ItemsAnime_RoundEnd()
                 endif
+                static if LIBRARY_HeroUnitPanelStats then
+                    call UNITSTAT_CamFollowRoundEnd()
+                endif
                 set r_ping = 1
                 set r_train   = 1
                 //call BlzFrameSetText(FRAME_Team1Rounds, "|cffff0000" + I2S(Team1Round) + "/" + I2S(MaxRounds) + "|r")
@@ -5655,7 +5707,15 @@ endloop
                             call MilimGOff_Start(Hero[i])
                         endif
                         call SaveReal(hs, GetHandleId(Hero[i]), SH_WoS_Pick_Init_ZERO_KAI_DMG, 0)
-                        call AddGold(Player(i), reward, true)
+                        static if LIBRARY_WOSGoldTransfer then
+                            if END1 == 0 then
+                                call AddGold(Player(i), GT_SettleDebts(i, reward), true)
+                            else
+                                call AddGold(Player(i), reward, true)
+                            endif
+                        else
+                            call AddGold(Player(i), reward, true)
+                        endif
                         if GetHeroLevel(Hero[i]) >= 30 then
                             call SetHeroLevel(Hero[i], GetHeroLevel(Hero[i]) + 5, true)
                         else
@@ -5705,20 +5765,6 @@ endloop
                         call PanCameraToTimedForPlayer(Player(i), GetRectCenterX(gg_rct_Pick), GetRectCenterY(gg_rct_Pick), 0.25)
                     endif
                     set i = i + 1
-                endloop
-                set lender = 0
-                set borrower = 0
-                loop
-                    exitwhen lender >= 12
-                    set borrower = 0
-                    loop
-                        exitwhen borrower >= 12
-                        if borrower != lender then
-          // call GoldLoan_Collect(lender, borrower)
-                        endif
-                        set borrower = borrower + 1
-                    endloop
-                    set lender = lender + 1
                 endloop
                 set TransferClearMax = true
             endif

@@ -606,7 +606,7 @@
     "name": "1 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-5.5% healing and HP regeneration",
+    "extended_tooltip": "-8% healing and HP regeneration",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -614,7 +614,7 @@
     "name": "2 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-11% healing and HP regeneration",
+    "extended_tooltip": "-16% healing and HP regeneration",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -622,7 +622,7 @@
     "name": "3 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-16.5% healing and HP regeneration",
+    "extended_tooltip": "-24% healing and HP regeneration",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -630,7 +630,7 @@
     "name": "4 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-22% healing and HP regeneration",
+    "extended_tooltip": "-32% healing and HP regeneration",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -638,7 +638,7 @@
     "name": "5 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-27.5% healing and HP regeneration",
+    "extended_tooltip": "-40% healing and HP regeneration",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -820,7 +820,7 @@
     "name": "6 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-33% healing and HP regeneration",
+    "extended_tooltip": "-48% healing and HP regeneration",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -828,7 +828,7 @@
     "name": "7 Hell Blaze",
     "base_id": "BHds",
     "tooltip": "Hell Blaze",
-    "extended_tooltip": "-38.5% healing and HP regeneration; burns 1.35% of max mana per second",
+    "extended_tooltip": "-56% healing and HP regeneration; burns 1.35% of max mana per second",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_HellBlaze.blp",
     "target_art": "war3mapimported\\wos_a (155).mdl"
   },
@@ -1401,7 +1401,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Ice Coffin",
-    "extended_tooltip": "Sealed in ice: paused and invulnerable.",
+    "extended_tooltip": "Sealed in ice: stunned (cannot be dispelled) and invulnerable.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_IceCoffin.blp",
     "target_art": ""
   },
@@ -1601,6 +1601,34 @@
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_InvertedSpear.blp",
     "target_art": ""
   },
+  "B075": {
+    "name": "Altair F",
+    "base_id": "BHds",
+    "tooltip": "The Vicissitudes of Fortune",
+    "extended_tooltip": "The next enemy hit above 150 damage consumes this buff and launches seven swords at the attacker.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_F.blp",
+    "target_art": "",
+    "race": "orc"
+  },
+  "B076": {
+    "name": "Altair W Ally Shield",
+    "base_id": "BHds",
+    "tooltip": "Third Movement: Representation Exposition",
+    "extended_tooltip": "Blocks the next enemy hit of 100 or more damage.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+    "target_art": "war3mapImported\\wos_blossomsmissile.mdx",
+    "race": "orc",
+    "target_attachment_point_1": "hand,right"
+  },
+  "B077": {
+    "name": "Altair W Debuff",
+    "base_id": "BHds",
+    "tooltip": "Ninth Movement: Erased",
+    "extended_tooltip": "The plot element is erased: positive buffs are removed constantly (shields stay; the Shield Break debuff pierces them).",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+    "target_art": "war3mapImported\\wos_blossomsmissile.mdx",
+    "target_attachment_point_1": "hand,right"
+  },
   "B078": {
     "name": "",
     "base_id": "BHds",
@@ -1616,6 +1644,55 @@
     "extended_tooltip": "Deals 15% more damage.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_R.blp",
     "target_art": ""
+  },
+  "B07A": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Turbo Neko Evolved",
+    "extended_tooltip": "Click to steer the cyclone (500 speed).",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_TurboNekoEvolved.blp",
+    "target_art": ""
+  },
+  "B07B": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Angel's Blessing",
+    "extended_tooltip": "Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNAngelHeal.blp",
+    "target_art": "war3mapImported\\wos_jntx-guangzhuyellow.mdl"
+  },
+  "B07C": {
+    "name": "Samehada: Mana Suppression",
+    "base_id": "BHds",
+    "tooltip": "Samehada: Mana Suppression",
+    "extended_tooltip": "Mana restoration and regeneration reduced by 15%.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Samehada.blp",
+    "target_art": ""
+  },
+  "B07D": {
+    "name": "Altair W Shield Break",
+    "base_id": "BHds",
+    "tooltip": "Ninth Movement: Shield Break",
+    "extended_tooltip": "Shields of this unit are pierced completely. Can be dispelled.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+    "target_art": "",
+    "race": "orc"
+  },
+  "B07E": {
+    "name": "Altair GE Debuff",
+    "base_id": "Bcri",
+    "tooltip": "Spinning Swords: Blunted",
+    "extended_tooltip": "Attack damage is reduced: this unit hit Altair inside her Spinning Swords.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SE.blp",
+    "target_art": ""
+  },
+  "B07F": {
+    "name": "Altair T Ally Pull",
+    "base_id": "BHds",
+    "tooltip": "Fate Reconstruction",
+    "extended_tooltip": "Being pulled through the portal into the realm of the gods.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_T.blp",
+    "race": "orc"
   },
   "B0F0": {
     "name": "Frostnova E - Frozen Shelter",

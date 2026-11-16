@@ -39,6 +39,7 @@ EFFECTS = [
     'war3mapImported\\wos_Razor_leaf-A392F3.mdl', 'war3mapImported\\wos_solaire_lightning_impact.mdl',
     'war3mapImported\\wos_t8_by_wood_effect_order_dange_daoguang_baozha_2_2_clear.mdl',
     'war3mapImported\\wos_Opdef (571)2.mdl',
+    'war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_1.mdx', 'war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_3.mdx',
 ]
 # Models chosen from the user's library (ZZZZZZ), imported under war3mapImported\wos_<name>.
 LIBRARY = Path(r'E:\WAR3REF\Warcraft III\_retail_\ZZZZZZ')

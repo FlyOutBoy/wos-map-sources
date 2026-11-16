@@ -1,13 +1,17 @@
-library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStats
+library RoundSpells uses GearSystems, EnvironmentRoundRules, AAADest, optional DamageStats
     globals
         private boolean SukunaSpawnPrepared = false
         private real SukunaSpawnX = 0.00
         private real SukunaSpawnY = 0.00
+        unit RoundTrainBreaker = null // TrainBreaker блокера взорвавшегося поезда (TrainOverload)
     endglobals
 
     function EnvironmentHpLoss takes unit source, unit target, real damage, integer sourceId returns nothing
         local real before = GetWidgetLife(target)
         call SetHpCurrent(target,-damage)
+        if ShowDmgTestText and before - GetWidgetLife(target) >= 1.0 then // чистый урон окружения: золотая цифра
+            call DmgTextAdd(target, target, GetPlayerId(GetOwningPlayer(target)), GetPlayerId(GetOwningPlayer(target)), 2, R2I(before - GetWidgetLife(target)))
+        endif
         static if LIBRARY_DamageStats then
             static if DAMAGE_STATS_ENABLED then
                 call DamageStatsRecordDirect(source,target,sourceId,RMaxBJ(0.0,before-GetWidgetLife(target)))
@@ -17,6 +21,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
 
     function SukunaResetSpawn takes nothing returns nothing
         set SukunaSpawnPrepared = false
+        call WOS_MiniSukunaHide()
     endfunction
 
     // Shared RNG is resolved once, before the warning; the summon reuses this point.
@@ -48,6 +53,28 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
     function SukunaWarnSpawn takes nothing returns nothing
         call SukunaPrepareSpawn()
         call PingMinimapEx(SukunaSpawnX, SukunaSpawnY, 15.00, 255, 45, 45, true)
+        // Minimap: Sukuna icon fades in over the ping + the starting safe zone (aoe 5000).
+        call WOS_MiniSukunaShow(SukunaSpawnX, SukunaSpawnY, 5000.00)
+    endfunction
+
+    globals
+        // Re-create the train decor only after the train moved this far from it.
+        private constant real TRAIN_DECOR_STEP = 80.00
+    endglobals
+
+    // The train decor (B017, no pathing) is what spells break; destructables cannot be moved,
+    // so it is re-created at the train. That was a remove + create every 0.03 s per train:
+    // now only after a TRAIN_DECOR_STEP move. Between re-creations its life is topped up every
+    // tick, so damage still never adds up across ticks (the same breaking rule as before).
+    private function TrainDecorFollow takes destructable ds, unit d returns destructable
+        local real dx = GetUnitX(d) - GetDestructableX(ds)
+        local real dy = GetUnitY(d) - GetDestructableY(ds)
+        if dx * dx + dy * dy < TRAIN_DECOR_STEP * TRAIN_DECOR_STEP then
+            call SetDestructableLife(ds, GetDestructableMaxLife(ds))
+            return ds
+        endif
+        call RemoveDestructable(ds)
+        return CreateDestructable('B017', GetUnitX(d), GetUnitY(d), 0, 0.01, 0)
     endfunction
 
     private struct RoundEnd
@@ -179,6 +206,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                             endif
                         else
                         endif
+                        call WOS_MiniSukunaSetRadius(aoe)
                         // Percent of each target's max HP; first pulse 1%, +0.5 pp/s, capped at 15%.
                         set dmg = RMinBJ(15.00, 1.00 + RMaxBJ(0.00, r - 7.00) * 0.50)
                         call DecorRemove2(c, x, y, aoe, 50)
@@ -215,6 +243,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                         set k = k + 1
                     endloop
                     call StopSound(gg_snd_Round_Sukuna, false, false)
+                    call WOS_MiniSukunaHide()
                     call DestroyEffect(e)
                     call DestroyEffect(e3)
                     call DestroyEffect(e4)
@@ -256,6 +285,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
             set dmg = 1.00
             set aoe = 5000
             set k2 = 36
+            call WOS_MiniSukunaShow(x, y, aoe)
             set a = 270 * bj_DEGTORAD
             call SetUnitAnimation(c, "spell five")
             set k = 0
@@ -304,6 +334,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                     call SetUnitAnimation(d, "death")
                     call ColorDummy3(d, 0, 255, 255, 255, 0.75)
                     call GroupClear(g3)
+                    set RoundTrainBreaker = TrainBreaker(des1) // кто взорвал поезд (null = сам)
                     call GroupEnumUnitsInRange(g3 , x, y, 650 , NoDecor_Cond)
                     loop
                         set u = FirstOfGroup( g3 )
@@ -314,6 +345,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                         call SaveSystem_RecordTrainDeath(u)
                         endif
                         call EnvironmentHpLoss(d,u,dmg2,-13)
+                        call TrainOverload(RoundTrainBreaker, u) // перегрузка от любого поезда
                         call soundcheck(u)
                         endif
                         call GroupRemoveUnit( g3 , u )
@@ -328,10 +360,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                     if check2 == 0 then
                         call MoveUnit2(d, move, a01)
                         if GetDestructableLife(des1) > 0 then
-                            // Destructables cannot be moved by the Warcraft III API.
-                            call RemoveDestructable(des1)
-                            set des1 = null
-                            set des1 = CreateDestructable('B017', GetUnitX(d), GetUnitY(d), 0, 0.01, 0)
+                            set des1 = TrainDecorFollow(des1, d)
                         endif
                         call GroupClear(g)
                         set x = GetUnitX(d)+550* Cos(a01)
@@ -366,6 +395,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                     call SetUnitAnimation(d2, "death")
                     call ColorDummy3(d2, 0, 255, 255, 255, 0.75)
                     call GroupClear(g3)
+                    set RoundTrainBreaker = TrainBreaker(des2) // кто взорвал поезд (null = сам)
                     call GroupEnumUnitsInRange(g3 , x, y, 650 , NoDecor_Cond)
                     loop
                         set u = FirstOfGroup( g3 )
@@ -376,6 +406,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                         call SaveSystem_RecordTrainDeath(u)
                         endif
                             call EnvironmentHpLoss(d,u,dmg2,-13)
+                        call TrainOverload(RoundTrainBreaker, u) // перегрузка от любого поезда
                             call soundcheck(u)
                         endif
                         call GroupRemoveUnit( g3 , u )
@@ -390,10 +421,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                     if check3 == 0 then
                         call MoveUnit2(d2, move, a02)
                         if GetDestructableLife(des2) > 0 then
-                            // Destructables cannot be moved by the Warcraft III API.
-                            call RemoveDestructable(des2)
-                            set des2 = null
-                            set des2 = CreateDestructable('B017', GetUnitX(d2), GetUnitY(d2), 0, 0.01, 0)
+                            set des2 = TrainDecorFollow(des2, d2)
                         endif
                         call GroupClear(g3)
                         
@@ -438,6 +466,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                     call SetUnitAnimation(d, "death")
                     call ColorDummy3(d, 0, 255, 255, 255, 0.75)
                     call GroupClear(g3)
+                    set RoundTrainBreaker = TrainBreaker(des1) // кто взорвал поезд (null = сам)
                     call GroupEnumUnitsInRange(g3 , x, y, 650 , NoDecor_Cond)
                     loop
                         set u = FirstOfGroup( g3 )
@@ -448,6 +477,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                         call SaveSystem_RecordTrainDeath(u)
                         endif
                             call EnvironmentHpLoss(d,u,dmg2,-13)
+                        call TrainOverload(RoundTrainBreaker, u) // перегрузка от любого поезда
                             call soundcheck(u)
                         endif
                         call GroupRemoveUnit( g3 , u )
@@ -461,6 +491,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                     set x = GetUnitX(d2)
                     set y = GetUnitY(d2)
                     call GroupClear(g3)
+                    set RoundTrainBreaker = TrainBreaker(des2) // кто взорвал поезд (null = сам)
                     call GroupEnumUnitsInRange(g3 , x, y, 650 , NoDecor_Cond)
                     loop
                         set u = FirstOfGroup( g3 )
@@ -471,6 +502,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, optional DamageStat
                         call SaveSystem_RecordTrainDeath(u)
                         endif
                             call EnvironmentHpLoss(d,u,dmg2,-13)
+                        call TrainOverload(RoundTrainBreaker, u) // перегрузка от любого поезда
                             call soundcheck(u)
                         endif
                         call GroupRemoveUnit( g3 , u )

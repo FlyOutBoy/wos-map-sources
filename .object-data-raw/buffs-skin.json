@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3h",
-  "source_sha256": "e635854936488a868a072f73bdb06472d656d9f5e05a400a5c8f0a8916de4018",
+  "source_sha256": "dda4950f0bcfacf7efb2fc2d40e5b38a6acfc16d52c17a8377841e1dbeb1b2d8",
   "kind": "buffs",
   "record_mode": "simple",
   "format_version": 3,
@@ -7126,12 +7126,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2465",
-            "_original_value": "TRIGSTR_2465",
+            "value": "TRIGSTR_10639",
+            "_original_value": "TRIGSTR_10639",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDY1",
-            "resolved_value": "-5.5% healing and HP regeneration",
-            "_original_resolved_value": "-5.5% healing and HP regeneration"
+            "_raw_base64": "VFJJR1NUUl8xMDYzOQ==",
+            "resolved_value": "-8% healing and HP regeneration",
+            "_original_resolved_value": "-8% healing and HP regeneration"
           },
           "sanity_check": {
             "text": "",
@@ -7238,12 +7238,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2473",
-            "_original_value": "TRIGSTR_2473",
+            "value": "TRIGSTR_10640",
+            "_original_value": "TRIGSTR_10640",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDcz",
-            "resolved_value": "-11% healing and HP regeneration",
-            "_original_resolved_value": "-11% healing and HP regeneration"
+            "_raw_base64": "VFJJR1NUUl8xMDY0MA==",
+            "resolved_value": "-16% healing and HP regeneration",
+            "_original_resolved_value": "-16% healing and HP regeneration"
           },
           "sanity_check": {
             "text": "",
@@ -7350,12 +7350,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2476",
-            "_original_value": "TRIGSTR_2476",
+            "value": "TRIGSTR_10641",
+            "_original_value": "TRIGSTR_10641",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDc2",
-            "resolved_value": "-16.5% healing and HP regeneration",
-            "_original_resolved_value": "-16.5% healing and HP regeneration"
+            "_raw_base64": "VFJJR1NUUl8xMDY0MQ==",
+            "resolved_value": "-24% healing and HP regeneration",
+            "_original_resolved_value": "-24% healing and HP regeneration"
           },
           "sanity_check": {
             "text": "",
@@ -7462,12 +7462,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2477",
-            "_original_value": "TRIGSTR_2477",
+            "value": "TRIGSTR_10642",
+            "_original_value": "TRIGSTR_10642",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDc3",
-            "resolved_value": "-22% healing and HP regeneration",
-            "_original_resolved_value": "-22% healing and HP regeneration"
+            "_raw_base64": "VFJJR1NUUl8xMDY0Mg==",
+            "resolved_value": "-32% healing and HP regeneration",
+            "_original_resolved_value": "-32% healing and HP regeneration"
           },
           "sanity_check": {
             "text": "",
@@ -7574,12 +7574,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2478",
-            "_original_value": "TRIGSTR_2478",
+            "value": "TRIGSTR_10643",
+            "_original_value": "TRIGSTR_10643",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDc4",
-            "resolved_value": "-27.5% healing and HP regeneration",
-            "_original_resolved_value": "-27.5% healing and HP regeneration"
+            "_raw_base64": "VFJJR1NUUl8xMDY0Mw==",
+            "resolved_value": "-40% healing and HP regeneration",
+            "_original_resolved_value": "-40% healing and HP regeneration"
           },
           "sanity_check": {
             "text": "",
@@ -9678,12 +9678,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2479",
-            "_original_value": "TRIGSTR_2479",
+            "value": "TRIGSTR_10644",
+            "_original_value": "TRIGSTR_10644",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDc5",
-            "resolved_value": "-33% healing and HP regeneration",
-            "_original_resolved_value": "-33% healing and HP regeneration"
+            "_raw_base64": "VFJJR1NUUl8xMDY0NA==",
+            "resolved_value": "-48% healing and HP regeneration",
+            "_original_resolved_value": "-48% healing and HP regeneration"
           },
           "sanity_check": {
             "text": "",
@@ -9790,12 +9790,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3507",
-            "_original_value": "TRIGSTR_3507",
+            "value": "TRIGSTR_10645",
+            "_original_value": "TRIGSTR_10645",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zNTA3",
-            "resolved_value": "-38.5% healing and HP regeneration; burns 1.35% of max mana per second",
-            "_original_resolved_value": "-38.5% healing and HP regeneration; burns 1.35% of max mana per second"
+            "_raw_base64": "VFJJR1NUUl8xMDY0NQ==",
+            "resolved_value": "-56% healing and HP regeneration; burns 1.35% of max mana per second",
+            "_original_resolved_value": "-56% healing and HP regeneration; burns 1.35% of max mana per second"
           },
           "sanity_check": {
             "text": "",
@@ -11560,10 +11560,10 @@
           "field_name": "Name / Имя",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_742",
-            "_original_value": "TRIGSTR_742",
+            "value": "TRIGSTR_320",
+            "_original_value": "TRIGSTR_320",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDI=",
+            "_raw_base64": "VFJJR1NUUl8zMjA=",
             "resolved_value": "Frieren F",
             "_original_resolved_value": "Frieren F"
           },
@@ -17654,12 +17654,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8771",
-            "_original_value": "TRIGSTR_8771",
+            "value": "TRIGSTR_7903",
+            "_original_value": "TRIGSTR_7903",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84Nzcx",
-            "resolved_value": "Sealed in ice: paused and invulnerable.",
-            "_original_resolved_value": "Sealed in ice: paused and invulnerable."
+            "_raw_base64": "VFJJR1NUUl83OTAz",
+            "resolved_value": "Sealed in ice: stunned (cannot be dispelled) and invulnerable.",
+            "_original_resolved_value": "Sealed in ice: stunned (cannot be dispelled) and invulnerable."
           },
           "sanity_check": {
             "text": "",
@@ -20294,7 +20294,12 @@
           "field_name": "Tooltip / Подсказка",
           "type": "string",
           "data": {
-            "value": "Song of Salvation: Resolve"
+            "value": "TRIGSTR_10646",
+            "_original_value": "TRIGSTR_10646",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY0Ng==",
+            "resolved_value": "Song of Salvation: Resolve",
+            "_original_resolved_value": "Song of Salvation: Resolve"
           },
           "sanity_check": {
             "text": "",
@@ -20309,7 +20314,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "Deals 15% more damage."
+            "value": "TRIGSTR_10647",
+            "_original_value": "TRIGSTR_10647",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY0Nw==",
+            "resolved_value": "Deals 15% more damage.",
+            "_original_resolved_value": "Deals 15% more damage."
           },
           "sanity_check": {
             "text": "",
@@ -20324,7 +20334,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": ""
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -20339,7 +20352,10 @@
           "field_name": "Icon / Иконка",
           "type": "string",
           "data": {
-            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_R.blp"
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_R.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_R.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0lub3JpX1IuYmxw"
           },
           "sanity_check": {
             "text": "",
@@ -20348,6 +20364,992 @@
         }
       ],
       "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B07A",
+        "hex": "42303741"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10648",
+            "_original_value": "TRIGSTR_10648",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY0OA==",
+            "resolved_value": "Turbo Neko Evolved",
+            "_original_resolved_value": "Turbo Neko Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10649",
+            "_original_value": "TRIGSTR_10649",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY0OQ==",
+            "resolved_value": "Click to steer the cyclone (500 speed).",
+            "_original_resolved_value": "Click to steer the cyclone (500 speed)."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_TurboNekoEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_TurboNekoEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1R1cmJvTmVrb0V2b2x2ZWQuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B07B",
+        "hex": "42303742"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10718",
+            "_original_value": "TRIGSTR_10718",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcxOA==",
+            "resolved_value": "Angel's Blessing",
+            "_original_resolved_value": "Angel's Blessing"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10719",
+            "_original_value": "TRIGSTR_10719",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcxOQ==",
+            "resolved_value": "Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.",
+            "_original_resolved_value": "Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_jntx-guangzhuyellow.mdl",
+            "_original_value": "war3mapImported\\wos_jntx-guangzhuyellow.mdl",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19qbnR4LWd1YW5nemh1eWVsbG93Lm1kbA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNAngelHeal.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNAngelHeal.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5BbmdlbEhlYWwuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B07C",
+        "hex": "42303743"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10720",
+            "_original_value": "TRIGSTR_10720",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyMA==",
+            "resolved_value": "Samehada: Mana Suppression",
+            "_original_resolved_value": "Samehada: Mana Suppression"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10721",
+            "_original_value": "TRIGSTR_10721",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyMQ==",
+            "resolved_value": "Mana restoration and regeneration reduced by 15%.",
+            "_original_resolved_value": "Mana restoration and regeneration reduced by 15%."
+          },
+          "sanity_check": {
+            "text": "B07C",
+            "hex": "42303743"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_Samehada.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_Samehada.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1NhbWVoYWRhLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10722",
+            "_original_value": "TRIGSTR_10722",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyMg==",
+            "resolved_value": "Samehada: Mana Suppression",
+            "_original_resolved_value": "Samehada: Mana Suppression"
+          },
+          "sanity_check": {
+            "text": "B07C",
+            "hex": "42303743"
+          }
+        }
+      ],
+      "display_name": "Samehada: Mana Suppression"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B075",
+        "hex": "42303735"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10723",
+            "_original_value": "TRIGSTR_10723",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyMw==",
+            "resolved_value": "The Vicissitudes of Fortune",
+            "_original_resolved_value": "The Vicissitudes of Fortune"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10724",
+            "_original_value": "TRIGSTR_10724",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyNA==",
+            "resolved_value": "The next enemy hit above 150 damage consumes this buff and launches seven swords at the attacker.",
+            "_original_resolved_value": "The next enemy hit above 150 damage consumes this buff and launches seven swords at the attacker."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_F.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_F.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9GLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_9063",
+            "_original_value": "TRIGSTR_9063",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl85MDYz",
+            "resolved_value": "Altair F",
+            "_original_resolved_value": "Altair F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Altair F"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B076",
+        "hex": "42303736"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10726",
+            "_original_value": "TRIGSTR_10726",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyNg==",
+            "resolved_value": "Third Movement: Representation Exposition",
+            "_original_resolved_value": "Third Movement: Representation Exposition"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10727",
+            "_original_value": "TRIGSTR_10727",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyNw==",
+            "resolved_value": "Blocks the next enemy hit of 100 or more damage.",
+            "_original_resolved_value": "Blocks the next enemy hit of 100 or more damage."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_blossomsmissile.mdx",
+            "_original_value": "war3mapImported\\wos_blossomsmissile.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19ibG9zc29tc21pc3NpbGUubWR4"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9XLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10668",
+            "_original_value": "TRIGSTR_10668",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY2OA==",
+            "resolved_value": "Altair W Ally Shield",
+            "_original_resolved_value": "Altair W Ally Shield"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "hand,right",
+            "_original_value": "hand,right",
+            "_encoding": "utf-8",
+            "_raw_base64": "aGFuZCxyaWdodA=="
+          },
+          "sanity_check": {
+            "text": "B076",
+            "hex": "42303736"
+          }
+        }
+      ],
+      "display_name": "Altair W Ally Shield"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B077",
+        "hex": "42303737"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10729",
+            "_original_value": "TRIGSTR_10729",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcyOQ==",
+            "resolved_value": "Ninth Movement: Erased",
+            "_original_resolved_value": "Ninth Movement: Erased"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10730",
+            "_original_value": "TRIGSTR_10730",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDczMA==",
+            "resolved_value": "The plot element is erased: positive buffs are removed constantly (shields stay; the Shield Break debuff pierces them).",
+            "_original_resolved_value": "The plot element is erased: positive buffs are removed constantly (shields stay; the Shield Break debuff pierces them)."
+          },
+          "sanity_check": {
+            "text": "B077",
+            "hex": "42303737"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_blossomsmissile.mdx",
+            "_original_value": "war3mapImported\\wos_blossomsmissile.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19ibG9zc29tc21pc3NpbGUubWR4"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9XLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10679",
+            "_original_value": "TRIGSTR_10679",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY3OQ==",
+            "resolved_value": "Altair W Debuff",
+            "_original_resolved_value": "Altair W Debuff"
+          },
+          "sanity_check": {
+            "text": "B077",
+            "hex": "42303737"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "hand,right",
+            "_original_value": "hand,right",
+            "_encoding": "utf-8",
+            "_raw_base64": "aGFuZCxyaWdodA=="
+          },
+          "sanity_check": {
+            "text": "B077",
+            "hex": "42303737"
+          }
+        }
+      ],
+      "display_name": "Altair W Debuff"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B07D",
+        "hex": "42303744"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10732",
+            "_original_value": "TRIGSTR_10732",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDczMg==",
+            "resolved_value": "Ninth Movement: Shield Break",
+            "_original_resolved_value": "Ninth Movement: Shield Break"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10733",
+            "_original_value": "TRIGSTR_10733",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDczMw==",
+            "resolved_value": "Shields of this unit are pierced completely. Can be dispelled.",
+            "_original_resolved_value": "Shields of this unit are pierced completely. Can be dispelled."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9XLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10690",
+            "_original_value": "TRIGSTR_10690",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDY5MA==",
+            "resolved_value": "Altair W Shield Break",
+            "_original_resolved_value": "Altair W Shield Break"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Altair W Shield Break"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B07E",
+        "hex": "42303745"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10701",
+            "_original_value": "TRIGSTR_10701",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDcwMQ==",
+            "resolved_value": "Altair GE Debuff",
+            "_original_resolved_value": "Altair GE Debuff"
+          },
+          "sanity_check": {
+            "text": "B07E",
+            "hex": "42303745"
+          }
+        },
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10737",
+            "_original_value": "TRIGSTR_10737",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDczNw==",
+            "resolved_value": "Spinning Swords: Blunted",
+            "_original_resolved_value": "Spinning Swords: Blunted"
+          },
+          "sanity_check": {
+            "text": "B07E",
+            "hex": "42303745"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_10738",
+            "_original_value": "TRIGSTR_10738",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDczOA==",
+            "resolved_value": "Attack damage is reduced: this unit hit Altair inside her Spinning Swords.",
+            "_original_resolved_value": "Attack damage is reduced: this unit hit Altair inside her Spinning Swords."
+          },
+          "sanity_check": {
+            "text": "B07E",
+            "hex": "42303745"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SE.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SE.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9TRS5ibHA="
+          },
+          "sanity_check": {
+            "text": "B07E",
+            "hex": "42303745"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B07E",
+            "hex": "42303745"
+          }
+        }
+      ],
+      "display_name": "Altair GE Debuff"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B07F",
+        "hex": "42303746"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_8948",
+            "_original_value": "TRIGSTR_8948",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl84OTQ4",
+            "resolved_value": "Fate Reconstruction",
+            "_original_resolved_value": "Fate Reconstruction"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_8949",
+            "_original_value": "TRIGSTR_8949",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl84OTQ5",
+            "resolved_value": "Being pulled through the portal into the realm of the gods.",
+            "_original_resolved_value": "Being pulled through the portal into the realm of the gods."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_T.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_T.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FsdGFpcl9ULmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_8923",
+            "_original_value": "TRIGSTR_8923",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl84OTIz",
+            "resolved_value": "Altair T Ally Pull",
+            "_original_resolved_value": "Altair T Ally Pull"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Altair T Ally Pull"
     }
   ]
 }

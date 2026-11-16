@@ -32,6 +32,7 @@
     "WOS_Start/AbilityRangePreview.j": true,
     "WOS_Start/MatchVotes.j": true,
     "WOS_Start/DamageStats.j": true,
+    "WOS_Start/GoldTransfer.j": true,
     "Round_End/RoundEnd.j": true,
     "Systems/CastAItems.j": true,
     "Systems/TasBox.j": true,
@@ -117,6 +118,7 @@
     "Heroes/Erza/ErzaBase.j": true,
     "Heroes/Milim.j": true,
     "Heroes/Crocodile.j": true,
-    "Heroes/Frostnova.j": true
+    "Heroes/Frostnova.j": true,
+    "Heroes/Altair.j": true
   }
 }

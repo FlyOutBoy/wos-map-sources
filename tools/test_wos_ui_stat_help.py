@@ -71,18 +71,26 @@ class StatHelp(unittest.TestCase):
 
     def test_inline_gold_and_tooltip_follow_local_lumber_changes(self):
         amounts = {'gold': 999999, 'lumber': 3210}
+        debt = {'due': 0, 'incoming': 0}
         text = {}
         def resource(player, kind):
             self.assertEqual(1, player)
             return amounts[kind]
         self.vm.g.update(Player=lambda pid: pid, GetPlayerState=resource,
                          PLAYER_STATE_RESOURCE_GOLD='gold', PLAYER_STATE_RESOURCE_LUMBER='lumber',
+                         GT_DebtTotal=lambda _: debt['due'], GT_ReceivableTotal=lambda _: debt['incoming'],
                          UNITSTAT_Gold='gold-number', WUI_SetText=lambda f, t: text.update({f: t}))
         for income in (3210, 9876, 0):
             amounts['lumber'] = income
             self.vm.run('UNITSTAT_UpdateGold', (1,))
             self.assertEqual(f'|cffd5b876999999|r |cff00ff00+{income}|r', text['gold-number'])
-            self.assertIn(f'Next round: {income}', self.vm.g['UNITSTAT_Help'][7])
+            self.assertIn(f'Next round reward: |cff00ff00+{income}|r', self.vm.g['UNITSTAT_Help'][7])
+        amounts['lumber'] = 2500
+        debt.update(due=350, incoming=100)
+        self.vm.run('UNITSTAT_UpdateGold', (1,))
+        self.assertEqual('|cffd5b876999999|r |cff00ff00+2250|r', text['gold-number'])
+        self.assertIn('Debt repayment: |cffff7777-350|r', self.vm.g['UNITSTAT_Help'][7])
+        self.assertIn('Loans returned: |cff00ff00+100|r', self.vm.g['UNITSTAT_Help'][7])
 
     def test_display_constants_match_configured_main_gameplay_constants(self):
         config = ui.ROOT / '.vscode/wos-build.json'

@@ -5,12 +5,12 @@
     {
       "json": "units.json",
       "binary": "war3map.w3u",
-      "sha256": "39bc55d112830922f180026d27ad297fb07e9abc2aacb28271cc477b25f315b6"
+      "sha256": "d2087a10948b9333c91bd6d1ae897f3425598a69a766c5c774459e8b3c32af51"
     },
     {
       "json": "items.json",
       "binary": "war3map.w3t",
-      "sha256": "430742bf8a62e39e661d1c18dc499871ca61692398a4ab7a306d18a5bf5b81b1"
+      "sha256": "c32430ffbe432dad05eadfdd3f0565989ef32e61f7eed4eac99cfa6ee59c28c9"
     },
     {
       "json": "destructables.json",
@@ -20,17 +20,17 @@
     {
       "json": "doodads.json",
       "binary": "war3map.w3d",
-      "sha256": "14d9ac14c2de21ecd16a5c11d9f47c2760a03867d70e0ce88fc562debf8159b5"
+      "sha256": "5c4a7cde60d8fc26d9265bf8d3898bcbf9a51f18cd18de4f488601cdb7dc5ac8"
     },
     {
       "json": "abilities.json",
       "binary": "war3map.w3a",
-      "sha256": "69f2c349da86db09d93c227a7436f265fd603aa084bd2e216b1a4479a88953c5"
+      "sha256": "17fb6b36b3eb17280f29ae00d78ef027743ddb4c2c410bd7a6de304c58eb5e7c"
     },
     {
       "json": "buffs.json",
       "binary": "war3map.w3h",
-      "sha256": "d31b8e93a3cf99f70faf92fd69a9812d5c4197715c60b92967da01923dc108c7"
+      "sha256": "453f292cc9ed08836696d887873309267e29a9e07234d17ea609d7c17553c236"
     },
     {
       "json": "upgrades.json",
@@ -40,12 +40,12 @@
     {
       "json": "units-skin.json",
       "binary": "war3mapSkin.w3u",
-      "sha256": "4ca081cf278944c119b27b1ee42303ae019cf0bdb2452b7f1a1a82ea9e353026"
+      "sha256": "4c58dd3d71e5931e206a5decc9d031f3a24c0fc2626206ee9e315c2b05064095"
     },
     {
       "json": "items-skin.json",
       "binary": "war3mapSkin.w3t",
-      "sha256": "b5fb8a20a9925e512224ebb3e2917e1f63ee850d09a7850788cb2d417a9da994"
+      "sha256": "8ad8e41fd48f3e241f4f8883db43c90f55d1e0137e9f4d2940946e2819ae997b"
     },
     {
       "json": "destructables-skin.json",
@@ -55,17 +55,17 @@
     {
       "json": "doodads-skin.json",
       "binary": "war3mapSkin.w3d",
-      "sha256": "663fefd0f3f0d5a551e4fff1986ab410cedf36fb2feb66ef4bc5813db806e868"
+      "sha256": "9a3c6b488ef6fbc62b4a1495f3ae74ec365c165b64ff45a846084a1163dc1d21"
     },
     {
       "json": "abilities-skin.json",
       "binary": "war3mapSkin.w3a",
-      "sha256": "db21fb29326324cfad19c0b4e0f1c6309c554dae5673c25fb6f3e2d99658d34a"
+      "sha256": "12e7fae14b3db43b531c432cc07bf4ec015a483411614b3340c21699523dc5f8"
     },
     {
       "json": "buffs-skin.json",
       "binary": "war3mapSkin.w3h",
-      "sha256": "8a93cabf49299c199882f180cbb7548f74db9791163bf67e07f83e929952f6da"
+      "sha256": "dda4950f0bcfacf7efb2fc2d40e5b38a6acfc16d52c17a8377841e1dbeb1b2d8"
     },
     {
       "json": "upgrades-skin.json",

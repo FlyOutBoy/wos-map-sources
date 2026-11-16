@@ -839,7 +839,6 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
     private struct AinzW_KS
         private static integer array m_AinzW2
         private static integer MUI_AinzW2 = -1
-        private static trigger knightAcquireTrig = CreateTrigger()
         private static integer array m_AinzW
         private static integer MUI_AinzW = -1
         private static integer array m_AinzW3
@@ -877,8 +876,11 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         effect e2
         real a
         real rmax
+        // Knight target tracking of this cast only; destroyed with the cast, so unit events of
+        // dead knights no longer pile up in one trigger for the whole match.
+        trigger kt
 
-        private static method OnknightAcquire takes nothing returns nothing
+        private static method OnknightAcquire takes nothing returns boolean
             local unit knight = GetTriggerUnit()
             local unit target = GetEventTargetUnit()
             local unit caster = LoadUnitHandle(hs, GetHandleId(knight), SH_AINZW_CASTER)
@@ -888,6 +890,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
             set knight = null
             set target = null
             set caster = null
+            return false
         endmethod
 
         // Called by DmgSys for a knight's attack hit (no per-knight damage trigger).
@@ -900,7 +903,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         endmethod
 
         public static method InitknightEvents takes nothing returns nothing
-            call TriggerAddAction(knightAcquireTrig, function thistype.OnknightAcquire)
+            // Per-cast triggers (kt) are created on the first knight spawn.
         endmethod
 
         public static method Loop_AinzW2 takes nothing returns nothing
@@ -1328,7 +1331,11 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
                             call UnitAddAbility(dd[k], 'A0FZ')
                             call SetUnitAbilityLevel(dd[k], 'A0FZ', GetUnitAbilityLevel(c, AinzW_ID))
                             call SaveUnitHandle(hs, GetHandleId(dd[k]), SH_AINZW_CASTER, c)
-                            call TriggerRegisterUnitEvent(knightAcquireTrig, dd[k], EVENT_UNIT_ACQUIRED_TARGET)
+                            if kt == null then
+                                set kt = CreateTrigger()
+                                call TriggerAddCondition(kt, Condition(function thistype.OnknightAcquire))
+                            endif
+                            call TriggerRegisterUnitEvent(kt, dd[k], EVENT_UNIT_ACQUIRED_TARGET)
                             call GroupAddUnit(g2, dd[k])
                             call SetScale(dd[k], 1.35)
                             call SetUnitVertexColor(dd[k], 255, 255, 255, 0)
@@ -1486,6 +1493,10 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
                         set k = k + 1
                     endloop
                     call SaveGroupHandle(hs, GetHandleId(c), SH_KNIGHT_GROUP, null)
+                    if kt != null then
+                        call DestroyTrigger(kt)
+                        set kt = null
+                    endif
                     call DestroyGroup(g)
                     set g = null
                     call DestroyGroup(g2)
@@ -1527,6 +1538,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
             set g = CreateGroup()
             set g2 = CreateGroup()
             set g3 = CreateGroup()
+            set kt = null
             call SaveGroupHandle(hs, GetHandleId(c), SH_KNIGHT_GROUP, g2)
             set aoe = 444
             set count = GetUnitAbilityLevel(c, AinzW_ID)

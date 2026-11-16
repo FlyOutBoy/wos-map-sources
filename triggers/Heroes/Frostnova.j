@@ -15,16 +15,15 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaQ_DamageIntStep = 0.35
         real FrostnovaQ_DamageStatic = 75.0
         boolean FrostnovaQ_IsInvul = false
-        real FrostnovaQ_Range = 1500.0
+        real FrostnovaQ_Range = 1625.0
         real FrostnovaQ_RangeStep = 50.0
         real FrostnovaQ_RangeBonus35 = 150.0
-        real FrostnovaQ_Speed = 2310.0
+        real FrostnovaQ_Speed = 2656.5
         real FrostnovaTQ_SpeedMultiplier = 1.15
         real FrostnovaQ_DecorDamage = 20.0
         real FrostnovaQ_Aoe = 150.0
         real FrostnovaQ_UseCooldown = 0.55 // personal between-shot interval: 0.25 + 0.30
-        real FrostnovaQ_Recharge = 17.0
-        real FrostnovaQ_RechargeStep = -1.0
+        real FrostnovaQ_Recharge = 12.0
         real FrostnovaQ_Stun = 0.1
         string FrostnovaQ_Model = "war3mapImported\\wos_ice_shard-7716D.mdx"
         string FrostnovaQ_TrailModel = "war3mapImported\\wos_[skillm]als-tx (6).mdx"
@@ -59,7 +58,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaW_DecorDamage = 50.0
         real FrostnovaW_Range = 1600.0
         real FrostnovaW_RangeBonus35 = 150.0
-        real FrostnovaW_Speed = 1540.0
+        real FrostnovaW_Speed = 1925.0
         real FrostnovaW_SpeedBonus25 = 1.20
         real FrostnovaW_Aoe = 300.0
         real FrostnovaW_StartAoe = 80.0
@@ -113,7 +112,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaR_Duration = 4.0
         real FrostnovaR_DurationStep = 1.0
         real FrostnovaR_Formation = 0.5
-        real FrostnovaR_Range = 1200.0
+        real FrostnovaR_Range = 1350.0 // +150 (12.11)
         real FrostnovaTR_StartRoot = 1.0
         string FrostnovaTR_StartModel = "war3mapImported\\wos_emt-8.mdx"
         real FrostnovaTR_StartScale = 3.0
@@ -365,11 +364,11 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
 
         method RefreshCharges takes nothing returns nothing
             local integer level = GetUnitAbilityLevel(hero, FrostnovaQ_ID)
-            local integer maximum = IMinBJ(6, 2 + 2 * ((IMaxBJ(1, level) - 1) / 2))
+            local integer maximum = IMinBJ(6, 1 + IMaxBJ(1, level))
             local integer oldMaximum = SpellStacksGetMax(hero)
             set qLevel = level
             // Same tracker and native cooldown scheduling as TojiE.
-            call SpellStacksStart(hero, FrostnovaQ_ID, 0, maximum, FrostnovaQ_Recharge + FrostnovaQ_RechargeStep*(IMaxBJ(1, level)-1))
+            call SpellStacksStart(hero, FrostnovaQ_ID, 0, maximum, FrostnovaQ_Recharge)
             if oldMaximum > 0 and maximum > oldMaximum then
                 call SpellStacksAdd(hero, maximum-oldMaximum)
             endif
@@ -773,7 +772,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             // mistake the engine's pending cooldown write for a free charge.
             // The shared deferred callback restores the exact recharge remainder.
             if state.previousQCharges == 0 then
-                call BlzStartUnitAbilityCooldown(caster, FrostnovaQ_ID, FrostnovaQ_Recharge + FrostnovaQ_RechargeStep*(GetUnitAbilityLevel(caster, FrostnovaQ_ID)-1))
+                call BlzStartUnitAbilityCooldown(caster, FrostnovaQ_ID, FrostnovaQ_Recharge)
             endif
             set shard = LoadEffectHandle(FrostnovaTable, GetHandleId(caster), 100+slot)
             call RemoveSavedHandle(FrostnovaTable, GetHandleId(caster), 100+slot)

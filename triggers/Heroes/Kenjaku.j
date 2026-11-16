@@ -138,7 +138,7 @@ library KenjakuSpells uses GearSystems
         unit array KenjakuW_Dummy[10]
         real KenjakuW_DamageIntBase = 1 // base number x Int damage for 1 level
         real KenjakuW_DamageIntStep = 1 // additional number x Int damage for each next level
-        real KenjakuW_DamageStaticBase = 125 // base static damage for 1 level
+        real KenjakuW_DamageStaticBase = 150 // base static damage for 1 level
         real KenjakuW_DamageStaticStep = 0 // additional static damage for each next level
         real KenjakuW_StunForPunch = 0.5 // additional static damage for each next level
 //---------------W2 ability-----------------------------------------------------
@@ -153,14 +153,14 @@ library KenjakuSpells uses GearSystems
 //---------------W3 ability-----------------------------------------------------
         integer KenjakuW3_ID = 'A05Q'
         real KenjakuW2_DamageIntBase = 1 // base number x Int damage for 1 level
-        real KenjakuW2_DamageIntStep = 0.75 // additional number x Int damage for each next level
-        real KenjakuW2_DamageStaticBase = 100 // base static damage for 1 level
+        real KenjakuW2_DamageIntStep = 0.9 // additional number x Int damage for each next level
+        real KenjakuW2_DamageStaticBase = 125 // base static damage for 1 level
         real KenjakuW2_DamageStaticStep = 0 // additional static damage for each next level
         real KenjakuW2_DamageAoe = 300
         real KenjakuW2_Stun = 0.7
 //---------------E ability-----------------------------------------------------
         integer KenjakuE_ID = 'A05K'
-        real KenjakuE_DamageIntBase = 2 // base number x Int damage for 1 level
+        real KenjakuE_DamageIntBase = 3 // base number x Int damage for 1 level
         real KenjakuE_DamageIntStep = 1 // additional number x Int damage for each next level
         real KenjakuE_Damage2StaticBase = 00 // base static damage for 1 level
         real KenjakuE_Damage2StaticStep = 0 // additional static damage for each next level
@@ -191,7 +191,7 @@ library KenjakuSpells uses GearSystems
         real KenjakuR_ColumnStep = 3
         real KenjakuR_BarrierBase = 3
         real KenjakuR_BarrierStep = 0.5        
-        real KenjakuR_AbilityCD = 40
+        real KenjakuR_AbilityCD = 35
 //---------------R2 ability-----------------------------------------------------
         integer KenjakuR2_ID = 'A05T'
         real KenjakuR2_DamageIntBase = 4 // base number x Int damage for 1 level .dmg per sec
@@ -212,7 +212,7 @@ library KenjakuSpells uses GearSystems
         integer KenjakuF_Unit2_ID = 'h016'
         unit array KenjakuF_Unit1
         unit array KenjakuF_Unit2
-        real KenjakuF_Hpregen = 8
+        real KenjakuF_Hpregen = 10
         integer KenjakuF_BaseStacksAmount = 2
         integer KenjakuF_MaxStacksAmount1 = 4 // at 6 lvl
         integer KenjakuF_MaxStacksAmount2 = 8 // at 12
@@ -226,10 +226,10 @@ library KenjakuSpells uses GearSystems
         integer KenjakuF_BonusHpCreepAt35 = 3000 // at 35 lvl all creeps gain +1500 hp
 //---------------F2 ability-----------------------------------------------------
         integer KenjakuF2_ID = 'A05W'
-        integer KenjakuF2_Prison_Abi_ID = 'A05Y'
+        private constant integer KENJAKU_PRISON_FRAME_SLOT = 6
         real KenjakuF2_Aoe = 800
         real KenjakuF2_SealTime = 15
-        real KenjakuF2_CastTime = 4
+        real KenjakuF2_CastTime = 3.5
 //---------------G ability-----------------------------------------------------
         integer KenjakuG_ID = 'A05U'
 //--------------------------------------Kenjaku--------------------------------------------------------------
@@ -1026,7 +1026,7 @@ library KenjakuSpells uses GearSystems
                     if check == 4 then
                     if r2>0.45 then 
                     set r2 = 0
-                      call OkarunEggCd(c,KenjakuR_ID,KenjakuR_AbilityCD)           
+                      call OkarunEggHoldCd(c, KenjakuR_ID, KenjakuR_AbilityCD, 1.0) // удержание КД: -КД (Altair E) не сбрасывается           
                     else
                     set r2 = r2 + 0.03
                     endif
@@ -1310,7 +1310,7 @@ library KenjakuSpells uses GearSystems
                 set this = m_KenjakuR2[i]
                 if SpellBoolCaster(c) and r <= rmax then
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
-                    call DebugUnit2(c)
+                    call DebugUnit(c)
                     set r = RoundReal(r, 3)
                     if r == 0.3 then
                         if check < 6 then
@@ -1383,7 +1383,7 @@ library KenjakuSpells uses GearSystems
                     call SaveInteger(hs, GetHandleId(c), SH_KENJAKU_STACKS, LoadInteger(hs, GetHandleId(c), SH_KENJAKU_STACKS)+k2)
                     endif
                     call DestroyEffect(e)
-                    call StopSpellUnit2(c)
+                    call StopSpellUnit(c)
                     call DestroyGroup(g)
                     call DestroyGroup(g2)
                     set c = null
@@ -1419,27 +1419,27 @@ library KenjakuSpells uses GearSystems
             set dmg = GetHeroInt( c , true) * ( KenjakuR2_DamageIntBase + ( KenjakuR2_DamageIntStep * ( GetUnitAbilityLevel( c , KenjakuR2_ID) - 1 ) ) )
             set aoe = KenjakuR2_DamageAoe
             call SetUnitFacing(c, a * bj_RADTODEG)
-            call StartSpellUnit2(c)
+            call StartSpellUnit(c)
             call SetUnitTimeScale(c, 1.25)
             set check = LoadInteger(hs, GetHandleId(c), SH_KENJAKU_STACKS)
             if GetHeroLevel(c) >= 35 then
             elseif GetHeroLevel(c) >= 24 then
             endif
             if check < 6 then
-                set rmax = 1.08
+                set rmax = 1.05
                 call SetUnitAnimationByIndex(c, 6)
-                set r5 = 0.81
+                set r5 = 0.75
                 call MakeSound("war3mapImported\\Hero_Kenjaku_R2 0")
             else
             set k2 = R2I(check/3)
                 set dmg = dmg + GetHeroInt(c, true) * ((check ) * KenjakuR2_DamageIntBonusPerCurse)
                 call MakeSound("war3mapImported\\Hero_Kenjaku_R2 1")
                 call MakeSound("war3mapImported\\Hero_Kenjaku_R2 4")
-                set rmax = 1.54
+                set rmax = 1.45
                 call SetUnitTimeScale(c, 2.25)
                 call SetUnitAnimationByIndex(c, 14)
             call SaveInteger(hs, GetHandleId(c), SH_KENJAKU_STACKS, 0)
-                set r5 = 1.32
+                set r5 = 1.05
             endif
             if MUI_KenjakuR2 == 0 then
                 call KenjakuTick_On(7)
@@ -1715,6 +1715,25 @@ library KenjakuSpells uses GearSystems
             set i = i + 1
         endloop
     endmethod
+    // Round start (LeavesBase, 15.11): +33% of the max curse stacks, rounded up (KenjakuF_RoundRefill).
+    public static method KenjakuF_RoundRefill takes unit u returns nothing
+        local integer maxStacks = KenjakuF_BaseStacksAmount
+        local integer cur
+        if not LoadBoolean(hs, GetHandleId(u), SH_KENJAKUF_STARTED) then
+            return
+        endif
+        if GetHeroLevel(u) >= 35 then
+            set maxStacks = KenjakuF_MaxStacksAmount4
+        elseif GetHeroLevel(u) >= 24 then
+            set maxStacks = KenjakuF_MaxStacksAmount3
+        elseif GetHeroLevel(u) >= 12 then
+            set maxStacks = KenjakuF_MaxStacksAmount2
+        elseif GetHeroLevel(u) >= 6 then
+            set maxStacks = KenjakuF_MaxStacksAmount1
+        endif
+        set cur = LoadInteger(hs, GetHandleId(u), SH_KENJAKU_STACKS) + Stacks_RoundRefillAmount(maxStacks)
+        call SaveInteger(hs, GetHandleId(u), SH_KENJAKU_STACKS, IMinBJ(maxStacks, cur))
+    endmethod
     public static method KenjakuF_Start takes unit NewC returns nothing
         local thistype this = thistype.create( )
         set MUI_KenjakuF = MUI_KenjakuF + 1
@@ -1766,6 +1785,20 @@ library KenjakuSpells uses GearSystems
         effect e4
         real a
         real rmax
+        real hpCeiling
+        real hpRegenOffset
+
+    private method SuppressHpRegen takes nothing returns nothing
+        // Recompute from the rate before our offset, including changes from gear and buffs.
+        local real change = RMaxBJ(0.0, GetHpRegenBase(td) + hpRegenOffset) - hpRegenOffset
+        local real rate
+        if RAbsBJ(change) > 0.001 then
+            set rate = BlzGetUnitRealField(td, UNIT_RF_HIT_POINTS_REGENERATION_RATE)
+            call BlzSetUnitRealField(td, UNIT_RF_HIT_POINTS_REGENERATION_RATE, rate - change)
+            set hpRegenOffset = hpRegenOffset + rate - BlzGetUnitRealField(td, UNIT_RF_HIT_POINTS_REGENERATION_RATE)
+        endif
+    endmethod
+
     static method Loop_KenjakuF2 takes nothing returns nothing
         local integer this
         local integer i = 0
@@ -1831,7 +1864,7 @@ library KenjakuSpells uses GearSystems
                         endif
                         set k = k + 1
                     endloop
-                    if r >= KenjakuF2_CastTime and r < 999 then
+                    if r >= KenjakuF2_CastTime and r < 999 and not GearPrisonBlocksHealing(td) then
                         set check = 2
                         set r = 0
                         set rmax = KenjakuF2_SealTime
@@ -1851,20 +1884,28 @@ library KenjakuSpells uses GearSystems
                         call UnitAddAbility(td,KenjakuF2_Prison_Abi_ID)
                         call UnitMakeAbilityPermanent(td,true,KenjakuF2_Prison_Abi_ID)
                         call SetUnitPosition(td, GetRectCenterX(gg_rct_Cage), GetRectCenterY(gg_rct_Cage))
+                        set hpCeiling = GetWidgetLife(td)
+                        set hpRegenOffset = 0.0
+                        call SuppressHpRegen()
+                        call MyFrameTimed(td, rmax, "BTNHero_Kenjaku_F", KENJAKU_PRISON_FRAME_SLOT)
                     endif
                 elseif check >= 2 then
                     if r == 0.6 and check == 2 then
                         call ScaleEffDummy(e, 0.33, 7, 1.5)
                     endif
-                    if CheckCoordsInRect(gg_rct_Cage,GetUnitX(td),GetUnitY(td)) == false then 
-                    call UnitAddAbility(td,KenjakuF2_Prison_Abi_ID)
-                    call UnitMakeAbilityPermanent(td,true,KenjakuF2_Prison_Abi_ID)
-                    call SetUnitPosition(td, GetRectCenterX(gg_rct_Cage), GetRectCenterY(gg_rct_Cage))
+                    if not CheckCoordsInRect(gg_rct_Cage, GetUnitX(td), GetUnitY(td)) then
+                        call SetUnitPosition(td, GetRectCenterX(gg_rct_Cage), GetRectCenterY(gg_rct_Cage))
                     endif
-                    call SetMpCurrent(td,-2)
-                    if GetWidgetLife(td)>10 then 
-                    call SetHpCurrent(td,-1.75)
+                    call SuppressHpRegen()
+                    // Catch native life gains and direct life writes that bypass the heal API.
+                    if GetWidgetLife(td) > hpCeiling then
+                        call SetWidgetLife(td, hpCeiling)
                     endif
+                    call SetMpCurrent(td, -2)
+                    if GetWidgetLife(td) > 10 then
+                        call SetHpCurrent(td, -1.75)
+                    endif
+                    set hpCeiling = GetWidgetLife(td)
                     call WUI_HeroProgressPublic(c, KenjakuF2_ID, "Prison Realm", rmax - r, rmax)
                     if SR5(e, GetUnitX(c), GetUnitY(c)) < 90 and check == 2 then
                         set check = 3
@@ -1875,8 +1916,12 @@ library KenjakuSpells uses GearSystems
                     endif
                 endif
             else
-                call UnitRemoveAbility(td,KenjakuF2_Prison_Abi_ID)
-                if check >= 2  then
+                if check >= 2 then
+                    call UnitRemoveAbility(td, KenjakuF2_Prison_Abi_ID)
+                    if hpRegenOffset != 0.0 then
+                        call BlzSetUnitRealField(td, UNIT_RF_HIT_POINTS_REGENERATION_RATE, BlzGetUnitRealField(td, UNIT_RF_HIT_POINTS_REGENERATION_RATE) + hpRegenOffset)
+                    endif
+                    call MyFrameTimed(td, 0.0, "BTNHero_Kenjaku_F", KENJAKU_PRISON_FRAME_SLOT)
                     call WUI_HeroProgressPublic(c, KenjakuF2_ID, "Prison Realm", 0.00, 0.00)
                     if check == 2 then
                         set x = x1 + 200 * Cos(90 * bj_DEGTORAD)
@@ -2135,6 +2180,9 @@ function KenjakuF_Start takes unit c, unit td returns nothing
 endfunction
 function KenjakuF2_Start takes unit c returns nothing
     call KenjakuF_KS.KenjakuF_Start( c )
+endfunction
+function KenjakuF_RoundRefill takes unit c returns nothing
+    call KenjakuF_KS.KenjakuF_RoundRefill( c )
 endfunction
 function KenjakuG_Start takes unit c returns nothing
     local integer i = GetPlayerId(GetOwningPlayer(c))

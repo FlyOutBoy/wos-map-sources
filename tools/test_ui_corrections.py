@@ -197,7 +197,7 @@ class TimersAndRounds(unittest.TestCase):
     def test_sukuna_five_random_locations_use_one_shared_draw(self):
         s=source('Round_End/RoundEnd.j')
         vm=JassState(s)
-        vm.g.update(SukunaSpawnPrepared=False,SukunaSpawnX=0.,SukunaSpawnY=0.)
+        vm.g.update(SukunaSpawnPrepared=False,SukunaSpawnX=0.,SukunaSpawnY=0.,WOS_MiniSukunaHide=lambda:None)
         calls=[];vm.g.update(k=0,x=0.,y=0.,a=0.,gg_rct_Arena='arena',GetRectCenterX=lambda _:100,GetRectCenterY=lambda _:200)
         for index,angle in enumerate([None,45,135,215,315]):
             vm.g['GetRandomInt']=lambda a,b,i=index:calls.append((a,b)) or i

@@ -12,7 +12,7 @@ class WillOfD(unittest.TestCase):
         funcs='\n'.join(re.search(r'(?m)^\s*(?:private )?function '+n+r' takes.*?endfunction',source,re.S)[0] for n in ('ItemsAnime_FinalDamage','KairosekiStart','ItemsAnime_RoundEnd'))
         vm=JassState(re.sub(r'(?<![\w.\]])\.(?=[A-Za-z_])','this.',struct+'\n'+funcs))
         ns=vm.structs['ItemsAnimeEffect']
-        ns.statics.update(KIND_SUKUNA=1,KIND_SEAL=2,KIND_COFFIN=3,KIND_RETURN=4,KIND_WILL=5,KIND_SPEAR=6,list={},count=0,clock=None)
+        ns.statics.update(KIND_SUKUNA=1,KIND_SEAL=2,KIND_COFFIN=3,KIND_RETURN=4,KIND_WILL=5,KIND_SPEAR=6,KIND_KAIRO=7,list={},count=0,clock=None)
         cd=[]
         vm.g.update(hs={},SH_WILL_OF_D_END='will end',HealRegenClock=None,
             WillOfD_ID=1,WillOfD_CD_ID=2,WillOfD_BuffAbi_ID=3,WillOfD_Buff_ID=4,

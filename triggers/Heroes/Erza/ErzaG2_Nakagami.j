@@ -618,7 +618,7 @@ library ErzaG1Spells uses GearSystems
                         set u = FirstOfGroup( g )
                         exitwhen u == null
                         if SpellBool( u ) and IsUnitAlly( u , GetOwningPlayer( c ))  then
-                        call UnitRemoveBuffsEx(u,false,true,true,true,true,true,true)
+                        call GearRemoveNegativeBuffs(u)
                             if SR3(u, x, y) < aoe then
                             call ErzaBuffNakagami_Start(c,u)
                         endif

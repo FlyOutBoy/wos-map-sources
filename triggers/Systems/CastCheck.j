@@ -175,7 +175,7 @@ if GearCCProtected(c) then
     return true
 endif
 if GetUnitAbilityLevel(c,'BEer') > 0 then
-if id == 'A01B' or id == 'A076' or id == 'A00Y' or id == OkarunQ_ID or id == GojoRQ_ID or id == Erza4W_Start or id == Erza5E_ID or id == Erza7W_ID then 
+if id == 'A01B' or id == 'A076' or id == 'A00Y' or id == UraharaSetEvolved_Abi_ID or id == HiraishinEvolved_Abi_ID or id == IncursioEvolved_Abi_ID or id == OkarunQ_ID or id == GojoRQ_ID or id == Erza4W_Start or id == Erza5E_ID or id == Erza7W_ID then 
  set b = false
 endif
 if id == KyorakuW_ID then 
@@ -200,6 +200,11 @@ if id == RaidenQ_ID  then
 set b = false
 endif
 
+endif
+static if LIBRARY_AltairSpells then
+if id == AltairSQ_ID then
+set b = false
+endif
 endif
 static if LIBRARY_CrocodileSpells then
 if id == CrocodileE_ID then
@@ -238,6 +243,17 @@ function RootCancel_OnCast takes nothing returns boolean
             call DisplayTimedTextToPlayer(GetOwningPlayer(c),0,0,0.01,"|c00FF0000Can't use this ability while rooted!|r")
         endif
     endif
+    static if LIBRARY_AltairSpells then
+    // Altair T relocation: only inside the Arena, otherwise cancelled before mana/cooldown.
+    if GetSpellAbilityId() == AltairT2_ID and GetUnitTypeId(c) == Altair_ID and AltairT_RelocateBlocked(c,GetSpellTargetX(),GetSpellTargetY()) then
+        call PauseUnit(c,true)
+        call IssueImmediateOrder(c,"stop")
+        call PauseUnit(c,false)
+        if IntegerCdKey(c, SH_ICD_CANCEL_TOOLTIP,3) then
+            call DisplayTimedTextToPlayer(GetOwningPlayer(c),0,0,0.01,"|c00FF0000The portal can only be moved inside the Arena!|r")
+        endif
+    endif
+    endif
     set c = null
     return false
 endfunction
@@ -268,8 +284,32 @@ endif
 if GetUnitTypeId(c) == Rimuru_ID and id == RimuruG3_ID then
 set check = 1
 endif
+// Altair G / SG (form switch) can be pressed on the base (15.11).
+static if LIBRARY_AltairSpells then
+if GetUnitTypeId(c) == Altair_ID and (id == AltairG_ID or id == AltairSG_ID) then
+set check = 1
+endif
+endif
 return check == 1
 endfunction
+function CastCooldownReduction takes unit c, real baseCooldown returns real
+    local real reduction = 0.0
+    if GetUnitTypeId(c) == Toji_ID and GetHeroLevel(c) >= 35 then
+        set reduction = reduction + TojiG_CdReduce/100
+    endif
+    if HasCachedItem(c,'I011') > 0 and GetMainStatInt(c) then
+        set reduction = reduction + OkarunEggReduceCD/100
+    endif
+    if baseCooldown >= 3.0 and BlzGetUnitAbilityCooldownRemaining(c,'A0BZ') == 0 and GetMainStatAgi(c) and HasCachedItem(c,'I024') > 0 then
+        set reduction = reduction + PrisonRealmReduceCD/100
+        call BlzStartUnitAbilityCooldown(c,'A0BZ',PrisonRealmCD)
+    endif
+    if LoadInteger(hs,GetHandleId(c),SH_CastCheck_HARI_G_3) == 1 then
+        set reduction = reduction + 0.10
+    endif
+    return RMinBJ(1.0,reduction)
+endfunction
+
 function CastHero_Conditions takes nothing returns boolean
     local integer check = 0
     local unit c = GetSpellAbilityUnit()
@@ -281,11 +321,16 @@ function CastHero_Conditions takes nothing returns boolean
     local real cdReduce = 0
     local boolean b = true
     local integer heroType = GetUnitTypeId(c)
-    local integer i2 = 0
     local real manaBeforeEffects = 0.0
     local real manaScriptBeforeEffects = 0.0
     local integer i = GetPlayerId(GetOwningPlayer(c))
     local boolean failedCast = false
+    local boolean chargeUsed = false
+    local boolean altairCast = false
+    local boolean altairDeferred = false
+    local boolean altairRepeatR = false
+    local boolean altairSwitch = false
+    local boolean cooldownOnly = false
     // Dummy casters (stun/slow/silence dummies...) belong to players too: leave at once.
     if not IsUnitType(c, UNIT_TYPE_HERO) then
         set c = null
@@ -296,7 +341,9 @@ function CastHero_Conditions takes nothing returns boolean
 if b then // non-heroes already left above
 //call SaveInteger(hs,GetHandleId(Player(i)),StringHash("ahk pidor"),1)
 //call MyFlush(GetHandleId(Player(i)),StringHash("ahk pidor"),0,ahk_delay )
-    if (CheckCoordsInRect(gg_rct_Base,GetUnitX(c),GetUnitY(c)) == false and CheckCoordsInRect(gg_rct_Cage,GetUnitX(c),GetUnitY(c)) == false) or SpellExtension(c,id) then 
+    // Kenjaku Prison Realm (gg_rct_Cage): the prisoner can cast spells while healing is blocked.
+    if CheckCoordsInRect(gg_rct_Base,GetUnitX(c),GetUnitY(c)) == false or SpellExtension(c,id) then
+    call SpellStacksTakeUsed(c) // reset the marker before this cast
     call ManaFix_Add(c,id)
     call GearManaFloorApply(c)
     set manaBeforeEffects = GetUnitState(c,UNIT_STATE_MANA)
@@ -1502,6 +1549,7 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     endif
     static if LIBRARY_AltairSpells then
     if heroType == Altair_ID then
+    set altairCast = true
     if id == AltairQ_ID then
     set check = 1
     call AltairQ_Start(c,x,y)
@@ -1509,26 +1557,32 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     if AltairW_Start(c,td) then
     set check = 1
     endif
-    elseif id == AltairW2_ID then
-    if AltairW2_Start(c) then
-    set check = 1
-    endif
     elseif id == AltairE_ID then
     set check = 1
     call AltairE_Start(c)
     elseif id == AltairR_ID then
+    set altairRepeatR = AltairR_HasCopies(c)
     if AltairR_Start(c,x,y) then
     set check = 1
+    set altairDeferred = not altairRepeatR
     endif
     elseif id == AltairT_ID then
     if AltairT_Start(c,x,y) then
     set check = 1
+    set altairDeferred = true
     endif
     elseif id == AltairF_ID then
     set check = 1
     call AltairF_Start(c)
+    elseif id == AltairT2_ID then
+    if AltairT2_Start(c,x,y) then
+    set check = 1
+    endif
+    elseif id == AltairTClose_ID then
+    call AltairTClose_Start(c)
     elseif id == AltairG_ID then
-    call AltairG_Start(c)
+    set altairSwitch = AltairG_Start(c)
+    set cooldownOnly = altairSwitch
     elseif id == AltairSQ_ID then
     if AltairSQ_Start(c,x,y) then
     set check = 1
@@ -1550,15 +1604,18 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     set check = 1
     endif
     elseif id == AltairSF_ID then
-    call AltairSF_Start(c)
+    set cooldownOnly = AltairSF_Start(c)
     elseif id == AltairSG_ID then
     call AltairSG_Start(c)
+    set altairSwitch = true
+    set cooldownOnly = true
     endif
     endif
     endif
     endif // shared dispatch
     // A refunded cast is not a cast: no passive stacks, CDR or a delayed cooldown restart.
-    if failedCast then
+    set chargeUsed = SpellStacksTakeUsed(c)
+    if failedCast or (heroType == Toji_ID and id == TojiE_ID and not chargeUsed) then
     set check = 0
     endif
     if heroType == Starrk_ID and BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1)>=3 then
@@ -1567,39 +1624,63 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     if id != FrierenG_ID and check == 1 then
     call FrierenF_Stacks(c)
     endif
-    // Собираем все подходящие источники CDR и запускаем изменение КД один раз.
-    set i2 = 0
-    set cdReduce = 0
     set rr = BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1)
-    if check == 1 and heroType == Toji_ID and GetHeroLevel(c) >= 35 then
-    set cdReduce = cdReduce + TojiG_CdReduce/100
-    set i2 = 1
+    // Charge systems own the short lockout between uses. CDR advances recharge.
+    if chargeUsed then
+        set rr = SpellStacksGetRecharge(c)
     endif
-    if check == 1 and HasCachedItem(c,'I011') > 0 and GetMainStatInt(c) then
-    set cdReduce = cdReduce + OkarunEggReduceCD/100
-    set i2 = 1
+    static if LIBRARY_CrocodileSpells then
+    if heroType == Crocodile_ID and id == CrocodileE_ID then
+    set chargeUsed = true
     endif
-    if check == 1 and rr >= 3 and BlzGetUnitAbilityCooldownRemaining(c,'A0BZ') == 0 and GetMainStatAgi(c) and HasCachedItem(c,'I024') > 0 then
-    set cdReduce = cdReduce + PrisonRealmReduceCD/100
-    set i2 = 1
-    call BlzStartUnitAbilityCooldown(c,'A0BZ',PrisonRealmCD)
     endif
-    if check == 1 and LoadInteger(hs,GetHandleId(c),SH_CastCheck_HARI_G_3) == 1 then
-    set cdReduce = cdReduce + 0.10
-    set i2 = 1
+    static if LIBRARY_AltairSpells then
+    if altairDeferred then
+        if id == AltairR_ID then
+            set rr = AltairR_Cooldown
+        else
+            set rr = AltairT_Cooldown
+        endif
+    elseif altairSwitch then
+        set rr = Altair_SwitchLock
     endif
-    if cdReduce > 1 then
-    set cdReduce = 1
     endif
-    // Brandish instant orders may cancel the native cooldown after SPELL_EFFECT.
-    // Commit it on the existing delayed CD path, including item/passive CDR.
-    if check == 1 and heroType == Brandish_ID then
+    if (check == 1 or cooldownOnly) and not altairRepeatR and rr > 0.0 then
+        set cdReduce = CastCooldownReduction(c,rr)
+    endif
+    static if LIBRARY_AltairSpells then
+    if altairDeferred then
+        call Altair_SetDeferredCooldown(c,id,rr*(1-cdReduce))
+        set cdReduce = 0.0
+    elseif altairSwitch then
+        call BlzStartUnitAbilityCooldown(c,AltairG_ID,rr*(1-cdReduce))
+        call BlzStartUnitAbilityCooldown(c,AltairSG_ID,rr*(1-cdReduce))
+        set cdReduce = 0.0
+    endif
+    endif
+
+    if check == 1 and chargeUsed then
+    if cdReduce > 0.0 then
+    if not SpellStacksReduceRecharge(c,cdReduce) then
+    static if LIBRARY_CrocodileSpells then
+    if heroType == Crocodile_ID and id == CrocodileE_ID then
+    call CrocodileE_ReduceRecharge(c,cdReduce)
+    endif
+    endif
+    endif
+    endif
+    // Instant orders can clear the native cooldown after SPELL_EFFECT.
+    elseif (check == 1 and heroType == Brandish_ID) or (altairCast and cdReduce > 0.0) then
     call CD_EnsureStart(c,0.03,id,rr*(1-cdReduce))
-    elseif check == 1 and i2 == 1 then
+    elseif check == 1 and heroType == DarkShiki_ID and id == DarkShikiT_ID and HasCachedItem(c,DarkShiki_KnifeEvolved_ID) > 0 then
+    // Shiki Knife Evolved in a slot: Shiki T cooldown -3 s (after the percentage CDR).
+    call CD_Start(c,0.03,id,RMaxBJ(0.01,rr*(1-cdReduce)-DarkShikiT_KnifeEvolvedCdr))
+    elseif cdReduce > 0.0 then
     call CD_Start(c,0.03,id,rr*(1-cdReduce))
     endif
     // Sacred Gear Booster: прок во время каста предмета (не способности героя) — КД этого предмета -N сек.
-    if check == 0 and SacredGearBooster_Proc then
+    // Hiraishin (and its Evolved charges) apply the booster themselves / never: a mark blink is always 6 s.
+    if check == 0 and SacredGearBooster_Proc and id != Hiraishin_ID and id != HiraishinEvolved_Abi_ID then
     call CD_Start(c,0.03,id,RMaxBJ(0.01,rr-SacredGearBooster_ItemCDReduce))
     endif
     static if LIBRARY_ItemsSpells then

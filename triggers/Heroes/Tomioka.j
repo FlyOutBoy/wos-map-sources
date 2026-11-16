@@ -76,7 +76,7 @@ library TomiokaSpells uses GearSystems
         real Tomioka_G_AddDamageStep = 0.25 // x agi additional after cast 1 spell
         integer Tomioka_G_EStacksPerHit = 3 // one extra E strike per three G stacks
         integer Tomioka_G_AddDamageMaxStacks = 6 // 4 stacks = 2. x agi damage per skill additional
-        real Tomioka_G_BuffDuration = 4 // in seconds
+        real Tomioka_G_BuffDuration = 5 // in seconds; on expiry ONE stack is lost and the timer restarts
         real Tomioka_G_CD = 20 // in seconds
 //---------------Q ability-----------------------------------------------------
         integer TomiokaQ_ID = 'A021'
@@ -88,7 +88,8 @@ library TomiokaSpells uses GearSystems
         real TomiokaQ_Stun = 0.7
 //---------------W ability-----------------------------------------------------
         integer TomiokaW_ID = 'A022'
-        boolean TomiokaW_InvulGain = false // false = no invul, true = have invul
+        constant integer TomiokaW_InvulHeroLevel = 35
+        constant real TomiokaW_MaxDuration = 1.20
         real TomiokaW_DamageAgiBase = 1 // base number x Agi damage for 1 level
         real TomiokaW_DamageAgiStep = 1 // additional number x Agi damage for each next level
         real TomiokaW_Damage2StaticBase = 150 // base static damage for 1 level
@@ -100,7 +101,7 @@ library TomiokaSpells uses GearSystems
         real TomiokaW_PushDuration = 0.51 // Stun time from combo QW
 //---------------E ability-----------------------------------------------------
         integer TomiokaE_ID = 'A023'
-        real TomiokaE_DamageAtkBase = 0.9 // base number x Attack damage for 1 level
+        real TomiokaE_DamageAtkBase = 1.0 // base number x Attack damage for 1 level
         real TomiokaE_DamageAtkStep = 0 // additional number x Attack damage for each next level
         real TomiokaE_StrikeInterval = 0.21 // seconds between strikes
         integer TomiokaE_SlashVolume = 70 // slash sounds are bass-heavy (full volume 127)
@@ -110,7 +111,7 @@ library TomiokaSpells uses GearSystems
         integer TomiokaE_AtkCountMax = 5
 //---------------R ability-----------------------------------------------------
         integer TomiokaR_ID = 'A024'
-        real TomiokaR_DamageAgiBase = 3 // base number x Agi damage for 1 level
+        real TomiokaR_DamageAgiBase = 4 // base number x Agi damage for 1 level
         real TomiokaR_DamageAgiStep = 1 // additional number x Agi damage for each next level
         real TomiokaR_DamageAoe = 700
 //---------------T ability-----------------------------------------------------
@@ -284,7 +285,7 @@ library TomiokaSpells uses GearSystems
                 set this = m_TomiokaW[i]
                 if SpellBoolCaster(c) and r <= rmax then
                     set r = r + 0.03
-            if false then//GetHeroLevel(c)>= 35 then
+            if GetHeroLevel(c) >= TomiokaW_InvulHeroLevel then
             call DebugUnit(c)
             else
             call DebugUnit2(c)
@@ -331,7 +332,7 @@ library TomiokaSpells uses GearSystems
                         endif
                     endif
                 else                
-            if false then//GetHeroLevel(c)>= 35 then 
+            if GetHeroLevel(c) >= TomiokaW_InvulHeroLevel then 
             call StopSpellUnit(c)
             else
             call StopSpellUnit2(c)
@@ -365,14 +366,14 @@ library TomiokaSpells uses GearSystems
             set y = NewY
             set r = 0
             set move = 80
-            if false then //GetHeroLevel(c)>= 35 then 
+            if GetHeroLevel(c) >= TomiokaW_InvulHeroLevel then 
             call StartSpellUnit(c)
             else
             call StartSpellUnit2(c)
             endif
             set r5 = 0.36            
             call SetUnitAnimationByIndex(c, 7)
-            if GetHeroLevel(c)>= 35 then 
+            if GetHeroLevel(c) >= TomiokaW_InvulHeroLevel then 
             set r5 = 0.18
             call SetUnitTimeScale(c, 1.2)
             else
@@ -387,7 +388,7 @@ library TomiokaSpells uses GearSystems
             if LoadInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG) > 0 then
                 set dmg = dmg + GetHeroAgi( c , true) * ( Tomioka_G_AddDamageBase + ( Tomioka_G_AddDamageStep * ( LoadInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG) - 1 ) ) )
             endif
-            set rmax = 1.2
+            set rmax = TomiokaW_MaxDuration
             set check2 = 0
             if LoadInteger(hs, GetHandleId(c), SH_SKILL_Q) > 0 then
                 call SaveInteger(hs, GetHandleId(c), SH_SKILL_Q, 0)

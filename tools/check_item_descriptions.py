@@ -90,7 +90,7 @@ class Audit:
                 block = self.sources['Systems/Systems1.j'].split("if HasCachedItem(td, '"+id_+"') > 0 then", 1)[1]
                 totals['magic resistance'] = float(re.search(r'itemMagRes = itemMagRes \+ ([\d.]+)', block)[1])
         if identity == 'I013':
-            totals['magic damage reduction'] = 10
+            totals['physical and magic damage reduction'] = self.value('BlackClover_BaseResist')
         # Preserve the established header's allstats/individual-stat presentation.
         common = min(totals['str'], totals['agi'], totals['int']) if re.search(
             r'^\+[\d.]+ allstats$', self.items[identity]['extended_tooltip'], re.M) else 0
@@ -102,7 +102,7 @@ class Audit:
     def header(self, identity, original):
         totals = self.stats(identity)
         aliases = {'phys resistance': 'physical resistance', 'armor': 'physical resistance',
-                   'mag resistance': 'magic damage reduction' if identity == 'I013' else 'magic resistance'}
+                   'mag resistance': 'magic resistance'}
         old = [line for line in original.splitlines() if line.startswith('+')]
         lines, used = [], set()
         for line in old:
@@ -115,11 +115,11 @@ class Audit:
             used.add(stat)
             value = totals.get(stat, 0)
             if value:
-                percent = '%' if stat in ('magic damage reduction', 'attack speed') else ''
+                percent = '%' if stat in ('physical and magic damage reduction', 'attack speed') else ''
                 lines.append('+'+number(value)+percent+' '+stat)
         for stat, value in totals.items():
             if value and stat not in used:
-                percent = '%' if stat in ('magic damage reduction', 'attack speed') else ''
+                percent = '%' if stat in ('physical and magic damage reduction', 'attack speed') else ''
                 lines.append('+'+number(value)+percent+' '+stat)
         return lines
 

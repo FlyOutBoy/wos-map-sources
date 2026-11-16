@@ -192,6 +192,23 @@ function BasePhaseLeave takes nothing returns nothing
     set u = null
 endfunction
 
+// Every unit entering the base/arena fires these, every dummy created there included
+// (hundreds per fight): a condition starts no action thread, and units that never got
+// the phase skip the ability check and the hashtable write entirely.
+function BasePhaseEnterCond takes nothing returns boolean
+    call BasePhaseApply(GetTriggerUnit())
+    return false
+endfunction
+
+function BasePhaseLeaveCond takes nothing returns boolean
+    local unit u = GetTriggerUnit()
+    if GetUnitAbilityLevel(u,BASE_PHASE_ABILITY) > 0 or HaveSavedBoolean(hs,GetHandleId(u),BasePhaseOwnedKey) then
+        call BasePhaseLeave()
+    endif
+    set u = null
+    return false
+endfunction
+
 function HeroUnstuck_Point takes real x, real y returns boolean
     local boolean valid
     if x <= GetRectMinX(bj_mapInitialPlayableArea)+32.0 or x >= GetRectMaxX(bj_mapInitialPlayableArea)-32.0 or y <= GetRectMinY(bj_mapInitialPlayableArea)+32.0 or y >= GetRectMaxY(bj_mapInitialPlayableArea)-32.0 or IsTerrainPathable(x,y,PATHING_TYPE_WALKABILITY) then
@@ -282,11 +299,11 @@ local trigger phaseLeave = CreateTrigger()
 local trigger phaseArena = CreateTrigger()
 set ArenaWalkScan = CreateGroup()
 call TriggerRegisterEnterRectSimple(phaseEnter,gg_rct_Base)
-call TriggerAddAction(phaseEnter,function BasePhaseEnter)
+call TriggerAddCondition(phaseEnter,Condition(function BasePhaseEnterCond))
 call TriggerRegisterLeaveRectSimple(phaseLeave,gg_rct_Base)
-call TriggerAddAction(phaseLeave,function BasePhaseLeave)
+call TriggerAddCondition(phaseLeave,Condition(function BasePhaseLeaveCond))
 call TriggerRegisterEnterRectSimple(phaseArena,gg_rct_Arena)
-call TriggerAddAction(phaseArena,function BasePhaseLeave)
+call TriggerAddCondition(phaseArena,Condition(function BasePhaseLeaveCond))
 set HeroUnstuckProbe = CreateItem('wolg',GetRectCenterX(gg_rct_Caster),GetRectCenterY(gg_rct_Caster))
 call SetItemVisible(HeroUnstuckProbe,false)
 call SetItemInvulnerable(HeroUnstuckProbe,true)

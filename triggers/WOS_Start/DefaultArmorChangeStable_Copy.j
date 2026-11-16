@@ -37,6 +37,12 @@ globals
     private timer UNITSTAT_AutoSelectTimer = null
     private integer UNITSTAT_AutoSelectUsers = 0
     private integer array UNITSTAT_CamLockId // local only: handle id of the unit the camera is locked to
+    // 12.11: camera follow is its own toggle under the level badge (auto select only selects now).
+    private framehandle UNITSTAT_CamFollowToggle = null
+    private boolean array UNITSTAT_CamFollow
+    private timer UNITSTAT_CamFollowTimer = null
+    private integer UNITSTAT_CamFollowUsers = 0
+    private group UNITSTAT_CamFollowGroup = null
     private integer UNITSTAT_GoldHudRevision = -1
     private boolean UNITSTAT_GoldFolded = false
     private framehandle UNITSTAT_EngineDamage = null
@@ -130,13 +136,19 @@ private function UNITSTAT_OnSelectVoice takes nothing returns nothing
     local unit u = GetTriggerUnit()
     local integer node = UNITSTAT_PickHead[pid]
     local integer previous = 0
-    if u != null and UNITSTAT_Picked[pid] == u and node != 0 and UNITSTAT_PickUnit[node] == u then
-        set UNITSTAT_VoiceUnit[pid] = u
+    // Voice cache: synced (the event itself is synced).
+    set UNITSTAT_VoiceUnit[pid] = u
+    // Pick list (multi-selection fallback for the HUD/shop) is local-only (16.11): the periodic
+    // resolve reads IsUnitSelected, which other clients learn with network delay, so a shared
+    // list/free-list drifted apart between clients. All readers are local renders.
+    if GetLocalPlayer() != Player(pid) then
         set u = null
         return
     endif
-    // Preserve the original voice cache independently of multi-selection fallback.
-    set UNITSTAT_VoiceUnit[pid] = u
+    if u != null and UNITSTAT_Picked[pid] == u and node != 0 and UNITSTAT_PickUnit[node] == u then
+        set u = null
+        return
+    endif
     loop
         exitwhen node == 0 or UNITSTAT_PickUnit[node] == u
         set previous = node
@@ -160,8 +172,8 @@ private function UNITSTAT_OnSelectVoice takes nothing returns nothing
         set UNITSTAT_PickNext[node] = UNITSTAT_PickHead[pid]
         set UNITSTAT_PickHead[pid] = node
     endif
-    // Local re-render only for this player and only when the picked unit changed.
-    if UNITSTAT_Picked[pid] != u and GetLocalPlayer() == Player(pid) then
+    // Local re-render only when the picked unit changed (already inside the local branch).
+    if UNITSTAT_Picked[pid] != u then
         set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
         call WUI_PinNativePortrait()
     endif
@@ -177,6 +189,11 @@ private function UNITSTAT_OnDeselectVoice takes nothing returns nothing
     if UNITSTAT_VoiceUnit[pid] == u then
         set UNITSTAT_VoiceUnit[pid] = null
     endif
+    // Pick list is local-only (see UNITSTAT_OnSelectVoice).
+    if GetLocalPlayer() != Player(pid) then
+        set u = null
+        return
+    endif
     loop
         exitwhen node == 0 or UNITSTAT_PickUnit[node] == u
         set previous = node
@@ -190,10 +207,8 @@ private function UNITSTAT_OnDeselectVoice takes nothing returns nothing
         if UNITSTAT_PickHead[pid] != 0 then
             set UNITSTAT_Picked[pid] = UNITSTAT_PickUnit[UNITSTAT_PickHead[pid]]
         endif
-        if GetLocalPlayer() == Player(pid) then
-            set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
-            call WUI_PinNativePortrait()
-        endif
+        set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
+        call WUI_PinNativePortrait()
     endif
     set u = null
 endfunction
@@ -388,9 +403,17 @@ endfunction
 private function UNITSTAT_UpdateGold takes integer pid returns nothing
     local player viewer = Player(pid)
     local integer current = GetPlayerState(viewer, PLAYER_STATE_RESOURCE_GOLD)
-    local integer next = GetPlayerState(viewer, PLAYER_STATE_RESOURCE_LUMBER)
-    call WUI_SetText(UNITSTAT_Gold, "|cffd5b876" + I2S(current) + "|r |cff00ff00+" + I2S(next) + "|r")
-    set UNITSTAT_Help[7] = "|cffd5b876GOLD|r|nCurrent: " + I2S(current) + "|nNext round: " + I2S(next)
+    local integer reward = GetPlayerState(viewer, PLAYER_STATE_RESOURCE_LUMBER)
+    local integer debt = IMinBJ(reward, GT_DebtTotal(pid))
+    local integer repaid = GT_ReceivableTotal(pid)
+    call WUI_SetText(UNITSTAT_Gold, "|cffd5b876" + I2S(current) + "|r |cff00ff00+" + I2S(reward - debt + repaid) + "|r")
+    set UNITSTAT_Help[7] = "|cffd5b876GOLD|r|nCurrent: " + I2S(current) + "|nNext round reward: |cff00ff00+" + I2S(reward) + "|r"
+    if debt > 0 then
+        set UNITSTAT_Help[7] = UNITSTAT_Help[7] + "|nDebt repayment: |cffff7777-" + I2S(debt) + "|r"
+    endif
+    if repaid > 0 then
+        set UNITSTAT_Help[7] = UNITSTAT_Help[7] + "|nLoans returned: |cff00ff00+" + I2S(repaid) + "|r"
+    endif
     set viewer = null
 endfunction
 
@@ -573,7 +596,7 @@ private function UNITSTAT_UpdateColumnC takes unit u returns nothing
     set mag = 100.00 * (mag - 1.00)
     call WUI_SetText(UNITSTAT_Value[17], UNITSTAT_Signed(mag))
     if UNITSTAT_Hover == 17 then
-        set UNITSTAT_Help[17] = "|cff7caefaMP HEAL AMPLIFICATION|r|n" + R2SW(mag, 1, 0) + "% to mana restoration and MP regeneration|nFrozen Heart aura raises it."
+        set UNITSTAT_Help[17] = "|cff7caefaMP HEAL AMPLIFICATION|r|n" + R2SW(mag, 1, 0) + "% to mana restoration and MP regeneration|nFrozen Heart aura raises it. Samehada attacks lower it."
     endif
 endfunction
 
@@ -586,11 +609,7 @@ private function UNITSTAT_AutoSelectTick takes nothing returns nothing
         exitwhen pid >= 10
         if GetLocalPlayer() == Player(pid) and UNITSTAT_AutoSelect[pid] and WUI_AutoSelectHero[pid] and Hero[pid] != null and GetUnitTypeId(Hero[pid]) != 0 and GetOwningPlayer(Hero[pid]) == Player(pid) and not IsUnitHidden(Hero[pid]) and not IsUnitType(Hero[pid], UNIT_TYPE_DEAD) and GetWidgetLife(Hero[pid]) > 0.405 then
             call GearSelectOnlyHero(Hero[pid])
-            // keep the camera centered on the hero (local camera, no sync)
-            if UNITSTAT_CamLockId[pid] != GetHandleId(Hero[pid]) then
-                set UNITSTAT_CamLockId[pid] = GetHandleId(Hero[pid])
-                call SetCameraTargetController(Hero[pid], 0, 0, false)
-            endif
+            // 12.11: the camera is no longer locked here: see the camera follow toggle.
         endif
         set pid = pid + 1
     endloop
@@ -626,6 +645,77 @@ private function UNITSTAT_SetAutoSelect takes integer pid, boolean enabled retur
     if UNITSTAT_AutoSelectToggle != null and GetLocalPlayer() == Player(pid) then
         call WUI_SetToggleState(UNITSTAT_AutoSelectToggle, UNITSTAT_AutoSelect[pid])
     endif
+endfunction
+
+// Camera follow: the camera of the player keeps following the unit that player has selected.
+// Selection of another player is NOT in step between clients (it arrives with network delay),
+// so only the local player's own selection is read, and only locally (16.11).
+private function UNITSTAT_CamFollowTick takes nothing returns nothing
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    local unit u
+    if pid < 15 and UNITSTAT_CamFollow[pid] then
+        call GroupClear(UNITSTAT_CamFollowGroup)
+        call GroupEnumUnitsSelected(UNITSTAT_CamFollowGroup, Player(pid), null)
+        set u = FirstOfGroup(UNITSTAT_CamFollowGroup)
+        call GroupClear(UNITSTAT_CamFollowGroup)
+        if u != null and GetHandleId(u) != UNITSTAT_CamLockId[pid] then
+            set UNITSTAT_CamLockId[pid] = GetHandleId(u)
+            call SetCameraTargetController(u, 0, 0, false)
+        endif
+    endif
+    set u = null
+endfunction
+
+private function UNITSTAT_SetCamFollow takes integer pid, boolean enabled returns nothing
+    static if LIBRARY_WOSTestMinimalRuntime then
+        set enabled = false
+    endif
+    if UNITSTAT_CamFollow[pid] == enabled then
+        return
+    endif
+    set UNITSTAT_CamFollow[pid] = enabled
+    if enabled then
+        set UNITSTAT_CamFollowUsers = UNITSTAT_CamFollowUsers + 1
+        if UNITSTAT_CamFollowTimer == null then
+            set UNITSTAT_CamFollowTimer = CreateTimer()
+            set UNITSTAT_CamFollowGroup = CreateGroup()
+        endif
+        set UNITSTAT_CamLockId[pid] = 0
+        if UNITSTAT_CamFollowUsers == 1 then
+            call TimerStart(UNITSTAT_CamFollowTimer, 0.10, true, function UNITSTAT_CamFollowTick)
+        endif
+    else
+        // release the camera (Starts.j restores the player's camera distance)
+        set UNITSTAT_CamLockId[pid] = 0
+        if GetLocalPlayer() == Player(pid) then
+            call ResetToGameCamera(0)
+        endif
+        set UNITSTAT_CamFollowUsers = UNITSTAT_CamFollowUsers - 1
+        if UNITSTAT_CamFollowUsers == 0 then
+            call PauseTimer(UNITSTAT_CamFollowTimer)
+        endif
+    endif
+    if UNITSTAT_CamFollowToggle != null and GetLocalPlayer() == Player(pid) then
+        call WUI_SetToggleState(UNITSTAT_CamFollowToggle, enabled)
+    endif
+endfunction
+
+private function UNITSTAT_OnCamFollow takes nothing returns nothing
+    local integer pid = GetPlayerId(GetTriggerPlayer())
+    call UNITSTAT_SetCamFollow(pid, not UNITSTAT_CamFollow[pid])
+    call WUI_ResetClickedButtonFocus()
+endfunction
+
+// Round end (WoS_Pick_Init): players on game slots drop the camera follow; observers keep it.
+function UNITSTAT_CamFollowRoundEnd takes nothing returns nothing
+    local integer pid = 0
+    loop
+        exitwhen pid >= 10
+        if UNITSTAT_CamFollow[pid] then
+            call UNITSTAT_SetCamFollow(pid, false)
+        endif
+        set pid = pid + 1
+    endloop
 endfunction
 
 private function UNITSTAT_OnAutoSelect takes nothing returns nothing
@@ -738,7 +828,7 @@ private function UNITSTAT_Render takes unit selected, integer pid returns nothin
         call WUI_SetPortraitInvisible(false)
         call WUI_SetPortraitSilenced(false)
     endif
-    call WUI_ShowHeroIndicator(readable and selected == Hero[pid] and GetHeroSkillPoints(selected) > 0)
+    call WUI_ShowHeroIndicator(readable and selected == Hero[pid] and HeroSkill_HasLearnable(selected))
     call WUI_ShowNativeBuffs(readable)
     call UNITSTAT_UpdateGold(pid)
     call UNITSTAT_PollHover()
@@ -906,8 +996,9 @@ private function UNITSTAT_Update takes nothing returns nothing
     loop
         exitwhen i >= bj_MAX_PLAYER_SLOTS
         if GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(i)) == MAP_CONTROL_USER then
-            set selected = UNITSTAT_ResolvePicked(i)
+            // Local only: IsUnitSelected of another player is not in step between clients.
             if GetLocalPlayer() == Player(i) then
+                set selected = UNITSTAT_ResolvePicked(i)
                 call UNITSTAT_LayoutGold()
                 call UNITSTAT_Render(selected, i)
             endif
@@ -967,6 +1058,8 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set UNITSTAT_Lock = BlzCreateFrameByType("BACKDROP", "WOSSelectedUnitLock", UNITSTAT_Widget[6], "", 0)
     call BlzFrameSetAllPoints(UNITSTAT_Lock, UNITSTAT_Widget[6])
     call BlzFrameSetTexture(UNITSTAT_Lock, "UI\\WOS\\portrait-lock.blp", 0, true)
+    // The native portrait is reparented into Widget[6]: a level-0 lock drew under it.
+    call BlzFrameSetLevel(UNITSTAT_Lock, 21)
     call BlzFrameSetEnable(UNITSTAT_Lock, false)
     call BlzFrameSetVisible(UNITSTAT_Lock, false)
     call BlzFrameSetTexture(UNITSTAT_LevelBadge, "UI\\WOS\\badge.blp", 0, true)
@@ -1071,30 +1164,41 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     static if LIBRARY_WOSTestMinimalRuntime then
         call BlzFrameSetVisible(UNITSTAT_AutoSelectToggle, false)
     endif
-    call WUI_Tooltip(UNITSTAT_AutoSelectToggle, "|cffd5b876AUTO SELECT HERO|r|nWhen enabled, selects your living hero every 0.25 sec and keeps the camera centered on it. Click again to turn off.")
+    call WUI_Tooltip(UNITSTAT_AutoSelectToggle, "|cffd5b876AUTO SELECT HERO|r|nWhen enabled, selects your living hero every 0.25 sec. Click again to turn off.")
     call WUI_SetToggleState(UNITSTAT_AutoSelectToggle, UNITSTAT_AutoSelect[GetPlayerId(GetLocalPlayer())])
     set voiceClick = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_AutoSelectToggle, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(voiceClick, function UNITSTAT_OnAutoSelect)
+    // 15.11b: camera follow toggle under the stock pause toggle, left of the MP bar (moves with the ability block).
+    set UNITSTAT_CamFollowToggle = WUI_ToggleButton("WOSCamFollow", WUI_STOCK_PAUSE_X, WUI_CAM_FOLLOW_Y, WUI_STOCK_PAUSE_SIZE, "UI\\WOS\\glyph-camera.blp")
+    call WUI_PlaceShift(UNITSTAT_CamFollowToggle, WUI_STOCK_PAUSE_X, WUI_CAM_FOLLOW_Y, WUI_STOCK_PAUSE_SIZE, WUI_STOCK_PAUSE_SIZE)
+    static if LIBRARY_WOSTestMinimalRuntime then
+        call BlzFrameSetVisible(UNITSTAT_CamFollowToggle, false)
+    endif
+    call WUI_Tooltip(UNITSTAT_CamFollowToggle, "|cffd5b876CAMERA FOLLOW|r|nWhen enabled, the camera always follows your selected unit. Turns off by itself at the end of a round (players only). Click again to turn off.")
+    call WUI_SetToggleState(UNITSTAT_CamFollowToggle, UNITSTAT_CamFollow[GetPlayerId(GetLocalPlayer())])
+    set voiceClick = CreateTrigger()
+    call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_CamFollowToggle, FRAMEEVENT_CONTROL_CLICK)
+    call TriggerAddAction(voiceClick, function UNITSTAT_OnCamFollow)
     call UNITSTAT_ApplyMode()
     set voiceClick = null
-    // Vitals: two equal bars over the ability row (.311-.583).
+    // Vitals: two equal bars over the ability row (15.11b: .349-.615; .337-.348 = stock pause + camera toggles).
     loop
         exitwhen i >= 2
         set y = 0.0835 - I2R(i) * 0.0138
         set back = BlzCreateFrameByType("BACKDROP", "WOSVitalsBack", UNITSTAT_Root, "", i)
-        call WUI_PlaceShift(back, 0.479, y, 0.272, 0.011)
+        call WUI_PlaceShift(back, 0.482, y, 0.266, 0.011)
         call BlzFrameSetTexture(back, "UI\\WOS\\bar-back.blp", 0, true)
         call BlzFrameSetEnable(back, false)
         if i == 0 then
-            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsHp", UNITSTAT_Root, 0.270, 0.009, 100.00, "UI\\WOS\\hp-dark.blp")
+            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsHp", UNITSTAT_Root, 0.264, 0.009, 100.00, "UI\\WOS\\hp-dark.blp")
         else
-            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsMp", UNITSTAT_Root, 0.270, 0.009, 100.00, "UI\\WOS\\mp-dark.blp")
+            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsMp", UNITSTAT_Root, 0.264, 0.009, 100.00, "UI\\WOS\\mp-dark.blp")
         endif
         call BlzFrameSetPoint(UNITSTAT_Bar[i], FRAMEPOINT_LEFT, back, FRAMEPOINT_LEFT, 0.001, 0.000)
         set back = WUI_GoldFrame("WOSVitalsEdge", back, 0.0030, 0.0000)
-        set UNITSTAT_BarText[i] = UNITSTAT_Text("WOSVitalsNumber", UNITSTAT_Root, 0.479, y, 0.160)
-        call WUI_PlaceShift(UNITSTAT_BarText[i], 0.479, y, 0.160, 0.012)
+        set UNITSTAT_BarText[i] = UNITSTAT_Text("WOSVitalsNumber", UNITSTAT_Root, 0.482, y, 0.160)
+        call WUI_PlaceShift(UNITSTAT_BarText[i], 0.482, y, 0.160, 0.012)
         call BlzFrameSetScale(UNITSTAT_BarText[i], 0.74)
         set UNITSTAT_Regen[i] = BlzCreateFrameByType("TEXT", "WOSVitalsRegen", UNITSTAT_Root, "", i)
         call BlzFrameSetPoint(UNITSTAT_Regen[i], FRAMEPOINT_RIGHT, back, FRAMEPOINT_RIGHT, -0.003, 0.00)
@@ -1116,7 +1220,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set UNITSTAT_GoldIcon = back
     call BlzFrameSetPoint(back, FRAMEPOINT_LEFT, UNITSTAT_Widget[7], FRAMEPOINT_LEFT, 0.00175, 0.00)
     call BlzFrameSetSize(back, 0.010, 0.010)
-    call BlzFrameSetTexture(back, "UI\\Feedback\\Resources\\ResourceGold.blp", 0, true)
+    call BlzFrameSetTexture(back, "ReplaceableTextures\\WOSGold\\coin-256.blp", 0, true)
     call BlzFrameSetEnable(back, false)
     set UNITSTAT_Gold = UNITSTAT_Text("WOSGold", UNITSTAT_Widget[7], 0.7850, 0.0795, 0.070)
     call BlzFrameClearAllPoints(UNITSTAT_Gold)

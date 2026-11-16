@@ -106,16 +106,16 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real RedCup_GrowTime = 0.35 // wave grows from tiny to full scale (frozen animation) before moving
 //----------------------MeraMera no mi----------------------------------------------
         real MeraMera_Aoe = 850       
-        real MeraMera_Damage = 65
+        real MeraMera_Damage = 40
         real MeraMera_MaxDamage = 250
-        real MeraMera_MaxHpDamage = 1.15//% of max owner hp
+        real MeraMera_MaxHpDamage = 1.10 // % of max owner hp
         unit array MeraMeraDummy
         // Evolved (objects: tools/stage_mera_mera_evolved.py): +15 str, +15 allstats
         integer MeraMeraEvolved_ID = 'I076'
         integer MeraMeraEvolved_Abi_ID = 'A16A' // active, CD 20 sec (object)
-        real MeraMeraEvolved_DamageBonus = 35 // static on top of MeraMera_Damage (Evolved only)
+        real MeraMeraEvolved_DamageBonus = 30 // static on top of MeraMera_Damage (Evolved only)
         real MeraMeraEvolved_MaxDamageBonus = 50 // Evolved cap 250 -> 300, so the static is not eaten by the cap
-        real MeraMeraEvolved_MaxHpDamageBonus = 0.25 // % of max hp added to the aura: 1.15 + 0.25 = 1.4
+        real MeraMeraEvolved_MaxHpDamageBonus = 0.20 // % of max HP added to the aura
         real MeraMeraEvolved_ShieldPercent = 10 // shield = % of max hp
         real MeraMeraEvolved_ShieldDuration = 5 // = buff A16C/B078 duration (tools/stage_mera_shield_buff.py)
         integer MeraMeraEvolved_BuffAbi_ID = 'A16C' // Ainf copy cast on the owner
@@ -129,7 +129,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real MeraMeraEvolved_BarFacing = 270 // model spans its local Y axis
 //----------------------Yata Mirror----------------------------------------------
         real YataMirror_Range = 1000       
-        real YataMirror_ReversedDmg = 30// %
+        real YataMirror_ReversedDmg = 25 // %
 //----------------------FairyTailEmblem----------------------------------------------
         real FairyTailEmblem_CD = 18
         real FairyTailEmblem_ManaRestoreStatic = 250
@@ -173,6 +173,45 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer TurboNeko_ID = 'A0CX'
         integer TurboNeko_Invul_ID = 'A0D0'
         real TurboNeko_Time = 2 // how fast barrel will land after cast        
+//----------------------Evolved items 12.11 (objects: tools/stage_items_2026_11_12.py)-----------------
+        // Turbo Neko Evolved: the allied target's owner steers the cyclone with clicks (MouseOn).
+        integer TurboNekoEvolved_ID = 'I077'
+        integer TurboNekoEvolved_Abi_ID = 'A175' // cast range 1600, CD 30 (object)
+        integer TurboNekoEvolved_BuffAbi_ID = 'A176' // Ainf, 3 sec, visual buff on the steered ally
+        integer TurboNekoEvolved_Buff_ID = 'B07A'
+        real TurboNekoEvolved_Time = 3.0
+        real TurboNekoEvolved_SteerSpeed = 500 // per sec, towards the last click of the ally
+        // Bunshin Scroll Evolved: 2 illusions (200% taken / 100% dealt, object A177), CD 23; caster invisible.
+        integer BunshinScrollEvolved_ID = 'I078'
+        integer BunshinScrollEvolved_Abi_ID = 'A177'
+        integer BunshinScrollEvolved_Invis_ID = 'A0HZ' // same invisibility as Cup of Tea Evolved
+        real BunshinScrollEvolved_InvisTime = 2
+        // Urahara Set Evolved: blink 1350, CD 15, +100 ms, +8 mp regen.
+        integer UraharaSetEvolved_ID = 'I079'
+        integer UraharaSetEvolved_Abi_ID = 'A178'
+        real UraharaSetEvolved_Range = 1350
+        real UraharaSetEvolved_MpRegen = 8
+        integer UraharaSetEvolved_MsLevels = 10 // A01C levels (x10 ms)
+        // Incursio Evolved: dash 750 + while moving pushed forward at +500 speed for 4 sec, up to 1200 range.
+        integer IncursioEvolved_ID = 'I07A'
+        integer IncursioEvolved_Abi_ID = 'A179'
+        real IncursioEvolved_PushSpeed = 500
+        real IncursioEvolved_PushTime = 2
+        real IncursioEvolved_PushMax = 500
+        real Incursio_OrderAhead = 600
+        real IncursioEvolved_OrderAhead = 1500
+        real IncursioEvolved_HpRegen = 10
+        real IncursioEvolved_MpRegen = 5
+        integer IncursioEvolved_MsLevels = 13
+        // Hiraishin Evolved: each charge recharges twice as fast on allies and marked enemies.
+        integer HiraishinEvolved_ID = 'I07B'
+        integer HiraishinEvolved_Abi_ID = 'A17A'
+        // 12.11b: no mark rule; 2 item charges (object iuse 2, not perishable), each restores in Recharge sec.
+        // Native CD 0.5 between uses; at 0 charges the button is held until a charge returns (KS_ItemStacks).
+        real HiraishinEvolved_Recharge = 15
+        integer HiraishinEvolved_Charges = 2
+        real HiraishinEvolved_HpRegen = 20
+        integer HiraishinEvolved_MsLevels = 10
 //----------------------Hokage_Hat----------------------------------------------
         integer HokageHat_ID = 'A06S'
         real HokageHat_RootTime = 2// how long root
@@ -234,7 +273,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real DarkHolyGrail_MpRegen = 6
         real DarkHolyGrail_HpRegenReduce = 30 //% of active heal reducing
 //----------------------Angel Blessing----------------------------------------------
-        real AngelBlessing_Heal = 15  
+        real AngelBlessing_Heal = 15
+        real AngelBlessing_Duration = 3.0
+        integer AngelBlessing_BuffLevel = 16 // A1P1, cast through BuffUnit1
+        integer AngelBlessing_Buff_ID = 'B07B'
 //----------------------Elixir of Life----------------------------------------------
         real ElixirOfLife_HpRegen = 20
         real ElixirOfLife_CD = 7
@@ -253,6 +295,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real ShikiKnifeEvolved_Aoe = 190
 //----------------------Defensive passives----------------------------------------------
         real PhilosopherStone_Lifesteal = 18 // % of final damage dealt restored as HP
+        real BlackClover_BaseResist = 7.5 // % physical and magical damage reduction
         real BlackClover_StackReduce = 1.5 // % damage reduction per resist stack (max 6)
         real Incursio_HpRegen = 5
         real Incursio_MpRegen = 2.5
@@ -266,7 +309,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer HungrySin_stack = 10
         real HungrySin_cd = 10
 //----------------------Frozen Heart----------------------------------------------
-        real FrozenHeart_hp = 100
+        real FrozenHeart_hp = 80
         real FrozenHeart_mp = 25
         integer FrozenHeart_stack = 15
         real FrozenHeart_cd = 4
@@ -382,9 +425,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Hashirama Cells----------------------------------------------
         integer HashiramaCells_ID = 'I04A'
         integer HashiramaCells_Abi_ID = 'A10D'
-        integer HashiramaCells_Str_ID = 'A10C' // +30 str while active (was 20)
+        integer HashiramaCells_Str_ID = 'A10C' // +20 str while active
         real HashiramaCells_HpCost = 7 // was 10; % of current hp
-        real HashiramaCells_HpRegen = 15 // was 10; ItemEnter / ItemLeave
+        real HashiramaCells_HpRegen = 10 // ItemEnter / ItemLeave
         real HashiramaCells_Duration = 10
         real HashiramaCells_AllyHeal = 25 // was 15; % of damage taken healed to nearby allied heroes
         real HashiramaCells_AllyAoe = 900 // was 700
@@ -453,7 +496,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer ArmamentHakiEvolved_CD_ID = 'A12F'
         integer ArmamentHaki_BuffAbi_ID = 'A130'
         integer ArmamentHaki_Buff_ID = 'B057'
-        real ArmamentHaki_CD = 15
+        real ArmamentHaki_CD = 10
         real ArmamentHaki_ImmuneTime = 3 // Evolved only
         integer SH_ARMAMENT_HAKI_IMMUNE = StringHash("armament haki immune")
 
@@ -468,6 +511,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer SukunaFinger_Buff_ID = 'B058' // healing and HP regeneration -100% (Systems1/2)
         real SukunaFinger_Duration = 9
         integer SukunaFinger_Slow = 15
+        // 12.11: healing the cursed hero would receive is dealt to it as damage by the activator.
+        real SukunaFinger_HealToDamage = 40 // %
+        integer SH_SUKUNA_SOURCE = StringHash("sukuna finger source")
+        integer SH_SUKUNA_END = StringHash("sukuna finger end")
 
         integer FiveElementsSeal_ID = 'I053'
         integer FiveElementsSeal_Abi_ID = 'A133'
@@ -475,6 +522,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer FiveElementsSeal_Buff_ID = 'B059' // mana regeneration and restoration -100% (Systems1/2)
         real FiveElementsSeal_Duration = 9
         real FiveElementsSeal_Silence = 2
+        // 12.11: every hero ability the sealed hero casts costs it this % of max HP (damage from the seal owner).
+        real FiveElementsSeal_CastDamage = 3 // % max HP (12.11b: HP loss, not damage)
+        real FiveElementsSeal_MinLife = 5 // the seal never takes HP below this
 
         integer Tekkai_ID = 'I054'
         integer Tekkai_Abi_ID = 'A135'
@@ -483,7 +533,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real Tekkai_HpRegen = 30 // ItemEnter / ItemLeave
 
         integer Samehada_ID = 'I055'
-        integer Samehada_Atk_ID = 'A137' // +45 atk (GetAttack mirrors it)
+        integer Samehada_Atk_ID = 'A137' // +35 atk (GetAttack mirrors it)
+        integer Samehada_DebuffAbi_ID = 'A17G' // 3 sec
+        integer Samehada_Debuff_ID = 'B07C'
+        real Samehada_ManaReduction = 15
         real Samehada_ManaRestore = 5 // % of own max MP per attack
         real Samehada_ManaDrain = 5 // % of the target's max MP per attack
 
@@ -500,18 +553,26 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer Kairoseki_Curse_ID = 'A13B'
         integer Kairoseki_Buff_ID = 'B05C'
         real Kairoseki_DamageReduce = 18 // % less damage dealt by the target
+        // 12.11 Evolved (tools/stage_items_2026_11_12.py): cast range 1600, +15 allstats; the debuff cannot be
+        // dispelled (reapplied each 0.1 sec tick) and positive buffs are stripped for the first StripTime sec.
+        integer KairosekiEvolved_ID = 'I07C'
+        integer KairosekiEvolved_Abi_ID = 'A17D'
+        real KairosekiEvolved_Duration = 4 // = Kairoseki debuff duration
+        real KairosekiEvolved_StripTime = 3
 
         integer IceCoffin_ID = 'I058'
         integer IceCoffin_Abi_ID = 'A13C'
         integer IceCoffin_BuffAbi_ID = 'A13D'
         integer IceCoffin_Buff_ID = 'B05D'
         real IceCoffin_Duration = 2
+        real IceCoffin_HealMaxHp = 8 // 12.11: % max HP restored on use (heal cuts apply)
 
         integer ReturnByDeath_ID = 'I059'
         integer ReturnByDeath_Abi_ID = 'A13E'
         integer ReturnByDeath_BuffAbi_ID = 'A155'
         integer ReturnByDeath_Buff_ID = 'B063'
         real ReturnByDeath_Delay = 5
+        real ReturnByDeath_HealTaken = 30 // 15.11: on return restores 40% of the damage taken while marked (heal cuts apply)
         integer ReturnByDeath_FrameSlot = 5 // MyFrame icon slot (heroes use 0-2)
 
         integer FairyTailEvolved_ID = 'I05A'
@@ -530,6 +591,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real ZanpakutoEvolved_CdReduce = 1 // explosion cooldown -1 sec; the element applies on every 200+ hit
         integer YataMirrorEvolved_ID = 'I05E'
         real YataMirrorEvolved_Reflect = 25 // passive, with no range limit
+        integer YataMirrorEvolved_Abi_ID = 'A140'
+        integer YataMirrorEvolved_BuffAbi_ID = 'A141'
+        integer YataMirrorEvolved_Buff_ID = 'B05F'
+        real YataMirrorEvolved_ReflectActive = 75 // total while the buff lasts
         integer PhilosopherEvolved_ID = 'I05F'
         integer PhilosopherEvolved_Abi_ID = 'A142'
         integer PhilosopherEvolved_BuffAbi_ID = 'A143'
@@ -611,6 +676,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real AshenCrossfire_Range = 1800
         real AshenCrossfire_Aoe = 400
         real AshenCrossfire_Return = 3.5
+        real AshenCrossfire_SpeedMult = 1.3 // 15.11: shuriken fly 30% faster
+        real AshenCrossfire_ReactionCDR = 5 // 15.11: sec off the item cooldown once per cast on any elemental reaction
         constant string MirrorTide_ProjectileModel = "war3mapImported\\wos_file00012198.mdx"
         real MirrorTide_ProjectileScale = 0.66
         constant string AshenCrossfire_ProjectileModel = "war3mapImported\\wos_file00000526_orange.mdl"
@@ -737,6 +804,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         if itemId == Kairoseki_ID then
             return Kairoseki_Abi_ID
         endif
+        if itemId == KairosekiEvolved_ID then
+            return KairosekiEvolved_Abi_ID
+        endif
         if itemId == InvertedSpear_ID then
             return InvertedSpear_Abi_ID
         endif
@@ -773,6 +843,12 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         if itemId == 'I02A' then
             return 'A0CX'
         endif
+        if itemId == TurboNekoEvolved_ID then
+            return TurboNekoEvolved_Abi_ID
+        endif
+        if itemId == HiraishinEvolved_ID then
+            return HiraishinEvolved_Abi_ID
+        endif
         if itemId == 'I02C' then
             return 'A0DD'
         endif
@@ -808,24 +884,24 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         if nativeAbility != null then
             set range = BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_CAST_RANGE, 0)
         endif
-        // Elemental AOE actives: white ring = click range + blast radius.
+        // Elemental AOE actives: white ring = click range + half the blast radius (same rule as hero skills).
         if itemId == LeviathanAnchor_ID then
-            return range + LeviathanAnchor_Aoe
+            return range + LeviathanAnchor_Aoe * 0.5
         endif
         if itemId == ThunderBastion_ID then
-            return range + ThunderBastion_Aoe
+            return range + ThunderBastion_Aoe * 0.5
         endif
         if itemId == AshenCrossfire_ID then
-            return AshenCrossfire_Range + 110.0
+            return AshenCrossfire_Range + 55.0
         endif
         if itemId == MirrorTide_ID then
-            return MirrorTide_Range + MirrorTide_WaveAoe + MirrorTide_Aoe
+            return MirrorTide_Range + (MirrorTide_WaveAoe + MirrorTide_Aoe) * 0.5
         endif
         if itemId == CrimsonScripture_ID then
-            return range + CrimsonScripture_Aoe
+            return range + CrimsonScripture_Aoe * 0.5
         endif
         if itemId == ConstellationCoil_ID then
-            return ConstellationCoil_Range + ConstellationCoil_Width
+            return ConstellationCoil_Range + ConstellationCoil_Width * 0.5
         endif
         if itemId == Kusanagi_ID or itemId == KusanagiFire_ID or itemId == KusanagiWater_ID or itemId == KusanagiElectro_ID then
             if nativeAbility != null then
@@ -835,14 +911,14 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         endif
         if itemId == 'I00G' or itemId == 'I00P' or itemId == 'I00S' or itemId == 'I015' or itemId == 'I016' or itemId == 'I01S' or itemId == 'I01U' or itemId == 'I01V' or itemId == 'I02C' or itemId == 'I02L' or itemId == 'I042' then
             if nativeAbility != null then
-                return range + RMaxBJ(0.0, BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_AREA_OF_EFFECT, 0))
+                return range + RMaxBJ(0.0, BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_AREA_OF_EFFECT, 0)) * 0.5
             endif
             if itemId == 'I042' then
                 return ShikiKnifeEvolved_Range
             endif
             return range
         endif
-        if itemId == Emberbreaker_ID or itemId == LeviathanGrasp_ID or itemId == ThunderVerdict_ID or itemId == CinderFang_ID or itemId == VoltThread_ID or itemId == PhoenixSeal_ID or itemId == SirenTear_ID or itemId == SukunaFinger_ID or itemId == FiveElementsSeal_ID or itemId == Kairoseki_ID then
+        if itemId == Emberbreaker_ID or itemId == LeviathanGrasp_ID or itemId == ThunderVerdict_ID or itemId == CinderFang_ID or itemId == VoltThread_ID or itemId == PhoenixSeal_ID or itemId == SirenTear_ID or itemId == SukunaFinger_ID or itemId == FiveElementsSeal_ID or itemId == Kairoseki_ID or itemId == KairosekiEvolved_ID then
             return range
         endif
         return 0.00
@@ -861,12 +937,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         if itemId == InvertedSpear_ID then
             return InvertedSpear_CastRange
         endif
-        if itemId == SukunaFinger_ID or itemId == FiveElementsSeal_ID or itemId == Kairoseki_ID then
+        if itemId == SukunaFinger_ID or itemId == FiveElementsSeal_ID or itemId == Kairoseki_ID or itemId == KairosekiEvolved_ID then
             if nativeAbility != null then
                 return BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_CAST_RANGE, 0)
-            endif
-            if itemId == Kairoseki_ID then
-                return 900.00
             endif
             return 1600.00
         endif
@@ -891,6 +964,12 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         endif
         if itemId == 'I00O' then
             return UraharaSet_Range
+        endif
+        if itemId == IncursioEvolved_ID then
+            return Incursio_Range
+        endif
+        if itemId == UraharaSetEvolved_ID then
+            return UraharaSetEvolved_Range
         endif
         if itemId == 'I014' then
             return RockleeWeights_Range
@@ -979,11 +1058,17 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
             endif
             return 1200.00
         endif
-        if itemId == 'I02A' then
+        if itemId == 'I02A' or itemId == TurboNekoEvolved_ID then
             if nativeAbility != null then
                 return BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_CAST_RANGE, 0)
             endif
-            return 1250.00
+            return 1600.00
+        endif
+        if itemId == HiraishinEvolved_ID then
+            if nativeAbility != null then
+                return BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_CAST_RANGE, 0)
+            endif
+            return 1350.00
         endif
         if itemId == 'I02B' then
             if nativeAbility != null then
@@ -1219,7 +1304,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         endmethod
     endstruct
 
-    // Timed green strength: Hashirama Cells (+15, refresh) and Rhitta (+5 per hit, up to +35).
+    // Timed green strength: Hashirama Cells (+20, refresh) and Rhitta (+5 per hit, up to +35).
     private struct ItemsSpells_TimedStr
         private static integer array m_Str
         private static integer MUI_Str = -1
@@ -1840,7 +1925,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
             set c = NewC
             set r = 0
             set rmax = NaofumiShield_Duration 
-                    call UnitRemoveBuffsEx(c,false,true,true,true,true,true,true)
+                    call GearRemoveNegativeBuffs(c)
         set u = CreateUnit( Player( PLAYER_NEUTRAL_PASSIVE ), 'h0C9', GetRectCenterX( gg_rct_Caster ), GetRectCenterY( gg_rct_Caster ), 0 )
             call UnitAddAbility(u, 'A07P')
             call BlzSetUnitFacingEx(u, GAngle(u, c) * bj_RADTODEG)
@@ -3109,6 +3194,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         private static integer MUI_Item13 = -1
         unit c
         unit td
+        boolean steer // Evolved on an ally: the target's owner steers with clicks
+        real mx
+        real my
         real x
         real y
         real r2
@@ -3126,28 +3214,41 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         static method Loop_TurboNeko takes nothing returns nothing
             local integer this
             local integer i = 0
+            local real ground
             loop
                 exitwhen i > MUI_Item13
                 set this = m_Item13[i]
-                if  DebuffImmune_Start(td,1) == 1 and r <= rmax then
-                    set r = r + 0.03
+                if DebuffImmune_Start(td, 1) == 1 and r < rmax then
+                    set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     call DebugUnit(td)
                     call UnitAddAbility(td,TurboNeko_Invul_ID)
                     call BlzSetUnitFacingEx(td,GetUnitFacing(td)+28)
-                    if r2 > 0.03  then 
-                    set r2 = 0
-                     if IsUnitAlly(td,GetOwningPlayer(c)) then 
-                    call DebuffClear(td)
+                    if steer then
+                        // Evolved: drift to the ally's last click (MouseOn of the target's owner).
+                        set mx = GetMouseX(GetOwningPlayer(td))
+                        set my = GetMouseY(GetOwningPlayer(td))
+                        if SR3(td, mx, my) > TurboNekoEvolved_SteerSpeed * 0.03 then
+                            call MoveUnit3(td, TurboNekoEvolved_SteerSpeed * 0.03, GAngle2(td, mx, my))
+                            set r2 = 1 // effects follow this tick
+                        endif
                     endif
-                    set x = GetUnitX(td)
-                    set y = GetUnitY(td)
-                    call BlzSetSpecialEffectPosition(e,x,y,1)
-                    call BlzSetSpecialEffectPosition(e2,x,y,1)
-                    if k3 == 1 then 
-                    call BlzSetSpecialEffectPosition(e3,x,y,GetUnitFacing(td)+35)
-                    endif
+                    if r2 > 0.03 then
+                        set r2 = 0
+                        if IsUnitAlly(td, GetOwningPlayer(c)) then
+                            call DebuffClear(td)
+                        endif
+                        set x = GetUnitX(td)
+                        set y = GetUnitY(td)
+                        call MoveLocation(AnchorGround, x, y)
+                        set ground = GetLocationZ(AnchorGround)
+                        call BlzSetSpecialEffectPosition(e, x, y, ground + 1.0)
+                        call BlzSetSpecialEffectPosition(e2, x, y, ground + 1.0)
+                        call BlzSetSpecialEffectPosition(e3, x, y, ground + 1.0)
+                        if k3 == 1 then
+                            call BlzSetSpecialEffectPosition(e4, x, y, ground + 100.0)
+                        endif
                     else
-                    set r2 = r2 + 0.03
+                        set r2 = r2 + 0.03
                     endif
                     if r3 > 0.3 and r<rmax-0.36 then 
                     set r3 = 0
@@ -3172,6 +3273,11 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
                     call UnitRemoveAbility(td,TurboNeko_Invul_ID)
+                    if steer then
+                        set steer = false
+                        call UnitRemoveAbility(td, TurboNekoEvolved_Buff_ID)
+                        call MouseOff(GetOwningPlayer(td))
+                    endif
                     call BlzSetSpecialEffectTimeScale(e3,0.45)
                     call ScaleEffDummy(e3,0.45,1.2,0.6)
                     call MyRemoveEff(e3,0.48)
@@ -3193,12 +3299,13 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
             endloop
         endmethod
 
-        public static method TurboNeko_Start takes unit NewC, unit NewTd returns nothing
+        public static method TurboNeko_Start takes unit NewC, unit NewTd, boolean evolved returns nothing
             local thistype this
             if GearCCProtected(NewTd) then
                 return
             endif
             set this = thistype.create( )
+            set steer = evolved and IsUnitAlly(NewTd, GetOwningPlayer(NewC))
             set MUI_Item13 = MUI_Item13 + 1
             set m_Item13[ MUI_Item13] = this
             set c = NewC
@@ -3212,6 +3319,16 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                     call StartSpellUnit(td)
             set a = GAngle2(c, x, y)
             set rmax = TurboNeko_Time 
+            if evolved then
+                set rmax = TurboNekoEvolved_Time
+            endif
+            if steer then
+                // Start on the spot: the cyclone moves only after the ally clicks.
+                call SetMouseX(GetOwningPlayer(td), x)
+                call SetMouseY(GetOwningPlayer(td), y)
+                call MouseOn(GetOwningPlayer(td))
+                call BuffUnit01(c, td, TurboNekoEvolved_BuffAbi_ID, "innerfire", 1)
+            endif
             set e = EffectSpawnScale("war3mapImported\\wos_BY_Wood_Eff_Wid_XuanFeng.mdl", x, y, a * bj_RADTODEG, 1.25, 0.01, 1, 0.2, 0.01, 10)
             set e2 = EffectSpawnScale("war3mapImported\\wos_BY_Wood_Eff_Wid_XuanFeng.mdl", x, y, a * bj_RADTODEG+180, 1.25, 0.01, 1, 0.2, 0.01, 11)
             set e3 = EffectSpawnScale("war3mapImported\\wos_az_bujingdule03512.mdl", x, y, a * bj_RADTODEG+180, 0.5, 0.01, 1, 0.81, 0.01, 1.25)
@@ -3237,6 +3354,90 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
             endif
         endmethod
 
+    endstruct
+
+    // Incursio Evolved: for IncursioEvolved_PushTime sec after the dash, while the hero moves on its own
+    // it is pushed along its facing at +IncursioEvolved_PushSpeed (walls respected), up to IncursioEvolved_PushMax.
+    // The Incursio speed buff is not removed when the push budget runs out.
+    private struct ItemsSpells_IncursioEvolved
+        private static integer array m_List
+        private static integer MUI_List = -1
+        unit c
+        real left
+        real traveled
+        real lastX
+        real lastY
+        real wait // Ignore the dash displacement when detecting native movement.
+
+        static method Loop_IncursioEvolved takes nothing returns nothing
+            local integer this
+            local integer i = 0
+            local real step
+            local real x
+            local real y
+            loop
+                exitwhen i > MUI_List
+                set this = m_List[i]
+                set left = left - 0.03
+                // 0.5 tolerance: the push always ends once the budget is spent (float drift cannot keep it alive).
+                if left > 0 and traveled < IncursioEvolved_PushMax - 0.5 and GetUnitTypeId(c) != 0 and not IsUnitType(c, UNIT_TYPE_DEAD) then
+                    set x = GetUnitX(c)
+                    set y = GetUnitY(c)
+                    // Native movement since the last tick = the hero is moving by itself.
+                    if wait > 0 then
+                        set wait = wait - 0.03
+                    elseif not IsUnitPaused(c) and (x - lastX) * (x - lastX) + (y - lastY) * (y - lastY) > 1.0 then
+                        set step = RMinBJ(IncursioEvolved_PushSpeed * 0.03, IncursioEvolved_PushMax - traveled)
+                        call MoveUnit3(c, step, GetUnitFacing(c) * bj_DEGTORAD)
+                        set traveled = traveled + SquareRoot((GetUnitX(c) - x) * (GetUnitX(c) - x) + (GetUnitY(c) - y) * (GetUnitY(c) - y))
+                    endif
+                    set lastX = GetUnitX(c)
+                    set lastY = GetUnitY(c)
+                else
+                    if traveled > 0 and GetUnitTypeId(c) != 0 and not IsUnitType(c, UNIT_TYPE_DEAD) then
+                        call GearIssueMoveAhead(c, GetUnitFacing(c) * bj_DEGTORAD, Incursio_OrderAhead)
+                    endif
+                    set c = null
+                    set m_List[i] = m_List[MUI_List]
+                    set MUI_List = MUI_List - 1
+                    if MUI_List == -1 then
+                        call ItemsTick_Off(18)
+                    endif
+                    call deallocate(this)
+                    set i = i - 1
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
+        public static method Start takes unit NewC returns nothing
+            local thistype this
+            local integer i = 0
+            // Recast refreshes the running push instead of stacking two.
+            loop
+                exitwhen i > MUI_List
+                set this = m_List[i]
+                if c == NewC then
+                    set left = IncursioEvolved_PushTime
+                    set traveled = 0
+                    set wait = 0.33
+                    return
+                endif
+                set i = i + 1
+            endloop
+            set this = thistype.create()
+            set MUI_List = MUI_List + 1
+            set m_List[MUI_List] = this
+            set c = NewC
+            set left = IncursioEvolved_PushTime
+            set traveled = 0
+            set wait = 0.33
+            set lastX = GetUnitX(c)
+            set lastY = GetUnitY(c)
+            if MUI_List == 0 then
+                call ItemsTick_On(18)
+            endif
+        endmethod
     endstruct
 
     private struct ItemsSpells_TsuchikageHatEvolve
@@ -3776,9 +3977,17 @@ private struct ItemsSpells_DeathNote
     function HokageHatEvolved_Start takes unit c, real x, real y returns nothing
         call ItemsSpells_HokageHatEvolved.HokageHatEvolved_Start( c, x, y )
     endfunction
+    function IncursioEvolved_Start takes unit c returns nothing
+        call ItemsSpells_IncursioEvolved.Start(c)
+    endfunction
+    function TurboNekoEvolved_Start takes unit c, unit td returns nothing
+        if DebuffImmune_Start(td, 1) == 1 then
+            call ItemsSpells_TurboNeko.TurboNeko_Start(c, td, true)
+        endif
+    endfunction
     function TurboNeko_Start takes unit c, unit td returns nothing
     if DebuffImmune_Start(td,1) == 1 then 
-        call ItemsSpells_TurboNeko.TurboNeko_Start( c, td )
+        call ItemsSpells_TurboNeko.TurboNeko_Start( c, td, false )
         endif
     endfunction    
     function QuincyCross_Start takes unit c, unit td returns nothing 
@@ -3829,6 +4038,123 @@ endfunction
     endif
     endfunction
 
+    private struct HiraishinCharges
+        private static integer array active
+        private static integer count = 0
+        private static integer key = StringHash("hiraishin charge state")
+        item chargedItem
+        unit holder
+        real first
+        real second
+        boolean syncButton
+
+        static method Spend takes unit caster, item it, real recharge returns boolean
+            local thistype this = LoadInteger(hs, GetHandleId(it), key)
+            if this == 0 then
+                set this = thistype.allocate()
+                set chargedItem = it
+                set first = 0.0
+                set second = 0.0
+                call SaveInteger(hs, GetHandleId(it), key, this)
+                set active[count] = this
+                set count = count + 1
+                call ItemsTick05_On(3)
+            elseif second > 0.0 then
+                return false
+            endif
+            set holder = caster
+            if first <= 0.0 then
+                set first = recharge
+            else
+                set second = RMaxBJ(first, recharge)
+                set first = RMinBJ(first, recharge)
+            endif
+            // The item engine may spend a charge after SPELL_EFFECT.
+            set syncButton = true
+            return true
+        endmethod
+
+        static method PickUp takes unit caster, item it returns nothing
+            local thistype this = LoadInteger(hs, GetHandleId(it), key)
+            if this != 0 then
+                set holder = caster
+                set syncButton = true
+            endif
+        endmethod
+
+        static method Tick takes nothing returns nothing
+            local thistype this
+            local integer i = 0
+            local integer available
+            local boolean wasEmpty
+            loop
+                exitwhen i >= count
+                set this = active[i]
+                if GetItemTypeId(chargedItem) == HiraishinEvolved_ID then
+                    if holder != null and not UnitHasItem(holder, chargedItem) then
+                        set holder = null
+                    endif
+                    set wasEmpty = second > 0.0
+                    if wasEmpty and holder != null and not syncButton and BlzGetUnitAbilityCooldownRemaining(holder, HiraishinEvolved_Abi_ID) <= 0.0 then
+                        // A cooldown reset pays the earliest charge only.
+                        set first = 0.0
+                    endif
+                    set first = RMaxBJ(0.0, RoundReal(first - 0.05, 3))
+                    set second = RMaxBJ(0.0, RoundReal(second - 0.05, 3))
+                    if first == 0.0 then
+                        set first = second
+                        set second = 0.0
+                    endif
+                    set available = HiraishinEvolved_Charges
+                    if first > 0.0 then
+                        set available = available - 1
+                    endif
+                    if second > 0.0 then
+                        set available = available - 1
+                    endif
+                    if GetItemCharges(chargedItem) != available then
+                        call SetItemCharges(chargedItem, available)
+                    endif
+                    if holder != null and wasEmpty then
+                        if available > 0 then
+                            call BlzEndUnitAbilityCooldown(holder, HiraishinEvolved_Abi_ID)
+                        elseif syncButton then
+                            call BlzStartUnitAbilityCooldown(holder, HiraishinEvolved_Abi_ID, first)
+                        endif
+                    endif
+                    set syncButton = false
+                else
+                    set first = 0.0
+                endif
+                if first == 0.0 then
+                    call RemoveSavedInteger(hs, GetHandleId(chargedItem), key)
+                    set chargedItem = null
+                    set holder = null
+                    set count = count - 1
+                    set active[i] = active[count]
+                    call deallocate()
+                else
+                    set i = i + 1
+                endif
+            endloop
+            if count == 0 then
+                call ItemsTick05_Off(3)
+            endif
+        endmethod
+    endstruct
+
+    function HiraishinEvolved_Spend takes unit caster, real recharge returns boolean
+        local integer slot = IsItemInInventory3(caster, HiraishinEvolved_ID)
+        if slot < 0 then
+            return false
+        endif
+        return HiraishinCharges.Spend(caster, UnitItemInSlot(caster, slot), recharge)
+    endfunction
+
+    function HiraishinEvolved_PickUp takes unit caster, item it returns nothing
+        call HiraishinCharges.PickUp(caster, it)
+    endfunction
+
     private struct ItemsTick05_Loop extends array
         static method Loop takes nothing returns nothing
             if ItemsTick05_Active[0] then
@@ -3839,6 +4165,9 @@ endfunction
             endif
             if ItemsTick05_Active[2] then
                 call ItemsSpells_TimedStr.Loop_TimedStr()
+            endif
+            if ItemsTick05_Active[3] then
+                call HiraishinCharges.Tick()
             endif
         endmethod
 
@@ -3911,6 +4240,9 @@ endfunction
             if ItemsTick_Active[17] then
                 call ItemsSpells_Kusanagi.Loop_Kusanagi()
             endif
+            if ItemsTick_Active[18] then
+                call ItemsSpells_IncursioEvolved.Loop_IncursioEvolved()
+            endif
         endmethod
 
         private static method onInit takes nothing returns nothing
@@ -3949,6 +4281,7 @@ endfunction
         static constant integer KIND_RETURN = 4
         static constant integer KIND_WILL = 5
         static constant integer KIND_SPEAR = 6
+        static constant integer KIND_KAIRO = 7 // Kairoseki Evolved
         static thistype array list
         static integer count = 0
         static timer clock = CreateTimer()
@@ -3982,6 +4315,7 @@ endfunction
                 call SaveReal(hs, GetHandleId(.u), SH_INVERTED_SPEAR_END, 0.0)
                 call UnitRemoveAbility(.u, InvertedSpear_Buff_ID)
             elseif .kind == KIND_SUKUNA then
+                call SaveReal(hs, GetHandleId(.u), SH_SUKUNA_END, 0.0)
                 call UnitRemoveAbility(.u, SukunaFinger_Buff_ID)
             elseif .kind == KIND_SEAL then
                 call UnitRemoveAbility(.u, FiveElementsSeal_Buff_ID)
@@ -4000,7 +4334,10 @@ endfunction
                 endif
                 call UnitRemoveAbility(.u, WillOfD_Buff_ID)
             elseif .kind == KIND_RETURN then
+                call DamageMark_Stop(.u) // cancelled or already healed: stop counting
                 call UnitRemoveAbility(.u, ReturnByDeath_Buff_ID)
+            elseif .kind == KIND_KAIRO then
+                call UnitRemoveAbility(.u, Kairoseki_Buff_ID)
             endif
             if .e != null then
                 call DestroyEffect(.e)
@@ -4067,6 +4404,19 @@ endfunction
                             call SilenceUnit(.c, .u, FiveElementsSeal_Silence)
                         endif
                     endif
+                elseif .kind == KIND_KAIRO then
+                    if .left <= 0.0 then
+                        call .Finish(i)
+                    else
+                        // Cannot be dispelled: a dispel only hides the debuff until this tick.
+                        if GetUnitAbilityLevel(.u, Kairoseki_Buff_ID) == 0 then
+                            call ItemsAnime_Curse(.c, .u, Kairoseki_Curse_ID)
+                        endif
+                        if KairosekiEvolved_Duration - .left < KairosekiEvolved_StripTime then
+                            call UnitRemoveBuffs(.u, true, false)
+                            call SaveReal(hs, GetHandleId(.u), SH_WILL_OF_D_END, 0.0)
+                        endif
+                    endif
                 elseif .kind == KIND_COFFIN then
                     if .left > 0.0 and GetUnitAbilityLevel(.u, 'Avul') == 0 then
                         call UnitAddAbility(.u, 'Avul') // a spell ending its own pause may have taken it
@@ -4081,9 +4431,14 @@ endfunction
                         call .Finish(i)
                     elseif TimerGetElapsed(HealRegenClock) >= .returnAt then
                         call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", GetUnitX(.u), GetUnitY(.u)))
-                        call PosUnit(.u, .x, .y)
-                        call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", .x, .y))
+                        // 15.11: rooted (BEer) — stays in place, the heal below still happens.
+                        if GetUnitAbilityLevel(.u, 'BEer') == 0 then
+                            call PosUnit(.u, .x, .y)
+                            call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", .x, .y))
+                        endif
                         call MakeSound("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget")
+                        // 40% of the damage taken while marked comes back (ReturnByDeath_HealTaken).
+                        call SetHpCurrent2(.u, .u, DamageMark_Stop(.u) * ReturnByDeath_HealTaken / 100.0)
                         call .Finish(i)
                     endif
                 endif
@@ -4109,15 +4464,30 @@ endfunction
             return this
         endmethod
 
-        // Seal: a hero ability cast while the lock is on silences once; the mana seal stays.
+        // Seal: every hero ability cast costs FiveElementsSeal_CastDamage % max HP;
+        // while the lock is on, the first cast also silences once. The mana seal stays.
         static method OnHeroCast takes unit u returns nothing
             local integer i = 0
+            local real hp
             loop
                 exitwhen i >= count
-                if list[i].kind == KIND_SEAL and list[i].u == u and list[i].armed then
-                    set list[i].armed = false
-                    call UnitRemoveAbility(u, FiveElementsSeal_LockBuff_ID)
-                    call SilenceUnit(list[i].c, u, FiveElementsSeal_Silence)
+                if list[i].kind == KIND_SEAL and list[i].u == u then
+                    if list[i].c != null and GetWidgetLife(u) > 0.405 then
+                        // 12.11b: pure HP loss (not damage): ignores shields/resists, never below FiveElementsSeal_MinLife.
+                        set hp = GetWidgetLife(u) - GetUnitState(u, UNIT_STATE_MAX_LIFE) * FiveElementsSeal_CastDamage / 100.0
+                        if hp < FiveElementsSeal_MinLife then
+                            set hp = FiveElementsSeal_MinLife
+                        endif
+                        if hp < GetWidgetLife(u) then
+                            call SetWidgetLife(u, hp)
+                        endif
+                        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\ManaFlare\\ManaFlareBoltImpact.mdl", u, "chest"))
+                    endif
+                    if list[i].armed then
+                        set list[i].armed = false
+                        call UnitRemoveAbility(u, FiveElementsSeal_LockBuff_ID)
+                        call SilenceUnit(list[i].c, u, FiveElementsSeal_Silence)
+                    endif
                     return
                 endif
                 set i = i + 1
@@ -4137,6 +4507,8 @@ endfunction
             set fx.c = c
             set fx.left = SukunaFinger_Duration
         endif
+        call SaveUnitHandle(hs, GetHandleId(td), SH_SUKUNA_SOURCE, c)
+        call SaveReal(hs, GetHandleId(td), SH_SUKUNA_END, TimerGetElapsed(HealRegenClock) + SukunaFinger_Duration)
         call ItemsAnime_Curse(c, td, SukunaFinger_Curse_ID)
         call SlowUnit(c, td, SukunaFinger_Slow, 1)
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathCoil\\DeathCoilSpecialArt.mdl", td, "chest"))
@@ -4155,13 +4527,14 @@ endfunction
             set fx.left = FiveElementsSeal_Duration
             set fx.step = 0.0
         endif
-        set fx.armed = true
+        // 15.11: the lock seal (silence on cast / on removal) was removed; only the mana seal and HP loss remain.
+        set fx.armed = false
         call ItemsAnime_Curse(c, td, FiveElementsSeal_Curse_ID)
-        call ItemsAnime_Curse(c, td, FiveElementsSeal_LockCurse_ID)
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\ManaFlare\\ManaFlareBoltImpact.mdl", td, "chest"))
     endfunction
 
-    private function KairosekiStart takes unit c, unit td returns nothing
+    private function KairosekiStart takes unit c, unit td, boolean evolved returns nothing
+        local ItemsAnimeEffect fx
         if td == null or not SpellBool(td) or not IsUnitEnemy(td, GetOwningPlayer(c)) then
             return
         endif
@@ -4172,6 +4545,15 @@ endfunction
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\DispelMagic\\DispelMagicTarget.mdl", td, "origin"))
         if DebuffImmune_Start(td, 1) == 1 then
             call ItemsAnime_Curse(c, td, Kairoseki_Curse_ID)
+            if evolved then
+                set fx = ItemsAnimeEffect.Find(ItemsAnimeEffect.KIND_KAIRO, td)
+                if fx == 0 then
+                    set fx = ItemsAnimeEffect.Add(ItemsAnimeEffect.KIND_KAIRO, c, td, KairosekiEvolved_Duration)
+                else
+                    set fx.c = c
+                    set fx.left = KairosekiEvolved_Duration
+                endif
+            endif
         endif
     endfunction
 
@@ -4206,6 +4588,7 @@ endfunction
         call GearPauseSpellStart(c, true)
         call UnitAddAbility(c, 'Avul')
         call BuffUnit01(c, c, IceCoffin_BuffAbi_ID, "innerfire", 1)
+        call SetHpCurrent2(c, c, GetUnitState(c, UNIT_STATE_MAX_LIFE) * IceCoffin_HealMaxHp / 100.0)
         set fx.e = AddSpecialEffectTarget("war3mapImported\\wos_icecoffin.mdx", c, "origin")
         call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\FrostNova\\FrostNovaTarget.mdl", GetUnitX(c), GetUnitY(c)))
     endfunction
@@ -4223,6 +4606,7 @@ endfunction
         endif
         call BuffUnit01(c, c, ReturnByDeath_BuffAbi_ID, "innerfire", 1)
         set fx.returnAt = TimerGetElapsed(HealRegenClock) + ReturnByDeath_Delay
+        call DamageMark_Start(c) // count damage taken while marked (recast starts a new count)
         set fx.x = GetUnitX(c)
         set fx.y = GetUnitY(c)
         set fx.round = CurrentRound
@@ -4238,7 +4622,9 @@ endfunction
         elseif id == FiveElementsSeal_Abi_ID then
             call SealStart(c, td)
         elseif id == Kairoseki_Abi_ID then
-            call KairosekiStart(c, td)
+            call KairosekiStart(c, td, false)
+        elseif id == KairosekiEvolved_Abi_ID then
+            call KairosekiStart(c, td, true)
         elseif id == InvertedSpear_Abi_ID then
             call InvertedSpear_Start(c, td)
         elseif id == Tekkai_Abi_ID then
@@ -4248,6 +4634,8 @@ endfunction
             call CoffinStart(c)
         elseif id == ReturnByDeath_Abi_ID then
             call ReturnStart(c)
+        elseif id == YataMirrorEvolved_Abi_ID then
+            call BuffUnit01(c, c, YataMirrorEvolved_BuffAbi_ID, "innerfire", 1)
         elseif id == PhilosopherEvolved_Abi_ID then
             call BuffUnit01(c, c, PhilosopherEvolved_BuffAbi_ID, "innerfire", 1)
             call MyRemoveEff(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\VampiricAura\\VampiricAuraTarget.mdl", c, "origin"), 3.0)
@@ -4555,7 +4943,22 @@ endfunction
         set text = null
     endfunction
 
+    // 12.11: casts that only switch a hero's skill set / form / toggle never trigger Five Elements Seal.
+    function ItemsAnime_IsSkillsetSwitch takes integer id returns boolean
+        if id == TakeshiF_ID or id == TakeshiG2_ID or id == KenjakuG_ID or id == TojiF_ID then
+            return true
+        endif
+        if id == AlterSaberF_ID or id == AlterSaberF_Active_ID or id == KiritoG2_ID or id == InoriG_ID then
+            return true
+        endif
+        // Erza: armour change (base Q/W/E/R/T, G, G2) and back to base (F).
+        return id == ErzaQ_ID or id == ErzaW_ID or id == ErzaE_ID or id == ErzaR_ID or id == ErzaT_ID or id == ErzaF_ID or id == ErzaG_ID or id == ErzaG2_ID
+    endfunction
+
     function ItemsAnime_OnHeroCast takes unit c returns nothing
+        if ItemsAnime_IsSkillsetSwitch(GetSpellAbilityId()) then
+            return
+        endif
         call ItemsAnimeEffect.OnHeroCast(c)
     endfunction
 
@@ -4615,6 +5018,7 @@ endfunction
         if c != null and td != null and not IsUnitIllusion(c) and not IsUnitIllusion(td) and IsUnitEnemy(td, GetOwningPlayer(c)) and GetUnitAbilityLevel(td, Tekkai_Buff_ID) == 0 and HasCachedItem(c, Samehada_ID) > 0 then
             call SetMpCurrentQuiet(c, GetUnitState(c, UNIT_STATE_MAX_MANA) * Samehada_ManaRestore / 100.0)
             call SetMpCurrent(td, -GetUnitState(td, UNIT_STATE_MAX_MANA) * Samehada_ManaDrain / 100.0)
+            call BuffUnit01(c, td, Samehada_DebuffAbi_ID, "slow", 1)
         endif
     endfunction
 
@@ -4882,6 +5286,7 @@ endfunction
         lightning ln
         // Bambietta G: armed at cast, fires G2 on the first hit; bambE rides on .e.
         effect bambE
+        boolean reacted // Ashen Crossfire: reaction cooldown cut already used
 
         integer buffId
         real buffWait
@@ -4969,6 +5374,7 @@ endfunction
             local thistype this = thistype.create()
             set .kind = kind
             set .src = src
+            set .reacted = false
             set .phase = 0
             set .charges = 0
             set .c = c
@@ -5159,7 +5565,13 @@ endfunction
                 call GroupRemoveUnit(ItemsElements_Group, v)
                 if ElemValid(.c, v) and not IsUnitInGroup(v, hit) and (skip == null or not IsUnitInGroup(v, skip)) then
                     call GroupAddUnit(hit, v)
+                    set ErzaPassive_LastReaction = 0
                     call ElemHit(.c, v, .src, dmg, magic, element)
+                    // Ashen Crossfire: the first elemental reaction of this cast cuts the item cooldown.
+                    if .kind == ASHEN and not .reacted and ErzaPassive_LastReaction >= 4 then
+                        set .reacted = true
+                        call ReduceCooldown(.c, AshenCrossfire_Abi_ID, AshenCrossfire_ReactionCDR)
+                    endif
                     if .kind == WAVE then
                         call thistype.MirrorMark(.c, v)
                     elseif .kind == COILSHOT and .phase == 0 and .u == null then
@@ -5629,7 +6041,7 @@ endfunction
                 // .step = travelled distance, .next = total distance; .vx / .vy = unit direction.
                 set d = 1100.0
                 if .kind == ASHEN then
-                    set d = d * 1.4 * 1.15
+                    set d = d * 1.4 * 1.15 * AshenCrossfire_SpeedMult
                 endif
                 set .step = .step + IntegerTertiaryOp(.phase == 0, 1, -1) * d * DT
                 set .step = RMaxBJ(0.0, RMinBJ(.next, .step))

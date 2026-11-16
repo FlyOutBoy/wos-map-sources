@@ -124,7 +124,7 @@ class RestoredPickAndHUD(unittest.TestCase):
         self.assertLess(positions['WOSSelectedUnitLevelBadge'][1], positions['WOSSelectedUnitIcon'][1] - .025)
         self.assertIn('\"WOSGoldIcon\", UNITSTAT_Widget[7]', source)
         self.assertIn('BlzFrameSetPoint(back, FRAMEPOINT_LEFT, UNITSTAT_Widget[7]', source)
-        self.assertIn('UI\\\\Feedback\\\\Resources\\\\ResourceGold.blp', source)
+        self.assertIn('ReplaceableTextures\\\\WOSGold\\\\coin-256.blp', source)
 
 
 if __name__ == '__main__':

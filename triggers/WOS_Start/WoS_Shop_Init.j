@@ -10,7 +10,10 @@ function ShopItemManaCost takes integer id returns integer
     if id == 'I042' then
         return 80
     endif
-    if id == 'I00G' or id == 'I00P' or id == 'I00S' or id == 'I014' or id == 'I01N' or id == 'I059' then
+    if id == 'I01N' or id == 'I07B' then
+        return 110
+    endif
+    if id == 'I00G' or id == 'I00P' or id == 'I00S' or id == 'I014' or id == 'I059' then
         return 125
     endif
     if id == 'I016' or id == 'I01U' or id == 'I01V' or id == 'I02C' or id == 'I046' or id == 'I047' or id == 'I048' or id == 'I049' or id == 'I060' or id == 'I061' or id == 'I063' or id == 'I065' or id == 'I068' or id == 'I069' or id == 'I06B' then
@@ -107,6 +110,9 @@ function ShopCatalogue_Define takes nothing returns nothing
     call ShopCat(SHOP_TAB_BASE,          'I00E') // Incursio
     call ShopCat(SHOP_TAB_BASE,          'I00O') // Urahara Set
     call ShopCat(SHOP_TAB_BASE,          'I01N') // Hiraishin
+    call ShopCat(SHOP_TAB_BASE,          IncursioEvolved_ID) // Incursio Evolved
+    call ShopCat(SHOP_TAB_BASE,          UraharaSetEvolved_ID) // Urahara Set Evolved
+    call ShopCat(SHOP_TAB_BASE,          HiraishinEvolved_ID) // Hiraishin Evolved
     call ShopCat(SHOP_TAB_BASE,          'I03Z') // Katana
     // ---------------- Strength ----------------------------------------------------
     call ShopCat(SHOP_TAB_STRENGTH,      'I005') // Tome of Strength +20
@@ -192,6 +198,7 @@ function ShopCatalogue_Define takes nothing returns nothing
     call ShopCat(SHOP_TAB_UNIVERSAL,     'I04B') // Shun Shun Rikka
     call ShopCat(SHOP_TAB_UNIVERSAL,     'I04E') // Core Drill
     call ShopCat(SHOP_TAB_UNIVERSAL,     Kairoseki_ID) // Kairoseki Cuffs
+    call ShopCat(SHOP_TAB_UNIVERSAL,     KairosekiEvolved_ID) // Kairoseki Cuffs Evolved
     call ShopCat(SHOP_TAB_UNIVERSAL,     ReturnByDeath_ID) // Return by Death
     call ShopCat(SHOP_TAB_UNIVERSAL,     FairyTailEvolved_ID) // Fairy Tail Emblem Evolved
     call ShopCat(SHOP_TAB_UNIVERSAL,     PhilosopherEvolved_ID) // Philosopher's Stone Evolved
@@ -222,7 +229,9 @@ function ShopCatalogue_Define takes nothing returns nothing
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00Z') // Naofumi Shield
     call ShopCat(SHOP_TAB_DEFENSIVE,     NaofumiShieldEvolved_ID) // Naofumi Shield Evolved
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I02A') // Turbo Neko
+    call ShopCat(SHOP_TAB_DEFENSIVE,     TurboNekoEvolved_ID) // Turbo Neko Evolved
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00V') // Bunshin Scroll
+    call ShopCat(SHOP_TAB_DEFENSIVE,     BunshinScrollEvolved_ID) // Bunshin Scroll Evolved
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00M') // Cup of Tea
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I043') // Cup of Tea Evolved
     // ---------------- Attack ------------------------------------------------------
@@ -764,7 +773,7 @@ function ShopCacheItemDescription takes integer id returns nothing
     if id != 0 and not HaveSavedString(ShopTooltipTable, id, 0) then
         set it = CreateItem(id, GetRectCenterX(gg_rct_Caster), GetRectCenterY(gg_rct_Caster))
         call SaveStr(ShopTooltipTable, id, 0, BlzGetItemTooltip(it))
-        call SaveStr(ShopTooltipTable, id, 1, BlzGetItemExtendedTooltip(it))
+        call SaveStr(ShopTooltipTable, id, 1, TooltipItemText(id, BlzGetItemExtendedTooltip(it))) // стиль способностей (TooltipBuilder)
         call RemoveItem(it)
     endif
     set it = null
@@ -2066,6 +2075,13 @@ function CheckBanItems takes integer id, unit c returns boolean
     if CheckBanGroup(c, id, 'I00E', 'I00O','I01N' ) then
         return true
     endif
+    // 12.11 mobility Evolved: one item of the Incursio / Urahara / Hiraishin family; base -> own Evolved upgrades.
+    if CheckBanGroup(c, id, IncursioEvolved_ID, UraharaSetEvolved_ID, HiraishinEvolved_ID) then
+        return true
+    endif
+    if CheckBanGroup(c, id, 'I00E', UraharaSetEvolved_ID, HiraishinEvolved_ID) or CheckBanGroup(c, id, 'I00O', IncursioEvolved_ID, HiraishinEvolved_ID) or CheckBanGroup(c, id, 'I01N', IncursioEvolved_ID, UraharaSetEvolved_ID) then
+        return true
+    endif
     if CheckBanGroup(c, id, 'I03E', 'I03F','I02T' ) then
         return true
     endif
@@ -2083,12 +2099,19 @@ function CheckBanItems takes integer id, unit c returns boolean
     if CheckBanGroup(c, id, 'I00V', 'I02A', 0) then // Bunshin Scroll / Turbo Neko
         return true
     endif
+    // 12.11: their Evolved tiers belong to the same group (base -> own Evolved upgrades).
+    if CheckBanGroup(c, id, BunshinScrollEvolved_ID, TurboNekoEvolved_ID, 0) or CheckBanGroup(c, id, 'I00V', TurboNekoEvolved_ID, 0) or CheckBanGroup(c, id, 'I02A', BunshinScrollEvolved_ID, 0) then
+        return true
+    endif
     // Evolved tiers: the base is a component of its Evolved (upgrade allowed); only
     // the base cannot be bought next to its Evolved.
     if (id == ArmamentHaki_ID and IsItemInInventory(c, ArmamentHakiEvolved_ID) > 0) or (id == 'I00Z' and IsItemInInventory(c, NaofumiShieldEvolved_ID) > 0) /*
     */ or (id == 'I012' and IsItemInInventory(c, FairyTailEvolved_ID) > 0) or (id == 'I02H' and IsItemInInventory(c, YataMirrorEvolved_ID) > 0) /*
     */ or (id == 'I040' and IsItemInInventory(c, PhilosopherEvolved_ID) > 0) or (id == BloodPactRing_ID and IsItemInInventory(c, BloodPactRingEvolved_ID) > 0) /*
-    */ or (id == 'I03X' and IsItemInInventory(c, DarkRepulser_ID) > 0) or (id == 'I02G' and IsItemInInventory(c, MeraMeraEvolved_ID) > 0) then
+    */ or (id == 'I03X' and IsItemInInventory(c, DarkRepulser_ID) > 0) or (id == 'I02G' and IsItemInInventory(c, MeraMeraEvolved_ID) > 0) /*
+    */ or (id == 'I02A' and IsItemInInventory(c, TurboNekoEvolved_ID) > 0) or (id == 'I00V' and IsItemInInventory(c, BunshinScrollEvolved_ID) > 0) /*
+    */ or (id == 'I00O' and IsItemInInventory(c, UraharaSetEvolved_ID) > 0) or (id == 'I00E' and IsItemInInventory(c, IncursioEvolved_ID) > 0) /*
+    */ or (id == 'I01N' and IsItemInInventory(c, HiraishinEvolved_ID) > 0) or (id == Kairoseki_ID and IsItemInInventory(c, KairosekiEvolved_ID) > 0) then
         return true
     endif
     // One zanpakuto: a base and another type's Evolved never go together; base -> own Evolved upgrades.
@@ -2106,7 +2129,7 @@ endfunction
 
 function InitCraftRecipes takes nothing returns nothing
     // New item components reflect their stat, elemental or defensive role.
-    call RegisterCraft('I04F', "I03Z I01J")
+    call RegisterCraft('I04F', "I022") // Armament Haki: Future Diary (+1500); 15.11 было Katana + Pakkun +5
     call RegisterCraft('I052', "I02O I00A I000")
     call RegisterCraft('I053', "I00U I036")
     call RegisterCraft('I054', "I02R I03J")
@@ -2207,6 +2230,13 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft(PhilosopherEvolved_ID, "I01J I040")
     call RegisterCraft(BloodPactRingEvolved_ID, "I01J I06D")
     call RegisterCraft(MeraMeraEvolved_ID, "I01J I02G")
+    // 12.11 Evolved = Pakkun +5 + base (tools/stage_items_2026_11_12.py)
+    call RegisterCraft(TurboNekoEvolved_ID, "I01J I02A")
+    call RegisterCraft(BunshinScrollEvolved_ID, "I01J I00V")
+    call RegisterCraft(UraharaSetEvolved_ID, "I01J I00O")
+    call RegisterCraft(IncursioEvolved_ID, "I01J I00E")
+    call RegisterCraft(HiraishinEvolved_ID, "I01J I01N")
+    call RegisterCraft(KairosekiEvolved_ID, "I01J I057")
     call RegisterCraft('I00B', "I00I I02K")
     call RegisterCraft('I024', "I03J I03C") // Seal +15 + Tome of Agility +25
     call RegisterCraft('I00J', "I036")
@@ -2238,7 +2268,7 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft('I03V', "I00U")
     call RegisterCraft('I03W', "I035")
     call RegisterCraft('I03X', "I02P I01J")
-    call RegisterCraft(DarkRepulser_ID, "I03X I01F") // Dark Repulser: Lostvayne + Elucidator (+4250)
+    call RegisterCraft(DarkRepulser_ID, "I03X I01F") // Dark Repulser: Lostvayne + Elucidator
     call RegisterCraft('I03Y', "I02P I03Z")
     call RegisterCraft('I040', "I02O")
     call RegisterCraft('I041', "I03F")
@@ -2250,7 +2280,7 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft('I047', "I046 I03E") // Kusanagi: Blaze Release: Kusanagi + Piro Slime (+3500)
     call RegisterCraft('I048', "I046 I03F") // Kusanagi: Water Release: Kusanagi + Hydro Slime (+3500)
     call RegisterCraft('I049', "I046 I02T") // Chidori Kusanagi: Kusanagi + Electro Slime (+3500)
-    call RegisterCraft('I04A', "I02K I02Y") // Hashirama Cells: Avalon + Tome of Strength +10 (+1500)
+    call RegisterCraft('I04A', "I02K I02Y") // Hashirama Cells: Avalon + Tome of Strength +10
     call RegisterCraft('I04B', "I000 I036") // Shun Shun Rikka: Necklace +500 + Pakkun +15 (+1250)
     call RegisterCraft('I04C', "I031 I034") // Ashisogi Jizo: Tome of Agility +10 + Pakkun +10 (+2000)
     call RegisterCraft('I04E', "I037") // Core Drill: Pakkun +20 (+4000)
@@ -5020,7 +5050,7 @@ function QB_RenderLocal takes nothing returns nothing
         call BlzFrameSetText(QB_StateText, WUI_TEXT + label + "|r")
         call BlzFrameSetVisible(QB_StateIcon, QB_Status[pid] == 1 or QB_Status[pid] == 3)
         if QB_Status[pid] == 1 then
-            call BlzFrameSetTexture(QB_StateIcon, QB_TEXTURE + "gold.blp", 0, true)
+            call BlzFrameSetTexture(QB_StateIcon, "ReplaceableTextures\\WOSGold\\coin-256.blp", 0, true)
         else
             call BlzFrameSetTexture(QB_StateIcon, QB_TEXTURE + "error.blp", 0, true)
         endif
@@ -5350,7 +5380,8 @@ function QB_OnSync takes nothing returns nothing
     set QB_Sequence[pid] = sequence
     // Chat has its own cooldown; purchases must not stale this non-queue request.
     if op == "P" then
-        if value >= 0 and value < 12 and to == GetHandleId(Hero[pid]) and QB_Field(text, 6) == "" then
+        // Hero identity = heroId check above (synced); a handle id from the sender is not comparable here.
+        if value >= 0 and value < 12 and QB_Field(text, 5) == "" then
             call QB_AnnounceHeroCooldown(Player(pid), value)
         endif
         return
@@ -5995,7 +6026,7 @@ function QB_CreateUI takes nothing returns nothing
     call BlzFrameSetText(QB_Hint, WUI_TEXT + "Hold RMB: drag left / right / up / down. Shift + RMB: tell allies the final item|r")
     set QB_StateText = QB_Text("WOSQuickBuyState", QB_Panel, 0.60)
     call Shop_Place(QB_StateText, QB_Left + QB_Width * 0.50, 0.107, (QB_Width - 0.046) / 0.60, 0.010 / 0.60)
-    set QB_StateIcon = QB_Decor("WOSQuickBuyStateIcon", QB_Panel, QB_TEXTURE + "gold.blp")
+    set QB_StateIcon = QB_Decor("WOSQuickBuyStateIcon", QB_Panel, "ReplaceableTextures\\WOSGold\\coin-256.blp")
     call Shop_Place(QB_StateIcon, QB_Left + 0.010, 0.328, 0.014, 0.014)
     set QB_Clear = QB_Button("WOSQuickBuyClear", QB_Panel, "clear", 300)
     call Shop_Place(QB_Clear, QB_Right - 0.012, 0.328, 0.018, 0.018)
@@ -6324,7 +6355,7 @@ function QB_Tick takes integer pid, unit c returns boolean
     if QB_Status[pid] == 3 then
         return true
     endif
-    if not ShopCanPurchase(c) or GetOwningPlayer(c) != Player(pid) or (not TestMode and not CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c))) then
+    if not ShopCanPurchase(c) or GetOwningPlayer(c) != Player(pid) or not CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) then
         set QB_Status[pid] = 2
         return true
     endif
@@ -6703,7 +6734,7 @@ function AutoBuyPeriodic takes nothing returns nothing
             call ShopPricesTick(pid, c)
             // Старая рабочая схема: значение хранится отдельно под handle игрока.
             if not QB_Tick(pid, c) then
-            if REC_Lock[pid] == 0 and not QB_Awaiting[pid] and LoadInteger(hs, GetHandleId(Player(pid)), SH_WoS_Shop_Init_AUTOBUY) == 1 and GetOwningPlayer(c) == Player(pid) and not AutoBuyRecommendedDone[pid] and ShopCanPurchase(c) and (TestMode or CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c))) then
+            if REC_Lock[pid] == 0 and not QB_Awaiting[pid] and LoadInteger(hs, GetHandleId(Player(pid)), SH_WoS_Shop_Init_AUTOBUY) == 1 and GetOwningPlayer(c) == Player(pid) and not AutoBuyRecommendedDone[pid] and ShopCanPurchase(c) and CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) then
                 call RecommendedAutoBuyTick(c, pid)
             endif
             endif
@@ -7232,7 +7263,7 @@ function WOS_CreateShopShell takes nothing returns nothing
     call BlzFrameSetLevel(FRAME_ShopGoldPlate, 5)
     call WUI_GoldFrame("ShopGoldPlateEdge", FRAME_ShopGoldPlate, 0.0030, 0.0060)
     set FRAME_ShopGoldText = BlzCreateFrameByType("BACKDROP", "ShopGoldCoin", FRAME_ShopGoldPlate, "", 0)
-    call BlzFrameSetTexture(FRAME_ShopGoldText, "UI\\Feedback\\Resources\\ResourceGold.blp", 0, true)
+    call BlzFrameSetTexture(FRAME_ShopGoldText, "ReplaceableTextures\\WOSGold\\coin-256.blp", 0, true)
     call BlzFrameSetSize(FRAME_ShopGoldText, 0.015, 0.015)
     call BlzFrameSetPoint(FRAME_ShopGoldText, FRAMEPOINT_LEFT, FRAME_ShopGoldPlate, FRAMEPOINT_LEFT, 0.004, 0.000)
     call BlzFrameSetEnable(FRAME_ShopGoldText, false)

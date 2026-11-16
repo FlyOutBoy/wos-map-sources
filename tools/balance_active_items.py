@@ -13,8 +13,9 @@ from integrate_crocodile_main_objects import set_field
 ROOT = Path(__file__).resolve().parents[1]
 # Only damage actives consume mana; Return by Death and the knife are explicit exceptions.
 MANA_COSTS = {
-    **dict.fromkeys('A00Y A01B A02I A02U A02T A06R A06S A0AL A0BZ A0CX A0E4 A0FD A0G0 A0G1 A0GX A0HE A10D A131 A133 A135 A13A A13C A140 A142 A152 A154 A161'.split(), 0),
-    **dict.fromkeys('A00Z A01Z A02G A06Q A076 A13E'.split(), 125),
+    **dict.fromkeys('A00Y A01B A02I A02U A02T A06R A06S A0AL A0BZ A0CX A0E4 A0FD A0G0 A0G1 A0GX A0HE A10D A131 A133 A135 A13A A13C A140 A142 A152 A154 A161 A175 A177 A178 A179 A17D'.split(), 0),
+    **dict.fromkeys('A00Z A01Z A02G A06Q A13E'.split(), 125),
+    **dict.fromkeys('A076 A17A'.split(), 110),  # Hiraishin 12.11c
     **dict.fromkeys('A06P A09M A09N A0DD A102 A145 A146 A148 A14A A14D A14E A150'.split(), 150),
     **dict.fromkeys('A06O A09L A0F5 A147 A149 A14B A14C A14F A151'.split(), 175),
     'A0HY': 80,

@@ -251,7 +251,10 @@ class AllyAbilityUI(unittest.TestCase):
         source = (ROOT/'triggers/WOS_Start/ShowCD.j').read_text(encoding='utf-8-sig')
         wui = (ROOT/'triggers/WOS_Start/WOSUI.j').read_text(encoding='utf-8-sig')
         silence = re.search(r'function WUI_UnitSilenced takes.*?endfunction', wui, re.S)[0]
-        self.vm = JassState(source+'\n'+silence)
+        # 15.11: the level table lives in GearSystems (HeroSkill_*), heroes have no object hero list.
+        systems = (ROOT/'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
+        table = re.search(r'function HeroSkill_SetLevelInfo takes.*?endfunction.*?function HeroSkill_InitLevelTable takes.*?endfunction', systems, re.S)[0]
+        self.vm = JassState(source+'\n'+silence+'\n'+table)
         self.viewer = 0
         self.allies = {(0,1)}
         self.frames = {}
@@ -318,11 +321,12 @@ class AllyAbilityUI(unittest.TestCase):
             'BlzFrameSetAbsPoint':lambda *a:None,
             'BlzFrameGetHeight':lambda f:.06,
             'WUI_ShowNativeAbilitySlot': lambda slot, visible: self.frame(('native',slot),'visible',visible),
-            'WUI_NativeCommandsHidden': lambda: False, 'WUI_IsHotkeyEditing': lambda: False,
+            'WUI_NativeCommandsHidden': lambda: False, 'WUI_IsHotkeyEditing': lambda: False, 'WUI_StockPauseOf': defaultdict(bool),
             'WUI_SlotKeyLabel': lambda pid, slot: '', 'WUI_SetSlotCustomShown': lambda *_: None,
             'WUI_SlotShownKey': lambda pid, slot: 'QWERTFG'[slot],
             'TasAbilityChargeBox_GetValue': lambda *_: '',
             'TasAbilityChargeBox_CreatePortraitLabel': lambda frame: ('charge', frame),
+            'TasAbilityChargeBox_FitLabel': lambda *_: None, 'StringLength': lambda s: len(s or ''),
             'BlzGetAbilityTooltip':lambda a,l:'Title '+a,
             'BlzGetAbilityExtendedTooltip':lambda a,l:f'Description {a} rank {l+1}',
             'BlzGetAbilityManaCost':lambda a,l:50,
@@ -333,12 +337,27 @@ class AllyAbilityUI(unittest.TestCase):
             'WUI_AbilityX':lambda slot:.327+.040*slot,'WUI_PIP_Y':.0165,
             'ABILITY_IF_LEVELS':'alev','ABILITY_IF_REQUIRED_LEVEL':'arlv','ABILITY_IF_LEVEL_SKIP_REQUIREMENT':'alsk',
             # Checkpoint 21: object-data level table and unlock labels.
-            'AHUI_LevelData':{},'HaveSavedInteger':lambda h,k,c:(k,c) in h,
+            'HeroSkillLevelData':{},'HaveSavedInteger':lambda h,k,c:(k,c) in h,
+            'HeroSkill_EnsureTable':lambda:None,
             'WUI_SetText':lambda f,v:self.frame(f,'text',v),
             'WUI_HudShift':0.0,'WUI_CHASSIS_LEFT':0.160,'WUI_CHASSIS_RIGHT':0.830,'WUI_CHASSIS_TOP':0.094,
             'FRAMEPOINT_BOTTOM':'b',
         })
-        self.vm.run('AHUI_InitLevelTable')
+        self.vm.run('HeroSkill_InitLevelTable')
+        data = g['HeroSkillLevelData']
+        def required(a, level):
+            base = max(1, data.get((a,1),1)) if (a,1) in data else 1
+            skip = data.get((a,2),0) or 2
+            return base + max(0, level-1)*skip
+        def can_learn(u, a):
+            level = u.abilities.get(a,{}).get('level',0)
+            maximum = max(1, data.get((a,0),1)) if (a,0) in data else 1
+            return getattr(u,'skill_points',0) > 0 and level < maximum and u.hero_level >= required(a, level+1)
+        g.setdefault('SelectHeroSkill', lambda u,a: None)
+        g['HeroSkill_Points'] = lambda u: getattr(u,'skill_points',0)
+        g['HeroSkill_CanLearn'] = can_learn
+        g['HeroSkill_Learn'] = lambda u,a: g['SelectHeroSkill'](u,a)
+        g['AHUI_StockPauseSeen'] = defaultdict(bool)
         self.c = self.vm.unit(owner=1)
         self.c.type = g['Crocodile_ID']
         for slot in 'Q W E R T F G'.split():
@@ -532,7 +551,7 @@ class AllyAbilityUI(unittest.TestCase):
                 ability = g[hero+key+'_ID']
                 self.c.abilities[ability] = {'level':1,'remaining':0}
                 # These abilities are already granted, irrespective of skill points.
-                self.c.hero_level = max(1, g['AHUI_LevelData'].get((ability,1),1))
+                self.c.hero_level = max(1, g['HeroSkillLevelData'].get((ability,1),1))
                 self.refresh()
                 with self.subTest(hero=hero, slot=key):
                     self.assertTrue(g['AHUI_NativeCommandShown'][slot])
@@ -575,7 +594,7 @@ class AllyAbilityUI(unittest.TestCase):
         g = self.vm.g
         self.c.owner = self.viewer
         ability = g['CrocodileG_ID']
-        g['AHUI_LevelData'][ability,1] = 35
+        g['HeroSkillLevelData'][ability,1] = 35
         self.c.hero_level = 1
         self.refresh()
         self.assertFalse(g['AHUI_NativeCommandShown'][6])

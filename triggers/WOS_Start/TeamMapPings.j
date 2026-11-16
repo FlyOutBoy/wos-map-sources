@@ -298,8 +298,9 @@ private function TMP_ShowMinimapName takes player sender, integer kind, real x, 
     if width <= 0.01 or height <= 0.02 then
         return
     endif
-    set px = (x - GetCameraBoundMinX()) / (GetCameraBoundMaxX() - GetCameraBoundMinX()) * width
-    set py = (y - GetCameraBoundMinY()) / (GetCameraBoundMaxY() - GetCameraBoundMinY()) * height
+    // Same projection as the hero icons: whole map or the zoomed area (WOS_MiniSetArea).
+    set px = WOS_MiniFracX(x) * width
+    set py = WOS_MiniFracY(y) * height
     set iconX = RMaxBJ(0.006, RMinBJ(width - 0.006, px))
     set iconY = RMaxBJ(0.006, RMinBJ(height - 0.006, py))
     // Keep the entire name inside the minimap, including pings at its edges.

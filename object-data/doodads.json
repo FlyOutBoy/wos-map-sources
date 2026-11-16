@@ -267,6 +267,45 @@
     "field_dsnd": "",
     "field_dvis": 100.0
   },
+  "D00K": {
+    "name": "КЕЙДЖ 1",
+    "base_id": "YOsw",
+    "field_dcat": "O",
+    "field_ddes": 1.0,
+    "field_dfil": "Cage\\wos_[a]023.mdl",
+    "field_dmis": 1.0,
+    "field_dptx": "",
+    "field_dsel": 100.0,
+    "field_dsmm": 0,
+    "field_dsnd": "",
+    "field_dvis": 100.0
+  },
+  "D00L": {
+    "name": "КЕЙДЖ 2",
+    "base_id": "YOsw",
+    "field_dcat": "O",
+    "field_ddes": 3.0,
+    "field_dfil": "Cage\\wos_c7.mdl",
+    "field_dmis": 1.0,
+    "field_dptx": "",
+    "field_dsel": 100.0,
+    "field_dsmm": 0,
+    "field_dsnd": "",
+    "field_dvis": 100.0
+  },
+  "D00M": {
+    "name": "КЕЙДЖ 3",
+    "base_id": "YOsw",
+    "field_dcat": "O",
+    "field_ddes": 1.0,
+    "field_dfil": "Cage\\wos_yaoshi.mdl",
+    "field_dmis": 1.0,
+    "field_dptx": "",
+    "field_dsel": 100.0,
+    "field_dsmm": 0,
+    "field_dsnd": "",
+    "field_dvis": 100.0
+  },
   "D00N": {
     "name": "Могила_1",
     "base_id": "YOsw",

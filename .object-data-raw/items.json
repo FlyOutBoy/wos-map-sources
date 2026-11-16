@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3t",
-  "source_sha256": "48bbbf77f8607e22b23732598939c5c4c18336c3269c5d9d77fa675bc43d9f8b",
+  "source_sha256": "c32430ffbe432dad05eadfdd3f0565989ef32e61f7eed4eac99cfa6ee59c28c9",
   "kind": "items",
   "record_mode": "simple",
   "format_version": 3,
@@ -811,10 +811,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A04S,A020",
-            "_original_value": "A04S,A020",
+            "value": "A04S",
+            "_original_value": "A04S",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0UyxBMDIw"
+            "_raw_base64": "QTA0Uw=="
           },
           "sanity_check": {
             "text": "",
@@ -1028,9 +1028,9 @@
           "type": "string",
           "data": {
             "value": "A00Y,A172,A16E",
-            "_original_value": "A00Y,A00M",
+            "_original_value": "A00Y,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwWSxBMDBN"
+            "_raw_base64": "QTAwWSxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -1295,9 +1295,9 @@
           "type": "string",
           "data": {
             "value": "A01I,A071,A020,A0G8",
-            "_original_value": "A01I,A071,A01Y,A0G8",
+            "_original_value": "A01I,A071,A020,A0G8",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxSSxBMDcxLEEwMVksQTBHOA=="
+            "_raw_base64": "QTAxSSxBMDcxLEEwMjAsQTBHOA=="
           },
           "sanity_check": {
             "text": "",
@@ -1477,9 +1477,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -1681,9 +1681,9 @@
           "type": "string",
           "data": {
             "value": "A01W,A172,A07Q,A16E",
-            "_original_value": "A01W,A00M,A07Q",
+            "_original_value": "A01W,A172,A07Q,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxVyxBMDBNLEEwN1E="
+            "_raw_base64": "QTAxVyxBMTcyLEEwN1EsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -1863,9 +1863,9 @@
           "type": "string",
           "data": {
             "value": "A01B,A172,A16E",
-            "_original_value": "A01B,A00M",
+            "_original_value": "A01B,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxQixBMDBN"
+            "_raw_base64": "QTAxQixBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -2130,9 +2130,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -2512,9 +2512,9 @@
           "type": "string",
           "data": {
             "value": "A02I,A00M,A16E",
-            "_original_value": "A02I,A00M",
+            "_original_value": "A02I,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAySSxBMDBN"
+            "_raw_base64": "QTAySSxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -2612,9 +2612,9 @@
           "type": "string",
           "data": {
             "value": "A00W,A16F",
-            "_original_value": "A00W",
+            "_original_value": "A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwVw=="
+            "_raw_base64": "QTAwVyxBMTZG"
           },
           "sanity_check": {
             "text": "",
@@ -2864,9 +2864,9 @@
           "type": "string",
           "data": {
             "value": "A02T,A172,A16E",
-            "_original_value": "A02T,A00M",
+            "_original_value": "A02T,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAyVCxBMDBN"
+            "_raw_base64": "QTAyVCxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -2979,9 +2979,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A073,A16E",
-            "_original_value": "A00M,A073",
+            "_original_value": "A00M,A073,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTSxBMDcz"
+            "_raw_base64": "QTAwTSxBMDczLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -3149,9 +3149,9 @@
           "type": "string",
           "data": {
             "value": "A04Y,A0D2,A172,A16E",
-            "_original_value": "A04Y,A0D2,A00M",
+            "_original_value": "A04Y,A0D2,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0WSxBMEQyLEEwME0="
+            "_raw_base64": "QTA0WSxBMEQyLEExNzIsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -3215,10 +3215,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A04S,A016",
-            "_original_value": "A04S,A016",
+            "value": "A04S",
+            "_original_value": "A04S",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0UyxBMDE2"
+            "_raw_base64": "QTA0Uw=="
           },
           "sanity_check": {
             "text": "",
@@ -3401,9 +3401,9 @@
           "type": "string",
           "data": {
             "value": "A06O,A074,A00M,A16E",
-            "_original_value": "A06O,A074,A00M",
+            "_original_value": "A06O,A074,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA2TyxBMDc0LEEwME0="
+            "_raw_base64": "QTA2TyxBMDc0LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -3516,9 +3516,9 @@
           "type": "string",
           "data": {
             "value": "A06P,A00M,A074,A16E",
-            "_original_value": "A06P,A00M,A074",
+            "_original_value": "A06P,A00M,A074,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA2UCxBMDBNLEEwNzQ="
+            "_raw_base64": "QTA2UCxBMDBNLEEwNzQsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -3768,9 +3768,9 @@
           "type": "string",
           "data": {
             "value": "A00W,A16F",
-            "_original_value": "A00W",
+            "_original_value": "A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwVw=="
+            "_raw_base64": "QTAwVyxBMTZG"
           },
           "sanity_check": {
             "text": "",
@@ -4017,9 +4017,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A071,A16E",
-            "_original_value": "A00M,A071",
+            "_original_value": "A00M,A071,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTSxBMDcx"
+            "_raw_base64": "QTAwTSxBMDcxLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -4527,9 +4527,9 @@
           "type": "string",
           "data": {
             "value": "A07E,A073,A020,A0G8",
-            "_original_value": "A07E,A073,A01Y,A0G8",
+            "_original_value": "A07E,A073,A020,A0G8",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3RSxBMDczLEEwMVksQTBHOA=="
+            "_raw_base64": "QTA3RSxBMDczLEEwMjAsQTBHOA=="
           },
           "sanity_check": {
             "text": "",
@@ -4696,7 +4696,7 @@
           "field_name": "",
           "type": "int",
           "data": {
-            "value": 5000
+            "value": 6500
           },
           "sanity_check": {
             "text": "",
@@ -4779,9 +4779,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -4831,9 +4831,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -4913,9 +4913,9 @@
           "type": "string",
           "data": {
             "value": "A076,A00M,A16E",
-            "_original_value": "A076,A00M",
+            "_original_value": "A076,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3NixBMDBN"
+            "_raw_base64": "QTA3NixBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -5013,9 +5013,9 @@
           "type": "string",
           "data": {
             "value": "A07O,A00M,A16E",
-            "_original_value": "A07O,A00M",
+            "_original_value": "A07O,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3TyxBMDBN"
+            "_raw_base64": "QTA3TyxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -5080,9 +5080,9 @@
           "type": "string",
           "data": {
             "value": "A09O,A00M,A16E",
-            "_original_value": "A09O,A00M",
+            "_original_value": "A09O,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5TyxBMDBN"
+            "_raw_base64": "QTA5TyxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -5147,9 +5147,9 @@
           "type": "string",
           "data": {
             "value": "A080,A00M,A16E",
-            "_original_value": "A080,A00M",
+            "_original_value": "A080,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4MCxBMDBN"
+            "_raw_base64": "QTA4MCxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -5281,9 +5281,9 @@
           "type": "string",
           "data": {
             "value": "A09L,A00M,A075,A16E",
-            "_original_value": "A09L,A00M,A075",
+            "_original_value": "A09L,A00M,A075,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5TCxBMDBNLEEwNzU="
+            "_raw_base64": "QTA5TCxBMDBNLEEwNzUsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -5463,9 +5463,9 @@
           "type": "string",
           "data": {
             "value": "A09M,A00M,A075,A16E",
-            "_original_value": "A09M,A00M,A075",
+            "_original_value": "A09M,A00M,A075,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5TSxBMDBNLEEwNzU="
+            "_raw_base64": "QTA5TSxBMDBNLEEwNzUsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -5630,9 +5630,9 @@
           "type": "string",
           "data": {
             "value": "A07O,A00W,A16F",
-            "_original_value": "A07O,A00W",
+            "_original_value": "A07O,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3TyxBMDBX"
+            "_raw_base64": "QTA3TyxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -5727,9 +5727,9 @@
           "type": "string",
           "data": {
             "value": "A09P,A00M,A16E",
-            "_original_value": "A09P,A00M",
+            "_original_value": "A09P,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5UCxBMDBN"
+            "_raw_base64": "QTA5UCxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -5794,9 +5794,9 @@
           "type": "string",
           "data": {
             "value": "A081,A00M,A16E",
-            "_original_value": "A081,A00M",
+            "_original_value": "A081,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4MSxBMDBN"
+            "_raw_base64": "QTA4MSxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -6195,9 +6195,9 @@
           "type": "string",
           "data": {
             "value": "A0BY,A0I5,A16F",
-            "_original_value": "A0BY,A0I5",
+            "_original_value": "A0BY,A0I5,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBCWSxBMEk1"
+            "_raw_base64": "QTBCWSxBMEk1LEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -6760,9 +6760,9 @@
           "type": "string",
           "data": {
             "value": "A0CX,A172,A16E",
-            "_original_value": "A0CX,A07Y",
+            "_original_value": "A0CX,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBDWCxBMDdZ"
+            "_raw_base64": "QTBDWCxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -6860,9 +6860,9 @@
           "type": "string",
           "data": {
             "value": "A0CZ,A0CY,A01Y,A172",
-            "_original_value": "A0CZ,A0CY,A01Y,A00M",
+            "_original_value": "A0CZ,A0CY,A01Y,A172",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBDWixBMENZLEEwMVksQTAwTQ=="
+            "_raw_base64": "QTBDWixBMENZLEEwMVksQTE3Mg=="
           },
           "sanity_check": {
             "text": "",
@@ -6927,9 +6927,9 @@
           "type": "string",
           "data": {
             "value": "A0DD,A00M,A16E",
-            "_original_value": "A0DD,A00M",
+            "_original_value": "A0DD,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBERCxBMDBN"
+            "_raw_base64": "QTBERCxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -7027,9 +7027,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -7094,9 +7094,9 @@
           "type": "string",
           "data": {
             "value": "A0E4,A00W,A16F",
-            "_original_value": "A0E4,A00W",
+            "_original_value": "A0E4,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBFNCxBMDBX"
+            "_raw_base64": "QTBFNCxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -7176,9 +7176,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -7275,7 +7275,7 @@
           "field_name": "",
           "type": "int",
           "data": {
-            "value": 5000
+            "value": 6000
           },
           "sanity_check": {
             "text": "",
@@ -7324,10 +7324,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A072,A04S,A0G8",
-            "_original_value": "A06T,A04S,A0G8",
+            "value": "A072,A186,A0G8",
+            "_original_value": "A072,A186,A0G8",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA2VCxBMDRTLEEwRzg="
+            "_raw_base64": "QTA3MixBMTg2LEEwRzg="
           },
           "sanity_check": {
             "text": "",
@@ -7641,9 +7641,9 @@
           "type": "string",
           "data": {
             "value": "A0F5,A072,A00M,A16E",
-            "_original_value": "A0F5,A072,A00M",
+            "_original_value": "A0F5,A072,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBGNSxBMDcyLEEwME0="
+            "_raw_base64": "QTBGNSxBMDcyLEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -7756,9 +7756,9 @@
           "type": "string",
           "data": {
             "value": "A0GB,A00M,A16E",
-            "_original_value": "A0GB,A00M",
+            "_original_value": "A0GB,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBHQixBMDBN"
+            "_raw_base64": "QTBHQixBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -7822,10 +7822,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A0F7,A01Y,A04S,A016",
-            "_original_value": "A0F7,A01Y,A04S,A016",
+            "value": "A0F7,A020,A04S,A016",
+            "_original_value": "A0F7,A020,A04S,A016",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBGNyxBMDFZLEEwNFMsQTAxNg=="
+            "_raw_base64": "QTBGNyxBMDIwLEEwNFMsQTAxNg=="
           },
           "sanity_check": {
             "text": "",
@@ -8275,9 +8275,9 @@
           "type": "string",
           "data": {
             "value": "A0FC,A00M,A16E",
-            "_original_value": "A0FC,A00M",
+            "_original_value": "A0FC,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBGQyxBMDBN"
+            "_raw_base64": "QTBGQyxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -11048,9 +11048,9 @@
           "type": "string",
           "data": {
             "value": "A171",
-            "_original_value": "A00W,A00M",
+            "_original_value": "A171",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwVyxBMDBN"
+            "_raw_base64": "QTE3MQ=="
           },
           "sanity_check": {
             "text": "",
@@ -11115,9 +11115,9 @@
           "type": "string",
           "data": {
             "value": "A06R,A172,A13F,A16E",
-            "_original_value": "A06R,A07Y,A13F",
+            "_original_value": "A06R,A172,A13F,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA2UixBMDdZLEExM0Y="
+            "_raw_base64": "QTA2UixBMTcyLEExM0YsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -11197,9 +11197,9 @@
           "type": "string",
           "data": {
             "value": "A0GX,A02H,A172,A01Y",
-            "_original_value": "A0GX,A02H,A07Y,A01Y",
+            "_original_value": "A0GX,A02H,A172,A01Y",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBHWCxBMDJILEEwN1ksQTAxWQ=="
+            "_raw_base64": "QTBHWCxBMDJILEExNzIsQTAxWQ=="
           },
           "sanity_check": {
             "text": "",
@@ -11294,9 +11294,9 @@
           "type": "string",
           "data": {
             "value": "A0HE,A00M,A16E",
-            "_original_value": "A0HE,A07Y",
+            "_original_value": "A0HE,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIRSxBMDdZ"
+            "_raw_base64": "QTBIRSxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -11376,9 +11376,9 @@
           "type": "string",
           "data": {
             "value": "A0HT,A174,A16E",
-            "_original_value": "A0HT,A00M",
+            "_original_value": "A0HT,A174,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIVCxBMDBN"
+            "_raw_base64": "QTBIVCxBMTc0LEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -11393,7 +11393,7 @@
           "field_name": "",
           "type": "int",
           "data": {
-            "value": 3750
+            "value": 5000
           },
           "sanity_check": {
             "text": "",
@@ -11461,9 +11461,9 @@
           "type": "string",
           "data": {
             "value": "A0I4,A174,A16E",
-            "_original_value": "A0I4,A00M",
+            "_original_value": "A0I4,A174,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBJNCxBMDBN"
+            "_raw_base64": "QTBJNCxBMTc0LEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -11613,9 +11613,9 @@
           "type": "string",
           "data": {
             "value": "A0HV,A172,A16E",
-            "_original_value": "A0HV,A00M",
+            "_original_value": "A0HV,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIVixBMDBN"
+            "_raw_base64": "QTBIVixBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -11680,9 +11680,9 @@
           "type": "string",
           "data": {
             "value": "A0HW,A00W,A16F",
-            "_original_value": "A0HW,A00W",
+            "_original_value": "A0HW,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIVyxBMDBX"
+            "_raw_base64": "QTBIVyxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -11762,9 +11762,9 @@
           "type": "string",
           "data": {
             "value": "A0HY,A00M,A16E",
-            "_original_value": "A0HY,A07Y",
+            "_original_value": "A0HY,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIWSxBMDdZ"
+            "_raw_base64": "QTBIWSxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -11846,10 +11846,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A01W,A172,A07Q,A16E",
-            "_original_value": "A01W,A00M,A07Q",
+            "value": "A01W,A17B,A07Q,A16E",
+            "_original_value": "A01W,A17B,A07Q,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxVyxBMDBNLEEwN1E="
+            "_raw_base64": "QTAxVyxBMTdCLEEwN1EsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -11962,9 +11962,9 @@
           "type": "string",
           "data": {
             "value": "A0I1,A00W,A16F",
-            "_original_value": "A0I1,A00W",
+            "_original_value": "A0I1,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBJMSxBMDBX"
+            "_raw_base64": "QTBJMSxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -12028,10 +12028,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A02H,A09R,A01Y",
-            "_original_value": "A02H,A09R,A01Y",
+            "value": "A02H,A04S",
+            "_original_value": "A02H,A04S",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAySCxBMDlSLEEwMVk="
+            "_raw_base64": "QTAySCxBMDRT"
           },
           "sanity_check": {
             "text": "",
@@ -12096,9 +12096,9 @@
           "type": "string",
           "data": {
             "value": "A102,A100,A174,A16E",
-            "_original_value": "A102,A100,A00M",
+            "_original_value": "A102,A100,A174,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEwMixBMTAwLEEwME0="
+            "_raw_base64": "QTEwMixBMTAwLEExNzQsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -12211,9 +12211,9 @@
           "type": "string",
           "data": {
             "value": "A102,A101,A170,A16F",
-            "_original_value": "A102,A101,A00W",
+            "_original_value": "A102,A101,A170,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEwMixBMTAxLEEwMFc="
+            "_raw_base64": "QTEwMixBMTAxLEExNzAsQTE2Rg=="
           },
           "sanity_check": {
             "text": "",
@@ -12326,9 +12326,9 @@
           "type": "string",
           "data": {
             "value": "A102,A101,A170,A16F",
-            "_original_value": "A102,A101,A00W",
+            "_original_value": "A102,A101,A170,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEwMixBMTAxLEEwMFc="
+            "_raw_base64": "QTEwMixBMTAxLEExNzAsQTE2Rg=="
           },
           "sanity_check": {
             "text": "",
@@ -12441,9 +12441,9 @@
           "type": "string",
           "data": {
             "value": "A102,A101,A170,A16F",
-            "_original_value": "A102,A101,A00W",
+            "_original_value": "A102,A101,A170,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEwMixBMTAxLEEwMFc="
+            "_raw_base64": "QTEwMixBMTAxLEExNzAsQTE2Rg=="
           },
           "sanity_check": {
             "text": "",
@@ -12555,10 +12555,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A10D,A06T,A00X",
-            "_original_value": "A10D,A06T,A00X",
+            "value": "A10D,A072,A00X",
+            "_original_value": "A10D,A072,A00X",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEwRCxBMDZULEEwMFg="
+            "_raw_base64": "QTEwRCxBMDcyLEEwMFg="
           },
           "sanity_check": {
             "text": "",
@@ -12671,9 +12671,9 @@
           "type": "string",
           "data": {
             "value": "A10E,A172,A01Y",
-            "_original_value": "A10E,A00M,A01Y",
+            "_original_value": "A10E,A172,A01Y",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEwRSxBMDBNLEEwMVk="
+            "_raw_base64": "QTEwRSxBMTcyLEEwMVk="
           },
           "sanity_check": {
             "text": "",
@@ -12905,9 +12905,9 @@
           "type": "string",
           "data": {
             "value": "A00W,A16F",
-            "_original_value": "A00W",
+            "_original_value": "A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwVw=="
+            "_raw_base64": "QTAwVyxBMTZG"
           },
           "sanity_check": {
             "text": "",
@@ -13057,9 +13057,9 @@
           "type": "string",
           "data": {
             "value": "A12F,A173,A16F",
-            "_original_value": "A12F,A00W",
+            "_original_value": "A12F,A173,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEyRixBMDBX"
+            "_raw_base64": "QTEyRixBMTczLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -13142,9 +13142,9 @@
           "type": "string",
           "data": {
             "value": "A02T,A173,A16F",
-            "_original_value": "A02T,A00W",
+            "_original_value": "A02T,A173,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAyVCxBMDBX"
+            "_raw_base64": "QTAyVCxBMTczLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -13257,9 +13257,9 @@
           "type": "string",
           "data": {
             "value": "A131,A00U,A074,A020",
-            "_original_value": "A131,A00U,A074,A01Y",
+            "_original_value": "A131,A00U,A074,A020",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzMSxBMDBVLEEwNzQsQTAxWQ=="
+            "_raw_base64": "QTEzMSxBMDBVLEEwNzQsQTAyMA=="
           },
           "sanity_check": {
             "text": "",
@@ -13487,9 +13487,9 @@
           "type": "string",
           "data": {
             "value": "A135,A172,A16E",
-            "_original_value": "A135,A00M",
+            "_original_value": "A135,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzNSxBMDBN"
+            "_raw_base64": "QTEzNSxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -13602,9 +13602,9 @@
           "type": "string",
           "data": {
             "value": "A137,A174,A16E",
-            "_original_value": "A137,A00M",
+            "_original_value": "A137,A174,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzNyxBMDBN"
+            "_raw_base64": "QTEzNyxBMTc0LEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -13687,9 +13687,9 @@
           "type": "string",
           "data": {
             "value": "A138,A072,A00R,A020",
-            "_original_value": "A138,A072,A00R,A01Y",
+            "_original_value": "A138,A072,A00R,A020",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzOCxBMDcyLEEwMFIsQTAxWQ=="
+            "_raw_base64": "QTEzOCxBMDcyLEEwMFIsQTAyMA=="
           },
           "sanity_check": {
             "text": "",
@@ -13772,9 +13772,9 @@
           "type": "string",
           "data": {
             "value": "A13A,A172,A16E",
-            "_original_value": "A13A,A00M",
+            "_original_value": "A13A,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzQSxBMDBN"
+            "_raw_base64": "QTEzQSxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -13869,9 +13869,9 @@
           "type": "string",
           "data": {
             "value": "A13C,A172,A16E",
-            "_original_value": "A13C,A00M",
+            "_original_value": "A13C,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzQyxBMDBN"
+            "_raw_base64": "QTEzQyxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -13984,9 +13984,9 @@
           "type": "string",
           "data": {
             "value": "A13E,A172,A16E",
-            "_original_value": "A13E,A00M",
+            "_original_value": "A13E,A172,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTEzRSxBMDBN"
+            "_raw_base64": "QTEzRSxBMTcyLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -14081,9 +14081,9 @@
           "type": "string",
           "data": {
             "value": "A04Y,A0D2,A173,A16F",
-            "_original_value": "A04Y,A0D2,A00W",
+            "_original_value": "A04Y,A0D2,A173,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0WSxBMEQyLEEwMFc="
+            "_raw_base64": "QTA0WSxBMEQyLEExNzMsQTE2Rg=="
           },
           "sanity_check": {
             "text": "",
@@ -14148,9 +14148,9 @@
           "type": "string",
           "data": {
             "value": "A080,A00W,A16F",
-            "_original_value": "A080,A00W",
+            "_original_value": "A080,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4MCxBMDBX"
+            "_raw_base64": "QTA4MCxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -14215,9 +14215,9 @@
           "type": "string",
           "data": {
             "value": "A09P,A00W,A16F",
-            "_original_value": "A09P,A00W",
+            "_original_value": "A09P,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5UCxBMDBX"
+            "_raw_base64": "QTA5UCxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -14282,9 +14282,9 @@
           "type": "string",
           "data": {
             "value": "A081,A00W,A16F",
-            "_original_value": "A081,A00W",
+            "_original_value": "A081,A00W,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4MSxBMDBX"
+            "_raw_base64": "QTA4MSxBMDBXLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -14348,10 +14348,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A06T,A04S,A0G8",
-            "_original_value": "A140,A04W,A04S,A0G8",
+            "value": "A140,A06T,A187,A0G8",
+            "_original_value": "A140,A06T,A187,A0G8",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0MCxBMDRXLEEwNFMsQTBHOA=="
+            "_raw_base64": "QTE0MCxBMDZULEExODcsQTBHOA=="
           },
           "sanity_check": {
             "text": "",
@@ -14414,7 +14414,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "_",
+            "value": "A140",
             "_original_value": "A140",
             "_encoding": "utf-8",
             "_raw_base64": "QTE0MA=="
@@ -14432,7 +14432,7 @@
           "field_name": "",
           "type": "int",
           "data": {
-            "value": 0
+            "value": 1
           },
           "sanity_check": {
             "text": "I05E",
@@ -14464,9 +14464,9 @@
           "type": "string",
           "data": {
             "value": "A142,A173,A16F",
-            "_original_value": "A142,A00W",
+            "_original_value": "A142,A173,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0MixBMDBX"
+            "_raw_base64": "QTE0MixBMTczLEExNkY="
           },
           "sanity_check": {
             "text": "",
@@ -14546,9 +14546,9 @@
           "type": "string",
           "data": {
             "value": "A145,A072,A00M,A16E",
-            "_original_value": "A145,A072,A00M",
+            "_original_value": "A145,A072,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0NSxBMDcyLEEwME0="
+            "_raw_base64": "QTE0NSxBMDcyLEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -14661,9 +14661,9 @@
           "type": "string",
           "data": {
             "value": "A146,A072,A00M,A16E",
-            "_original_value": "A146,A072,A00M",
+            "_original_value": "A146,A072,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0NixBMDcyLEEwME0="
+            "_raw_base64": "QTE0NixBMDcyLEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -14776,9 +14776,9 @@
           "type": "string",
           "data": {
             "value": "A147,A072,A00M,A16E",
-            "_original_value": "A147,A072,A00M",
+            "_original_value": "A147,A072,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0NyxBMDcyLEEwME0="
+            "_raw_base64": "QTE0NyxBMDcyLEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -14891,9 +14891,9 @@
           "type": "string",
           "data": {
             "value": "A148,A072,A00M,A16E",
-            "_original_value": "A148,A072,A00M",
+            "_original_value": "A148,A072,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0OCxBMDcyLEEwME0="
+            "_raw_base64": "QTE0OCxBMDcyLEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15006,9 +15006,9 @@
           "type": "string",
           "data": {
             "value": "A149,A072,A00M,A16E",
-            "_original_value": "A149,A072,A00M",
+            "_original_value": "A149,A072,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0OSxBMDcyLEEwME0="
+            "_raw_base64": "QTE0OSxBMDcyLEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15136,9 +15136,9 @@
           "type": "string",
           "data": {
             "value": "A14A,A074,A00M,A16E",
-            "_original_value": "A14A,A074,A00M",
+            "_original_value": "A14A,A074,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0QSxBMDc0LEEwME0="
+            "_raw_base64": "QTE0QSxBMDc0LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15236,9 +15236,9 @@
           "type": "string",
           "data": {
             "value": "A14B,A074,A00M,A16E",
-            "_original_value": "A14B,A074,A00M",
+            "_original_value": "A14B,A074,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0QixBMDc0LEEwME0="
+            "_raw_base64": "QTE0QixBMDc0LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15336,9 +15336,9 @@
           "type": "string",
           "data": {
             "value": "A14C,A074,A00M,A16E",
-            "_original_value": "A14C,A074,A00M",
+            "_original_value": "A14C,A074,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0QyxBMDc0LEEwME0="
+            "_raw_base64": "QTE0QyxBMDc0LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15436,9 +15436,9 @@
           "type": "string",
           "data": {
             "value": "A14D,A074,A00M,A16E",
-            "_original_value": "A14D,A074,A00M",
+            "_original_value": "A14D,A074,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0RCxBMDc0LEEwME0="
+            "_raw_base64": "QTE0RCxBMDc0LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15536,9 +15536,9 @@
           "type": "string",
           "data": {
             "value": "A14E,A075,A00M,A16E",
-            "_original_value": "A14E,A075,A00M",
+            "_original_value": "A14E,A075,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0RSxBMDc1LEEwME0="
+            "_raw_base64": "QTE0RSxBMDc1LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15636,9 +15636,9 @@
           "type": "string",
           "data": {
             "value": "A14F,A075,A00M,A16E",
-            "_original_value": "A14F,A075,A00M",
+            "_original_value": "A14F,A075,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE0RixBMDc1LEEwME0="
+            "_raw_base64": "QTE0RixBMDc1LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15736,9 +15736,9 @@
           "type": "string",
           "data": {
             "value": "A150,A075,A00M,A16E",
-            "_original_value": "A150,A075,A00M",
+            "_original_value": "A150,A075,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE1MCxBMDc1LEEwME0="
+            "_raw_base64": "QTE1MCxBMDc1LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -15836,9 +15836,9 @@
           "type": "string",
           "data": {
             "value": "A151,A075,A00M,A16E",
-            "_original_value": "A151,A075,A00M",
+            "_original_value": "A151,A075,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE1MSxBMDc1LEEwME0="
+            "_raw_base64": "QTE1MSxBMDc1LEEwME0sQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -16036,9 +16036,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -16103,9 +16103,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -16170,9 +16170,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -16237,9 +16237,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -16304,9 +16304,9 @@
           "type": "string",
           "data": {
             "value": "A00M,A16E",
-            "_original_value": "A00M",
+            "_original_value": "A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwTQ=="
+            "_raw_base64": "QTAwTSxBMTZF"
           },
           "sanity_check": {
             "text": "",
@@ -16371,9 +16371,9 @@
           "type": "string",
           "data": {
             "value": "A154,A172,A0CQ,A16E",
-            "_original_value": "A154,A00M,A0CQ",
+            "_original_value": "A154,A172,A0CQ,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE1NCxBMDBNLEEwQ1E="
+            "_raw_base64": "QTE1NCxBMTcyLEEwQ1EsQTE2RQ=="
           },
           "sanity_check": {
             "text": "",
@@ -16468,9 +16468,9 @@
           "type": "string",
           "data": {
             "value": "A161,A00M,A16E",
-            "_original_value": "A161,A00M",
+            "_original_value": "A161,A00M,A16E",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE2MSxBMDBN"
+            "_raw_base64": "QTE2MSxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "I074",
@@ -16550,9 +16550,9 @@
           "type": "string",
           "data": {
             "value": "A164,A170,A165,A16F",
-            "_original_value": "A164,A00W,A165",
+            "_original_value": "A164,A170,A165,A16F",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE2NCxBMDBXLEExNjU="
+            "_raw_base64": "QTE2NCxBMTcwLEExNjUsQTE2Rg=="
           },
           "sanity_check": {
             "text": "",
@@ -16635,9 +16635,9 @@
           "type": "string",
           "data": {
             "value": "A16A,A06T,A172",
-            "_original_value": "A16A,A06T,A07Y",
+            "_original_value": "A16A,A06T,A172",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE2QSxBMDZULEEwN1k="
+            "_raw_base64": "QTE2QSxBMDZULEExNzI="
           },
           "sanity_check": {
             "text": "",
@@ -16727,6 +16727,618 @@
         }
       ],
       "display_name": "Mera Mera no Mi Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I077",
+        "hex": "49303737"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A175,A17B,A16E",
+            "_original_value": "A175,A17B,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3NSxBMTdCLEExNkU="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 12500
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A175",
+            "_original_value": "A175",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3NQ=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icla",
+            "hex": "69636C61"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "Artifact",
+            "_original_value": "Artifact",
+            "_encoding": "utf-8",
+            "_raw_base64": "QXJ0aWZhY3Q="
+          },
+          "sanity_check": {
+            "text": "I077",
+            "hex": "49303737"
+          }
+        }
+      ],
+      "display_name": "Turbo Neko Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I078",
+        "hex": "49303738"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A177,A17C,A16E",
+            "_original_value": "A177,A17C,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3NyxBMTdDLEExNkU="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 10000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A177",
+            "_original_value": "A177",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3Nw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icla",
+            "hex": "69636C61"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "Artifact",
+            "_original_value": "Artifact",
+            "_encoding": "utf-8",
+            "_raw_base64": "QXJ0aWZhY3Q="
+          },
+          "sanity_check": {
+            "text": "I078",
+            "hex": "49303738"
+          }
+        }
+      ],
+      "display_name": "Bunshin Scroll Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I079",
+        "hex": "49303739"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A178,A17B,A16E",
+            "_original_value": "A178,A17B,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3OCxBMTdCLEExNkU="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 10000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icla",
+            "hex": "69636C61"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "Charged",
+            "_original_value": "Charged",
+            "_encoding": "utf-8",
+            "_raw_base64": "Q2hhcmdlZA=="
+          },
+          "sanity_check": {
+            "text": "I079",
+            "hex": "49303739"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A178",
+            "_original_value": "A178",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3OA=="
+          },
+          "sanity_check": {
+            "text": "I079",
+            "hex": "49303739"
+          }
+        }
+      ],
+      "display_name": "Urahara Set Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I07A",
+        "hex": "49303741"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A179,A17B,A16E",
+            "_original_value": "A179,A17B,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3OSxBMTdCLEExNkU="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 10000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icla",
+            "hex": "69636C61"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "Charged",
+            "_original_value": "Charged",
+            "_encoding": "utf-8",
+            "_raw_base64": "Q2hhcmdlZA=="
+          },
+          "sanity_check": {
+            "text": "I07A",
+            "hex": "49303741"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A179",
+            "_original_value": "A179",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3OQ=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Incursio Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I07B",
+        "hex": "49303742"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A17A,A17C,A16E",
+            "_original_value": "A17A,A17C,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3QSxBMTdDLEExNkU="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 10000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icla",
+            "hex": "69636C61"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "Charged",
+            "_original_value": "Charged",
+            "_encoding": "utf-8",
+            "_raw_base64": "Q2hhcmdlZA=="
+          },
+          "sanity_check": {
+            "text": "I07B",
+            "hex": "49303742"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A17A",
+            "_original_value": "A17A",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3QQ=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iuse",
+            "hex": "69757365"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 2
+          },
+          "sanity_check": {
+            "text": "I07B",
+            "hex": "49303742"
+          }
+        }
+      ],
+      "display_name": "Hiraishin Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I07C",
+        "hex": "49303743"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A17D,A17B,A16E",
+            "_original_value": "A17D,A17B,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3RCxBMTdCLEExNkU="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ihtp",
+            "hex": "69687470"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 111
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 12000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A17D",
+            "_original_value": "A17D",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE3RA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Kairoseki Cuffs Evolved"
     }
   ]
 }

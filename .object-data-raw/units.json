@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3u",
-  "source_sha256": "a8ca438ee32c1cd57d36fe84d18649e2b214f9e37db035d8b16ef51c4730ae3e",
+  "source_sha256": "d2087a10948b9333c91bd6d1ae897f3425598a69a766c5c774459e8b3c32af51",
   "kind": "units",
   "record_mode": "simple",
   "format_version": 3,
@@ -525,10 +525,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -639,9 +639,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -1102,10 +1102,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -2878,10 +2878,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A00E,A00F,A00G,A00H,A00I",
-            "_original_value": "A00E,A00F,A00G,A00H,A00I",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwRSxBMDBGLEEwMEcsQTAwSCxBMDBJ"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -2993,8 +2993,8 @@
           "type": "unreal",
           "data": {
             "value": 2.5,
-            "_original_value": 2.6500000953674316,
-            "_raw_hex": "9A992940"
+            "_original_value": 2.5,
+            "_raw_hex": "00002040"
           },
           "sanity_check": {
             "text": "",
@@ -4061,10 +4061,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A01J,A01K,A01N,A01P,A01X",
-            "_original_value": "A01J,A01K,A01N,A01P,A01X",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxSixBMDFLLEEwMU4sQTAxUCxBMDFY"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -4466,9 +4466,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.7,
-            "_original_value": 2.0999999046325684,
-            "_raw_hex": "66660640"
+            "value": 1.7000000476837158,
+            "_original_value": 1.7000000476837158,
+            "_raw_hex": "9A99D93F"
           },
           "sanity_check": {
             "text": "",
@@ -4638,10 +4638,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A021,A022,A023,A024,A025",
-            "_original_value": "A021,A022,A023,A024,A025",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAyMSxBMDIyLEEwMjMsQTAyNCxBMDI1"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -4752,9 +4752,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -5215,10 +5215,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A01F,A05F,A029,A02A,A02B",
-            "_original_value": "A01F,A05F,A029,A02A,A02B",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxRixBMDVGLEEwMjksQTAyQSxBMDJC"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -5250,9 +5250,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.05,
-            "_original_value": 2.200000047683716,
-            "_raw_hex": "CDCC0C40"
+            "value": 2.049999952316284,
+            "_original_value": 2.049999952316284,
+            "_raw_hex": "33330340"
           },
           "sanity_check": {
             "text": "",
@@ -5329,9 +5329,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -6701,10 +6701,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A01F,A02F,A029,A02A,A02B",
-            "_original_value": "A01F,A02F,A029,A02A,A02B",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxRixBMDJGLEEwMjksQTAyQSxBMDJC"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -7517,10 +7517,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A02V,A02W,A02X,A02Y,A02Z",
-            "_original_value": "A02V,A02W,A02X,A02Y,A02Z",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAyVixBMDJXLEEwMlgsQTAyWSxBMDJa"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -7552,9 +7552,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -8046,9 +8046,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -8094,10 +8094,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -8671,10 +8671,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -9248,10 +9248,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -9825,10 +9825,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -10402,10 +10402,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -11888,10 +11888,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -12465,10 +12465,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -13648,10 +13648,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A050,A051,A052,A053,A054",
-            "_original_value": "A050,A051,A052,A053,A054",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA1MCxBMDUxLEEwNTIsQTA1MyxBMDU0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -13683,9 +13683,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.9,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.899999976158142,
+            "_original_value": 1.899999976158142,
+            "_raw_hex": "3333F33F"
           },
           "sanity_check": {
             "text": "",
@@ -14086,8 +14086,8 @@
           "type": "unreal",
           "data": {
             "value": 1.5,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "_original_value": 1.5,
+            "_raw_hex": "0000C03F"
           },
           "sanity_check": {
             "text": "",
@@ -15582,10 +15582,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A05I,A05J,A05K,A05L,A05M",
-            "_original_value": "A05I,A05J,A05K,A05L,A05M",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA1SSxBMDVKLEEwNUssQTA1TCxBMDVN"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -16002,9 +16002,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.1,
-            "_original_value": 2.5,
-            "_raw_hex": "00002040"
+            "value": 2.0999999046325684,
+            "_original_value": 2.0999999046325684,
+            "_raw_hex": "66660640"
           },
           "sanity_check": {
             "text": "",
@@ -18930,10 +18930,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A05Z,A060,A09S,A062,A063",
-            "_original_value": "A05Z,A060,A09S,A062,A063",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA1WixBMDYwLEEwOVMsQTA2MixBMDYz"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -19335,9 +19335,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.200000047683716,
-            "_raw_hex": "CDCC0C40"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -19587,10 +19587,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A05I,A05J,A05K,A05L,A05M",
-            "_original_value": "A05I,A05J,A05K,A05L,A05M",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA1SSxBMDVKLEEwNUssQTA1TCxBMDVN"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -20547,10 +20547,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A06V,A06W,A06X,A06Y,A06Z",
-            "_original_value": "A06V,A06W,A06X,A06Y,A06Z",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA2VixBMDZXLEEwNlgsQTA2WSxBMDZa"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -20582,9 +20582,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.95,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.9500000476837158,
+            "_original_value": 1.9500000476837158,
+            "_raw_hex": "9A99F93F"
           },
           "sanity_check": {
             "text": "",
@@ -20661,9 +20661,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.9,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.899999976158142,
+            "_original_value": 1.899999976158142,
+            "_raw_hex": "3333F33F"
           },
           "sanity_check": {
             "text": "",
@@ -21124,10 +21124,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A077,A078,A079,A07A,A07B",
-            "_original_value": "A077,A078,A079,A07A,A07B",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3NyxBMDc4LEEwNzksQTA3QSxBMDdC"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -21544,9 +21544,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.5,
-            "_raw_hex": "00002040"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -21735,10 +21735,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A07R,A07S,A07T,A07U,A07V",
-            "_original_value": "A07R,A07S,A07T,A07U,A07V",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3UixBMDdTLEEwN1QsQTA3VSxBMDdW"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -22140,9 +22140,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.6,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.600000023841858,
+            "_original_value": 1.600000023841858,
+            "_raw_hex": "CDCCCC3F"
           },
           "sanity_check": {
             "text": "",
@@ -22312,10 +22312,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A082,A083,A085,A086,A087",
-            "_original_value": "A082,A083,A085,A086,A087",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4MixBMDgzLEEwODUsQTA4NixBMDg3"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -22426,9 +22426,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.15,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 2.1500000953674316,
+            "_original_value": 2.1500000953674316,
+            "_raw_hex": "9A990940"
           },
           "sanity_check": {
             "text": "",
@@ -23192,10 +23192,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A082,A083,A085,A086,A087",
-            "_original_value": "A082,A083,A085,A086,A087",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4MixBMDgzLEEwODUsQTA4NixBMDg3"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -23769,10 +23769,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A08M,A08N,A08O,A08P,A08Q",
-            "_original_value": "A08M,A08N,A08O,A08P,A08Q",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4TSxBMDhOLEEwOE8sQTA4UCxBMDhR"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -23883,9 +23883,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.45,
-            "_original_value": 2.5999999046325684,
-            "_raw_hex": "66662640"
+            "value": 2.450000047683716,
+            "_original_value": 2.450000047683716,
+            "_raw_hex": "CDCC1C40"
           },
           "sanity_check": {
             "text": "",
@@ -24331,10 +24331,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A08S,A08T,A08U,A08V,A08W",
-            "_original_value": "A08S,A08T,A08U,A08V,A08W",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4UyxBMDhULEEwOFUsQTA4VixBMDhX"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -24445,9 +24445,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.95,
-            "_original_value": 2.3499999046325684,
-            "_raw_hex": "66661640"
+            "value": 1.9500000476837158,
+            "_original_value": 1.9500000476837158,
+            "_raw_hex": "9A99F93F"
           },
           "sanity_check": {
             "text": "",
@@ -24908,10 +24908,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A08S,A08T,A08U,A08V,A08W",
-            "_original_value": "A08S,A08T,A08U,A08V,A08W",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA4UyxBMDhULEEwOFUsQTA4VixBMDhX"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -25788,10 +25788,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A09D,A09F,A09G,A09H,A09I",
-            "_original_value": "A09D,A09F,A09G,A09H,A09I",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5RCxBMDlGLEEwOUcsQTA5SCxBMDlJ"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -25903,8 +25903,8 @@
           "type": "unreal",
           "data": {
             "value": 2.0,
-            "_original_value": 2.4000000953674316,
-            "_raw_hex": "9A991940"
+            "_original_value": 2.0,
+            "_raw_hex": "00000040"
           },
           "sanity_check": {
             "text": "",
@@ -26668,10 +26668,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A09V,A09W,A09Y,A0A0,A09Z",
-            "_original_value": "A09V,A09W,A09Y,A0A0,A09Z",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5VixBMDlXLEEwOVksQTBBMCxBMDla"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -27090,9 +27090,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -27279,10 +27279,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -27856,10 +27856,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -28433,10 +28433,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0AM,A0AN,A0AO,A0AP,A0AR",
-            "_original_value": "A0AM,A0AN,A0AO,A0AP,A0AR",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBBTSxBMEFOLEEwQU8sQTBBUCxBMEFS"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -28547,9 +28547,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.4,
-            "_original_value": 2.6500000953674316,
-            "_raw_hex": "9A992940"
+            "value": 2.4000000953674316,
+            "_original_value": 2.4000000953674316,
+            "_raw_hex": "9A991940"
           },
           "sanity_check": {
             "text": "",
@@ -29010,10 +29010,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A00E,A00F,A00G,A00H,A00I",
-            "_original_value": "A00E,A00F,A00G,A00H,A00I",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwRSxBMDBGLEEwMEcsQTAwSCxBMDBJ"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -29587,10 +29587,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0B1,A0B2,A0B3,A0B4,A0B5",
-            "_original_value": "A0B1,A0B2,A0B3,A0B4,A0B5",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBCMSxBMEIyLEEwQjMsQTBCNCxBMEI1"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -29623,8 +29623,8 @@
           "type": "unreal",
           "data": {
             "value": 1.75,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "_original_value": 1.75,
+            "_raw_hex": "0000E03F"
           },
           "sanity_check": {
             "text": "",
@@ -29992,9 +29992,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.8,
-            "_original_value": 2.1500000953674316,
-            "_raw_hex": "9A990940"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "",
@@ -30147,10 +30147,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A07R,A07S,A07T,A07U,A07V",
-            "_original_value": "A07R,A07S,A07T,A07U,A07V",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA3UixBMDdTLEEwN1QsQTA3VSxBMDdW"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -31936,10 +31936,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0BH,A0BI,A0BJ,A0BP,A0BL",
-            "_original_value": "A0BH,A0BI,A0BJ,A0BP,A0BL",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBCSCxBMEJJLEEwQkosQTBCUCxBMEJM"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -32051,8 +32051,8 @@
           "type": "unreal",
           "data": {
             "value": 2.0,
-            "_original_value": 2.4000000953674316,
-            "_raw_hex": "9A991940"
+            "_original_value": 2.0,
+            "_raw_hex": "00000040"
           },
           "sanity_check": {
             "text": "",
@@ -32545,10 +32545,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0AM,A0AN,A0AO,A0AP,A0AR",
-            "_original_value": "A0AM,A0AN,A0AO,A0AP,A0AR",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBBTSxBMEFOLEEwQU8sQTBBUCxBMEFS"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -33122,10 +33122,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0C0,A0C2,A0C4,A0C5,A0C6",
-            "_original_value": "A0C0,A0C2,A0C4,A0C5,A0C6",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBDMCxBMEMyLEEwQzQsQTBDNSxBMEM2"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -33236,9 +33236,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.95,
-            "_original_value": 2.3499999046325684,
-            "_raw_hex": "66661640"
+            "value": 1.9500000476837158,
+            "_original_value": 1.9500000476837158,
+            "_raw_hex": "9A99F93F"
           },
           "sanity_check": {
             "text": "",
@@ -33779,10 +33779,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A000,A001,A002,A003,A004",
-            "_original_value": "A000,A001,A002,A003,A004",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAwMCxBMDAxLEEwMDIsQTAwMyxBMDA0"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -34418,10 +34418,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0CD,A0CF,A0CH,A0CK,A0CL",
-            "_original_value": "A0CD,A0CF,A0CH,A0CK,A0CL",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBDRCxBMENGLEEwQ0gsQTBDSyxBMENM"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -34855,9 +34855,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.0999999046325684,
-            "_raw_hex": "66660640"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "H021",
@@ -35332,10 +35332,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0D3,A0D4,A0D5,A0D6,A0D8",
-            "_original_value": "A0D3,A0D4,A0D5,A0D6,A0D8",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBEMyxBMEQ0LEEwRDUsQTBENixBMEQ4"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -35367,9 +35367,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 1.899999976158142,
-            "_raw_hex": "3333F33F"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -35447,8 +35447,8 @@
           "type": "unreal",
           "data": {
             "value": 1.75,
-            "_original_value": 2.0999999046325684,
-            "_raw_hex": "66660640"
+            "_original_value": 1.75,
+            "_raw_hex": "0000E03F"
           },
           "sanity_check": {
             "text": "",
@@ -36515,10 +36515,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0DE,A0DF,A0DG,A0DH,A0DI",
-            "_original_value": "A0DE,A0DF,A0DG,A0DH,A0DI",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBERSxBMERGLEEwREcsQTBESCxBMERJ"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -36629,9 +36629,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -37092,10 +37092,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0DE,A0DF,A0DG,A0DH,A0DI",
-            "_original_value": "A0DE,A0DF,A0DG,A0DH,A0DI",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBERSxBMERGLEEwREcsQTBESCxBMERJ"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -37669,10 +37669,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0DL,A0DM,A0DN,A0DO,A0DP",
-            "_original_value": "A0DL,A0DM,A0DN,A0DO,A0DP",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBETCxBMERNLEEwRE4sQTBETyxBMERQ"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -38168,9 +38168,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.9,
-            "_original_value": 2.299999952316284,
-            "_raw_hex": "33331340"
+            "value": 1.899999976158142,
+            "_original_value": 1.899999976158142,
+            "_raw_hex": "3333F33F"
           },
           "sanity_check": {
             "text": "",
@@ -38549,10 +38549,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0E7,A0E8,A0E9,A0EA,A0EB",
-            "_original_value": "A0E7,A0E8,A0E9,A0EA,A0EB",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBFNyxBMEU4LEEwRTksQTBFQSxBMEVC"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -39064,8 +39064,8 @@
           "type": "unreal",
           "data": {
             "value": 1.75,
-            "_original_value": 1.899999976158142,
-            "_raw_hex": "3333F33F"
+            "_original_value": 1.75,
+            "_raw_hex": "0000E03F"
           },
           "sanity_check": {
             "text": "",
@@ -39126,10 +39126,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0EH,A0EI,A0EJ,A0EK,A0EL",
-            "_original_value": "A0EH,A0EI,A0EJ,A0EK,A0EL",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBFSCxBMEVJLEEwRUosQTBFSyxBMEVM"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -39545,9 +39545,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.1,
-            "_original_value": 2.5,
-            "_raw_hex": "00002040"
+            "value": 2.0999999046325684,
+            "_original_value": 2.0999999046325684,
+            "_raw_hex": "66660640"
           },
           "sanity_check": {
             "text": "",
@@ -39703,10 +39703,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0ES,A0ET,A0EV,A0EW,A0EX",
-            "_original_value": "A0ES,A0ET,A0EV,A0EW,A0EX",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBFUyxBMEVULEEwRVYsQTBFVyxBMEVY"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -39738,9 +39738,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.15,
-            "_original_value": 2.299999952316284,
-            "_raw_hex": "33331340"
+            "value": 2.1500000953674316,
+            "_original_value": 2.1500000953674316,
+            "_raw_hex": "9A990940"
           },
           "sanity_check": {
             "text": "",
@@ -39756,21 +39756,6 @@
           "type": "int",
           "data": {
             "value": 21
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
-            "text": "ustr",
-            "hex": "75737472"
-          },
-          "field_name": "",
-          "type": "int",
-          "data": {
-            "value": 22
           },
           "sanity_check": {
             "text": "",
@@ -40550,10 +40535,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0FH,A0FK,A0FO,A0FR,A0FT",
-            "_original_value": "A0FH,A0FK,A0FO,A0FR,A0FT",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBGSCxBMEZLLEEwRk8sQTBGUixBMEZU"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -40954,9 +40939,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.6,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.600000023841858,
+            "_original_value": 1.600000023841858,
+            "_raw_hex": "CDCCCC3F"
           },
           "sanity_check": {
             "text": "",
@@ -42105,10 +42090,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0GK,A0GN,A0GP,A0GQ,A0GR",
-            "_original_value": "A0GK,A0GN,A0GP,A0GQ,A0GR",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBHSyxBMEdOLEEwR1AsQTBHUSxBMEdS"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -42509,9 +42494,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -43357,10 +43342,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0GY,A0H1,A0H3,A0H4,A0H5",
-            "_original_value": "A0GY,A0H1,A0H3,A0H4,A0H5",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBHWSxBMEgxLEEwSDMsQTBINCxBMEg1"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -43472,8 +43457,8 @@
           "type": "unreal",
           "data": {
             "value": 2.5,
-            "_original_value": 3.0,
-            "_raw_hex": "00004040"
+            "_original_value": 2.5,
+            "_raw_hex": "00002040"
           },
           "sanity_check": {
             "text": "",
@@ -43919,10 +43904,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0HG,A0HH,A0HJ,A0HK,A0HL",
-            "_original_value": "A0HG,A0HH,A0HJ,A0HK,A0HL",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIRyxBMEhILEEwSEosQTBISyxBMEhM"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -43954,9 +43939,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -44448,9 +44433,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.9,
-            "_original_value": 2.0,
-            "_raw_hex": "00000040"
+            "value": 1.899999976158142,
+            "_original_value": 1.899999976158142,
+            "_raw_hex": "3333F33F"
           },
           "sanity_check": {
             "text": "",
@@ -44496,10 +44481,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0HG,A0HH,A0HJ,A0HK,A0HL",
-            "_original_value": "A0HG,A0HH,A0HJ,A0HK,A0HL",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIRyxBMEhILEEwSEosQTBISyxBMEhM"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -45073,10 +45058,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A0I7,A0I8,A0I9,A0IA,A0IB",
-            "_original_value": "A0I7,A0I8,A0I9,A0IA,A0IB",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBJNyxBMEk4LEEwSTksQTBJQSxBMElC"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -45187,9 +45172,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -45889,10 +45874,10 @@
           "field_name": "Hero abilities / Способности героя",
           "type": "string",
           "data": {
-            "value": "A116,A117,A118,A119,A11A",
-            "_original_value": "A116,A117,A118,A119,A11A",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QTExNixBMTE3LEExMTgsQTExOSxBMTFB"
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -46293,9 +46278,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.85,
-            "_original_value": 2.25,
-            "_raw_hex": "00001040"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "",
@@ -46880,6 +46865,648 @@
         }
       ],
       "display_name": "Shield Bar Dummy"
+    },
+    {
+      "old_id": {
+        "text": "Hpal",
+        "hex": "4870616C"
+      },
+      "new_id": {
+        "text": "H004",
+        "hex": "48303034"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "uhab",
+            "hex": "75686162"
+          },
+          "field_name": "Hero abilities / Способности героя",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1c",
+            "hex": "75613163"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ustp",
+            "hex": "75737470"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.4500000476837158,
+            "_original_value": 1.4500000476837158,
+            "_raw_hex": "9A99B93F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uagi",
+            "hex": "75616769"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 15
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uint",
+            "hex": "75696E74"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 30
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ustr",
+            "hex": "75737472"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 15
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umpr",
+            "hex": "756D7072"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uagp",
+            "hex": "75616770"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "upra",
+            "hex": "75707261"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "INT",
+            "_original_value": "INT",
+            "_encoding": "utf-8",
+            "_raw_base64": "SU5U"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umvr",
+            "hex": "756D7672"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.75,
+            "_original_value": 1.75,
+            "_raw_hex": "0000E03F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urq2",
+            "hex": "75727132"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urq1",
+            "hex": "75727131"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urqc",
+            "hex": "75727163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umvs",
+            "hex": "756D7673"
+          },
+          "field_name": "Movement speed / Скорость движения",
+          "type": "int",
+          "data": {
+            "value": 290
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umpi",
+            "hex": "756D7069"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 9999
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umpm",
+            "hex": "756D706D"
+          },
+          "field_name": "Maximum mana / Максимум маны",
+          "type": "int",
+          "data": {
+            "value": 400
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ucbs",
+            "hex": "75636273"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ucpt",
+            "hex": "75637074"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ulum",
+            "hex": "756C756D"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "upoi",
+            "hex": "75706F69"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "upri",
+            "hex": "75707269"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ugor",
+            "hex": "75676F72"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ulur",
+            "hex": "756C7572"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urtm",
+            "hex": "7572746D"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1g",
+            "hex": "75613167"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "debris,ground,item,structure,ward",
+            "_original_value": "debris,ground,item,structure,ward",
+            "_encoding": "utf-8",
+            "_raw_base64": "ZGVicmlzLGdyb3VuZCxpdGVtLHN0cnVjdHVyZSx3YXJk"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uinp",
+            "hex": "75696E70"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "usid",
+            "hex": "75736964"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 400
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "usin",
+            "hex": "7573696E"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 400
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "udef",
+            "hex": "75646566"
+          },
+          "field_name": "Base armor / Базовая броня",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ufle",
+            "hex": "75666C65"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1r",
+            "hex": "75613172"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 125
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umh1",
+            "hex": "756D6831"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ucs1",
+            "hex": "75637331"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "MetalMediumSlice",
+            "_original_value": "MetalMediumSlice",
+            "_encoding": "utf-8",
+            "_raw_base64": "TWV0YWxNZWRpdW1TbGljZQ=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urb1",
+            "hex": "75726231"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1000.0,
+            "_original_value": 1000.0,
+            "_raw_hex": "00007A44"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhpm",
+            "hex": "7568706D"
+          },
+          "field_name": "Maximum hit points / Максимум здоровья",
+          "type": "int",
+          "data": {
+            "value": 450
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1b",
+            "hex": "75613162"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 10
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua2r",
+            "hex": "75613272"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 125
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uacq",
+            "hex": "75616371"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 700.0,
+            "_original_value": 700.0,
+            "_raw_hex": "00002F44"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ufil",
+            "hex": "7566696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Altair.mdx",
+            "_original_value": "war3mapImported\\wos_Altair.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19BbHRhaXIubWR4"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        }
+      ],
+      "display_name": "Altair"
     }
   ]
 }

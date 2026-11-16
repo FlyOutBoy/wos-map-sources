@@ -9,8 +9,14 @@ class Selection(unittest.TestCase):
   self.vm.g['UNITSTAT_LayoutGold']=lambda:None
   self.vm.g.update({'UNITSTAT_PickCount':0,'UNITSTAT_PickFree':0,'bj_MAX_PLAYER_SLOTS':4,'PLAYER_SLOT_STATE_PLAYING':'playing','MAP_CONTROL_USER':'human','UNIT_TYPE_DEAD':'dead','Player':lambda i:i,'GetPlayerId':lambda p:p,'GetTriggerPlayer':lambda:self.pid,'GetTriggerUnit':lambda:self.unit,'GetUnitTypeId':lambda u:u.type if u else 0,'IsUnitSelected':lambda u,p:p in u.selected,'IsUnitHidden':lambda u:u.hidden,'IsUnitType':lambda u,t:u.dead if t=='dead' else False,'GetWidgetLife':lambda u:u.life,'GetPlayerSlotState':lambda p:'playing','GetPlayerController':lambda p:'human','GetLocalPlayer':lambda:self.local,'UNITSTAT_Render':lambda u,p:self.render.append((u,p)),'WUI_CacheGroupButtons':lambda:None,'WUI_PlaceGroupButtons':lambda:None})
  def u(self,name):return SimpleNamespace(name=name,type=1,selected=set(),hidden=False,dead=False,life=100.)
- def select(self,p,u):self.pid=p;self.unit=u;u.selected.add(p);self.vm.run('UNITSTAT_OnSelectVoice')
- def deselect(self,p,u):self.pid=p;self.unit=u;u.selected.discard(p);self.vm.run('UNITSTAT_OnDeselectVoice')
+ # own=True: the event is processed on the selecting player's own client (16.11: the pick list
+ # is local-only, each client keeps only its own player's list); own=False: observed by self.local.
+ def _event(self,p,u,fn,own):
+  saved=self.local
+  if own:self.local=p
+  self.pid=p;self.unit=u;self.vm.run(fn);self.local=saved
+ def select(self,p,u,own=True):u.selected.add(p);self._event(p,u,'UNITSTAT_OnSelectVoice',own)
+ def deselect(self,p,u,own=True):u.selected.discard(p);self._event(p,u,'UNITSTAT_OnDeselectVoice',own)
  def resolve(self,p):return self.vm.run('UNITSTAT_ResolvePicked',(p,))
  def test_portrait_camera_follows_selected_ally_enemy_and_not_own_hero(self):
   centers=[]
@@ -32,7 +38,22 @@ class Selection(unittest.TestCase):
   for _ in range(20):self.select(0,kirito)
   self.assertEqual([0,0],calls)
   self.deselect(0,kirito);self.assertEqual([0,0,0],calls)
-  self.select(1,self.u('foreign'));self.assertEqual([0,0,0],calls)
+  self.select(1,self.u('foreign'),own=False);self.assertEqual([0,0,0],calls)
+ def test_foreign_selection_events_do_not_touch_this_clients_pick_list(self):
+  # Desync hardening 16.11: another player's (multi-)selection never mutates shared state here.
+  a=self.u('a');self.select(0,a)
+  count,free=self.vm.g['UNITSTAT_PickCount'],self.vm.g['UNITSTAT_PickFree']
+  illusions=[self.u('illusion%d'%k) for k in range(3)]
+  for x in illusions:self.select(1,x,own=False)
+  for x in illusions:self.deselect(1,x,own=False)
+  self.assertEqual((count,free),(self.vm.g['UNITSTAT_PickCount'],self.vm.g['UNITSTAT_PickFree']))
+  self.assertIs(self.vm.g['UNITSTAT_VoiceUnit'][1],None)
+  self.assertIs(self.resolve(0),a)
+ def test_timer_never_reads_another_players_selection(self):
+  seen=[];self.vm.g['IsUnitSelected']=lambda u,p:seen.append(p) or True
+  a,b=self.u('a'),self.u('b');self.select(0,a);self.select(1,b)
+  self.local=0;self.vm.run('UNITSTAT_Update')
+  self.assertEqual(set(seen),{0})
  def test_independent_two_players(self):
   a,b=self.u('a'),self.u('b');self.select(0,a);self.select(1,b)
   self.assertIs(self.resolve(0),a);self.assertIs(self.resolve(1),b)

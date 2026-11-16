@@ -82,9 +82,17 @@ ICONS = {
     'MirrorYataEvolved': ('mirror_yata_btn.png', FULL, None),
     'PhilosopherStoneEvolved': ('philosopher_stone_btn.png', FULL, None),
     'MeraMeraEvolved': ('mera_mera_btn.png', FULL, None),
+    # 2026-11-12: Evolved mobility/utility items (tools/stage_items_2026_11_12.py)
+    'TurboNekoEvolved': ('turbo_neko_btn.png', FULL, None),
+    'BunshinScrollEvolved': ('bunshin_scroll_btn.png', FULL, None),
+    'UraharaSetEvolved': ('urahara_set_btn.png', FULL, None),
+    'IncursioEvolved': ('incursio_btn.png', FULL, None),
+    'HiraishinEvolved': ('hiraishin_btn.png', FULL, None),
+    'KairosekiEvolved': ('kairoseki_art.png', (0.0, 0.2, 0.45, 0.85), None),
 }
 # Evolved tier: the gold frame of the existing Evolved icons over the Button Manager border.
-GOLD = {'BloodPactRingEvolved', 'ArmamentHakiEvolved', 'NaofumiShieldEvolved', 'FairyTailEvolved', 'RyujinJakkaEvolved', 'NejibanaEvolved', 'GonryomaruEvolved', 'MirrorYataEvolved', 'PhilosopherStoneEvolved', 'MeraMeraEvolved'}
+GOLD = {'BloodPactRingEvolved', 'ArmamentHakiEvolved', 'NaofumiShieldEvolved', 'FairyTailEvolved', 'RyujinJakkaEvolved', 'NejibanaEvolved', 'GonryomaruEvolved', 'MirrorYataEvolved', 'PhilosopherStoneEvolved', 'MeraMeraEvolved',
+        'TurboNekoEvolved', 'BunshinScrollEvolved', 'UraharaSetEvolved', 'IncursioEvolved', 'HiraishinEvolved', 'KairosekiEvolved'}
 SOURCES = {  # where the frames come from (fandom wikis)
     'kusanagi_sword.png': 'naruto.fandom.com File:Kusanagi_no_Tsurugi.PNG',
     'hashirama_cells.png': "naruto.fandom.com File:Hashirama's_Cells.png",
@@ -103,6 +111,11 @@ SOURCES = {  # where the frames come from (fandom wikis)
     'mirror_yata_btn.png': 'existing BTNItem_MirrorYata (Evolved copy)',
     'philosopher_stone_btn.png': 'existing BTNItem_PhilosopherStone (Evolved copy)',
     'mera_mera_btn.png': 'existing BTNItem_MeraMera (Evolved copy)',
+    'turbo_neko_btn.png': 'existing BTNItem_TurboNeko (Evolved copy)',
+    'bunshin_scroll_btn.png': 'existing BTNItem_BunshinScroll (Evolved copy)',
+    'urahara_set_btn.png': 'existing BTNItem_UraharaSet (Evolved copy)',
+    'incursio_btn.png': 'existing BTNItem_Inkrucio (Evolved copy)',
+    'hiraishin_btn.png': 'existing BTNItem_Hiraishin (Evolved copy)',
 }
 SOURCES['elem_str_fire_target_emberbreaker.png'] = 'user art 2026-10-28: STR_Fire_Target_Emberbreaker.png'
 SOURCES['elem_str_fire_aoe_rhitta.png'] = 'user art 2026-10-28: STR_Fire_AOE_Rhitta.png'

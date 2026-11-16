@@ -292,8 +292,9 @@ class FrostnovaTests(unittest.TestCase):
         original=self.orbit_effects()
         self.c.abilities[self.vm.g['FrostnovaQ_ID']]['level']=2
         self.ticks(1)
-        self.assertEqual(2,self.capacity())
-        self.assertEqual(original,self.orbit_effects())
+        self.assertEqual(3,self.capacity())
+        self.assertEqual(3,self.charges())
+        self.assertTrue(original.issubset(self.orbit_effects()))
         self.c.abilities[self.vm.g['FrostnovaQ_ID']]['level']=3
         self.ticks(1)
         self.assertEqual(4,self.capacity())
@@ -356,13 +357,13 @@ class FrostnovaTests(unittest.TestCase):
         self.ticks(20)
         self.assertEqual(0,self.c.cooldown)
 
-    def test_low_charge_rises_to_flight_height_and_q_receives_the_extra_ten_percent_speed(self):
+    def test_low_charge_rises_to_flight_height_and_q_uses_the_increased_flight_speed(self):
         self.vm.run('SpellStacksSet',(self.c,1))
         self.ticks(1)
         self.vm.run('FrostnovaQ_Start',(self.c,1200,0))
         p=self.vm.structs['FrostnovaQ_KS'].statics['active'][0]
         self.assertLess(p.height,40)
-        self.assertEqual(2310*.03,p.speed)
+        self.assertEqual(2656.5*.03,p.speed)
         previous=p.height
         for _ in range(11):
             self.ticks(1)
@@ -386,7 +387,7 @@ class FrostnovaTests(unittest.TestCase):
             self.c.x=tick%700;self.c.y=(tick*3)%500;self.c.facing=tick%360
             if tick==300:self.c.abilities[self.vm.g['FrostnovaQ_ID']]['level']=2
             self.ticks(1)
-            self.assertEqual(original,self.orbit_effects())
+            self.assertTrue(original.issubset(self.orbit_effects()))
         self.assertEqual(1,self.vm.clock_users)
         self.assertEqual(set(),self.vm.groups)
         self.assertEqual([],self.vm.timed_effects)
@@ -427,7 +428,7 @@ class FrostnovaTests(unittest.TestCase):
         self.assertIsNone(field.burst)
 
     def test_charge_capacity_for_every_rank(self):
-        for rank,maximum in enumerate([2,2,4,4,6],1):
+        for rank,maximum in enumerate([2,3,4,5,6],1):
             self.c.abilities[self.vm.g['FrostnovaQ_ID']]['level']=rank
             self.vm.run('Frostnova_Register',(self.c,))
             self.assertEqual(maximum,self.capacity())
@@ -847,13 +848,13 @@ class FrostnovaTests(unittest.TestCase):
         self.assertEqual([],writes)
         self.c.hero_level=35
         self.ticks(1)
-        self.assertEqual([1650.,1700.,1750.,1800.,1850.],[v for a,f,l,v in writes if a is self.c.abilities[self.vm.g['FrostnovaQ_ID']]])
+        self.assertEqual([1775.,1825.,1875.,1925.,1975.],[v for a,f,l,v in writes if a is self.c.abilities[self.vm.g['FrostnovaQ_ID']]])
         self.assertEqual([1750.]*5,[v for a,f,l,v in writes if a is self.c.abilities[self.vm.g['FrostnovaW_ID']]])
         self.ticks(10)
         self.assertEqual(10,len(writes)) # Do not rewrite native fields every timer tick.
         self.vm.run('FrostnovaQ_Start',(self.c,2200.,0.))
         projectile=self.vm.structs['FrostnovaQ_KS'].statics['active'][0]
-        self.assertEqual(1650.,projectile.distance)
+        self.assertEqual(1775.,projectile.distance)
         self.vm.run('FrostnovaW_Start',(self.c,2200.,0.))
         wave=self.vm.structs['FrostnovaW_KS'].statics['active'][0]
         self.assertEqual(1750.,wave.distance)
@@ -870,7 +871,7 @@ class FrostnovaTests(unittest.TestCase):
             vm.run('FrostnovaW_Start',(self.c,2200.,0.))
             waves=[ns.statics['active'][i] for i in range(before,ns.statics['count'])]
             self.assertEqual(3 if enhanced else 1,len(waves))
-            self.assertTrue(all(abs(w.speed-1430.*.03*multiplier)<.0001 for w in waves))
+            self.assertTrue(all(abs(w.speed-1925.*.03*multiplier)<.0001 for w in waves))
 
     def test_q_w_stop_at_arena_edge_and_clean_up_instead_of_leaving_map(self):
         vm=self.vm;calls=[];move=vm.g['MoveEff2']
@@ -983,18 +984,18 @@ class FrostnovaTests(unittest.TestCase):
         self.ticks(15)
         self.assertEqual(1,len(self.roots))
 
-    def test_rank_scaling_changes_q_recharge_range_and_r_lifetime(self):
+    def test_q_ranks_keep_fixed_recharge_while_range_and_r_lifetime_scale(self):
         vm=self.vm
         for rank in range(1,6):
             self.c.abilities[vm.g['FrostnovaQ_ID']]['level']=rank
             vm.run('Frostnova_Register',(self.c,))
-            self.assertEqual([2,2,4,4,6][rank-1],self.capacity())
+            self.assertEqual([2,3,4,5,6][rank-1],self.capacity())
             vm.run('SpellStacksSet',(self.c,1))
             self.state().qUsePause=0
             self.assertTrue(vm.run('FrostnovaQ_Start',(self.c,2000,0)))
             projectile=vm.structs['FrostnovaQ_KS'].statics['active'][0]
-            self.assertEqual(1500+50*(rank-1),projectile.distance)
-            self.assertEqual(18-rank,self.c.cooldown)
+            self.assertEqual(1625+50*(rank-1),projectile.distance)
+            self.assertEqual(12.,self.c.cooldown)
             self.ticks(30)
             vm.run('SpellStacksAdd',(self.c,1));self.ticks(1)
             self.assertEqual(0,self.c.cooldown)
@@ -1007,13 +1008,13 @@ class FrostnovaTests(unittest.TestCase):
         vm=self.vm
         vm.run('FrostnovaQ_Start',(self.c,2000,0));self.ticks(1)
         projectile=vm.structs['FrostnovaQ_KS'].statics['active'][0]
-        self.assertEqual(2310*.03,projectile.speed)
+        self.assertEqual(2656.5*.03,projectile.speed)
         self.assertEqual(300,self.vision[-1][3])
         self.assertEqual((150.,20.),self.decor[-1][-2:])
         vm.run('FrostnovaT_Start',(self.c,))
         vm.run('FrostnovaQ_Start',(self.c,2000,0))
         enhanced=vm.structs['FrostnovaQ_KS'].statics['active'][1]
-        self.assertAlmostEqual(2310*1.3*.03,enhanced.speed)
+        self.assertAlmostEqual(2656.5*1.15*.03,enhanced.speed)
         vm.run('FrostnovaW_Start',(self.c,2000,0));self.ticks(20)
         self.assertTrue(any(call[-1]==50 and call[-2]>=80 for call in self.decor))
 

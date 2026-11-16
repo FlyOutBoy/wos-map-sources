@@ -26,27 +26,28 @@ class ImpactReach(unittest.TestCase):
     def test_source_executed_maximum_samples_include_offsets_and_collision_radii(self):
         # Empty enemy groups let the production projectile/dash run to its last damage probe.
         # Values are asserted independently of the renderer's existing visibility limit.
-        cases={'DarkShikiT_ID':2490.,'DarkShikiQ_ID':1880.,'TojiW_ID':1650.,'TojiE_ID':975.,
-            'CrocodileQ_ID':1940.,'CrocodileE_ID':1225.,'KiritoQ_ID':1740.,'AstaW_ID':1945.,
-            'AlucardQ_ID':2265.,'InoriQ_ID':2470.,'RimuruQ_ID':2370.,'RimuruE_ID':2290.,
-            'RimuruE4_ID':2465.,'RimuruW2_ID':1685.,'TsunaQ_ID':1260.,'TsunaQ2_ID':1555.,
-            'TakeshiQ_ID':1910.,'TakeshiW_ID':2285.,'MilimE_ID':2245.,'HarribelQ_ID':2797.5,
-            'NatsuQ_ID':1935.,'NatsuT_ID':2755.,'StarrkQ_ID':2481.3,'FrierenQ_ID':2287.04,
-            'AstaQ_ID':2705.,'LaxusQ2_ID':2485.,'PatriotQ_ID':2315.,'Erza2R_ID':1925.}
+        # 15.11: reach counts half of the hit area (tooltip/white ring), not the full radius.
+        cases={'DarkShikiT_ID':2365.,'DarkShikiQ_ID':1715.,'TojiW_ID':1562.5,'TojiE_ID':887.5,
+            'CrocodileQ_ID':1797.5,'CrocodileE_ID':1037.5,'KiritoQ_ID':1590.,'AstaW_ID':1812.5,
+            'AlucardQ_ID':2157.5,'InoriQ_ID':2375.,'RimuruQ_ID':2210.,'RimuruE_ID':2070.,
+            'RimuruE4_ID':2240.,'RimuruW2_ID':1460.,'TsunaQ_ID':1170.,'TsunaQ2_ID':1465.,
+            'TakeshiQ_ID':1782.5,'TakeshiW_ID':2157.5,'MilimE_ID':2072.5,'HarribelQ_ID':2560.,
+            'NatsuQ_ID':1747.5,'NatsuT_ID':2527.5,'StarrkQ_ID':2321.3,'FrierenQ_ID':2062.04,
+            'AstaQ_ID':2480.,'LaxusQ2_ID':2197.5,'PatriotQ_ID':2077.5,'Erza2R_ID':1637.5}
         for name,expected in cases.items():
             with self.subTest(ability=name):self.assertAlmostEqual(expected,self.reach(name),places=5)
 
     def test_live_levels_and_forms_and_typed_target_padding(self):
         for level in range(1,6):
-            self.assertAlmostEqual(1150.+100*(level-1)+330.,self.reach('DarkShikiQ_ID',level))
-            self.assertAlmostEqual(1200.+50*(level-1)+75.+175.,self.reach('TojiW_ID',level))
+            self.assertAlmostEqual(1150.+100*(level-1)+165.,self.reach('DarkShikiQ_ID',level))
+            self.assertAlmostEqual(1200.+50*(level-1)+75.+87.5,self.reach('TojiW_ID',level))
         self.flags[id(0),'morph r']=1
-        self.assertAlmostEqual(2230.,self.reach('AlucardQ_ID'))
+        self.assertAlmostEqual(2030.,self.reach('AlucardQ_ID'))
         self.flags.clear();self.flags[id(0),'morph e']=1
-        self.assertAlmostEqual(80.+19.*1400/17.+725.,self.reach('HarribelQ_ID'))
+        self.assertAlmostEqual(80.+19.*1400/17.+362.5,self.reach('HarribelQ_ID'))
         self.flags.clear();self.levels[self.vm.g['TsunaW_Buff_ID']]=1
         normal=self.reach('TsunaQ_ID');self.assertGreater(normal,1260.)
-        self.assertEqual(2350.,self.vm.run('ARules_GetImpactReach',(self.hero,'other',1,2100.,250.)))
+        self.assertEqual(2225.,self.vm.run('ARules_GetImpactReach',(self.hero,'other',1,2100.,250.)))
         self.assertEqual(2100.,self.vm.run('ARules_GetImpactReach',(self.hero,'other',1,2100.,0.)))
 
     def test_pure_bounded_geometry_and_one_live_range_contract(self):

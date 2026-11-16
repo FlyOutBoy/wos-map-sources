@@ -50,6 +50,8 @@ ASSET_NAMES.add('slider-track-h')  # rotated camera slider track (music sliders)
 ASSET_NAMES.update(f'rank-fill-{rank}-{step}' for rank in range(5) for step in range(10))
 ASSET_NAMES.add('rank-gold')
 ASSET_NAMES.add('glyph-hero-lock')
+ASSET_NAMES.update(['glyph-minimap-icons', 'glyph-minimap-dots'])  # tools/build_minimap_mode_glyphs.py
+ASSET_NAMES.update(['glyph-pause-stock-off', 'glyph-pause-stock-on', 'ability-pause-black'])  # tools/build_ability_pause_glyphs.py
 ASSET_NAMES.add('silence-label')
 ASSET_NAMES.update(['autobuy-on', 'autobuy-off'])  # tools/build_autobuy_fills.py
 CONSOLE_MODEL = 'UI/WOS/empty-clock.mdx'

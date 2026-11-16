@@ -18,6 +18,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         integer SH_ICD_KYOKA = StringHash("icd kyoka")
         integer SH_ICD_KYOKA_STEAM = StringHash("icd kyoka steam")
         integer SH_FIRE_END = StringHash("fire end") // game time the Fire debuff on a unit runs out
+        integer ErzaPassive_LastReaction = 0 // 15.11: reaction (4 Steam / 5 Overload / 6 Electrized) resolved by the last ErzaPassive call, else 0
         private integer SH_MURASAME_LEFT = StringHash("murasame left")
         private integer SH_MURASAME_BONUS = StringHash("murasame bonus")
         private integer SH_ASHISOGI_ACTIVE = StringHash("ashisogi active")
@@ -33,6 +34,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         integer ErzaWape_DecreaseArmor_ID = 'A04T'
         integer ErzaOverload_ID = 'B00A'
         integer ErzaElectrized_ID = 'B00B'
+        hashtable TrainBreakerTable = InitHashtable() // [блокер поезда B017] -> юнит, чей DecorRemove его сломал (TrainOverload)
         integer ErzaNakagamiBuff = 'A04K'
         integer ErzaWater_Slow1 = 10 // percantage 30 = 30% slow
         integer ErzaWater_Slow2 = 20 // percantage 30 = 30% slow
@@ -713,6 +715,7 @@ local unit d = DummyPlayer2[i]
 local integer skip = 0
 local real fireDur = ErzaFire_Duration
 set GearDamageNextSource = 0
+set ErzaPassive_LastReaction = 0
 if level == 9 then
     set damageSource = 'I00W'
 elseif level == 10 then
@@ -855,6 +858,9 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
             set id = AshisogiJizo_Buff_ID
         endif
         call SetUnitAbilityLevel(d, ErzaElemntalAbi_ID, level)
+        if level >= 4 and level <= 6 then
+            set ErzaPassive_LastReaction = level
+        endif
         if (level < 9 or level > 11) and (GetUnitAbilityLevel(u, ErzaWape_ID) > 0 or GetUnitAbilityLevel(u, ErzaOverload_ID) > 0 or GetUnitAbilityLevel(u, ErzaElectrized_ID) > 0) then
             set cancel = 1
         endif
@@ -1148,6 +1154,9 @@ if b then
     endif
     if hp > 0.0 and DecorCooldownReady(sourceHandleId, d, time) then
         call SetDestructableLife(d, hp - damage)
+        if hpcheck <= 0.0 and id == 'B017' then
+            call SaveUnitHandle(TrainBreakerTable, GetHandleId(d), 0, source) // кто взорвал поезд: от его лица перегрузка
+        endif
         if hpcheck <= 0.0 then
             set frozenCount = IsItemInInventory(source, 'I01K')
             set hungryCount = IsItemInInventory(source, 'I00Q')
@@ -1428,6 +1437,27 @@ loop
     set i = i + 1
 endloop
 endfunction
+// Кто сломал блокер поезда B017 (null — никто, поезд взорвался сам). Запись снимается.
+function TrainBreaker takes destructable blocker returns unit
+local integer h = GetHandleId(blocker)
+local unit breaker = LoadUnitHandle(TrainBreakerTable, h, 0)
+call RemoveSavedHandle(TrainBreakerTable, h, 0)
+if breaker != null and GetUnitTypeId(breaker) == 0 then
+    set breaker = null
+endif
+return breaker
+endfunction
+
+// Взрыв любого поезда вешает перегрузку (элемент 5): врагам взорвавшего — от его лица,
+// иначе (поезд взорвался сам или задет союзник взорвавшего) — от лица самой цели.
+function TrainOverload takes unit breaker, unit u returns nothing
+if breaker != null and IsUnitEnemy(u, GetOwningPlayer(breaker)) then
+    call ErzaPassive(breaker, u, 5)
+else
+    call ErzaPassive(u, u, 5)
+endif
+endfunction
+
 function DecorRemove takes unit c, real x, real y, real aoe, real dmg returns nothing
 local rect enumRect
 local integer h

@@ -817,7 +817,7 @@ library InoriSpells uses GearSystems
                         endif
                         if r2 > 0.21 then
                             set r2 = 0
-                            call OkarunEggCd(c, InoriW_ID, BlzGetAbilityCooldown(InoriW_ID, GetUnitAbilityLevel(c, InoriW_ID) - 1))
+                            call OkarunEggHoldCd(c, InoriW_ID, BlzGetAbilityCooldown(InoriW_ID, GetUnitAbilityLevel(c, InoriW_ID) - 1), 1.0) // удержание КД: -КД (Altair E) не сбрасывается
                             call SetHpCurrent2Quiet(c,td,r4)
                             set x = GetUnitX(c)
                             set y = GetUnitY(c)
@@ -902,7 +902,7 @@ library InoriSpells uses GearSystems
                     if check > 0 then
                         call StopSpellUnit2(c)
                     else
-                        call OkarunEggCd(c, InoriW_ID, BlzGetAbilityCooldown(InoriW_ID, GetUnitAbilityLevel(c, InoriW_ID) - 1))
+                        call OkarunEggHoldCd(c, InoriW_ID, BlzGetAbilityCooldown(InoriW_ID, GetUnitAbilityLevel(c, InoriW_ID) - 1), 0.01) // финал удержания: накопленные -КД остаются
                         call StopSound(gg_snd_Hero_Inori_W_2, false, false)
                         call DestroyEffect(e2)
                         call DestroyEffect(e3)
@@ -1604,7 +1604,7 @@ library InoriSpells uses GearSystems
                         endif
                         if r3 > 0.21 then
                             set r3 = 0
-                            call OkarunEggCd(c, InoriR_ID, BlzGetAbilityCooldown(InoriR_ID, GetUnitAbilityLevel(c, InoriR_ID) - 1))
+                            call OkarunEggHoldCd(c, InoriR_ID, BlzGetAbilityCooldown(InoriR_ID, GetUnitAbilityLevel(c, InoriR_ID) - 1), 1.0) // удержание КД: -КД (Altair E) не сбрасывается
                         else
                             set r3 = r3 + 0.03
                         endif

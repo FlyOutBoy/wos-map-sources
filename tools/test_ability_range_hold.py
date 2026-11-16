@@ -18,14 +18,14 @@ class AreaSource(unittest.TestCase):
         cls.source=s
 
     def setUp(self):
-        names='ReadCastRange|ReadHeroCastRange|GetPreviewRadius|ReadMechanicRadius|HasAreaImpact|PreviewMechanic|ResolveLevelTags|GetListElement|StringReplace|T_Rad'
+        names='ReadCastRange|ReadHeroCastRange|GetPreviewRadius|ReadMechanicRadius|HasAreaImpact|PreviewMechanic|ParseLevelTags|ResolveLevelTags|GetListElement|StringReplace|T_Rad'
         text='\n'.join(re.findall(r'(?m)^\s*(?:private|public) function (?:'+names+r') takes[^\n]*\n[\s\S]*?^\s*endfunction',self.source))
         rules=(ROOT/'test_map/ability_range/HeroRangeRules.j').read_text()
         self.vm=JassState(text+'\n'+rules);self.level=1;self.heroLevel=1;self.targetType=0;self.castRange=800
         for name in re.findall(r'abilId == (\w+)',rules):self.vm.g[name]=name
-        self.data=SimpleNamespace(abilId=123,previewChannel=True,previewDirected=False,mecha='|cffffcc00Radius:|r 600|n',bonus='',statBase=2.0,statStep=0.0,staticBase=0.0,staticStep=0.0,statBase2=0.0,statStep2=0.0,staticBase2=0.0,staticStep2=0.0)
+        self.data=SimpleNamespace(abilId=123,previewChannel=True,previewDirected=False,fixedReach=0.0,mecha='|cffffcc00Radius:|r 600|n',bonus='',statBase=2.0,statStep=0.0,staticBase=0.0,staticStep=0.0,statBase2=0.0,statStep2=0.0,staticBase2=0.0,staticStep2=0.0)
         self.registered=True
-        self.abilityId=123;self.hs={}
+        self.abilityId=123;self.hs={};desc={}
         self.vm.g.update({'HT_DATA':{},'GetUnitAbilityLevel':lambda u,a:self.level,
             'GetHeroLevel':lambda h:self.heroLevel,'GetHandleId':lambda h:7,
             'LoadInteger':lambda ht,p,c:self.hs.get((p,c),0) if ht is self.hs else 0 if c==8888 or not self.registered else self.data,
@@ -44,6 +44,14 @@ class AreaSource(unittest.TestCase):
             'T_RadExp':lambda a,b:f'|cffffcc00Radius:|r {int(a)} (Explosion {int(b)})|n',
             'StarrkQ_ID':1001,'StarrkQ_RangeBase':1300.0,'StarrkQ_RangeStep':100.0,
             'StarrkEQ_RangeBonus':100.0,'hs':self.hs,'StringHash':lambda s:s,
+            # HT_DESC caches (level tags, mechanic text, radius): typed slots like a real hashtable.
+            'HT_DESC':desc,
+            'HaveSavedString':lambda t,p,c:(id(p) if not isinstance(p,(int,str)) else p,c,'s') in t,
+            'LoadStr':lambda t,p,c:t.get((id(p) if not isinstance(p,(int,str)) else p,c,'s')),
+            'SaveStr':lambda t,p,c,v:t.__setitem__((id(p) if not isinstance(p,(int,str)) else p,c,'s'),v),
+            'HaveSavedReal':lambda t,p,c:(p,c,'r') in t,
+            'LoadReal':lambda t,p,c:t.get((p,c,'r'),0.0),
+            'SaveReal':lambda t,p,c,v:t.__setitem__((p,c,'r'),v),
             'DarkShikiT_ID':'DarkShikiT_ID',
             'ARules_GetImpactReach':lambda h,a,l,r,p:r,  # This suite isolates instant-vs-directed source selection.
             'GetOwningPlayer':lambda h:0})

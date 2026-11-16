@@ -32,7 +32,7 @@ class TrailVision(unittest.TestCase):
    current[0]=item['abilities'].split(',')[0];vm.run('Gate',(c,target,900.,1000.,current[0]))
    call=vm.vision_calls[-1];self.assertEqual((2,900,1000),call[:3]);self.assertGreaterEqual(call[3],750.)
    self.assertGreaterEqual(call[3],1.5*native[current[0]].get(('aare',1),0.));self.assertEqual(2.,call[4])
-  self.assertEqual(61,len(active));self.assertEqual(61,len(vm.vision_calls))
+  self.assertEqual(68,len(active));self.assertEqual(68,len(vm.vision_calls))
  def test_three_agi_shurikens_each_reveal_their_own_current_position_both_directions(self):
   body=ITEMS.split('elseif .kind == ASHEN or .kind == WAVE then',1)[1].split('elseif .kind == COILSHOT then',1)[0]
   body=re.sub(r'(?<![\w])\.([A-Za-z]\w*)',r'this.\1',body)

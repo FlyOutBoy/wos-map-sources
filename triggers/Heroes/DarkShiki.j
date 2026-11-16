@@ -70,8 +70,8 @@ library DarkShikiSpells uses GearSystems
         integer DarkShikiF_ID = 'A09J'
         integer DarkShiki_Clone_ID = 'h01L' // dummmy id used for post clone effect
         real DarkShikiG_Damage = 1 // 1x agi for each cause stack
-        real DarkShikiG_Damage35BonusAdd = 0.4 // add bonus to prev damage
-        real DarkShikiG_StackFinalDamage = 4 // when trigger next passive after 3 - th stack , cause this amount of damage and remove stacks
+        real DarkShikiG_Damage35BonusAdd = 0.5 // add bonus to prev damage
+        real DarkShikiG_StackFinalDamage = 5 // when trigger next passive after 3 - th stack , cause this amount of damage and remove stacks
         real DarkShikiG_StackFinalDamage35BonusAdd = 2.5 // add bonus to prev damage
         real DarkShikiG_StackFinalSilenceDuration = 2 // from 0.1 to 3.0 , final big damage will cause stun for this time
         real DarkShikiG_Time = 5 // in seconds
@@ -108,17 +108,28 @@ library DarkShikiSpells uses GearSystems
         real DarkShikiR_Stun = 0 // from 0.1 to 3
 //---------------T ability-----------------------------------------------------
         integer DarkShikiT_ID = 'A09I'
+        // 16.11: Shiki Knife Evolved (I042) в слоте — F +5% урона, КД T -3 с (CastCheck).
+        integer DarkShiki_KnifeEvolved_ID = 'I042'
+        real DarkShikiF_KnifeEvolvedBonus = 5.0 // % урона F
+        real DarkShikiT_KnifeEvolvedCdr = 3.0 // секунд КД T
         real DarkShikiT_Stun = 0 // from 0.1 to 3
-        real DarkShikiT_DamageAgiBase = 10 // base number x Agi damage for 1 level
+        real DarkShikiT_DamageAgiBase = 11 // base number x Agi damage for 1 level
         real DarkShikiT_ProjectileOffset = 140 // initial projectile offset from caster
-        real DarkShikiT_Range = 2100 // base number x Agi damage for 1 level
-        real DarkShikiT_AoE = 250 // base number x Agi damage for 1 level
+        real DarkShikiT_Range = 2400 // base number x Agi damage for 1 level
+        real DarkShikiT_AoE = 300 // base number x Agi damage for 1 level
 //---------------G ability-----------------------------------------------------
         integer DarkShikiG_ID = 'A0CO'
         real DarkShikiG_Stun = 0 // from 0.1 to 3
         real DarkShikiG_DamageAoe = 500
         real DarkShikiG_DamageAgiBase = 5 // base number x Agi damage for 1 level
     endglobals
+    // F (Eye of Death Perception): множитель урона — Shiki Knife Evolved в слоте даёт +DarkShikiF_KnifeEvolvedBonus (5) %.
+    function DarkShikiF_DamageMult takes unit c returns real
+        if HasCachedItem(c, DarkShiki_KnifeEvolved_ID) > 0 then
+            return 1.0 + DarkShikiF_KnifeEvolvedBonus/100.0
+        endif
+        return 1.0
+    endfunction
      function  ShikiClone takes unit c, integer k, real r5, real timescale returns nothing
             local unit d = CreateUnit(GetOwningPlayer(c), DarkShiki_Clone_ID, GetUnitX(c), GetUnitY(c), GetUnitFacing(c))
             call SetScale(d, BlzGetUnitRealField(c, UNIT_RF_SCALING_VALUE))
@@ -212,7 +223,7 @@ library DarkShikiSpells uses GearSystems
                             call DestroyEffect(EffectSpawn("war3mapimported\\wos_ldeff (5).mdx", x, y, GAngle(c, td) * bj_RADTODEG, 1, 2.5, 165))
                         endif
                         call DamageSource('A09J')
-                        call NextDmg(c, td, dmg, 0, 0.05)
+                        call NextDmg(c, td, dmg * DarkShikiF_DamageMult(c), 0, 0.05) // Shiki Knife Evolved: +5%
                     endif
                     if check2 == 1 then
                         call EffVision(e, td)
@@ -283,7 +294,7 @@ library DarkShikiSpells uses GearSystems
                             endif
                 call DestroyEffect(EffectSpawn("war3mapimported\\wos_ldeff (5).mdx", x, y, GAngle(c, td) * bj_RADTODEG, 1, 2.5, 165))
                 call DamageSource('A09J')
-                call NextDmg(c, td, dmg, 0, 0.05)
+                call NextDmg(c, td, dmg * DarkShikiF_DamageMult(c), 0, 0.05) // Shiki Knife Evolved: +5%
                 set e2 = EffectSpawn("war3mapimported\\wos_AZ_EVEMD.mdl", x, y, 0, scale2, 1.75, 1)
                 set e = EffectSpawn("war3mapImported\\wos_DarkShikiClock_1.mdl", x, y, 0, scale2, scale, 0)
             endif
@@ -496,7 +507,7 @@ library DarkShikiSpells uses GearSystems
             set u = null
             set a = GAngle2( c , x , y ) // Angle Between points
             set check = 0
-            set r6 = 0.39
+            set r6 = 0.3
             set rmax = r6+0.36
             set r5 = (DarkShikiQ_RangeBase + DarkShikiQ_RangeStep * (GetUnitAbilityLevel(c, DarkShikiQ_ID) - 1)) / 1800
             set move = (DarkShikiQ_RangeBase + DarkShikiQ_RangeStep * (GetUnitAbilityLevel(c, DarkShikiQ_ID) - 1)) / 12
@@ -558,18 +569,18 @@ library DarkShikiSpells uses GearSystems
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
                     set r = RoundReal(r, 3)
-                    if r == 0.35 then
+                    if r == 0.3 then
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_111.mdl", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 1, 2.5, 0))
                         call BlinkEff(c)
                         call SetUnitX(c, x)
                         call SetUnitY(c, y)
                         call BlinkEff2(c)
                     endif
-                    if r == 0.45 then
+                    if r == 0.35 then
                         call MakeSound("war3mapimported\\Hero_DarkShiki_W2")
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_whiteakihared.mdl", x, y, a * bj_RADTODEG + 90, 1.25, 1.85, 135))
                     endif
-                    if r == 0.6 then
+                    if r == 0.45 then
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_Nanaya2Skill06Dred.mdl", x, y, 0, 1, 1.95, 195))
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_Satsu-RSFX-10.mdl", x, y, 0, 1, 2.5, 195))
                         call MUE(c, 255, 0.35, a)
@@ -627,14 +638,14 @@ library DarkShikiSpells uses GearSystems
             set k = GetRandomInt(1, 2)
             call PauseUnit( c , true)
             call BlzSetUnitFacingEx(c, a * bj_RADTODEG)
-            call SetUnitTimeScale(c, 0.9)
+            call SetUnitTimeScale(c, 1.1)
             if k == 1 then
                 call MakeSound("war3mapimported\\Hero_DarkShiki_W02")
             elseif k == 2 then
                 call MakeSound("war3mapimported\\Hero_DarkShiki_W03")
             endif
             call MakeSound("war3mapimported\\Hero_DarkShiki_G1")
-            set rmax = 0.7
+            set rmax = 0.5
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_HakkeStart.mdx", x, y, 0, 0.9, 1.5, 5))
             call SetUnitAnimationByIndex( c , 31)
             if MUI_DarkShikiW == 0 then
@@ -673,11 +684,11 @@ library DarkShikiSpells uses GearSystems
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
                     set a = GAngle(c, td)
-                    if r == 0.3 then
+                    if r == 0.21 then
                         call SetUnitAnimationByIndex(c, 14)
                         set r5 = 0
                     endif
-                    if r > 0.3 then
+                    if r > 0.21 then
                         if SR2(c, td) > 110 then
                             call ShikiClone(c, 14, r5, 2)
                             set r5 = r5 + 0.015
@@ -983,13 +994,13 @@ library DarkShikiSpells uses GearSystems
                     call DebugUnit2(c)
                     endif
                     if check == 0 then
-                        if r == 0.21 then
+                        if r == 0.12 then
                             call StopSpellUnit2(c)
                             call MakeSound("war3mapimported\\Hero_DarkShiki_T1")
                             set e = EffectSpawn("war3mapimported\\wos_mh_nanaya_xd.mdl", GetUnitX(c) + DarkShikiT_ProjectileOffset * Cos(a), GetUnitY(c) + DarkShikiT_ProjectileOffset * Sin(a), a * bj_RADTODEG, 1, 2, 195)
                             set e2 = EffectSpawn("war3mapimported\\wos_redstart2.mdl", GetUnitX(c) + DarkShikiT_ProjectileOffset * Cos(a), GetUnitY(c) + DarkShikiT_ProjectileOffset * Sin(a), a * bj_RADTODEG, 1.5, 0.85, 195)
                         endif
-                        if r > 0.3 then
+                        if r > 0.21 then
                              call MoveEff2(e, move, a)
                              call MoveEff2(e2, move, a)
                             set r3 = r3 + move

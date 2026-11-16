@@ -43,7 +43,8 @@ private function ACCP_OnDeselect takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
     local unit whichUnit = GetTriggerUnit()
 
-    if ACCP_SelectedUnit[pid] == whichUnit and not IsUnitSelected(whichUnit, Player(pid)) then
+    // Synced event: no IsUnitSelected here (another player's selection is not in step between clients).
+    if ACCP_SelectedUnit[pid] == whichUnit then
         set ACCP_SelectedUnit[pid] = null
     endif
 
@@ -57,7 +58,8 @@ private function ACCP_GetPingUnit takes integer pid returns unit
     endif
 
     // Fallback оставлен для тестового режима до заполнения Hero[pid].
-    if ACCP_SelectedUnit[pid] != null and IsUnitSelected(ACCP_SelectedUnit[pid], Player(pid)) then
+    // Kept by the synced select/deselect events only (no IsUnitSelected: ping runs on every client).
+    if ACCP_SelectedUnit[pid] != null and GetUnitTypeId(ACCP_SelectedUnit[pid]) != 0 then
         return ACCP_SelectedUnit[pid]
     endif
     return null

@@ -199,9 +199,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "script",
@@ -257,8 +262,8 @@
                 "base": "AIx1"
             },
             {
-                "id": "A01Y",
-                "name": "hp +500",
+                "id": "A020",
+                "name": "hp +250",
                 "base": "AIlf"
             },
             {
@@ -291,6 +296,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -336,14 +346,19 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
             },
             {
                 "id": "A07Q",
                 "name": "Item Cup OF Tea",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -372,9 +387,14 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "script",
@@ -428,6 +448,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -516,6 +541,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -529,6 +559,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -590,9 +625,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -611,6 +651,11 @@
                 "id": "A073",
                 "name": "Item Agi + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -644,9 +689,14 @@
                 "base": "AI2m"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -707,6 +757,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -733,6 +788,11 @@
                 "id": "A074",
                 "name": "Item Agi + 10",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -783,6 +843,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -837,6 +902,11 @@
                 "id": "A071",
                 "name": "Item INT + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -922,8 +992,8 @@
                 "base": "AIx1"
             },
             {
-                "id": "A01Y",
-                "name": "hp +500",
+                "id": "A020",
+                "name": "hp +250",
                 "base": "AIlf"
             },
             {
@@ -992,6 +1062,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1005,6 +1080,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1023,6 +1103,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -1044,6 +1129,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1062,6 +1152,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1080,6 +1175,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1116,6 +1216,11 @@
                 "id": "A075",
                 "name": "Item INT + 10",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "script",
@@ -1153,6 +1258,11 @@
                 "id": "A075",
                 "name": "Item INT + 10",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -1193,6 +1303,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1211,6 +1326,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1229,6 +1349,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1327,6 +1452,11 @@
                 "id": "A0I5",
                 "name": "Item ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1435,16 +1565,21 @@
                 "base": "ANcl"
             },
             {
-                "id": "A07Y",
-                "name": "Item ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
         "ability": "A0CX",
         "source": "object-data/abilities.json",
         "field": "cast_range level 1",
-        "fallback": 1250.0
+        "fallback": 1600.0
     },
     {
         "item": "I02B",
@@ -1466,8 +1601,8 @@
                 "base": "AIlf"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
             }
         ],
@@ -1490,6 +1625,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -1506,6 +1646,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1524,6 +1669,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1537,6 +1687,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1566,13 +1721,13 @@
         "name": "Mirror of Yata",
         "abilities": [
             {
-                "id": "A06T",
-                "name": "Item STR +15",
+                "id": "A072",
+                "name": "Item STR + 10",
                 "base": "AIx1"
             },
             {
-                "id": "A04S",
-                "name": "hp +1000",
+                "id": "A186",
+                "name": "Item HP +750 (Yata)",
                 "base": "AIlf"
             },
             {
@@ -1652,6 +1807,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -1673,6 +1833,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -1792,6 +1957,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2252,13 +2422,8 @@
         "name": "Hogyoku",
         "abilities": [
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
-                "base": "AIx1"
-            },
-            {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A171",
+                "name": "Hero ALST + 35 (Hogyoku, was A00W+A00M)",
                 "base": "AIx1"
             }
         ],
@@ -2275,14 +2440,19 @@
                 "base": "ANcl"
             },
             {
-                "id": "A07Y",
-                "name": "Item ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
             },
             {
                 "id": "A13F",
                 "name": "Chogurt Evolved Aura",
                 "base": "AUau"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -2306,8 +2476,8 @@
                 "base": "AId2"
             },
             {
-                "id": "A07Y",
-                "name": "Item ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
             },
             {
@@ -2332,9 +2502,14 @@
                 "base": "AOfs"
             },
             {
-                "id": "A07Y",
-                "name": "Item ALST + 15",
+                "id": "A00M",
+                "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -2353,9 +2528,14 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A174",
+                "name": "Hero ALST + 13 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2371,14 +2551,19 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A170",
+                "name": "Hero ALST + 14 (attack items)",
                 "base": "AIx1"
             },
             {
                 "id": "A165",
                 "name": "Item Attack Speed +50%",
                 "base": "AIsx"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2394,9 +2579,14 @@
                 "base": "AItg"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A174",
+                "name": "Hero ALST + 13 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2425,9 +2615,14 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2446,6 +2641,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2461,9 +2661,14 @@
                 "base": "ANcl"
             },
             {
-                "id": "A07Y",
-                "name": "Item ALST + 15",
+                "id": "A00M",
+                "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "script",
@@ -2480,14 +2685,19 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A17B",
+                "name": "Hero ALST + 15 (Evolved items)",
                 "base": "AIx1"
             },
             {
                 "id": "A07Q",
                 "name": "Item Cup OF Tea",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2506,6 +2716,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2551,9 +2766,14 @@
                 "base": "AItg"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A174",
+                "name": "Hero ALST + 13 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "ability": "A102",
@@ -2577,9 +2797,14 @@
                 "base": "AItg"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A170",
+                "name": "Hero ALST + 14 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "ability": "A102",
@@ -2603,9 +2828,14 @@
                 "base": "AItg"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A170",
+                "name": "Hero ALST + 14 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "ability": "A102",
@@ -2629,9 +2859,14 @@
                 "base": "AItg"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A170",
+                "name": "Hero ALST + 14 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "ability": "A102",
@@ -2677,8 +2912,8 @@
                 "base": "AUau"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
             },
             {
@@ -2721,6 +2956,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2754,9 +2994,14 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A173",
+                "name": "Hero ALST + 16 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2772,9 +3017,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A173",
+                "name": "Hero ALST + 16 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2800,8 +3050,8 @@
                 "base": "AIx1"
             },
             {
-                "id": "A01Y",
-                "name": "hp +500",
+                "id": "A020",
+                "name": "hp +250",
                 "base": "AIlf"
             }
         ],
@@ -2847,9 +3097,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2865,9 +3120,14 @@
                 "base": "AItg"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A174",
+                "name": "Hero ALST + 13 (attack items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2893,8 +3153,8 @@
                 "base": "AIx1"
             },
             {
-                "id": "A01Y",
-                "name": "hp +500",
+                "id": "A020",
+                "name": "hp +250",
                 "base": "AIlf"
             }
         ],
@@ -2911,16 +3171,21 @@
                 "base": "ANcl"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
         "ability": "A13A",
         "source": "object-data/abilities.json",
         "field": "cast_range level 1",
-        "fallback": 900.0
+        "fallback": 1600.0
     },
     {
         "item": "I058",
@@ -2932,9 +3197,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2950,9 +3220,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2973,9 +3248,14 @@
                 "base": "AI2m"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A173",
+                "name": "Hero ALST + 16 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -2994,6 +3274,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3012,6 +3297,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3030,6 +3320,11 @@
                 "id": "A00W",
                 "name": "Hero ALST + 20",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3045,13 +3340,13 @@
                 "base": "Absk"
             },
             {
-                "id": "A04W",
-                "name": "Item STR +20",
+                "id": "A06T",
+                "name": "Item STR +15",
                 "base": "AIx1"
             },
             {
-                "id": "A04S",
-                "name": "hp +1000",
+                "id": "A187",
+                "name": "Item HP +1250 (Yata Evolved)",
                 "base": "AIlf"
             },
             {
@@ -3073,9 +3368,14 @@
                 "base": "Absk"
             },
             {
-                "id": "A00W",
-                "name": "Hero ALST + 20",
+                "id": "A173",
+                "name": "Hero ALST + 16 (defensive/support items)",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16F",
+                "name": "Item HP +450 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3099,6 +3399,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3125,6 +3430,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3151,6 +3461,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3177,6 +3492,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3203,6 +3523,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3229,6 +3554,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3255,6 +3585,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3281,6 +3616,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3307,6 +3647,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3333,6 +3678,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3359,6 +3709,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3385,6 +3740,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3411,6 +3771,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
@@ -3450,6 +3815,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3463,6 +3833,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3476,6 +3851,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3489,6 +3869,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3502,6 +3887,11 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3517,14 +3907,19 @@
                 "base": "Absk"
             },
             {
-                "id": "A00M",
-                "name": "Hero ALST + 15",
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
                 "base": "AIx1"
             },
             {
                 "id": "A0CQ",
                 "name": "mp",
                 "base": "AI2m"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "none",
@@ -3543,10 +3938,188 @@
                 "id": "A00M",
                 "name": "Hero ALST + 15",
                 "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
             }
         ],
         "mode": "cast",
         "ability": "A161",
+        "source": "object-data/abilities.json",
+        "field": "cast_range level 1",
+        "fallback": 1600.0
+    },
+    {
+        "item": "I077",
+        "name": "Turbo Neko Evolved",
+        "abilities": [
+            {
+                "id": "A175",
+                "name": "Item Turbo Neko Evolved",
+                "base": "ANcl"
+            },
+            {
+                "id": "A17B",
+                "name": "Hero ALST + 15 (Evolved items)",
+                "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
+            }
+        ],
+        "mode": "cast",
+        "ability": "A175",
+        "source": "object-data/abilities.json",
+        "field": "cast_range level 1",
+        "fallback": 1600.0
+    },
+    {
+        "item": "I078",
+        "name": "Bunshin Scroll Evolved",
+        "abilities": [
+            {
+                "id": "A177",
+                "name": "Item Bunshin Scroll Evolved",
+                "base": "AOmi"
+            },
+            {
+                "id": "A17C",
+                "name": "Hero ALST + 18 (Evolved items)",
+                "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
+            }
+        ],
+        "mode": "none",
+        "reason": "No independent caster-centred reach: stats, self buff/heal, cooldown carrier, or a proc centred on its struck target."
+    },
+    {
+        "item": "I079",
+        "name": "Urahara Set Evolved",
+        "abilities": [
+            {
+                "id": "A178",
+                "name": "Item Urahara Set Evolved",
+                "base": "ANcl"
+            },
+            {
+                "id": "A17B",
+                "name": "Hero ALST + 15 (Evolved items)",
+                "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
+            }
+        ],
+        "mode": "script",
+        "source": "triggers/Items/Items.j",
+        "expression": "UraharaSetEvolved_Range"
+    },
+    {
+        "item": "I07A",
+        "name": "Incursio Evolved",
+        "abilities": [
+            {
+                "id": "A179",
+                "name": "Item Incursio Evolved",
+                "base": "Absk"
+            },
+            {
+                "id": "A17B",
+                "name": "Hero ALST + 15 (Evolved items)",
+                "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
+            }
+        ],
+        "mode": "script",
+        "source": "triggers/Items/Items.j",
+        "expression": "Incursio_Range"
+    },
+    {
+        "item": "I07B",
+        "name": "Hiraishin Evolved",
+        "abilities": [
+            {
+                "id": "A17A",
+                "name": "Item Hiraishin Evolved",
+                "base": "ANcl"
+            },
+            {
+                "id": "A17C",
+                "name": "Hero ALST + 18 (Evolved items)",
+                "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
+            }
+        ],
+        "mode": "cast",
+        "ability": "A17A",
+        "source": "object-data/abilities.json",
+        "field": "cast_range level 1",
+        "fallback": 1350.0
+    },
+    {
+        "item": "I076",
+        "name": "Mera Mera no Mi Evolved",
+        "abilities": [
+            {
+                "id": "A16A",
+                "name": "Item Mera Mera no Mi Evolved",
+                "base": "Absk"
+            },
+            {
+                "id": "A06T",
+                "name": "Item STR +15",
+                "base": "AIx1"
+            },
+            {
+                "id": "A172",
+                "name": "Hero ALST + 12 (defensive/support items)",
+                "base": "AIx1"
+            }
+        ],
+        "mode": "script",
+        "source": "triggers/Items/Items.j",
+        "expression": "MeraMera_Aoe"
+    },
+    {
+        "item": "I07C",
+        "name": "Kairoseki Cuffs Evolved",
+        "abilities": [
+            {
+                "id": "A17D",
+                "name": "Item Kairoseki Cuffs Evolved",
+                "base": "ANcl"
+            },
+            {
+                "id": "A17B",
+                "name": "Hero ALST + 15 (Evolved items)",
+                "base": "AIx1"
+            },
+            {
+                "id": "A16E",
+                "name": "Item HP +350 (stat pass)",
+                "base": "AIlf"
+            }
+        ],
+        "mode": "cast",
+        "ability": "A17D",
         "source": "object-data/abilities.json",
         "field": "cast_range level 1",
         "fallback": 1600.0

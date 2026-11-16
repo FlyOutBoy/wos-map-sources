@@ -1,3 +1,6 @@
+globals
+    integer SH_LeavesBase_REFILL_ROUND = StringHash("leavesbase refill round")
+endglobals
 function Trig_LeavesBase_Conditions takes nothing returns boolean
    return IsUnitType(GetLeavingUnit(),UNIT_TYPE_HERO) and IsUnitIllusion(GetLeavingUnit())== false
 endfunction
@@ -13,6 +16,22 @@ call RemoveUnit(atbase_cond[i])
 set atbase_cond[i] = null
     endif
 call UnitResetCooldown(c)
+// Round start (15.11), once per round: charge abilities (Toji E, Ainz Q, Frostnova Q, Crocodile E...) full;
+// own resource stacks (Altair swords, Kenjaku curses) +33% of max, rounded up.
+if LoadInteger(hs, GetHandleId(c), SH_LeavesBase_REFILL_ROUND) != CurrentRound + 1 then
+call SaveInteger(hs, GetHandleId(c), SH_LeavesBase_REFILL_ROUND, CurrentRound + 1)
+call SpellStacksFill(c)
+// Each refill checks its own registration (no-op for other heroes; Kenjaku may be in another form).
+static if LIBRARY_CrocodileSpells then
+call CrocodileE_Fill(c)
+endif
+static if LIBRARY_AltairSpells then
+call Altair_RoundRefill(c)
+endif
+static if LIBRARY_KenjakuSpells then
+call KenjakuF_RoundRefill(c)
+endif
+endif
 call KM_Cancel(c)
 call UnitRemoveAbility(c,'BTLF')
 set c = null

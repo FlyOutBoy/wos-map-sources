@@ -45,8 +45,8 @@ def zanpakuto_tip(element):
             "Explosion cooldown: 5 sec.\n|cffff0000Does not work together with other items of this type.|r")
 
 
-YATA_EVO = ("+20 str\n+1000 hp\n+500 mp\nPassive: Reflects 30% of damage taken from enemies (no range limit).\n"
-            "Active: For 4 sec, reflects 75% of damage taken.\nCooldown: 35 sec.")
+YATA_EVO = ("+15 str\n+1500 hp\n+500 mp\nPassive: Reflects 25% of damage taken from enemies (no range limit).\n"
+            "Active: For 4 sec, reflects 75% of damage taken instead.\nCooldown: 10 sec.\nDoes not reflect damage to an attacker protected by an active Naofumi Shield. Reflected damage cannot trigger offensive item effects.")
 PHIL_EVO = ("+20 allstats\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\n"
             "Active: For 3 sec, restores an additional 18% of the damage dealt.\nCooldown: 25 sec.")
 SEAL = ("+25 agi\n+15 int\nActive: Seals an enemy hero for 9 sec with two seals. The mana seal "
@@ -131,7 +131,7 @@ def stage():
         item(i[label], f"{carrier},A00W", 10000, carrier, title, zanpakuto_tip(element), icon)
     # Actives with a 3 sec self buff.
     for active, abil, buff, title, tip, icon, cooldown, mana, duration in (
-            ("YataActive", "YataBuffAbi", "YataBuff", "Mirror of Yata", "Reflects 75% of damage taken.", "MirrorYataEvolved", 35.0, 100, 4.0),
+            ("YataActive", "YataBuffAbi", "YataBuff", "Mirror of Yata", "Reflects 75% of damage taken.", "MirrorYataEvolved", 10.0, 0, 4.0),
             ("PhilActive", "PhilBuffAbi", "PhilBuff", "Philosopher's Stone", "Restores an additional 18% of damage dealt as HP.", "PhilosopherStoneEvolved", 25.0, 50, 3.0)):
         data(i[active], "acdn", cooldown, "unreal")
         data(i[active], "amcs", mana, "int")
@@ -145,7 +145,7 @@ def stage():
         data(i[abil], "Inf3", 0.0, "unreal", 1, 3)
         skin_text("abilities", i[abil], anam=title + " Evolved (buff)", aart=ICON.format(icon))
         skin_text("buffs", i[buff], ftip=title, fube=tip, fart=ICON.format(icon), ftat="")
-    item(i["YataEvo"], f"{i['YataActive']},A04W,A04S,A0G8", 12000, i["YataActive"], "Mirror of Yata Evolved",
+    item(i["YataEvo"], f"{i['YataActive']},A06T,A0FE,A0G8", 12000, i["YataActive"], "Mirror of Yata Evolved",
          YATA_EVO, "MirrorYataEvolved")
     # No A0HV: a second Channel with the same order id blocked the active (lifesteal checks the item).
     item(i["PhilEvo"], f"{i['PhilActive']},A00W", 10000, i["PhilActive"], "Philosopher's Stone Evolved",

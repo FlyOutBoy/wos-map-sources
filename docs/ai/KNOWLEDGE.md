@@ -2033,6 +2033,21 @@ Return by Death uses its original wos_hmr-guanghuan and wos_watchaura4 models.
 Anchor no longer spawns the tornado and pulls at240/sec. Okarun Q cooldowns are
 20/19/18/17/16. No hidden elemental cooldown clock has been introduced.
 
+Mirror of Yata reflects 25% within its existing range. Evolved retains 25%
+without a range limit and uses A140 -> A141/B05F to reach 75% for 4 sec.
+The 10-sec native cooldown starts at cast and includes those 4 sec.
+Angel's Blessing uses BuffUnit1 rank 16 (A1P1 -> B07B). The existing heal
+scheduler stops when the buff is removed. Its startup grace only allows the
+dummy to deliver the buff before the first tick. B07B owns the visual and is
+included in BuffClear. Keep rank 16 when repairing the native buff table.
+
+Hiraishin checks B02R before dealing damage and reapplying the mark. An allied
+target or a marked enemy halves the normal 15-sec cooldown or the Evolved
+charge's 12-sec recharge. Evolved tracks two independent deadlines by item
+handle, including while dropped. The shared item tick reconciles the native
+charge count after the engine's cast processing. At zero charges the button
+shows the earliest deadline. Resetting that lock restores one charge.
+
 InitCraftRecipes includes all15 previously componentless new items. Every
 purchase path rechecks CheckBanItems: one active from each native elemental
 cooldown family, including auto-buy and whole assembly. Kusanagi element swaps
@@ -2103,6 +2118,11 @@ rank while removing Channel-only fields. Do not rebase native Mirror Image items
 or order-dependent/channelled hero actions blindly. Item abilities explicitly use
 aite=1/aher=0, independently of hero order families. Bambietta's scripted pause
 uses Start/StopSpellUnitQueued; Toji F relies on Berserk instead of a move replay.
+Altair Spinning Swords A127 reuses Patriot E's neutral Berserk settings across
+all five ranks. The same rawcode keeps the script dispatch and form slot. The
+cast leaves animation control with the active move or attack order.
+The Close Realm Channel A18A uses GE's former whirlwind order to avoid
+colliding with the fixed Berserk order on the same unit.
 
 Core Drill non-attack stacks are outside ItemDamageCanProc: that guard still blocks
 offensive item recursion, but periodic item/element hits may grant Core stacks.
@@ -2304,8 +2324,10 @@ Ice Coffin uses the retained custom wos_icecoffin model.
 
 The reported intermittent solo order/pathing issue concerns TakeshiF_Start (UI G,
 style switch), not Cambio G. Its switch has no pause or periodic order replay;
-Incursio's MUE only displaces for.3sec. Do not claim a reproduced root cause or
-add a stop/reissue watchdog: those would themselves break order preservation.
+Incursio and Incursio Evolved issue a forward move at cast and again when
+their MUE dash completes, using the cast heading and the actual end position.
+The Evolved follow-on push issues a final move along the current heading if
+it displaced the hero. Other MUE callers retain their existing order handling.
 Relevant first-hand reports: Hive threads302685 (frequent order/path scheduling),
 270085 (item-slot orders),163683 (instant abilities). Engine acceptance remains
 in-game; fixtures do not emulate native pathfinding or animation rendering.
@@ -2573,3 +2595,35 @@ from native data. Frostnova H002 umvs is 290 (was 275). The scoped codec staging
 helper is tools/stage_erza_grail_followup.py; it backs up before writing and is
 idempotent. Project AGENTS.md permanently authorizes MAIN/STABLE publication
 after all changes, without launching the game.
+
+## LightningData в сборках MAIN
+
+В 0.34i сама таблица `Splats/LightningData.slk` совпадала с 0.34h, а семь
+пользовательских BLP из её столбцов `Dir` и `file` отсутствовали в MPQ.
+В таблице часть имён указана без расширения. MAIN восстанавливает таблицу и
+текстуры из `assets/Lightning/` через `tools/install_project_assets.py`.
+После перепаковки или очистки импортов проверяй в MPQ оба столбца вместе и
+сравнивай байты таблицы и всех семи текстур с сохранёнными ассетами.
+
+## Portal self-entry and Prison Realm healing
+
+CastCheck calculates Altair's R and T cooldowns on the opening cast and stores
+them on the active spell. R starts that cooldown on the volley or when the
+stored copies expire. T starts it when the portal closes. R's recast delay and
+empty-cast cooldown are handled separately. Charge casts use the same CDR
+calculation for Okarun Egg, Prison Realm, Toji's level-35 passive and Harribel's
+buff, then apply the result to recharge through the owning charge system.
+
+Altair T applies the allied B07F marker from A18B to its caster within the
+portal radius when `AltairT_SelfCanEnter` is enabled. The initial marker pulse
+must defer to `CanEnter` for the self-entry toggle. An unconditional exclusion
+of the caster from that pulse leaves her without the marker required to start
+and continue the pull. Allied units and the caster share the same pull path.
+
+Kenjaku F owns A05Y for the duration of imprisonment. Both shared HP restore
+functions check that marker before healing. The prison tick offsets positive
+native HP regen, accounts for changes to gear and buffs, and rolls back HP
+gains above the previous tick's ceiling. On release, including early cleanup,
+it removes the marker and restores its own regen offset. A05Y is a unit
+ability, so normal buff removal cannot end the healing block. The F icon on
+the prisoner's HUD shows the duration. Engine timing requires an in-game check.

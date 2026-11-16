@@ -348,7 +348,8 @@ private function WOS_STATS_ExpandedColumnX takes integer column returns real
     elseif column == 1 then
         return 0.285
     elseif column == 2 or column == 3 then
-        return 0.365
+        // 12.11: centre moved right with the wider column so "... mag" is not cut.
+        return 0.373
     elseif column == 4 then
         return 0.450
     endif
@@ -358,6 +359,8 @@ endfunction
 private function WOS_STATS_ExpandedColumnWidth takes integer column returns real
     if column == 0 or column == 1 then
         return 0.040
+    elseif column == 2 or column == 3 then
+        return 0.115 // DAMAGE DEALT: wider to the right (breakdown "phys / mag")
     elseif column == 4 then
         return 0.045
     endif
@@ -1129,7 +1132,7 @@ private function WOS_STATS_MoveRow takes integer row, real y, boolean expanded r
         set itemSize = 0.0175
         call WOS_STATS_PlaceSpan(WOS_STATS_RowBack[row], y, WOS_STATS_EXPANDED_ROW_WIDTH, WOS_STATS_EXPANDED_ROW_HEIGHT)
         call WOS_STATS_PlaceSpan(WOS_STATS_RowContent[row], y, WOS_STATS_EXPANDED_ROW_WIDTH, WOS_STATS_EXPANDED_ROW_HEIGHT)
-        call BlzFrameSetSize(WOS_STATS_HeroIcon[row], WOS_STATS_ScaleSize(0.021), WOS_STATS_ScaleSize(0.021))
+        call BlzFrameSetSize(WOS_STATS_HeroIcon[row], WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018)) // 12.11: smaller hero icons
         call WOS_STATS_ResizeText(WOS_STATS_PlayerName[row], 0.096, 0.018, 0.71) // nick +17%
         call WOS_STATS_ResizeText(WOS_STATS_MvpText[row], 0.057, 0.012, 0.56)
         call BlzFrameSetSize(WOS_STATS_MvpHover[row], WOS_STATS_ScaleSize(0.032), WOS_STATS_ScaleSize(WOS_STATS_EXPANDED_ROW_HEIGHT))

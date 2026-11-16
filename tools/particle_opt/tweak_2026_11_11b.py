@@ -4,6 +4,8 @@ wos_OP (114)        Akainu T fist: cloud column (geometry) lives 1 s less - Stan
                     geoset alpha fade key 3100 -> 2100; geoset alpha 1.0 -> 0.5 (50% transparent).
 wos_opbr0326 (347)  Akainu Q fire explosion (also W / T fist landing): PRE2 life -0.5 s where life > 0.5.
 Originals -> backups/models/20261111-akainu-b. Idempotent via marker files.
+2026-11-15: the fist part is REVERTED (fists were barely visible in T): assets/optimized has the akainu-b original again;
+the .done marker stays so this script does not re-apply it.
 """
 from pathlib import Path
 import shutil

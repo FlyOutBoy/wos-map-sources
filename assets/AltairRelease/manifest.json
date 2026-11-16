@@ -1,0 +1,2740 @@
+{
+  "models": [
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AFBpulverize.mdx",
+      "target": "war3mapImported\\wos_AFBpulverize.mdx",
+      "before": 1475,
+      "after": 1475,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 109.19999694824219,
+          "after": 60.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Altair.mdx",
+      "target": "war3mapImported\\wos_Altair.mdx",
+      "before": 895210,
+      "after": 895210,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Altair.mdx",
+      "target": "war3mapImported\\wos_Altair_Portrait.mdx",
+      "before": 895210,
+      "after": 895210
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AltairF_BlueSoul.mdx",
+      "target": "war3mapImported\\wos_AltairF_BlueSoul.mdx",
+      "before": 7855,
+      "after": 7855,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AltairSW_Blade.mdx",
+      "target": "war3mapImported\\wos_AltairSW_Blade.mdx",
+      "before": 17465,
+      "after": 17465,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Bronya_1.mdx",
+      "target": "war3mapImported\\wos_Bronya_1.mdx",
+      "before": 55032,
+      "after": 55032,
+      "particles": [
+        {
+          "emitter": 4,
+          "before": 70.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 7,
+          "before": 70.0,
+          "after": 60.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Cartethyia11.mdx",
+      "target": "war3mapImported\\wos_Cartethyia11.mdx",
+      "before": 7527,
+      "after": 7527,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 200.0,
+          "after": 50.82872928176796
+        },
+        {
+          "emitter": 1,
+          "before": 300.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 2,
+          "before": 125.0,
+          "after": 31.767955801104975
+        },
+        {
+          "emitter": 4,
+          "before": 50.0,
+          "after": 12.70718232044199
+        },
+        {
+          "emitter": 5,
+          "before": 50.0,
+          "after": 12.70718232044199
+        },
+        {
+          "emitter": 6,
+          "before": 180.0,
+          "after": 45.745856353591165
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_FreezingRing.mdx",
+      "target": "war3mapImported\\wos_FreezingRing.mdx",
+      "before": 10072,
+      "after": 10072,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 75.0,
+          "after": 40.0
+        },
+        {
+          "emitter": 1,
+          "before": 75.0,
+          "after": 40.0
+        },
+        {
+          "emitter": 2,
+          "before": 75.0,
+          "after": 40.0
+        },
+        {
+          "emitter": 3,
+          "before": 75.0,
+          "after": 40.0
+        },
+        {
+          "emitter": 4,
+          "before": 75.0,
+          "after": 40.0
+        },
+        {
+          "emitter": 5,
+          "before": 75.0,
+          "after": 40.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx",
+      "target": "war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx",
+      "before": 7612,
+      "after": 7612,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01 a.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01 a.mdx",
+      "before": 214415,
+      "after": 214415,
+      "particles": [
+        {
+          "emitter": 1,
+          "before": 100.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 2,
+          "before": 100.0,
+          "after": 60.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_anqizhao_01.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_anqizhao_01.mdx",
+      "before": 29241,
+      "after": 29241,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdx",
+      "before": 163252,
+      "after": 163252,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaoluopan_02_alt.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaoluopan_02_alt.mdx",
+      "before": 163252,
+      "after": 163252,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdx",
+      "before": 103199,
+      "after": 103199,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 50.0,
+          "after": 19.28571428571429
+        },
+        {
+          "emitter": 1,
+          "before": 50.0,
+          "after": 19.28571428571429
+        },
+        {
+          "emitter": 4,
+          "before": 50.0,
+          "after": 19.28571428571429
+        },
+        {
+          "emitter": 5,
+          "before": 50.0,
+          "after": 19.28571428571429
+        },
+        {
+          "emitter": 8,
+          "before": 50.0,
+          "after": 19.28571428571429
+        },
+        {
+          "emitter": 10,
+          "before": 50.0,
+          "after": 19.28571428571429
+        },
+        {
+          "emitter": 12,
+          "before": 50.0,
+          "after": 19.28571428571429
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdx",
+      "before": 17465,
+      "after": 17465,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaozhouyu_01.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaozhouyu_01.mdx",
+      "before": 107067,
+      "after": 107067,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaozhouyu_01_danti.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaozhouyu_01_danti.mdx",
+      "before": 22799,
+      "after": 22799,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_shumazhan_01.mdx",
+      "target": "war3mapImported\\wos_Moon_texiao_shumazhan_01.mdx",
+      "before": 6081,
+      "after": 6081,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 455.0,
+          "after": 27.20496083550914
+        },
+        {
+          "emitter": 1,
+          "before": 1555.0,
+          "after": 60.00000000000001
+        },
+        {
+          "emitter": 2,
+          "before": 855.0,
+          "after": 51.121409921671024
+        },
+        {
+          "emitter": 3,
+          "before": 455.0,
+          "after": 27.20496083550914
+        },
+        {
+          "emitter": 4,
+          "before": 255.0,
+          "after": 15.2467362924282
+        },
+        {
+          "emitter": 6,
+          "before": 255.0,
+          "after": 15.2467362924282
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BRS.mdx",
+      "target": "war3mapImported\\wos_YC_BRS.mdx",
+      "before": 43675,
+      "after": 43675,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 100.0,
+          "after": 39.62264150943396
+        },
+        {
+          "emitter": 1,
+          "before": 100.0,
+          "after": 39.62264150943396
+        },
+        {
+          "emitter": 2,
+          "before": 50.0,
+          "after": 19.81132075471698
+        },
+        {
+          "emitter": 4,
+          "before": 70.0,
+          "after": 27.735849056603776
+        },
+        {
+          "emitter": 5,
+          "before": 70.0,
+          "after": 27.735849056603776
+        },
+        {
+          "emitter": 6,
+          "before": 70.0,
+          "after": 27.735849056603776
+        },
+        {
+          "emitter": 7,
+          "before": 70.0,
+          "after": 27.735849056603776
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BRSLaserCannon.mdx",
+      "target": "war3mapImported\\wos_YC_BRSLaserCannon.mdx",
+      "before": 35409,
+      "after": 35409,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 100.0,
+          "after": 33.84615384615385
+        },
+        {
+          "emitter": 2,
+          "before": 150.0,
+          "after": 50.769230769230774
+        },
+        {
+          "emitter": 3,
+          "before": 100.0,
+          "after": 33.84615384615385
+        },
+        {
+          "emitter": 4,
+          "before": 200.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 5,
+          "before": 100.0,
+          "after": 33.84615384615385
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BlackHole.mdx",
+      "target": "war3mapImported\\wos_YC_BlackHole.mdx",
+      "before": 10510,
+      "after": 10510,
+      "particles": [
+        {
+          "emitter": 1,
+          "before": 50.0,
+          "after": 14.285714285714285
+        },
+        {
+          "emitter": 2,
+          "before": 50.0,
+          "after": 14.285714285714285
+        },
+        {
+          "emitter": 3,
+          "before": 200.0,
+          "after": 57.14285714285714
+        },
+        {
+          "emitter": 4,
+          "before": 200.0,
+          "after": 57.14285714285714
+        },
+        {
+          "emitter": 6,
+          "before": 200.0,
+          "after": 57.14285714285714
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BlackRockCrack.mdx",
+      "target": "war3mapImported\\wos_YC_BlackRockCrack.mdx",
+      "before": 6969,
+      "after": 6969,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 400.0,
+          "after": 53.333333333333336
+        },
+        {
+          "emitter": 5,
+          "before": 100.0,
+          "after": 13.333333333333334
+        },
+        {
+          "emitter": 6,
+          "before": 400.0,
+          "after": 53.333333333333336
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BlackRockSprint.mdx",
+      "target": "war3mapImported\\wos_YC_BlackRockSprint.mdx",
+      "before": 33953,
+      "after": 33953,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 200.0,
+          "after": 22.22222222222222
+        },
+        {
+          "emitter": 1,
+          "before": 200.0,
+          "after": 22.22222222222222
+        },
+        {
+          "emitter": 2,
+          "before": 200.0,
+          "after": 22.22222222222222
+        },
+        {
+          "emitter": 3,
+          "before": 200.0,
+          "after": 22.22222222222222
+        },
+        {
+          "emitter": 4,
+          "before": 100.0,
+          "after": 11.11111111111111
+        },
+        {
+          "emitter": 5,
+          "before": 50.0,
+          "after": 5.555555555555555
+        },
+        {
+          "emitter": 8,
+          "before": 100.0,
+          "after": 11.11111111111111
+        },
+        {
+          "emitter": 9,
+          "before": 200.0,
+          "after": 22.22222222222222
+        },
+        {
+          "emitter": 10,
+          "before": 70.0,
+          "after": 7.777777777777778
+        },
+        {
+          "emitter": 11,
+          "before": 70.0,
+          "after": 7.777777777777778
+        },
+        {
+          "emitter": 12,
+          "before": 70.0,
+          "after": 7.777777777777778
+        },
+        {
+          "emitter": 13,
+          "before": 70.0,
+          "after": 7.777777777777778
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_HiyukiSprint.mdx",
+      "target": "war3mapImported\\wos_YC_HiyukiSprint.mdx",
+      "before": 45265,
+      "after": 45265,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 100.0,
+          "after": 34.285714285714285
+        },
+        {
+          "emitter": 1,
+          "before": 200.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 2,
+          "before": 200.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 3,
+          "before": 200.0,
+          "after": 60.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_LM_BL_XWXL10.mdx",
+      "target": "war3mapImported\\wos_ZK_LM_BL_XWXL10.mdx",
+      "before": 164471,
+      "after": 164471,
+      "particles": [
+        {
+          "emitter": 2,
+          "before": 200.0,
+          "after": 60.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_YC_danmu.mdx",
+      "target": "war3mapImported\\wos_ZK_YC_danmu.mdx",
+      "before": 10289,
+      "after": 10289,
+      "particles": [
+        {
+          "emitter": 1,
+          "before": 70.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 2,
+          "before": 70.0,
+          "after": 60.0
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_az_20200523153-1.mdx",
+      "target": "war3mapImported\\wos_az_20200523153-1.mdx",
+      "before": 2636,
+      "after": 2636,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_blossomsmissile.mdx",
+      "target": "war3mapImported\\wos_blossomsmissile.mdx",
+      "before": 6864,
+      "after": 6864,
+      "particles": [
+        {
+          "emitter": 1,
+          "before": 60.0,
+          "after": 56.72727272727273
+        },
+        {
+          "emitter": 2,
+          "before": 100.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 3,
+          "before": 60.0,
+          "after": 56.72727272727273
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_blossomsmissile_red.mdx",
+      "target": "war3mapImported\\wos_blossomsmissile_red.mdx",
+      "before": 6872,
+      "after": 6872,
+      "particles": [
+        {
+          "emitter": 1,
+          "before": 90.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 2,
+          "before": 125.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 3,
+          "before": 78.0,
+          "after": 55.37201365187713
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_eff-yingxiong37.mdx",
+      "target": "war3mapImported\\wos_eff-yingxiong37.mdx",
+      "before": 43250,
+      "after": 43250,
+      "particles": [
+        {
+          "emitter": 0,
+          "before": 111.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 1,
+          "before": 111.0,
+          "after": 60.0
+        },
+        {
+          "emitter": 2,
+          "before": 70.0,
+          "after": 40.60773480662983
+        },
+        {
+          "emitter": 3,
+          "before": 70.0,
+          "after": 40.60773480662983
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_file00000354.mdx",
+      "target": "war3mapImported\\wos_file00000354.mdx",
+      "before": 251790,
+      "after": 251790,
+      "particles": []
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_portal_divine1.mdx",
+      "target": "war3mapImported\\wos_portal_divine1.mdx",
+      "before": 70977,
+      "after": 70977,
+      "particles": []
+    }
+  ],
+  "textures": [
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_altair_b.blp",
+      "target": "war3mapImported\\wos_altair_b.blp",
+      "before": 47692,
+      "after": 47692
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_altair_a.blp",
+      "target": "war3mapImported\\wos_Altair_body.blp",
+      "before": 178295,
+      "after": 178295
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_wuzhulianguan_01_xunhuan_bowen_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_wuzhulianguan_01_xunhuan_bowen_baise.blp",
+      "before": 28250,
+      "after": 26131
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_wuzhulianguan_01_texiao_jihe_xulie.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_wuzhulianguan_01_texiao_jihe_xulie.blp",
+      "before": 96877,
+      "after": 57793
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaolunpan_01_wuqi.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaolunpan_01_wuqi.blp",
+      "before": 48845,
+      "after": 45929
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_mengjingzhixin_01_shiziguang_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_mengjingzhixin_01_shiziguang_baise.blp",
+      "before": 23226,
+      "after": 21819
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_luoxuanlunpan_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_luoxuanlunpan_lanse.blp",
+      "before": 35997,
+      "after": 35997
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jinmuxizhihuan_01_xulie_shiziguangli_duocai.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_jinmuxizhihuan_01_xulie_shiziguangli_duocai.blp",
+      "before": 35736,
+      "after": 22763
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_sanhuanfazhen_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_sanhuanfazhen_lanse.blp",
+      "before": 19033,
+      "after": 15814
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_fuyoupao_01_fazhen_kejifazhen_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_fuyoupao_01_fazhen_kejifazhen_lanse.blp",
+      "before": 50176,
+      "after": 50176
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_fuyoupao_01_xunhuan_kejishu_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_fuyoupao_01_xunhuan_kejishu_lanse.blp",
+      "before": 47842,
+      "after": 47842
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_xinghuan_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_xinghuan_lanse.blp",
+      "before": 32499,
+      "after": 32499
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_kuosan_guangquan_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_kuosan_guangquan_baise.blp",
+      "before": 32222,
+      "after": 27641
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_xulie_bodongfangkuai_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xulie_bodongfangkuai_lanse.blp",
+      "before": 20635,
+      "after": 20635
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxiantiao_huise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxiantiao_huise.blp",
+      "before": 12431,
+      "after": 9985
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxinghuan_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxinghuan_lanse.blp",
+      "before": 9918,
+      "after": 7847
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxinghuan_lianglanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxinghuan_lianglanse.blp",
+      "before": 11003,
+      "after": 9064
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_guangzhu_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_guangzhu_lanse.blp",
+      "before": 7706,
+      "after": 6288
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AZ_Shockwave32.blp",
+      "target": "war3mapImported\\wos_AZ_Shockwave32.blp",
+      "before": 30636,
+      "after": 17648
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_wenyiyunwu_01_luoxuan_qixuan_huibaise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_wenyiyunwu_01_luoxuan_qixuan_huibaise.blp",
+      "before": 28032,
+      "after": 26590
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_zhuilong_01_xulie_dianhu_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_zhuilong_01_xulie_dianhu_baise.blp",
+      "before": 68332,
+      "after": 43038
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_wenyiyunwu_02_luoxuan_qixuan_huibaise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_wenyiyunwu_02_luoxuan_qixuan_huibaise.blp",
+      "before": 54194,
+      "after": 30347
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_chunse_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_chunse_lanse.blp",
+      "before": 7229,
+      "after": 7229
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_banyuan_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_banyuan_baise.blp",
+      "before": 19143,
+      "after": 13234
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_bowen_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_bowen_lanse.blp",
+      "before": 28675,
+      "after": 16630
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_bolang_huibaise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_bolang_huibaise.blp",
+      "before": 14182,
+      "after": 14090
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_kuosan_bowen_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_kuosan_bowen_baise.blp",
+      "before": 50772,
+      "after": 26690
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_guangquan_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_guangquan_lanse.blp",
+      "before": 42034,
+      "after": 26719
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_zhiwu_sailinmu_02_sanxing_xingguang_lanbaise.blp",
+      "target": "war3mapImported\\wos_Moon_zhiwu_sailinmu_02_sanxing_xingguang_lanbaise.blp",
+      "before": 114112,
+      "after": 63698
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_yunduo_huise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_yunduo_huise.blp",
+      "before": 38464,
+      "after": 19629
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_shuiwen_huise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_shuiwen_huise.blp",
+      "before": 64890,
+      "after": 60628
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_guangzhao_zhuti.blp",
+      "before": 69279,
+      "after": 43543
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_guangzhao_zhuti.blp",
+      "before": 96964,
+      "after": 61903
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_03_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_03_guangzhao_zhuti.blp",
+      "before": 144095,
+      "after": 92920
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_04_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_04_guangzhao_zhuti.blp",
+      "before": 131422,
+      "after": 79857
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_05_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_05_guangzhao_zhuti.blp",
+      "before": 174861,
+      "after": 107704
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_06_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_06_guangzhao_zhuti.blp",
+      "before": 140981,
+      "after": 84456
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_07_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_07_guangzhao_zhuti.blp",
+      "before": 163221,
+      "after": 99239
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_08_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_08_guangzhao_zhuti.blp",
+      "before": 107034,
+      "after": 64935
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_09_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_09_guangzhao_zhuti.blp",
+      "before": 80950,
+      "after": 49823
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_10_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_10_guangzhao_zhuti.blp",
+      "before": 45167,
+      "after": 29514
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_11_guangzhao_zhuti.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_11_guangzhao_zhuti.blp",
+      "before": 26239,
+      "after": 18275
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_guangzhao_faguang.blp",
+      "before": 135656,
+      "after": 83238
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_guangzhao_faguang.blp",
+      "before": 148973,
+      "after": 91400
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_03_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_03_guangzhao_faguang.blp",
+      "before": 160161,
+      "after": 97665
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_04_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_04_guangzhao_faguang.blp",
+      "before": 168384,
+      "after": 101420
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_05_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_05_guangzhao_faguang.blp",
+      "before": 172228,
+      "after": 102865
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_06_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_06_guangzhao_faguang.blp",
+      "before": 167093,
+      "after": 99448
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_07_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_07_guangzhao_faguang.blp",
+      "before": 143979,
+      "after": 85949
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_08_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_08_guangzhao_faguang.blp",
+      "before": 114858,
+      "after": 69820
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_09_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_09_guangzhao_faguang.blp",
+      "before": 83651,
+      "after": 51998
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_10_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_10_guangzhao_faguang.blp",
+      "before": 37818,
+      "after": 24640
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_SpaceLaceration_11_guangzhao_faguang.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_11_guangzhao_faguang.blp",
+      "before": 22548,
+      "after": 15995
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_anqizhao_01_kuosan_qiquan_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_anqizhao_01_kuosan_qiquan_lanse.blp",
+      "before": 19831,
+      "after": 19234
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_anqizhao_01_xulie_kuisanqiliu_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_anqizhao_01_xulie_kuisanqiliu_baise.blp",
+      "before": 88609,
+      "after": 55700
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_anqizhao_01_xunhuan_qiliu_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_anqizhao_01_xunhuan_qiliu_lanse.blp",
+      "before": 64217,
+      "after": 61531
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_zaiju_yisitanjianxingjian_01_chunse_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_zaiju_yisitanjianxingjian_01_chunse_lanse.blp",
+      "before": 7703,
+      "after": 7252
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_jundaolunpan_01_wuqi_xiaosantietu.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_jundaolunpan_01_wuqi_xiaosantietu.blp",
+      "before": 59777,
+      "after": 56446
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_shumazhan_01_xulie_xuanzhuanmofang_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_shumazhan_01_xulie_xuanzhuanmofang_lanse.blp",
+      "before": 77879,
+      "after": 45474
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_shumazhan_01_xulie_yiziguang_lanse.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_shumazhan_01_xulie_yiziguang_lanse.blp",
+      "before": 50720,
+      "after": 31201
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Moon_texiao_shumazhan_01_yiziguang_baise.blp",
+      "target": "war3mapImported\\wos_Moon_texiao_shumazhan_01_yiziguang_baise.blp",
+      "before": 33135,
+      "after": 20997
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_ZapLightningBlue1X43.blp",
+      "target": "war3mapImported\\wos_YC_ZapLightningBlue1X43.blp",
+      "before": 92136,
+      "after": 56266
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_ZapLightningBlue3X42.blp",
+      "target": "war3mapImported\\wos_YC_ZapLightningBlue3X42.blp",
+      "before": 95694,
+      "after": 59792
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Circle66.blp",
+      "target": "war3mapImported\\wos_YC_Circle66.blp",
+      "before": 97326,
+      "after": 58993
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Chidori2x2.blp",
+      "target": "war3mapImported\\wos_YC_Chidori2x2.blp",
+      "before": 92209,
+      "after": 51359
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CircleBlue3.blp",
+      "target": "war3mapImported\\wos_YC_CircleBlue3.blp",
+      "before": 36330,
+      "after": 36330
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BRSStar.blp",
+      "target": "war3mapImported\\wos_YC_BRSStar.blp",
+      "before": 116365,
+      "after": 57075
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Rasengan2.blp",
+      "target": "war3mapImported\\wos_YC_Rasengan2.blp",
+      "before": 19920,
+      "after": 8474
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Glass2x2.blp",
+      "target": "war3mapImported\\wos_YC_Glass2x2.blp",
+      "before": 45151,
+      "after": 45151
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_TrailTurquoise.blp",
+      "target": "war3mapImported\\wos_YC_TrailTurquoise.blp",
+      "before": 33500,
+      "after": 32874
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_GlowBlue.blp",
+      "target": "war3mapImported\\wos_YC_GlowBlue.blp",
+      "before": 19766,
+      "after": 6862
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_StarBlue2.blp",
+      "target": "war3mapImported\\wos_YC_StarBlue2.blp",
+      "before": 23265,
+      "after": 20627
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BijyudamaZap2.blp",
+      "target": "war3mapImported\\wos_YC_BijyudamaZap2.blp",
+      "before": 18808,
+      "after": 7815
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CircleBlue4.blp",
+      "target": "war3mapImported\\wos_YC_CircleBlue4.blp",
+      "before": 53624,
+      "after": 26007
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Circle99.blp",
+      "target": "war3mapImported\\wos_YC_Circle99.blp",
+      "before": 101623,
+      "after": 60506
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Glow3.blp",
+      "target": "war3mapImported\\wos_YC_Glow3.blp",
+      "before": 8051,
+      "after": 7923
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_ZapSparkBlue2.blp",
+      "target": "war3mapImported\\wos_YC_ZapSparkBlue2.blp",
+      "before": 7635,
+      "after": 4327
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Hexegoa4x4.blp",
+      "target": "war3mapImported\\wos_YC_Hexegoa4x4.blp",
+      "before": 147384,
+      "after": 92016
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CrossFlash.blp",
+      "target": "war3mapImported\\wos_YC_CrossFlash.blp",
+      "before": 40770,
+      "after": 30985
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Sprint3.blp",
+      "target": "war3mapImported\\wos_YC_Sprint3.blp",
+      "before": 82447,
+      "after": 53393
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Flame4x4.blp",
+      "target": "war3mapImported\\wos_YC_Flame4x4.blp",
+      "before": 24265,
+      "after": 24265
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_StarBluev.blp",
+      "target": "war3mapImported\\wos_YC_StarBluev.blp",
+      "before": 28319,
+      "after": 28319
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Circle4.blp",
+      "target": "war3mapImported\\wos_YC_Circle4.blp",
+      "before": 67787,
+      "after": 38793
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CrystalSmall22x4.blp",
+      "target": "war3mapImported\\wos_YC_CrystalSmall22x4.blp",
+      "before": 40342,
+      "after": 40342
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CrackAoe.blp",
+      "target": "war3mapImported\\wos_YC_CrackAoe.blp",
+      "before": 32886,
+      "after": 19765
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CrackAoeBlue.blp",
+      "target": "war3mapImported\\wos_YC_CrackAoeBlue.blp",
+      "before": 42852,
+      "after": 23933
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BlackRockSprint1.blp",
+      "target": "war3mapImported\\wos_YC_BlackRockSprint1.blp",
+      "before": 10921,
+      "after": 7925
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BlackRockSprint1Add.blp",
+      "target": "war3mapImported\\wos_YC_BlackRockSprint1Add.blp",
+      "before": 16401,
+      "after": 10608
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_ChainsBlue.blp",
+      "target": "war3mapImported\\wos_YC_ChainsBlue.blp",
+      "before": 46155,
+      "after": 17154
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_BambooArrow.blp",
+      "target": "war3mapImported\\wos_YC_BambooArrow.blp",
+      "before": 18714,
+      "after": 12786
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_ZapSmoke2x4.blp",
+      "target": "war3mapImported\\wos_YC_ZapSmoke2x4.blp",
+      "before": 48997,
+      "after": 32313
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_ZapSparkBlue.blp",
+      "target": "war3mapImported\\wos_YC_ZapSparkBlue.blp",
+      "before": 6844,
+      "after": 4278
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Smoke8x83.blp",
+      "target": "war3mapImported\\wos_YC_Smoke8x83.blp",
+      "before": 145905,
+      "after": 102143
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_IceBlue.blp",
+      "target": "war3mapImported\\wos_YC_IceBlue.blp",
+      "before": 16344,
+      "after": 15308
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Shock3.blp",
+      "target": "war3mapImported\\wos_YC_Shock3.blp",
+      "before": 27964,
+      "after": 25629
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_Sakura4x4Pink.blp",
+      "target": "war3mapImported\\wos_YC_Sakura4x4Pink.blp",
+      "before": 29364,
+      "after": 19594
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_HiyukiSlash.blp",
+      "target": "war3mapImported\\wos_YC_HiyukiSlash.blp",
+      "before": 26801,
+      "after": 16633
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_StarPink.blp",
+      "target": "war3mapImported\\wos_YC_StarPink.blp",
+      "before": 75204,
+      "after": 19773
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_CupidArrow.blp",
+      "target": "war3mapImported\\wos_YC_CupidArrow.blp",
+      "before": 19270,
+      "after": 13173
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_IceRed.blp",
+      "target": "war3mapImported\\wos_YC_IceRed.blp",
+      "before": 41645,
+      "after": 15841
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_YeShunguangSlash.blp",
+      "target": "war3mapImported\\wos_YC_YeShunguangSlash.blp",
+      "before": 34211,
+      "after": 20710
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_YeShunguangSlash2.blp",
+      "target": "war3mapImported\\wos_YC_YeShunguangSlash2.blp",
+      "before": 16067,
+      "after": 10350
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_YC_SnowFlake4X4.blp",
+      "target": "war3mapImported\\wos_YC_SnowFlake4X4.blp",
+      "before": 157091,
+      "after": 69627
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_white.blp",
+      "target": "war3mapImported\\wos_white.blp",
+      "before": 2896,
+      "after": 1500
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_halo_29.blp",
+      "target": "war3mapImported\\wos_ZK_halo_29.blp",
+      "before": 36488,
+      "after": 34602
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_light_93_gai.blp",
+      "target": "war3mapImported\\wos_ZK_light_93_gai.blp",
+      "before": 25926,
+      "after": 22574
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_light_190.blp",
+      "target": "war3mapImported\\wos_ZK_light_190.blp",
+      "before": 122545,
+      "after": 72907
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_light_162.BLP",
+      "target": "war3mapImported\\wos_ZK_light_162.BLP",
+      "before": 22699,
+      "after": 15042
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_light_173_gai2.blp",
+      "target": "war3mapImported\\wos_ZK_light_173_gai2.blp",
+      "before": 38949,
+      "after": 28278
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_thunder_2_gai.blp",
+      "target": "war3mapImported\\wos_ZK_thunder_2_gai.blp",
+      "before": 101407,
+      "after": 63067
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_airflow_40_gai.blp",
+      "target": "war3mapImported\\wos_ZK_airflow_40_gai.blp",
+      "before": 8630,
+      "after": 8630
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_airflow_40_gai1.blp",
+      "target": "war3mapImported\\wos_ZK_airflow_40_gai1.blp",
+      "before": 8654,
+      "after": 8654
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_airflow_40_gai2.blp",
+      "target": "war3mapImported\\wos_ZK_airflow_40_gai2.blp",
+      "before": 8629,
+      "after": 8629
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_flower.BLP",
+      "target": "war3mapImported\\wos_ZK_flower.BLP",
+      "before": 105707,
+      "after": 60240
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_light_77.blp",
+      "target": "war3mapImported\\wos_ZK_light_77.blp",
+      "before": 30787,
+      "after": 19463
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_make_19.blp",
+      "target": "war3mapImported\\wos_ZK_make_19.blp",
+      "before": 23940,
+      "after": 15647
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_ZK_make_19_A.blp",
+      "target": "war3mapImported\\wos_ZK_make_19_A.blp",
+      "before": 35395,
+      "after": 21920
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_az_20200523153-1_0.blp",
+      "target": "war3mapImported\\wos_az_20200523153-1_0.blp",
+      "before": 5155,
+      "after": 4188
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_az_20200523153-1_1.blp",
+      "target": "war3mapImported\\wos_az_20200523153-1_1.blp",
+      "before": 57773,
+      "after": 43133
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_Blossoms.blp",
+      "target": "war3mapImported\\wos_Blossoms.blp",
+      "before": 43998,
+      "after": 43998
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AZ_flare2b_redorange.blp",
+      "target": "war3mapImported\\wos_AZ_flare2b_redorange.blp",
+      "before": 14555,
+      "after": 14555
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AZ_sakura3_1.blp",
+      "target": "war3mapImported\\wos_AZ_sakura3_1.blp",
+      "before": 51621,
+      "after": 29384
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AZ_flare4x4.blp",
+      "target": "war3mapImported\\wos_AZ_flare4x4.blp",
+      "before": 35490,
+      "after": 15190
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_AZ_Ribbon14.blp",
+      "target": "war3mapImported\\wos_AZ_Ribbon14.blp",
+      "before": 23271,
+      "after": 10437
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_file00000354_0.blp",
+      "target": "war3mapImported\\wos_file00000354_0.blp",
+      "before": 83869,
+      "after": 77716
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_file00000354_5.blp",
+      "target": "war3mapImported\\wos_file00000354_5.blp",
+      "before": 96084,
+      "after": 65829
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_file00000354_6.blp",
+      "target": "war3mapImported\\wos_file00000354_6.blp",
+      "before": 84831,
+      "after": 84831
+    },
+    {
+      "source": "C:\\Users\\Gear\\AppData\\Local\\Temp\\claude\\8c48fdb64d4d0b84\\b2874335-7e44-4ece-9432-e0427415a6f4\\scratchpad\\testmap\\war3mapImported\\wos_file00000354_7.blp",
+      "target": "war3mapImported\\wos_file00000354_7.blp",
+      "before": 46372,
+      "after": 32688
+    }
+  ],
+  "reused_main": [
+    "war3mapImported\\wos_AZ_Crack6.blp",
+    "war3mapImported\\wos_Blue_Star2.blp",
+    "war3mapImported\\wos_Dust3.blp",
+    "war3mapImported\\wos_Dust5ABlack.blp",
+    "war3mapImported\\wos_Flare.blp",
+    "war3mapImported\\wos_GenericGlow1.blp",
+    "war3mapImported\\wos_GenericGlow2_64_blue.blp",
+    "war3mapImported\\wos_Moon_texiao_renlei_01_xulie_yanwu_huise.blp",
+    "war3mapImported\\wos_Moon_texiao_wenyiyunwu_01_guangyun_guangyun.blp",
+    "war3mapImported\\wos_RibbonNE1_White.blp",
+    "war3mapImported\\wos_Shockwave1White.blp",
+    "war3mapImported\\wos_YC_Circle.blp",
+    "war3mapImported\\wos_YC_Glow.blp",
+    "war3mapImported\\wos_YC_RedBeam3.blp",
+    "war3mapImported\\wos_YC_Zap.blp",
+    "war3mapImported\\wos_YC_ZapSmoke.blp",
+    "war3mapImported\\wos_YC_ZapSpark.blp",
+    "war3mapImported\\wos_ZK_airflow_37_gai2.blp",
+    "war3mapImported\\wos_ZK_light_12_gai.blp",
+    "war3mapImported\\wos_ZK_light_53.blp",
+    "war3mapImported\\wos_ZK_light_83.blp",
+    "war3mapImported\\wos_Zap1.blp",
+    "war3mapImported\\wos_Zap1_Red.blp",
+    "war3mapImported\\wos_firering6.blp",
+    "war3mapImported\\wos_star4.blp",
+    "war3mapImported\\wos_star5tga.blp"
+  ],
+  "skipped_main_models": [
+    "land_wos\\000_Trees0.mdl",
+    "land_wos\\000_Trees1.mdl",
+    "land_wos\\000_Trees2.mdl",
+    "land_wos\\000_Trees3.mdl",
+    "land_wos\\ArcheryRange.mdl",
+    "land_wos\\Barrel Explosive.mdl",
+    "land_wos\\Barrel.mdl",
+    "land_wos\\DBORRbox.mdl",
+    "land_wos\\DBObox2.mdl",
+    "land_wos\\File00006677.mdl",
+    "land_wos\\Opdef17 (450).mdl",
+    "land_wos\\Pack Targets 1.mdl",
+    "land_wos\\Pirate island house.mdl",
+    "land_wos\\Poneglyph.mdl",
+    "land_wos\\Train Metro.mdl",
+    "land_wos\\Wood Fence 1.mdl",
+    "land_wos\\Wood Fence 2.mdl",
+    "land_wos\\Wood Fence 3.mdl",
+    "land_wos\\Wood Fence 4.mdl",
+    "land_wos\\ZS-129.mdl",
+    "land_wos\\ZS-796.mdl",
+    "land_wos\\ZS-797.mdl",
+    "land_wos\\ZS-798.mdl",
+    "land_wos\\ZS-804.mdl",
+    "land_wos\\biwutai.mdl",
+    "land_wos\\city_abandonedbuilding_11.mdl",
+    "land_wos\\city_abandonedbuilding_13.mdl",
+    "land_wos\\city_abandonedbuilding_15.mdl",
+    "land_wos\\city_abandonedbuilding_15_01.mdl",
+    "land_wos\\city_abandonedbuilding_15_02.mdl",
+    "land_wos\\city_abandonedbuilding_17.mdl",
+    "land_wos\\huachi1.mdl",
+    "land_wos\\huachi4.mdl",
+    "land_wos\\ironfencec.mdl",
+    "land_wos\\ironfencec1_1.mdl",
+    "land_wos\\ironfencec1_2.mdl",
+    "land_wos\\naruto_house1-1.mdl",
+    "land_wos\\naruto_house2.mdl",
+    "land_wos\\naruto_house3.mdl",
+    "land_wos\\naruto_house5-1.mdl",
+    "land_wos\\naruto_house5-2.mdl",
+    "land_wos\\plastic chair.mdl",
+    "land_wos\\plastic table.mdl",
+    "war3mapImported\\Wos_InoriCrystall.mdl",
+    "war3mapImported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdl",
+    "war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_1.mdx",
+    "war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_3.mdx",
+    "war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdl",
+    "war3mapImported\\wos_Effect Pieces.mdl",
+    "war3mapImported\\wos_FantasyBattle (1644).mdx",
+    "war3mapImported\\wos_HealBlue.mdl",
+    "war3mapImported\\wos_LD2209 (129).mdl",
+    "war3mapImported\\wos_Model Thomas.mdl",
+    "war3mapImported\\wos_OPm (431232).mdl",
+    "war3mapImported\\wos_Opdef (571)2.mdl",
+    "war3mapImported\\wos_Razor_leaf-A392F3.mdl",
+    "war3mapImported\\wos_SasukeYh-41.mdl",
+    "war3mapImported\\wos_Windwalk Blue Soul.mdl",
+    "war3mapImported\\wos_alucard bullet.mdl",
+    "war3mapImported\\wos_alucard bulletfire.mdl",
+    "war3mapImported\\wos_blackblink.mdx",
+    "war3mapImported\\wos_by_wood_effect_yuzhiboyou_unusual_fenshendabaopo_2.mdl",
+    "war3mapImported\\wos_darkdustgroundeffect.mdl",
+    "war3mapImported\\wos_dizhen-qiquan.mdl",
+    "war3mapImported\\wos_dustbrown.mdl",
+    "war3mapImported\\wos_hit wave white.mdl",
+    "war3mapImported\\wos_hit-juhuang1.mdl",
+    "war3mapImported\\wos_item_goldcredit.mdl",
+    "war3mapImported\\wos_jiejin.mdl",
+    "war3mapImported\\wos_newdirtexnofire.mdl",
+    "war3mapImported\\wos_obr08 (171).mdl",
+    "war3mapImported\\wos_shachen1.mdl",
+    "war3mapImported\\wos_solaire_lightning_impact.mdl",
+    "war3mapImported\\wos_t8_by_wood_effect_order_dange_daoguang_baozha_2_2_clear.mdl",
+    "war3mapImported\\wos_whitering.mdx",
+    "war3mapimported\\wos_GZ_jntxn (11)_R1-200.mdl",
+    "war3mapimported\\wos_longskill_point_39.mdx"
+  ],
+  "builtin": [
+    "Abilities\\Spells\\Orc\\WarStomp\\WarStompCaster.mdl",
+    "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl",
+    "ReplaceableTextures\\TeamColor\\TeamColor09.blp",
+    "Textures\\BloodSplash.blp",
+    "Textures\\Dust3x.blp",
+    "Textures\\Energy1.blp",
+    "Textures\\GenericGlow5.blp",
+    "Textures\\GenericGlowX.blp",
+    "Textures\\Ghost2.blp",
+    "Textures\\LavaLump.blp",
+    "Textures\\RibbonBlur1.blp",
+    "Textures\\RibbonNE1_blue.blp",
+    "Textures\\Star8.blp",
+    "Textures\\White_64_Foam1.blp",
+    "Textures\\firering1A.blp",
+    "Textures\\firering4.blp",
+    "Textures\\pixies1.blp",
+    "Textures\\star2.blp",
+    "Textures\\white.blp",
+    "UI\\Glues\\MainMenu\\MainMenu3d_exp\\SKY2.blp",
+    "UI\\Glues\\SinglePlayer\\NightElf_Exp\\WaterfallX.blp",
+    "UI\\Glues\\SinglePlayer\\Orc_Exp\\SKY1b.blp",
+    "UI\\Glues\\SinglePlayer\\Orc_Exp\\Stars3.blp",
+    "Units\\NightElf\\SpiritOfVengeance\\Black128.blp"
+  ],
+  "imports": [
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_E.blp",
+      "bytes": 3993,
+      "sha256": "a3d261de4246a679a48b09fa6c5bd8031216e215a666f394ff4d3afffd49dc36"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_F.blp",
+      "bytes": 4744,
+      "sha256": "b48dcaa7e49681a60d06c80b1ad61438c9bdd51583168fb72d80329fe53ce521"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_G.blp",
+      "bytes": 4631,
+      "sha256": "674c92c4cf3d74b8af11d8ccd95a6e6347473bd534e6a5a43a654268a210ca36"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Icon.blp",
+      "bytes": 5174,
+      "sha256": "08a88e452d7f67b25b229b2905adc90395ea00acfe324e1835530ea825ab8486"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_Q.blp",
+      "bytes": 5128,
+      "sha256": "423d48bcfe6ab4ef937a2fe777c4e73ecc6f20f202d7c6c2348b483488bdf18d"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_R.blp",
+      "bytes": 4755,
+      "sha256": "53b2280d45c3dd4fe25bab54b803be35d0f052b392d77a8da561be8d9643fa86"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SE.blp",
+      "bytes": 5902,
+      "sha256": "cf8f2a51296450400ce1f6e00a092c31bbdfafa3ff75ef3184c582f71b6dc25b"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SF.blp",
+      "bytes": 4276,
+      "sha256": "6c347de8ce501bc6cea9c29d030c8bd4ec6be93c8fc38196c3b9ff65ecc82c98"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SG.blp",
+      "bytes": 5430,
+      "sha256": "61a7fbaf551b5fae8f2ce6b01abeccde1779b556b687a44ec46d823297f229ad"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SQ.blp",
+      "bytes": 4750,
+      "sha256": "49cb56fa931bddb9006e6a2630a113893ca0b5cdc4dbcadf359d0ea57ca2b505"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SR.blp",
+      "bytes": 4962,
+      "sha256": "120f0045212ceed10de39821325cf5ce8a4207368ce2f06e9005ecc8235ce6fa"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_ST.blp",
+      "bytes": 4295,
+      "sha256": "459151f6194a47441a8e664a0b47ebb69bfffe4878badebf3720cef97f8ab10d"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_SW.blp",
+      "bytes": 4673,
+      "sha256": "243c31f5fa0b15a66004e54b54b5945dd3a762becc3c535018a5069cbfffdd4b"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_T.blp",
+      "bytes": 4418,
+      "sha256": "397cb8c34c84c059ee851a417c7c6ed092b7837b16a574b719ea9d402a7fdd22"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_TC.blp",
+      "bytes": 4926,
+      "sha256": "279eb11d32d092708bfc6bafcb9933694804eabba8a287acf98483fb71051a16"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
+      "bytes": 4553,
+      "sha256": "bbfa853973615df4a6965d72c4dbcb32030b15158ac58a0da4447ca7aa102962"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_E.blp",
+      "bytes": 2487,
+      "sha256": "ce108586c37142cdda332b975ee92c5157ed821277d0715c9bcda6ac522f6e7e"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_F.blp",
+      "bytes": 6300,
+      "sha256": "bae72396dffafaaa5fafc965608897c6265864ad8b40b822e5f83d94ec329833"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_G.blp",
+      "bytes": 3114,
+      "sha256": "cf9fe0f93951daebd079fa88de3d6af4d648b76a969a6c8c43e90d6612e574e7"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_Icon.blp",
+      "bytes": 3393,
+      "sha256": "c60522131993ee1a3930d902281acf7642a3cb1933532b767f1833123c6d3760"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_Q.blp",
+      "bytes": 3532,
+      "sha256": "5c62f431a635b91c5551373c3326bf50912c7e6a07a85e8de528497a5e7fd8cb"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_R.blp",
+      "bytes": 2896,
+      "sha256": "80d27170fbcaff6aeecd994cd151d77e7e4c8146c7e9f35ade5e357f2555ca60"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_SE.blp",
+      "bytes": 3289,
+      "sha256": "8c2f07e7e17ca825e554275a8c66cf31d4fc9cd8508ab28b57a0d6ce5fe5930f"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_SF.blp",
+      "bytes": 6300,
+      "sha256": "b36c32fc7051b787aae108f5c32cad36d06be7dbcbfec894250300537f4b7c86"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_SG.blp",
+      "bytes": 3313,
+      "sha256": "c1e6549b736e91253b9a460b8c3def02f3923e291bc7a33f6e7039bae1dc08e5"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_SQ.blp",
+      "bytes": 6300,
+      "sha256": "9552ab083e728bd7066118422b72c21410edbdbe2236a08d19b69415c2ab12e2"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_SR.blp",
+      "bytes": 3010,
+      "sha256": "209acdfa39112477264a3c4dacbb2be231e583381cca94f2012e09fd334b02d7"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_ST.blp",
+      "bytes": 6300,
+      "sha256": "8c9f9ffba2197338b554cacf0704d7e8ae4fac0909a54d80cbb14414a42c3eab"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_SW.blp",
+      "bytes": 2526,
+      "sha256": "d4ae3f061af8bcabd895cfbddd65d12bcd1b46e70b10c13e0e16f0b55a8a3cf1"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_T.blp",
+      "bytes": 2648,
+      "sha256": "c85124cd0399e62a56428416afd1a98b7482fdf897a6020d310e7e2384a28cde"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_TC.blp",
+      "bytes": 2717,
+      "sha256": "ffd4ac82192ceb717410aaa8566618f239da234ad249fd1be2f6a27448658151"
+    },
+    {
+      "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Altair_W.blp",
+      "bytes": 2558,
+      "sha256": "cc1727543a418a86f01944c50e3a7824b307d1f91f25565211652fcfbd28202d"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Death.mp3",
+      "bytes": 53959,
+      "sha256": "62efe3007252fde7cf49f9d062e696d06abc2fffc9dfce491037412c2e79e380"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_E1a.mp3",
+      "bytes": 15925,
+      "sha256": "ac41784749f2ec1ea9b31d638c9c54dbee474b750ab6f0e532fc080be9161c80"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_E1b.mp3",
+      "bytes": 23866,
+      "sha256": "7d1e23cad2867927ebf8e9b5d732fc52940b760a9c7ea809ef03e891d0a1e768"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_E1c.mp3",
+      "bytes": 28046,
+      "sha256": "25d37280965b72305fd9ad6db68bb097c2767778b915713fab3fa8644e179ae2"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_F1.mp3",
+      "bytes": 38913,
+      "sha256": "fe69cd8cfc6e82199d5797a3c145b8f94dee67d24fcba2975bc45a9f4e5837c2"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_F2.mp3",
+      "bytes": 40585,
+      "sha256": "40a40d883caf7bec936bfedc9bfa6c09e767bc7a9243d33a22a6db59803c7300"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_F3.mp3",
+      "bytes": 36405,
+      "sha256": "1ef8216eebacc474a045ad6f902baed37de8db4eb3739419f90fe5282cd809fa"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_G1.mp3",
+      "bytes": 57721,
+      "sha256": "d39c9f5c6d43d7e82c6901326f3fb4b397cb31478ecde2d26500cfc7759fb653"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GE1.mp3",
+      "bytes": 31390,
+      "sha256": "13ae60902e4436eb876722d8c8edc64fc5282ba3e3640ff9a76db86a0d4c2c5f"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GE2.mp3",
+      "bytes": 39331,
+      "sha256": "bc9583b6062add947c5fb4464d74e1521a91b783a1d5f88c8405703e25641588"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GF1.mp3",
+      "bytes": 14253,
+      "sha256": "68904f1188c34dde0413e7aeab01dcb667362e9009441602c802ce945f112c4e"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GG1.mp3",
+      "bytes": 52287,
+      "sha256": "1491575553a078cdec85f5df471d8e9fa1a5f239fd528c8093df3e223f694ec7"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GQ1.mp3",
+      "bytes": 17179,
+      "sha256": "8339005c406f0cdece138b098f734e136f46ea635f794669353189d63d84ee89"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GQ2.mp3",
+      "bytes": 25538,
+      "sha256": "228786f7ce2112bc765ac6d62e7176d537e5b6ad5456d297fb9c274d9f0a6e10"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GQ3.mp3",
+      "bytes": 19687,
+      "sha256": "a87f33a50d048119d1c8a6f66566937d066bfef44bc6b4e89d7d3fdb1e78abf2"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GR1.mp3",
+      "bytes": 42256,
+      "sha256": "1835e03f3575141e12ea44dde381a0e4c85bf710eb7719c240d0f54cee7405b3"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GR2.mp3",
+      "bytes": 30972,
+      "sha256": "cb3029c69ccec1314a1ff3f8856d16f01b1bcdd230eda2fc0e4b0741d2e01485"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GT1.mp3",
+      "bytes": 40585,
+      "sha256": "bcd90cc6ae1a9c60b29906e5f2c2efd24db468056e09aaa22b496b1f1c94a508"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GT2.mp3",
+      "bytes": 34315,
+      "sha256": "dc637aaa8ddf1acb3072c0c1d147d3a426d0c8e5e0fe55d7eb3fce8910789a38"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GW1.mp3",
+      "bytes": 28882,
+      "sha256": "99ff1b9d5b5e729076b17fcd04defa5ccbc626f480c4410d9deda67c61134df8"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_GW2.mp3",
+      "bytes": 28464,
+      "sha256": "6dd410a7e461e2b580997921cbf1ba5801d6a806097c05b3cba2205c0ad82292"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Pick1.mp3",
+      "bytes": 44764,
+      "sha256": "0dfe5dcec488dbde00f336fb830df4e7542bf6b9871af831d867e57972d3d48c"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Pick2.mp3",
+      "bytes": 33897,
+      "sha256": "f7b9ece21ee08c5e25742a4a7756f1a6d32e17b277af883f8673a70644db17e7"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Pick3.mp3",
+      "bytes": 25538,
+      "sha256": "229a359cd8e861adf1027919cd8195fc7e6370960d8620968c5fe76210e61697"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Pick4.mp3",
+      "bytes": 33479,
+      "sha256": "0cafcc19a7ce31d40de3a428b0bad22425c72bd016f7f0b3d1632a445d3dca1d"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Pick5.mp3",
+      "bytes": 29300,
+      "sha256": "a02bc72b2c6c3606a514c88c8645b8c7b5f142515a710944d573400a41696169"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Q1.mp3",
+      "bytes": 16343,
+      "sha256": "c6ce3b6500579848af3daf319709fdb6ba5444c76fcefe47abcb173e1224b302"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Q2.mp3",
+      "bytes": 27628,
+      "sha256": "c1a58e0f21a53345e2686cdf3d95a2329dd30c7ff38ed5c990516d3e7e3d7a57"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_Q3.mp3",
+      "bytes": 25538,
+      "sha256": "32c2d9162e70a502f8efcf9e9a41470b356f230f652ebc23d34c5bc07aeb7671"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_R1a.mp3",
+      "bytes": 14253,
+      "sha256": "7d0c74684f6441841eff96747cc41c4f2c05e91ee34cc50b251a358d114b65f0"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_R1b.mp3",
+      "bytes": 26792,
+      "sha256": "b426b0c54a28058a46678c1734c9f0d73f9b37e21c4062871a381f3ec5cd5942"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_R1c.mp3",
+      "bytes": 30136,
+      "sha256": "d75ec07960e04c73dfd930fc296e4fccb2de661dd14a52c62a843232e2e98032"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_R2.mp3",
+      "bytes": 62736,
+      "sha256": "aac7365b8f2c1f6d3c7dd9a5759b3a1eb9f4483c6d3948f262b7af3ba620f39b"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_R3.mp3",
+      "bytes": 37241,
+      "sha256": "19a76262027c0770e34eef335fe6d8b41bbc10b7073e696fc3b3130ad3a0350a"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T1a.mp3",
+      "bytes": 16761,
+      "sha256": "9c16318190b68a37bee2e47fa55ea5ad8b70739d2ad8acc351d7b177dd3eaff0"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T1b.mp3",
+      "bytes": 25956,
+      "sha256": "3ab60db1af2efedf73784b4f619e9f3cfbb570408b0744edae1dcfa9871b969d"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T1c.mp3",
+      "bytes": 20105,
+      "sha256": "ce342a5fe8a6472591f63277d9a8ab0193490406372d26fab703c03880b7cc3e"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T2.mp3",
+      "bytes": 67334,
+      "sha256": "4333fdfe649e90e031f78d826604313aa7848cbca65739bcccaacd2bf0aae87b"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T3.mp3",
+      "bytes": 52287,
+      "sha256": "f5f40a114607671baf2b00feb45d270339c7a00fff9f295d66b87ad949e1f83e"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T4.mp3",
+      "bytes": 57721,
+      "sha256": "70f033e25241494aa63cc0cf6f74db6a6a237af8dfc849b35b96a3dea5f2e8a2"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_T5.mp3",
+      "bytes": 36405,
+      "sha256": "58f9ea6f1c4710ddf84d8b066687aab36184e1a301d1f355a6518faec0e413a6"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_W1a.mp3",
+      "bytes": 17597,
+      "sha256": "099afa24c7e8d832ad94a058ebe46400227485b13967880e862eb00b54a14218"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_W1b.mp3",
+      "bytes": 20941,
+      "sha256": "bbc1588269c00da4293f618e21659906a25ccfce0bb37aca8023f2bce374a767"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_W1c.mp3",
+      "bytes": 29300,
+      "sha256": "3bf422dc07077a05c004850defee2ba945e7443234c0959ecd2615d7181d7a27"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_W2a.mp3",
+      "bytes": 15089,
+      "sha256": "b0d04a753d40b276efa9525a7c0affac41c367143328bb3d8271ff5ff43824dc"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_W2b.mp3",
+      "bytes": 22612,
+      "sha256": "f7fd290eaa85a4a8f208921a5e1cd6c9c3b7d07ffccf72e0e0dd795457d5b777"
+    },
+    {
+      "path": "war3mapImported\\Hero_Altair_W2c.mp3",
+      "bytes": 20105,
+      "sha256": "f19061bfd75f5092883a5ba48159e92ea2a349e916679a6a53c6e096cb5dbade"
+    },
+    {
+      "path": "war3mapImported\\wos_AFBpulverize.mdx",
+      "bytes": 1475,
+      "sha256": "92fc6dcb955b203e14aef3e472cc746ded87450fda0afab6b1e92ddd2eeac599"
+    },
+    {
+      "path": "war3mapImported\\wos_Altair.mdx",
+      "bytes": 895210,
+      "sha256": "288fbb670262111590612397b5c29e2b94710a9afd2a4a018f7749818cfe8988"
+    },
+    {
+      "path": "war3mapImported\\wos_altair_b.blp",
+      "bytes": 47692,
+      "sha256": "93138614f753196dba0f0b0381f79a99042607bcd5de51dfcd077c5a44acca07"
+    },
+    {
+      "path": "war3mapImported\\wos_Altair_body.blp",
+      "bytes": 178295,
+      "sha256": "35d436b75bec53316cc8cd7f2fbd9b86cf13ee6e6685f43f4152694591091934"
+    },
+    {
+      "path": "war3mapImported\\wos_Altair_Portrait.mdx",
+      "bytes": 895210,
+      "sha256": "288fbb670262111590612397b5c29e2b94710a9afd2a4a018f7749818cfe8988"
+    },
+    {
+      "path": "war3mapImported\\wos_AltairF_BlueSoul.mdx",
+      "bytes": 7855,
+      "sha256": "30a8377420b1d0d705959c9b50cf520689f0c94ec1bee2e17691f56bda766d71"
+    },
+    {
+      "path": "war3mapImported\\wos_AltairSW_Blade.mdx",
+      "bytes": 17465,
+      "sha256": "2bf00b12a7260dac4d6528a97b6138c2756c5a73ae511bb265e08f2d3af6a254"
+    },
+    {
+      "path": "war3mapImported\\wos_az_20200523153-1.mdx",
+      "bytes": 2636,
+      "sha256": "18164445883d49f2c988156cce199aec5e5fc327364b209844d8ed9124d63545"
+    },
+    {
+      "path": "war3mapImported\\wos_az_20200523153-1_0.blp",
+      "bytes": 4188,
+      "sha256": "bf7b7a864a2d1619810f374489a02f9075497adfa4c2ca9a240ee3aaab7217b5"
+    },
+    {
+      "path": "war3mapImported\\wos_az_20200523153-1_1.blp",
+      "bytes": 43133,
+      "sha256": "bb7529caf89dd3ae8537a7359f147a8882cabade6611df1464ced119be2a92b8"
+    },
+    {
+      "path": "war3mapImported\\wos_AZ_flare2b_redorange.blp",
+      "bytes": 14555,
+      "sha256": "d2e43282455250310cef8b20cec8e17466ec14c430d5ba7cb89bfdbcdbd0a352"
+    },
+    {
+      "path": "war3mapImported\\wos_AZ_flare4x4.blp",
+      "bytes": 15190,
+      "sha256": "2f22e43516ce7263e9af8d458fe1c6375a59d702293ba7c4465323482b8b2345"
+    },
+    {
+      "path": "war3mapImported\\wos_AZ_Ribbon14.blp",
+      "bytes": 10437,
+      "sha256": "55fdd13b5fbee0c7fd26b90bbcfa8aa9af396eb9e00dfce02c8ff29daadbec26"
+    },
+    {
+      "path": "war3mapImported\\wos_AZ_sakura3_1.blp",
+      "bytes": 29384,
+      "sha256": "c1b168d89c652d344d14343bdc2ba67f7a0787c0bbdac4c71c98ff0982ec8679"
+    },
+    {
+      "path": "war3mapImported\\wos_AZ_Shockwave32.blp",
+      "bytes": 17648,
+      "sha256": "d40e78de32b742d4edfc9e0a5a7e5dde2db882d892e5a69c2c17e7d4e7f153ba"
+    },
+    {
+      "path": "war3mapImported\\wos_Blossoms.blp",
+      "bytes": 43998,
+      "sha256": "a359dfebc00a2fa6e54ecb334e194f1f64ba01d1bcc197c1afcdec252345b6da"
+    },
+    {
+      "path": "war3mapImported\\wos_blossomsmissile.mdx",
+      "bytes": 6864,
+      "sha256": "39cb4ec813961cb160ef56873bb071126b43ed5db00501f02c8813a92f2124d4"
+    },
+    {
+      "path": "war3mapImported\\wos_blossomsmissile_red.mdx",
+      "bytes": 6872,
+      "sha256": "997f20b4ad59562840af80fdec2d5df054678aca03fda380c93e0e3e53d59e42"
+    },
+    {
+      "path": "war3mapImported\\wos_Bronya_1.mdx",
+      "bytes": 55032,
+      "sha256": "796e3332a0c081d21d651a1f060bcf2bfdca560145c87d861f8250a2d0fd5e2a"
+    },
+    {
+      "path": "war3mapImported\\wos_Cartethyia11.mdx",
+      "bytes": 7527,
+      "sha256": "ac6b82e9643d6a7e3fba79d701a3e3d66c2f4660467344ec0b9a60bd08a05e32"
+    },
+    {
+      "path": "war3mapImported\\wos_eff-yingxiong37.mdx",
+      "bytes": 43250,
+      "sha256": "4e1ff07c7aa29d25bfe5adc60c7973e14763831240eb8ca5e66bf444cb148bc7"
+    },
+    {
+      "path": "war3mapImported\\wos_file00000354.mdx",
+      "bytes": 251790,
+      "sha256": "94ba6b4781f1d54ab761ade99f1026249c758d23db0ba8a8e3066f7e9200c482"
+    },
+    {
+      "path": "war3mapImported\\wos_file00000354_0.blp",
+      "bytes": 77716,
+      "sha256": "241eaa37f8a0f85486fba4cce1648addc112069eac963875ee058b0ec1d275be"
+    },
+    {
+      "path": "war3mapImported\\wos_file00000354_5.blp",
+      "bytes": 65829,
+      "sha256": "9962c2db787eae96a3a2e95361c9e2df5b2feea82361c7a85a90be7c909322ac"
+    },
+    {
+      "path": "war3mapImported\\wos_file00000354_6.blp",
+      "bytes": 84831,
+      "sha256": "6a8dad23040a8b5998371558ac6f98c1f30bab0e183dfa11df2bf35483bb4680"
+    },
+    {
+      "path": "war3mapImported\\wos_file00000354_7.blp",
+      "bytes": 32688,
+      "sha256": "8aaa2820a0f6df40fd6ea046cc563823d3fc58618021e93eebb038c380545e05"
+    },
+    {
+      "path": "war3mapImported\\wos_FreezingRing.mdx",
+      "bytes": 10072,
+      "sha256": "fec594dc58ea8f671edb29ba79b72f7b433abad6c503bae23d703369a5011f1e"
+    },
+    {
+      "path": "war3mapImported\\wos_Mdx_Effect_MirrorImage_White.mdx",
+      "bytes": 7612,
+      "sha256": "85fde9e5ce83df665e3c7956b4a12ea8a62d917bf4a6737d5083dad8c3dd5057"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_anqizhao_01.mdx",
+      "bytes": 29241,
+      "sha256": "e1c7ef615edc069b008e0db18556186a69194d35edb2c9f583cdf7c0ed38f841"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_anqizhao_01_kuosan_qiquan_lanse.blp",
+      "bytes": 19234,
+      "sha256": "d99289f6bdf09e12c72fe248c5b8387458bf8f0b8e7b59b46b8a9eb211997352"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_anqizhao_01_xulie_kuisanqiliu_baise.blp",
+      "bytes": 55700,
+      "sha256": "a63c21a414add83caf90f109881fa4857cd245f96f206c26e99e171b4fbc98c6"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_anqizhao_01_xunhuan_qiliu_lanse.blp",
+      "bytes": 61531,
+      "sha256": "b028603fa5954e2f5e2b374b8adb8a8f8ac6711348cfc35fba4080c3a5c6621f"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_fuyoupao_01_fazhen_kejifazhen_lanse.blp",
+      "bytes": 50176,
+      "sha256": "365711bb1f463d6ce6ff17c00c8697fd92c368661b774ebce339c6711ed9a5bb"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_fuyoupao_01_xunhuan_kejishu_lanse.blp",
+      "bytes": 47842,
+      "sha256": "49b019ee60bdad3663341a9eaec03adec87cb9c07e047857d7f8027697456927"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jinmuxizhihuan_01_xulie_shiziguangli_duocai.blp",
+      "bytes": 22763,
+      "sha256": "ee2ad48820a2332c295731bd14d245451f8f34c29b162bb0b49dee67c676b533"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaolunpan_01_wuqi.blp",
+      "bytes": 45929,
+      "sha256": "458a3778a33cbedc7a99c9276bd9f25b5be32cf13d0f3499f953ed20bfee8407"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaolunpan_01_wuqi_xiaosantietu.blp",
+      "bytes": 56446,
+      "sha256": "8e137b9273314242b13418c3bd881bc3ecd7ff1723e40ac6b9765cbb7afbf616"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaoluopan_02.mdx",
+      "bytes": 163252,
+      "sha256": "c4c3964d6fa7f9815ac2bca32a6d2a2ac5ccc8149e29885cb354fba6999fe5a8"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaoluopan_02_alt.mdx",
+      "bytes": 163252,
+      "sha256": "b8b9cc904d8ac42e657ad1911c0da634251611c48d3d0e47783c0190b1fb914a"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaozhenlie_01.mdx",
+      "bytes": 103199,
+      "sha256": "9427c210c62c4a52fb7374095ddf86d3434ce14c20a2926634566f12268e8775"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaozhenlie_01_danti.mdx",
+      "bytes": 17465,
+      "sha256": "65a33e530e0009e769e2f7c1bafa93879857ae46244d39809aae42b0ab0d447c"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaozhouyu_01.mdx",
+      "bytes": 107067,
+      "sha256": "9a303d5d814c4ed0118d2232de0d814b3de055fca22a0b14297856d274bebbe0"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_jundaozhouyu_01_danti.mdx",
+      "bytes": 22799,
+      "sha256": "ef292b672a74c33f694c931ca2f57ed0e7338e06d2afa42a4b9d0d4cb52839e5"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_mengjingzhixin_01_shiziguang_baise.blp",
+      "bytes": 21819,
+      "sha256": "dfc033e5a15323715b596759e062cb33165e5a8b392be5866efa1d938e04a7a8"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_shumazhan_01.mdx",
+      "bytes": 6081,
+      "sha256": "5bed5cf0e55aa88f3968921885843da05a061011d14fdcbe4d8b5a76bd9258d4"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_shumazhan_01_xulie_xuanzhuanmofang_lanse.blp",
+      "bytes": 45474,
+      "sha256": "62aa15b50e0df931a6f96a6741c31f23f2b3e2fd1074865c02389e1c7cb723f2"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_shumazhan_01_xulie_yiziguang_lanse.blp",
+      "bytes": 31201,
+      "sha256": "a77bcd46f307960e3e746484362b9f66c4320033f0cd7962013b00777e9199e2"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_shumazhan_01_yiziguang_baise.blp",
+      "bytes": 20997,
+      "sha256": "52f973a91f3236fd3d6c0d2cab324dcdb1bf23513c7f9a367a5cdf1ae39c6202"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01 a.mdx",
+      "bytes": 214415,
+      "sha256": "68c0832264316cb9f37c80b3205796691f7327366351593b00c182b3892daea7"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_chunse_lanse.blp",
+      "bytes": 7229,
+      "sha256": "5cf277b8e41fcb0814ce03e98e132312d9c40215dd632bd6d74e7bdc0e32bc04"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_guangzhao_faguang.blp",
+      "bytes": 83238,
+      "sha256": "d59a46fdb77219f13f318f651baf061055a18375fc1ebc2bf56a3a8d824120ea"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_guangzhao_zhuti.blp",
+      "bytes": 43543,
+      "sha256": "bb4ac3293d10334171cf049514e8e45114f5c9483cfdee556f4d9f9e8e08e9a5"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_banyuan_baise.blp",
+      "bytes": 13234,
+      "sha256": "f916b4b070283ab8aafb9ee8c65bd343c2bc0677b321938e54045eb8569e03b8"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_bowen_lanse.blp",
+      "bytes": 16630,
+      "sha256": "fad90fa802945879821e582a9e7262325c1ff87da210acd8dc4d366882a67afb"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_kuosan_guangquan_lanse.blp",
+      "bytes": 26719,
+      "sha256": "627e4e64c2e37c0165f1406d3d013cda52316c88c894cd57ff3b6e72009910f0"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_bolang_huibaise.blp",
+      "bytes": 14090,
+      "sha256": "821ebc10a4609fce0f4446ae72af54fad7decb5a29060dd4639e0914a2bba682"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_shuiwen_huise.blp",
+      "bytes": 60628,
+      "sha256": "dc950bb221c126928cb65c662597bd4ec002414230120f95d760952a23abe6b6"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_01_xunhuan_yunduo_huise.blp",
+      "bytes": 19629,
+      "sha256": "e07a17217ff7225bf38a73aa01d11c38030d1d68c6c126f33be5e3f2af5ff100"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_guangzhao_faguang.blp",
+      "bytes": 91400,
+      "sha256": "3663587849b490f4692ee201d7984ef8abd7e6d94c6b123af26a8e8479301f46"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_guangzhao_zhuti.blp",
+      "bytes": 61903,
+      "sha256": "b5b5c6ba92265bba02a3e1fae34a7d66e34c1aaa5a13bcb4e38b7437adfe0fc1"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_02_kuosan_bowen_baise.blp",
+      "bytes": 26690,
+      "sha256": "6b349338e6378096ee5118d69250ebaf99e42a286d4503027c183add359e29df"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_03_guangzhao_faguang.blp",
+      "bytes": 97665,
+      "sha256": "fd1011bf651d2514fe75363d5379348c387513d5d0f87b102ecc358244ef8a4d"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_03_guangzhao_zhuti.blp",
+      "bytes": 92920,
+      "sha256": "e2318fe3d0708f0dd5c6b37a244de60c1d897ed4afad2c0b325ca1b38bbc743e"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_04_guangzhao_faguang.blp",
+      "bytes": 101420,
+      "sha256": "41f986478fed736680a9ca1ca8d75a05a43ae961ede157a6586c32e0b994d39e"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_04_guangzhao_zhuti.blp",
+      "bytes": 79857,
+      "sha256": "12dd47d8464650ed8f56c356a01080cd2ecc810e7d416a3d66e429e2883cc01f"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_05_guangzhao_faguang.blp",
+      "bytes": 102865,
+      "sha256": "755dfe8f66bc71dd2e38815c74084879f1f023ff9aced680e262dad8f053cf09"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_05_guangzhao_zhuti.blp",
+      "bytes": 107704,
+      "sha256": "b6e50c4656c5ea2bdc2aef2794a304411c4f8242bdd8a9b796c92a7dbcef9b26"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_06_guangzhao_faguang.blp",
+      "bytes": 99448,
+      "sha256": "4df8d12ac221e692a68be3f539da16fb2f9f54340e4a7efd39b63ac5be20be95"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_06_guangzhao_zhuti.blp",
+      "bytes": 84456,
+      "sha256": "25f5427ef74946cd27bd7fb225b08488a24bfbf1b85d6e616a6733d0704500ea"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_07_guangzhao_faguang.blp",
+      "bytes": 85949,
+      "sha256": "1a148ef98f0f3c287590aba69b2c1c927679819992b37bc53a982e8922e32a82"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_07_guangzhao_zhuti.blp",
+      "bytes": 99239,
+      "sha256": "33de93d51a1384f5dba3d020a72813716a543b77a5871331ffe7b18afa400663"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_08_guangzhao_faguang.blp",
+      "bytes": 69820,
+      "sha256": "401875a91bbd6b159e25b8e9d86769edbda9b68b05b062c4410117a6d540514d"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_08_guangzhao_zhuti.blp",
+      "bytes": 64935,
+      "sha256": "64cec50ab96e58d191830191c46aae9b0fc0e9a3949072be07c1210371b43429"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_09_guangzhao_faguang.blp",
+      "bytes": 51998,
+      "sha256": "1cfd4dce22971c46b322eb4a19c83abd56bb4c77cea82081d2d62697d125a685"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_09_guangzhao_zhuti.blp",
+      "bytes": 49823,
+      "sha256": "38f7f42490aa74aab137cdf2542d9b3cae99ed2502fcc505f521fcc8ca1ccb3b"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_10_guangzhao_faguang.blp",
+      "bytes": 24640,
+      "sha256": "fc0ebbf06b454b081c50326709dcae7e7473860606431ff4ce09a5513024ed0d"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_10_guangzhao_zhuti.blp",
+      "bytes": 29514,
+      "sha256": "f64f90330fd3795d62646a9ebfe38d07c07b891ac6fd002b577ddccefa806fe7"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_11_guangzhao_faguang.blp",
+      "bytes": 15995,
+      "sha256": "b2a52f73e5605f0767364504c54947ec23c15b8bcc6eb42ef9bcc43bbebd1682"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_SpaceLaceration_11_guangzhao_zhuti.blp",
+      "bytes": 18275,
+      "sha256": "a77a913bb9acd28d0dddbd74be132c4e00187b0a845b3b3b45fd68041d575939"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_wenyiyunwu_01_luoxuan_qixuan_huibaise.blp",
+      "bytes": 26590,
+      "sha256": "e39276f924f2b123eff3c918784987adaeb661ccfc33f5b7bb73e08b626702c4"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_wenyiyunwu_02_luoxuan_qixuan_huibaise.blp",
+      "bytes": 30347,
+      "sha256": "95074e9507f92a7c0153eb6fb71d07f518a5529cc8482e5c2be3540ee510f8d5"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_wuzhulianguan_01_texiao_jihe_xulie.blp",
+      "bytes": 57793,
+      "sha256": "80fd6dd77a0bc849849af0b8bffebf574ee37769c505f89e114913c7e15b5c3d"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_wuzhulianguan_01_xunhuan_bowen_baise.blp",
+      "bytes": 26131,
+      "sha256": "32b152e3b6547ed9bda001bfeb48b30fa8488ff04985da17704bf21dcbb6dd3e"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_luoxuanlunpan_lanse.blp",
+      "bytes": 35997,
+      "sha256": "2f5ab9ffe29a681e290ff717f543fedf946bd24c31928d72d61ca0915f743bf9"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_sanhuanfazhen_lanse.blp",
+      "bytes": 15814,
+      "sha256": "1f1b97b2a08f967245faa695bc0ef5950bcb484d08983bd88c6b2c52d3929be3"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_fazhen_xinghuan_lanse.blp",
+      "bytes": 32499,
+      "sha256": "238d6ef7c17a337d803cb00329ed676f11c7c3845cccea8e74e3eaca232491cb"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_kuosan_guangquan_baise.blp",
+      "bytes": 27641,
+      "sha256": "152534fa60968bdff1a0857b68bab34292824fb00e2aecc33e8739018bcda7a2"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xulie_bodongfangkuai_lanse.blp",
+      "bytes": 20635,
+      "sha256": "bd940fb1b820aa73f5d9982955916e46d2be21892e22592e0603d66966a30f35"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxiantiao_huise.blp",
+      "bytes": 9985,
+      "sha256": "e506900b654c2866e9f0e445e14d9f41cd69e8800c2ed8922f7ea8061e0a37e2"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxinghuan_lanse.blp",
+      "bytes": 7847,
+      "sha256": "50c59589052c81fc7fc3ca451e3cbf8bfe0b757a5ebbad24068020704329a043"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_duanxuxinghuan_lianglanse.blp",
+      "bytes": 9064,
+      "sha256": "ade449ee9632d55a25b9dcb561f67baf378d217bda7392b771a3bfa6421cb2da"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_xingguichujue_01_xunhuan_guangzhu_lanse.blp",
+      "bytes": 6288,
+      "sha256": "65e9a680eda7bec9791cbaa7ae95607a6afa62fad983209e1f5f78fbc74af98a"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_texiao_zhuilong_01_xulie_dianhu_baise.blp",
+      "bytes": 43038,
+      "sha256": "f70a65c311c08fb4c77d59728e051c6f6783465a4133687bcd7f71530d30d454"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_zaiju_yisitanjianxingjian_01_chunse_lanse.blp",
+      "bytes": 7252,
+      "sha256": "4222ce16b6f7a371db427e0d8125782ec93b5e4c0e516a02cee036b73af88b3a"
+    },
+    {
+      "path": "war3mapImported\\wos_Moon_zhiwu_sailinmu_02_sanxing_xingguang_lanbaise.blp",
+      "bytes": 63698,
+      "sha256": "1527059bbcfe40ecd2b36a41e74dfdc87cdee18c7424f90c19c2ce0f682c6a79"
+    },
+    {
+      "path": "war3mapImported\\wos_portal_divine1.mdx",
+      "bytes": 70977,
+      "sha256": "f10e934597133f2cc880f42568b75a1ec8a29b40f0b07e23b5d43a9466ba9a19"
+    },
+    {
+      "path": "war3mapImported\\wos_white.blp",
+      "bytes": 1500,
+      "sha256": "9c800f151b12381d1f848fa46fe726324bf4d10e3a4c838f2ed4775f1dd3f7f2"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BambooArrow.blp",
+      "bytes": 12786,
+      "sha256": "d0965b19a5b417f7257907f445047cb73ff9ad20de888402ebcf35cbb1ee535e"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BijyudamaZap2.blp",
+      "bytes": 7815,
+      "sha256": "4b7f2ceba57d129a0704c4d18b48a3834ecd62fd1d08f056e5631bc7b615881b"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BlackHole.mdx",
+      "bytes": 10510,
+      "sha256": "2477dc8568fa9f4927204ccb0a544017a1da32db7b1c1d0dde5939aa58266a73"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BlackRockCrack.mdx",
+      "bytes": 6969,
+      "sha256": "ee2de35a53f4f53eb9db68a24b85ebf7841d5daed82fdefed584c55d49a24408"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BlackRockSprint.mdx",
+      "bytes": 33953,
+      "sha256": "2f1015ef38daa59b8b00891fd849128c30e08d92169126950b2994b5ca15658e"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BlackRockSprint1.blp",
+      "bytes": 7925,
+      "sha256": "0195b1dda693f131b26c600fdefcb068c83bba7c602b064cadd8c8a3c3d573d4"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BlackRockSprint1Add.blp",
+      "bytes": 10608,
+      "sha256": "a4301d194be0f4952e47ab1c7d9a90411630a0bea58b864d3833903789d71f27"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BRS.mdx",
+      "bytes": 43675,
+      "sha256": "a9907a07ea2ae2fe66c0d26e5625e572157d1c660668e8cdbac8941cb1fdf1ef"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BRSLaserCannon.mdx",
+      "bytes": 35409,
+      "sha256": "414c2b6abe832e9f3b045ab6ea29ece7a0b3e3dd7249df6c15a306f48d978d41"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_BRSStar.blp",
+      "bytes": 57075,
+      "sha256": "67953ce8984fcd6b226081d7d4675d17fc9ca9a240b5c26272579578df4a61c0"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_ChainsBlue.blp",
+      "bytes": 17154,
+      "sha256": "8bb7d6e92caab304fefd5a9e388286ab787d273395a3208436c3be731563366b"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Chidori2x2.blp",
+      "bytes": 51359,
+      "sha256": "c0089c067208e6045ee530f5be87a6586b1e74cf133953023ea6284e6e9a364a"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Circle4.blp",
+      "bytes": 38793,
+      "sha256": "af7ded11681fa3b70176974b118ce0bc1f6df41cda2a0dc44d1f8a3611307a91"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Circle66.blp",
+      "bytes": 58993,
+      "sha256": "5d7e9e26d99ce17cad26a499f44114c5049bd99f761cb030fea053f58322122b"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Circle99.blp",
+      "bytes": 60506,
+      "sha256": "742799086f4a7b48ce448b4a04d1739efe20454bd4ac16e2dd24fa43a6ebc669"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CircleBlue3.blp",
+      "bytes": 36330,
+      "sha256": "71e4749b07308c218400eca910005203f772bbe4372271f97596928fc3870bac"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CircleBlue4.blp",
+      "bytes": 26007,
+      "sha256": "603b0a5fab5a1f1316ed9684dd6cfb81766e6eb8fe222d04cdb4512d968c46eb"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CrackAoe.blp",
+      "bytes": 19765,
+      "sha256": "86fba5857b9cec6e7aab678983fa3e03d58e47fc7a2e82014f33bbbbe1ee9415"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CrackAoeBlue.blp",
+      "bytes": 23933,
+      "sha256": "a363b143751061d9fa8ee6070f4910f554755def5b72b7ad718325943c1d3cd0"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CrossFlash.blp",
+      "bytes": 30985,
+      "sha256": "2480fdbc95801ea1be893508e29f01b7ca00a06601ea7d692eb6625060e2fc8a"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CrystalSmall22x4.blp",
+      "bytes": 40342,
+      "sha256": "9f3f980ebf37ef85709e76a5b1f9b791b0202858e18ccbd572d1f4b3793ebd62"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_CupidArrow.blp",
+      "bytes": 13173,
+      "sha256": "cd31a9d47385f914ffb5faa03b02f76c775e14bbd8247a48c87351c6e6d42dde"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Flame4x4.blp",
+      "bytes": 24265,
+      "sha256": "f98d628e2775467558a3dfe34e7a73f7f1c4ee15b2a18947fadf4b4efb745ec3"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Glass2x2.blp",
+      "bytes": 45151,
+      "sha256": "6ca8e7ff3bb7706746c11b7c679f229c803c16a9006e91a90e1dcfdb60a85c6d"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Glow3.blp",
+      "bytes": 7923,
+      "sha256": "3fc63debed04a590b1e3cbe05afd41bfd0d37b1116f54b4fa0292290dbc772c8"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_GlowBlue.blp",
+      "bytes": 6862,
+      "sha256": "2e9800083d0a5ca98c7386d6035061be9e5938ab7aa4b979ca23e7c75b1a0213"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Hexegoa4x4.blp",
+      "bytes": 92016,
+      "sha256": "124e76081fe97f1cf5cae303a6c1a01fa74149bec826cb44267fa57ffe93e5c1"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_HiyukiSlash.blp",
+      "bytes": 16633,
+      "sha256": "798a16388f1e7fd40a423ab114561434b03d1dfe4d96ccc159269a6c21f79edf"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_HiyukiSprint.mdx",
+      "bytes": 45265,
+      "sha256": "af2f3736480405793c1fc5abec50f72a49fd3c6db63c49abc9c65ffbe88a2c05"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_IceBlue.blp",
+      "bytes": 15308,
+      "sha256": "67fedb4ea7f01a8316777c769b168ec5798654933f7fc2cab2d11c047328aae6"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_IceRed.blp",
+      "bytes": 15841,
+      "sha256": "01b112b19c6584082968c72ed07aacb6830a16d8548ea3a212c554e1ef29b94a"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Rasengan2.blp",
+      "bytes": 8474,
+      "sha256": "a46e39f2b6d73ac94ddd38c7a1c609ff9e471994ba286c56cf4bff4a16151b25"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Sakura4x4Pink.blp",
+      "bytes": 19594,
+      "sha256": "910001931970c36cf3f99fba50df2d2883aeeecddfceb28df6e70977fddd3148"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Shock3.blp",
+      "bytes": 25629,
+      "sha256": "87badc7a679663b17aa89d206ba7e0deb2a59438b2785f5f341b4c272549b336"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Smoke8x83.blp",
+      "bytes": 102143,
+      "sha256": "d82a12b59bf41ff51ab35e8c54c0ac33d74ad8bc764f115e5605d5868ba8292a"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_SnowFlake4X4.blp",
+      "bytes": 69627,
+      "sha256": "98b88dfa6c500ffa8f10f7caeff1cddccf0ae21ebd7a81beff1651150d13fbae"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_Sprint3.blp",
+      "bytes": 53393,
+      "sha256": "d52bf75d6451f82ca83b36ab00b1c8b66151beb307f9f0508ab613678040beca"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_StarBlue2.blp",
+      "bytes": 20627,
+      "sha256": "2a9faa1dbd7c0572759af975088130eeaf291a81ef862f55cce7af5cd0f6edf2"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_StarBluev.blp",
+      "bytes": 28319,
+      "sha256": "bd46aace3e6eb1464ad490e80ac62fd667e32709459b519d55856525278cc0fe"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_StarPink.blp",
+      "bytes": 19773,
+      "sha256": "35d4b9b600794bfefa87e145196243a296ec79877b4de5840ba424f726fba674"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_TrailTurquoise.blp",
+      "bytes": 32874,
+      "sha256": "10242d4a23ca8404e430e5721f7f01737919ba2498e9d06585ac885d79298993"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_YeShunguangSlash.blp",
+      "bytes": 20710,
+      "sha256": "48d6cccb97bd07900598e275b14ecb2e60decc74db0708f6860531817f105cd1"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_YeShunguangSlash2.blp",
+      "bytes": 10350,
+      "sha256": "358c04d2bf200bd13b86e63a309360ee68be19faee7b040b9accb2f21863bab1"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_ZapLightningBlue1X43.blp",
+      "bytes": 56266,
+      "sha256": "c08ad7d0a609c6bc2c02a171027c2813034be4688e80c5598b2c04a7e4bee084"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_ZapLightningBlue3X42.blp",
+      "bytes": 59792,
+      "sha256": "87fa87c27374f9e6fc181d3b644c30b9028e46d69c9a6d858443198a9da9bf17"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_ZapSmoke2x4.blp",
+      "bytes": 32313,
+      "sha256": "34db0f4d486c3c6842792e81f3b405fe1d254c0e9828a0b21f782fb5b95d24cb"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_ZapSparkBlue.blp",
+      "bytes": 4278,
+      "sha256": "65f4011b3f199fcd590ad42cd41252a3341228aa59e82e4a816ac5e886e5762b"
+    },
+    {
+      "path": "war3mapImported\\wos_YC_ZapSparkBlue2.blp",
+      "bytes": 4327,
+      "sha256": "7f88a6181be9db8d68f42396831c8aa86d382594098b43f9f30c1c24c578cbb7"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_airflow_40_gai.blp",
+      "bytes": 8630,
+      "sha256": "63bf24e9a43dd44e3e337c333988e195ad4dbe81a7401c2c6066afa2740bf53c"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_airflow_40_gai1.blp",
+      "bytes": 8654,
+      "sha256": "43fadf167fb4062b3b8a9e7a45448871a312d6c789d4893a521dbaaae05b2f7c"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_airflow_40_gai2.blp",
+      "bytes": 8629,
+      "sha256": "8e0439cc24155883fa6218a48662f933bbd4ac5b9aa78975825afaff77498454"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_flower.BLP",
+      "bytes": 60240,
+      "sha256": "9023b800e99613a85851297c585542dc032860746b9161d33825f65d536019e1"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_halo_29.blp",
+      "bytes": 34602,
+      "sha256": "6f9c901e38dbf80b590ecb44df6699e810e1e0a22fa5db0f8706594364406c64"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_light_162.BLP",
+      "bytes": 15042,
+      "sha256": "4931400466228d2f2da4acb098d41324ccc7449df6bffaac9efa67647ea86822"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_light_173_gai2.blp",
+      "bytes": 28278,
+      "sha256": "72b02d5c6a4fdf2ed76b1f1fcc281c74f732f72f0ebd88785d3c13618d1d6399"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_light_190.blp",
+      "bytes": 72907,
+      "sha256": "7809d016d72ace4d90c00d9de4a3ec531a0dd66f6ab0c3200581acfbf5016b53"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_light_77.blp",
+      "bytes": 19463,
+      "sha256": "df70f4e9bef99831a94ca067baea35e974899fd5ff67fe789b2a8ffbc4a7f922"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_light_93_gai.blp",
+      "bytes": 22574,
+      "sha256": "884b32c97fcd86920c2744d4e3555b3ad98c6cafe9c824b803f2f4b7fa420579"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_LM_BL_XWXL10.mdx",
+      "bytes": 164471,
+      "sha256": "65c3f559da9c9a356a410ef056287cef0bb62a6c54f8fc8d70c7f137f6a3280b"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_make_19.blp",
+      "bytes": 15647,
+      "sha256": "e93162ce6de9e671722fb08eb4db23b5c5748f3343173defcd0dc4cf02d81383"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_make_19_A.blp",
+      "bytes": 21920,
+      "sha256": "b660aa827f905b4c7c6d456452a4c7054fc4cd8063d1db6de25d209f76ca6159"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_thunder_2_gai.blp",
+      "bytes": 63067,
+      "sha256": "f9b7e5a13f25caa91e25059e194213e4cfa1f9b681ecd08d751343f781bebb5a"
+    },
+    {
+      "path": "war3mapImported\\wos_ZK_YC_danmu.mdx",
+      "bytes": 10289,
+      "sha256": "e3e10596391e7521cbbd6c9bdcff51a1ae8a228cd5f4fcae5c04d50a576fe96c"
+    }
+  ]
+}

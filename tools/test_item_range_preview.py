@@ -62,7 +62,7 @@ class Rules(unittest.TestCase):
         abilities = json.loads((ROOT / 'object-data/abilities.json').read_text(encoding='utf-8-sig'))
         audit = json.loads((ROOT / 'assets/AbilityRange/item-rules.json').read_text(encoding='utf-8'))
         self.assertEqual(set(items), {r['item'] for r in audit})
-        self.assertEqual(198, len(audit))
+        self.assertEqual(205, len(audit))
         for row in audit:
             ids = items[row['item']].get('abilities', '').split(',')
             self.assertEqual([a['id'] for a in row['abilities']], [a for a in ids if a])
@@ -70,7 +70,7 @@ class Rules(unittest.TestCase):
                 self.assertIn(row['ability'], ids)
                 self.assertEqual(abilities[row['ability']].get(row['field'], 0), row['fallback'])
                 self.assertEqual(row['fallback'], self.radius(row['item']))
-        self.assertEqual(50, sum(r['mode'] != 'none' for r in audit))
+        self.assertEqual(56, sum(r["mode"] != "none" for r in audit))
 
 
 class Runtime(TwoRingLifecycle, prior.RangeRuntime):

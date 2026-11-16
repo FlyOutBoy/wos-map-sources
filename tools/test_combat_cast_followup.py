@@ -26,7 +26,8 @@ class CombatCastFollowup(unittest.TestCase):
    DebugUnit=lambda *_:None,DebugUnit2=lambda *_:None,SpellBoolCaster=lambda u:u.life>.405,
    EffectSpawn=vm.effect,ColorEffDummy4=lambda *_:None,GetPlayerId=lambda p:p,GetOwningPlayer=lambda u:u.owner,MouseX={},MouseY={},MouseOn=lambda *_:None,MouseOff=lambda *_:None,
    ColorEffDummy3=lambda e,*_:effects.append(('fade',e)),DestroyEffect=lambda e:effects.append(('destroy',e)),
-   StopSpellUnit=lambda _:stops.append('invul'),StopSpellUnit2=lambda _:stops.append('normal'),NeuvilletteTimer03Release=lambda:None)
+   StopSpellUnit=lambda _:stops.append('invul'),StopSpellUnit2=lambda _:stops.append('normal'),NeuvilletteTimer03Release=lambda:None,
+   hs=None,SH_NEUV_R_CHANNEL=1,SaveBoolean=lambda *_:None,GetHandleId=lambda h:id(h))
   return vm,ns,c,data,effects,stops
  def test_beam_loses_invulnerability_on_launch_and_all_effects_have_single_cleanup(self):
   vm,ns,c,data,effects,stops=self.beam();charge=data.e;hand=data.e3

@@ -57,6 +57,7 @@ endfunction
 function InitTrig_ModeDialog takes nothing returns nothing
 
      set NoDecor_Cond = Condition(function NoDecor_Filter)
+     set DecorAliveCond = Condition(function DecorAlive_Filter) // без него DecorRemove роняет поток вызвавшего
      call CreateKeys()
      call InitCloneVisualCleanup()
 endfunction

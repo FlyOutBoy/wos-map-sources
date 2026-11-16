@@ -507,7 +507,11 @@ library HarribelSpells uses GearSystems
                         call MakeSound("war3mapImported\\Hero_Harribel_W2")
                     endif
                     if r >= r4 then
-                        if SR2(c, td) > 120 then
+                        // 16.11: Harribel and the target in different zones (Kenjaku Prison Realm vs arena), or the next
+                        // step leaves the arena/cage — the dash stops without a hit (a returned prisoner flew back into the cage).
+                        if SR2(c, td) > 120 and (CheckCoordsInRect(gg_rct_Cage, GetUnitX(c), GetUnitY(c)) != CheckCoordsInRect(gg_rct_Cage, GetUnitX(td), GetUnitY(td)) or not PathableCheck(GetUnitX(c) + move * Cos(a), GetUnitY(c) + move * Sin(a))) then
+                            set r = rmax + 1
+                        elseif SR2(c, td) > 120 then
                             call MoveUnit2(c, move, a)
                             if r2 > 0.0 then
                                 set r2 = 0

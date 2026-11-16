@@ -129,6 +129,34 @@ with TEST zero-mana balance or copy the TEST archive/import list. For a brand-ne
 hero, object/assets and custom CastCheck/tooltip hooks must be prepared first,
 as in the Hero Transfer procedure below. Frostnova already has those code hooks.
 
+## Altair W in TEST
+
+A167 applies B076 to the allied target for 3–7 seconds. DmgSys consumes
+B076 on the first blockable enemy damage event of at least 100. A168
+applies B077 to the enemy for the same duration. Both native buffs own
+their target art. The active Altair TEST profile uses Starts_Copy for
+the Shielded title because its minimal startup skips MAIN Starts.
+When changing this path, verify the timer and damage hook in the packed
+war3map.j and the buff bindings and duration in the packed object data.
+
+## Altair Sword Storm, Factor Mimic, and Spinning Swords in TEST
+
+SW (A126) creates seven blades in one cast. The shared Altair tick advances
+the effect array directly, testing units and destructibles on each blade's
+path and revealing that path. Each blade owns its hit history. The dedicated
+blade import keeps the Stand animation visible from the first frame.
+
+R creates all copies on the same tick and launches them together after the
+portal wind-up. It checks the swept path of every copy on each flight tick. Heavy
+copies keep captured enemies with them until impact, with one carrier per
+enemy. Contact damage applies once per volley. The minimum capture radius
+is 475 and the minimum explosion radius is 450.
+
+SE (A127) uses one visual ring at height 100 for stacks 1–2, two rings at
+140 and 85 for stacks 3–4, and three at 70, 135, and 180 for stacks 5–6.
+Each ring keeps its starting yaw and animation speed as stacks increase.
+The area damage runs once per pulse, with Stampede Missile Death on hit.
+
 ## Frostnova profile (2026-10-20)
 
 Current release contract (2026-10-24): Q/W add 50/100 flat magic damage.

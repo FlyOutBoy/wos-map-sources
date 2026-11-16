@@ -53,7 +53,8 @@ library NeuvilletteSpells initializer InitNeuvilletteSpells uses GearSystems
         real NeuvilletteR_DamageIntBase = 4.0
         real NeuvilletteR_DamageIntStep = 1.0
         real NeuvilletteR_DamageAoe = 375.0
-        real NeuvilletteR_PushRange = 120.0
+        real NeuvilletteR_PushRange = 168.0 // 15.11: +40% (было 120)
+        real NeuvilletteR_ChannelResist = 50.0 // % сопротивления любому урону, пока бьёт струя (фаза check = 1)
         real NeuvilletteR_PushDuration = 0.30
         real NeuvilletteR_CastTime = 0.51
         real NeuvilletteR_Duration = 1.50
@@ -629,6 +630,7 @@ library NeuvilletteSpells initializer InitNeuvilletteSpells uses GearSystems
                             set check = 1
                             set r = 0.0
                             set rmax = NeuvilletteR_Duration
+                            call SaveBoolean(hs, GetHandleId(c), SH_NEUV_R_CHANNEL, true) // NeuvilletteR_ChannelResist в DamageCheck
                             set r5 = 10.0
                             call SetUnitTimeScale(c, 0.0)
 
@@ -734,6 +736,9 @@ library NeuvilletteSpells initializer InitNeuvilletteSpells uses GearSystems
                     endif
                     if e2 != null then
                         call ColorEffDummy3(e2, 0, 255, 255, 255, 0.3)
+                    endif
+                    if c != null then
+                        call SaveBoolean(hs, GetHandleId(c), SH_NEUV_R_CHANNEL, false)
                     endif
                     if c != null and GetUnitTypeId(c) != 0 then
                         if NeuvilletteR_IsInvul and check == 0 then

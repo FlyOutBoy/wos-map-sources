@@ -368,7 +368,7 @@ class FollowupRuntime(unittest.TestCase):
         vm = JassState(functions(source('WOS_Start/ShowCD.j'), 'AHUI_RequirementLocked', 'AHUI_PassiveLocked'))
         hero = vm.unit(owner=0); other = vm.unit(owner=1)
         vm.g.update(RaidenF_ID=10, TakeshiG_ID=20, Raiden_F_Dummy=None,
-            AHUI_SLOT_F=5, AHUI_LevelData={(10, 1): 1},
+            AHUI_SLOT_F=5, HeroSkillLevelData={(10, 1): 1},
             HaveSavedInteger=lambda table,p,k: (p,k) in table)
         self.assertTrue(vm.run('AHUI_RequirementLocked', (hero, 10)))
         vm.g['Raiden_F_Dummy'] = other
