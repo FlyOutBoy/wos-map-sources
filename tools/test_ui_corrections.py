@@ -161,24 +161,40 @@ class TimersAndRounds(unittest.TestCase):
         for base,range_ in [(100,350),(100,400),(200,500)]:
             self.assertIn(f'GroupDmgEff(source, x, y, {range_}, {base}.00 + IMaxBJ(0, GetEnvironmentRoundNumber() - 1) * 25.00',decor)
             self.assertIn(f'WUI_InfoCurrentDamage({base}, 25)',info)
-        for base in [200,400]:
-            self.assertIn(f'{base}.00 + IMaxBJ(0, GetEnvironmentRoundNumber() - 1) * 50.00',train)
-            self.assertIn(f'WUI_InfoCurrentDamage({base}, 50)',info)
+        for base in ('TRAIN_PUSH_BASE_DAMAGE','TRAIN_EXPLOSION_BASE_DAMAGE'):
+            self.assertIn(f'{base} + IMaxBJ(0, GetEnvironmentRoundNumber() - 1) * TRAIN_DAMAGE_PER_ROUND',train)
+            self.assertIn(f'WUI_InfoCurrentDamage({base}, TRAIN_DAMAGE_PER_ROUND)',info)
         self.assertIn('WUI_InfoCurrentDamage(0, 25)',info)
+    def test_game_info_groups_elements_combos_cores_and_round_help(self):
+        text=source('WOS_Start/WOSUI.j')
+        show=text.split('function WUI_InfoShowPage takes',1)[1].split('endfunction',1)[0]
+        pages=re.split(r'^    (?:if WUI_InfoPage == 0 then|elseif WUI_InfoPage == [1-3] then|else)$',show,flags=re.M)[1:]
+        self.assertIn('constant integer WUI_INFO_PAGES = 5',text)
+        self.assertEqual(['ELEMENTS','ELEMENT COMBOS','DENDRO CORES','DESTRUCTIBLE DECOR','ROUND END'],
+                         [re.search(r'WUI_GOLD \+ "([^|]+)\|r"',page)[1] for page in pages])
+        self.assertEqual(['101','102','103','112'],re.findall(r'WUI_InfoSourceIcon\(-(\d+)\)',pages[0]))
+        self.assertEqual(['104','105','106','113','114','115'],re.findall(r'WUI_InfoSourceIcon\(-(\d+)\)',pages[1]))
+        self.assertIn('Core limit',pages[2])
+        self.assertEqual([[str(i) for i in range(count)] for count in (6,6,4,4,4)],
+                         [re.findall(r'call WUI_InfoRow\((\d+),',page) for page in pages])
+
     def test_game_info_snapshots_once_at_round_start_not_during_timer_ticks(self):
         vm=ui.load_source('WOSUI.j');calls=[]
         vm.g['GetEnvironmentRoundNumber']=lambda:max(1,vm.g['CurrentRound'])
         def refresh():
             calls.append(vm.g['CurrentRound'])
-        vm.g.update(WUI_FeedText=defaultdict(lambda:None),WUI_InfoPanel='info',WUI_InfoOpen=True,WUI_InfoPage=2,WUI_InfoRoundSnapshot=1,CurrentRound=2,WUI_InfoShowPage=refresh)
+        vm.g.update(WUI_FeedText=defaultdict(lambda:None),WUI_InfoPanel='info',WUI_InfoOpen=True,WUI_InfoPage=3,WUI_InfoRoundSnapshot=1,CurrentRound=2,WUI_InfoShowPage=refresh)
         vm.run('WUI_FeedTick');self.assertFalse(calls)
         vm.run('WUI_GameInfoRoundStart');vm.run('WUI_GameInfoRoundStart');self.assertEqual([2],calls)
         self.assertEqual(2,vm.g['WUI_InfoRoundSnapshot'])
         vm.g['CurrentRound']=3;vm.run('WUI_FeedTick');self.assertEqual([2],calls)
         self.assertEqual(2,vm.g['WUI_InfoRoundSnapshot'])
+        vm.g['WUI_InfoPage']=4
         vm.run('WUI_GameInfoRoundStart');self.assertEqual([2,3],calls)
-        vm.g.update(WUI_InfoOpen=False,CurrentRound=4);vm.run('WUI_GameInfoRoundStart')
-        self.assertEqual([2,3],calls);self.assertEqual(4,vm.g['WUI_InfoRoundSnapshot'])
+        vm.g.update(WUI_InfoPage=2,CurrentRound=4);vm.run('WUI_GameInfoRoundStart')
+        self.assertEqual([2,3],calls)
+        vm.g.update(WUI_InfoOpen=False,CurrentRound=5);vm.run('WUI_GameInfoRoundStart')
+        self.assertEqual([2,3],calls);self.assertEqual(5,vm.g['WUI_InfoRoundSnapshot'])
         s=source('WOS_Start/WoS_Pick_Init.j')
         self.assertEqual(1,s.count('call WUI_GameInfoRoundStart()'))
         self.assertIn('set CondArena = 1\n                call WUI_GameInfoRoundStart()',s)
@@ -221,9 +237,9 @@ class Resources(unittest.TestCase):
         self.assertEqual((.012/.4,.006/.4,.104/.4,.011/.4),caption[2:])
     def test_cast_and_guide_assets_are_project_owned_and_skin_uses_new_cursor(self):
         from install_wos_ui_assets import ASSET_NAMES,SKIN_VALUES
-        self.assertEqual(r'UI\WOS\cast-range-red.tga',SKIN_VALUES['PlacementCursor'])
+        self.assertEqual(r'UI\WOS\cast-range-red.blp',SKIN_VALUES['PlacementCursor'])
         for asset in ['cast-range-red','help-arrow-up','help-arrow-down','wos-app-link']:
-            self.assertIn(asset,ASSET_NAMES);self.assertTrue((ROOT/f'assets/UI/WOS/{asset}.tga').is_file())
+            self.assertIn(asset,ASSET_NAMES);self.assertTrue((ROOT/f'assets/UI/WOS/{asset}.blp').is_file())
     def test_all_new_meter_titles_are_human_object_names(self):
         for p in (ROOT/'triggers/Heroes').rglob('*.j'):
             for title in re.findall(r'WUI_Hero(?:Progress|Duration)\([^,]+,[^,]+,\s*"([^"]+)"',p.read_text(encoding='utf-8-sig')):

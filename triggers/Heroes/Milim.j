@@ -98,7 +98,7 @@ library MilimSpells uses GearSystems, WOSUI
         real MilimW_DamageAoe = 600
         real MilimW_PushRange = 300
         real MilimW_PushTime = 0.24
-        real MilimW2_DamageAoe = 900
+        real MilimW2_DamageAoe = 800
         integer MilimW2_Slow = 40
         integer MilimW2_SlowDuration = 2
         real MilimW2_TightRange = 50
@@ -130,7 +130,7 @@ library MilimSpells uses GearSystems, WOSUI
 //---------------T2 ability-----------------------------------------------------
         integer MilimT2_ID = 'A0HM' //
         real MilimT2_ThresholdAgiBonus = 1.00 // +Agi x per passive (G) threshold reached
-        real MilimT2_DamageAgiBase = 12 // overall
+        real MilimT2_DamageAgiBase = 11 // overall
         real MilimT2_DamageAoe = 550 // 
         real MilimT2_DamageAoeBonus = 115 // 12.11: flat radius added to the beam cone so damage matches the visual
         integer MilimT2_Slow = 90 // Caused slow %

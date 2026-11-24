@@ -117,6 +117,7 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
         real PatriotR2_DamageAgiBase = 0.50
         real PatriotR2_DamageAgiStep = 0.25
         real PatriotR_CastTime = 0.30
+        real PatriotER_CastTime = 0.45
         real PatriotR_Duration = 2.10
         boolean PatriotR_IsInvul = false
         real PatriotR_DecorDamage = 50.0
@@ -551,7 +552,12 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
                     endif
                 endif
 
-                if remove then
+                // 24.11: interrupted before the throw (stun/death in the 0.6 s cast) — the spear
+                // was never spawned; skip the explosion (it ran at 0,0 on null effects).
+                if remove and e == null then
+                    set k3 = -1
+                endif
+                if remove and k3 != -1 then
                     set x = GetEffX(e)
                     set y = GetEffY(e)
                     call DecorRemove(c, x, y, aoe, PatriotQ_DecorExpDamage)
@@ -597,7 +603,9 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
                     call BlzSetSpecialEffectHeight(e, 25.0)
                     call ColorEffDummy3(e, 1.0, 255, 255, 255, 0.30)
                     call BlzSetSpecialEffectTimeScale(e, 1.15)
+                endif
 
+                if remove then
                     if g != null then
                         call DestroyGroup(g)
                     endif
@@ -1004,6 +1012,7 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
         effect array ee [40]
         real a
         real rmax
+        real castTime
 
         public static method Loop_PatriotR takes nothing returns nothing
             local integer i = 0
@@ -1023,7 +1032,7 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
                 else
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     if check == 0 then
-                        if r > PatriotR_CastTime then
+                        if r >= castTime then
                             set r5 = r5 + move
                             if r5 > r7 or LoadInteger(hs, GetHandleId(c), SH_R_ACT) == 1 then
                                 set r = 0.0
@@ -1220,8 +1229,11 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
             set dmg = GetHeroAgi(c, true) * (PatriotR_DamageAgiBase + (PatriotR_DamageAgiStep * (level - 1)))
             set dmg2 = GetHeroAgi(c, true) * (PatriotR2_DamageAgiBase + (PatriotR2_DamageAgiStep * (level - 1)))
             set rmax = 3.0
+            set castTime = PatriotR_CastTime + 0.03
 
             if LoadInteger(hs, GetHandleId(c), SH_PATRIOT_E) == 1 then
+                set castTime = PatriotER_CastTime
+                call EffectSpawn2("Abilities\\Spells\\Human\\Flare\\FlareCaster.mdl", NewX, NewY, 0.0, 1.0, 1.2, 0.0, castTime)
                 // Стойка Сокрушения: спавн СТРОГО в точке клика курсора
                 set xxx = NewX
                 set yyy = NewY

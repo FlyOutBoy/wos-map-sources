@@ -115,6 +115,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 1,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 1,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -186,6 +212,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 2,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -254,6 +293,19 @@
           },
           "field_id": "fta0",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 3,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -1187,6 +1239,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 14,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -2116,6 +2181,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 26,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -2187,6 +2265,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 27,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -2242,6 +2333,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 28,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 28,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -3009,6 +3126,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 39,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 39,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -4795,6 +4938,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 61,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 61,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -4863,6 +5032,32 @@
           },
           "field_id": "fnsf",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 62,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 62,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -6719,6 +6914,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 85,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -7671,6 +7879,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 98,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 98,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -7911,6 +8145,19 @@
             "modification_index": 2
           },
           "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 101,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
           "type": "string",
           "level": null,
           "variation": null,
@@ -8274,6 +8521,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 106,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 106,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -9019,6 +9292,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 116,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 116,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -9292,6 +9591,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 120,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 120,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -9489,6 +9814,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 123,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 123,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -9547,6 +9898,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 124,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 124,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -9602,6 +9979,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 125,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 125,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -10571,6 +10974,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 139,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -10630,6 +11046,19 @@
             "modification_index": 2
           },
           "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 140,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
           "type": "string",
           "level": null,
           "variation": null,
@@ -10697,6 +11126,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 141,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -10756,6 +11198,19 @@
             "modification_index": 2
           },
           "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 142,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
           "type": "string",
           "level": null,
           "variation": null,
@@ -10823,6 +11278,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 143,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -10882,6 +11350,19 @@
             "modification_index": 2
           },
           "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 144,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
           "type": "string",
           "level": null,
           "variation": null,
@@ -10949,6 +11430,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 145,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -11008,6 +11502,19 @@
             "modification_index": 2
           },
           "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 146,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
           "type": "string",
           "level": null,
           "variation": null,
@@ -11075,6 +11582,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 147,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -11138,6 +11658,19 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 148,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -11193,6 +11726,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 149,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 149,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -11254,6 +11813,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 150,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 150,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -11309,6 +11894,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 151,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 151,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -11428,6 +12039,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 153,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 153,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -11483,6 +12120,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 154,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 154,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -11602,6 +12265,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 156,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 156,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -11715,6 +12404,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 158,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 158,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -12401,6 +13116,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 167,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 167,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -12461,6 +13202,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 168,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 168,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -12527,6 +13294,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 169,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 169,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -12587,6 +13380,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 170,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 170,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -12653,6 +13472,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 171,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 171,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -12713,6 +13558,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 172,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 172,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -12779,6 +13650,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 173,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 173,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -12839,6 +13736,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 174,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 174,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -12905,6 +13828,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 175,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 175,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -12965,6 +13914,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 176,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 176,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -13031,6 +14006,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 177,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 177,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -13091,6 +14092,32 @@
           },
           "field_id": "ftat",
           "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 178,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 178,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
           "level": null,
           "variation": null,
           "data_pointer": null
@@ -13630,6 +14657,32 @@
           "level": null,
           "variation": null,
           "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 183,
+            "modification_index": 5
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 183,
+            "modification_index": 6
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
         }
       }
     },
@@ -13828,6 +14881,814 @@
             "modification_index": 0
           },
           "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B080": {
+      "base_id": "BHds",
+      "name_source": null,
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 190,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 190,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 190,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 190,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 190,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 190,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B081": {
+      "base_id": "BHds",
+      "name_source": null,
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 191,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 191,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 191,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 191,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 191,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 191,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B082": {
+      "base_id": "BHds",
+      "name_source": null,
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 192,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 192,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 192,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 192,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 192,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 192,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B083": {
+      "base_id": "BHds",
+      "name_source": null,
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 193,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 193,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 193,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 193,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 193,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 193,
+            "modification_index": 4
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B084": {
+      "base_id": "BHds",
+      "name_source": {
+        "file": "war3mapSkin.w3h",
+        "group": "custom_objects",
+        "object_index": 194,
+        "modification_index": 4
+      },
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "editor_suffix": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 7
+          },
+          "field_id": "fnsf",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachment_point_1": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 6
+          },
+          "field_id": "fta0",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_attachments": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 194,
+            "modification_index": 5
+          },
+          "field_id": "ftac",
+          "type": "int",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B085": {
+      "base_id": "Binf",
+      "name_source": {
+        "file": "war3mapSkin.w3h",
+        "group": "custom_objects",
+        "object_index": 195,
+        "modification_index": 0
+      },
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 195,
+            "modification_index": 1
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 195,
+            "modification_index": 2
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 195,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 195,
+            "modification_index": 4
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "editor_suffix": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 195,
+            "modification_index": 5
+          },
+          "field_id": "fnsf",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 195,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B086": {
+      "base_id": "Binf",
+      "name_source": {
+        "file": "war3mapSkin.w3h",
+        "group": "custom_objects",
+        "object_index": 196,
+        "modification_index": 0
+      },
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 196,
+            "modification_index": 1
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 196,
+            "modification_index": 2
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 196,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 196,
+            "modification_index": 4
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "editor_suffix": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 196,
+            "modification_index": 5
+          },
+          "field_id": "fnsf",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "race": {
+          "source": {
+            "file": "war3map.w3h",
+            "group": "custom_objects",
+            "object_index": 196,
+            "modification_index": 0
+          },
+          "field_id": "frac",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B087": {
+      "base_id": "Binf",
+      "name_source": {
+        "file": "war3mapSkin.w3h",
+        "group": "custom_objects",
+        "object_index": 197,
+        "modification_index": 0
+      },
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 197,
+            "modification_index": 1
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 197,
+            "modification_index": 2
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 197,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 197,
+            "modification_index": 4
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B088": {
+      "base_id": "BHds",
+      "name_source": null,
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 198,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 198,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 198,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 198,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        }
+      }
+    },
+    "B089": {
+      "base_id": "BHds",
+      "name_source": null,
+      "fields": {
+        "tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 199,
+            "modification_index": 0
+          },
+          "field_id": "ftip",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "extended_tooltip": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 199,
+            "modification_index": 1
+          },
+          "field_id": "fube",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 199,
+            "modification_index": 3
+          },
+          "field_id": "fart",
+          "type": "string",
+          "level": null,
+          "variation": null,
+          "data_pointer": null
+        },
+        "target_art": {
+          "source": {
+            "file": "war3mapSkin.w3h",
+            "group": "custom_objects",
+            "object_index": 199,
+            "modification_index": 2
+          },
+          "field_id": "ftat",
           "type": "string",
           "level": null,
           "variation": null,

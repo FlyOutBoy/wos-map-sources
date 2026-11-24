@@ -2,7 +2,7 @@ globals
     hashtable ItemCache = InitHashtable()
 endglobals
 function debugcditem takes integer i returns boolean 
-return i == 'I012' or i == 'I01P' or i == 'I01O' or i == 'I01Q' or i == 'I00M' or i == 'I00X' or i == 'I00L' or i == 'I01I' or i == 'I00H' or i == 'I020' or i == 'I023' or i == 'I024'
+return i == 'I012' or i == 'I01P' or i == 'I01O' or i == 'I01Q' or i == 'I00M' or i == 'I00X' or i == 'I00L' or i == 'I01I' or i == MihawkEvolved_ID or i == 'I00H' or i == BlackHeartEvolved_ID or i == ItachiSetEvolved_ID or i == RaikageHatEvolved_ID or i == 'I020' or i == 'I023' or i == 'I024'
 endfunction
 
 // Item class Purchasable is the project's Agility catalogue class.
@@ -46,6 +46,10 @@ function RefreshItemCache takes unit u returns nothing
 
         if it != null then
             call SaveBoolean(ItemCache,unitHid,GetItemTypeId(it),true)
+            if GetItemTypeId(it) == DreamsOfWisdom_ID then
+                call SetItemCharges(it, DreamsOfWisdom_Stacks(u))
+            endif
+            call GearStackItemCharges(u, it)
             call Toji_FreeAgilityItem(u, it)
         endif
 
@@ -77,14 +81,17 @@ endif
 if i == 'I00L' then 
 set id = 'A01D'
 endif
-if i == 'I01I' then 
+if i == 'I01I' or i == MihawkEvolved_ID then 
 set id = 'A07E'
 endif
-if i == 'I01I' then 
-set id = 'A07E'
-endif
-if i == 'I00H' then 
+if i == 'I00H' or i == BlackHeartEvolved_ID then
 set id = 'A01I'
+endif
+if i == ItachiSetEvolved_ID then
+set id = ItachiSetEvolved_CD_ID
+endif
+if i == RaikageHatEvolved_ID then
+set id = RaikageHatEvolved_CD_ID
 endif
 if i == 'I020' then 
 set id = 'A09U'
@@ -97,6 +104,57 @@ set id = 'A0BZ'
 endif
 return id
 endfunction
+// Match the shop's exclusive item classes. As with the mobility group, the
+// earliest inventory slot stays equipped and later slots use the normal sale.
+function ItemEnter_SellClassConflicts takes unit u, integer id returns nothing
+    local integer family = ShopInventoryConflictClass(id)
+    local integer slot = 0
+    local boolean kept = false
+    local boolean notified = false
+    local item carried
+    if family == 0 then
+        return
+    endif
+    loop
+        exitwhen slot >= 6
+        set carried = UnitItemInSlot(u, slot)
+        if ShopInventoryConflictClass(GetItemTypeId(carried)) == family then
+            if kept then
+                if not notified then
+                    call DisplayTimedTextToPlayer(GetOwningPlayer(u), 0, 0, 3, "|c00F20000You can't own more than one item of the same type!|r")
+                    set notified = true
+                endif
+                call AutoSellConflictingItem(u, carried)
+            else
+                set kept = true
+            endif
+        endif
+        set slot = slot + 1
+    endloop
+    set carried = null
+endfunction
+
+// Defensive set (ShopIsDefensiveSetItem): dropping and picking up must not bypass the
+// shop limit, so the picked-up item over SHOP_DEFENSIVE_SET_MAX is sold back.
+function ItemEnter_SellDefensiveSetExtra takes unit u, item picked returns nothing
+    local integer slot = 0
+    local integer count = 0
+    if not ShopIsDefensiveSetItem(GetItemTypeId(picked)) then
+        return
+    endif
+    loop
+        exitwhen slot >= 6
+        if ShopIsDefensiveSetItem(GetItemTypeId(UnitItemInSlot(u, slot))) then
+            set count = count + 1
+        endif
+        set slot = slot + 1
+    endloop
+    if count > SHOP_DEFENSIVE_SET_MAX then
+        call DisplayTimedTextToPlayer(GetOwningPlayer(u), 0, 0, 3, "|c00F20000Defensive set: you can carry at most " + I2S(SHOP_DEFENSIVE_SET_MAX) + " of these items!|r")
+        call AutoSellConflictingItem(u, picked)
+    endif
+endfunction
+
 function Trig_ItemEnter_Actions takes nothing returns nothing
 local unit c = GetTriggerUnit()
 local item ti = GetManipulatedItem()
@@ -119,6 +177,9 @@ if id == 'I04D' and i < 10 and c == Hero[i] then
     set c = null
     set ti = null
     return
+endif
+if id == DreamsOfWisdom_ID then
+    call AddMpRegen(c, 3, true)
 endif
 if id == 'I00C' then
 call AddHpRegen(c,5,true) 
@@ -171,7 +232,8 @@ endif
 if id == 'I01B' then
 endif
 if id == 'I011' then
-call AddHpRegen(c,15,true) 
+call AddHpRegen(c,15,true)
+call AddMpRegen(c, 5, true)
 endif
 if id == 'I020' then
 call AddHpRegen(c,15,true) 
@@ -180,10 +242,12 @@ if id == 'I021' then
 //call AddMpRegen(c,4,true) 
 endif
 if id == 'I024' then
-call AddHpRegen(c,15,true) 
+call AddHpRegen(c,15,true)
+call AddMpRegen(c, 5, true)
 endif
 if id == 'I025' then
-call AddHpRegen(c,15,true) 
+call AddHpRegen(c,15,true)
+call AddMpRegen(c, 5, true)
 endif
 if id == 'I00D' then
 call AddMpRegen(c,2,true) 
@@ -296,7 +360,6 @@ endif
 // Вызов идёт после проверки владельца: отклонённый чужой предмет не считается.
 //call SaveSystem_OnItemAcquired(c, ti)
 call IsItemInInventory4(c,id)
-call IsItemInInventory42(c,'I01Q','I01Y','I01X')
 call IsItemInInventory42(c,'I024','I025','ZZZZ')
 call IsItemInInventory42(c,'I00E','I00O','I01N')
 call IsItemInInventory42(c,IncursioEvolved_ID,UraharaSetEvolved_ID,HiraishinEvolved_ID)
@@ -318,12 +381,10 @@ call IsItemInInventory42(c,'I00Z',NaofumiShieldEvolved_ID,'ZZZZ')
 call IsItemInInventory42(c,'I012',FairyTailEvolved_ID,'ZZZZ')
 call IsItemInInventory42(c,'I02H',YataMirrorEvolved_ID,'ZZZZ')
 call IsItemInInventory42(c,'I040',PhilosopherEvolved_ID,'ZZZZ')
-call IsItemInInventory42(c,RyujinJakkaEvolved_ID,NejibanaEvolved_ID,GonryomaruEvolved_ID)
-call IsItemInInventory42(c,'I01Q',NejibanaEvolved_ID,GonryomaruEvolved_ID)
-call IsItemInInventory42(c,'I01X',RyujinJakkaEvolved_ID,GonryomaruEvolved_ID)
-call IsItemInInventory42(c,'I01Y',RyujinJakkaEvolved_ID,NejibanaEvolved_ID)
 call IsItemInInventory42(c,'I02T','I03F','I03E')
 call IsItemInInventory42(c,KusanagiFire_ID,KusanagiWater_ID,KusanagiElectro_ID) // one elemental Kusanagi
+call ItemEnter_SellClassConflicts(c, id)
+call ItemEnter_SellDefensiveSetExtra(c, ti)
 
  call AddAinzItemGoldCost(c, ti)
 endif

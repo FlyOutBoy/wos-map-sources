@@ -56,6 +56,7 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         real AstaQ2_Damage2StaticStep = 0.0
         real AstaQ2_DamageAoe = 350.0
         real AstaQ2_DamageAoe2 = 450.0
+        constant real AstaQ2_ExplosionDamageFactor = 0.75
         real AstaQ2_RangeBase = 1350.0
         real AstaQ2_RangeStep = 120.0
         real AstaQ2_CastTime = 0.60
@@ -573,7 +574,7 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
                         if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, g2) then
                             call GroupAddUnit(g2, u)
                             call DamageSource('A0DS')
-                            call dmgphys(c, u, dmg)
+                            call dmgphys(c, u, dmg * AstaQ2_ExplosionDamageFactor)
                             set r = rmax
                             if check2 == 0 then
                                 call MUE(u, 250, 0.3, GAngle3(x, y, u))

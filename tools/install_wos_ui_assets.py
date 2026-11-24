@@ -52,13 +52,18 @@ ASSET_NAMES.add('rank-gold')
 ASSET_NAMES.add('glyph-hero-lock')
 ASSET_NAMES.update(['glyph-minimap-icons', 'glyph-minimap-dots'])  # tools/build_minimap_mode_glyphs.py
 ASSET_NAMES.update(['glyph-pause-stock-off', 'glyph-pause-stock-on', 'ability-pause-black'])  # tools/build_ability_pause_glyphs.py
-ASSET_NAMES.add('silence-label')
+ASSET_NAMES.update(['silence-label', 'discord-qr'])
 ASSET_NAMES.update(['autobuy-on', 'autobuy-off'])  # tools/build_autobuy_fills.py
 CONSOLE_MODEL = 'UI/WOS/empty-clock.mdx'
+CURSOR_MODEL = 'UI/Cursor/HumanCursor.mdx'
+CURSOR_RESOURCES = (CURSOR_MODEL, 'war3mapImported/WOS2_Cursor.blp',
+                    'war3mapImported/WOS2_CursorRibbon.blp', 'war3mapImported/WOS2_CursorTarget.blp',
+                    'war3mapImported/WOS2_CursorShimmer.blp', 'war3mapImported/WOS2_CursorSpark.blp')
 FRAME_RESOURCES = ['UI/WOS/WOSHUD.fdf', 'UI/WOS/WOSHUD.toc', 'UI/WOS/Music.fdf', 'UI/WOS/Music.toc', 'UI/WOS/Charges.fdf', 'UI/WOS/Charges.toc', 'UI/WOS/WOSControls.fdf', 'UI/WOS/Templates.toc']
 BLANK_TEXTURE = r'UI\Widgets\EscMenu\Human\blank-background.blp'
 EMPTY_ICON = r'UI\WOS\empty.tga'
 SKIN_VALUES = {f'ConsoleTexture{i:02}': BLANK_TEXTURE for i in range(1, 7)}
+SKIN_VALUES['Cursor'] = CURSOR_MODEL.replace('/', '\\')
 SKIN_VALUES.update(PlacementCursor=r'UI\WOS\cast-range-red.blp',
                    ConsoleTexture05Overlay=BLANK_TEXTURE, ConsoleTexture06Overlay=BLANK_TEXTURE,
                    ConsoleInventoryCoverTexture=BLANK_TEXTURE,
@@ -220,9 +225,10 @@ def install_frame_resources(map_dir):
         offset = end + 1
     if version not in (1, 2) or offset != len(original):
         raise ValueError('Invalid imports; frame installation stopped')
-    changed = [name for name in FRAME_RESOURCES if not (map_dir / name).exists()
+    resources = (*FRAME_RESOURCES, *CURSOR_RESOURCES)
+    changed = [name for name in resources if not (map_dir / name).exists()
                or (map_dir / name).read_bytes() != (ROOT / 'assets' / name).read_bytes()]
-    additions = [name for name in FRAME_RESOURCES if name.casefold() not in registered]
+    additions = [name for name in resources if name.casefold() not in registered]
     if not changed and not additions:
         return
     backup = ROOT / 'backups/ui-redesign/frames' / datetime.now().strftime('%Y%m%d-%H%M%S-%f')

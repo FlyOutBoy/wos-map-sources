@@ -65,6 +65,19 @@ set MaxHeroes = MaxHeroes + 1
     call UnitAddAbility(Hero_ID0_Dummy[n], FrostnovaT_ID)
     call UnitAddAbility(Hero_ID0_Dummy[n], FrostnovaF_ID)
     endif
+    // HERO TRANSFER: Nahida / BuildsForChars
+    set n = 4
+    set MaxHeroes = MaxHeroes + 1
+    set Hero_ID0[n] = Nahida_ID // Nahida
+    set Hero_ID0_Dummy[n] = CreateUnit(Player(12), Hero_ID0[n], GetRectCenterX(gg_rct_Test), GetRectCenterY(gg_rct_Test), 0)
+    call ShowUnit(Hero_ID0_Dummy[n], false)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaQ_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaW_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaE_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaR_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaT_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaF_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], NahidaG_ID)
 //=========Bleach==============
     set n = 0
 set MaxHeroes = MaxHeroes + 1

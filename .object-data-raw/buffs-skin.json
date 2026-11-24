@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3h",
-  "source_sha256": "dda4950f0bcfacf7efb2fc2d40e5b38a6acfc16d52c17a8377841e1dbeb1b2d8",
+  "source_sha256": "26184017e22facb6d4d2facd8ec30d523b7603c8d7a40f7f81ae35eb444b8d09",
   "kind": "buffs",
   "record_mode": "simple",
   "format_version": 3,
@@ -377,6 +377,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B001",
+            "hex": "42303031"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B001",
+            "hex": "42303031"
+          }
         }
       ],
       "display_name": ""
@@ -442,10 +475,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl",
-            "_original_value": "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QWJpbGl0aWVzXFNwZWxsc1xVbmRlYWRcQ3JpcHBsZVxDcmlwcGxlVGFyZ2V0Lm1kbA=="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -478,14 +511,29 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "chest",
-            "_original_value": "chest",
+            "value": "overhead",
+            "_original_value": "overhead",
             "_encoding": "utf-8",
-            "_raw_base64": "Y2hlc3Q="
+            "_raw_base64": "b3ZlcmhlYWQ="
           },
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B002",
+            "hex": "42303032"
           }
         }
       ],
@@ -552,10 +600,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl",
-            "_original_value": "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QWJpbGl0aWVzXFNwZWxsc1xPdGhlclxIb3dsT2ZUZXJyb3JcSG93bFRhcmdldC5tZGw="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -588,14 +636,29 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "chest",
-            "_original_value": "chest",
+            "value": "overhead",
+            "_original_value": "overhead",
             "_encoding": "utf-8",
-            "_raw_base64": "Y2hlc3Q="
+            "_raw_base64": "b3ZlcmhlYWQ="
           },
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B003",
+            "hex": "42303033"
           }
         }
       ],
@@ -1064,12 +1127,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10391",
-            "_original_value": "TRIGSTR_10391",
+            "value": "TRIGSTR_3473",
+            "_original_value": "TRIGSTR_3473",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDM5MQ==",
-            "resolved_value": "Takes 12% additional physical damage. Physical damage from a Kyoka Suigetsu wielder deals 24% additional physical damage instead.",
-            "_original_resolved_value": "Takes 12% additional physical damage. Physical damage from a Kyoka Suigetsu wielder deals 24% additional physical damage instead."
+            "_raw_base64": "VFJJR1NUUl8zNDcz",
+            "resolved_value": "Takes 18% additional physical damage. Physical damage from a Kyoka Suigetsu wielder deals 30% additional physical damage instead.",
+            "_original_resolved_value": "Takes 18% additional physical damage. Physical damage from a Kyoka Suigetsu wielder deals 30% additional physical damage instead."
           },
           "sanity_check": {
             "text": "",
@@ -1756,6 +1819,24 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B00F",
+            "hex": "42303046"
           }
         }
       ],
@@ -2510,10 +2591,10 @@
           "field_name": "Name / Имя",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_4922",
-            "_original_value": "TRIGSTR_4922",
+            "value": "TRIGSTR_7137",
+            "_original_value": "TRIGSTR_7137",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80OTIy",
+            "_raw_base64": "VFJJR1NUUl83MTM3",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -3094,12 +3175,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3331",
-            "_original_value": "TRIGSTR_3331",
+            "value": "TRIGSTR_7119",
+            "_original_value": "TRIGSTR_7119",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zMzMx",
-            "resolved_value": "Magic Resistance decreased by 14%",
-            "_original_resolved_value": "Magic Resistance decreased by 14%"
+            "_raw_base64": "VFJJR1NUUl83MTE5",
+            "resolved_value": "Magic resistance reduced by 18 percentage points. The debuff persists through cleansing.",
+            "_original_resolved_value": "Magic resistance reduced by 18 percentage points. The debuff persists through cleansing."
           },
           "sanity_check": {
             "text": "",
@@ -3114,10 +3195,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl",
-            "_original_value": "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QWJpbGl0aWVzXFNwZWxsc1xPdGhlclxIb3dsT2ZUZXJyb3JcSG93bFRhcmdldC5tZGw="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -3150,14 +3231,29 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "chest",
-            "_original_value": "chest",
+            "value": "overhead",
+            "_original_value": "overhead",
             "_encoding": "utf-8",
-            "_raw_base64": "Y2hlc3Q="
+            "_raw_base64": "b3ZlcmhlYWQ="
           },
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B00R",
+            "hex": "42303052"
           }
         }
       ],
@@ -3204,12 +3300,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3319",
-            "_original_value": "TRIGSTR_3319",
+            "value": "TRIGSTR_7132",
+            "_original_value": "TRIGSTR_7132",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zMzE5",
-            "resolved_value": "Phys resistance decreased by 14%",
-            "_original_resolved_value": "Phys resistance decreased by 14%"
+            "_raw_base64": "VFJJR1NUUl83MTMy",
+            "resolved_value": "Physical resistance reduced by 18 percentage points. The debuff persists through cleansing.",
+            "_original_resolved_value": "Physical resistance reduced by 18 percentage points. The debuff persists through cleansing."
           },
           "sanity_check": {
             "text": "",
@@ -3224,10 +3320,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl",
-            "_original_value": "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QWJpbGl0aWVzXFNwZWxsc1xVbmRlYWRcQ3JpcHBsZVxDcmlwcGxlVGFyZ2V0Lm1kbA=="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -3260,14 +3356,29 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "chest",
-            "_original_value": "chest",
+            "value": "overhead",
+            "_original_value": "overhead",
             "_encoding": "utf-8",
-            "_raw_base64": "Y2hlc3Q="
+            "_raw_base64": "b3ZlcmhlYWQ="
           },
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B00S",
+            "hex": "42303053"
           }
         }
       ],
@@ -3360,6 +3471,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B00T",
+            "hex": "42303054"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B00T",
+            "hex": "42303054"
           }
         }
       ],
@@ -4503,6 +4647,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B013",
+            "hex": "42303133"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B013",
+            "hex": "42303133"
+          }
         }
       ],
       "display_name": ""
@@ -5342,10 +5519,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_4938",
-            "_original_value": "TRIGSTR_4938",
+            "value": "TRIGSTR_7155",
+            "_original_value": "TRIGSTR_7155",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80OTM4",
+            "_raw_base64": "VFJJR1NUUl83MTU1",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -5822,12 +5999,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7359",
-            "_original_value": "TRIGSTR_7359",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83MzU5",
-            "resolved_value": "Deals 5% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 5% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 3.75% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01G",
@@ -5878,10 +6050,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_4941",
-            "_original_value": "TRIGSTR_4941",
+            "value": "TRIGSTR_7179",
+            "_original_value": "TRIGSTR_7179",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80OTQx",
+            "_raw_base64": "VFJJR1NUUl83MTc5",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -5934,12 +6106,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7417",
-            "_original_value": "TRIGSTR_7417",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDE3",
-            "resolved_value": "Deals 10% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 10% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 7.5% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01H",
@@ -6046,12 +6213,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7421",
-            "_original_value": "TRIGSTR_7421",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDIx",
-            "resolved_value": "Deals 15% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 15% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 11.25% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01I",
@@ -6158,12 +6320,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7424",
-            "_original_value": "TRIGSTR_7424",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDI0",
-            "resolved_value": "Deals 20% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 20% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 15% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01J",
@@ -6270,12 +6427,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7437",
-            "_original_value": "TRIGSTR_7437",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDM3",
-            "resolved_value": "Deals 25% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 25% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 18.75% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01K",
@@ -6382,12 +6534,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7442",
-            "_original_value": "TRIGSTR_7442",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDQy",
-            "resolved_value": "Deals 30% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 30% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 22.5% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01L",
@@ -6494,12 +6641,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7444",
-            "_original_value": "TRIGSTR_7444",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDQ0",
-            "resolved_value": "Deals 35% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 35% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 26.25% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01M",
@@ -6606,12 +6748,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7446",
-            "_original_value": "TRIGSTR_7446",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDQ2",
-            "resolved_value": "Deals 40% less damage to Mahoraga while adaptation is active.",
-            "_original_resolved_value": "Deals 40% less damage to Mahoraga while adaptation is active."
+            "value": "Deals 30% less damage to Mahoraga while adaptation is active."
           },
           "sanity_check": {
             "text": "B01N",
@@ -6774,10 +6911,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_4965",
-            "_original_value": "TRIGSTR_4965",
+            "value": "TRIGSTR_7183",
+            "_original_value": "TRIGSTR_7183",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80OTY1",
+            "_raw_base64": "VFJJR1NUUl83MTgz",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -6830,12 +6967,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_4013",
-            "_original_value": "TRIGSTR_4013",
+            "value": "TRIGSTR_3132",
+            "_original_value": "TRIGSTR_3132",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80MDEz",
-            "resolved_value": "+20 HP/sec (heroes only)\n+6 MP/sec\n+15% movement speed\nAura radius: 1500",
-            "_original_resolved_value": "+20 HP/sec (heroes only)\n+6 MP/sec\n+15% movement speed\nAura radius: 1500"
+            "_raw_base64": "VFJJR1NUUl8zMTMy",
+            "resolved_value": "+15 HP/sec (heroes only)\n+6 MP/sec\n+15% movement speed\nAura radius: 1500",
+            "_original_resolved_value": "+15 HP/sec (heroes only)\n+6 MP/sec\n+15% movement speed\nAura radius: 1500"
           },
           "sanity_check": {
             "text": "",
@@ -6876,6 +7013,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B01P",
+            "hex": "42303150"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B01P",
+            "hex": "42303150"
           }
         }
       ],
@@ -6989,6 +7159,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B01Q",
+            "hex": "42303151"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B01Q",
+            "hex": "42303151"
+          }
         }
       ],
       "display_name": ""
@@ -7034,12 +7237,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_4201",
-            "_original_value": "TRIGSTR_4201",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80MjAx",
-            "resolved_value": "Unit Pierce  shields by 75%",
-            "_original_resolved_value": "Unit Pierce  shields by 75%"
+            "value": "Bypasses 100% of shields."
           },
           "sanity_check": {
             "text": "",
@@ -8638,10 +8836,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5974",
-            "_original_value": "TRIGSTR_5974",
+            "value": "TRIGSTR_7188",
+            "_original_value": "TRIGSTR_7188",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81OTc0",
+            "_raw_base64": "VFJJR1NUUl83MTg4",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -9288,10 +9486,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6014",
-            "_original_value": "TRIGSTR_6014",
+            "value": "TRIGSTR_7189",
+            "_original_value": "TRIGSTR_7189",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82MDE0",
+            "_raw_base64": "VFJJR1NUUl83MTg5",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -9400,10 +9598,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6698",
-            "_original_value": "TRIGSTR_6698",
+            "value": "TRIGSTR_7190",
+            "_original_value": "TRIGSTR_7190",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Njk4",
+            "_raw_base64": "VFJJR1NUUl83MTkw",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -9512,10 +9710,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6791",
-            "_original_value": "TRIGSTR_6791",
+            "value": "TRIGSTR_7241",
+            "_original_value": "TRIGSTR_7241",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Nzkx",
+            "_raw_base64": "VFJJR1NUUl83MjQx",
             "resolved_value": "1",
             "_original_resolved_value": "1"
           },
@@ -9588,10 +9786,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "Abilities\\Spells\\Human\\SunderingBlades\\SunderingBlades.mdl",
-            "_original_value": "Abilities\\Spells\\Human\\SunderingBlades\\SunderingBlades.mdl",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "QWJpbGl0aWVzXFNwZWxsc1xIdW1hblxTdW5kZXJpbmdCbGFkZXNcU3VuZGVyaW5nQmxhZGVzLm1kbA=="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -9624,14 +9822,29 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "head",
-            "_original_value": "head",
+            "value": "overhead",
+            "_original_value": "overhead",
             "_encoding": "utf-8",
-            "_raw_base64": "aGVhZA=="
+            "_raw_base64": "b3ZlcmhlYWQ="
           },
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B02D",
+            "hex": "42303244"
           }
         }
       ],
@@ -11087,6 +11300,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B02Q",
+            "hex": "42303251"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B02Q",
+            "hex": "42303251"
+          }
         }
       ],
       "display_name": ""
@@ -11458,6 +11704,24 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B02T",
+            "hex": "42303254"
           }
         }
       ],
@@ -11998,6 +12262,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B02Y",
+            "hex": "42303259"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B02Y",
+            "hex": "42303259"
           }
         }
       ],
@@ -13099,6 +13396,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B038",
+            "hex": "42303338"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B038",
+            "hex": "42303338"
+          }
         }
       ],
       "display_name": ""
@@ -13164,10 +13494,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "war3mapImported\\wos_purpaura.mdx",
-            "_original_value": "war3mapImported\\wos_purpaura.mdx",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19wdXJwYXVyYS5tZHg="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -13276,10 +13606,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "war3mapImported\\wos_purpaura.mdx",
-            "_original_value": "war3mapImported\\wos_purpaura.mdx",
+            "value": "",
+            "_original_value": "",
             "_encoding": "utf-8",
-            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19wdXJwYXVyYS5tZHg="
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "",
@@ -13564,6 +13894,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B03C",
+            "hex": "42303343"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B03C",
+            "hex": "42303343"
           }
         }
       ],
@@ -13901,6 +14264,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B03F",
+            "hex": "42303346"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B03F",
+            "hex": "42303346"
+          }
         }
       ],
       "display_name": ""
@@ -13993,6 +14389,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B040",
+            "hex": "42303430"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B040",
+            "hex": "42303430"
+          }
         }
       ],
       "display_name": ""
@@ -14084,6 +14513,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B041",
+            "hex": "42303431"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B041",
+            "hex": "42303431"
           }
         }
       ],
@@ -15872,12 +16334,10 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2280",
-            "_original_value": "TRIGSTR_2280",
+            "value": "Blocks the next hit. Lasts 1 sec.",
+            "_original_value": "Blocks the next hit. Lasts 1 sec.",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMjgw",
-            "resolved_value": "Blocks the next hit. Lasts 4 sec.",
-            "_original_resolved_value": "Blocks the next hit. Lasts 4 sec."
+            "_raw_base64": "QmxvY2tzIHRoZSBuZXh0IGhpdC4gTGFzdHMgMSBzZWMu"
           },
           "sanity_check": {
             "text": "B0F3",
@@ -16049,6 +16509,24 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B04D",
+            "hex": "42303444"
+          }
         }
       ],
       "display_name": "Core Drill Physical 1"
@@ -16160,6 +16638,24 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B04E",
+            "hex": "42303445"
           }
         }
       ],
@@ -16273,6 +16769,24 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B04F",
+            "hex": "42303446"
+          }
         }
       ],
       "display_name": "Core Drill Physical 3"
@@ -16384,6 +16898,24 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B050",
+            "hex": "42303530"
           }
         }
       ],
@@ -16497,6 +17029,24 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B051",
+            "hex": "42303531"
+          }
         }
       ],
       "display_name": "Core Drill Physical 5"
@@ -16608,6 +17158,24 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B052",
+            "hex": "42303532"
           }
         }
       ],
@@ -16721,6 +17289,24 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B053",
+            "hex": "42303533"
+          }
         }
       ],
       "display_name": "Core Drill Magic 2"
@@ -16832,6 +17418,24 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B054",
+            "hex": "42303534"
           }
         }
       ],
@@ -16945,6 +17549,24 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B055",
+            "hex": "42303535"
+          }
         }
       ],
       "display_name": "Core Drill Magic 4"
@@ -17057,6 +17679,24 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B056",
+            "hex": "42303536"
+          }
         }
       ],
       "display_name": "Core Drill Magic 5"
@@ -17122,10 +17762,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_ArmamentHaki.mdx",
+            "_original_value": "war3mapImported\\wos_mark_ArmamentHaki.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX0FybWFtZW50SGFraS5tZHg="
           },
           "sanity_check": {
             "text": "",
@@ -17148,6 +17788,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B057",
+            "hex": "42303537"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B057",
+            "hex": "42303537"
           }
         }
       ],
@@ -17214,10 +17887,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "war3mapImported\\wos_file00003018.mdx",
-            "_original_value": "war3mapImported\\wos_file00003018.mdx",
+            "value": "war3mapImported\\wos_mark_SukunaFinger.mdx",
+            "_original_value": "war3mapImported\\wos_mark_SukunaFinger.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19maWxlMDAwMDMwMTgubWR4"
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX1N1a3VuYUZpbmdlci5tZHg="
           },
           "sanity_check": {
             "text": "",
@@ -17240,6 +17913,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B058",
+            "hex": "42303538"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B058",
+            "hex": "42303538"
           }
         }
       ],
@@ -17306,10 +18012,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_FiveElementsSeal.mdx",
+            "_original_value": "war3mapImported\\wos_mark_FiveElementsSeal.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX0ZpdmVFbGVtZW50c1NlYWwubWR4"
           },
           "sanity_check": {
             "text": "",
@@ -17332,6 +18038,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B059",
+            "hex": "42303539"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B059",
+            "hex": "42303539"
           }
         }
       ],
@@ -17490,10 +18229,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_WillOfD.mdx",
+            "_original_value": "war3mapImported\\wos_mark_WillOfD.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX1dpbGxPZkQubWR4"
           },
           "sanity_check": {
             "text": "",
@@ -17516,6 +18255,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B05B",
+            "hex": "42303542"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B05B",
+            "hex": "42303542"
           }
         }
       ],
@@ -17562,12 +18334,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8766",
-            "_original_value": "TRIGSTR_8766",
+            "value": "TRIGSTR_7246",
+            "_original_value": "TRIGSTR_7246",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84NzY2",
-            "resolved_value": "Deals 18% less damage.",
-            "_original_resolved_value": "Deals 18% less damage."
+            "_raw_base64": "VFJJR1NUUl83MjQ2",
+            "resolved_value": "Takes 25% more damage.",
+            "_original_resolved_value": "Takes 25% more damage."
           },
           "sanity_check": {
             "text": "",
@@ -17582,10 +18354,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_Kairoseki.mdx",
+            "_original_value": "war3mapImported\\wos_mark_Kairoseki.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX0thaXJvc2VraS5tZHg="
           },
           "sanity_check": {
             "text": "",
@@ -17608,6 +18380,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B05C",
+            "hex": "42303543"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B05C",
+            "hex": "42303543"
           }
         }
       ],
@@ -17793,6 +18598,39 @@
             "text": "",
             "hex": "00000000"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B05E",
+            "hex": "42303545"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B05E",
+            "hex": "42303545"
+          }
         }
       ],
       "display_name": ""
@@ -17950,10 +18788,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_PhilosopherStone.mdx",
+            "_original_value": "war3mapImported\\wos_mark_PhilosopherStone.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX1BoaWxvc29waGVyU3RvbmUubWR4"
           },
           "sanity_check": {
             "text": "",
@@ -17976,6 +18814,39 @@
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B060",
+            "hex": "42303630"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B060",
+            "hex": "42303630"
           }
         }
       ],
@@ -18945,6 +19816,39 @@
             "text": "B069",
             "hex": "42303639"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B069",
+            "hex": "42303639"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B069",
+            "hex": "42303639"
+          }
         }
       ],
       "display_name": "Emberbreaker"
@@ -19052,6 +19956,39 @@
             "_raw_base64": "VFJJR1NUUl8xMDIyNg==",
             "resolved_value": "Thunder Verdict",
             "_original_resolved_value": "Thunder Verdict"
+          },
+          "sanity_check": {
+            "text": "B06A",
+            "hex": "42303641"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B06A",
+            "hex": "42303641"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
           },
           "sanity_check": {
             "text": "B06A",
@@ -19169,6 +20106,39 @@
             "text": "B06B",
             "hex": "42303642"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B06B",
+            "hex": "42303642"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B06B",
+            "hex": "42303642"
+          }
         }
       ],
       "display_name": "Thunder Bastion"
@@ -19214,12 +20184,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10231",
-            "_original_value": "TRIGSTR_10231",
+            "value": "TRIGSTR_7256",
+            "_original_value": "TRIGSTR_7256",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDIzMQ==",
-            "resolved_value": "HP and mana restoration are blocked; the caster's next hit deals bonus damage. Dispelling this buff cancels the effect.",
-            "_original_resolved_value": "HP and mana restoration are blocked; the caster's next hit deals bonus damage. Dispelling this buff cancels the effect."
+            "_raw_base64": "VFJJR1NUUl83MjU2",
+            "resolved_value": "HP and mana restoration are blocked. The caster’s next hit deals bonus damage. The mark persists through cleansing.",
+            "_original_resolved_value": "HP and mana restoration are blocked. The caster’s next hit deals bonus damage. The mark persists through cleansing."
           },
           "sanity_check": {
             "text": "",
@@ -19234,10 +20204,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_CinderFang.mdx",
+            "_original_value": "war3mapImported\\wos_mark_CinderFang.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX0NpbmRlckZhbmcubWR4"
           },
           "sanity_check": {
             "text": "",
@@ -19276,6 +20246,39 @@
             "_raw_base64": "VFJJR1NUUl8xMDIzMg==",
             "resolved_value": "Cinder Fang",
             "_original_resolved_value": "Cinder Fang"
+          },
+          "sanity_check": {
+            "text": "B06C",
+            "hex": "42303643"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B06C",
+            "hex": "42303643"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
           },
           "sanity_check": {
             "text": "B06C",
@@ -19393,6 +20396,39 @@
             "text": "B06D",
             "hex": "42303644"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B06D",
+            "hex": "42303644"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B06D",
+            "hex": "42303644"
+          }
         }
       ],
       "display_name": "Mirror Tide"
@@ -19505,6 +20541,39 @@
             "text": "B06E",
             "hex": "42303645"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B06E",
+            "hex": "42303645"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B06E",
+            "hex": "42303645"
+          }
         }
       ],
       "display_name": "Volt Thread"
@@ -19570,10 +20639,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_PhoenixSeal.mdx",
+            "_original_value": "war3mapImported\\wos_mark_PhoenixSeal.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX1Bob2VuaXhTZWFsLm1keA=="
           },
           "sanity_check": {
             "text": "",
@@ -19612,6 +20681,39 @@
             "_raw_base64": "VFJJR1NUUl8xMDI0NA==",
             "resolved_value": "Phoenix Seal",
             "_original_resolved_value": "Phoenix Seal"
+          },
+          "sanity_check": {
+            "text": "B06F",
+            "hex": "42303646"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B06F",
+            "hex": "42303646"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
           },
           "sanity_check": {
             "text": "B06F",
@@ -19729,6 +20831,39 @@
             "text": "B070",
             "hex": "42303730"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B070",
+            "hex": "42303730"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B070",
+            "hex": "42303730"
+          }
         }
       ],
       "display_name": "Siren's Tear"
@@ -19836,6 +20971,39 @@
             "_raw_base64": "VFJJR1NUUl8xMDI1MA==",
             "resolved_value": "Constellation Coil",
             "_original_resolved_value": "Constellation Coil"
+          },
+          "sanity_check": {
+            "text": "B071",
+            "hex": "42303731"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B071",
+            "hex": "42303731"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
           },
           "sanity_check": {
             "text": "B071",
@@ -19953,6 +21121,39 @@
             "text": "B072",
             "hex": "42303732"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B072",
+            "hex": "42303732"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B072",
+            "hex": "42303732"
+          }
         }
       ],
       "display_name": "Emberbreaker"
@@ -20065,6 +21266,39 @@
             "text": "B073",
             "hex": "42303733"
           }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B073",
+            "hex": "42303733"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B073",
+            "hex": "42303733"
+          }
         }
       ],
       "display_name": "Phoenix Seal"
@@ -20130,12 +21364,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10405",
-            "_original_value": "TRIGSTR_10405",
+            "value": "TRIGSTR_7276",
+            "_original_value": "TRIGSTR_7276",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQwNQ==",
-            "resolved_value": "50% of physical and magic resistance is ignored for 9 sec. Cannot be dispelled.",
-            "_original_resolved_value": "50% of physical and magic resistance is ignored for 9 sec. Cannot be dispelled."
+            "_raw_base64": "VFJJR1NUUl83Mjc2",
+            "resolved_value": "Physical and magic resistance are removed. The debuff persists through cleansing.",
+            "_original_resolved_value": "Physical and magic resistance are removed. The debuff persists through cleansing."
           },
           "sanity_check": {
             "text": "",
@@ -20168,14 +21402,47 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "",
-            "_original_value": "",
+            "value": "war3mapImported\\wos_mark_InvertedSpear.mdx",
+            "_original_value": "war3mapImported\\wos_mark_InvertedSpear.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": ""
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19tYXJrX0ludmVydGVkU3BlYXIubWR4"
           },
           "sanity_check": {
             "text": "",
             "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B074",
+            "hex": "42303734"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B074",
+            "hex": "42303734"
           }
         }
       ],
@@ -20406,12 +21673,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10649",
-            "_original_value": "TRIGSTR_10649",
+            "value": "TRIGSTR_7278",
+            "_original_value": "TRIGSTR_7278",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDY0OQ==",
-            "resolved_value": "Click to steer the cyclone (500 speed).",
-            "_original_resolved_value": "Click to steer the cyclone (500 speed)."
+            "_raw_base64": "VFJJR1NUUl83Mjc4",
+            "resolved_value": "Removing this buff ends the cyclone. An allied target can click to steer it (500 speed).",
+            "_original_resolved_value": "Removing this buff ends the cyclone. An allied target can click to steer it (500 speed)."
           },
           "sanity_check": {
             "text": "",
@@ -20652,6 +21919,39 @@
             "_raw_base64": "VFJJR1NUUl8xMDcyMg==",
             "resolved_value": "Samehada: Mana Suppression",
             "_original_resolved_value": "Samehada: Mana Suppression"
+          },
+          "sanity_check": {
+            "text": "B07C",
+            "hex": "42303743"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B07C",
+            "hex": "42303743"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
           },
           "sanity_check": {
             "text": "B07C",
@@ -20944,12 +22244,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10730",
-            "_original_value": "TRIGSTR_10730",
+            "value": "TRIGSTR_2517",
+            "_original_value": "TRIGSTR_2517",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDczMA==",
-            "resolved_value": "The plot element is erased: positive buffs are removed constantly (shields stay; the Shield Break debuff pierces them).",
-            "_original_resolved_value": "The plot element is erased: positive buffs are removed constantly (shields stay; the Shield Break debuff pierces them)."
+            "_raw_base64": "VFJJR1NUUl8yNTE3",
+            "resolved_value": "The plot element is erased: positive buffs, including removable shields, are removed repeatedly.",
+            "_original_resolved_value": "The plot element is erased: positive buffs, including removable shields, are removed repeatedly."
           },
           "sanity_check": {
             "text": "B077",
@@ -21350,6 +22650,1153 @@
         }
       ],
       "display_name": "Altair T Ally Pull"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B080",
+        "hex": "42303830"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1675",
+            "_original_value": "TRIGSTR_1675",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNjc1",
+            "resolved_value": "Dendro",
+            "_original_resolved_value": "Dendro"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3474",
+            "_original_value": "TRIGSTR_3474",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zNDc0",
+            "resolved_value": "15% less HP and mana regeneration and restoration. Duration: 5 sec.",
+            "_original_resolved_value": "15% less HP and mana regeneration and restoration. Duration: 5 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Nahida_GreenAura.mdx",
+            "_original_value": "war3mapImported\\wos_Nahida_GreenAura.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19OYWhpZGFfR3JlZW5BdXJhLm1keA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNElem_Dendro.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNElem_Dendro.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5FbGVtX0RlbmRyby5ibHA="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "chest",
+            "_original_value": "chest",
+            "_encoding": "utf-8",
+            "_raw_base64": "Y2hlc3Q="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B081",
+        "hex": "42303831"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1702",
+            "_original_value": "TRIGSTR_1702",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNzAy",
+            "resolved_value": "Burning (Dendro + Fire)",
+            "_original_resolved_value": "Burning (Dendro + Fire)"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3477",
+            "_original_value": "TRIGSTR_3477",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zNDc3",
+            "resolved_value": "Takes 0.25 x main stat magic damage every 0.5 sec. Duration: 5 sec.",
+            "_original_resolved_value": "Takes 0.25 x main stat magic damage every 0.5 sec. Duration: 5 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNElem_Burning.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNElem_Burning.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5FbGVtX0J1cm5pbmcuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "chest",
+            "_original_value": "chest",
+            "_encoding": "utf-8",
+            "_raw_base64": "Y2hlc3Q="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B082",
+        "hex": "42303832"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1755",
+            "_original_value": "TRIGSTR_1755",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNzU1",
+            "resolved_value": "Bloom (Dendro + Water)",
+            "_original_resolved_value": "Bloom (Dendro + Water)"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3484",
+            "_original_value": "TRIGSTR_3484",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zNDg0",
+            "resolved_value": "A Dendro Core appears at most once per target every 2 sec. A normal hit gives elements 0.2 sec to react before the core bursts for 1 x main stat magic damage within 275. Unhit cores burst after 6 sec. Fire triggers Burgeon (1.25x core damage, +15% radius). Allied Lightning triggers Hyperbloom.",
+            "_original_resolved_value": "A Dendro Core appears at most once per target every 2 sec. A normal hit gives elements 0.2 sec to react before the core bursts for 1 x main stat magic damage within 275. Unhit cores burst after 6 sec. Fire triggers Burgeon (1.25x core damage, +15% radius). Allied Lightning triggers Hyperbloom."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNElem_Bloom.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNElem_Bloom.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5FbGVtX0Jsb29tLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "chest",
+            "_original_value": "chest",
+            "_encoding": "utf-8",
+            "_raw_base64": "Y2hlc3Q="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B083",
+        "hex": "42303833"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1790",
+            "_original_value": "TRIGSTR_1790",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNzkw",
+            "resolved_value": "Catalyze (Dendro + Lightning)",
+            "_original_resolved_value": "Catalyze (Dendro + Lightning)"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3500",
+            "_original_value": "TRIGSTR_3500",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zNTAw",
+            "resolved_value": "Takes 10% more physical and magic damage from heroes. Taking damage slows by 80% for 1 sec, at most every 2 sec. Duration: 8 sec.",
+            "_original_resolved_value": "Takes 10% more physical and magic damage from heroes. Taking damage slows by 80% for 1 sec, at most every 2 sec. Duration: 8 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNElem_Quicken.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNElem_Quicken.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5FbGVtX1F1aWNrZW4uYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "chest",
+            "_original_value": "chest",
+            "_encoding": "utf-8",
+            "_raw_base64": "Y2hlc3Q="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B084",
+        "hex": "42303834"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1822",
+            "_original_value": "TRIGSTR_1822",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xODIy",
+            "resolved_value": "Samsara",
+            "_original_resolved_value": "Samsara"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1857",
+            "_original_value": "TRIGSTR_1857",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xODU3",
+            "resolved_value": "Trapped in an endless dream. Deals less damage.",
+            "_original_resolved_value": "Trapped in an endless dream. Deals less damage."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_NahidaR_Samsara.mdx",
+            "_original_value": "war3mapImported\\wos_NahidaR_Samsara.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19OYWhpZGFSX1NhbXNhcmEubWR4"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_R.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_R.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX05haGlkYV9SLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7281",
+            "_original_value": "TRIGSTR_7281",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83Mjgx",
+            "resolved_value": "Gacha - Nahida - R - Samsara",
+            "_original_resolved_value": "Gacha - Nahida - R - Samsara"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftac",
+            "hex": "66746163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "B084",
+            "hex": "42303834"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "overhead",
+            "_original_value": "overhead",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3ZlcmhlYWQ="
+          },
+          "sanity_check": {
+            "text": "B084",
+            "hex": "42303834"
+          }
+        },
+        {
+          "field": {
+            "text": "fnsf",
+            "hex": "666E7366"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7282",
+            "_original_value": "TRIGSTR_7282",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83Mjgy",
+            "resolved_value": "(Gacha - Nahida - R)",
+            "_original_resolved_value": "(Gacha - Nahida - R)"
+          },
+          "sanity_check": {
+            "text": "B084",
+            "hex": "42303834"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - R - Samsara"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B085",
+        "hex": "42303835"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7283",
+            "_original_value": "TRIGSTR_7283",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83Mjgz",
+            "resolved_value": "Gacha - Nahida - E - Akasha Link",
+            "_original_resolved_value": "Gacha - Nahida - E - Akasha Link"
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        },
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1893",
+            "_original_value": "TRIGSTR_1893",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xODkz",
+            "resolved_value": "Akasha Link",
+            "_original_resolved_value": "Akasha Link"
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "The linked ally applies Dendro with hits above 100 damage. Both partners share spell lifesteal. Removing either buff ends the link.",
+            "_original_value": "The linked ally applies Dendro with hits above 100 damage. Both partners share spell lifesteal. Removing either buff ends the link.",
+            "_encoding": "utf-8",
+            "_raw_base64": "VGhlIGxpbmtlZCBhbGx5IGFwcGxpZXMgRGVuZHJvIHdpdGggaGl0cyBhYm92ZSAxMDAgZGFtYWdlLiBCb3RoIHBhcnRuZXJzIHNoYXJlIHNwZWxsIGxpZmVzdGVhbC4gUmVtb3ZpbmcgZWl0aGVyIGJ1ZmYgZW5kcyB0aGUgbGluay4="
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX05haGlkYV9FLmJscA=="
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        },
+        {
+          "field": {
+            "text": "fnsf",
+            "hex": "666E7366"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7316",
+            "_original_value": "TRIGSTR_7316",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83MzE2",
+            "resolved_value": "(Gacha - Nahida - E)",
+            "_original_resolved_value": "(Gacha - Nahida - E)"
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - E - Akasha Link"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B086",
+        "hex": "42303836"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7335",
+            "_original_value": "TRIGSTR_7335",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83MzM1",
+            "resolved_value": "Gacha - Nahida - T - Shrine of Maya",
+            "_original_resolved_value": "Gacha - Nahida - T - Shrine of Maya"
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        },
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1920",
+            "_original_value": "TRIGSTR_1920",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xOTIw",
+            "resolved_value": "Shrine of Maya",
+            "_original_resolved_value": "Shrine of Maya"
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2502",
+            "_original_value": "TRIGSTR_2502",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNTAy",
+            "resolved_value": "Inside Nahida's Shrine of Maya.",
+            "_original_resolved_value": "Inside Nahida's Shrine of Maya."
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_T.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_T.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX05haGlkYV9ULmJscA=="
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        },
+        {
+          "field": {
+            "text": "fnsf",
+            "hex": "666E7366"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7375",
+            "_original_value": "TRIGSTR_7375",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83Mzc1",
+            "resolved_value": "(Gacha - Nahida - T)",
+            "_original_resolved_value": "(Gacha - Nahida - T)"
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - T - Shrine of Maya"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B087",
+        "hex": "42303837"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1268",
+            "_original_value": "TRIGSTR_1268",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjY4",
+            "resolved_value": "Dreams of Wisdom",
+            "_original_resolved_value": "Dreams of Wisdom"
+          },
+          "sanity_check": {
+            "text": "B087",
+            "hex": "42303837"
+          }
+        },
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1289",
+            "_original_value": "TRIGSTR_1289",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjg5",
+            "resolved_value": "Dreams of Wisdom",
+            "_original_resolved_value": "Dreams of Wisdom"
+          },
+          "sanity_check": {
+            "text": "B087",
+            "hex": "42303837"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1216",
+            "_original_value": "TRIGSTR_1216",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjE2",
+            "resolved_value": "Receives 4% less damage per stack, up to 5 stacks. Lasts 5 sec and refreshes when a stack is granted.",
+            "_original_resolved_value": "Receives 4% less damage per stack, up to 5 stacks. Lasts 5 sec and refreshes when a stack is granted."
+          },
+          "sanity_check": {
+            "text": "B087",
+            "hex": "42303837"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_DreamsOfWisdom.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_DreamsOfWisdom.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0RyZWFtc09mV2lzZG9tLmJscA=="
+          },
+          "sanity_check": {
+            "text": "B087",
+            "hex": "42303837"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "B087",
+            "hex": "42303837"
+          }
+        }
+      ],
+      "display_name": "Dreams of Wisdom"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B088",
+        "hex": "42303838"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7395",
+            "_original_value": "TRIGSTR_7395",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83Mzk1",
+            "resolved_value": "Samehada Evolved",
+            "_original_resolved_value": "Samehada Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7415",
+            "_original_value": "TRIGSTR_7415",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83NDE1",
+            "resolved_value": "Once per 0.50 sec, a basic attack deals bonus physical damage and heals you.",
+            "_original_resolved_value": "Once per 0.50 sec, a basic attack deals bonus physical damage and heals you."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1NhbWVoYWRhRXZvbHZlZC5ibHA="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B089",
+        "hex": "42303839"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "Envy Sin"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "Bypasses 40% of shields."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_brandi_green_increase.mdx"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_EnvySin.blp"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
     }
   ]
 }

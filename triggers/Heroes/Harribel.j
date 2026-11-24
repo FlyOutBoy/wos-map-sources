@@ -191,7 +191,8 @@ library HarribelSpells uses GearSystems
         real HarribelR_DamageAgiStep = 1 // additional number x Agi damage for each next level each strike
         real HarribelR_DamageAoe = 800
         real HarribelER_DamageAoe = 225
-        real HarribelER_DamageAoeFinal = 500
+        real HarribelER_DamageAoeFinal = 450
+        constant real HarribelER_VisionRadius = 700
         real HarribelER_StunDuration = 0 // from 0.1 to 3 sec
         real HarribelER_DamageAgiBase = 0.8 // base number x Agi damage for each strike
         real HarribelER_DamageAgiStep = 0.25
@@ -1087,8 +1088,8 @@ library HarribelSpells uses GearSystems
                     call DestroyEffect(EffectSpawn("war3mapImported\\wos_obr08 (171)44.mdl", x, y, 0, 1.5, 0.55, 0))
                     call DestroyEffect(EffectSpawn("war3mapImported\\wos_obr08 (214).mdl", x, y, 0, 0.5, 1.25, 15))
                     call GroupClear(g)
-                    call VisionTimed(GetOwningPlayer(c),x,y,HarribelER_DamageAoeFinal+200,4.5)
-                    call GroupEnumUnitsInRange(g, x, y, HarribelER_DamageAoeFinal+25, NoDecor_Cond)
+                    call VisionTimed(GetOwningPlayer(c),x,y,HarribelER_VisionRadius,4.5)
+                    call GroupEnumUnitsInRange(g, x, y, HarribelER_DamageAoeFinal, NoDecor_Cond)
                     loop
                         set u = FirstOfGroup(g)
                         exitwhen u == null

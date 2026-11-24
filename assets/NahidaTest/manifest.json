@@ -1,0 +1,1166 @@
+{
+ "imports": [
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNElem_Bloom.blp",
+   "bytes": 3072,
+   "sha256": "79c94f261bf6dc24196d8db06fa0e6fb17a145d698a111870672f5612e60b42d"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNElem_Burning.blp",
+   "bytes": 2809,
+   "sha256": "5a558b2403309b392d1b68e7bfd55566ae2dd6e92c3fde081fccb84043704d43"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNElem_Dendro.blp",
+   "bytes": 6300,
+   "sha256": "4c3f3d0e912df3cf8cc72003423180e4838d00d14ab18e840f51e0e5366d3576"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNElem_Quicken.blp",
+   "bytes": 3401,
+   "sha256": "1c58b1a451dde2cd12ff1a3e6063382edce03d4011a4eadc087e99c1e41bc2e6"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_E.blp",
+   "bytes": 2707,
+   "sha256": "eba01fbbf7075cc050ea1135c703e2f1421c09b597c52e8ad877579c7174f4c4"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_F.blp",
+   "bytes": 2599,
+   "sha256": "60df2a111d9c1c9b1d46bab07fec06c86840a7a3da5bbe601cb9188b66d79b92"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_G.blp",
+   "bytes": 6300,
+   "sha256": "c001f2238f4254474c9d7214204a0d663dd6d1bc8259a0175db17687b4bc572c"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_Icon.blp",
+   "bytes": 3731,
+   "sha256": "d1c94f338256f6d6461a240b8c64b32e4f650853ab64f39b020af2bdba79c0a7"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_Q.blp",
+   "bytes": 2955,
+   "sha256": "685be3b8c6b6747433d29d24c273ae881cbff6de97347aaac19cf6c6fdc9dda6"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_R.blp",
+   "bytes": 6300,
+   "sha256": "920e681d89ab59055809e13715d7f7689bfdba986b05fece745dc887eed3862c"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_T.blp",
+   "bytes": 2953,
+   "sha256": "6634dedaef07b18e779be6d6eb240bd7afec38edeaa976212658617fe45d22e2"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Nahida_W.blp",
+   "bytes": 2945,
+   "sha256": "7115bf4cf203e4a633afce7adfa96e3f080e4cc7dc0826a7f68060193ea3b7c1"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNElem_Bloom.blp",
+   "bytes": 10293,
+   "sha256": "7e7e29180fb946826a55e7f84a752ad57ae1a14614c80d6917fbea6eb6cd9589"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNElem_Burning.blp",
+   "bytes": 9278,
+   "sha256": "07f9d72ba33972bef19c34815db3f063351d4e5f54c3d5ab61134b960aac399f"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNElem_Dendro.blp",
+   "bytes": 9807,
+   "sha256": "7867f67c8bd4bf3a78aa7698af3b63d80c04207b9b282130703af80350359ff1"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNElem_Quicken.blp",
+   "bytes": 11477,
+   "sha256": "f0e43b4a5095f44d6703d04cd3e7a2e7dd695102f4f6f2ade8d47cf45e98cb0c"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp",
+   "bytes": 4562,
+   "sha256": "7b21dc6ad2513ca2ffc04f5c8257d6debb10e58d84bfc5f83dd2e3b79225d83b"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_F.blp",
+   "bytes": 4584,
+   "sha256": "c322b9c0f60c1dbf0ca6e6cd69b19f82026a40831e11c90b1458426960be98e8"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_G.blp",
+   "bytes": 4839,
+   "sha256": "258eb01aa1f3fa0691a628ab2ed673ba432a1cd9b228229b466763446b3ce7de"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_Icon.blp",
+   "bytes": 118108,
+   "sha256": "63d0377842fd0b213bb3c9b563e3aab4c215a27baf0f8030169e4a0b2a0a131e"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_Q.blp",
+   "bytes": 4950,
+   "sha256": "734d0c262a24c78254f54e4b8bd4481a0cbdd422eac09f138fdfc165bb319e83"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_R.blp",
+   "bytes": 4517,
+   "sha256": "ef3cd069d644b96b996c1f6486a2fc54feaca0cf6ff918a086ceec2d6f565c51"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_T.blp",
+   "bytes": 5228,
+   "sha256": "b907182bebab3742476a305e8cd77567a6f9b6a76bca2477225be043f25d4df9"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_W.blp",
+   "bytes": 4877,
+   "sha256": "51e17370194890d8314a1849b3934344e02416293557b6aa6a3333492a4445fc"
+  },
+  {
+   "path": "Splats\\LightningData.slk",
+   "bytes": 13227,
+   "sha256": "8e777ae308670094da62f62d9adf154ffb05b728531044eb91457cd64b1abb88"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Death.mp3",
+   "bytes": 51034,
+   "sha256": "f6e0e92cbdca31bfa263f6fb43d6118cf867753f1479b332a890ae9f072462b5"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_E1.mp3",
+   "bytes": 22194,
+   "sha256": "15aa83a1fb0249775985e62763013a1127297eb87ad4e13026688a21e489d034"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_E_Eff.mp3",
+   "bytes": 148377,
+   "sha256": "10a9f184894fa9bc02ad089f6420d5330f2e84c89bf9531c0229df6e37048836"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_G1.mp3",
+   "bytes": 25956,
+   "sha256": "c94ed73e5b4887e7fdc799e26cc601171fd29055f0b3f7d6289459e72d7410f0"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_G2.mp3",
+   "bytes": 23448,
+   "sha256": "28e78341ec911caec97a8f0b45cc6605d0003377ca4ea042671f276c148ef01c"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_G_Eff.mp3",
+   "bytes": 20505,
+   "sha256": "9714dd6f999aebc5e8a64470a887fd37af4d6f5618d3a82f6a37ee9010cccf86"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Pick1.mp3",
+   "bytes": 29300,
+   "sha256": "81547ae76ab6cd59bf3cf13b7a99dc6b25eb5c8836c43f49e07db28b0fd50d5a"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Pick2.mp3",
+   "bytes": 45182,
+   "sha256": "8b4420c1ef2a703152febdcf41d77a341e29bf78196bafbca1cd0af5316664fd"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Pick3.mp3",
+   "bytes": 39331,
+   "sha256": "5261f482d59d8632be30b24c75d28dc888334378c31b126b9f003c91b4895bf2"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Q1.mp3",
+   "bytes": 16343,
+   "sha256": "d1ff7139be52edb3d86a29380da5cfbcb384dc294fb58d4b2f74f445bbae9995"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Q2.mp3",
+   "bytes": 20105,
+   "sha256": "5e759514f3fbd3adc4daef668044efb1d5c16353d0bc067ebfc04576e9dd6684"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Q3.mp3",
+   "bytes": 7984,
+   "sha256": "cde800818c051210ca8569ee6f0e2dba1510f39adb47ad7214799093c0dcda5f"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_Q_Eff.mp3",
+   "bytes": 34329,
+   "sha256": "1dd9688e935196e49e7677a3000a5d27f27ef4722a11fcc9c4757a4a8d7dcc4d"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_R1.mp3",
+   "bytes": 28046,
+   "sha256": "2ecd6d832c5b871cc632644199f8ed8e64cbb2ad8e6b3bf1ee7a23f696729577"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_R_Eff.mp3",
+   "bytes": 24537,
+   "sha256": "97f0339f23be28b93eb982eb35afcbe065ff516c395df48b4aeeab570ed12912"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_T1.mp3",
+   "bytes": 32643,
+   "sha256": "7d362b5af4aba39b313121bf217af27098e480bde0ad25293b7002a5468d1c92"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_T2.mp3",
+   "bytes": 30972,
+   "sha256": "52f9038de39204e8806a889b6858cf1fd4c694356a56ae4430cd2292ee7fbf46"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_T_Eff.mp3",
+   "bytes": 93081,
+   "sha256": "b841adf03f9157fdaeb11337188b64adaa913ba6f425b80454d366c8344bc5b3"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W1.mp3",
+   "bytes": 15507,
+   "sha256": "b33028db4741152516a60dec32851868e942f7485b1c68a80e09026f0e94458e"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W2.mp3",
+   "bytes": 19687,
+   "sha256": "601a8290946e9f99a456a63130bdf2531d1581691ca83f05334d7f8e71b35a1b"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W_Catch_Eff1.mp3",
+   "bytes": 18201,
+   "sha256": "b9204a248c052aa37c1c8f420bc602f0062a362378b832bfb36b3184bd838db1"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W_Catch_Eff2.mp3",
+   "bytes": 19353,
+   "sha256": "cbb5da1eb8fd66c8e8367b9442bef940696c13b120b0ef3b5a274e7ac4cbe9f5"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W_Catch_Eff3.mp3",
+   "bytes": 18201,
+   "sha256": "59fc2742d9582a1f33fbbbebfacafc9732b6683df1e58d8b0fb821d35c3135ce"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W_End.mp3",
+   "bytes": 25113,
+   "sha256": "3f2a09cc40acd4a940c75b627363227bfb8ee07a559a78e36577f4c3e0ad8347"
+  },
+  {
+   "path": "war3mapImported\\Hero_Nahida_W_Start.mp3",
+   "bytes": 38937,
+   "sha256": "326624a28f8e3ebef15f1511f02dd490e4f14c7f5fe2f5005f9da4f18391d775"
+  },
+  {
+   "path": "war3mapImported\\NahidaWCastClover.blp",
+   "bytes": 30371,
+   "sha256": "d820f8993579974a9fac89a845a371fec1388c7d0aab9a269091b93fe327792e"
+  },
+  {
+   "path": "war3mapImported\\NahidaWFrame.blp",
+   "bytes": 77586,
+   "sha256": "81513b4311e1add909665ec223f687c0489dcfe8621eeced6f86880ead771b81"
+  },
+  {
+   "path": "war3mapImported\\NahidaWHalo.blp",
+   "bytes": 106330,
+   "sha256": "fea3c1bf66d810e30a6cc96f0f8df26a42967d2bd49ffd48fa5bbde82fba1d9d"
+  },
+  {
+   "path": "war3mapImported\\NahidaWInner.blp",
+   "bytes": 50587,
+   "sha256": "dd9ea44d4962ad0a8b82d6bf0390995c90cbfd0dd781d413dc6493a18b9e77a7"
+  },
+  {
+   "path": "war3mapImported\\NahidaWOuter.blp",
+   "bytes": 95730,
+   "sha256": "e0fe61d3e8a07ecb27a94360d877039c7ace77acc72e270dcaabb5b6ae9ded3b"
+  },
+  {
+   "path": "war3mapImported\\wos_CYGH01.blp",
+   "bytes": 10743,
+   "sha256": "7d964aff2fbf17b1a7a5ece5492b0833e21e6e77d3c4ae4d180a2c8a07b7ce6e"
+  },
+  {
+   "path": "war3mapImported\\wos_CYGH02.blp",
+   "bytes": 66163,
+   "sha256": "7f72beb8042a10abae99002fed48417c205e71e2f05933f588d6943333026f2f"
+  },
+  {
+   "path": "war3mapImported\\wos_CYGH03.blp",
+   "bytes": 23042,
+   "sha256": "b44338bdd73820c7ca00c2e86af18850f46be4438b209996398820829519cbf7"
+  },
+  {
+   "path": "war3mapImported\\wos_CircleGreen3.blp",
+   "bytes": 44802,
+   "sha256": "d0bb08fc7b1b06845fbe3215a42075a27f0b94cb316997d677e5c1d5318839db"
+  },
+  {
+   "path": "war3mapImported\\wos_DL1_nh.blp",
+   "bytes": 7669,
+   "sha256": "7ffcfc7f263cd15773fde0e4b91ce93bfff9580059c16367f64ad06ca6b73186"
+  },
+  {
+   "path": "war3mapImported\\wos_DL2_nh.blp",
+   "bytes": 4248,
+   "sha256": "2611a1f63306820e73abcd5eb195b1484300382132ead4266f46fbf44205101c"
+  },
+  {
+   "path": "war3mapImported\\wos_DL3_nh.blp",
+   "bytes": 49271,
+   "sha256": "3e86ac26079a3fd91e3949492c833f1aa9f5e609ca3722e3bb0c561752dc6b5a"
+  },
+  {
+   "path": "war3mapImported\\wos_DL4_nh.blp",
+   "bytes": 34178,
+   "sha256": "fa00fe985d0737ce2d7711924cba88f5c0583a8191b00a7d9861bba97b419af6"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Dome.blp",
+   "bytes": 14814,
+   "sha256": "e249876265597afb161ebc2db36a34c485b33866101dee66033ab684ecaae206"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Glow.blp",
+   "bytes": 14081,
+   "sha256": "bb4d9ce145b44dc63384f66cd5fb56f97b31c1b92ee48e9bdfaae4e6a3500639"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Leaf.blp",
+   "bytes": 8822,
+   "sha256": "f9af49e166ce3daac258b0949bc9e78aa6a79c7494c9942b2e99a85c9480ce27"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Ring.blp",
+   "bytes": 51803,
+   "sha256": "22095320b991538b021fbde8858c6dda648671b7fe278b57bd8465555556a42e"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Sigil.blp",
+   "bytes": 71214,
+   "sha256": "423ca173c791fe3f594fd7fd4f11061041f3611ac45a046a659c6889c6203237"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Spark.blp",
+   "bytes": 6208,
+   "sha256": "88c81eedfa9be2575e2705cebc5bae15180b431b3c516a25a86618a81d1b7f58"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_Core.blp",
+   "bytes": 18046,
+   "sha256": "01b74bdbb6bfee149c845184ef07510d4b42151b6f855e693547c0fcd20e71e2"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_Core.mdx",
+   "bytes": 25946,
+   "sha256": "af1755f1805ddc2016a13eeacf41b772fe77d2caef133220f0c419fea5bbc42d"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_CoreBurst.mdx",
+   "bytes": 15786,
+   "sha256": "3decc02f06391aaeced4dbf92c04dc0ff5bcb382822f71f251761aac299090b5"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_CoreGlow.blp",
+   "bytes": 6001,
+   "sha256": "b81b151439f6a49300a08d4ce7d3c3f69039cfa78760a664b26facbc313f79ac"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_Sign.blp",
+   "bytes": 80274,
+   "sha256": "136431a7e9b9853ac9a02a3d784acec09db8d1e11f06835c9d6c3e68ac5afc8c"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_Sign.mdx",
+   "bytes": 8084,
+   "sha256": "3645c8322bbf3e1c98f79c301e61813189dc2acc81a7479183067798eafdd334"
+  },
+  {
+   "path": "war3mapImported\\wos_Effect-237.blp",
+   "bytes": 43313,
+   "sha256": "dae3f2910ddec3617d587d9a60057a1e28c9284ba7bb07762a5ccb4179b666ef"
+  },
+  {
+   "path": "war3mapImported\\wos_Effect-238.blp",
+   "bytes": 81617,
+   "sha256": "53badce965ed09342f9230cdedff6003f3ce8042275ff006c91c530c4559033f"
+  },
+  {
+   "path": "war3mapImported\\wos_EnergyRingGreen.blp",
+   "bytes": 115332,
+   "sha256": "2b611af9076088a4062e60c3660878648e73ae10c82d0cce10fbac91021c87a3"
+  },
+  {
+   "path": "war3mapImported\\wos_FHGH01.blp",
+   "bytes": 41330,
+   "sha256": "bb22bf370afd02fe9d646ae9652ae4af8a88cdd928b97219a66ee8c5ceaed8e2"
+  },
+  {
+   "path": "war3mapImported\\wos_FHGH04.blp",
+   "bytes": 58056,
+   "sha256": "2d165dc3d8eb837537c20a0ba3cb03baa201bfcffd543aa1a15962982fcdf983"
+  },
+  {
+   "path": "war3mapImported\\wos_Flare.blp",
+   "bytes": 3134,
+   "sha256": "4c1b86b74e3b84d28afda1df6ae22c3d33ecb451d7244f8d8590055267d2e3ae"
+  },
+  {
+   "path": "war3mapImported\\wos_GenericGlow2_64.blp",
+   "bytes": 4049,
+   "sha256": "efb236c79469cb9ad3584b766d179e4bb29909e9fce3dfd28a8e7cc4890e5f9a"
+  },
+  {
+   "path": "war3mapImported\\wos_GenericGlow64_nh.blp",
+   "bytes": 5155,
+   "sha256": "ab90be8f246547a11cc4c87aaad2498ee51f6b38f60d9b9183141bcce5199261"
+  },
+  {
+   "path": "war3mapImported\\wos_Glow.blp",
+   "bytes": 94287,
+   "sha256": "48f68ce534b73bbd42d3d1011e349990f72a00e88f8fdf0ae2c173dfc2a463ec"
+  },
+  {
+   "path": "war3mapImported\\wos_Leaf4x4.blp",
+   "bytes": 8250,
+   "sha256": "63c6512ba1f8f2f36e02dcea097ee250500ee614d1087cb48c05a057061a9c82"
+  },
+  {
+   "path": "war3mapImported\\wos_Leaves2x2.blp",
+   "bytes": 50707,
+   "sha256": "d05bedf51585d6d002ca97fc0916a3c51f6e27a069abc1632ba959d5c332c1e2"
+  },
+  {
+   "path": "war3mapImported\\wos_MH-1283450490.blp",
+   "bytes": 120920,
+   "sha256": "000d29b09deae1b402d4dbcb74b40f6fc1d929ec7022ecb475baf91a6f27c9a8"
+  },
+  {
+   "path": "war3mapImported\\wos_MH-1658487887.blp",
+   "bytes": 22184,
+   "sha256": "9b675344929cab1a09151dc900b5293e7475ec9e99e59b9e439169e909dbc6fc"
+  },
+  {
+   "path": "war3mapImported\\wos_MH-2094196040.blp",
+   "bytes": 39934,
+   "sha256": "d46f7b45dc95ce9e31499bd0c8551266da24b9f67aeeee43303e9ea04dcdc3c9"
+  },
+  {
+   "path": "war3mapImported\\wos_MH-508169223.blp",
+   "bytes": 142541,
+   "sha256": "37458879dbf651359a8db4fd1e515d5029353597ca9ad1f2827b5418b726ba07"
+  },
+  {
+   "path": "war3mapImported\\wos_MH-851423070.blp",
+   "bytes": 91454,
+   "sha256": "3d16ee24c9098ffe9b8861b1db336fa756bd0e67e944c0d53f64d1108fe48527"
+  },
+  {
+   "path": "war3mapImported\\wos_MH1219537839.blp",
+   "bytes": 102180,
+   "sha256": "7c6ef31976daef72a877b8cfc2a4d495f4dce88807f5a8cae637064aca43e35b"
+  },
+  {
+   "path": "war3mapImported\\wos_MH1455163786.blp",
+   "bytes": 10382,
+   "sha256": "63ed8b854c0943edf6271dcac2326d4715d93903434083510fbb900119f7f558"
+  },
+  {
+   "path": "war3mapImported\\wos_MH1638965775.blp",
+   "bytes": 24005,
+   "sha256": "c4a8e931f56235dadc0e9b6e35d53a6e4459f5bff8e13931f7103a0714880a4b"
+  },
+  {
+   "path": "war3mapImported\\wos_MH1995526276.blp",
+   "bytes": 53268,
+   "sha256": "9bdb2257b6a91420d7f09a7497df95ed020c70f7b1884b7b83baf5e86158b9fd"
+  },
+  {
+   "path": "war3mapImported\\wos_MH38464087.blp",
+   "bytes": 39566,
+   "sha256": "f3ea11c82ebcfeca01136b17b1daad03fc5493c5cff64e9f442322ad22b13e30"
+  },
+  {
+   "path": "war3mapImported\\wos_MH471681493.blp",
+   "bytes": 25403,
+   "sha256": "9be75ce72f09dcbaa7101af1db29aa7db1797bc130932576199a1267069d8dd6"
+  },
+  {
+   "path": "war3mapImported\\wos_MH480296858.blp",
+   "bytes": 71276,
+   "sha256": "419c1a15c4edcd09a960d7a17b86f03cfd28c6431b101d2f3ee1ff8fcbedfdf3"
+  },
+  {
+   "path": "war3mapImported\\wos_MH603978806.blp",
+   "bytes": 34361,
+   "sha256": "81eac8a4cd46fde001ce224ceb0116987cfafe49543b767eda44d9399acc48c5"
+  },
+  {
+   "path": "war3mapImported\\wos_MH656045451.blp",
+   "bytes": 40962,
+   "sha256": "bc8d725b6f835fb2e2a0fdf063e963aedfc36251dada78cac877ef9040579077"
+  },
+  {
+   "path": "war3mapImported\\wos_MH71306108.blp",
+   "bytes": 32822,
+   "sha256": "9b9a3f1cf9621e6e63bfa50ca4ad05efec1aa0a5718187078b3e9b5fccb35de7"
+  },
+  {
+   "path": "war3mapImported\\wos_MH754057855.blp",
+   "bytes": 4789,
+   "sha256": "7a74a231aab8dfdd2c0b52e1864ceb62f973f3b5413edb1991e9b0e794bc917e"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida.mdx",
+   "bytes": 3320977,
+   "sha256": "ecbd6291c9e94431ca3df212230f8f94d4ef6f797e51a82c2cece37f41f77507"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaAttack.mdx",
+   "bytes": 8101,
+   "sha256": "a9061a3bdedb44c45742546b8536fbbb924138cdb1e8db07d03c4e84d6bcd5c1"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaE_Akasha.blp",
+   "bytes": 92237,
+   "sha256": "43b05a975a29edb9e54a5b5e1d3e42137c24f23255899564046d732c9485420d"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaE_Akasha.mdx",
+   "bytes": 4956,
+   "sha256": "7d79ecf313674f43d15f22d0521e120cb5ea4ffe65e54cbea859aac0b0652bca"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_Bark.blp",
+   "bytes": 18622,
+   "sha256": "51f28c4b6371de82229fa5e3ebdd3d95cd641b0466f5a3e6bfb11576a0389ad3"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_Glow.blp",
+   "bytes": 14376,
+   "sha256": "ad81a10426a7511a4a17eba2c14252eb5062c4fd844fbb552720feeb55efb5f6"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_Irminsul.mdx",
+   "bytes": 43411,
+   "sha256": "23ab0872c8c0aef6908c73bd0f8535f4418e9c252dcd6ba16acf6aaeda023836"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_Leaf.blp",
+   "bytes": 22125,
+   "sha256": "bbc42fa19eded9603f1abfa9a247e523e0e8995f4801d9f71d12163d23941c26"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_RootAura.mdx",
+   "bytes": 3076,
+   "sha256": "17529fc03c6881bed88a8053ba2e7000b905c2340706737fe952fb6564cf0dfa"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_Roots.blp",
+   "bytes": 403398,
+   "sha256": "79b5355c58d41ccc4262f4f0b15b23e2a5c6ae6b1f9a4600af024006e6122ca0"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaR_Samsara.blp",
+   "bytes": 92608,
+   "sha256": "0a96e3db641534727af3eb0b2a4cb1bf4b5e31fab28d2142e237675a17314133"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaR_Samsara.mdx",
+   "bytes": 5792,
+   "sha256": "d65781016d40db73117f5de6e2b4ebe87d502898a1b62125e462bcd3c94aebc8"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaW_Cast.mdx",
+   "bytes": 3060,
+   "sha256": "5f50106666080ee1b245c8bc98eff131e9b359ccfb540431048f7e1e8f912f2a"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaW_Link.blp",
+   "bytes": 43373,
+   "sha256": "208e496e3e16daa71fb2404520c6470ce0e2803f3607f4bd606b5db84106f4bb"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaW_Target.mdx",
+   "bytes": 4508,
+   "sha256": "065b28ad878bfd2678ec7ef72b8922fb32f7fc3553240e62ac51deed279963dc"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Bloom.mdx",
+   "bytes": 93853,
+   "sha256": "1b1750372412036fa7bcdab0f748aa2b2b4cb2a0ea8af6245d46c36bfb54a7f6"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Effect237.mdx",
+   "bytes": 3203,
+   "sha256": "7a0ddac4a917658293b5cfe591ea6fb960809c935272cfdca38d04654153c6b5"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Effect238.mdx",
+   "bytes": 7709,
+   "sha256": "0ebba2a2d4d8c145dcae1a8c1ed1cf108744db7a1cca60d6161de085aaddc8cc"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_EnergyAura.mdx",
+   "bytes": 64208,
+   "sha256": "4e6ef1679d270675d73bb45d3363a7d6544db2cb81d7d349855ef7635a1367db"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Flames.mdx",
+   "bytes": 16120,
+   "sha256": "c055a0b09fd42c971aef3bca04fedd8ccc87a681a2cb00a55722ff8e22a0316e"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_GreenAura.mdx",
+   "bytes": 60057,
+   "sha256": "6c2e2107402e83abe0c5c16aea54da31e4198fc63fe8399de41d8043a7a45831"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_GreenBox.mdx",
+   "bytes": 144698,
+   "sha256": "98f005d3c7918250439dff8b02b192348b2e6fad8fcd37def50f9c24d8543cd7"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_HealSurge.mdx",
+   "bytes": 14281,
+   "sha256": "96b797ae55eb24ad660edccc0bf8cbb97552054aec583d5e401b7c6be71797f8"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_LeafAura.mdx",
+   "bytes": 18869,
+   "sha256": "5ba6d9fa1b21253197301b18f14c73c1ae8b391699652dbe20cd9e3064c970ae"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_LeafShield.mdx",
+   "bytes": 766809,
+   "sha256": "f594432067ce949b35f6114bde523b551295ba2e28b4f3c5097a750f32706970"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Orig.mdx",
+   "bytes": 3058706,
+   "sha256": "5740f8b5041412a6ada7649f8d5ceb2c1c2dc60bfd21939886d79a59afdbf5d5"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Particles.mdx",
+   "bytes": 3133,
+   "sha256": "29041b17a61f0613bc503b7dd894434e2ae003b9b87c0342ba270c897380bb8a"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Portrait.mdx",
+   "bytes": 1284,
+   "sha256": "fd0c1939c87f0d47ef1a32e97645aa02944632bd0f7fb4e98479bac30c8e1735"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_RootBarrier.mdx",
+   "bytes": 7289,
+   "sha256": "d007fcfc616192c1fa07d55037f8cee83d96a4be50cf6d03d9c1d23d51b54834"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_RotAura.mdx",
+   "bytes": 43292,
+   "sha256": "8ad9ea40d332d96cfe7b7642e3f71d6931e216e2bc3feb53a259ea6f664174ec"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Seed.mdx",
+   "bytes": 153422,
+   "sha256": "d1f6106a3cc06b224096814d66273b6ad497855b66df076ae60210a2bbdf8c62"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Shio1.blp",
+   "bytes": 29587,
+   "sha256": "5e794acacad86edf7a484a2d90b8236e53bc425e3a349c03b31f1a44f0c7ab81"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Shio2.blp",
+   "bytes": 85016,
+   "sha256": "fd341c544292b265401a120a3217c50e5e221dccea310962fb3e61c862b53ed1"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Shio3.blp",
+   "bytes": 84704,
+   "sha256": "786c447d9ba4f7b20aba9061b644d70945b28c8bd367db7a5218dc51b3307bb4"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Squares.mdx",
+   "bytes": 3253,
+   "sha256": "e8c592d3ccc14e6fa92c064d1090bf570c6a5a64b58f7c382b9a3eabb02e0734"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Squares2.mdx",
+   "bytes": 3253,
+   "sha256": "13a1786921dc3a9462e6be784bcc939ab2cec59a558f310c77bcd6bc8ef473eb"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Vines.mdx",
+   "bytes": 489388,
+   "sha256": "709e64b47c527c813fdf24b863231f2000d6ff5ef02012197c468e9bc4f6a910"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_Wisps.mdx",
+   "bytes": 29168,
+   "sha256": "0289dae5ecfdd2025889fe5925517af1b2b8a9ae62a37fa1716f28152ff0ef63"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_port.blp",
+   "bytes": 300019,
+   "sha256": "499c7b3903ad3e8388e623d3f0481b02bd8961a6b62b03bc0b8786f72062602e"
+  },
+  {
+   "path": "war3mapImported\\wos_Nahida_swing.blp",
+   "bytes": 23802,
+   "sha256": "d7d00afb5fffaf646911b797259bba3223f723ad6098e6d8804271ba85271c9d"
+  },
+  {
+   "path": "war3mapImported\\wos_P_Ora_103-2.blp",
+   "bytes": 2957,
+   "sha256": "8cb42cbfdb48d87410a333eecb3fb8770ca69c398eeef7bd0058ef65fa91524e"
+  },
+  {
+   "path": "war3mapImported\\wos_Shockwave10.blp",
+   "bytes": 26314,
+   "sha256": "de9aff9072db5e73e1006bdc5568fdf806c470dd6bc69bc56e24998abc00dbe3"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT10_nh.blp",
+   "bytes": 12117,
+   "sha256": "19edb78b03ee217ac4b62ddaae8860e6f93a4a66290f2b3e73f9a3701109a649"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT11_nh.blp",
+   "bytes": 33962,
+   "sha256": "53aafc87d447562ec044bbda6eab00c0344c29b45d938f51aadc49e833d7ffa9"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT12_nh.blp",
+   "bytes": 17217,
+   "sha256": "7d2ea09409648e04f219df95f8f1c3ba300cf556e89c42b20f68da565116b228"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT13_nh.blp",
+   "bytes": 18516,
+   "sha256": "83b87681cc0aa3c794019ccb6d94fb11425fecb604d9918fa1c0e300aa941769"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT1_nh.blp",
+   "bytes": 28997,
+   "sha256": "15abb62cb08bf7559e4b6d9606ee73f40100b2d203ce7a37ffd510e8375962d8"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT2_nh.blp",
+   "bytes": 19188,
+   "sha256": "eadb127e47d7a9ecc5b213696252cdd37f31a9a05e0757937dcbef75ff17b707"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT3_nh.blp",
+   "bytes": 5771,
+   "sha256": "f61686007a041dabceca6d3e3986eea59bbed353e91ce969f481ac2006933111"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT4_nh.blp",
+   "bytes": 24592,
+   "sha256": "05e52cc0b434f545e418ebf69346c5b717a58a5702c34a41eaa3d7a8d0b9290c"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT5_nh.blp",
+   "bytes": 38431,
+   "sha256": "231608e1cc5829446b2d09250292b845986f604a3a2402849ad44327e713f2e1"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT6_nh.blp",
+   "bytes": 48826,
+   "sha256": "0a93f4c98321778da63d4fb107d9add0c41921b4d635e36b12a17c49993ed726"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT7_nh.blp",
+   "bytes": 47003,
+   "sha256": "fc86c32bf8a1f3dc4b5128d8cd0150579aa9b527af5c6096aa68ad625e2f1877"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT8_nh.blp",
+   "bytes": 29095,
+   "sha256": "65d57ca14710d59b17847e6eaf98772295401026a9c7781da1024fb75a568333"
+  },
+  {
+   "path": "war3mapImported\\wos_TXTT9_nh.blp",
+   "bytes": 6032,
+   "sha256": "3a8de01eb1f811214c4c4fd26084013f7bfb8d56d068d56d322a5fa5e7c17dba"
+  },
+  {
+   "path": "war3mapImported\\wos_VerdantGlow2.blp",
+   "bytes": 17101,
+   "sha256": "5fc929566bdf9824505fd4f54f810f794273096c798f9d4c72afd8f7aa61bc2b"
+  },
+  {
+   "path": "war3mapImported\\wos_VerdantGlow2_2.blp",
+   "bytes": 40348,
+   "sha256": "74b383d3d4f8a2548d407074a77fa39e666dfaae64155e2c2a30ae08ac0f7208"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_24.blp",
+   "bytes": 44502,
+   "sha256": "b92b644bb6f7f52ccfec40b56c87d568471236949e5350d6613b84e7fc26f522"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_37.blp",
+   "bytes": 99803,
+   "sha256": "dfc0bf7b83a0b0f34fddf2422554a8082d36658bece499481f018d65697c7d28"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_41.blp",
+   "bytes": 33758,
+   "sha256": "d35d9c2581aab86e6b375188783d11d6db41b99ee3632cbaa805d06bc78a91a0"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_48.blp",
+   "bytes": 5952,
+   "sha256": "877279785edd335838ac9a7f9a561013fa0ea2709f7e06494e85c00642a75ffd"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_49.blp",
+   "bytes": 172698,
+   "sha256": "db3504e557196f7eab83f9a36b1c71291efb86798d4e2ea7ccb7f70a3716734b"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_50.blp",
+   "bytes": 45563,
+   "sha256": "07db1461ce06497237ef52e352a57e36b3e1d8f3f7fafbe96f84ae8669d95341"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_flame_28_gai.blp",
+   "bytes": 110955,
+   "sha256": "7cb0c54f11cf1e7a3096b713e3adfeb2fd85354b4e85471fee50b1af830a9eb1"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_flame_31_gai.blp",
+   "bytes": 111984,
+   "sha256": "3f29d4a591b52009abbcb253549903c46bff9f34246a8679b9e80cea3874a987"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_flower_3.blp",
+   "bytes": 50608,
+   "sha256": "de6b48d5f2c8e0af2f74eec3e9b06f88a8774040156551a1f908a5993f7fdb2e"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_101.blp",
+   "bytes": 32178,
+   "sha256": "4ae794f493f71953f06c95cfc5fba88528c6b7909e30971900474b28e333afc7"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_101_gai.blp",
+   "bytes": 33215,
+   "sha256": "f6e0df7ce7e13e4cc903c67b65f0007c9468f82d2962df5f5c910dc1bb51fbd8"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_12_gai.blp",
+   "bytes": 24006,
+   "sha256": "3bb19b20e0317ebc61cad2462caa80d02170362795f38ea8ce0eb8de655ca024"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_53.blp",
+   "bytes": 103874,
+   "sha256": "becbfae9eff4175aff6281b99f1695c8b89e9eddb3a3012bd1c70d8e8a4a3a51"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_53_2.blp",
+   "bytes": 68729,
+   "sha256": "12527f4b66752873a9a6e62ace2026350436a400895b53cb546da48466675ed6"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_56.blp",
+   "bytes": 25573,
+   "sha256": "9f17871ca6995519bb68deeb5739e48681941be46bc3cf55df9f8139951a655d"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_69.blp",
+   "bytes": 2411,
+   "sha256": "6596ac76f92e36acaa67022bc3615906cd1c7536d74a626ffc31f32b5165114e"
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_70.blp",
+   "bytes": 7807,
+   "sha256": "da525f6416c8ca6d41a7e246d3135a5f8b20d6a40eebd8985be25089cff6c696"
+  },
+  {
+   "path": "war3mapImported\\wos__SZ_cuilvzhidie2-1.blp",
+   "bytes": 5652,
+   "sha256": "9ebbb751b91c07b4545f1274db1af09fd9ce0be3f9f14e19a3b1158b235deb7a"
+  },
+  {
+   "path": "war3mapImported\\wos__SZ_cuilvzhidie2-2.blp",
+   "bytes": 3006,
+   "sha256": "8dcf8257f07eff511707c53d5bc0e4237af6bfd2407a8638751bf773f18ab1cb"
+  },
+  {
+   "path": "war3mapImported\\wos__SZ_cuilvzhidie2-3.blp",
+   "bytes": 10462,
+   "sha256": "5a6ad2c709f2acd131a67ef978852de0b23303b3f30cf2ad51729b94d8a4ef30"
+  },
+  {
+   "path": "war3mapImported\\wos_cleanwave_bw01.blp",
+   "bytes": 45973,
+   "sha256": "282d3b25c08975c0bfca3d03fd47e4d6dd8c94b547a2f92136413a81d0768885"
+  },
+  {
+   "path": "war3mapImported\\wos_clouds_anim1_bw_nh.blp",
+   "bytes": 79259,
+   "sha256": "a64824134159dac03d8738bd1f424c456449d58167471fbe67b447c1ec70a4fa"
+  },
+  {
+   "path": "war3mapImported\\wos_fangzi1T1.blp",
+   "bytes": 63973,
+   "sha256": "06a247329929f4b0254c17ef9fda3f77d808c0ceaa0f9481a078105b9b0dfd18"
+  },
+  {
+   "path": "war3mapImported\\wos_fangzi1T2.blp",
+   "bytes": 107782,
+   "sha256": "5f441ae35679621ee60771a3c8e7955ac659ccb9f47fbaec3be776469be32d4f"
+  },
+  {
+   "path": "war3mapImported\\wos_fangzi1T3.blp",
+   "bytes": 87424,
+   "sha256": "d3ee4561b2ce2aa6cb3afd86aa925d3306e9fcc5177bbeed6766200afe54cc29"
+  },
+  {
+   "path": "war3mapImported\\wos_fangzi1T4.blp",
+   "bytes": 50123,
+   "sha256": "0a94017541ec19ea8429582c81ae3d709e43f310781da85ff1c6e9fd618a6578"
+  },
+  {
+   "path": "war3mapImported\\wos_fangzi1T5.blp",
+   "bytes": 26951,
+   "sha256": "96c2959373a0e890aa6961077af58f9cd38e08d377b2ba8db736433cf5d44a86"
+  },
+  {
+   "path": "war3mapImported\\wos_flaresimple01_bw.blp",
+   "bytes": 3819,
+   "sha256": "661a47671144aa3bd9da1e5db00bc8ffa1bb5763546b7610bef6f692fe681c1c"
+  },
+  {
+   "path": "war3mapImported\\wos_flaresimple02_bw.blp",
+   "bytes": 13511,
+   "sha256": "048ac4c303c8a356c2f94490aa121b3d15d5306766fb4abc47385410a1cef9eb"
+  },
+  {
+   "path": "war3mapImported\\wos_flaresimple_bw.blp",
+   "bytes": 29821,
+   "sha256": "3d3315c401ffddc031656444dabb251fec584dc9a9e85216bee553cd1ed22a26"
+  },
+  {
+   "path": "war3mapImported\\wos_green_star.blp",
+   "bytes": 12185,
+   "sha256": "9d39938b4e194e99849533902673c50caabc6b2b8e42d634a786c550fd381e12"
+  },
+  {
+   "path": "war3mapImported\\wos_groundcrack03_bw.blp",
+   "bytes": 19412,
+   "sha256": "e2301e2c20d493494fc236274591c73510ad725d62f104061b157c389dceb39d"
+  },
+  {
+   "path": "war3mapImported\\wos_groundcrack03_bw_2.blp",
+   "bytes": 42731,
+   "sha256": "a5c38d64f0f7e1d69a4c4f72f0d5308cb1ba00b8e07202adeb4aec9298367cc5"
+  },
+  {
+   "path": "war3mapImported\\wos_hua1_nh.blp",
+   "bytes": 33644,
+   "sha256": "56526688562aec97298b9d5eea61ddd1da35fa34d6682e28560345c118e829cf"
+  },
+  {
+   "path": "war3mapImported\\wos_hua2_nh.blp",
+   "bytes": 9856,
+   "sha256": "116a1df382aadf1c39b3b53b0e1c8f7c0dc2a15a3f13ed4949984ffd476bc257"
+  },
+  {
+   "path": "war3mapImported\\wos_hua3_nh.blp",
+   "bytes": 29633,
+   "sha256": "9bce0cebf09019efe694ad05f52fa82832c3e32d8a4edd8867c6b491bf8e639f"
+  },
+  {
+   "path": "war3mapImported\\wos_me_buff02_0.blp",
+   "bytes": 16113,
+   "sha256": "e1d4dde45a0bcc50a74c52c767a52e453594cced5ada59031ebaa399b802b65e"
+  },
+  {
+   "path": "war3mapImported\\wos_me_buff02_1.blp",
+   "bytes": 21428,
+   "sha256": "b061c6abed2ad4bb44e2a20b295115620ac83b2266eeaedf25449bfd1acd40d7"
+  },
+  {
+   "path": "war3mapImported\\wos_me_buff03_1.blp",
+   "bytes": 9671,
+   "sha256": "03a61feeeae7a6e15cd61c953d7b2a4c7e7494f4dedc53e2b83dd563d694c0bf"
+  },
+  {
+   "path": "war3mapImported\\wos_smoke_bw.blp",
+   "bytes": 20216,
+   "sha256": "46b59ba2bf68b5a5eb698ee0c891d8818d846dcb28863a3fda2493605229b9bf"
+  },
+  {
+   "path": "war3mapImported\\wos_star3_nh.blp",
+   "bytes": 12053,
+   "sha256": "7366a6a948d3246a98531f28553e517dd853db05247a4e7b76e1e9fe44e75b50"
+  },
+  {
+   "path": "war3mapImported\\wos_star4_nh.blp",
+   "bytes": 11313,
+   "sha256": "6cacf266a4c1eacea119c64bbb2a293f9ca351fc9f514cfb60ac407801878f29"
+  },
+  {
+   "path": "war3mapImported\\wos_star6_nh.blp",
+   "bytes": 9948,
+   "sha256": "5d1f912a0b5717a90e6e77c975e3e2f0282de2c7f411b8db1250b8a25ed4b6a1"
+  },
+  {
+   "path": "war3mapImported\\wos_wavering_bw.blp",
+   "bytes": 28487,
+   "sha256": "7cd2e2eca985ddd467c5fbe85172099fd6180fbbd51719d8518d4913bf5a7b99"
+  },
+  {
+   "path": "war3mapImported\\wos_white.blp",
+   "bytes": 1496,
+   "sha256": "bf79cb6e7ed75e7cd38c61252d25ca1adda3a9e5b980d5573065a7fc78e111bc"
+  },
+  {
+   "path": "war3mapImported\\wos_wisps_0.blp",
+   "bytes": 3622,
+   "sha256": "5ccc295b79784b27a333d8c6dbb9480a13d25d7b71a0a7d331a5f07018a642b8"
+  }
+ ],
+ "log": [
+  "Nahida_Shio3.blp -> war3mapImported\\wos_Nahida_Shio3.blp 256x256",
+  "Nahida_Shio2.blp -> war3mapImported\\wos_Nahida_Shio2.blp 256x256",
+  "Nahida_Shio1.blp -> war3mapImported\\wos_Nahida_Shio1.blp 256x256",
+  "CaoShen4.blp -> war3mapImported\\wos_Nahida_swing.blp 256x256",
+  "DL3_nh.blp -> war3mapImported\\wos_DL3_nh.blp 256x256",
+  "DL1_nh.blp -> war3mapImported\\wos_DL1_nh.blp 256x256",
+  "DL2_nh.blp -> war3mapImported\\wos_DL2_nh.blp 256x256",
+  "DL4_nh.blp -> war3mapImported\\wos_DL4_nh.blp 256x256",
+  "hua1_nh.blp -> war3mapImported\\wos_hua1_nh.blp 256x256",
+  "hua2_nh.blp -> war3mapImported\\wos_hua2_nh.blp 256x256",
+  "hua3_nh.blp -> war3mapImported\\wos_hua3_nh.blp 256x256",
+  "GenericGlow64_nh.blp -> war3mapImported\\wos_GenericGlow64_nh.blp 64x64",
+  "star4_nh.blp -> war3mapImported\\wos_star4_nh.blp 128x128",
+  "TXTT1_nh.blp -> war3mapImported\\wos_TXTT1_nh.blp 256x256",
+  "TXTT2_nh.blp -> war3mapImported\\wos_TXTT2_nh.blp 256x256",
+  "TXTT3_nh.blp -> war3mapImported\\wos_TXTT3_nh.blp 256x256",
+  "star3_nh.blp -> war3mapImported\\wos_star3_nh.blp 128x128",
+  "star6_nh.blp -> war3mapImported\\wos_star6_nh.blp 128x128",
+  "clouds_anim1_bw_nh.blp -> war3mapImported\\wos_clouds_anim1_bw_nh.blp 256x256",
+  "TXTT4_nh.blp -> war3mapImported\\wos_TXTT4_nh.blp 256x256",
+  "TXTT5_nh.blp -> war3mapImported\\wos_TXTT5_nh.blp 256x256",
+  "TXTT6_nh.blp -> war3mapImported\\wos_TXTT6_nh.blp 256x256",
+  "TXTT7_nh.blp -> war3mapImported\\wos_TXTT7_nh.blp 256x256",
+  "TXTT8_nh.blp -> war3mapImported\\wos_TXTT8_nh.blp 256x256",
+  "TXTT9_nh.blp -> war3mapImported\\wos_TXTT9_nh.blp 256x256",
+  "TXTT10_nh.blp -> war3mapImported\\wos_TXTT10_nh.blp 256x256",
+  "TXTT11_nh.blp -> war3mapImported\\wos_TXTT11_nh.blp 256x256",
+  "TXTT12_nh.blp -> war3mapImported\\wos_TXTT12_nh.blp 256x256",
+  "TXTT13_nh.blp -> war3mapImported\\wos_TXTT13_nh.blp 256x256",
+  "_x/nahida green box impact/nahida green box impact/nahidaeff8.mdx -> wos_Nahida_GreenBox.mdx textures 25 particles [{'emitter': 0, 'before': 800.0, 'after': 40.955631399317404}, {'emitter': 1, 'before': 50.0, 'after': 2.5597269624573378}, {'emitter': 2, 'before': 50.0, 'after': 2.5597269624573378}, {'emitter': 3, 'before': 50.0, 'after': 2.5597269624573378}, {'emitter': 4, 'before': 100.0, 'after': 5.1194539249146755}, {'emitter': 5, 'before': 100.0, 'after': 5.1194539249146755}, {'emitter': 6, 'before': 160.0, 'after': 8.19112627986348}, {'emitter': 7, 'before': 120.0, 'after': 6.143344709897611}, {'emitter': 11, 'before': 1500.0, 'after': 60.0}]",
+  "flaresimple02_bw.blp -> war3mapImported\\wos_flaresimple02_bw.blp 256x256",
+  "green_star.blp -> war3mapImported\\wos_green_star.blp 256x256",
+  "flaresimple01_bw.blp -> war3mapImported\\wos_flaresimple01_bw.blp 128x128",
+  "cleanwave_bw01.blp -> war3mapImported\\wos_cleanwave_bw01.blp 256x256",
+  "Shockwave10.blp -> war3mapImported\\wos_Shockwave10.blp 128x128",
+  "wavering_bw.blp -> war3mapImported\\wos_wavering_bw.blp 256x256",
+  "groundcrack03_bw.blp -> war3mapImported\\wos_groundcrack03_bw.blp 256x256",
+  "GenericGlow2_64.blp -> war3mapImported\\wos_GenericGlow2_64.blp 64x64",
+  "smoke_bw.blp -> war3mapImported\\wos_smoke_bw.blp 256x256",
+  "VerdantGlow2.blp -> war3mapImported\\wos_VerdantGlow2.blp 256x256",
+  "_x/vines enxtend (1)/vines enxtend/efect369.mdx -> wos_Nahida_Vines.mdx textures 10 particles []",
+  "flaresimple_bw.blp -> war3mapImported\\wos_flaresimple_bw.blp 128x128",
+  "groundcrack03_bw.blp -> war3mapImported\\wos_groundcrack03_bw_2.blp 256x256",
+  "VerdantGlow2.blp -> war3mapImported\\wos_VerdantGlow2_2.blp 256x256",
+  "_x/entangle (1)/entangle/seed inside classic.mdx -> wos_Nahida_Seed.mdx textures 3 particles []",
+  "EnergyRingGreen.blp -> war3mapImported\\wos_EnergyRingGreen.blp 256x256",
+  "Flare.blp -> war3mapImported\\wos_Flare.blp 32x32",
+  "Leaves2x2.blp -> war3mapImported\\wos_Leaves2x2.blp 128x128",
+  "CircleGreen3.blp -> war3mapImported\\wos_CircleGreen3.blp 256x256",
+  "Glow.blp -> war3mapImported\\wos_Glow.blp 256x256",
+  "_x/green aura (1)/green aura/a (168).mdx -> wos_Nahida_GreenAura.mdx textures 5 particles []",
+  "white.blp -> war3mapImported\\wos_white.blp 8x8",
+  "ZK_light_101_gai.blp -> war3mapImported\\wos_ZK_light_101_gai.blp 256x256",
+  "ZK_light_101.blp -> war3mapImported\\wos_ZK_light_101.blp 256x256",
+  "ZK_light_12_gai.blp -> war3mapImported\\wos_ZK_light_12_gai.blp 256x256",
+  "ZK_light_56.blp -> war3mapImported\\wos_ZK_light_56.blp 64x256",
+  "ZK_light_53.blp -> war3mapImported\\wos_ZK_light_53.blp 256x256",
+  "ZK_airflow_37.blp -> war3mapImported\\wos_ZK_airflow_37.blp 256x256",
+  "ZK_flame_28_gai.blp -> war3mapImported\\wos_ZK_flame_28_gai.blp 256x256",
+  "ZK_flame_31_gai.BLP -> war3mapImported\\wos_ZK_flame_31_gai.blp 256x256",
+  "_x/green energy aura/green energy aura/zk_mutsumi_zhendi.mdx -> wos_Nahida_EnergyAura.mdx textures 9 particles [{'emitter': 0, 'before': 100.0, 'after': 60.0}, {'emitter': 1, 'before': 100.0, 'after': 60.0}]",
+  "MH754057855.blp -> war3mapImported\\wos_MH754057855.blp 32x32",
+  "MH656045451.blp -> war3mapImported\\wos_MH656045451.blp 256x256",
+  "MH-2094196040.blp -> war3mapImported\\wos_MH-2094196040.blp 256x256",
+  "MH1638965775.blp -> war3mapImported\\wos_MH1638965775.blp 256x256",
+  "MH-1658487887.blp -> war3mapImported\\wos_MH-1658487887.blp 256x256",
+  "MH1995526276.blp -> war3mapImported\\wos_MH1995526276.blp 256x256",
+  "MH480296858.blp -> war3mapImported\\wos_MH480296858.blp 256x256",
+  "MH71306108.blp -> war3mapImported\\wos_MH71306108.blp 128x128",
+  "MH38464087.blp -> war3mapImported\\wos_MH38464087.blp 256x256",
+  "MH-851423070.blp -> war3mapImported\\wos_MH-851423070.blp 256x256",
+  "_x/green flames and bits aura/green flames and bits aura/firefly-rsfx-2.mdx -> wos_Nahida_Flames.mdx textures 10 particles [{'emitter': 1, 'before': 50.0, 'after': 23.076923076923077}, {'emitter': 4, 'before': 80.0, 'after': 36.92307692307693}]",
+  "Leaf4x4.blp -> war3mapImported\\wos_Leaf4x4.blp 64x64",
+  "_x/green healing effect fairies circling/green healing effect fairies circling/healing surge.mdx -> wos_Nahida_HealSurge.mdx textures 1 particles []",
+  "CYGH01.blp -> war3mapImported\\wos_CYGH01.blp 128x128",
+  "CYGH02.blp -> war3mapImported\\wos_CYGH02.blp 256x256",
+  "CYGH03.blp -> war3mapImported\\wos_CYGH03.blp 256x256",
+  "FHGH01.blp -> war3mapImported\\wos_FHGH01.blp 256x256",
+  "FHGH04.blp -> war3mapImported\\wos_FHGH04.blp 256x256",
+  "_x/green leaf aura/green leaf aura/wggh-1.mdx -> wos_Nahida_LeafAura.mdx textures 5 particles []",
+  "fangzi1T1.blp -> war3mapImported\\wos_fangzi1T1.blp 256x256",
+  "fangzi1T2.blp -> war3mapImported\\wos_fangzi1T2.blp 256x256",
+  "fangzi1T3.blp -> war3mapImported\\wos_fangzi1T3.blp 256x256",
+  "ZK_airflow_48.blp -> war3mapImported\\wos_ZK_airflow_48.blp 128x128",
+  "ZK_airflow_24.blp -> war3mapImported\\wos_ZK_airflow_24.blp 256x256",
+  "ZK_airflow_49.blp -> war3mapImported\\wos_ZK_airflow_49.blp 256x256",
+  "ZK_flower_3.blp -> war3mapImported\\wos_ZK_flower_3.blp 256x256",
+  "ZK_light_53.blp -> war3mapImported\\wos_ZK_light_53_2.blp 256x256",
+  "ZK_light_69.blp -> war3mapImported\\wos_ZK_light_69.blp 64x64",
+  "ZK_light_70.blp -> war3mapImported\\wos_ZK_light_70.blp 128x128",
+  "ZK_airflow_41.blp -> war3mapImported\\wos_ZK_airflow_41.blp 256x256",
+  "ZK_airflow_50.blp -> war3mapImported\\wos_ZK_airflow_50.blp 256x256",
+  "fangzi1T5.blp -> war3mapImported\\wos_fangzi1T5.blp 256x256",
+  "fangzi1T4.blp -> war3mapImported\\wos_fangzi1T4.blp 256x256",
+  "_x/green leaves structure shield/green leaves structure shield/file00001254.mdx -> wos_Nahida_LeafShield.mdx textures 14 particles []",
+  "[SZ]cuilvzhidie2-2.blp -> war3mapImported\\wos__SZ_cuilvzhidie2-2.blp 64x64",
+  "[SZ]cuilvzhidie2-3.blp -> war3mapImported\\wos__SZ_cuilvzhidie2-3.blp 128x128",
+  "[SZ]cuilvzhidie2-1.blp -> war3mapImported\\wos__SZ_cuilvzhidie2-1.blp 128x128",
+  "_x/green particles aura/green particles aura/[sz]cuilvzhidie2.mdx -> wos_Nahida_Particles.mdx textures 3 particles [{'emitter': 0, 'before': 70.0, 'after': 60.0}]",
+  "MH471681493.blp -> war3mapImported\\wos_MH471681493.blp 256x128",
+  "MH1219537839.blp -> war3mapImported\\wos_MH1219537839.blp 256x256",
+  "MH-1283450490.blp -> war3mapImported\\wos_MH-1283450490.blp 256x256",
+  "MH-508169223.blp -> war3mapImported\\wos_MH-508169223.blp 256x256",
+  "MH1455163786.blp -> war3mapImported\\wos_MH1455163786.blp 64x64",
+  "MH603978806.blp -> war3mapImported\\wos_MH603978806.blp 256x256",
+  "_x/rotating green energy aura (1)/rotating green energy aura/firefly-rsfx-3.mdx -> wos_Nahida_RotAura.mdx textures 8 particles []",
+  "me_buff02_0.blp -> war3mapImported\\wos_me_buff02_0.blp 256x256",
+  "me_buff02_1.blp -> war3mapImported\\wos_me_buff02_1.blp 128x128",
+  "_x/blue or green squares aura/blue or green squares aura/me_buff02.mdx -> wos_Nahida_Squares.mdx textures 2 particles []",
+  "me_buff03_1.blp -> war3mapImported\\wos_me_buff03_1.blp 128x128",
+  "_x/blue or green squares aura/blue or green squares aura/me_buff03.mdx -> wos_Nahida_Squares2.mdx textures 2 particles []",
+  "wisps_0.blp -> war3mapImported\\wos_wisps_0.blp 64x64",
+  "_x/Wisps_circling-957EE/Wisps circling/deco_7.mdx -> wos_Nahida_Wisps.mdx textures 1 particles []",
+  "Effect-238.blp -> war3mapImported\\wos_Effect-238.blp 256x256",
+  "Effect-237.blp -> war3mapImported\\wos_Effect-237.blp 256x256",
+  "_x/Effect-238-78A8F (1)/Effect-237.mdx -> wos_Nahida_Effect237.mdx textures 2 particles []",
+  "_x/Effect-238-78A8F (1)/Effect-238.mdx -> wos_Nahida_Effect238.mdx textures 1 particles [{'emitter': 0, 'before': 500.0, 'after': 57.14285714285714}, {'emitter': 1, 'before': 500.0, 'after': 57.14285714285714}, {'emitter': 2, 'before': 500.0, 'after': 57.14285714285714}, {'emitter': 3, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 4, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 5, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 6, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 7, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 8, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 9, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 10, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 11, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 12, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 13, 'before': 50.0, 'after': 5.714285714285714}, {'emitter': 14, 'before': 50.0, 'after': 5.714285714285714}]",
+  "P] Ora 103-2.blp -> war3mapImported\\wos_P_Ora_103-2.blp 64x64",
+  "_x/pyro_sign-6FC57/pyro sign.mdx -> wos_Dendro_Sign.mdx textures 2 particles []",
+  "green_bloom-019FF.mdx -> wos_Nahida_Bloom.mdx textures 7 particles [{'emitter': 1, 'before': 600.0, 'after': 60.0}, {'emitter': 3, 'before': 60.0, 'after': 9.615384615384617}, {'emitter': 5, 'before': 60.0, 'after': 9.615384615384617}, {'emitter': 6, 'before': 60.0, 'after': 9.615384615384617}]",
+  "root_barrier-CBA1D.mdx -> wos_Nahida_RootBarrier.mdx textures 0 particles []",
+  "build_dendro_assets -> war3mapImported\\wos_Dendro_Core.mdx",
+  "build_dendro_assets -> war3mapImported\\wos_Dendro_Core.blp",
+  "build_dendro_assets -> war3mapImported\\wos_Dendro_CoreGlow.blp",
+  "build_dendro_assets -> war3mapImported\\wos_Dendro_Sign.blp",
+  "build_nahida_w -> war3mapImported\\wos_NahidaW_Cast.mdx",
+  "build_nahida_w -> war3mapImported\\wos_NahidaW_Target.mdx",
+  "build_nahida_w -> war3mapImported\\wos_NahidaW_Link.blp",
+  "build_nahida_w -> war3mapImported\\NahidaWFrame.blp",
+  "build_nahida_w -> war3mapImported\\NahidaWCastClover.blp",
+  "build_nahida_w -> war3mapImported\\NahidaWInner.blp",
+  "build_nahida_w -> war3mapImported\\NahidaWOuter.blp",
+  "build_nahida_w -> war3mapImported\\NahidaWHalo.blp",
+  "build_nahida_w -> Splats\\LightningData.slk",
+  "build_nahida_attack -> war3mapImported\\wos_NahidaAttack.mdx"
+ ]
+}

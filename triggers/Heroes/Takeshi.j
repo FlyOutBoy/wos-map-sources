@@ -154,7 +154,7 @@ library TakeshiSpells uses GearSystems
         real TakeshiT_AddDmg = 2 // add additional agi for each atk ability
         real TakeshiT_ReduceCD = 1.5 // per second, if duration 9 sec , it will reduce all cd , except t for 9 sec
         real TakeshiT_Duration = 4 //sec
-        integer TakeshiT_Slow = 60 // Caused slow %
+        integer TakeshiT_Slow = 50 // Caused slow %
         integer TakeshiT_SlowDuration = 1 // slow time 2, 3, 4 sec only
 //---------------F ability-----------------------------------------------------
         integer TakeshiF_ID = 'A08X'

@@ -334,8 +334,6 @@ class Audit:
         add('I02C', r'once per # ATK', 'TsuchikageHatEvolve_AttackPerBounce')
         add('I02C', r'deals #% less', 'TsuchikageHatEvolve_DamageReducePerBounce')
         add('I02C', r'Slow duration: # sec', 'TsuchikageHatEvolve_SlowTime')
-        add('I02D', r'ignores #%', 'EnvySin_IgnoreAmount')
-        add('I02E', r'ignores #%', 'WrathSin_IgnoreAmount')
         add('I02F', r'regeneration by #%', 'HellBlaze_HealCutPerStack')
         add('I02F', r'loses #% of', 'HellBlaze_ManaBurnPercent')
         add('I02G', r'Deals # \+', 'MeraMera_Damage')

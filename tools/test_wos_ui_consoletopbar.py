@@ -23,9 +23,9 @@ class ConsoleTopBarRollback(unittest.TestCase):
    g['GetTriggerPlayer']=lambda p=pid:p;g['BlzGetTriggerFrame']=lambda:g['WUI_Menu'];f.vm.run('WUI_ControlClick')
    self.assertFalse(any(fr==g['WUI_TopConsole'] for fr,on in writes));self.assertTrue(v[g['WUI_SystemBar']])
    f.vm.run('WUI_RestoreCompactNative',(pid,));self.assertIn((g['WUI_TopConsole'],False),writes)
- def test_confirmed_clock_listener_remains_enabled(self):
-  vm=ui.load_source('WOSUI.j');writes=[];vm.g.update(WUI_ClockListener='listener',BlzFrameSetVisible=lambda *a:writes.append(a))
-  self.assertTrue(vm.g['WUI_TEST_CLOCK_TOOLTIP']);vm.run('WUI_ApplyClockTooltipDiagnostic');self.assertEqual(writes,[('listener',False)])
+ def test_stock_clock_tooltip_is_engine_owned(self):
+  source=(ROOT/'triggers/WOS_Start/WOSUI.j').read_text(encoding='utf-8-sig')
+  self.assertNotIn('WUI_ApplyClockTooltipDiagnostic',source)
  def test_menu_geometry_and_style_are_preserved(self):
   helper=multi.MultiplayerFrames();helper._testMethodName='runTest';f,_,v=helper.client(0);g=f.vm.g;points={}
   g['BlzFrameSetAbsPoint']=lambda fr,pt,x,y:points.update({fr:(x,y)})

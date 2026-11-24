@@ -141,7 +141,7 @@ library RaidenSpells uses GearSystems
         real RaidenTTW_DamageAgiBonus = 0.10
         real RaidenTW_DamageAoe = 400.0
         real RaidenTW_DamageAoeCheck = 700.0
-        real RaidenTTW_DamageAoeCheck = 1000.0
+        real RaidenTTW_DamageAoeCheck = 900.0
         real RaidenW_MoveSpeedBonus = 1.20
         real RaidenArena_DamageAgiBase = 1.00
         real RaidenArena_DamageAgiStep = 0.50
@@ -231,10 +231,24 @@ library RaidenSpells uses GearSystems
         // F Ability
         // --------------------------------------------------------------------------
         integer RaidenF_ID = 'A0GF'
+        constant real RaidenF_BaseCooldown = 20.0
+        constant real RaidenF_CooldownPerTier = 4.0
+        constant real RaidenF_BaseRange = 550.0
+        constant real RaidenF_RangePerTier = 100.0
         integer RaidenF_Slow = 20
         integer RaidenF_SlowDuration = 3
         boolean RaidenF_IsInvul = false
     endglobals
+
+    function RaidenF_UpdateAbility takes unit c returns nothing
+        local integer upgrades = GetLevelPas3Check(c)
+        local ability f = BlzGetUnitAbility(c, RaidenF_ID)
+        if f != null then
+            call BlzSetAbilityRealLevelField(f, ABILITY_RLF_CAST_RANGE, 0, RaidenF_BaseRange + upgrades * RaidenF_RangePerTier)
+            call BlzSetUnitAbilityCooldown(c, RaidenF_ID, 0, RaidenF_BaseCooldown - upgrades * RaidenF_CooldownPerTier)
+        endif
+        set f = null
+    endfunction
 
     function RaidenAtk_Start takes unit c, unit td returns nothing
         local real x = GetUnitX(td)
@@ -242,17 +256,9 @@ library RaidenSpells uses GearSystems
         local real a = GetRandomReal(0, 359)
         local integer atk_trigger = RaidenG_CountAtkToTrigger
         local boolean b = LoadInteger(hs, GetHandleId(c), SH_Q_ABI) > 0
-        local integer lvl = 1
+        local integer lvl = GetLevelPas3Check(c) + 1
         local real dmg = GetHeroAgi(c, true) * RaidenG_AgiDMG
         local integer atk = LoadInteger(hs, GetHandleId(c), SH_ATK_COUNT) + 1
-
-        if GetHeroLevel(c) >= 35 then
-            set lvl = 4
-        elseif GetHeroLevel(c) >= 25 then
-            set lvl = 3
-        elseif GetHeroLevel(c) >= 12 then
-            set lvl = 2
-        endif
 
         if LoadInteger(hs, GetHandleId(c), SH_RAIDEN_W_ATK) == 1 then
             set atk_trigger = 2
@@ -978,8 +984,8 @@ library RaidenSpells uses GearSystems
                             set r = r + 0.03
                             if r4 > 0.09 then
                                 set r4 = 0
-                                call EffectSpawn2("war3mapImported\\wos_mei-qsfx-4.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 2.25, 35, 0.5)
-                                call EffectSpawn2("war3mapImported\\wos_raiden-trarea.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 1.25, 135, 0.5)
+                                call EffectSpawn2("war3mapImported\\wos_mei-qsfx-4.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 2.25 * (RaidenTTW_DamageAoeCheck / 1000.0), 35, 0.5)
+                                call EffectSpawn2("war3mapImported\\wos_raiden-trarea.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 1.25 * (RaidenTTW_DamageAoeCheck / 1000.0), 135, 0.5)
                             else
                                 set r4 = r4 + 0.03
                             endif
@@ -993,7 +999,7 @@ library RaidenSpells uses GearSystems
                         endif
                         if r7 > 0.93 then
                             set r7 = 0
-                            call EUTU2(EffectSpawn("war3mapImported\\wos_lucia-qsfx-2.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 2, 20), 0.6, 20, c)
+                            call EUTU2(EffectSpawn("war3mapImported\\wos_lucia-qsfx-2.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 2 * (RaidenTTW_DamageAoeCheck / 1000.0), 20), 0.6, 20, c)
                         else
                             set r7 = r7 + 0.03
                         endif
@@ -1108,9 +1114,9 @@ library RaidenSpells uses GearSystems
                         call StopSpellUnit(c)
                     endif
                     if k3 == 1 then
-                        call ScaleEffDummy(e, 0.21, 1.25, 0.01)
+                        call ScaleEffDummy(e, 0.21, 1.25 * (RaidenTTW_DamageAoeCheck / 1000.0), 0.01)
                         call ColorEffDummy3(e, 0, 255, 255, 255, 0.36)
-                        call ScaleEffDummy(e2, 0.21, 1.25, 0.01)
+                        call ScaleEffDummy(e2, 0.21, 1.25 * (RaidenTTW_DamageAoeCheck / 1000.0), 0.01)
                         call ColorEffDummy3(e2, 0, 255, 255, 255, 0.36)
                     endif
                     call SetUnitMoveSpeed(c, ms_base)
@@ -1165,7 +1171,7 @@ library RaidenSpells uses GearSystems
             if LoadInteger(hs, GetHandleId(c), SH_RAIDEN_T2) > 0 then
                 set k3 = 1
                 set e = EffectSpawn("war3mapImported\\wos_blackmoon.mdl", x, y, 1, 1, 0.01, 5)
-                call ScaleEffDummy(e, 0.71, 0.01, 1.3)
+                call ScaleEffDummy(e, 0.71, 0.01, 1.3 * (RaidenTTW_DamageAoeCheck / 1000.0))
                 call BlzSetSpecialEffectAlpha(e, 160)
                 call AnimDummyEff(e, 0.25, 0)
                 set e2 = EffectSpawn("war3mapImported\\wos_tx2601.mdl", x, y, 1, 1, 0.01, 5)
@@ -2214,10 +2220,12 @@ library RaidenSpells uses GearSystems
         call DestroyEffect(EffectSpawn("war3mapImported\\wos_mei-trlightning2.mdl", x, y, a * bj_RADTODEG, 1, 1, 0))
         call BlinkEff(c)
         call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_WTW-whitethunder-Zi.mdx", x, y, a * bj_RADTODEG, 1, 1, 0), 0.3, 255, 255, 255, 0.3)
-        call SlowUnit(c, td, RaidenF_Slow, RaidenF_SlowDuration)
         call SetUnitPosition(c, GetUnitX(td) - 100 * Cos(a), GetUnitY(td) - 100 * Sin(a))
         call BlzSetUnitFacingEx(c, GAngle(c, td) * bj_RADTODEG)
-        call IssueTargetOrder(c, "attack", td)
+        if IsUnitEnemy(td, GetOwningPlayer(c)) then
+            call SlowUnit(c, td, RaidenF_Slow, RaidenF_SlowDuration)
+            call IssueTargetOrder(c, "attack", td)
+        endif
         call BlinkEff2(c)
         call DestroyEffect(EffectSpawn("war3mapImported\\wos_purple wave explosion.mdl", x, y, a * bj_RADTODEG, 1.25, 1, 6))
         call DestroyEffect(EffectSpawn("war3mapImported\\wos_RaidenEi-8.mdl", x, y, a * bj_RADTODEG, 1, 1, 0))

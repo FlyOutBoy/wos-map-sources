@@ -146,6 +146,23 @@ class ItemDebuffCycles(unittest.TestCase):
         vm.run('Loop_Elemental')
         self.assertFalse(vm.effects)
 
+    def test_cleanse_stops_old_lightning_timer_without_touching_new_application(self):
+        vm, caster, target, state, _ = self.fixture()
+        buff = vm.g['ErzaLightning_ID']
+        stuns = []
+        vm.g['StunUnit'] = lambda *args: stuns.append(args)
+        vm.run('ErzaPas_Start', (caster, target, 3, -103))
+        vm.add_ability(target, buff)
+        vm.run('CancelDebuffs', (target,))
+        vm.remove_ability(target, buff)
+        vm.run('ErzaPas_Start', (caster, target, 3, -103))
+        vm.add_ability(target, buff)
+        vm.run('Loop_Elemental')
+        self.assertEqual(0, state.MUI_ErzaPas)
+        self.assertIn(buff, target.abilities)
+        self.assertFalse(stuns)
+        self.assertEqual(1, len(vm.effects))
+
     def test_lightning_dispel_death_and_periodic_poison_cleanup(self):
         for kind, death in ((3, False), (3, True), (6, False), (9, False), (11, False)):
             with self.subTest(kind=kind, death=death):
@@ -174,7 +191,7 @@ class ItemDebuffCycles(unittest.TestCase):
         helper = re.sub(r"'([A-Za-z0-9]{4})'", lambda m: str(rawcode(m[1])), helper)
         vm = JassState(helper)
         vm.g['DamageSourceBase'] = lambda x: rawcode('I00W') if x == 2100000001 else x
-        for tag in list(range(-111, -100)) + [rawcode(x) for x in ('I00W', 'I04C', 'I03Y', 'I02H')] + [2100000001]:
+        for tag in list(range(-115, -100)) + [rawcode(x) for x in ('I00W', 'I04C', 'I03Y', 'I02H')] + [2100000001]:
             self.assertFalse(vm.run('ItemDamageCanProc', (tag,)), tag)
         for tag in (0, rawcode('A001'), rawcode('I01Q'), rawcode('I02S')):
             self.assertTrue(vm.run('ItemDamageCanProc', (tag,)), tag)

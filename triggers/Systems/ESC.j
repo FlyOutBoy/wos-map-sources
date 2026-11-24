@@ -42,6 +42,11 @@ if GetLocalPlayer() == p then
                 call Altair_ResetForTest(selected)
             endif
         endif
+        static if LIBRARY_NahidaSpells then
+            if GetUnitTypeId(selected) == Nahida_ID then
+                call Nahida_ResetForTest(selected)
+            endif
+        endif
         if GetUnitTypeId(selected) != Toji_ID then
             call SetMpCurrent(selected, 999999)
         endif

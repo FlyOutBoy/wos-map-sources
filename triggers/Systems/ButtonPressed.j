@@ -117,6 +117,7 @@ function Trig_ButtonPressed_Actions takes nothing returns nothing
             set PlayerDamagePhys[id] = 0
             set PlayerDamageMag[id] = 0
             set PlayerHeal[id] = 0
+            call RestoreHealSourceStats(id, false)
 
         elseif but == OSKEY_F4 then
             set PlayerDamageTakenMag[id] = PlayerDamageTakenMagAll[id]
@@ -124,6 +125,7 @@ function Trig_ButtonPressed_Actions takes nothing returns nothing
             set PlayerDamagePhys[id] = PlayerDamagePhysAll[id]
             set PlayerDamageMag[id] = PlayerDamageMagAll[id]
             set PlayerHeal[id] = PlayerHealAll[id]
+            call RestoreHealSourceStats(id, true)
 
         // K is owned by EmojiStandalone (its registered key-up event).
         endif

@@ -69,7 +69,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
         real TojiQ3_DamageStaticStep = 0.0
         real TojiQ3_BehindDistance = 110.0
         real TojiQ3_HitDelay = 0.60
-        real TojiQ3_Stun = 1.00
+        real TojiQ3_Stun = 0.80
         boolean TojiQ3_IsInvul = false
         real TojiQ3_CastTime = 0.60
         real TojiQ3_DecorDamage = 30.0
@@ -140,7 +140,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
         real TojiR_DamageAgiStep = 0.1
         real TojiR_DamageStaticBase = 0.0
         real TojiR_DamageStaticStep = 0.0
-        integer TojiR_SlowPercent = 30
+        integer TojiR_SlowPercent = 25
         integer TojiR_SlowDuration = 2
         integer TojiR_InvisAbility_ID = 'Apiv'
         integer TojiR_InvisAbility2_ID = 'Apiv'

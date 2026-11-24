@@ -254,6 +254,23 @@ function RootCancel_OnCast takes nothing returns boolean
         endif
     endif
     endif
+    static if LIBRARY_NahidaSpells then
+    // Nahida W pressed again while Tri-Karma is spinning: end it early, the cast itself is cancelled (no mana / cooldown).
+    if GetSpellAbilityId() == NahidaW_ID and GetUnitTypeId(c) == Nahida_ID and NahidaW_Stop(c) then
+        call PauseUnit(c,true)
+        call IssueImmediateOrder(c,"stop")
+        call PauseUnit(c,false)
+    endif
+    // Nahida E / G: allies only. An enemy target is cancelled before mana / cooldown.
+    if (GetSpellAbilityId() == NahidaE_ID or GetSpellAbilityId() == NahidaG_ID) and GetUnitTypeId(c) == Nahida_ID and GetSpellTargetUnit() != null and not IsUnitAlly(GetSpellTargetUnit(),GetOwningPlayer(c)) then
+        call PauseUnit(c,true)
+        call IssueImmediateOrder(c,"stop")
+        call PauseUnit(c,false)
+        if IntegerCdKey(c, SH_ICD_CANCEL_TOOLTIP,3) then
+            call DisplayTimedTextToPlayer(GetOwningPlayer(c),0,0,0.01,"|c00FF0000Can only target an ally!|r")
+        endif
+    endif
+    endif
     set c = null
     return false
 endfunction
@@ -265,8 +282,8 @@ endif
 if GetUnitTypeId(c) == Patriot_ID and id == PatriotE_ID then
 set check = 1
 endif
-// Alter Saber F is a toggle: must switch in base too, otherwise the On glow never goes off.
-if id == AlterSaberF_ID or id == AlterSaberF_Active_ID then
+// Alter Saber toggles are available in base.
+if id == AlterSaberF_ID or id == AlterSaberF_Active_ID or id == AlterSaberG_On_ID or id == AlterSaberG_Off_ID then
 set check = 1
 endif
 if id == 'A0BZ' then
@@ -331,6 +348,7 @@ function CastHero_Conditions takes nothing returns boolean
     local boolean altairRepeatR = false
     local boolean altairSwitch = false
     local boolean cooldownOnly = false
+    local boolean nahidaDeferred = false
     // Dummy casters (stun/slow/silence dummies...) belong to players too: leave at once.
     if not IsUnitType(c, UNIT_TYPE_HERO) then
         set c = null
@@ -354,6 +372,12 @@ if b then // non-heroes already left above
     set SacredGearBooster_Proc = false
     else
     call ItemsCast(c,td,x,y,id)
+    endif
+    // Ricardo Bleed: a bleeding enemy takes damage on every spell / item use and loses a stack.
+    static if LIBRARY_RicardoSpells then
+    if not failedCast then
+    call Ricardo_OnCast(c)
+    endif
     endif
 call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1))
 
@@ -500,6 +524,8 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     call AlterSaberT_Start(c,x,y)
     elseif id == AlterSaberF_ID or id == AlterSaberF_Active_ID then
     call AlterSaberF_Toggle(c)
+    elseif id == AlterSaberG_On_ID or id == AlterSaberG_Off_ID then
+    call AlterSaberG_Toggle(c)
     elseif id == AlterSaberRR_ID then 
     set check = 1
     call AlterSaberRR_Start(c)
@@ -1162,12 +1188,9 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     elseif id == MahoragaE2_ID then // Barragan T2 Ability
     set check = 1
     call MahoragaE2_Start(c)
-    elseif id == MahoragaE3_ID then // Barragan T2 Ability
+    elseif id == MahoragaE3_ID or id == MahoragaGE2_ID then
     set check = 1
-    call MahoragaE3_Start(c)
-    elseif id == MahoragaGE2_ID then // Mahoraga GE2: E3 follow-up after a G hit
-    set check = 1
-    call MahoragaE3_Start(c)
+    call MahoragaE3_Start(c,id)
     elseif id == MahoragaR_ID then // Barragan T2 Ability
     set check = 1
     call MahoragaR_Start(c)
@@ -1211,9 +1234,9 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     set check = 1
     call KiritoG2_Start(c)
     endif
-    // Level 35: own abilities (not items, not the G2 switch) speed up the G heal; R strikes count once per cast.
+    // Level 35: own abilities speed up the G heal. The R2 follow-up gives half credit.
     if check == 1 and id != KiritoG2_ID then
-    call KiritoG_CastReduce(c)
+    call KiritoG_CastReduce(c, id)
     endif
     endif
     if heroType == Bambietta_ID then 
@@ -1612,6 +1635,61 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     endif
     endif
     endif
+    static if LIBRARY_NahidaSpells then
+    if heroType == Nahida_ID then
+    if id == NahidaQ_ID then
+    set check = 1
+    call NahidaQ_Start(c,x,y)
+    elseif id == NahidaW_ID then
+    // Tri-Karma spins until W again / S / its time: the cooldown starts when it ends.
+    if NahidaW_Start(c,x,y) then
+    set check = 1
+    set nahidaDeferred = true
+    endif
+    elseif id == NahidaE_ID then
+    if NahidaE_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == NahidaR_ID then
+    if NahidaR_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == NahidaT_ID then
+    set check = 1
+    call NahidaT_Start(c,x,y)
+    elseif id == NahidaG_ID then
+    if NahidaG_Start(c,td) then
+    set check = 1
+    endif
+    endif
+    endif
+    endif
+    static if LIBRARY_RicardoSpells then
+    if heroType == Ricardo_ID then
+    if id == RicardoQ_ID then
+    set check = 1
+    call RicardoQ_Start(c,td)
+    elseif id == RicardoW_ID then
+    set check = 1
+    call RicardoW_Start(c,td)
+    elseif id == RicardoE_ID then
+    set check = 1
+    call RicardoE_Start(c,td)
+    elseif id == RicardoR_ID then
+    set check = 1
+    call RicardoR_Start(c,td)
+    elseif id == RicardoT_ID then
+    set check = 1
+    call RicardoT_Start(c,x,y)
+    elseif id == RicardoT2_ID then
+    set check = 1
+    call RicardoT2_Start(c,td)
+    elseif id == RicardoG_ID then
+    set check = 1
+    call RicardoG_Start(c)
+    endif
+    endif
+    endif
     endif // shared dispatch
     // A refunded cast is not a cast: no passive stacks, CDR or a delayed cooldown restart.
     set chargeUsed = SpellStacksTakeUsed(c)
@@ -1648,6 +1726,16 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     if (check == 1 or cooldownOnly) and not altairRepeatR and rr > 0.0 then
         set cdReduce = CastCooldownReduction(c,rr)
     endif
+    static if LIBRARY_NahidaSpells then
+    if nahidaDeferred then
+        call NahidaW_SetDeferredCooldown(c,rr*(1-cdReduce))
+        set cdReduce = 0.0
+    elseif check == 1 and heroType == Nahida_ID and id == NahidaR_ID and rr > 0.0 and NahidaR_CooldownMult(c) < 1.0 then
+        // R с 35 ур. в своём храме T: множитель храма после процентного CDR.
+        call CD_Start(c,0.03,id,rr*NahidaR_CooldownMult(c)*(1-cdReduce))
+        set cdReduce = 0.0
+    endif
+    endif
     static if LIBRARY_AltairSpells then
     if altairDeferred then
         call Altair_SetDeferredCooldown(c,id,rr*(1-cdReduce))
@@ -1670,7 +1758,7 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     endif
     endif
     // Instant orders can clear the native cooldown after SPELL_EFFECT.
-    elseif (check == 1 and heroType == Brandish_ID) or (altairCast and cdReduce > 0.0) then
+    elseif (check == 1 and (heroType == Brandish_ID or id == RaidenF_ID)) or (altairCast and cdReduce > 0.0) then
     call CD_EnsureStart(c,0.03,id,rr*(1-cdReduce))
     elseif check == 1 and heroType == DarkShiki_ID and id == DarkShikiT_ID and HasCachedItem(c,DarkShiki_KnifeEvolved_ID) > 0 then
     // Shiki Knife Evolved in a slot: Shiki T cooldown -3 s (after the percentage CDR).

@@ -59,7 +59,9 @@ class ItemUIResistance(unittest.TestCase):
             patch_misc(b'[Misc]\nIntManaBonus=10.0\n', .15)
 
     def test_mana_amplifiers_and_samehada_reduction(self):
-        vm = JassState(function(source('Systems/Systems2.j'), 'GetManaAmp'))
+        systems = source('Systems/Systems2.j')
+        vm = JassState('\n'.join(function(systems, name) for name in
+                                 ('GetManaAmp', 'DendroRestorationFactor', 'DendroItems_DeepwoodActive')))
         item_source = source('Items/Items.j')
         constants = {name: float(value) for name, value in re.findall(
             r'real (FrozenHeart_ManaAmp|FairyTailEvolved_ManaAmp) = ([0-9.]+)', item_source)}
@@ -68,19 +70,28 @@ class ItemUIResistance(unittest.TestCase):
         vm.g.update(constants)
         vm.g.update(FrozenHeart_Buff_ID='frozen', FairyTailEvolved_ID='emblem',
                     Samehada_Debuff_ID='samehada', Samehada_ManaReduction=15.0,
-                    HasCachedItem=lambda *_: int(equipped[0]))
+                    HasCachedItem=lambda *_: int(equipped[0]), ErzaDendro_ID='dendro',
+                    ErzaDendro_RegenCut=15.0, SH_DEEPWOOD_END=13, SH_DENDRO_PENDING=14,
+                    HealRegenClock='clock', TimerGetElapsed=lambda _: 1.0, hs={})
         u = vm.unit()
         self.assertEqual(0., vm.run('GetManaAmp', (u,)))
         vm.add_ability(u, 'frozen')
-        self.assertEqual(.15, vm.run('GetManaAmp', (u,)))
+        self.assertAlmostEqual(.15, vm.run('GetManaAmp', (u,)))
         equipped[0] = True
-        self.assertEqual(.30, vm.run('GetManaAmp', (u,)))
+        self.assertAlmostEqual(.30, vm.run('GetManaAmp', (u,)))
         vm.add_ability(u, 'samehada')
         self.assertAlmostEqual(1.30 * .85 - 1.0, vm.run('GetManaAmp', (u,)))
         equipped[0] = False
         vm.remove_ability(u, 'frozen')
         self.assertAlmostEqual(-.15, vm.run('GetManaAmp', (u,)))
         vm.remove_ability(u, 'samehada')
+        self.assertEqual(0., vm.run('GetManaAmp', (u,)))
+
+        vm.add_ability(u, 'dendro')
+        self.assertAlmostEqual(-.15, vm.run('GetManaAmp', (u,)))
+        vm.g['SaveReal'](vm.g['hs'], vm.g['GetHandleId'](u), 13, 6.0)
+        self.assertAlmostEqual(-.60, vm.run('GetManaAmp', (u,)))
+        vm.remove_ability(u, 'dendro')
         self.assertEqual(0., vm.run('GetManaAmp', (u,)))
 
     def test_scenery_explosion_damage_is_not_counted_as_item_hit_healing(self):
@@ -91,7 +102,7 @@ class ItemUIResistance(unittest.TestCase):
             u.life -= 200.
         def damage(caster, victim, amount):
             victim.life -= amount
-        vm.g.update(ItemActive_DecorDamage=50., DecorRemove=scenery, dmgphys=damage,
+        vm.g.update(ItemActive_DecorDamage=50., DecorRemove=scenery, dmgphys=damage, ElemBambCur=0,
                     DamageSource=lambda _: None)
         self.assertEqual(100., vm.run('ElemHit', (c, u, 1, 100., False, 0)))
         self.assertEqual(700., u.life)
@@ -105,7 +116,7 @@ class ItemUIResistance(unittest.TestCase):
     def test_shop_description_keeps_slider_gutter_and_eight_lines_inside_expanded_panel(self):
         text = source('WOS_Start/WoS_Shop_Init.j')
         self.assertIn('SHOP_DESC_LINES = 8', text)
-        self.assertIn('SHOP_DESC_CHARS = 48', text)
+        self.assertIn('SHOP_DESC_WIDTH = 2040', text)
         self.assertIn('Shop_Place(FRAME_ShopItemDescription, SHOP_TREE_X, 0.170, 0.252, 0.132)', text)
         self.assertIn('Shop_Place(FRAME_ShopItemDescriptionName2, SHOP_TREE_X - 0.003, 0.158, 0.218, 0.094)', text)
         self.assertLess(-.003 + .218/2, .117 - .009/2)
@@ -113,6 +124,22 @@ class ItemUIResistance(unittest.TestCase):
         self.assertLess(.158+.094/2, .223-.016/2)
         self.assertLessEqual(8*.0095*1.2, .094)
         self.assertIn('FRAME_ShopItemDescriptionName2, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT', text)
+
+    def test_shop_wraps_whole_words_and_carries_the_colour_at_the_break(self):
+        text = source('WOS_Start/WoS_Shop_Init.j')
+        vm = JassState('\n'.join(function(text, name) for name in ('ShopDescGlyphWidth', 'ShopDescWrap')))
+        lines = {}
+        vm.g.update(StringLength=len, SubString=lambda s, a, b: s[a:b], ShopDescLine=lines,
+                    StringCase=lambda s, upper: s.upper() if upper else s.lower(),
+                    ShopDescCount=0, ShopDescOffset=0, SHOP_DESC_WIDTH=2040, ShopDescRender=lambda: None)
+        tooltip = "|cffffaa00[Passive]:|r Your reactions restore 3% max MP to you and your nearest allied hero."
+        tooltip += " Both gain |cff88ddff4% overall resistance for 5 sec.|r|nStats: +15 INT"
+        vm.run("ShopDescWrap", (tooltip,))
+        strip = lambda s: re.sub(r"\|c[0-9a-f]{8}|\|r", "", s)
+        self.assertEqual(strip(tooltip).replace("|n", " "), " ".join(map(strip, lines.values())))
+        self.assertNotIn("to", tuple(map(strip, lines.values())))
+        self.assertEqual("Stats: +15 INT", strip(lines[len(lines) - 1]))
+        self.assertTrue(any(line.startswith("|cff88ddff") for line in list(lines.values())[1:]))
 
     def test_description_header_mana_is_separate_and_hidden_for_passive_items(self):
         text = source('WOS_Start/WoS_Shop_Init.j')

@@ -126,3 +126,4 @@ Regenerate with `python tools/extract_war3_triggers.py` from the project root.
 | 116 | Heroes | Crocodile | [Heroes/Crocodile.j](Heroes/Crocodile.j) | CrocodileSpells | GearSystems, GearSystems2, AAADest, TasAbilityChargeBox |
 | 117 | Heroes | Frostnova | [Heroes/Frostnova.j](Heroes/Frostnova.j) | FrostnovaSpells | GearSystems, AAADest |
 | 118 | Heroes | Altair | [Heroes/Altair.j](Heroes/Altair.j) | AltairSpells | GearSystems, AAADest |
+| 119 | Heroes | Nahida | [Heroes/Nahida.j](Heroes/Nahida.j) | NahidaSpells | GearSystems, AAADest |

@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3h",
-  "source_sha256": "453f292cc9ed08836696d887873309267e29a9e07234d17ea609d7c17553c236",
+  "source_sha256": "784b35dd4f5bba7fc47f8d5fc765c1b567a5a501d394caa9881dd5c55f3bfffc",
   "kind": "buffs",
   "record_mode": "simple",
   "format_version": 3,
@@ -4719,6 +4719,289 @@
         }
       ],
       "display_name": "Altair T Ally Pull"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B080",
+        "hex": "42303830"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "nightelf",
+            "_original_value": "nightelf",
+            "_encoding": "utf-8",
+            "_raw_base64": "bmlnaHRlbGY="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B081",
+        "hex": "42303831"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "nightelf",
+            "_original_value": "nightelf",
+            "_encoding": "utf-8",
+            "_raw_base64": "bmlnaHRlbGY="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B082",
+        "hex": "42303832"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "nightelf",
+            "_original_value": "nightelf",
+            "_encoding": "utf-8",
+            "_raw_base64": "bmlnaHRlbGY="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B083",
+        "hex": "42303833"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "nightelf",
+            "_original_value": "nightelf",
+            "_encoding": "utf-8",
+            "_raw_base64": "bmlnaHRlbGY="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B084",
+        "hex": "42303834"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - R - Samsara"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B085",
+        "hex": "42303835"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B085",
+            "hex": "42303835"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - E - Akasha Link"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B086",
+        "hex": "42303836"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B086",
+            "hex": "42303836"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - T - Shrine of Maya"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B087",
+        "hex": "42303837"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Dreams of Wisdom"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B088",
+        "hex": "42303838"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B089",
+        "hex": "42303839"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": ""
     }
   ]
 }

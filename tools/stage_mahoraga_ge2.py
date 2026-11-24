@@ -1,4 +1,4 @@
-"""Stage Mahoraga GE2 (copy of E3 'Divine Descent: Follow-up' unlocked by a G hit, 10 sec CD)."""
+"""Stage Mahoraga GE2 (copy of E3 'Divine Descent: Follow-up' unlocked by a G hit, 6 sec CD)."""
 from pathlib import Path
 import json
 import re
@@ -36,7 +36,7 @@ def configure(documents, ids, strings):
         set_field(target, name, value, type, level, 0)
 
     a = ids['ability']
-    field(a, 'acdn', 10.0, 'unreal', level=1)
+    field(a, 'acdn', 6.0, 'unreal', level=1)
     field(a, 'Ncl6', 'spiritlink', 'string', level=1)  # unique order on Mahoraga (E3 uses cripple)
     for key, value in dict(anam='Another Anime Mahoraga GE2', atp1=NAME, aub1=TIP).items():
         field(a, key, value, level=1 if key in ('atp1', 'aub1') else 0, skin=True)

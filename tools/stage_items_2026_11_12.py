@@ -53,7 +53,7 @@ HIRAISHIN = ("+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero inst
 KAIROSEKI = ("+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it "
              "deals by 18% for 4 sec.\nCast range: 1600\nCooldown: 20 sec.")
 KAIROSEKI_EVO = ("+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it "
-                 "deals by 18% for 4 sec. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for the first 3 sec "
+                 "deals by 18% for 4 sec. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for all 4 sec "
                  "every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec.")
 SEAL = ("+25 agi\n+15 int\nActive: Seals an enemy hero for 9 sec with two seals. The mana seal |cffff0000cannot be "
         "dispelled|r: mana regeneration and mana restoration -100%. If the second seal is removed or the hero casts an "

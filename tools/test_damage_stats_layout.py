@@ -368,7 +368,8 @@ class DamageLayout(unittest.TestCase):
         vm=damage_data.JassState(body);sent=[];parts={12:self.g['DS_Large'],13:self.g['DS_Small'],14:self.g['DS_Tooltip']}
         vm.g.update(self.g)
         vm.g.update(WUI_AcceptKeyDown=lambda:True,WUI_WindowPart=parts,WUI_HotkeyEdit=defaultdict(bool),WUI_CaptureChannel=defaultdict(lambda:-1),
-            WUI_SlotCapture=defaultdict(lambda:-1),BlzSendSyncData=lambda *a:sent.append(a),WUI_CloseMenuDrop=lambda:None)
+            WUI_SlotCapture=defaultdict(lambda:-1),BlzSendSyncData=lambda *a:sent.append(a),WUI_CloseMenuDrop=lambda:None,
+            WUI_LINK_DISCORD=0,WUI_LINK_APP=1,WUI_SetLinkPopupOpen=lambda *_:None)
         for f in parts.values():self.fx.set(f,'visible',True)
         vm.run('WUI_OnWindowEscape');self.assertFalse(self.fx.visible(parts[12]) or self.fx.visible(parts[14]))
         self.assertTrue(self.fx.visible(parts[13]))

@@ -11,11 +11,24 @@ def method(name):
  return re.search(r'(?m)^        (?:static )?method '+name+r' takes.*?        endmethod',SOURCE,re.S)[0]
 
 class ElementWave(unittest.TestCase):
+ def test_frieren_summon_spell_scale_uses_r_rank_and_preserves_basic_attacks(self):
+  vm,c,_=hero_tests.HeroBalanceFollowup().frieren_fixture()
+  clone=vm.unit(owner=0);clone.type=vm.g['Frieren_ID'];clone.illusion=True
+  golem=vm.unit(owner=0);golem.type=vm.g['FrierenTR_unitid']
+  vm.g['GetUnitUserData']=lambda u:25 if u is clone else 0
+  for rank in range(1,6):
+   for unit,base,attack in ((clone,25,.40),(golem,45,.60)):
+    vm.g['hs'][id(unit),'summon rank']=rank
+    self.assertAlmostEqual((base+(rank-1)*5)/100,vm.run('FrierenSummonDamageFactor',(unit,True)))
+    self.assertAlmostEqual(attack,vm.run('FrierenSummonDamageFactor',(unit,False)))
+  self.assertEqual(1.0,vm.run('FrierenSummonDamageFactor',(c,True)))
  def test_frieren_combined_tw_is_one_carrier_with_more_damage_and_double_radius(self):
-  vm,c,_=hero_tests.HeroBalanceFollowup().frieren_fixture();normal=[]
-  vm.run('FrierenW2_Start',(c,c,100.,200.,False));a=vm.structs['FrierenSpells_W2'].m_FrierenW2[0]
-  vm.run('FrierenW2_Start',(c,c,100.,200.,True));b=vm.structs['FrierenSpells_W2'].m_FrierenW2[1]
-  self.assertAlmostEqual(a.dmg*1.6,b.dmg);self.assertEqual(2.,b.sizeMultiplier)
+  vm,c,_=hero_tests.HeroBalanceFollowup().frieren_fixture()
+  clone=vm.unit(owner=0);clone.type=vm.g['FrierenTR_unitid']
+  vm.g['hs'][id(clone),'summon rank']=5
+  vm.run('FrierenW2_Start',(c,100.,200.,None));a=vm.structs['FrierenSpells_W2'].m_FrierenW2[0]
+  vm.run('FrierenW2_Start',(c,100.,200.,clone));b=vm.structs['FrierenSpells_W2'].m_FrierenW2[1]
+  self.assertAlmostEqual(a.dmg*1.65,b.dmg);self.assertEqual(2.,b.sizeMultiplier)
   for _ in range(25):vm.run('Loop_FrierenW2')
   self.assertAlmostEqual(a.aoe*2.,b.aoe)
   text=(ROOT/'triggers/Heroes/Frieren.j').read_text(encoding='utf-8-sig');body=re.search(r'    function FrierenW2_Start takes.*?endfunction',text,re.S)[0]
@@ -24,12 +37,13 @@ class ElementWave(unittest.TestCase):
   vm,c,_=hero_tests.HeroBalanceFollowup().frieren_fixture();ns=vm.structs['FrierenSpells_T2'];ns.statics.update(MUI_FrierenT2=-1,m_FrierenT2={})
   clone=vm.unit(x=600.,owner=0);clone.type=vm.g['FrierenTR_unitid'];c.x=0.;c.y=clone.y=0.;hits=[];pulls=[];bursts=[]
   vm.g.update(IsTerrainPathable=lambda *_:False,GAngle2=lambda u,x,y:math.atan2(y-u.y,x-u.x),SlowUnit=lambda *_:None,BlzPlaySpecialEffect=lambda *_:None,ANIM_TYPE_STAND=0,
-   dmgmag=lambda caster,u,d:hits.append((caster,d*(.6 if caster is clone else 1.))),MUE=lambda *args:pulls.append(args),EffectSpawn3=lambda *args:(bursts.append(args),vm.effect(*args))[1])
+   dmgmag=lambda caster,u,d:hits.append((caster,d*(.5 if caster is clone else 1.))),MUE=lambda *args:pulls.append(args),EffectSpawn3=lambda *args:(bursts.append(args),vm.effect(*args))[1])
+  vm.g['hs'][id(clone),'summon rank']=2  # Golem spells at R2: 50%.
   target=vm.unit(x=300.,owner=1)
   a=vm.run('FrierenT2_Start',(c,c,300.,0.));b=vm.run('FrierenT2_Start',(clone,c,300.,0.))
   for data in (a,b):data.deallocate=lambda *_:None
   a.partner=b;b.partner=a
-  want=a.dmg2+6*a.dmg+.6*(b.dmg2+6*b.dmg);bursts.clear()
+  want=a.dmg2+6*a.dmg+0.5*(b.dmg2+6*b.dmg);bursts.clear()
   for _ in range(130):
    if ns.MUI_FrierenT2<0:break
    vm.run('Loop_FrierenT2')

@@ -13,7 +13,15 @@ DISPATCH = {'ExecuteFunc', 'TriggerExecute', 'TriggerEvaluate'}
 ALLOCATE = {'CreateTrigger', 'CreateTimer', 'CreateGroup', 'CreateUnit',
             'InitHashtable', 'BlzCreateFrame', 'BlzCreateFrameByType',
             'BlzCreateSimpleFrame', 'BlzGetFrameByName', 'BlzGetOriginFrame',
-            'BlzFrameGetChild', 'BlzGetUnitAbility'}
+            'BlzFrameGetChild', 'BlzGetUnitAbility', 'BlzGetUnitAbilityByIndex',
+            'BlzGetItemAbilityByIndex'}
+LOCAL_SELECTION = (
+    'GearSelectionChanged', 'GearSelectionHasOther', 'GearSelectionFirst',
+    'GearSelectOnlyHero', 'UNITSTAT_OnSelectVoice', 'UNITSTAT_OnDeselectVoice',
+    'UNITSTAT_ResolvePicked', 'UNITSTAT_Render', 'UNITSTAT_CamFollowTick',
+    'AHUI_OnSelect', 'AHUI_OnDeselect', 'AHUI_Refresh', 'AR_Render',
+    'TasAbilityChargeBox_Select', 'TasAbilityChargeBox_Update',
+)
 CRITICAL = (
     'TMP_OnKey', 'TMP_OnFrame', 'TMP_OnTargetClick', 'TMP_Periodic', 'OnEmojiKey', 'OnEmojiClick',
     'Emoji_ShowMenu', 'EmojiStandalone__Periodic', 'WUI_OnPanelToggle',
@@ -27,11 +35,11 @@ CRITICAL = (
 
 
 def functions(text):
-    # Remove comments before extracting; string literals cannot introduce calls.
+    # Compiled functions can retain indentation in --scriptonly output.
     text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
     text = re.sub(r'//[^\n]*', '', text)
     return {m[1]: m[2] for m in re.finditer(
-        r'^function (\w+) takes[^\n]*\n(.*?)^endfunction', text, re.S | re.M)}
+        r'^[ \t]*function (\w+) takes[^\n]*\n(.*?)^[ \t]*endfunction\b', text, re.S | re.M)}
 
 
 def calls(body):
@@ -74,7 +82,23 @@ def classification(path, table):
         # JassHelper hook in shared LearnHeroSpells/ErzaEPas, not a frame setter.
         if re.fullmatch(r'sc___prototype\d+_evaluate', caller):
             return 'shared gameplay ability hook'
+    if (native == 'TriggerEvaluate' and 'InoriE_UpdateAura' in path
+            and 'h__BlzUnitDisableAbility' in path
+            and re.fullmatch(r'sc___prototype\d+_evaluate', caller)):
+        return 'shared hero creation and aura setup'
+    if (native == 'TriggerEvaluate'
+            and re.fullmatch(r'sc_+GearSystems2_+KS_BuffTimer_MyBuffTime_Start', caller)
+            and re.fullmatch(r's_+GearSystems2_+KS_BuffTimer_SetDuration', path[0])):
+        return 'shared timed combat buff creation'
     return None
+
+
+def resistance_preview_branch(path):
+    # The preview calls DamageBlock(null, unit, 1, kind, true).
+    # Both proc entry points below require not test in DamageBlock.
+    return (len(path) >= 5 and path[1] in {'GetPhysRes', 'GetMagRes'}
+            and path[2] == 'DamageBlock'
+            and path[3] in {'CurseUnitHellBlaze', 'BuffUnit2'})
 
 
 def local_paths(table, roots):
@@ -101,15 +125,20 @@ def audit(script, source_root=ROOT):
     table = functions(script.read_text(encoding='utf-8-sig'))
     checked, errors, exceptions, shared_mouse = {}, [], [], []
     optional = ('DS_Click','DS_Poll','DS_OnKey','DS_Tick','WOS_STATS_OnData') if root_names(table,'DS_Tick') else ()
-    for suffix in CRITICAL + optional:
+    for suffix in CRITICAL + optional + LOCAL_SELECTION:
         names = root_names(table, suffix)
         if not names:
             errors.append({'missing_root': suffix})
         for name in names:
-            bad, reachable = paths(table, name, DISPATCH | ALLOCATE)
+            terminals = DISPATCH | ALLOCATE
+            if suffix in LOCAL_SELECTION:
+                terminals = terminals | {'GroupEnumUnitsSelected'}
+            bad, reachable = paths(table, name, terminals)
             checked[name] = len(reachable)
             for path in bad:
-                if (suffix == 'TMP_OnKey' and path[-1] == 'CreateTrigger'
+                if suffix == 'UNITSTAT_Render' and resistance_preview_branch(path):
+                    exceptions.append({'path': path, 'reason': 'combat-only resistance proc'})
+                elif (suffix == 'TMP_OnKey' and path[-1] == 'CreateTrigger'
                         and re.fullmatch(r'TeamMapPings_+TMP_TrackMouse', path[-2])):
                     # User-requested demand subscription, before the local branch.
                     shared_mouse.append(path)

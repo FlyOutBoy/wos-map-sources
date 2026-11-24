@@ -255,13 +255,13 @@ function DmgSys_LostvayneHit takes unit c, unit td returns nothing
     if HasCachedItem(c, DarkRepulser_ID) > 0 then
         if GetUnitAbilityLevel(c, DarkRepulser_CD_ID) > 0 and BlzGetUnitAbilityCooldownRemaining(c, DarkRepulser_CD_ID) == 0 then
             call DamageSource(DarkRepulser_ID)
-            call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.5)
+            call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.51)
             call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_daoguang_blue_hitsword.mdx",td,"origin"))
             call BlzStartUnitAbilityCooldown(c,DarkRepulser_CD_ID,DarkRepulser_CD)
         endif
     elseif HasCachedItem(c,'I03X') > 0 and GetUnitAbilityLevel(c, 'A0HT') > 0 and BlzGetUnitAbilityCooldownRemaining(c, 'A0HT') == 0 then
         call DamageSource('I03X')
-        call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.5)
+        call NextDmg(c,td,GetAttack(c) * ItemOnHitFactor(c),2,0.51)
         call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_daoguang_blue_hitsword.mdx",td,"origin"))
         call BlzStartUnitAbilityCooldown(c,'A0HT',1)
     endif
@@ -371,6 +371,8 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     local real stoneHealFactor = 1.0
     local real hpblock1
     local real shieldInput = 0.0
+    local real shieldFactor = 1.0
+    local real envyPierced = 0.0
     local real random1
     local real random2
     local integer rr1
@@ -387,6 +389,7 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     // Сила исходного удара нужна для порога Last Sin. Само пробивание
     // вызывается отдельно на каждом полном щите.
     local real penetrationTrigger = dmg
+    local real summonFactor
     local real damageCheckFactor = 1.0
     local boolean damageCheckReuse = false
     local real ang = 0
@@ -411,6 +414,16 @@ function Trig_DmgSys_Actions takes nothing returns nothing
         set typedmg = 0
     endif
         
+    // Dendro Core: cancel the hit and let elemental effects resolve before the normal burst.
+    if targetId == ErzaCore_UnitID then
+        call BlzSetEventDamage(0.0)
+        call ErzaCore_OnHit(td, c)
+        set c = null
+        set td = null
+        set sourceOwner = null
+        set targetOwner = null
+        return
+    endif
     // Reject protected attacks before any on-hit effects, marks, extra hits or mana changes.
     static if LIBRARY_ItemsSpells then
         if (eventIsAttack or typedmg == 0 or damageSourceId == 'A0BJ') and GetUnitAbilityLevel(td, Tekkai_Buff_ID) > 0 then
@@ -446,13 +459,13 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     if isEnemy and sourceIsHero and LoadInteger(hs, targetHid, SH_DmgSys_NAOFUMI_SHIELD) == 0 then
         if typedmg == 0 or typedmg == 2 then
             if HasCachedItem(c, 'I01M') > 0 then
-                call DecreaseArmorUnit(c, td, 2)
+                call Items_ApplySwordMark(c, td, true)
             endif
         endif
         if typedmg == 0 or typedmg == 1 then
            
             if HasCachedItem(c, 'I01L') > 0 then
-                call CurseUnit2(c, td, 1)
+                call Items_ApplySwordMark(c, td, false)
             endif
         endif
     endif
@@ -470,6 +483,10 @@ function Trig_DmgSys_Actions takes nothing returns nothing
         endif
         set dmg = Altair_IncomingDamage(c, td, dmg, typedmg)
     endif
+    // Ricardo: G-пассив (+2% за метку), стойка/щит G, метки Vendetta (F).
+    static if LIBRARY_RicardoSpells then
+        set dmg = Ricardo_DamageHook(c, td, dmg, isEnemy)
+    endif
     set dmg = GearDamageRun(c, td, dmg, typedmg, 2)
     // Предварительный урон со всеми усилениями атакующего, но ещё без резистов цели.
     // DamageCheck в текущей реализации не изменяет состояние.
@@ -486,7 +503,7 @@ function Trig_DmgSys_Actions takes nothing returns nothing
   //  if LoadInteger(hs, targetHid, StringHash("brandish e")) > 0 and not shieldPen then
    //     set dmg = dmg - (dmg * (BrandishE_DamageDecrease / 100))
    // endif
-    if LoadInteger(hs, sourceHid, SH_DmgSys_RAIDEN_W) > 0 then
+    if LoadInteger(hs, sourceHid, SH_DmgSys_RAIDEN_W) > 0 and DamageSourceBase(damageSourceId) != RaidenW_ID and not (damageSourceId >= -115 and damageSourceId <= -101) then
         if IntegerCdKey(td, SH_ICD_RAIDEN_W_ATK_CD, RaidenW_AtkCd) then
             call RaidenW_Strike_Start(c, td, typedmg)
         endif
@@ -584,20 +601,25 @@ endif
     if LoadInteger(hs, GetHandleId(td), SH_DmgSys_PATRIOT_EE) == 1 then 
         set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
     endif
-    if GetUnitCurrentOrder(td) == OrderId("autoharvestlumber") and LoadInteger(hs, targetHid, SH_DmgSys_E_ARMOR_ACTIVE) == 1 and not shieldPen and LoadReal(hs, targetHid, SH_DmgSys_DMG_B_E) > 0 then
+    if GetUnitCurrentOrder(td) == OrderId("autoharvestlumber") and LoadInteger(hs, targetHid, SH_DmgSys_E_ARMOR_ACTIVE) == 1 and not shieldPen and not WrathSinIsActive(c) and LoadReal(hs, targetHid, SH_DmgSys_DMG_B_E) > 0 then
         set block = LoadReal(hs, targetHid, SH_DmgSys_DMG_B_E)
         set hpblock1 = block * 2
+        call SinRush_OnShieldHit(c, td, dmg)
+        set shieldFactor = SinShieldDamageFactor(c)
         if dmg > block then
             set shieldInput = dmg
-            set dmg = dmg - hpblock1
+            set envyPierced = shieldInput * EnvySinShieldPierce(c)
+            set dmg = dmg - envyPierced - hpblock1 / shieldFactor
             call SetMpCurrent(td, -block)
             call IssueImmediateOrder(td, "stop")
             set block = 0
             if dmg <= 0.0 then
                 set dmg = ApplyFullDamageShield(c, td, shieldInput, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
+            else
+                set dmg = dmg + envyPierced
             endif
         else
-            set hpblock1 = dmg / 2
+            set hpblock1 = dmg * shieldFactor / 2
             call SetMpCurrent(td, -(hpblock1))
             set block = block - (hpblock1)
             set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
@@ -636,18 +658,25 @@ endif
     set yataRaw = dmg
     set dmg = DamageBlock(c, td, dmg, typedmg, false)
     static if LIBRARY_FrostnovaSpells then
-        if GetUnitAbilityLevel(td, FrostnovaE_ResistBuffID) > 0 then
+        if GetUnitAbilityLevel(td, FrostnovaE_ResistBuffID) > 0 and not InvertedSpear_IsActive(td) then
             set dmg = dmg * (1.0-FrostnovaE_Resist)
         endif
     endif
     set DamageShieldPierceTriggerDamage = 0.0
     if GetUnitAbilityLevel(td,AinzW_Buff_ID)>0 then 
     set shieldInput = dmg
-    set dmg = dmg - 500
+    call SinRush_OnShieldHit(c, td, dmg)
+    set envyPierced = 0.0
+    if not WrathSinIsActive(c) then
+        set envyPierced = shieldInput * EnvySinShieldPierce(c)
+        set dmg = dmg - envyPierced - 500 / SinShieldDamageFactor(c)
+    endif
     call UnitRemoveAbility(td,AinzW_Buff_ID)
     call AinzW2Alternative_Start(td,c)
-    if dmg <= 0.0 and shieldInput > 0.0 then 
+    if dmg <= 0.0 and shieldInput > 0.0 then
     set dmg = ApplyFullDamageShield(c, td, shieldInput, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
+    else
+    set dmg = dmg + envyPierced
     endif
     endif
       if dmg > 1 and isEnemy and ((HasCachedItem(c,'I040') > 0 and GetUnitAbilityLevel(c, 'A0HV') > 0) or HasCachedItem(c,PhilosopherEvolved_ID) > 0) then // Philosopher's Stone: no damage threshold
@@ -845,10 +874,16 @@ endif
     if dmg > 1 and GetUnitAbilityLevel(td,'A0F9')>0  then
     call BlzStartUnitAbilityCooldown(td,'A0F9',ElixirOfLife_CD)
     endif
-    if dmg> 1 and HasCachedItem(td,'I02R') > 0 and GetUnitAbilityLevel(td, 'A0FB') > 0 and BlzGetUnitAbilityCooldownRemaining(td, 'A0FB') == 0 then
+    if dmg> 1 and HasCachedItem(td,'I02R') > 0 and GetUnitAbilityLevel(td, 'A0FB') > 0 and BlzGetUnitAbilityCooldownRemaining(td, 'A0FB') == 0 and not WrathSinIsActive(c) then
     call BlzStartUnitAbilityCooldown(td, 'A0FB', 15 )
     call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Eff (134).mdl",td,"origin"))
-    set dmg = dmg - 200
+    call SinRush_OnShieldHit(c, td, dmg)
+    set envyPierced = dmg * EnvySinShieldPierce(c)
+    if envyPierced > 0.0 then
+        set dmg = RMaxBJ(0.0, dmg - envyPierced - 200 / SinShieldDamageFactor(c)) + envyPierced
+    else
+    set dmg = dmg - 200 / SinShieldDamageFactor(c)
+    endif
     endif
     if ItemDamageCanProc(damageSourceId) and typedmg != 1 and isEnemy and GetUnitAbilityLevel(c, 'A0FA') > 0  and SR2(c,td) <= ShikiKnife_RangeCheck  and BlzGetUnitAbilityCooldownRemaining(c, 'A0FA') == 0  then
         call BlzStartUnitAbilityCooldown(c, 'A0FA', ShikiKnife_CD )
@@ -943,13 +978,12 @@ endif
             set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
         endif
     endif
-    if sourceId == Frieren_ID and IsUnitIllusion(c) then 
-    set dmg = dmg * (FrierenR_CloneDamageMultiplier1/100)
-    set penetrationTrigger = penetrationTrigger * (FrierenR_CloneDamageMultiplier1/100)
-    endif
-    if sourceId == FrierenTR_unitid  then 
-    set dmg = dmg * (FrierenR_CloneDamageMultiplier2/100)
-    set penetrationTrigger = penetrationTrigger * (FrierenR_CloneDamageMultiplier2/100)
+    if sourceId == FrierenTR_unitid or (sourceId == Frieren_ID and IsUnitIllusion(c)) then
+        set summonFactor = FrierenSummonDamageFactor(c, damageSourceId == FrierenQ_ID or damageSourceId == FrierenQ2_ID or damageSourceId == FrierenQ3_ID /*
+            */ or damageSourceId == FrierenW_ID or damageSourceId == FrierenE_ID or damageSourceId == FrierenT_ID /*
+            */ or damageSourceId == FrierenT2_ID or damageSourceId == FrierenF_ID)
+        set dmg = dmg * summonFactor
+        set penetrationTrigger = penetrationTrigger * summonFactor
     endif
     if dmg > 1 and GetUnitAbilityLevel(td,FrierenG_BuffID1)>0 then 
     set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
@@ -965,7 +999,7 @@ endif
    endif
     static if LIBRARY_ItemsSpells then
         set dmg = ItemsAnime_FinalDamage(c, td, dmg, typedmg, eventIsAttack or damageSourceId == 'A0BJ')
-        // Wrath / Lust Sin pierce an already running Patriot revive: the hit finishes him.
+        // Active Wrath / Lust Sin can finish Patriot during his revive.
         static if LIBRARY_PatriotSpells then
             if dmg > 0.0 and GetUnitTypeId(td) == Patriot_ID and Patriot_InRevive(td) and SinPiercesSurvival(c) then
                 set dmg = RMaxBJ(dmg, GetWidgetLife(td) + 1.0)
@@ -978,7 +1012,40 @@ endif
     static if LIBRARY_ItemsSpells then
         call ItemsElements_OnDamage(c, td, dmg, eventIsAttack or damageSourceId == 'A0BJ', damageSourceId)
     endif
+    // Nahida: Samsara and Tri-Karma on elemental-debuff damage.
+    static if LIBRARY_NahidaSpells then
+        set dmg = Nahida_DamageHook(c, td, dmg, damageSourceId)
+    endif
     set dmg = GearDamageRun(c, td, dmg, typedmg, 3)
+    static if LIBRARY_ItemsSpells then
+        if isEnemy and sourceIsHero and not IsUnitIllusion(c) then
+            call ItemsEvolved_SetsOnDamage(c, td, dmg, typedmg, damageSourceId)
+        endif
+        set dmg = DendroItems_PreventLethal(c, td, dmg)
+        if isEnemy then
+            call DendroItems_SkandhaDamage(c, td, dmg, damageSourceId)
+            if sourceIsHero then
+                call DendroItems_OnDamage(c, td, dmg, damageSourceId)
+            endif
+        endif
+    endif
+    // Catalyze: slow on damage, limited by its cooldown.
+    if dmg > 0 and GetUnitAbilityLevel(td, ErzaQuicken_ID) > 0 then
+        call ErzaCatalyze_OnDamage(c, td, dmg)
+    endif
+    // The base proc, TW and both TTW strikes all resolve here with their W attribution.
+    if isEnemy and dmg > 0.0 and (sourceId == Raiden_ID or sourceId == Raiden_Morph_ID) and DamageSourceBase(damageSourceId) == RaidenW_ID and GetHeroLevel(c) >= 35 then
+        call DamageSource(damageSourceId)
+        call ErzaPassive(c, td, 3)
+    endif
+    static if LIBRARY_NahidaSpells then
+        if isEnemy then
+            call NahidaE_OnDamage(c, td, dmg, not eventIsAttack and damageSourceId != 'A0BJ' and (typedmg == 1 or typedmg == 2 or BlzGetEventDamageType() == DAMAGE_TYPE_UNIVERSAL))
+        endif
+    endif
+    if damageSourceId == SamehadaEvolved_ID and dmg > 0.0 then
+        call SetHpCurrent2Quiet(c, c, RMinBJ(dmg, GetWidgetLife(td)))
+    endif
     call CrocodileG_AppliedSpellHit(c,td,dmg,typedmg,eventIsAttack)
     if dmg != dmg_base then
         call BlzSetEventDamage(dmg)

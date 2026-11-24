@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3d",
-  "source_sha256": "9a3c6b488ef6fbc62b4a1495f3ae74ec365c165b64ff45a846084a1163dc1d21",
+  "source_sha256": "fecd7b75227224d9e79913d3103b4bfabbdfb88914fdc358fa2aa4985b22ed2a",
   "kind": "doodads",
   "record_mode": "variation",
   "format_version": 3,
@@ -802,7 +802,7 @@
         0
       ],
       "modifications": [],
-      "display_name": "БИЛБОРД ТУРНИР"
+      "display_name": "WOS2 Billboard - Loading Art"
     },
     {
       "old_id": {
@@ -848,6 +848,21 @@
       ],
       "modifications": [],
       "display_name": "КЕЙДЖ 3"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D01U",
+        "hex": "44303155"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "WOS2 Billboard - Top Donators"
     }
   ]
 }

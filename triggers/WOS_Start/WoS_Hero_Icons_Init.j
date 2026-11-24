@@ -9,8 +9,6 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         trigger FrameClickHeroMain
         trigger FrameEnterHeroMain
         trigger FrameLeaveHeroMain
-        trigger FrameLinkMain
-        trigger FrameLinkMain2
         trigger FrameBoxCheck
         trigger FrameSliderCheck
         framehandle FRAME_StatusHeroMain
@@ -46,12 +44,9 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         framehandle FRAME_Chat12
         framehandle FRAME_ShopButtonCheck
         framehandle FRAME_ShopButtonText
-        framehandle FRAME_LINK_Main
         framehandle FRAME_LINK
         framehandle FRAME_LINK2
-        framehandle FRAME_LINK3
         framehandle FRAME_LINK4
-        framehandle FRAME_LINK5
         framehandle FRAME_TEST
         framehandle FRAME_TEST2
         framehandle FRAME_TEST3
@@ -390,9 +385,7 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         framehandle WOS_RepickGhost = null
         framehandle WOS_SwapTestToggle = null
         integer array WOS_SwapOfferFrom
-        // Community (Discord) toolbar icon. To use Discord's official logo,
-        // import it (e.g. UI\WOS\discord.tga) and point this path at it.
-        constant string WOS_COMMUNITY_ICON = "UI\\WOS\\discord.blp"
+        private constant string WOS_DISCORD_INVITE = "discord.gg/wos2"
         // TestMode only: false = old instant "replace hero", true = real flow.
         boolean array WOS_SwapTestReal
         trigger WOS_SwapUIClick = null
@@ -1376,74 +1369,98 @@ endfunction
         set Test_real = Test_real - 0.1
         call BlzFrameSetText(FRAME_TEST6, "|c00FFFF00" + R2SW(Test_real, 0, 2) + "|r")
     endfunction
-    function OnEditBoxFocus takes nothing returns nothing
-    local framehandle f = BlzGetTriggerFrame()
-    call BlzFrameSetText(f, "")   // Р С•РЎвЂЎР С‘РЎРѓРЎвЂљР С‘РЎвЂљРЎРЉ
-    call BlzFrameSetText(f,"discord.gg/wos2")    // Р Р†Р ВµРЎР‚Р Р…РЎС“РЎвЂљРЎРЉ -> Р Р†РЎвЂ№Р Т‘Р ВµР В»Р С‘РЎвЂљРЎРѓРЎРЏ
-    set f = null
+private function OnEditBoxFocus takes nothing returns nothing
+    if GetLocalPlayer() == GetTriggerPlayer() then
+        call BlzFrameSetText(FRAME_LINK, "")
+        call BlzFrameSetText(FRAME_LINK, WOS_DISCORD_INVITE)
+    endif
 endfunction
-function OnClickFrameLink takes nothing returns nothing
-    local framehandle clicked = BlzGetTriggerFrame()
-    local integer i = 0
-    local integer i2 = 0
-    local player p = GetTriggerPlayer()
-    local integer pid = GetPlayerId(p)
-    local real x = 0.025
-    local real y = -0.05  
-    local integer k = 0
-    if clicked == FRAME_LINK2 then 
-        if GetLocalPlayer() == p then
-        call BlzFrameSetText(FRAME_LINK, "")  
-        call BlzFrameSetVisible(FRAME_LINK2,false)
-        call BlzFrameSetVisible(FRAME_LINK,true)
-        call BlzFrameSetVisible(FRAME_LINK4,true)
-        call BlzFrameSetVisible(FRAME_LINK5,true)
-        call BlzFrameSetVisible(FRAME_LINK3,true)
-        // Same as the music link: caret inside, text ready for Ctrl+A/C.
-        call BlzFrameSetEnable(FRAME_LINK, true)
-        call BlzFrameSetText(FRAME_LINK,"discord.gg/wos2")
+
+private function OnClickFrameLink takes nothing returns nothing
+    if GetLocalPlayer() == GetTriggerPlayer() then
+        if BlzGetTriggerFrame() == FRAME_LINK2 then
+            call BlzFrameSetText(FRAME_LINK, "")
+            call BlzFrameSetText(FRAME_LINK, WOS_DISCORD_INVITE)
+            call WUI_SetLinkPopupOpen(WUI_LINK_DISCORD, true)
+        else
+            call WUI_SetLinkPopupOpen(WUI_LINK_DISCORD, false)
         endif
     endif
-  /*   if clicked == FRAME_Chat1 or clicked == FRAME_Chat2 or clicked == FRAME_Chat3 or clicked == FRAME_Chat4 or clicked == FRAME_Chat5 or clicked == FRAME_Chat6 then 
-     if clicked == FRAME_Chat1 then 
-     call MyRemoveEff(AddSpecialEffectTarget("war3mapimported\\wos_emoji_11.mdx",Hero[pid],"origin"),3.5)
-     elseif clicked == FRAME_Chat2 then 
-     call MyRemoveEff(AddSpecialEffectTarget("war3mapimported\\wos_emoji_3.mdx",Hero[pid],"origin"),3.5)
-     elseif clicked == FRAME_Chat3 then 
-     call MyRemoveEff(AddSpecialEffectTarget("war3mapimported\\wos_emoji_5.mdx",Hero[pid],"origin"),3.5)
-     elseif clicked == FRAME_Chat4 then 
-     call MyRemoveEff(AddSpecialEffectTarget("war3mapimported\\wos_emoji_7.mdx",Hero[pid],"origin"),3.5)
-     elseif clicked == FRAME_Chat5 then 
-     call MyRemoveEff(AddSpecialEffectTarget("war3mapimported\\wos_emoji_8.mdx",Hero[pid],"origin"),3.5)
-     elseif clicked == FRAME_Chat6 then 
-     call MyRemoveEff(AddSpecialEffectTarget("war3mapimported\\wos_emoji_9.mdx",Hero[pid],"origin"),3.5)
-     endif
-     call SaveInteger(hs,GetHandleId(p),SH_CHAT_CD,1)
-     call MyFlush(GetHandleId(p),SH_CHAT_CD,0,3.25)
-        set Chat_Active[pid] = false
-        if GetLocalPlayer() == p then
-        call BlzFrameSetVisible(FRAME_Chat0,false)        
-        endif
-    endif
-   */
-   if clicked == FRAME_LINK4 then 
-    if GetLocalPlayer() == p then
-        call BlzFrameSetText(FRAME_LINK,"discord.gg/wos2")
-        call BlzFrameSetFocus(FRAME_LINK, false)
-        call BlzFrameSetVisible(FRAME_LINK,false)
-        call BlzFrameSetVisible(FRAME_LINK4,false)
-        call BlzFrameSetVisible(FRAME_LINK5,false)
-        call BlzFrameSetVisible(FRAME_LINK2,true)
-        call BlzFrameSetVisible(FRAME_LINK3,true)
-        endif        
-    endif
-    set clicked = null
-    set p = null
     call WUI_ReleaseClickFocus()
-    if BlzGetTriggerFrame() == FRAME_LINK2 and GetLocalPlayer() == GetTriggerPlayer() then
+    if GetLocalPlayer() == GetTriggerPlayer() and BlzGetTriggerFrame() == FRAME_LINK2 then
         call BlzFrameSetFocus(FRAME_LINK, true)
     endif
 endfunction
+
+function WOS_CreateDiscordUI takes nothing returns nothing
+    local framehandle parent = WUI_GetInfoRoot()
+    local framehandle popup = WUI_Passive("WOSDiscordPopup", parent)
+    local framehandle icon
+    local framehandle border
+    local trigger click = CreateTrigger()
+    local trigger enter = CreateTrigger()
+    local real width = 0.150
+    local real fieldHeight = 0.022
+    local real gap = 0.004
+
+    set FRAME_LINK2 = BlzCreateFrameByType("BUTTON", "WOSDiscordOpen", parent, "", 0)
+    call WUI_PlaceToolbar(FRAME_LINK2, 1, 0)
+    set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordOpenIcon", FRAME_LINK2, "", 0)
+    call BlzFrameSetAllPoints(icon, FRAME_LINK2)
+    call BlzFrameSetTexture(icon, "UI\\WOS\\toolbar-community.blp", 0, true)
+    call BlzFrameSetEnable(icon, false)
+    set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordLogo", FRAME_LINK2, "", 0)
+    call BlzFrameSetPoint(icon, FRAMEPOINT_CENTER, FRAME_LINK2, FRAMEPOINT_CENTER, 0.0, 0.0)
+    call BlzFrameSetSize(icon, 0.023, 0.023)
+    call BlzFrameSetTexture(icon, "UI\\WOS\\discord.blp", 0, true)
+    call BlzFrameSetEnable(icon, false)
+    call WUI_Tooltip(FRAME_LINK2, "|cffd5b876DISCORD|r|nClick to show the invite and QR code.")
+
+    set FRAME_LINK4 = BlzCreateFrameByType("BUTTON", "WOSDiscordClose", parent, "", 0)
+    call WUI_PlaceToolbar(FRAME_LINK4, 1, 0)
+    set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordCloseIcon", FRAME_LINK4, "", 0)
+    call BlzFrameSetAllPoints(icon, FRAME_LINK4)
+    call BlzFrameSetTexture(icon, "UI\\WOS\\glyph-close.blp", 0, true)
+    call BlzFrameSetEnable(icon, false)
+
+    set FRAME_LINK = BlzCreateFrame("WOSEditBox", popup, 0, 9162)
+    if FRAME_LINK == null then
+        set FRAME_LINK = BlzCreateFrame("LMPLinkEditTemplate", popup, 0, 9162)
+    endif
+    call BlzFrameSetPoint(popup, FRAMEPOINT_BOTTOMRIGHT, FRAME_LINK2, FRAMEPOINT_TOPRIGHT, 0.030, 0.050)
+    call BlzFrameSetSize(popup, width, width + fieldHeight + gap)
+    call BlzFrameSetLevel(popup, 20)
+    call BlzFrameClearAllPoints(FRAME_LINK)
+    call BlzFrameSetPoint(FRAME_LINK, FRAMEPOINT_BOTTOMLEFT, popup, FRAMEPOINT_BOTTOMLEFT, 0.0, 0.0)
+    call BlzFrameSetSize(FRAME_LINK, width, fieldHeight)
+    set border = WUI_GoldFrame("WOSDiscordFieldEdge", FRAME_LINK, 0.0030, 0.0060)
+    call BlzFrameSetText(FRAME_LINK, WOS_DISCORD_INVITE)
+
+    set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordQR", popup, "", 0)
+    call BlzFrameSetPoint(icon, FRAMEPOINT_BOTTOMLEFT, FRAME_LINK, FRAMEPOINT_TOPLEFT, 0.0, gap)
+    call BlzFrameSetSize(icon, width, width)
+    call BlzFrameSetTexture(icon, "UI\\WOS\\discord-qr.tga", 0, true)
+    call BlzFrameSetEnable(icon, false)
+    set border = WUI_GoldFrame("WOSDiscordQREdge", icon, 0.0030, 0.0060)
+
+    call BlzFrameSetVisible(popup, false)
+    call BlzFrameSetVisible(FRAME_LINK4, false)
+    call WUI_RegisterLinkPopup(WUI_LINK_DISCORD, FRAME_LINK2, FRAME_LINK4, FRAME_LINK, popup)
+    call BlzTriggerRegisterFrameEvent(click, FRAME_LINK2, FRAMEEVENT_CONTROL_CLICK)
+    call BlzTriggerRegisterFrameEvent(click, FRAME_LINK4, FRAMEEVENT_CONTROL_CLICK)
+    call TriggerAddAction(click, function OnClickFrameLink)
+    call BlzTriggerRegisterFrameEvent(enter, FRAME_LINK, FRAMEEVENT_EDITBOX_ENTER)
+    call TriggerAddAction(enter, function OnEditBoxFocus)
+    call WUI_ReleaseGhost(1)
+
+    set parent = null
+    set popup = null
+    set icon = null
+    set border = null
+    set click = null
+    set enter = null
+endfunction
+
     function CreateStatusHeroUI takes nothing returns nothing
         local integer i = 0
         local integer i2 = 0
@@ -1676,52 +1693,6 @@ endfunction
         set x = 0.744
         set y = 0.060
         
-        set FrameLinkMain2 = CreateTrigger()
-        set FRAME_LINK2 = BlzCreateFrameByType("BUTTON", "MyIconButton", WUI_GetInfoRoot(), "WOSIconButtonTemplate", 0)
-        call BlzFrameSetTexture(FRAME_LINK2, "UI\\WOS\\toolbar-community.blp", 0, false)
-        call WUI_PlaceToolbar(FRAME_LINK2, 1, 0)
-        call WUI_ReleaseGhost(1)
-        set FRAME_LINK4 = BlzCreateFrameByType("BUTTON", "MyIconButton", WUI_GetInfoRoot(), "WOSIconButtonTemplate", 0)
-        call BlzFrameSetTexture(FRAME_LINK4, "UI\\WOS\\toolbar-community.blp", 0, false)
-        call WUI_PlaceToolbar(FRAME_LINK4, 1, 0)
-        call BlzFrameSetVisible(FRAME_LINK4,false)
-        set FRAME_LINK3 = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_LINK2, "", 0)
-        call BlzFrameSetTexture(FRAME_LINK3, "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, true)
-        call BlzFrameSetAllPoints(FRAME_LINK3, FRAME_LINK2)
-        call BlzFrameSetSize(FRAME_LINK3, 0.023, 0.023)
-        call BlzFrameSetTexture(FRAME_LINK3, WOS_COMMUNITY_ICON, 0, true)
-        set FRAME_LINK5 = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_LINK4, "", 0)
-        call BlzFrameSetTexture(FRAME_LINK5, "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, true)
-        call BlzFrameSetAllPoints(FRAME_LINK5, FRAME_LINK4)
-        call BlzFrameSetSize(FRAME_LINK5, 0.023, 0.023)
-        // Open state shows a close X (same logic as the music link button).
-        call BlzFrameSetTexture(FRAME_LINK5, "UI\\WOS\\glyph-close.blp", 0, true)
-        call BlzTriggerRegisterFrameEvent(FrameLinkMain2, FRAME_LINK2, FRAMEEVENT_CONTROL_CLICK)
-        call BlzTriggerRegisterFrameEvent(FrameLinkMain2, FRAME_LINK4, FRAMEEVENT_CONTROL_CLICK)
-            call TriggerAddAction(FrameLinkMain2, function OnClickFrameLink)
-    // Checkpoint 21: invite field in the UI style (the stock LMP edit template
-    // drew broken edge tiles around the text).
-    set FRAME_LINK = null
-    if WUI_HasFrameDefinitions() then
-        set FRAME_LINK = BlzCreateFrame("WOSEditBox", WUI_GetInfoRoot(), 0, 0)
-    endif
-    if FRAME_LINK == null then
-        set FRAME_LINK = BlzCreateFrame("LMPLinkEditTemplate", WUI_GetInfoRoot(), 0, 0)
-    endif
-    // Directly above the Discord toolbar button (it used to open far away).
-    call BlzFrameClearAllPoints(FRAME_LINK)
-    call BlzFrameSetPoint(FRAME_LINK, FRAMEPOINT_BOTTOMRIGHT, FRAME_LINK2, FRAMEPOINT_TOPRIGHT, 0.030, 0.050)
-    call BlzFrameSetSize(FRAME_LINK, 0.150, 0.022)
-    set border = WUI_GoldFrame("WOSDiscordFieldEdge", FRAME_LINK, 0.0030, 0.0060)
-    call WUI_Tooltip(FRAME_LINK2, "|cffd5b876DISCORD|r|nCommunity server: discord.gg/wos2|nClick to show the invite (Ctrl+C to copy).")
-    call BlzFrameSetText(FRAME_LINK,"discord.gg/wos2")    
-    call BlzFrameSetVisible(FRAME_LINK,false)
-    call BlzFrameSetVisible(FRAME_LINK2,false)    
-    call BlzFrameSetVisible(FRAME_LINK4,false)
-    
-        set FrameLinkMain = CreateTrigger()
-        call BlzTriggerRegisterFrameEvent(FrameLinkMain, FRAME_LINK, FRAMEEVENT_EDITBOX_ENTER)
-    call TriggerAddAction(FrameLinkMain, function OnEditBoxFocus)
         set r2 = 0.0275
         set r3 = 0.11
         set x = -0.12

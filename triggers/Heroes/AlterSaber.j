@@ -92,6 +92,7 @@ library AlterSaberSpells uses GearSystems
         private integer SH_HEIGHT_TD = StringHash("height td")
         private integer SH_MODE_R = StringHash("mode r")
         private integer SH_SABER_G_ACTIVE = StringHash("saber g active")
+        private integer SH_ALTERSABER_G_OFF = StringHash("saber g disabled")
         private integer SH_SABER_W = StringHash("saber w")
         private integer SH_SABER_W_CD = StringHash("saber w cd")
         private integer SH_SABER_W_TRG = StringHash("saber w trg")
@@ -174,11 +175,13 @@ library AlterSaberSpells uses GearSystems
         integer AlterSaberF_Active_ID = 'A115'
         integer SH_ALTERSABER_F_ACTIVE = StringHash("alter saber f active")
         real AlterSaberF_DamageFromCurrentMana = 5 // % current mana as bonus damage per atk, always (On and Off)
-        real AlterSaberF_ManaBurnBase = 9 // On: % current mana burned per atk
-        real AlterSaberF_ManaBurnMorph = 9 // On, R form: % current mana burned per atk
-        real AlterSaberF_BurnDamageMultiplier = 1 // On: burned mana x this as extra damage
+        real AlterSaberF_ManaBurnBase = 6 // On: % current mana burned per atk
+        real AlterSaberF_ManaBurnMorph = 6 // On, R form: % current mana burned per atk
+        real AlterSaberF_BurnDamageMultiplier = 1.5 // On: burned mana x this as extra damage (6% burn -> 9% of current mana)
 //---------------G ability-----------------------------------------------------
         integer AlterSaberG_ID = 'A02F'
+        constant integer AlterSaberG_On_ID = 'A19S'
+        constant integer AlterSaberG_Off_ID = 'A19T'
         real AlterSaberG_DamageAgiBase = 1 // base number x Agi damage for 1 level
         real AlterSaberG_DamageAgiStep = 1 // additional number x Agi damage for each next level
         real AlterSaberG_Damage2StaticBase = 150 // base static damage for 1 level
@@ -466,7 +469,7 @@ library AlterSaberSpells uses GearSystems
             call DebugUnit2(c)
             set move = 75
             set sr = 0
-            set r_prepare = 0.45
+            set r_prepare = 0.39
             set rmax = 2
             set g = CreateGroup()
             set scale = 5.75
@@ -490,7 +493,7 @@ library AlterSaberSpells uses GearSystems
                 set move = 90
                 set td = null
                 set scale = 6.3
-                set r_prepare = 0.36
+                set r_prepare = 0.30
                 set aoe = AlterSaberQ_DamageAoe2
                 call SetUnitAnimationByIndex( c , 4)
                 call SetUnitTimeScale(c, 1.5)
@@ -510,9 +513,12 @@ library AlterSaberSpells uses GearSystems
                     call SaveInteger(hs,GetHandleId(c),SH_SABER_W,0)
 call SaveInteger(hs,GetHandleId(c),SH_SABER_W_CD,1)
 set time = AlterSaberG_CD_Base-((GetLevelPas3Check(c)-1)*AlterSaberG_CD_Step)
- call PassiveCD_Start(c, AlterSaberG_ID, time)
+set time = PassiveCD_Start(c, AlterSaberG_ID, time)
+// The visible On/Off buttons show the same cooldown; toggling is possible again after it.
+call BlzStartUnitAbilityCooldown(c, AlterSaberG_On_ID, time)
+call BlzStartUnitAbilityCooldown(c, AlterSaberG_Off_ID, time)
 call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
-                
+
                     call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_wfile00009065.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG , 0.81, 1.225, 1, 255, 255, 255, 255))
                 endif
             endif
@@ -536,7 +542,12 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
                 exitwhen i > MUI_AlterSaberW
                 set this = m_AlterSaberW[i]
                 if SpellBoolCaster(c) and c != null then
-                if GetHeroLevel(c)>= 12 then 
+                if LoadBoolean(hs, GetHandleId(c), SH_ALTERSABER_G_OFF) then
+                    if e != null then
+                        call DestroyEffect(e)
+                        set e = null
+                    endif
+                elseif GetHeroLevel(c)>= 12 then 
                     if LoadInteger(hs, GetHandleId(c), SH_SABER_W) == 0 then
                         if e != null then
                             call DestroyEffect(e)
@@ -941,7 +952,7 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
                             set move = 60
                             call MakeSound("war3mapimported\\Hero_AlterSaber_E5")
                         endif
-                        if r > 0.45 then
+                        if r >= 0.30 then
                             if r2 > 0.11 then
                                 set r2 = 0
                                 call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_Mdx_Effect_05 Mikoto AZ_Dust Rush 01.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG , 1, 1.1, 1, 255, 255, 255, 115))
@@ -1641,7 +1652,7 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
         call AlterSaberF_Toggle(c) // F starts switched On
     endfunction
 
-    // Always: X% current mana as damage. On: burns 9% current mana for equal extra damage in either form.
+    // Always: X% current mana as damage. On: burns 6% current mana and adds 1.5x that amount (9% of current mana) as damage in either form.
     function AlterSaberF_Attack takes unit c, boolean morph returns real
         local real burn = AlterSaberF_ManaBurnBase
         local real mana = GetUnitState(c, UNIT_STATE_MANA)
@@ -1659,6 +1670,34 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
             set bonus = bonus + burn * AlterSaberF_BurnDamageMultiplier
         endif
         return bonus
+    endfunction
+
+    private function AlterSaberG_SetEnabled takes unit c, boolean enabled returns nothing
+        local player owner = GetOwningPlayer(c)
+        local integer shown = AlterSaberG_Off_ID
+        if enabled then
+            set shown = AlterSaberG_On_ID
+        else
+            call SaveInteger(hs, GetHandleId(c), SH_SABER_W, 0)
+        endif
+        call SaveBoolean(hs, GetHandleId(c), SH_ALTERSABER_G_OFF, not enabled)
+        call SaveInteger(hs, GetHandleId(owner), GearKey(GEAR_KEY_AHUI_SWAP, "AHUI swap ", AlterSaberG_ID), shown)
+        call SetPlayerAbilityAvailable(owner, AlterSaberG_ID, false)
+        call SetPlayerAbilityAvailable(owner, AlterSaberG_On_ID, enabled)
+        call SetPlayerAbilityAvailable(owner, AlterSaberG_Off_ID, not enabled)
+        set owner = null
+    endfunction
+
+    function AlterSaberG_Initialize takes unit c returns nothing
+        call UnitAddAbility(c, AlterSaberG_On_ID)
+        call UnitMakeAbilityPermanent(c, true, AlterSaberG_On_ID)
+        call UnitAddAbility(c, AlterSaberG_Off_ID)
+        call UnitMakeAbilityPermanent(c, true, AlterSaberG_Off_ID)
+        call AlterSaberG_SetEnabled(c, true)
+    endfunction
+
+    function AlterSaberG_Toggle takes unit c returns nothing
+        call AlterSaberG_SetEnabled(c, LoadBoolean(hs, GetHandleId(c), SH_ALTERSABER_G_OFF))
     endfunction
 
     function AlterSaberPas_Start takes unit c returns nothing
@@ -1689,7 +1728,10 @@ call NextDmg(c,td,dmg2,0,0.06)
 call SaveInteger(hs,GetHandleId(c),SH_SABER_W,0)
 call SaveInteger(hs,GetHandleId(c),SH_SABER_W_CD,1)
 set time = AlterSaberG_CD_Base-((GetLevelPas3Check(c)-1)*AlterSaberG_CD_Step)
- call PassiveCD_Start(c, AlterSaberG_ID, time)
+set time = PassiveCD_Start(c, AlterSaberG_ID, time)
+// The visible On/Off buttons show the same cooldown; toggling is possible again after it.
+call BlzStartUnitAbilityCooldown(c, AlterSaberG_On_ID, time)
+call BlzStartUnitAbilityCooldown(c, AlterSaberG_Off_ID, time)
 call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
 endif
     endfunction

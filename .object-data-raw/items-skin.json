@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3t",
-  "source_sha256": "8ad8e41fd48f3e241f4f8883db43c90f55d1e0137e9f4d2940946e2819ae997b",
+  "source_sha256": "b4ec683605289328b4f3a405420bd900f95c9b5d0e8717338706e7f7bb094401",
   "kind": "items",
   "record_mode": "simple",
   "format_version": 3,
@@ -1323,12 +1323,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_239",
-            "_original_value": "TRIGSTR_239",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMzk=",
-            "resolved_value": "+1000 hp\nPassive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 15% of the incoming damage over 5 sec.",
-            "_original_resolved_value": "+1000 hp\nPassive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 15% of the incoming damage over 5 sec."
+            "value": "+1000 hp\nPassive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 15% of the incoming damage over 5 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -1361,12 +1356,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_248",
-            "_original_value": "TRIGSTR_248",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNDg=",
-            "resolved_value": "+1000 hp\nPassive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 15% of the incoming damage over 5 sec.",
-            "_original_resolved_value": "+1000 hp\nPassive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 15% of the incoming damage over 5 sec."
+            "value": "+1000 hp\nPassive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 15% of the incoming damage over 5 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -2535,12 +2525,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6934",
-            "_original_value": "TRIGSTR_6934",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82OTM0",
-            "resolved_value": "+20 magic resistance\n+1000 hp\n+300 mp\nPassive: When stunned, removes all debuffs, grants debuff immunity and an additional 21% magic resistance.\nImmunity duration: 1.5 sec.\nMagic resistance duration: 5 sec.\nCooldown: 25 sec.",
-            "_original_resolved_value": "+20 magic resistance\n+1000 hp\n+300 mp\nPassive: When stunned, removes all debuffs, grants debuff immunity and an additional 21% magic resistance.\nImmunity duration: 1.5 sec.\nMagic resistance duration: 5 sec.\nCooldown: 25 sec."
+            "value": "+20 magic resistance\n+1000 hp\n+300 mp\nPassive: When stunned, removes all debuffs, grants debuff immunity and an additional 21% magic resistance.\nImmunity duration: 1.5 sec.\nMagic resistance duration: 5 sec.\nCooldown: 25 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -2573,12 +2558,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6935",
-            "_original_value": "TRIGSTR_6935",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82OTM1",
-            "resolved_value": "+20 magic resistance\n+1000 hp\n+300 mp\nPassive: When stunned, removes all debuffs, grants debuff immunity and an additional 21% magic resistance.\nImmunity duration: 1.5 sec.\nMagic resistance duration: 5 sec.\nCooldown: 25 sec.",
-            "_original_resolved_value": "+20 magic resistance\n+1000 hp\n+300 mp\nPassive: When stunned, removes all debuffs, grants debuff immunity and an additional 21% magic resistance.\nImmunity duration: 1.5 sec.\nMagic resistance duration: 5 sec.\nCooldown: 25 sec."
+            "value": "+20 magic resistance\n+1000 hp\n+300 mp\nPassive: When stunned, removes all debuffs, grants debuff immunity and an additional 21% magic resistance.\nImmunity duration: 1.5 sec.\nMagic resistance duration: 5 sec.\nCooldown: 25 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -3573,10 +3553,10 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2016",
-            "_original_value": "TRIGSTR_2016",
+            "value": "TRIGSTR_284",
+            "_original_value": "TRIGSTR_284",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMDE2",
+            "_raw_base64": "VFJJR1NUUl8yODQ=",
             "resolved_value": "+10 str\n+20 agi\n+20 int\nPassive: Increases physical ability damage by 17.5%.",
             "_original_resolved_value": "+10 str\n+20 agi\n+20 int\nPassive: Increases physical ability damage by 17.5%."
           },
@@ -3593,10 +3573,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2277",
-            "_original_value": "TRIGSTR_2277",
+            "value": "TRIGSTR_559",
+            "_original_value": "TRIGSTR_559",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMjc3",
+            "_raw_base64": "VFJJR1NUUl81NTk=",
             "resolved_value": "+10 str\n+20 agi\n+20 int\nPassive: Increases physical ability damage by 17.5%.",
             "_original_resolved_value": "+10 str\n+20 agi\n+20 int\nPassive: Increases physical ability damage by 17.5%."
           },
@@ -3669,12 +3649,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6938",
-            "_original_value": "TRIGSTR_6938",
+            "value": "TRIGSTR_2687",
+            "_original_value": "TRIGSTR_2687",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82OTM4",
-            "resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 2 sec and burns 100 mana.\nCooldown: 18 sec.",
-            "_original_resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 2 sec and burns 100 mana.\nCooldown: 18 sec."
+            "_raw_base64": "VFJJR1NUUl8yNjg3",
+            "resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 1.75 sec, burns 100 mana, and applies Dendro.\nCast range: 1125\nCooldown: 18 sec.",
+            "_original_resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 1.75 sec, burns 100 mana, and applies Dendro.\nCast range: 1125\nCooldown: 18 sec."
           },
           "sanity_check": {
             "text": "",
@@ -3707,12 +3687,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6939",
-            "_original_value": "TRIGSTR_6939",
+            "value": "TRIGSTR_2688",
+            "_original_value": "TRIGSTR_2688",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82OTM5",
-            "resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 2 sec and burns 100 mana.\nCooldown: 18 sec.",
-            "_original_resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 2 sec and burns 100 mana.\nCooldown: 18 sec."
+            "_raw_base64": "VFJJR1NUUl8yNjg4",
+            "resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 1.75 sec, burns 100 mana, and applies Dendro.\nCast range: 1125\nCooldown: 18 sec.",
+            "_original_resolved_value": "+500 hp\n+5 physical resistance\nActive: Roots an enemy for 1.75 sec, burns 100 mana, and applies Dendro.\nCast range: 1125\nCooldown: 18 sec."
           },
           "sanity_check": {
             "text": "",
@@ -4065,12 +4045,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7656",
-            "_original_value": "TRIGSTR_7656",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NjU2",
-            "resolved_value": "+20 physical resistance\n+750 hp\n+300 mp\nPassive: Taking at least 100 physical damage activates \"Emperor's Patience\", reducing physical damage taken by 27%.\nDuration: 4 sec.\nCooldown: 20 sec.",
-            "_original_resolved_value": "+20 physical resistance\n+750 hp\n+300 mp\nPassive: Taking at least 100 physical damage activates \"Emperor's Patience\", reducing physical damage taken by 27%.\nDuration: 4 sec.\nCooldown: 20 sec."
+            "value": "+20 physical resistance\n+750 hp\n+300 mp\nPassive: Taking at least 100 physical damage activates \"Emperor's Patience\", reducing physical damage taken by 27%.\nDuration: 4 sec.\nCooldown: 20 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -4085,12 +4060,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7670",
-            "_original_value": "TRIGSTR_7670",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83Njcw",
-            "resolved_value": "+20 physical resistance\n+750 hp\n+300 mp\nPassive: Taking at least 100 physical damage activates \"Emperor's Patience\", reducing physical damage taken by 27%.\nDuration: 4 sec.\nCooldown: 20 sec.",
-            "_original_resolved_value": "+20 physical resistance\n+750 hp\n+300 mp\nPassive: Taking at least 100 physical damage activates \"Emperor's Patience\", reducing physical damage taken by 27%.\nDuration: 4 sec.\nCooldown: 20 sec."
+            "value": "+20 physical resistance\n+750 hp\n+300 mp\nPassive: Taking at least 100 physical damage activates \"Emperor's Patience\", reducing physical damage taken by 27%.\nDuration: 4 sec.\nCooldown: 20 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -4197,12 +4167,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_317",
-            "_original_value": "TRIGSTR_317",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zMTc=",
-            "resolved_value": "+1000 hp\n+20 hp regen\nActive: Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.\nCooldown: 28 sec.",
-            "_original_resolved_value": "+1000 hp\n+20 hp regen\nActive: Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.\nCooldown: 28 sec."
+            "value": "+1000 hp\n+20 hp regen\nActive: Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.\nCooldown: 32 sec."
           },
           "sanity_check": {
             "text": "",
@@ -4217,12 +4182,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_318",
-            "_original_value": "TRIGSTR_318",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zMTg=",
-            "resolved_value": "+1000 hp\n+20 hp regen\nActive: Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.\nCooldown: 28 sec.",
-            "_original_resolved_value": "+1000 hp\n+20 hp regen\nActive: Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.\nCooldown: 28 sec."
+            "value": "+1000 hp\n+20 hp regen\nActive: Heals 15% of max HP over 3 sec while the buff lasts. Dispelling it ends the healing.\nCooldown: 32 sec."
           },
           "sanity_check": {
             "text": "",
@@ -4329,12 +4289,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7760",
-            "_original_value": "TRIGSTR_7760",
+            "value": "TRIGSTR_2689",
+            "_original_value": "TRIGSTR_2689",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzYw",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec."
+            "_raw_base64": "VFJJR1NUUl8yNjg5",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -4349,12 +4309,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7761",
-            "_original_value": "TRIGSTR_7761",
+            "value": "TRIGSTR_2690",
+            "_original_value": "TRIGSTR_2690",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzYx",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec."
+            "_raw_base64": "VFJJR1NUUl8yNjkw",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all debuffs and reduces damage taken by 10% while active. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -4557,12 +4517,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6292",
-            "_original_value": "TRIGSTR_6292",
+            "value": "TRIGSTR_344",
+            "_original_value": "TRIGSTR_344",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Mjky",
-            "resolved_value": "+25 int\n+15 hp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 14% after use.",
-            "_original_resolved_value": "+25 int\n+15 hp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 14% after use."
+            "_raw_base64": "VFJJR1NUUl8zNDQ=",
+            "resolved_value": "+25 int\n+5 str\n+5 agi\n+15 hp regen\n+5 mp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 15% after use.",
+            "_original_resolved_value": "+25 int\n+5 str\n+5 agi\n+15 hp regen\n+5 mp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 15% after use."
           },
           "sanity_check": {
             "text": "",
@@ -4595,12 +4555,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6293",
-            "_original_value": "TRIGSTR_6293",
+            "value": "TRIGSTR_411",
+            "_original_value": "TRIGSTR_411",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Mjkz",
-            "resolved_value": "+25 int\n+15 hp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 14% after use.",
-            "_original_resolved_value": "+25 int\n+15 hp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 14% after use."
+            "_raw_base64": "VFJJR1NUUl80MTE=",
+            "resolved_value": "+25 int\n+5 str\n+5 agi\n+15 hp regen\n+5 mp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 15% after use.",
+            "_original_resolved_value": "+25 int\n+5 str\n+5 agi\n+15 hp regen\n+5 mp regen\nPassive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by 15% after use."
           },
           "sanity_check": {
             "text": "",
@@ -4821,12 +4781,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_475",
-            "_original_value": "TRIGSTR_475",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80NzU=",
-            "resolved_value": "+1000 hp\n+7.5% physical and magic damage reduction\nPassive: Taking magic or physical ability damage grants a stack. Each stack grants +3 physical resistance and +4 magic resistance and 1.5% damage reduction.\nMax stacks: 6.\nDuration: 1.5 sec.",
-            "_original_resolved_value": "+1000 hp\n+7.5% physical and magic damage reduction\nPassive: Taking magic or physical ability damage grants a stack. Each stack grants +3 physical resistance and +4 magic resistance and 1.5% damage reduction.\nMax stacks: 6.\nDuration: 1.5 sec."
+            "value": "+1000 hp\n+7.5% physical and magic damage reduction\nPassive: Taking magic or physical ability damage grants a stack. Each stack grants +3 physical resistance and +4 magic resistance and 1.5% damage reduction.\nMax stacks: 6.\nDuration: 1.5 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -4841,12 +4796,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_476",
-            "_original_value": "TRIGSTR_476",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80NzY=",
-            "resolved_value": "+1000 hp\n+7.5% physical and magic damage reduction\nPassive: Taking magic or physical ability damage grants a stack. Each stack grants +3 physical resistance and +4 magic resistance and 1.5% damage reduction.\nMax stacks: 6.\nDuration: 1.5 sec.",
-            "_original_resolved_value": "+1000 hp\n+7.5% physical and magic damage reduction\nPassive: Taking magic or physical ability damage grants a stack. Each stack grants +3 physical resistance and +4 magic resistance and 1.5% damage reduction.\nMax stacks: 6.\nDuration: 1.5 sec."
+            "value": "+1000 hp\n+7.5% physical and magic damage reduction\nPassive: Taking magic or physical ability damage grants a stack. Each stack grants +3 physical resistance and +4 magic resistance and 1.5% damage reduction.\nMax stacks: 6.\nDuration: 1.5 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -5805,12 +5755,10 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7707",
-            "_original_value": "TRIGSTR_7707",
+            "value": "+5 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%.",
+            "_original_value": "+5 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%.",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzA3",
-            "resolved_value": "+10 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%.",
-            "_original_resolved_value": "+10 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%."
+            "_raw_base64": "KzUgc3RyCisyMCBpbnQKKzIwIGFnaQpQYXNzaXZlOiBJbmNyZWFzZXMgbWFnaWMgYWJpbGl0eSBkYW1hZ2UgYnkgMTcuNSUu"
           },
           "sanity_check": {
             "text": "",
@@ -5843,12 +5791,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7708",
-            "_original_value": "TRIGSTR_7708",
+            "value": "+5 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%.",
+            "_original_value": "+5 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%.",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzA4",
-            "resolved_value": "+10 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%.",
-            "_original_resolved_value": "+10 str\n+20 int\n+20 agi\nPassive: Increases magic ability damage by 17.5%."
+            "_raw_base64": "KzUgc3RyCisyMCBpbnQKKzIwIGFnaQpQYXNzaXZlOiBJbmNyZWFzZXMgbWFnaWMgYWJpbGl0eSBkYW1hZ2UgYnkgMTcuNSUu"
           },
           "sanity_check": {
             "text": "",
@@ -6963,12 +6909,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8348",
-            "_original_value": "TRIGSTR_8348",
+            "value": "TRIGSTR_2717",
+            "_original_value": "TRIGSTR_2717",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84MzQ4",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nDuration: 10 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nDuration: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8yNzE3",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec."
           },
           "sanity_check": {
             "text": "",
@@ -6983,12 +6929,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8349",
-            "_original_value": "TRIGSTR_8349",
+            "value": "TRIGSTR_2742",
+            "_original_value": "TRIGSTR_2742",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84MzQ5",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nDuration: 10 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nDuration: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8yNzQy",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and magic ability damage apply a debuff that lowers the target's magic resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec."
           },
           "sanity_check": {
             "text": "",
@@ -7059,12 +7005,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8388",
-            "_original_value": "TRIGSTR_8388",
+            "value": "TRIGSTR_2840",
+            "_original_value": "TRIGSTR_2840",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84Mzg4",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nDuration: 10 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nDuration: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8yODQw",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec."
           },
           "sanity_check": {
             "text": "",
@@ -7097,12 +7043,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8389",
-            "_original_value": "TRIGSTR_8389",
+            "value": "TRIGSTR_2992",
+            "_original_value": "TRIGSTR_2992",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84Mzg5",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nDuration: 10 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nDuration: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8yOTky",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your attacks and physical ability damage apply a debuff that lowers the target's physical resistance by 18%.\nThe debuff persists through cleansing.\nDuration: 10 sec."
           },
           "sanity_check": {
             "text": "",
@@ -8817,12 +8763,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8855",
-            "_original_value": "TRIGSTR_8855",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84ODU1",
-            "resolved_value": "+20 magic resistance\n+1250 hp\n+15 hp regen\nPassive: When rooted or silenced, removes all debuffs, restores 500 HP + 3% of max HP and grants debuff immunity.\nDuration: 1.5 sec.\nCooldown: 18 sec.",
-            "_original_resolved_value": "+20 magic resistance\n+1250 hp\n+15 hp regen\nPassive: When rooted or silenced, removes all debuffs, restores 500 HP + 3% of max HP and grants debuff immunity.\nDuration: 1.5 sec.\nCooldown: 18 sec."
+            "value": "+20 magic resistance\n+1250 hp\n+15 hp regen\nPassive: When rooted or silenced, removes all debuffs, restores 500 HP + 3% of max HP and grants debuff immunity.\nDuration: 1.5 sec.\nCooldown: 18 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -8855,12 +8796,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8860",
-            "_original_value": "TRIGSTR_8860",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84ODYw",
-            "resolved_value": "+20 magic resistance\n+1250 hp\n+15 hp regen\nPassive: When rooted or silenced, removes all debuffs, restores 500 HP + 3% of max HP and grants debuff immunity.\nDuration: 1.5 sec.\nCooldown: 18 sec.",
-            "_original_resolved_value": "+20 magic resistance\n+1250 hp\n+15 hp regen\nPassive: When rooted or silenced, removes all debuffs, restores 500 HP + 3% of max HP and grants debuff immunity.\nDuration: 1.5 sec.\nCooldown: 18 sec."
+            "value": "+20 magic resistance\n+1250 hp\n+15 hp regen\nPassive: When rooted or silenced, removes all debuffs, restores 500 HP + 3% of max HP and grants debuff immunity.\nDuration: 1.5 sec.\nCooldown: 18 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -9213,12 +9149,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9269",
-            "_original_value": "TRIGSTR_9269",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85MjY5",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Each instance of damage you deal is increased by 45. Includes elemental debuff damage.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Each instance of damage you deal is increased by 45. Includes elemental debuff damage."
+            "value": "+19 allstats\n+450 hp\nPassive: Each instance of damage you deal is increased by 50. Includes elemental debuff damage."
           },
           "sanity_check": {
             "text": "",
@@ -9233,12 +9164,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9281",
-            "_original_value": "TRIGSTR_9281",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85Mjgx",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Each instance of damage you deal is increased by 45. Includes elemental debuff damage.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Each instance of damage you deal is increased by 45. Includes elemental debuff damage."
+            "value": "+19 allstats\n+450 hp\nPassive: Each instance of damage you deal is increased by 50. Includes elemental debuff damage."
           },
           "sanity_check": {
             "text": "",
@@ -9327,12 +9253,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6374",
-            "_original_value": "TRIGSTR_6374",
+            "value": "TRIGSTR_462",
+            "_original_value": "TRIGSTR_462",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Mzc0",
-            "resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
-            "_original_resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
+            "_raw_base64": "VFJJR1NUUl80NjI=",
+            "resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
+            "_original_resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
           },
           "sanity_check": {
             "text": "",
@@ -9365,12 +9291,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6375",
-            "_original_value": "TRIGSTR_6375",
+            "value": "TRIGSTR_489",
+            "_original_value": "TRIGSTR_489",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Mzc1",
-            "resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
-            "_original_resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
+            "_raw_base64": "VFJJR1NUUl80ODk=",
+            "resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
+            "_original_resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
           },
           "sanity_check": {
             "text": "",
@@ -9441,12 +9367,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6376",
-            "_original_value": "TRIGSTR_6376",
+            "value": "TRIGSTR_504",
+            "_original_value": "TRIGSTR_504",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Mzc2",
-            "resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
-            "_original_resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
+            "_raw_base64": "VFJJR1NUUl81MDQ=",
+            "resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
+            "_original_resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
           },
           "sanity_check": {
             "text": "",
@@ -9479,12 +9405,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_6387",
-            "_original_value": "TRIGSTR_6387",
+            "value": "TRIGSTR_538",
+            "_original_value": "TRIGSTR_538",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82Mzg3",
-            "resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
-            "_original_resolved_value": "+25 agi\n+15 hp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 22.5% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
+            "_raw_base64": "VFJJR1NUUl81Mzg=",
+            "resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec.",
+            "_original_resolved_value": "+25 agi\n+5 str\n+5 int\n+15 hp regen\n+5 mp regen\nActive: Toggles the item. While enabled, the passive works; while disabled, it does not trigger.\nPassive |cffff0000(Agility heroes only)|r: Reduces the cooldown of the next ability you use by 25% (applies after use; only abilities with a cooldown of 3 sec or longer).\nCooldown: 4 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10029,12 +9955,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9284",
-            "_original_value": "TRIGSTR_9284",
+            "value": "TRIGSTR_3027",
+            "_original_value": "TRIGSTR_3027",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85Mjg0",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec."
+            "_raw_base64": "VFJJR1NUUl8zMDI3",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nKairoseki ends the cyclone.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nKairoseki ends the cyclone.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10049,12 +9975,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9288",
-            "_original_value": "TRIGSTR_9288",
+            "value": "TRIGSTR_3145",
+            "_original_value": "TRIGSTR_3145",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85Mjg4",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec."
+            "_raw_base64": "VFJJR1NUUl8zMTQ1",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nKairoseki ends the cyclone.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs.\nKairoseki ends the cyclone.\nDuration: 2 sec.\nCast range: 1600\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10293,12 +10219,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9423",
-            "_original_value": "TRIGSTR_9423",
+            "value": "TRIGSTR_3198",
+            "_original_value": "TRIGSTR_3198",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NDIz",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once per 100 ATK (rounded down, counted on cast). Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once per 100 ATK (rounded down, counted on cast). Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec."
+            "_raw_base64": "VFJJR1NUUl8zMTk4",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once plus once per 100 ATK (rounded down, counted on cast), up to 5 bounces. Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once plus once per 100 ATK (rounded down, counted on cast), up to 5 bounces. Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10313,12 +10239,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9447",
-            "_original_value": "TRIGSTR_9447",
+            "value": "TRIGSTR_3221",
+            "_original_value": "TRIGSTR_3221",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NDQ3",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once per 100 ATK (rounded down, counted on cast). Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once per 100 ATK (rounded down, counted on cast). Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec."
+            "_raw_base64": "VFJJR1NUUl8zMjIx",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once plus once per 100 ATK (rounded down, counted on cast), up to 5 bounces. Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Hurls a rock that deals 100 + 1.25x ATK + 2.25x main stat as attack damage and slows each target by 50%, then bounces once plus once per 100 ATK (rounded down, counted on cast), up to 5 bounces. Each bounce deals 15% less damage.\nSlow duration: 4 sec.\nCooldown: 25 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10425,12 +10351,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9474",
-            "_original_value": "TRIGSTR_9474",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NDc0",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your next hit ignores 25% of the target's shields.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your next hit ignores 25% of the target's shields."
+            "value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 40% of shields for 3 sec.\nCooldown: 21 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10445,12 +10366,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9528",
-            "_original_value": "TRIGSTR_9528",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NTI4",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your next hit ignores 25% of the target's shields.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your next hit ignores 25% of the target's shields."
+            "value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 40% of shields for 3 sec.\nCooldown: 21 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10557,12 +10473,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9529",
-            "_original_value": "TRIGSTR_9529",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NTI5",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Your damage ignores 25% of the target's shields.\nActive: For 3 sec, shield penetration increases to 90%.\nCooldown: 23 sec.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Your damage ignores 25% of the target's shields.\nActive: For 3 sec, shield penetration increases to 90%.\nCooldown: 23 sec."
+            "value": "+19 allstats\n+450 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 100% of shields for 6 sec.\nCooldown: 21 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10577,12 +10488,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9530",
-            "_original_value": "TRIGSTR_9530",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NTMw",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Your damage ignores 25% of the target's shields.\nActive: For 3 sec, shield penetration increases to 90%.\nCooldown: 23 sec.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Your damage ignores 25% of the target's shields.\nActive: For 3 sec, shield penetration increases to 90%.\nCooldown: 23 sec."
+            "value": "+19 allstats\n+450 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 100% of shields for 6 sec.\nCooldown: 21 sec."
           },
           "sanity_check": {
             "text": "",
@@ -11505,12 +11411,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9640",
-            "_original_value": "TRIGSTR_9640",
+            "value": "TRIGSTR_3527",
+            "_original_value": "TRIGSTR_3527",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NjQw",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 4 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 4 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec."
+            "_raw_base64": "VFJJR1NUUl8zNTI3",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 5 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 5 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec."
           },
           "sanity_check": {
             "text": "",
@@ -11525,12 +11431,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9641",
-            "_original_value": "TRIGSTR_9641",
+            "value": "TRIGSTR_3533",
+            "_original_value": "TRIGSTR_3533",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NjQx",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 4 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 4 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec."
+            "_raw_base64": "VFJJR1NUUl8zNTMz",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 5 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Using any active item reduces that item's cooldown by 5 sec. Damaging active items also deal +2.5x main stat damage.\nCooldown: 1 sec."
           },
           "sanity_check": {
             "text": "",
@@ -11637,12 +11543,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_600",
-            "_original_value": "TRIGSTR_600",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82MDA=",
-            "resolved_value": "+1250 hp\n+10 physical resistance\nPassive: Accumulates damage taken while ready. After accumulating 2000 damage, grants a full damage shield for 2 sec. If mana is insufficient, keeps the accumulated amount until a later hit can trigger it.\nMana cost: 105 MP (to trigger).\nCooldown: 10 sec.",
-            "_original_resolved_value": "+1250 hp\n+10 physical resistance\nPassive: Accumulates damage taken while ready. After accumulating 2000 damage, grants a full damage shield for 2 sec. If mana is insufficient, keeps the accumulated amount until a later hit can trigger it.\nMana cost: 105 MP (to trigger).\nCooldown: 10 sec."
+            "value": "+1250 hp\n+10 physical resistance\nPassive: Accumulates damage taken while ready. After accumulating 2000 damage, grants a full damage shield for 2 sec. If mana is insufficient, keeps the accumulated amount until a later hit can trigger it.\nMana cost: 105 MP (to trigger).\nCooldown: 10 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -11657,12 +11558,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_620",
-            "_original_value": "TRIGSTR_620",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82MjA=",
-            "resolved_value": "+1250 hp\n+10 physical resistance\nPassive: Accumulates damage taken while ready. After accumulating 2000 damage, grants a full damage shield for 2 sec. If mana is insufficient, keeps the accumulated amount until a later hit can trigger it.\nMana cost: 105 MP (to trigger).\nCooldown: 10 sec.",
-            "_original_resolved_value": "+1250 hp\n+10 physical resistance\nPassive: Accumulates damage taken while ready. After accumulating 2000 damage, grants a full damage shield for 2 sec. If mana is insufficient, keeps the accumulated amount until a later hit can trigger it.\nMana cost: 105 MP (to trigger).\nCooldown: 10 sec."
+            "value": "+1250 hp\n+10 physical resistance\nPassive: Accumulates damage taken while ready. After accumulating 2000 damage, grants a full damage shield for 2 sec. If mana is insufficient, keeps the accumulated amount until a later hit can trigger it.\nMana cost: 105 MP (to trigger).\nCooldown: 10 sec.\n|cffff8c00Defensive set: you can carry at most 2 of these items.|r"
           },
           "sanity_check": {
             "text": "",
@@ -16959,12 +16855,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10055",
-            "_original_value": "TRIGSTR_10055",
+            "value": "TRIGSTR_3560",
+            "_original_value": "TRIGSTR_3560",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA1NQ==",
-            "resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Roots enemies within 600 range for 3 sec and burns 250 mana.\nDuration: 4 sec.\nCooldown: 20 sec.",
-            "_original_resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Roots enemies within 600 range for 3 sec and burns 250 mana.\nDuration: 4 sec.\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl8zNTYw",
+            "resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Instantly covers a 600-radius area in roots. Each enemy that enters is rooted for 3 sec, loses 250 mana, and receives Dendro once per cast.\nArea duration: 4 sec.\nCast range: 1250\nCooldown: 20 sec.",
+            "_original_resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Instantly covers a 600-radius area in roots. Each enemy that enters is rooted for 3 sec, loses 250 mana, and receives Dendro once per cast.\nArea duration: 4 sec.\nCast range: 1250\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -16997,12 +16893,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10056",
-            "_original_value": "TRIGSTR_10056",
+            "value": "TRIGSTR_3575",
+            "_original_value": "TRIGSTR_3575",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA1Ng==",
-            "resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Roots enemies within 600 range for 3 sec and burns 250 mana.\nDuration: 4 sec.\nCooldown: 20 sec.",
-            "_original_resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Roots enemies within 600 range for 3 sec and burns 250 mana.\nDuration: 4 sec.\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl8zNTc1",
+            "resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Instantly covers a 600-radius area in roots. Each enemy that enters is rooted for 3 sec, loses 250 mana, and receives Dendro once per cast.\nArea duration: 4 sec.\nCast range: 1250\nCooldown: 20 sec.",
+            "_original_resolved_value": "+500 hp\n+12 allstats\n+5 physical resistance\nActive: Instantly covers a 600-radius area in roots. Each enemy that enters is rooted for 3 sec, loses 250 mana, and receives Dendro once per cast.\nArea duration: 4 sec.\nCast range: 1250\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -17355,12 +17251,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10061",
-            "_original_value": "TRIGSTR_10061",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA2MQ==",
-            "resolved_value": "+60 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.30x ATK physical damage every second. Each further attack on a bleeding target adds 0.15x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+60 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.30x ATK physical damage every second. Each further attack on a bleeding target adds 0.15x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -17375,12 +17266,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10062",
-            "_original_value": "TRIGSTR_10062",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA2Mg==",
-            "resolved_value": "+60 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.30x ATK physical damage every second. Each further attack on a bleeding target adds 0.15x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+60 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.30x ATK physical damage every second. Each further attack on a bleeding target adds 0.15x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -17733,12 +17619,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10071",
-            "_original_value": "TRIGSTR_10071",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA3MQ==",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Dealing at least 250 physical or magic damage grants +33% damage of the opposite type.\nDuration: 4 sec.\nCooldown: 5 sec.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Dealing at least 250 physical or magic damage grants +33% damage of the opposite type.\nDuration: 4 sec.\nCooldown: 5 sec."
+            "value": "+35 atk\n+19 allstats\n+450 hp\nPassive: Dealing at least 250 physical or magic damage grants +33% damage of the opposite type.\nDuration: 4 sec.\nCooldown: 5 sec."
           },
           "sanity_check": {
             "text": "",
@@ -17753,12 +17634,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10072",
-            "_original_value": "TRIGSTR_10072",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA3Mg==",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Dealing at least 250 physical or magic damage grants +33% damage of the opposite type.\nDuration: 4 sec.\nCooldown: 5 sec.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Dealing at least 250 physical or magic damage grants +33% damage of the opposite type.\nDuration: 4 sec.\nCooldown: 5 sec."
+            "value": "+35 atk\n+19 allstats\n+450 hp\nPassive: Dealing at least 250 physical or magic damage grants +33% damage of the opposite type.\nDuration: 4 sec.\nCooldown: 5 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19683,12 +19559,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10154",
-            "_original_value": "TRIGSTR_10154",
+            "value": "TRIGSTR_3590",
+            "_original_value": "TRIGSTR_3590",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE1NA==",
-            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec.",
-            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec."
+            "_raw_base64": "VFJJR1NUUl8zNTkw",
+            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec.",
+            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19721,12 +19597,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10155",
-            "_original_value": "TRIGSTR_10155",
+            "value": "TRIGSTR_3605",
+            "_original_value": "TRIGSTR_3605",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE1NQ==",
-            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec.",
-            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 27 sec."
+            "_raw_base64": "VFJJR1NUUl8zNjA1",
+            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec.",
+            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks 30 damage from every hit.\nActive: Removes all debuffs and reduces damage taken by 10% while active; the flat block rises to 100. The duration is extended while the hero is paused.\nDuration: 5 sec.\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -20157,12 +20033,7 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_675",
-            "_original_value": "TRIGSTR_675",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82NzU=",
-            "resolved_value": "+35 atk\n+13 allstats\n+350 hp\nPassive: Each attack restores 5% of your max MP and drains 5% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.",
-            "_original_resolved_value": "+35 atk\n+13 allstats\n+350 hp\nPassive: Each attack restores 5% of your max MP and drains 5% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits."
+            "value": "+50 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits."
           },
           "sanity_check": {
             "text": "",
@@ -20177,12 +20048,7 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_706",
-            "_original_value": "TRIGSTR_706",
-            "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83MDY=",
-            "resolved_value": "+35 atk\n+13 allstats\n+350 hp\nPassive: Each attack restores 5% of your max MP and drains 5% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.",
-            "_original_resolved_value": "+35 atk\n+13 allstats\n+350 hp\nPassive: Each attack restores 5% of your max MP and drains 5% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits."
+            "value": "+50 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits."
           },
           "sanity_check": {
             "text": "",
@@ -20403,12 +20269,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10175",
-            "_original_value": "TRIGSTR_10175",
+            "value": "TRIGSTR_3669",
+            "_original_value": "TRIGSTR_3669",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE3NQ==",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec.\nCast range: 1600\nCooldown: 20 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec.\nCast range: 1600\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl8zNjY5",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone.\nCast range: 1600\nCooldown: 20 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone.\nCast range: 1600\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -20441,12 +20307,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10176",
-            "_original_value": "TRIGSTR_10176",
+            "value": "TRIGSTR_3685",
+            "_original_value": "TRIGSTR_3685",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE3Ng==",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec.\nCast range: 1600\nCooldown: 20 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec.\nCast range: 1600\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl8zNjg1",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone.\nCast range: 1600\nCooldown: 20 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone.\nCast range: 1600\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -22107,12 +21973,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10412",
-            "_original_value": "TRIGSTR_10412",
+            "value": "TRIGSTR_3709",
+            "_original_value": "TRIGSTR_3709",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQxMg==",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8zNzA5",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22127,12 +21993,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10415",
-            "_original_value": "TRIGSTR_10415",
+            "value": "TRIGSTR_3712",
+            "_original_value": "TRIGSTR_3712",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQxNQ==",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8zNzEy",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22221,12 +22087,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5727",
-            "_original_value": "TRIGSTR_5727",
+            "value": "TRIGSTR_3724",
+            "_original_value": "TRIGSTR_3724",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81NzI3",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once in each direction.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once in each direction.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8zNzI0",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22241,12 +22107,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5734",
-            "_original_value": "TRIGSTR_5734",
+            "value": "TRIGSTR_3727",
+            "_original_value": "TRIGSTR_3727",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81NzM0",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once in each direction.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once in each direction.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8zNzI3",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -23265,12 +23131,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10436",
-            "_original_value": "TRIGSTR_10436",
+            "value": "TRIGSTR_1244",
+            "_original_value": "TRIGSTR_1244",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQzNg==",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +24% physical damage from you in total (12% normally).",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +24% physical damage from you in total (12% normally)."
+            "_raw_base64": "VFJJR1NUUl8xMjQ0",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +30% physical damage from you in total (18% normally).",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +30% physical damage from you in total (18% normally)."
           },
           "sanity_check": {
             "text": "",
@@ -23285,12 +23151,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10437",
-            "_original_value": "TRIGSTR_10437",
+            "value": "TRIGSTR_1355",
+            "_original_value": "TRIGSTR_1355",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQzNw==",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +24% physical damage from you in total (12% normally).",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +24% physical damage from you in total (12% normally)."
+            "_raw_base64": "VFJJR1NUUl8xMzU1",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +30% physical damage from you in total (18% normally).",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Fire or Water turns into Steam (3 sec per target; with Sogyo no Kotowari only Fire). Fire or Water on Steam refreshes it and deals 0.6x main stat damage. Steam: +30% physical damage from you in total (18% normally)."
           },
           "sanity_check": {
             "text": "",
@@ -23529,12 +23395,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10440",
-            "_original_value": "TRIGSTR_10440",
+            "value": "TRIGSTR_3730",
+            "_original_value": "TRIGSTR_3730",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ0MA==",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 175% more damage and stuns 0.4 sec longer.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 175% more damage and stuns 0.4 sec longer."
+            "_raw_base64": "VFJJR1NUUl8zNzMw",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 200% more damage and stuns 0.4 sec longer.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 200% more damage and stuns 0.4 sec longer."
           },
           "sanity_check": {
             "text": "",
@@ -23549,12 +23415,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10445",
-            "_original_value": "TRIGSTR_10445",
+            "value": "TRIGSTR_3738",
+            "_original_value": "TRIGSTR_3738",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ0NQ==",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 175% more damage and stuns 0.4 sec longer.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 175% more damage and stuns 0.4 sec longer."
+            "_raw_base64": "VFJJR1NUUl8zNzM4",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 200% more damage and stuns 0.4 sec longer.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Overload (Fire + Lightning) deals 200% more damage and stuns 0.4 sec longer."
           },
           "sanity_check": {
             "text": "",
@@ -23661,12 +23527,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10446",
-            "_original_value": "TRIGSTR_10446",
+            "value": "TRIGSTR_3760",
+            "_original_value": "TRIGSTR_3760",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ0Ng==",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 125% more damage every second.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 125% more damage every second."
+            "_raw_base64": "VFJJR1NUUl8zNzYw",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 200% more damage every second.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 200% more damage every second."
           },
           "sanity_check": {
             "text": "",
@@ -23681,12 +23547,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10447",
-            "_original_value": "TRIGSTR_10447",
+            "value": "TRIGSTR_3781",
+            "_original_value": "TRIGSTR_3781",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ0Nw==",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 125% more damage every second.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 125% more damage every second."
+            "_raw_base64": "VFJJR1NUUl8zNzgx",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 200% more damage every second.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Your Electrized (Water + Lightning) deals 200% more damage every second."
           },
           "sanity_check": {
             "text": "",
@@ -23889,12 +23755,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5874",
-            "_original_value": "TRIGSTR_5874",
+            "value": "TRIGSTR_3802",
+            "_original_value": "TRIGSTR_3802",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81ODc0",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: For 9 sec, ignores 50% of the target enemy's physical and magic resistance. It also takes extra damage equal to its remaining resistance (50% -> 25% resistance: +25% damage taken). The debuff cannot be dispelled. Does not bypass shields or invulnerability.\nOn Mahoraga: his Adaptation damage reduction is halved.\nCast range: 1600\nCooldown: 35 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: For 9 sec, ignores 50% of the target enemy's physical and magic resistance. It also takes extra damage equal to its remaining resistance (50% -> 25% resistance: +25% damage taken). The debuff cannot be dispelled. Does not bypass shields or invulnerability.\nOn Mahoraga: his Adaptation damage reduction is halved.\nCast range: 1600\nCooldown: 35 sec."
+            "_raw_base64": "VFJJR1NUUl8zODAy",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Removes 100% of the target enemy’s physical and magic resistance for 6 sec. Shields and invulnerability still apply. The debuff persists through cleansing.\nCast range: 1600\nCooldown: 35 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Removes 100% of the target enemy’s physical and magic resistance for 6 sec. Shields and invulnerability still apply. The debuff persists through cleansing.\nCast range: 1600\nCooldown: 35 sec."
           },
           "sanity_check": {
             "text": "",
@@ -23909,12 +23775,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5875",
-            "_original_value": "TRIGSTR_5875",
+            "value": "TRIGSTR_3864",
+            "_original_value": "TRIGSTR_3864",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81ODc1",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: For 9 sec, ignores 50% of the target enemy's physical and magic resistance. It also takes extra damage equal to its remaining resistance (50% -> 25% resistance: +25% damage taken). The debuff cannot be dispelled. Does not bypass shields or invulnerability.\nOn Mahoraga: his Adaptation damage reduction is halved.\nCast range: 1600\nCooldown: 35 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: For 9 sec, ignores 50% of the target enemy's physical and magic resistance. It also takes extra damage equal to its remaining resistance (50% -> 25% resistance: +25% damage taken). The debuff cannot be dispelled. Does not bypass shields or invulnerability.\nOn Mahoraga: his Adaptation damage reduction is halved.\nCast range: 1600\nCooldown: 35 sec."
+            "_raw_base64": "VFJJR1NUUl8zODY0",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Removes 100% of the target enemy’s physical and magic resistance for 6 sec. Shields and invulnerability still apply. The debuff persists through cleansing.\nCast range: 1600\nCooldown: 35 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Removes 100% of the target enemy’s physical and magic resistance for 6 sec. Shields and invulnerability still apply. The debuff persists through cleansing.\nCast range: 1600\nCooldown: 35 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24285,12 +24151,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5876",
-            "_original_value": "TRIGSTR_5876",
+            "value": "TRIGSTR_3865",
+            "_original_value": "TRIGSTR_3865",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81ODc2",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
+            "_raw_base64": "VFJJR1NUUl8zODY1",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24305,12 +24171,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_5877",
-            "_original_value": "TRIGSTR_5877",
+            "value": "TRIGSTR_3902",
+            "_original_value": "TRIGSTR_3902",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl81ODc3",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
+            "_raw_base64": "VFJJR1NUUl8zOTAy",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24909,12 +24775,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10479",
-            "_original_value": "TRIGSTR_10479",
+            "value": "TRIGSTR_3922",
+            "_original_value": "TRIGSTR_3922",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ3OQ==",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for the first 3 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for the first 3 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl8zOTIy",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for all 4 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for all 4 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24947,12 +24813,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10480",
-            "_original_value": "TRIGSTR_10480",
+            "value": "TRIGSTR_3938",
+            "_original_value": "TRIGSTR_3938",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ4MA==",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for the first 3 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and reduces the damage it deals by 18% for 4 sec. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for the first 3 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl8zOTM4",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for all 4 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Removes all positive buffs from an enemy hero and makes it take 25% more damage for 4 sec. This can target invulnerable heroes and ends either Turbo Neko cyclone. The Kairoseki debuff |cffff0000cannot be dispelled|r, and for all 4 sec every positive buff on the target is removed continuously.\nCast range: 1600\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24961,6 +24827,1900 @@
         }
       ],
       "display_name": "Kairoseki Cuffs Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I07D",
+        "hex": "49303744"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_594",
+            "_original_value": "TRIGSTR_594",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl81OTQ=",
+            "resolved_value": "A Thousand Floating Dreams",
+            "_original_resolved_value": "A Thousand Floating Dreams"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_637",
+            "_original_value": "TRIGSTR_637",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82Mzc=",
+            "resolved_value": "A Thousand Floating Dreams",
+            "_original_resolved_value": "A Thousand Floating Dreams"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_ThousandFloatingDreams.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_ThousandFloatingDreams.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1Rob3VzYW5kRmxvYXRpbmdEcmVhbXMuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_670",
+            "_original_value": "TRIGSTR_670",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82NzA=",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: A hit of 200 or more damage to an enemy applies Dendro and deals 2x main stat magic damage.\nCooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: A hit of 200 or more damage to an enemy applies Dendro and deals 2x main stat magic damage.\nCooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_683",
+            "_original_value": "TRIGSTR_683",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82ODM=",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: A hit of 200 or more damage to an enemy applies Dendro and deals 2x main stat magic damage.\nCooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: A hit of 200 or more damage to an enemy applies Dendro and deals 2x main stat magic damage.\nCooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "A Thousand Floating Dreams"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I07E",
+        "hex": "49303745"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_720",
+            "_original_value": "TRIGSTR_720",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83MjA=",
+            "resolved_value": "A Thousand Floating Dreams Evolved",
+            "_original_resolved_value": "A Thousand Floating Dreams Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_742",
+            "_original_value": "TRIGSTR_742",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83NDI=",
+            "resolved_value": "A Thousand Floating Dreams Evolved",
+            "_original_resolved_value": "A Thousand Floating Dreams Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_ThousandFloatingDreamsEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_ThousandFloatingDreamsEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1Rob3VzYW5kRmxvYXRpbmdEcmVhbXNFdm9sdmVkLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_925",
+            "_original_value": "TRIGSTR_925",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl85MjU=",
+            "resolved_value": "+19 allstats\n+450 hp\nPassive: Every hit of 200 or more damage to an enemy applies Dendro. Such a hit also deals 2x main stat magic damage.\nBonus damage cooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r",
+            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Every hit of 200 or more damage to an enemy applies Dendro. Such a hit also deals 2x main stat magic damage.\nBonus damage cooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_968",
+            "_original_value": "TRIGSTR_968",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl85Njg=",
+            "resolved_value": "+19 allstats\n+450 hp\nPassive: Every hit of 200 or more damage to an enemy applies Dendro. Such a hit also deals 2x main stat magic damage.\nBonus damage cooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r",
+            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Every hit of 200 or more damage to an enemy applies Dendro. Such a hit also deals 2x main stat magic damage.\nBonus damage cooldown: 7 sec.\n|cffff0000Only one elemental trigger item can be equipped.|r"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "A Thousand Floating Dreams Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I07F",
+        "hex": "49303746"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_977",
+            "_original_value": "TRIGSTR_977",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl85Nzc=",
+            "resolved_value": "Deepwood Memories",
+            "_original_resolved_value": "Deepwood Memories"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_998",
+            "_original_value": "TRIGSTR_998",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl85OTg=",
+            "resolved_value": "Deepwood Memories",
+            "_original_resolved_value": "Deepwood Memories"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_DeepwoodMemories.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_DeepwoodMemories.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0RlZXB3b29kTWVtb3JpZXMuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_215",
+            "_original_value": "TRIGSTR_215",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yMTU=",
+            "resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.",
+            "_original_resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_226",
+            "_original_value": "TRIGSTR_226",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yMjY=",
+            "resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.",
+            "_original_resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Deepwood Memories"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I080",
+        "hex": "49303830"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1089",
+            "_original_value": "TRIGSTR_1089",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDg5",
+            "resolved_value": "Flower of Paradise Lost",
+            "_original_resolved_value": "Flower of Paradise Lost"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1186",
+            "_original_value": "TRIGSTR_1186",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMTg2",
+            "resolved_value": "Flower of Paradise Lost",
+            "_original_resolved_value": "Flower of Paradise Lost"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_FlowerOfParadiseLost.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_FlowerOfParadiseLost.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0Zsb3dlck9mUGFyYWRpc2VMb3N0LmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_269",
+            "_original_value": "TRIGSTR_269",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjk=",
+            "resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 1 sec.",
+            "_original_resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 1 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1444",
+            "_original_value": "TRIGSTR_1444",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNDQ0",
+            "resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 1 sec.",
+            "_original_resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 1 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Flower of Paradise Lost"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I081",
+        "hex": "49303831"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1012",
+            "_original_value": "TRIGSTR_1012",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDEy",
+            "resolved_value": "Dreams of Wisdom",
+            "_original_resolved_value": "Dreams of Wisdom"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1041",
+            "_original_value": "TRIGSTR_1041",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDQx",
+            "resolved_value": "Dreams of Wisdom",
+            "_original_resolved_value": "Dreams of Wisdom"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_DreamsOfWisdom.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_DreamsOfWisdom.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0RyZWFtc09mV2lzZG9tLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_230",
+            "_original_value": "TRIGSTR_230",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yMzA=",
+            "resolved_value": "+15 int\n+10 allstats\n+3 mp regen\nPassive: Applying an element or triggering a reaction grants you and your nearest allied hero a stack of 4% overall resistance for 5 sec. Stacks up to 5 times and refreshes on each application.\nYour reactions also restore 3% max MP to both heroes, once every 3 sec.",
+            "_original_resolved_value": "+15 int\n+10 allstats\n+3 mp regen\nPassive: Applying an element or triggering a reaction grants you and your nearest allied hero a stack of 4% overall resistance for 5 sec. Stacks up to 5 times and refreshes on each application.\nYour reactions also restore 3% max MP to both heroes, once every 3 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_675",
+            "_original_value": "TRIGSTR_675",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82NzU=",
+            "resolved_value": "+15 int\n+10 allstats\n+3 mp regen\nPassive: Applying an element or triggering a reaction grants you and your nearest allied hero a stack of 4% overall resistance for 5 sec. Stacks up to 5 times and refreshes on each application.\nYour reactions also restore 3% max MP to both heroes, once every 3 sec.",
+            "_original_resolved_value": "+15 int\n+10 allstats\n+3 mp regen\nPassive: Applying an element or triggering a reaction grants you and your nearest allied hero a stack of 4% overall resistance for 5 sec. Stacks up to 5 times and refreshes on each application.\nYour reactions also restore 3% max MP to both heroes, once every 3 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Dreams of Wisdom"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I082",
+        "hex": "49303832"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1398",
+            "_original_value": "TRIGSTR_1398",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMzk4",
+            "resolved_value": "Irminsul Branch",
+            "_original_resolved_value": "Irminsul Branch"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1419",
+            "_original_value": "TRIGSTR_1419",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNDE5",
+            "resolved_value": "Irminsul Branch",
+            "_original_resolved_value": "Irminsul Branch"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_IrminsulBranch.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_IrminsulBranch.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0lybWluc3VsQnJhbmNoLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3151",
+            "_original_value": "TRIGSTR_3151",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zMTUx",
+            "resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy.",
+            "_original_resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3174",
+            "_original_value": "TRIGSTR_3174",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zMTc0",
+            "resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy.",
+            "_original_resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Irminsul Branch"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I083",
+        "hex": "49303833"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1894",
+            "_original_value": "TRIGSTR_1894",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xODk0",
+            "resolved_value": "Akasha Terminal",
+            "_original_resolved_value": "Akasha Terminal"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1930",
+            "_original_value": "TRIGSTR_1930",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xOTMw",
+            "resolved_value": "Akasha Terminal",
+            "_original_resolved_value": "Akasha Terminal"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_AkashaTerminal.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_AkashaTerminal.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0FrYXNoYVRlcm1pbmFsLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1435",
+            "_original_value": "TRIGSTR_1435",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNDM1",
+            "resolved_value": "+15 allstats\n+300 mp\nPassive: Your elemental reactions restore HP and mana equal to your main stat. Allied reactions within 1200 range restore that amount to both heroes.\nCooldown: 3 sec.",
+            "_original_resolved_value": "+15 allstats\n+300 mp\nPassive: Your elemental reactions restore HP and mana equal to your main stat. Allied reactions within 1200 range restore that amount to both heroes.\nCooldown: 3 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1460",
+            "_original_value": "TRIGSTR_1460",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNDYw",
+            "resolved_value": "+15 allstats\n+300 mp\nPassive: Your elemental reactions restore HP and mana equal to your main stat. Allied reactions within 1200 range restore that amount to both heroes.\nCooldown: 3 sec.",
+            "_original_resolved_value": "+15 allstats\n+300 mp\nPassive: Your elemental reactions restore HP and mana equal to your main stat. Allied reactions within 1200 range restore that amount to both heroes.\nCooldown: 3 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Akasha Terminal"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I084",
+        "hex": "49303834"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2547",
+            "_original_value": "TRIGSTR_2547",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNTQ3",
+            "resolved_value": "Seed of Skandha",
+            "_original_resolved_value": "Seed of Skandha"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2562",
+            "_original_value": "TRIGSTR_2562",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNTYy",
+            "resolved_value": "Seed of Skandha",
+            "_original_resolved_value": "Seed of Skandha"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_SeedOfSkandha.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_SeedOfSkandha.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1NlZWRPZlNrYW5kaGEuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2577",
+            "_original_value": "TRIGSTR_2577",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNTc3",
+            "resolved_value": "+15 allstats\nPassive: Dealing more than 200 damage to an enemy marks them for 6 sec. Allied damage above 100 consumes the mark and deals 2.5x your main stat as magic damage.\nCooldown: 5 sec per enemy after the mark is consumed.",
+            "_original_resolved_value": "+15 allstats\nPassive: Dealing more than 200 damage to an enemy marks them for 6 sec. Allied damage above 100 consumes the mark and deals 2.5x your main stat as magic damage.\nCooldown: 5 sec per enemy after the mark is consumed."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2592",
+            "_original_value": "TRIGSTR_2592",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNTky",
+            "resolved_value": "+15 allstats\nPassive: Dealing more than 200 damage to an enemy marks them for 6 sec. Allied damage above 100 consumes the mark and deals 2.5x your main stat as magic damage.\nCooldown: 5 sec per enemy after the mark is consumed.",
+            "_original_resolved_value": "+15 allstats\nPassive: Dealing more than 200 damage to an enemy marks them for 6 sec. Allied damage above 100 consumes the mark and deals 2.5x your main stat as magic damage.\nCooldown: 5 sec per enemy after the mark is consumed."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Seed of Skandha"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I085",
+        "hex": "49303835"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2607",
+            "_original_value": "TRIGSTR_2607",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjA3",
+            "resolved_value": "Irminsul Memory",
+            "_original_resolved_value": "Irminsul Memory"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2622",
+            "_original_value": "TRIGSTR_2622",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjIy",
+            "resolved_value": "Irminsul Memory",
+            "_original_resolved_value": "Irminsul Memory"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_IrminsulMemory.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_IrminsulMemory.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0lybWluc3VsTWVtb3J5LmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2637",
+            "_original_value": "TRIGSTR_2637",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjM3",
+            "resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 15% max HP and MP.\nCooldown: 60 sec.",
+            "_original_resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 15% max HP and MP.\nCooldown: 60 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2652",
+            "_original_value": "TRIGSTR_2652",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjUy",
+            "resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 15% max HP and MP.\nCooldown: 60 sec.",
+            "_original_resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 15% max HP and MP.\nCooldown: 60 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Irminsul Memory"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I086",
+        "hex": "49303836"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2661",
+            "_original_value": "TRIGSTR_2661",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjYx",
+            "resolved_value": "Sogyo no Kotowari Evolved",
+            "_original_resolved_value": "Sogyo no Kotowari Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2669",
+            "_original_value": "TRIGSTR_2669",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNjY5",
+            "resolved_value": "Sogyo no Kotowari Evolved",
+            "_original_resolved_value": "Sogyo no Kotowari Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_SogyoNoKotowariEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_SogyoNoKotowariEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1NvZ3lvTm9Lb3Rvd2FyaUV2b2x2ZWQuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2303",
+            "_original_value": "TRIGSTR_2303",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yMzAz",
+            "resolved_value": "+19 allstats\n+450 hp\nPassive: Applying Water triggers Electrized with no per-target cooldown. Your Electrized deals 0.2x main stat bonus damage per tick. The proc grants +20 allstats for 10 sec without stacking or refreshing.",
+            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Applying Water triggers Electrized with no per-target cooldown. Your Electrized deals 0.2x main stat bonus damage per tick. The proc grants +20 allstats for 10 sec without stacking or refreshing."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_2441",
+            "_original_value": "TRIGSTR_2441",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNDQx",
+            "resolved_value": "+19 allstats\n+450 hp\nPassive: Applying Water triggers Electrized with no per-target cooldown. Your Electrized deals 0.2x main stat bonus damage per tick. The proc grants +20 allstats for 10 sec without stacking or refreshing.",
+            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Applying Water triggers Electrized with no per-target cooldown. Your Electrized deals 0.2x main stat bonus damage per tick. The proc grants +20 allstats for 10 sec without stacking or refreshing."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Sogyo no Kotowari Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I087",
+        "hex": "49303837"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3939",
+            "_original_value": "TRIGSTR_3939",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zOTM5",
+            "resolved_value": "Itachi Set Evolved",
+            "_original_resolved_value": "Itachi Set Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3946",
+            "_original_value": "TRIGSTR_3946",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zOTQ2",
+            "resolved_value": "Itachi Set Evolved",
+            "_original_resolved_value": "Itachi Set Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "+10 str\n+25 agi\n+25 int\nPassive: +25% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
+            "_original_value": "+10 str\n+25 agi\n+25 int\nPassive: +25% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
+            "_encoding": "utf-8",
+            "_raw_base64": "KzEwIHN0cgorMjUgYWdpCisyNSBpbnQKUGFzc2l2ZTogKzI1JSBtYWdpYyBhYmlsaXR5IGRhbWFnZS4gQSBtYWdpYyBoaXQgZGVhbGluZyBhdCBsZWFzdCAyMDAgZGFtYWdlIHRvIGFuIGVuZW15IHRyaWdnZXJzIGJvbnVzIG1hZ2ljIGRhbWFnZSBlcXVhbCB0byAzJSBvZiB0aGVpciBtYXggSFAuClByb2MgY29vbGRvd246IDUgc2VjLg=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_ItachiSetEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_ItachiSetEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0l0YWNoaVNldEV2b2x2ZWQuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "+10 str\n+25 agi\n+25 int\nPassive: +25% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
+            "_original_value": "+10 str\n+25 agi\n+25 int\nPassive: +25% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
+            "_encoding": "utf-8",
+            "_raw_base64": "KzEwIHN0cgorMjUgYWdpCisyNSBpbnQKUGFzc2l2ZTogKzI1JSBtYWdpYyBhYmlsaXR5IGRhbWFnZS4gQSBtYWdpYyBoaXQgZGVhbGluZyBhdCBsZWFzdCAyMDAgZGFtYWdlIHRvIGFuIGVuZW15IHRyaWdnZXJzIGJvbnVzIG1hZ2ljIGRhbWFnZSBlcXVhbCB0byAzJSBvZiB0aGVpciBtYXggSFAuClByb2MgY29vbGRvd246IDUgc2VjLg=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Itachi Set Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I088",
+        "hex": "49303838"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_3991",
+            "_original_value": "TRIGSTR_3991",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zOTkx",
+            "resolved_value": "Raikage Hat Evolved",
+            "_original_resolved_value": "Raikage Hat Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4006",
+            "_original_value": "TRIGSTR_4006",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDA2",
+            "resolved_value": "Raikage Hat Evolved",
+            "_original_resolved_value": "Raikage Hat Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_RaikageHatEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_RaikageHatEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1JhaWthZ2VIYXRFdm9sdmVkLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1358",
+            "_original_value": "TRIGSTR_1358",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMzU4",
+            "resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +25% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
+            "_original_resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +25% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_1359",
+            "_original_value": "TRIGSTR_1359",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMzU5",
+            "resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +25% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
+            "_original_resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +25% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Raikage Hat Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I089",
+        "hex": "49303839"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4026",
+            "_original_value": "TRIGSTR_4026",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDI2",
+            "resolved_value": "Samehada Evolved",
+            "_original_resolved_value": "Samehada Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4040",
+            "_original_value": "TRIGSTR_4040",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDQw",
+            "resolved_value": "Samehada Evolved",
+            "_original_resolved_value": "Samehada Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX1NhbWVoYWRhRXZvbHZlZC5ibHA="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "+65 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 10% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nCooldown: 25 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "+65 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 10% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nCooldown: 25 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Samehada Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I08A",
+        "hex": "49303841"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4073",
+            "_original_value": "TRIGSTR_4073",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDcz",
+            "resolved_value": "Black Heart Evolved",
+            "_original_resolved_value": "Black Heart Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4075",
+            "_original_value": "TRIGSTR_4075",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDc1",
+            "resolved_value": "Black Heart Evolved",
+            "_original_resolved_value": "Black Heart Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4085",
+            "_original_value": "TRIGSTR_4085",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDg1",
+            "resolved_value": "+10 allstats\n+15 int\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 int.\nMax stacks: 8 (56 int).\nDuration: 35 sec.\nCooldown: 2 sec.",
+            "_original_resolved_value": "+10 allstats\n+15 int\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 int.\nMax stacks: 8 (56 int).\nDuration: 35 sec.\nCooldown: 2 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_BlackHeartEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_BlackHeartEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX0JsYWNrSGVhcnRFdm9sdmVkLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4099",
+            "_original_value": "TRIGSTR_4099",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MDk5",
+            "resolved_value": "+10 allstats\n+15 int\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 int.\nMax stacks: 8 (56 int).\nDuration: 35 sec.\nCooldown: 2 sec.",
+            "_original_resolved_value": "+10 allstats\n+15 int\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 int.\nMax stacks: 8 (56 int).\nDuration: 35 sec.\nCooldown: 2 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Black Heart Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I08B",
+        "hex": "49303842"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4113",
+            "_original_value": "TRIGSTR_4113",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MTEz",
+            "resolved_value": "Sword of Dracule Mihawk Evolved",
+            "_original_resolved_value": "Sword of Dracule Mihawk Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4120",
+            "_original_value": "TRIGSTR_4120",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MTIw",
+            "resolved_value": "Sword of Dracule Mihawk Evolved",
+            "_original_resolved_value": "Sword of Dracule Mihawk Evolved"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iico",
+            "hex": "6969636F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNItem_MihawkEvolved.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNItem_MihawkEvolved.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5JdGVtX01paGF3a0V2b2x2ZWQuYmxw"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4128",
+            "_original_value": "TRIGSTR_4128",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MTI4",
+            "resolved_value": "+10 allstats\n+15 agi\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 agi.\nMax stacks: 8 (56 agi).\nDuration: 35 sec.\nCooldown: 2 sec.",
+            "_original_resolved_value": "+10 allstats\n+15 agi\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 agi.\nMax stacks: 8 (56 agi).\nDuration: 35 sec.\nCooldown: 2 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ides",
+            "hex": "69646573"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_4144",
+            "_original_value": "TRIGSTR_4144",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl80MTQ0",
+            "resolved_value": "+10 allstats\n+15 agi\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 agi.\nMax stacks: 8 (56 agi).\nDuration: 35 sec.\nCooldown: 2 sec.",
+            "_original_resolved_value": "+10 allstats\n+15 agi\n+250 hp\n+500 mp\nPassive: Each cast of an ability with a cooldown of 3 sec or longer grants +7 agi.\nMax stacks: 8 (56 agi).\nDuration: 35 sec.\nCooldown: 2 sec."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Sword of Dracule Mihawk Evolved"
     }
   ]
 }

@@ -223,6 +223,9 @@
     ],
     "AltairSpells": [
       "Heroes/Altair.j"
+    ],
+    "NahidaSpells": [
+      "Heroes/Nahida.j"
     ]
   },
   "files": [
@@ -2145,6 +2148,31 @@
       "path": "Heroes/Altair.j",
       "provides": [
         "AltairSpells"
+      ],
+      "dependencies": [
+        {
+          "name": "GearSystems",
+          "optional": false,
+          "keyword": "uses",
+          "resolved_paths": [
+            "Systems/Systems1.j"
+          ]
+        },
+        {
+          "name": "AAADest",
+          "optional": false,
+          "keyword": "uses",
+          "resolved_paths": [
+            "Systems/DecorDestroy_and_Erza_Debuff.j"
+          ]
+        }
+      ]
+    },
+    {
+      "order": 119,
+      "path": "Heroes/Nahida.j",
+      "provides": [
+        "NahidaSpells"
       ],
       "dependencies": [
         {

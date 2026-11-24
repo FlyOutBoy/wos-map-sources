@@ -28,6 +28,46 @@ class StatHelp(unittest.TestCase):
         self.assertIn('WUI_AttackDamageText(d, I2S(BlzGetUnitWeaponIntegerField', pick)
         self.assertIn('WUI_AttackDamageText(null, I2S(WOS_PickStat(statId, 8)))', pick)
 
+    def test_inori_attack_interval_uses_the_live_form_and_real_speed_passives(self):
+        systems = (ui.ROOT / 'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
+        inori = (ui.ROOT / 'triggers/Heroes/Inori.j').read_text(encoding='utf-8-sig')
+        speed = re.search(r'function IsAttackSpeedAbility takes.*?function GetAS takes.*?endfunction',
+                          systems, re.S)[0]
+        speed = re.sub(r'/\*.*?\*/', ' ', speed, flags=re.S)
+        form = re.search(r'function InoriAttackArt takes.*?endfunction', inori, re.S)[0]
+        vm = ui.JassState(speed + '\n' + form)
+        abilities = ['A05Z', 'A06N', 'A0BY']
+        bonuses = {'A165': .35, 'A199': .20, 'A19Q': .40}
+        state = {'crystal': False, 'base': 0.0}
+
+        def attack_cooldown(_, weapon):
+            self.assertEqual(0, weapon)
+            return state['base']
+
+        def set_attack_cooldown(_, cooldown, weapon):
+            self.assertEqual(0, weapon)
+            state['base'] = cooldown
+
+        vm.g.update(
+            agi_as=self.vm.g['agi_as'], RMaxBJ=max, RMinBJ=min,
+            GetHeroAgi=lambda _, bonuses: 107, InoriCrystalMode=lambda _: state['crystal'],
+            BlzSetUnitAttackCooldown=set_attack_cooldown,
+            BlzGetUnitAttackCooldown=attack_cooldown,
+            BlzGetUnitAbilityByIndex=lambda _, i: abilities[i] if i < len(abilities) else None,
+            BlzGetAbilityId=lambda key: key,
+            BlzGetAbilityRealLevelField=lambda key, field, level: bonuses[key],
+            ABILITY_RLF_ATTACK_SPEED_INCREASE_ISX1='Isx1', SamehadaEvolved_AS_ID='A19Q', SinRush_AS_ID='A1A3',
+            UNIT_WEAPON_SF_ATTACK_PROJECTILE_ART='art', InoriAtk_Bullet='bullet',
+            BlzSetUnitWeaponStringField=lambda *_: None,
+        )
+        for crystal, base in ((False, 2.0), (True, 1.8), (False, 2.0)):
+            for item_abilities, bonus in (([], 0.0), (['A165', 'A199'], .55), (['A19Q'], .40)):
+                abilities[3:] = item_abilities
+                state['crystal'] = crystal
+                vm.run('InoriAttackArt', ('inori',))
+                self.assertEqual(base, attack_cooldown('inori', 0))
+                self.assertAlmostEqual(base / (1.749 + bonus), vm.run('GetAS', ('inori',)))
+
     def setUp(self):
         self.vm = ui.load_source('DefaultArmorChangeStable_Copy.j')
         systems = (ui.ROOT / 'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')

@@ -206,13 +206,15 @@ class FocusContract(unittest.TestCase):
         vm.g.update({
             "GetPlayerId": lambda p: p, "GetSelectedHeroForPlayer": lambda p: None,
             "ShopFrameTable": {}, "LoadInteger": lambda *_: 408,
-            "FRAME_ShopMAIN": "shop-panel", "Shop_Active": defaultdict(lambda: True),
+            "FRAME_ShopMAIN": "shop-panel", "ShopUICreated": True,
+            "Shop_Active": defaultdict(lambda: True),
+            "WUI_ReleaseShopTextFocus": lambda: self.calls.append(("editboxes", False)),
             "WUI_ReleaseClickFocus": lambda: self.vm.run("WUI_ReleaseClickFocus"),
             "BlzFrameSetVisible": lambda *args: self.calls.append(args),
         })
         vm.run("OnClickItem")
         self.assertFalse(vm.g["Shop_Active"][0])
-        self.assertEqual(self.calls, [("shop-panel", False), ("button", False)])
+        self.assertEqual(self.calls, [("editboxes", False), ("shop-panel", False), ("button", False)])
 
     def test_shop_navigation_resets_clicked_button_after_render(self):
         for code in (100, 101, 108, 406, 407):
@@ -233,8 +235,9 @@ class FocusContract(unittest.TestCase):
                         ShopShowVip=lambda *a:None, ShopGetSectionPageCount=lambda *a:3,
                         ReloadItemPage=lambda *a:self.calls.append(('render',)),
                         ShopUpdateCatalogueNavigation=lambda *a:self.calls.append(('navigation',)),
-                        WUI_ResetClickedButtonFocus=lambda:self.vm.run('WUI_ResetClickedButtonFocus'),
+                        WUI_ResetShopButtonFocus=lambda:self.vm.run('WUI_ResetShopButtonFocus'),
                         WUI_ReleaseClickFocus=lambda:self.fail('weak navigation focus release'))
+                    self.vm.g['BlzSetMousePos'] = lambda *_: self.fail('shop changes the OS cursor position')
                     vm.run('OnClickItem')
                     expected = [] if code == 108 else [('render',), ('navigation',)]
                     if local == 0:
@@ -246,13 +249,29 @@ class FocusContract(unittest.TestCase):
         vm.g.update(self.vm.g)
         vm.g.update({
             "GetPlayerId": lambda p: p, "FRAME_LINK2": "button", "FRAME_LINK": "edit",
-            "FRAME_LINK3": "link-label", "FRAME_LINK4": "link-close", "FRAME_LINK5": "link-back",
-            "BlzFrameSetVisible": lambda *_: None, "BlzFrameSetText": lambda *_: None,
-            "BlzFrameSetEnable": lambda *_: None,
+            "WUI_LINK_DISCORD": 0, "WOS_DISCORD_INVITE": "discord.gg/wos2",
+            "BlzFrameSetText": lambda *_: None,
+            "WUI_SetLinkPopupOpen": lambda *args: self.vm.run("WUI_SetLinkPopupOpen", args),
             "WUI_ReleaseClickFocus": lambda: self.vm.run("WUI_ReleaseClickFocus"),
         })
+        popup, visibility = "discord-popup", {}
+        hud = self.vm
+        hud.g.update(BlzFrameSetVisible=lambda frame, visible: visibility.update({frame: visible}),
+                     BlzSendSyncData=lambda *_: None, WUI_CloseMenuDrop=lambda: None)
+        hud.g["WUI_CaptureChannel"][0] = -1
+        hud.g["WUI_SlotCapture"][0] = -1
+        hud.run("WUI_RegisterLinkPopup", (0, "button", "link-close", "edit", popup))
+        hud.run("WUI_RegisterLinkPopup", (1, "app-button", "app-close", "app-edit", "app-edit"))
         vm.run("OnClickFrameLink")
         self.assertEqual(self.calls, [("button", False), ("edit", True)])
+        self.assertTrue(visibility[popup])
+        hud.run("WUI_SetLinkPopupOpen", (1, True))
+
+        self.calls.clear()
+        hud.run("WUI_OnWindowEscape")
+        self.assertEqual([("edit", False), ("app-edit", False)], self.calls)
+        self.assertFalse(visibility[popup] or visibility["app-edit"])
+        self.assertTrue(visibility["button"] and visibility["app-button"])
 
 
 class FocusAudit(unittest.TestCase):
@@ -269,13 +288,13 @@ class FocusAudit(unittest.TestCase):
                     self.assertIn('call WUI_ResetClickedButtonFocus()', wrapper)
                     self.assertIn('call WUI_ReleaseClickFocus()', wrapper)
                     body = body.replace('call WOS_FinishPickerClick()', 'call WUI_ResetClickedButtonFocus()')
-                self.assertRegex(body, r"call WUI_(?:ReleaseClickFocus|ResetClickedButtonFocus)\(\)")
+                self.assertRegex(body, r"call WUI_(?:ReleaseClickFocus|ResetClickedButtonFocus|ResetShopButtonFocus)\(\)")
                 for early in re.finditer(r"(?m)^\s*return\s*$", body):
                     if name == 'WOS_STATS_OnData' and 'if GetTriggeringTrigger() == WOS_STATS_DataKeys then' in body[:early.start()]:
                         continue  # Rejected keyboard event has no clicked frame.
-                    self.assertRegex(body[:early.start()].rstrip(), r"call WUI_(?:ReleaseClickFocus|ResetClickedButtonFocus)\(\)$")
+                    self.assertRegex(body[:early.start()].rstrip(), r"call WUI_(?:ReleaseClickFocus|ResetClickedButtonFocus|ResetShopButtonFocus)\(\)$")
                 # At the ordinary exit only intentional link-focus transfer / restart may follow.
-                tail = re.split(r"call WUI_(?:ReleaseClickFocus|ResetClickedButtonFocus)\(\)", body)[-1]
+                tail = re.split(r"call WUI_(?:ReleaseClickFocus|ResetClickedButtonFocus|ResetShopButtonFocus)\(\)", body)[-1]
                 self.assertNotRegex(tail, r"\bcall (?!BlzFrameSetFocus|BlzSetMousePos|RestartGame)\w+\(")
 
     def test_cleanup_is_not_used_by_editboxes_or_slider_only_handlers(self):
@@ -312,7 +331,7 @@ class FocusAudit(unittest.TestCase):
             self.assertNotIn('WUI_ReleaseStuckClickFocus', source)
             self.assertNotIn('WUI_FocusSink', source)
             for name, body in functions[path].items():
-                if name != 'WUI_ResetClickedButtonFocus':
+                if name not in {'WUI_ResetClickedButtonFocus', 'WUI_ResetShopButtonFocus'}:
                     self.assertNotRegex(body, r'BlzFrameSetEnable\(([^\n]+),\s*false\)\s*call BlzFrameSetEnable\(\1,\s*true\)', str(path))
                 if 'call WUI_ResetClickedButtonFocus()' in body:
                     # Mixed toolbar/QB branches are mutually exclusive by frame/code.

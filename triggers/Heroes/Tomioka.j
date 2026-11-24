@@ -105,7 +105,7 @@ library TomiokaSpells uses GearSystems
         real TomiokaE_DamageAtkStep = 0 // additional number x Attack damage for each next level
         real TomiokaE_StrikeInterval = 0.21 // seconds between strikes
         integer TomiokaE_SlashVolume = 70 // slash sounds are bass-heavy (full volume 127)
-        real TomiokaE_DamageAoe = 1050
+        real TomiokaE_DamageAoe = 900
         integer TomiokaE_AtkCountBase = 2
         integer TomiokaE_AtkCountStep = 1
         integer TomiokaE_AtkCountMax = 5
@@ -157,13 +157,13 @@ library TomiokaSpells uses GearSystems
                 exitwhen i > MUI_TomiokaQ
                 set this = m_TomiokaQ[i]
                 if SpellBoolCaster(c) and SpellBoolCaster(td) and r <= rmax then
-                    set r = r + 0.03
+                    set r = RoundReal(r + 0.03, 3)
                     call DebugUnit2(c)
                     if r == r5 then
                     call MakeSound("war3mapimported\\Hero_Tomioka_Q2")
                         call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_tx-ha_nitu.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 2, 1.25, 1, 255, 255, 255, 255))
                     endif
-                    if r > r5 then
+                    if r >= r5 then
                         if SR2(c, td) > 120 then
                             set a = GAngle(c, td)
                             call MoveUnit(c, move, a)
@@ -230,12 +230,12 @@ library TomiokaSpells uses GearSystems
             set g = CreateGroup()
             set u = null
             set check2 = 0
-            set r5 = 0.45
+            set r5 = 0.36
             if GetHeroLevel(c)>= 35 then 
-            set r5 = 0.21
-            call SetUnitTimeScale(c, 0.4)
+            set r5 = 0.18
+            call SetUnitTimeScale(c, 0.47)
             else
-            call SetUnitTimeScale(c, 0.19)
+            call SetUnitTimeScale(c, 0.24)
             endif
             set a = GAngle2( c , x , y ) // Angle Between points
             if LoadInteger(hs, GetHandleId(c), SH_SKILL_W) > 0 then
@@ -284,7 +284,7 @@ library TomiokaSpells uses GearSystems
                 exitwhen i > MUI_TomiokaW
                 set this = m_TomiokaW[i]
                 if SpellBoolCaster(c) and r <= rmax then
-                    set r = r + 0.03
+                    set r = RoundReal(r + 0.03, 3)
             if GetHeroLevel(c) >= TomiokaW_InvulHeroLevel then
             call DebugUnit(c)
             else
@@ -292,10 +292,10 @@ library TomiokaSpells uses GearSystems
             endif
                     if r == r5 then
                         call SetUnitAnimationByIndex(c, 11)
-                        call SetUnitTimeScale(c, 0.35)
+                        call SetUnitTimeScale(c, 0.44)
                         set e2 = EffectSpawn("war3mapImported\\wos_water dash.mdl", GetUnitX(c) - 165 * Cos(a), GetUnitY(c) - 165 * Sin(a), a * bj_RADTODEG, 1, 1.65, 0)
                     endif
-                    if r > r5+0.15 then
+                    if r + 0.001 >= r5 + 0.12 then
                     set a = GAngle2(c,x,y)
                         if SR3(c, x, y) > 120 then
                             call MoveUnit(c, move, a)
@@ -371,13 +371,13 @@ library TomiokaSpells uses GearSystems
             else
             call StartSpellUnit2(c)
             endif
-            set r5 = 0.36            
+            set r5 = 0.30            
             call SetUnitAnimationByIndex(c, 7)
             if GetHeroLevel(c) >= TomiokaW_InvulHeroLevel then 
-            set r5 = 0.18
-            call SetUnitTimeScale(c, 1.2)
+            set r5 = 0.15
+            call SetUnitTimeScale(c, 1.44)
             else
-            call SetUnitTimeScale(c, 0.65)
+            call SetUnitTimeScale(c, 0.78)
             endif
             set g = CreateGroup()
             set u = null
@@ -1151,9 +1151,7 @@ library TomiokaSpells uses GearSystems
                     else
                     call SaveInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG, 0)
                     call DestroyEffect(e)
-                    if GetLocalPlayer() == Player(k2) then 
                     call WUI_HeroProgress(c, TomiokaG_ID, "Flowing Water (" + I2S(check) + " stacks)", 0.00, 0.00, true)
-                    endif
                     call SaveInteger(hs, GetHandleId(c), SH_TOMIOKA_G_CD, 0)
                     set c = null
                     set e = null

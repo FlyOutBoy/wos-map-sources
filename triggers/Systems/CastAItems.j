@@ -51,9 +51,29 @@ function FixCloneModel takes nothing returns nothing
 local timer t = GetExpiredTimer()
 local integer h = GetHandleId(t)
 local unit c = LoadUnitHandle(hs,h,0)
+local integer n = LoadInteger(hs,h,1) + 1
+local player p = GetOwningPlayer(c)
+call SaveInteger(hs,h,1,n)
+// Bunshin Scroll / Evolved: the caster is hidden for the image delay. The moment it shows up
+// again (images spawned) the owner always keeps only the hero selected (not tied to AUTO SELECT HERO).
+if not LoadBoolean(hs,h,2) and c != null and ((n >= 5 and not IsUnitHidden(c)) or n >= 43) then
+call SaveBoolean(hs,h,2,true)
+if GetLocalPlayer() == p and not IsUnitType(c, UNIT_TYPE_DEAD) then
+call ClearSelection()
+call SelectUnit(c, true)
+endif
+endif
+// 1.3 sec (43 ticks of 0.03): fix the model and stop.
+if n < 43 then
+set p = null
+set c = null
+set t = null
+return
+endif
 call FixModel(c)
 call PauseTimer(t)
 call FlushChildHashtable(hs,h)
+set p = null
 set c = null
 set t = null
 endfunction
@@ -86,6 +106,42 @@ function ItemActiveVision takes unit c, unit td, real x, real y, ability ab retu
     endif
     call VisionTimed(GetOwningPlayer(c), x, y, radius, 2.0)
 endfunction
+// Both tiers share a cooldown and the original six timed ability stacks.
+function ItemsCast_AddStatStack takes unit c, boolean magic returns nothing
+    local integer itemId = MihawkEvolved_ID
+    local integer cooldownId = 'A07E'
+    local integer slots = EvolvedStatStackMax
+    local integer index = 0
+    local integer abilityId
+    if magic then
+        set itemId = BlackHeartEvolved_ID
+        set cooldownId = 'A01I'
+    endif
+    if HasCachedItem(c, itemId) == 0 then
+        set slots = 6
+        if magic then
+            set itemId = 'I00H'
+        else
+            set itemId = 'I01I'
+        endif
+    endif
+    if HasCachedItem(c, itemId) == 0 or BlzGetUnitAbilityCooldownRemaining(c, cooldownId) > 0.0 then
+        return
+    endif
+    loop
+        exitwhen index >= slots
+        set abilityId = GearStackItemAbility(magic, index)
+        if GetUnitAbilityLevel(c, abilityId) == 0 then
+            call UnitAddAbility(c, abilityId)
+            call GearStackItemCharges(c, UnitItemInSlot(c, IsItemInInventory3(c, itemId)))
+            call MyRemoveAbility(c, 35.0, abilityId, 1)
+            call BlzStartUnitAbilityCooldown(c, cooldownId, 2.0)
+            return
+        endif
+        set index = index + 1
+    endloop
+endfunction
+
 function ItemsCast takes unit c, unit td, real x,real y, integer id returns nothing
 local real r = 0
 local real x1 = 0
@@ -151,8 +207,9 @@ endif
 if clonetimer[i] == null then 
 set clonetimer[i] = CreateTimer()
 endif
+call FlushChildHashtable(hs,GetHandleId(clonetimer[i]))
 call SaveUnitHandle(hs,GetHandleId(clonetimer[i]),0,c)
-call TimerStart(clonetimer[i],1.3,false, function FixCloneModel)
+call TimerStart(clonetimer[i],0.03,true, function FixCloneModel)
 endif
 if id == 'A0AL' then 
 call DebuffClear(c)
@@ -214,12 +271,14 @@ endif
 if id == HokageHat_ID then
 call SetMpCurrent(td,-HokageHat_Manaburn)
 call RootUnit(c,td,HokageHat_RootTime)
+call DamageSource('I00U')
+call ErzaPassive(c,td,12) // Dendro
 if GetUnitTypeId(c) == Bambietta_ID and IsUnitEnemy(td,GetOwningPlayer(c)) and BlzGetUnitAbilityCooldownRemaining(c,BambiettaG_ID)==0 and GetHeroLevel(c)>=BambiettaG_Lvl_CD then 
 call BambiettaG_Start(c)
 call BambiettaG2_Start(c,GetUnitX(td),GetUnitY(td))
 endif
-call EUTU2(EffectSpawn("war3mapImported\\wos_1hongse_2blue.mdl",GetUnitX(td),GetUnitY(td),1,1,1,1),HokageHat_RootTime,1,td)
-call EUTU2(EffectSpawn("war3mapImported\\wos_s225.mdl",GetUnitX(td),GetUnitY(td),1,1,1,1),HokageHat_RootTime,1,td)
+call EUTU3(EffectSpawn("war3mapImported\\wos_1hongse_2blue.mdl",GetUnitX(td),GetUnitY(td),1,1,1,1),HokageHat_RootTime,1,td,'BEer') // ends with the root buff
+call EUTU3(EffectSpawn("war3mapImported\\wos_s225.mdl",GetUnitX(td),GetUnitY(td),1,1,1,1),HokageHat_RootTime,1,td,'BEer')
 endif
 if id == HokageHatEvolved_ID then
 if GetUnitTypeId(c) == Bambietta_ID and IsUnitEnemy(td,GetOwningPlayer(c)) and BlzGetUnitAbilityCooldownRemaining(c,BambiettaG_ID)==0 and GetHeroLevel(c)>=BambiettaG_Lvl_CD then 
@@ -296,63 +355,11 @@ call SetHpCurrent2(c,c,FairyTailEmblem_HpRestoreStatic)
 endif
 call BlzStartUnitAbilityCooldown(c,'A04Y',FairyTailEmblem_CD )
 endif   
-if HasCachedItem(c,'I00H')>0 and BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1)>=3  and BlzGetUnitAbilityCooldownRemaining(c,'A01I')==0  then
-set r = 35
-call BlzStartUnitAbilityCooldown(c,'A01I',2)
-if GetUnitAbilityLevel(c,'A010') == 0 then 
-call UnitAddAbility(c,'A010')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))+1)
-call MyRemoveAbility(c,r,'A010',1)
-elseif GetUnitAbilityLevel(c,'A011') == 0 then 
-call UnitAddAbility(c,'A011')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))+1)
-call MyRemoveAbility(c,r,'A011',1)
-elseif GetUnitAbilityLevel(c,'A012') == 0 then 
-call UnitAddAbility(c,'A012')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))+1)
-call MyRemoveAbility(c,r,'A012',1)
-elseif GetUnitAbilityLevel(c,'A013') == 0 then 
-call UnitAddAbility(c,'A013')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))+1)
-call MyRemoveAbility(c,r,'A013',1)
-elseif GetUnitAbilityLevel(c,'A014') == 0 then 
-call UnitAddAbility(c,'A014')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))+1)
-call MyRemoveAbility(c,r,'A014',1)
-elseif GetUnitAbilityLevel(c,'A015') == 0 then 
-call UnitAddAbility(c,'A015')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))+1)
-call MyRemoveAbility(c,r,'A015',1)
-endif
-endif
-if HasCachedItem(c,'I01I')>0 and BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1)>=3  and BlzGetUnitAbilityCooldownRemaining(c,'A07E')==0 then
-set r = 35
-call BlzStartUnitAbilityCooldown(c,'A07E',2)
-if GetUnitAbilityLevel(c,'A07H') == 0 then 
-call UnitAddAbility(c,'A07H')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))+1)
-call MyRemoveAbility(c,r,'A07H',1)
-elseif GetUnitAbilityLevel(c,'A07I') == 0 then 
-call UnitAddAbility(c,'A07I')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))+1)
-call MyRemoveAbility(c,r,'A07I',1)
-elseif GetUnitAbilityLevel(c,'A07J') == 0 then 
-call UnitAddAbility(c,'A07J')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))+1)
-call MyRemoveAbility(c,r,'A07J',1)
-elseif GetUnitAbilityLevel(c,'A07F') == 0 then 
-call UnitAddAbility(c,'A07F')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))+1)
-call MyRemoveAbility(c,r,'A07F',1)
-elseif GetUnitAbilityLevel(c,'A07G') == 0 then 
-call UnitAddAbility(c,'A07G')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))+1)
-call MyRemoveAbility(c,r,'A07G',1)
-elseif GetUnitAbilityLevel(c,'A07K') == 0 then 
-call UnitAddAbility(c,'A07K')
-call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))+1)
-call MyRemoveAbility(c,r,'A07K',1)
-endif
+// Mihawk / Black Heart stacks: actives with a cooldown of 3 s or more. Hiraishin Evolved keeps only a
+// 2 s native lock between charges; its real cooldown is the charge recharge (HiraishinEvolved_Recharge = 15).
+if BlzGetUnitAbilityCooldown(c, id, GetUnitAbilityLevel(c, id)-1) >= 3.0 or (id == HiraishinEvolved_Abi_ID and HiraishinEvolved_Recharge >= 3.0) then
+    call ItemsCast_AddStatStack(c, true)
+    call ItemsCast_AddStatStack(c, false)
 endif
  if id == 'A00Y' or id == IncursioEvolved_Abi_ID then
  call ImmuneToPushDebuff(c)

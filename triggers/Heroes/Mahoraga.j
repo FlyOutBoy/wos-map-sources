@@ -66,7 +66,9 @@ library MahoragaSpells uses GearSystems
         private integer SH_MAHA_T_DMG = StringHash("maha t dmg")
         private integer SH_STACK_5 = StringHash("stack 5")
         private integer SH_T_DMG = StringHash("t dmg")
-        private integer SH_W_TARGET = StringHash("w target")
+        private integer SH_E3_TARGET = StringHash("mahoraga e3 target")
+        private integer SH_E3_COOLDOWN_OWNER = StringHash("mahoraga e3 cooldown owner")
+        private integer SH_E3_CAPTURED = StringHash("mahoraga e3 captured")
     endglobals
     globals
 //--------------------------------------Mahoraga--------------------------------------------------------------
@@ -83,7 +85,7 @@ library MahoragaSpells uses GearSystems
         integer MahoragaQ_ID = 'A0CD'
         real MahoragaQ_DamageAgiBase = 1 // base number x Agi damage for 1 level
         real MahoragaQ_DamageAgiStep = 1 // additional number x Agi damage for each next level
-        real MahoragaQ_Damage2StaticBase = 175 // base static damage for 1 level
+        real MahoragaQ_Damage2StaticBase = 125 // base static damage for 1 level
         real MahoragaQ_Damage2StaticStep = 0 // additional static damage for each next level
         real MahoragaQ_DamageAoe = 150
         real MahoragaQ_Stun = 1
@@ -97,7 +99,7 @@ library MahoragaSpells uses GearSystems
         integer MahoragaW_ID = 'A0CF'
         real MahoragaW_DamageAgiBase = 1 // base number x Agi damage for 1 level
         real MahoragaW_DamageAgiStep = 1 // additional number x Agi damage for each next level
-        real MahoragaW_Damage2StaticBase = 200 // base static damage for 1 level
+        real MahoragaW_Damage2StaticBase = 150 // base static damage for 1 level
         real MahoragaW_Damage2StaticStep = 0 // additional static damage for each next level
         real MahoragaW_DamageAoe = 655
         integer MahoragaW_Slow = 30 // Caused slow %
@@ -124,11 +126,11 @@ library MahoragaSpells uses GearSystems
 //---------------E3 ability-----------------------------------------------------
         integer MahoragaE3_ID = 'A0CJ'
         real MahoragaE3_DamageAoe = 675
-        real MahoragaE3_DamageAgiBase = 6 // base number x Agi damage for 1 level
+        real MahoragaE3_DamageAgiBase = 4 // base number x Agi damage for 1 level
         real MahoragaE3_DamageAddForBuildings = 20 // %
         real MahoragaE3_Range = 1400 // how long from start target pos you can move
 //---------------GE2 ability (objects: tools/stage_mahoraga_ge2.py)--------------
-        integer MahoragaGE2_ID = 'A16B' // E3 follow-up unlocked by a G hit; CD 10 sec (object)
+        integer MahoragaGE2_ID = 'A16B' // E3 follow-up unlocked by a G hit
         real MahoragaGE2_Window = 3 // sec: E is replaced by GE2 after G hits
 //---------------R ability-----------------------------------------------------
         integer MahoragaR_ID = 'A0CK'
@@ -150,14 +152,15 @@ library MahoragaSpells uses GearSystems
         integer MahoragaT_Abi_ID8 = 'B01N'
         integer MahoragaT_DamageToReduceCD = 1750
         real MahoragaT_ReduceCDAfterDone = 1
-        real MahoragaT_DamageReductionPerStack = 5 // %
+        real MahoragaT_DamageReductionPerStack = 3.75 // %, up to 30% at eight stacks
+        constant integer MahoragaE3_RequiredStacks = 6
         real MahoragaT_DamageBonusPerStack = 2 // % more ability damage per adaptation debuff on the target
         real MahoragaT_CD = 5
         real MahoragaT_CondAoeFind = 3000
         real MahoragaT_DamageTreshold = 50 
 //---------------G ability-----------------------------------------------------
         integer MahoragaG_ID = 'A0CN'
-        real MahoragaG_DamageAgiBase = 9 // base number x Agi damage for 1 level
+        real MahoragaG_DamageAgiBase = 8 // base number x Agi damage for 1 level
 //---------------F ability-----------------------------------------------------
         integer MahoragaF_ID = 'A0CM'
         real MahoragaF_DamageAgiBase = 5 // agi number of damage
@@ -166,6 +169,50 @@ library MahoragaSpells uses GearSystems
         real MahoragaF_PushDuration = 0.45 // not lower than 3.0
 //------------------------------------------------------------------------------
     endglobals
+    private function MahoragaE_SwapId takes unit c returns integer
+        return LoadInteger(hs, GetHandleId(GetOwningPlayer(c)), GearKey(GEAR_KEY_AHUI_SWAP, "AHUI swap ", MahoragaE_ID))
+    endfunction
+
+    private function MahoragaE3_Offer takes unit c, unit td, integer id, real duration returns nothing
+        local player owner = GetOwningPlayer(c)
+        local integer key = GetHandleId(c)
+        local integer cooldownOwner = LoadInteger(hs, key, SH_E3_COOLDOWN_OWNER)
+        local real remaining
+        // Hit eligibility was checked before damage. A reaction can grant Avul before this offer.
+        if SpellBoolCaster(td) and MahoragaT_GetStacks(td) >= MahoragaE3_RequiredStacks and not HaveSavedHandle(hs, key, SH_E3_CAPTURED) then
+            call SetPlayerAbilityAvailable(owner, MahoragaE2_ID, false)
+            if id == MahoragaE3_ID then
+                call SetPlayerAbilityAvailable(owner, MahoragaGE2_ID, false)
+            else
+                call SetPlayerAbilityAvailable(owner, MahoragaE3_ID, false)
+            endif
+            call SaveUnitHandle(hs, GetHandleId(c), SH_E3_TARGET, td)
+            call SaveInteger(hs, GetHandleId(owner), SH_Mahoraga_MAHORAGAE_ID, 0)
+            call SwapAbility(c, duration, id, MahoragaE_ID)
+            if cooldownOwner != 0 and cooldownOwner != id then
+                set remaining = BlzGetUnitAbilityCooldownRemaining(c, cooldownOwner)
+                call BlzEndUnitAbilityCooldown(c, cooldownOwner)
+                if remaining > 0.0 then
+                    call BlzStartUnitAbilityCooldown(c, id, remaining)
+                endif
+                call SaveInteger(hs, key, SH_E3_COOLDOWN_OWNER, id)
+            endif
+            call MyFrame(c, duration, "BTNHero_Mahoraga_WE", false, 2)
+        endif
+        set owner = null
+    endfunction
+
+    private function MahoragaE2_Offer takes unit c returns nothing
+        local integer active = MahoragaE_SwapId(c)
+        if (active == MahoragaE3_ID or active == MahoragaGE2_ID) and HaveSavedHandle(hs, GetHandleId(c), SH_E3_TARGET) then
+            return
+        endif
+        if GetHeroLevel(c) >= 25 then
+            call SwapAbility(c, MahoragaE2_TimeSwap, MahoragaE2_ID, MahoragaE_ID)
+            call MyFrame(c, MahoragaE2_TimeSwap, "BTNHero_Mahoraga_E2", false, 1)
+        endif
+    endfunction
+
     private struct MahoragaSpells_Q
         private static integer array m_MahoragaQ
         private static integer MUI_MahoragaQ = -1
@@ -456,12 +503,11 @@ library MahoragaSpells uses GearSystems
         static method Loop_MahoragaE3 takes nothing returns nothing
             local integer this
             local integer i = 0
-            local real rr = 0
             loop
                 exitwhen i > MUI_MahoragaE3
                 set this = m_MahoragaE3[i]
-                if SpellBoolCaster(c) and SpellBoolCaster(td) and r <= rmax then
-                    set r = r + 0.03
+                if SpellBoolCaster(c) and SpellBoolCaster(td) and r < rmax then
+                    set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     call DebugUnit(c)
                     call DebugUnit(td)
             // Phase 1: r <= 1.2 вЂ” Caster rises up (like normal E start)
@@ -482,12 +528,6 @@ library MahoragaSpells uses GearSystems
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_hitheavy.mdl", x , y , a * bj_RADTODEG, 0.5, 2.45, GetUnitFlyHeight(c) + 475))
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_BDEF (124)2.mdx", x, y, GetRandomReal(0, 359), 0.5, 2.5, GetUnitFlyHeight(c) + 475))
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_acg_bbb.mdl", x, y, a * bj_RADTODEG , 1.85, 1.35, GetUnitFlyHeight(c) + 475))
-                    endif
-                    if r > 0.6 then
-                        call SetUnitFacing(c, a * bj_RADTODEG)
-                        set rr = GetUnitFacing(c) * bj_DEGTORAD
-                        call PosUnit(td, GetUnitX(c) + 150 * Cos(rr), GetUnitY(c) + 150 * Sin(rr))
-                        call SetFly(td, GetUnitFlyHeight(c) + 495)            
                     endif
                     if r == 0.72 then
                         call SetUnitTimeScale(c, 0.2)
@@ -525,9 +565,14 @@ library MahoragaSpells uses GearSystems
                         call MakeSound("war3mapimported\\Hero_Mahoraga_E3 2")
                     endif
             // Phase 3: r > 1.2 вЂ” Caster dives toward td, td tracks caster + 50 height
-                    if r > 1.2 and r < rmax then
+                    if r > 1.2 then
                         call MoveUnit(c, r6, a)
                         call SetFly(c, GetUnitFlyHeight(c) - r5)
+                    endif
+                    if r > 0.6 then
+                        call SetUnitFacing(c, a * bj_RADTODEG)
+                        call PosUnit(td, GetUnitX(c) + 150 * Cos(a), GetUnitY(c) + 150 * Sin(a))
+                        call SetFly(td, GetUnitFlyHeight(c) + 495)
                     endif
             // Phase 4: r == rmax вЂ” Land, deal AoE damage (like normal E)
                     if r == rmax then
@@ -551,7 +596,7 @@ library MahoragaSpells uses GearSystems
                         loop
                             exitwhen k > 7
                             set r5 = GetRandomReal(1.5, 1.8)
-                            call EffectSpawn2("krk (1889)2.mdx", x + 350 * Cos(k * 54 * bj_DEGTORAD), y + 350 * Sin(k * 54 * bj_DEGTORAD), k * 54, r5, 3, 0, GetRandomReal(0.35, 0.7))
+                            call EffectSpawn2("war3mapImported\\wos_krk (1889)2.mdl", x + 350 * Cos(k * 54 * bj_DEGTORAD), y + 350 * Sin(k * 54 * bj_DEGTORAD), k * 54, r5, 3, 0, GetRandomReal(0.35, 0.7))
                             set k = k + 1
                         endloop
                             
@@ -575,27 +620,23 @@ library MahoragaSpells uses GearSystems
                 else
                     
                     call MouseOff(GetOwningPlayer(c))
-                    call SetFly(c, 0)
-                    call SetFly(td, 0)
-                   // call BlzStartUnitAbilityCooldown(c,MahoragaE_ID,BlzGetUnitAbilityCooldownRemaining(c,MahoragaE3_ID))
                     call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
-                    if GetHeroLevel(c) >= 25 then
-                        call SwapAbility(c, MahoragaE2_TimeSwap, MahoragaE2_ID, MahoragaE_ID)
-                        call MyFrame(c, MahoragaE2_TimeSwap, "BTNHero_Mahoraga_E2", false, 1)
+                    call MahoragaE2_Offer(c)
+                    if r < rmax then
+                        call SetFly(c, 0)
+                        call SetFly(td, 0)
+                        call StopSpellUnit(c)
+                        call StopSpellUnit(td)
                     endif
-                    call PosUnit(td, GetUnitX(c), GetUnitY(c))
-                    call StopSpellUnit(c)
-                    call StopSpellUnit(td)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
                     call DestroyEffect(e3)
                     call DestroyEffect(e4)
                     call DestroyEffect(e5)
-                    call SetUnitAnimation(c, "stand")
                     call SaveInteger(hs, GetHandleId(c), SH_HEIGHT_TD, 0)
                     call SaveInteger(hs, GetHandleId(c), SH_COMBO_W, 0)
                     call SaveInteger(hs, GetHandleId(c), SH_DECOR_ADD, 0)
-                    call RemoveSavedHandle(hs, GetHandleId(c), SH_W_TARGET)
+                    call RemoveSavedHandle(hs, GetHandleId(c), SH_E3_CAPTURED)
                     call DestroyGroup(g)
                     set c = null
                     set td = null
@@ -618,12 +659,12 @@ library MahoragaSpells uses GearSystems
             endloop
         endmethod
 
-        public static method MahoragaE3_Start takes unit NewC returns nothing
+        public static method MahoragaE3_Start takes unit NewC, unit target returns nothing
             local thistype this = thistype.create()
             set MUI_MahoragaE3 = MUI_MahoragaE3 + 1
             set m_MahoragaE3[MUI_MahoragaE3] = this
             set c = NewC
-            set td = LoadUnitHandle(hs, GetHandleId(c), SH_W_TARGET)
+            set td = target
             set r = 0
             set x1 = GetUnitX(c)
             set y1 = GetUnitY(c)
@@ -642,7 +683,6 @@ library MahoragaSpells uses GearSystems
             set scale = 6
             call StartSpellUnit(td)
             set g = CreateGroup()
-            set g2 = CreateGroup() // hit - tracking group so td isn't hit twice
             set u = null
             call MouseOn(GetOwningPlayer(c))
             set MouseX[GetPlayerId(GetOwningPlayer(c))] = x
@@ -652,11 +692,10 @@ library MahoragaSpells uses GearSystems
             call SetUnitAnimationByIndex(c, 12) // same as normal E startup anim
             call SaveInteger(hs, GetHandleId(c), SH_HEIGHT_TD, 1)
             call SaveInteger(hs, GetHandleId(c), SH_DECOR_ADD, 0)
-            call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 1)
             call MakeSound("war3mapimported\\Hero_Mahoraga_E3 1")
             set e = EffectSpawn("war3mapImported\\wos_[tx] (381).mdl", x1, y1, 1, 1, 0.01, 3)
             call ScaleEffDummy(e, 0.3, 0.01, scale)
-            set r5 = (GetUnitFlyHeight(td) - 475) / 19
+            set r5 = 25 // Same rise speed as E1, including when the target starts on the ground.
             set e2 = AddSpecialEffectTarget("war3mapimported\\wos_ChuShou_BY_Wood_Effect_Glow_GuiPaiQiGong_XuLiRed.mdx", c, "hand right")
             set e3 = AddSpecialEffectTarget("war3mapimported\\wos_ChuShou_BY_Wood_Effect_Glow_GuiPaiQiGong_XuLiRed.mdx", c, "hand left")
             set e4 = AddSpecialEffectTarget("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdx", c, "hand right")
@@ -727,7 +766,7 @@ library MahoragaSpells uses GearSystems
                         loop
                             exitwhen k > 7
                             set r5 = GetRandomReal(1.5, 1.8)
-                            call EffectSpawn2("krk (1889)2.mdx", x + 350 * Cos(k * 54 * bj_DEGTORAD), y + 350 * Sin(k * 54 * bj_DEGTORAD), k * 54, r5, 3, 0, GetRandomReal(0.35, 0.7))
+                            call EffectSpawn2("war3mapImported\\wos_krk (1889)2.mdl", x + 350 * Cos(k * 54 * bj_DEGTORAD), y + 350 * Sin(k * 54 * bj_DEGTORAD), k * 54, r5, 3, 0, GetRandomReal(0.35, 0.7))
                             set k = k + 1
                         endloop
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_OPm (513)red.mdx", .x, .y, GetRandomReal(0, 359), 1.2, 0.75, 1))
@@ -754,10 +793,7 @@ library MahoragaSpells uses GearSystems
                     call MouseOff(GetOwningPlayer(c))
                     call StopSpellUnit(c)
                     call DestroyGroup(g)
-                    if GetHeroLevel(c) >= 25 then
-                        call SwapAbility(c, MahoragaE2_TimeSwap, MahoragaE2_ID, MahoragaE_ID)
-                        call MyFrame(c, MahoragaE2_TimeSwap, "BTNHero_Mahoraga_E2", false, 1)
-                    endif
+                    call MahoragaE2_Offer(c)
                     set c = null
                     set td = null
                     set g = null
@@ -974,11 +1010,12 @@ library MahoragaSpells uses GearSystems
         static method Loop_MahoragaW2 takes nothing returns nothing
             local integer this
             local integer i = 0
+            local boolean offerE3
             loop
                 exitwhen i > MUI_MahoragaW2
                 set this = m_MahoragaW2[i]
                 if SpellBoolCaster(c) and SpellBoolCaster(td) and r <= rmax then
-                    set r = r + 0.03
+                    set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     if check == 0 then
                         call DebugUnit2(c)
                         if r == 0.15 then 
@@ -1009,21 +1046,18 @@ library MahoragaSpells uses GearSystems
                                 set r4 = 0
                                 set e = AddSpecialEffectTarget("war3mapimported\\wos_Windwalk.mdx", td, "chest")
                                 set r6 = r5 / 50
-                                set r2 = 0.84
                                 call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
-                                call SwapAbility(c, r2, MahoragaE3_ID, MahoragaE_ID)
-                                call MyFrame(c, r2, "BTNHero_Mahoraga_WE", false, 2)
-                                call SetUnitAbilityLevel(c, MahoragaE3_ID, GetUnitAbilityLevel(c, MahoragaE_ID))
-                               // call BlzStartUnitAbilityCooldown(c,MahoragaE3_ID,BlzGetUnitAbilityCooldownRemaining(c,MahoragaE_ID))
                                 call StopSpellUnit2(c)
+                                set offerE3 = SpellBool(td)
                                 call StunUnit(c, td, MahoragaW2_Stun)
-                                call SaveUnitHandle(hs, GetHandleId(c), SH_W_TARGET, td)
                                 set x = GetUnitX(td)
                                 set y = GetUnitY(td)
-                                call SaveInteger(hs, GetHandleId(c), SH_HEIGHT_TD, 0)
                                 call MakeSound("war3mapimported\\Hero_AlterSaber_E4")
                                 call DamageSource('A0CG')
                                 call dmgphys(c, td, dmg)
+                                if offerE3 then
+                                    call MahoragaE3_Offer(c, td, MahoragaE3_ID, 0.84)
+                                endif
                                 call EffectSpawn2("war3mapimported\\wos_LD2209 (157).mdx", x, y, GetRandomReal(0, 359), 1, 1, 0, 1)
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_hitheavy.mdl", x , y , a * bj_RADTODEG, 1, 2.45, 125))
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_BDEF (124)2.mdx", x, y, GetRandomReal(0, 359), 1, 2.5, 125))
@@ -1035,25 +1069,30 @@ library MahoragaSpells uses GearSystems
                             endif
                         endif
                     elseif check == 1 then
-                        if LoadInteger(hs, GetHandleId(c), SH_HEIGHT_TD) == 1 then
+                        if LoadUnitHandle(hs, GetHandleId(c), SH_E3_CAPTURED) == td then
                             set r = 9999
+                        else
+                            call MoveUnit(td, r6, a)
+                            set r4 = r4 + r6
+                            call SetFly(td, Parabola(850, r5, r4))
                         endif
-                        call MoveUnit(td, r6, a)
-                        set r4 = r4 + r6
-                        call SetFly(td, Parabola(850, r5, r4))
                     endif
                 else
                     if check == 0 then
                         call StopSpellUnit2(c)
+                        call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
                     else
                         call DestroyEffect(e)
-                        if LoadInteger(hs, GetHandleId(c), SH_HEIGHT_TD) == 0 then
+                        if LoadUnitHandle(hs, GetHandleId(c), SH_E3_CAPTURED) != td then
                             call SetFly(td, 0)
-                            call RemoveSavedHandle(hs, GetHandleId(c), SH_W_TARGET)
+                        endif
+                        if MahoragaE_SwapId(c) == MahoragaE3_ID and LoadUnitHandle(hs, GetHandleId(c), SH_E3_TARGET) == td then
+                            call RemoveSavedHandle(hs, GetHandleId(c), SH_E3_TARGET)
                         endif
                     endif
                     call SaveInteger(hs, GetHandleId(c), SH_COMBO_W, 0)
                     set c = null
+                    set td = null
                     set e = null
                     set u = null
                     set m_MahoragaW2[i] = m_MahoragaW2[ MUI_MahoragaW2]
@@ -1202,7 +1241,7 @@ library MahoragaSpells uses GearSystems
         real r5
         real dmg
         integer check
-        integer check2
+        boolean offerE3
         real move
         real r
         effect e
@@ -1217,8 +1256,10 @@ library MahoragaSpells uses GearSystems
             loop
                 exitwhen i > MUI_MahoragaT
                 set this = m_MahoragaT[i]
-                if SpellBoolCaster(c) and SpellBoolCaster(td) and r <= rmax then
-                    set r = r + 0.03
+                if check == 2 and r < 0.18 then
+                    set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
+                elseif check == 0 and SpellBoolCaster(c) and SpellBoolCaster(td) and r <= rmax then
+                    set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     call DebugUnit2(c)
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
@@ -1233,31 +1274,32 @@ library MahoragaSpells uses GearSystems
                             call MakeSound("war3mapimported\\Hero_Mahoraga_T2 2")
                             call MakeSound("war3mapimported\\Hero_Mahoraga_T2 3")
                             set check = 1
-                            set r = 9999
                         endif
                     endif
-                else
-                    call StopSpellUnit(c) // removes Avul
+                elseif check == 1 then
+                    set offerE3 = SpellBool(td)
+                    call StopSpellUnit(c)
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
-                    if check == 1 then
-                        // GE2: E becomes the leap-with-target follow-up (same logic as E3) for a short window
-                        if SpellBool(td) then
-                            call SaveUnitHandle(hs, GetHandleId(c), SH_W_TARGET, td)
-                            call SaveInteger(hs, GetHandleId(c), SH_HEIGHT_TD, 0)
-                            call SwapAbility(c, MahoragaGE2_Window, MahoragaGE2_ID, MahoragaE_ID)
-                            call SetUnitAbilityLevel(c, MahoragaGE2_ID, 1)
-                            call MyFrame(c, MahoragaGE2_Window, "BTNHero_Mahoraga_WE", false, 2)
+                    set check = 2
+                    set r = 0
+                    call MUE(c, 350, 0.15, a)
+                    call DamageSource('A0CL')
+                    call dmgphys(c, td, dmg)
+                    call DecorRemove(c, GetUnitX(td), GetUnitY(td), 300, 100)
+                    call DestroyEffect(EffectSpawn("war3mapimported\\wos_Satsu-WWSFX-1.mdl", x, y, a * bj_RADTODEG, 0.5, 10, 155))
+                    call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.2, 4, 145))
+                    call DestroyEffect( EffectSpawn("war3mapimported\\wos_bloodex-special-23.mdx", x, y, a * bj_RADTODEG, 1, 3, 145))
+                    call DestroyEffect(EffectSpawn3("war3mapimported\\wos_Satsu-RSFX-4.mdl", x - 350 * Cos(a), y - 350 * Sin(a), a * bj_RADTODEG + 180, 0.5, 2.1, 65, -90))
+                    call DestroyEffect(EffectSpawn("war3mapimported\\wos_AZ_TS_TZRed.mdl", x, y, a * bj_RADTODEG + 90, 1.5, 2.5, 1))
+                else
+                    if check == 2 then
+                        // Finish G's recoil before offering the leap.
+                        if offerE3 and SpellBoolCaster(c) then
+                            call MahoragaE3_Offer(c, td, MahoragaGE2_ID, MahoragaGE2_Window)
                         endif
-                        call MUE(c, 350, 0.15, a)
-                        call DamageSource('A0CL')
-                        call dmgphys(c, td, dmg)
-                        call DecorRemove(c, GetUnitX(td), GetUnitY(td), 300, 100)
-                        call DestroyEffect(EffectSpawn("war3mapimported\\wos_Satsu-WWSFX-1.mdl", x, y, a * bj_RADTODEG, 0.5, 10, 155))
-                        call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.2, 4, 145))
-                        call DestroyEffect( EffectSpawn("war3mapimported\\wos_bloodex-special-23.mdx", x, y, a * bj_RADTODEG, 1, 3, 145))
-                        call DestroyEffect(EffectSpawn3("war3mapimported\\wos_Satsu-RSFX-4.mdl", x - 350 * Cos(a), y - 350 * Sin(a), a * bj_RADTODEG + 180, 0.5, 2.1, 65, -90))
-                        call DestroyEffect(EffectSpawn("war3mapimported\\wos_AZ_TS_TZRed.mdl", x, y, a * bj_RADTODEG + 90, 1.5, 2.5, 1))
+                    else
+                        call StopSpellUnit(c)
                     endif
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
@@ -1287,7 +1329,7 @@ library MahoragaSpells uses GearSystems
             set td = NewTd
             set dmg = GetHeroAgi( c , true) * MahoragaG_DamageAgiBase
             set r = 0
-            set check2 = 0
+            set offerE3 = false
             set check = 0
             set rmax = 2
             set move = 90
@@ -1646,8 +1688,16 @@ library MahoragaSpells uses GearSystems
         call UnitRemoveAbility(c, MahoragaE2_Buff_ID)
         call MahoragaSpells_E.MahoragaE2_Start( c, td )
     endfunction
-    function MahoragaE3_Start takes unit c returns nothing
-        call MahoragaSpells_E.MahoragaE3_Start( c )
+    function MahoragaE3_Start takes unit c, integer id returns nothing
+        local integer key = GetHandleId(c)
+        local unit target = LoadUnitHandle(hs, key, SH_E3_TARGET)
+        if MahoragaE_SwapId(c) == id and SpellBool(target) and not HaveSavedHandle(hs, key, SH_E3_CAPTURED) then
+            call RemoveSavedHandle(hs, key, SH_E3_TARGET)
+            call SaveUnitHandle(hs, key, SH_E3_CAPTURED, target)
+            call SaveInteger(hs, key, SH_E3_COOLDOWN_OWNER, id)
+            call MahoragaSpells_E.MahoragaE3_Start(c, target)
+        endif
+        set target = null
     endfunction
     function MahoragaR_Start takes unit c returns nothing
         local real hp = GetHeroAgi(c, true) * (MahoragaR_HealAgiBase + (MahoragaR_HealAgiStep * (GetUnitAbilityLevel(c, MahoragaR_ID) - 1)))

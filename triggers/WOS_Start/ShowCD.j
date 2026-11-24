@@ -99,8 +99,6 @@ globals
     private boolean array AHUI_DeselectPending
     // Stock pause view: state drawn by the last refresh; a change redraws on the next 0.05 tick, not after 0.25 s.
     private boolean array AHUI_StockPauseSeen
-    // Created once (synced); filled only with the local player's selection.
-    private group AHUI_SelGroup = CreateGroup()
     private boolean AHUI_MultiShown = false
     private integer array AHUI_HoveredSlot
     // A key badge can remain visible over a native F/G command.
@@ -438,6 +436,8 @@ endfunction
 private function AHUI_AbilityCooldownRemaining takes unit whichHero, integer abilityId returns real
     if abilityId == InoriEAlt2_ID or abilityId == InoriEAlt_ID then
         return BlzGetUnitAbilityCooldownRemaining(whichHero, InoriE_ID)
+    elseif abilityId == AlterSaberG_On_ID or abilityId == AlterSaberG_Off_ID then
+        return BlzGetUnitAbilityCooldownRemaining(whichHero, AlterSaberG_ID)
     endif
     return BlzGetUnitAbilityCooldownRemaining(whichHero, abilityId)
 endfunction
@@ -569,6 +569,14 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AltairG_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AltairSG_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AltairTClose_ID)
+    elseif heroId == Nahida_ID then
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, NahidaQ_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, NahidaW_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_E, NahidaE_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, NahidaR_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, NahidaT_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, NahidaF_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, NahidaG_ID)
     elseif heroId == Frostnova_ID then
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, FrostnovaQ_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, FrostnovaW_ID)
@@ -841,6 +849,8 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
         // F toggle swaps to the "On" button; without it the slot went empty after the first press.
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, AlterSaberF_Active_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AlterSaberG_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AlterSaberG_On_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, AlterSaberG_Off_ID)
         if LoadInteger(hs, GetHandleId(whichHero), SH_MODE_R) > 0 then
             call AHUI_SetActiveHeroAbility(whichHero, AHUI_SLOT_W, AlterSaberW2_ID)
             call AHUI_SetActiveHeroAbility(whichHero, AHUI_SLOT_R, AlterSaberRR_ID)
@@ -1315,6 +1325,20 @@ private function AHUI_ShowKey takes integer index, boolean visible returns nothi
     call WUI_Show(AHUI_KeyText[index], visible)
 endfunction
 
+// Size F/G keycaps for Warcraft preferences such as Shift+F8 and Num1.
+private function AHUI_ShowSlotKeyLabel takes integer index, integer slot, string key returns nothing
+    local string text = "|cffffffff" + key + "|r"
+    local integer length
+    if BlzFrameGetText(AHUI_KeyText[index]) != text then
+        if slot >= AHUI_SLOT_F then
+            set length = StringLength(key)
+            call BlzFrameSetSize(AHUI_KeyBox[index], RMinBJ(AHUI_ICON_SIZE - 0.003, 0.0092 + 0.0038 * I2R(IMaxBJ(0, length - 1))), 0.0092)
+            call BlzFrameSetScale(AHUI_KeyText[index], RMinBJ(0.72, 6.0 / I2R(IMaxBJ(1, length))))
+        endif
+        call BlzFrameSetText(AHUI_KeyText[index], text)
+    endif
+endfunction
+
 // Cached setters for AHUI_RefreshSlot (local). State 1 = hidden, 2 = shown.
 private function AHUI_ShowPart takes integer index, integer part, framehandle frame, boolean visible returns nothing
     local integer state = 1
@@ -1437,6 +1461,17 @@ private function AHUI_DrawStockPauseBlack takes integer pid, integer slot, integ
     endif
 endfunction
 
+// The allied overlay shows F/G once the hero owns the visible ability and meets its requirements.
+private function AHUI_ShouldHideAllyPassive takes unit hero, integer viewerId, integer slot, integer abilityId returns boolean
+    local player owner = GetOwningPlayer(hero)
+    local boolean hide = false
+    if slot >= AHUI_SLOT_F and owner != Player(viewerId) and IsPlayerAlly(Player(viewerId), owner) then
+        set hide = not AHUI_IsVisibleSlotCandidate(hero, owner, abilityId) or AHUI_PassiveLocked(hero, slot, abilityId) or AHUI_LevelReqLocked(hero, abilityId)
+    endif
+    set owner = null
+    return hide
+endfunction
+
 private function AHUI_RefreshSlot takes integer pid, integer slot returns nothing
     local integer index = AHUI_FrameIndex(pid, slot)
     local integer abilityId = AHUI_CurrentAbility[slot]
@@ -1481,6 +1516,7 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
                 call WUI_SetSlotCustomShown(slot, false)
                 call WUI_ShowNativeAbilitySlot(slot, true)
                 call AHUI_ShowPart(index, 0, AHUI_Root[index], true)
+                call AHUI_ShowSlotKeyLabel(index, slot, WUI_SlotShownKey(pid, slot))
                 call AHUI_ShowKey(index, true)
                 return
             endif
@@ -1499,6 +1535,7 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
                     set AHUI_SlotVisible[index] = true
                     // -2: key badge state, kept by the fast path above.
                     set AHUI_RenderedAbility[index] = -2
+                    call AHUI_ShowSlotKeyLabel(index, slot, WUI_SlotShownKey(pid, slot))
                     call AHUI_ShowKey(index, true)
                     call AHUI_ShowPart(index, 4, AHUI_ChargeBox[index], false)
                     call WUI_Show(AHUI_PausedText[index], false)
@@ -1513,6 +1550,11 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         else
             call WUI_ShowNativeAbilitySlot(slot, false)
         endif
+    endif
+
+    if AHUI_ShouldHideAllyPassive(AHUI_SelectedHero[pid], pid, slot, abilityId) then
+        call AHUI_HideSlot(pid, slot)
+        return
     endif
 
     if AHUI_StockPauseBlack(pid) then
@@ -1567,9 +1609,9 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
     // Pause and silence share the passive chains; expiry/dispels restore the native row.
     call WUI_Show(AHUI_PausedText[index], IsUnitPaused(AHUI_SelectedHero[pid]) or (silenced and level > 0))
     if ownHero then
-        call WUI_SetText(AHUI_KeyText[index], "|cffffffff" + WUI_SlotShownKey(pid, slot) + "|r")
+        call AHUI_ShowSlotKeyLabel(index, slot, WUI_SlotShownKey(pid, slot))
     else
-        call WUI_SetText(AHUI_KeyText[index], "|cffffffff" + AHUI_GetKeyText(slot) + "|r")
+        call AHUI_ShowSlotKeyLabel(index, slot, AHUI_GetKeyText(slot))
     endif
     // Edit mode prints the key big in the middle; hide the corner letter.
     call AHUI_ShowKey(index, not (ownHero and WUI_IsHotkeyEditing()))
@@ -1782,6 +1824,14 @@ if AHUI_SelectedHero[pid] == Hero[pid] and GetOwningPlayer(Hero[pid]) == Player(
     set description = description + "|n|cff9aa0a8Shift + RMB: report ability CD to allies (5 sec interval)|r"
 endif
 
+// The native Nahida title can already contain the client's configured key.
+static if LIBRARY_NahidaSpells then
+    if abilityId == NahidaF_ID then
+        set title = "Compassion Illuminated [Passive]"
+    elseif abilityId == NahidaG_ID then
+        set title = "Preserved Consciousness"
+    endif
+endif
 // Flame Dash [Level 5] (Q)
 if AHUI_SelectedHero[pid] == Hero[pid] and GetOwningPlayer(Hero[pid]) == Player(pid) then
     set title = title + " (|cffffcc00" + WUI_SlotShownKey(pid, slot) + "|r)"
@@ -2145,24 +2195,6 @@ private function AHUI_ClearSelection takes integer pid returns nothing
     call AHUI_HideLearning()
 endfunction
 
-// Local: more than one unit selected. The engine then shows the active subgroup's
-// command card (a summon, a knight...), so the hero overlay must not cover it.
-private function AHUI_MultiSelected takes integer pid returns boolean
-    local integer count = 0
-    local unit u
-    call GroupClear(AHUI_SelGroup)
-    call GroupEnumUnitsSelected(AHUI_SelGroup, Player(pid), null)
-    loop
-        set u = FirstOfGroup(AHUI_SelGroup)
-        exitwhen u == null or count > 1
-        call GroupRemoveUnit(AHUI_SelGroup, u)
-        set count = count + 1
-    endloop
-    call GroupClear(AHUI_SelGroup)
-    set u = null
-    return count > 1
-endfunction
-
 // Local: glow around F while a toggle passive is On (Alter Saber F).
 private function AHUI_RefreshToggleGlow takes integer pid returns nothing
     local integer index = AHUI_FrameIndex(pid, AHUI_SLOT_F)
@@ -2190,7 +2222,7 @@ private function AHUI_Refresh takes integer pid returns nothing
         return
     endif
 
-    if AHUI_MultiSelected(pid) then
+    if GearSelectionHasOther(pid, AHUI_SelectedHero[pid]) then
         // Native command card only (whatever unit is active); restored once.
         if not AHUI_MultiShown then
             set AHUI_MultiShown = true

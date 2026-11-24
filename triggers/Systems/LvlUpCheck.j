@@ -68,9 +68,9 @@ if (CheckAllow1(GetTriggerUnit()) or CheckAllow2(GetTriggerUnit()) ) and LoadInt
     endif
     set k2 = k - level_id[i]
     set level_id[i] = k
-    // Apply the 15% reduction before rounding the level-up HP gain.
+    // Apply the latest 10% reduction to the previous level-up HP gain before rounding.
    if k >= 3 then
-    call BlzSetUnitMaxHP(GetTriggerUnit(), BlzGetUnitMaxHP(GetTriggerUnit()) + R2I((75.0 + (5 * (k - 1)) * k2) * 0.85))
+    call BlzSetUnitMaxHP(GetTriggerUnit(), BlzGetUnitMaxHP(GetTriggerUnit()) + R2I((75.0 + (5 * (k - 1)) * k2) * 0.765))
 endif
   //  call BlzSetUnitMaxHP(GetTriggerUnit(), BlzGetUnitMaxHP(GetTriggerUnit()) + R2I((150.0 - 3.0 * (k - 1)) * k2))
   //  call BlzSetUnitMaxMana(GetTriggerUnit(), BlzGetUnitMaxMana(GetTriggerUnit()) + 5 * k2)
@@ -294,6 +294,7 @@ if Laxus_ID == id then
     call AlterSaberF_Initialize(c)
     call UnitAddAbility(c,AlterSaberG_ID)
     call UnitMakeAbilityPermanent(c,true,AlterSaberG_ID)
+    call AlterSaberG_Initialize(c)
     endif    
     if GetHeroLevel(c)>=35 then 
     call SetUnitAbilityLevel(c,AlterSaberG_ID,3)
@@ -358,6 +359,7 @@ if Laxus_ID == id then
     call UnitAddAbility(c,RaidenF_ID)
     call UnitMakeAbilityPermanent(c,true,RaidenF_ID)
     endif
+    call RaidenF_UpdateAbility(c)
     endif
     if DarkShiki_ID == id then 
     if GetUnitAbilityLevel(c,DarkShikiF_ID) == 0 then 
@@ -433,6 +435,17 @@ if Laxus_ID == id then
     // Altair: состояние героя (кнопки Sword Princess спрятаны, стаки мечей, кнопка закрытия реалма) — один раз.
     if Altair_ID == id then
     call Altair_Register(c)
+    endif
+    // HERO TRANSFER: Nahida / LvlUpCheck
+    if Nahida_ID == id and GetUnitAbilityLevel(c,NahidaG_ID) == 0 then
+    call UnitAddAbility(c,NahidaF_ID)
+    call UnitMakeAbilityPermanent(c,true,NahidaF_ID)
+    call UnitAddAbility(c,NahidaG_ID)
+    call UnitMakeAbilityPermanent(c,true,NahidaG_ID)
+    endif
+    // Nahida: состояние героя, управление W и однократный прогрев звуков.
+    if Nahida_ID == id then
+    call Nahida_Register(c)
     endif
     set c = null
 endfunction

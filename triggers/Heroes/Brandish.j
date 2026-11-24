@@ -109,7 +109,7 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
         real BrandishT_ScaleIncrease = 500.0
         real BrandishT_CastTime = 1.5
         real BrandishT_Duration = 0.30
-        real BrandishT_Lv35Duration = 5.30
+        real BrandishT_Lv35Duration = 4.30
         boolean BrandishT_IsInvul = true
         real BrandishT_DecorDamage = 100.0
 
@@ -424,16 +424,19 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
                             call StopSpellUnit(c)
                             set e2 = null
                             set check = 1
-                            set e = EffectSpawn("war3mapImported\\wos_Sand_Wave3.mdl", GetUnitX(c) + 200.0 * Cos(a), GetUnitY(c) + 200.0 * Sin(a), a * bj_RADTODEG, 0.2, 1.0, 0.0)
+                            set x = GetUnitX(c) + 200.0 * Cos(a)
+                            set y = GetUnitY(c) + 200.0 * Sin(a)
+                            set e = EffectSpawn("war3mapImported\\wos_Sand_Wave3.mdl", x, y, a * bj_RADTODEG, 0.2, 1.0, 0.0)
                             set rmax = BrandishQ_Duration
                             set r = 0.0
                             set r2 = 10.0
                             set r5 = 0.0
                         endif
                     elseif check == 1 then
-                        call MoveEff2(e, move, a)
-                        set x = GetEffX(e)
-                        set y = GetEffY(e)
+                        // The wave's hit area and vision must agree across clients.
+                        set x = x + move * Cos(a)
+                        set y = y + move * Sin(a)
+                        call BlzSetSpecialEffectPosition(e, x, y, BlzGetLocalSpecialEffectZ(e))
                         set r5 = r5 + move
                         set scale = scale + 0.047
                         call BlzSetSpecialEffectScale(e, scale)

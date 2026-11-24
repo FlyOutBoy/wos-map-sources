@@ -333,7 +333,11 @@ class HeroBalanceFollowup(unittest.TestCase):
         for name,value in re.findall(r'\b(?:integer|real) (Frieren\w+) = ([^\r\n/]+)',source('Heroes/Frieren.j')):
             vm.g[name]=eval(value.strip())
         available={}
-        vm.g.update(hs={},FrierenW2_Hits={},SH_Frieren_FRIERENQ_ID=str(vm.g['FrierenQ_ID']),
+        key=lambda k:k if isinstance(k,(str,int)) else id(k)
+        vm.g.update(LoadReal=lambda h,k,c:h.get((key(k),c),0.),
+                    SaveReal=lambda h,k,c,v:h.update({(key(k),c):v}),
+                    FlushChildHashtable=lambda h,k:vm.flush(h,key(k)))
+        vm.g.update(hs={},FrierenW2_Hits={},SH_FRIEREN_R_SUMMON_RANK='summon rank',SH_Frieren_FRIERENQ_ID=str(vm.g['FrierenQ_ID']),
                     FrierenTimer03Acquire=lambda:None,FrierenTimer03Release=lambda:None,
                     GearTimer05Acquire=lambda:None,GearTimer05Release=lambda:None,
                     PauseTimer=lambda *_:None,TimerStart=lambda *_:None,FrierenTimer03=None,FrierenTimer03Callback=None,
@@ -382,17 +386,75 @@ class HeroBalanceFollowup(unittest.TestCase):
         self.assertTrue(available[0,g['FrierenQ_ID']])
         self.assertFalse(available[0,g['FrierenQ3_ID']])
 
+    def test_mahoraga_leap_replaces_e2_until_its_own_window_ends(self):
+        hero_source = source('Heroes/Mahoraga.j')
+        helpers = hero_source[hero_source.index('    private function MahoragaE_SwapId'):
+                              hero_source.index('    private struct MahoragaSpells_Q')]
+        shared = source('Systems/Systems2.j')
+        timer = shared[shared.index('    private struct KS_SpellTimer'):
+                       shared.index('    private struct KS_UnitColor')]
+        for leap, other_leap, duration in (('A0CJ', 'A16B', 0.84), ('A16B', 'A0CJ', 3.0)):
+            with self.subTest(leap=leap):
+                vm = JassState(helpers + timer)
+                vm.structs['KS_SpellTimer'].statics.update(MUI_6=-1, m_6={})
+                hero, target = vm.unit(owner=0), vm.unit(owner=1)
+                hero.hero_level = 25
+                for ability in ('A0CH', 'A0CI', other_leap):
+                    vm.add_ability(hero, ability)
+                available = {ability: True for ability in hero.abilities}
+                state = {(id(hero), 'cooldown owner'): other_leap}
+                cooldowns = {other_leap: 4.25}
+                adaptation_stacks = {id(target): 5}
+                vm.g.update(
+                    hs=state, MahoragaE_ID='A0CH', MahoragaE2_ID='A0CI',
+                    MahoragaE3_ID='A0CJ', MahoragaGE2_ID='A16B', MahoragaE2_TimeSwap=3.0,
+                    SH_Mahoraga_MAHORAGAE_ID='A0CH', SH_E3_TARGET='target', SH_E3_CAPTURED='captured',
+                    SH_E3_COOLDOWN_OWNER='cooldown owner',
+                    MahoragaE3_RequiredStacks=6, MahoragaT_GetStacks=lambda unit: adaptation_stacks.get(id(unit), 0),
+                    BlzGetUnitAbilityCooldownRemaining=lambda _, ability: cooldowns.get(ability, 0),
+                    BlzEndUnitAbilityCooldown=lambda _, ability: cooldowns.pop(ability, None),
+                    BlzStartUnitAbilityCooldown=lambda _, ability, cd: cooldowns.update({ability: cd}),
+                    SpellBool=lambda _: False,  # The target gained Avul after being hit.
+                    HaveSavedHandle=lambda table, key, child: (key, child) in table,
+                    SaveUnitHandle=lambda table, key, child, unit: table.update({(key, child): unit}),
+                    SetPlayerAbilityAvailable=lambda _, ability, enabled: available.update({ability: enabled}),
+                    SwapAbility=lambda c, window, new, old: vm.run('SpellTimer_Timer_Start', (c, window, new, old, 0)),
+                    GearTimer05Acquire=lambda: None, GearTimer05Release=lambda: None,
+                    UnitMakeAbilityPermanent=lambda *_: None, SetUnitAbilityLevel=lambda *_: None,
+                    MyFrame=lambda *_: None, GetUnitCurrentOrder=lambda _: 0, OrderId=lambda _: 1,
+                    BlzGetAbilityStringLevelField=lambda *_: 'unused', ABILITY_SLF_BASE_ORDER_ID_NCL6=0,
+                )
+                vm.run('MahoragaE2_Offer', (hero,))
+                for _ in range(50):
+                    vm.run('LoopSpellTimer')
+                vm.run('MahoragaE3_Offer', (hero, target, leap, duration))
+                self.assertEqual(cooldowns, {other_leap: 4.25})
+                self.assertNotIn((id(hero), 'target'), state)
+                adaptation_stacks[id(target)] = 6
+                vm.run('MahoragaE3_Offer', (hero, target, leap, duration))
+                self.assertEqual(cooldowns, {leap: 4.25})
+                self.assertEqual(state[id(hero), 'cooldown owner'], leap)
+                vm.run('MahoragaE2_Offer', (hero,))
+                for _ in range(12):
+                    vm.run('LoopSpellTimer')
+                self.assertIs(state[id(hero), 'target'], target)
+                self.assertEqual(vm.run('MahoragaE_SwapId', (hero,)), leap)
+                self.assertEqual({ability for ability, enabled in available.items() if enabled}, {leap})
+                for _ in range(60):
+                    vm.run('LoopSpellTimer')
+                self.assertEqual({ability for ability, enabled in available.items() if enabled}, {'A0CH'})
+                vm.run('MahoragaE2_Offer', (hero,))
+                self.assertTrue(available['A0CI'])
+
     def test_frieren_tw_range_speed_hit_limit_and_cleanup(self):
         vm,hero,available=self.frieren_fixture();g=vm.g
-        # The evaluator represents JASS integer struct ids as Python objects.
-        key=lambda k:k if isinstance(k,(str,int)) else id(k)
-        g.update(LoadInteger=lambda h,k,c:h.get((key(k),c),0),SaveInteger=lambda h,k,c,v:h.update({(key(k),c):v}),
-                 FlushChildHashtable=lambda h,k:vm.flush(h,key(k)))
-        enemy=vm.unit(owner=1);friend=vm.unit(owner=0);hits=[]
-        g['dmgmag']=lambda c,u,d:hits.append((u,d))
+        enemy=vm.unit(owner=1);friend=vm.unit(owner=0);hits=[];times=[]
+        def record_hit(c,u,d):
+            hits.append((u,d));times.append(data.r)
+        g['dmgmag']=record_hit
         for cast in range(2):
             before=len(hits)
-            vm.run('FrierenW2_Start',(hero,hero,10000.,0.,False))
+            vm.run('FrierenW2_Start',(hero,10000.,0.,None))
             data=vm.structs['FrierenSpells_W2'].m_FrierenW2[0]
             self.assertEqual((10000.,0.), (data.x,data.y))
             for _ in range(150):
@@ -401,17 +463,18 @@ class HeroBalanceFollowup(unittest.TestCase):
                 vm.run('Loop_FrierenW2')
                 self.assertLessEqual(data.travelled,g['FrierenW2_Range'])
             self.assertFalse(data.alive)
-            self.assertEqual(5,len(hits)-before)
+            self.assertEqual(2,len(hits)-before)
             self.assertTrue(all(u is enemy for u,d in hits))
-            self.assertTrue(all(d==202.5 for u,d in hits))
+            self.assertAlmostEqual(202.5,hits[before][1])
+            self.assertAlmostEqual(141.75,hits[before+1][1])
+            self.assertGreaterEqual(times[before+1]-times[before]+0.001,2.0)
             self.assertFalse(g['FrierenW2_Hits'])
 
     def test_frieren_native_targeting_and_current_scripted_travel_limits(self):
         obj=json.loads((ROOT/'object-data/abilities.json').read_text(encoding='utf-8-sig'))
         vm,_,_=self.frieren_fixture()
-        self.assertEqual(1800.,vm.g['FrierenW2_Range']);self.assertEqual(2200.,vm.g['FrierenT2_Range'])
-        # Native point targeting remains 2000; TW's scripted travel is capped at 1800.
-        self.assertEqual(2000.,obj['A0GO']['cast_range level 1'])
+        self.assertEqual(1600.,vm.g['FrierenW2_Range']);self.assertEqual(2200.,vm.g['FrierenT2_Range'])
+        self.assertEqual(1600.,obj['A0GO']['cast_range level 1'])
         self.assertEqual(2200.,obj['A0GT']['cast_range level 1'])
         builder=source('WOS_Start/UniversalTooltips.j')
         self.assertIn('return FrierenW2_Range',builder)
@@ -470,7 +533,7 @@ class HeroBalanceFollowup(unittest.TestCase):
                     AR_Hero=defaultdict(lambda:None,{0:hero}),AR_Effect={0:'ring'},AR_Visible=-1,AR_Scale=0.,AR_LastX=0.,AR_LastY=0.,AR_Ground='ground',
                     GetLocalPlayer=lambda:0,Player=lambda p:p,IsUnitHidden=lambda _:False,IsUnitType=lambda *_:False,
                     WUI_RangePreviewBlocked=lambda:False,MilimT2_ID='finisher',MilimT2_BeamRange=2700.,
-                    AAUniversalTooltips_GetPreviewRadius=lambda *_:2700.,AAUniversalTooltips_GetPreviewCastRange=lambda *_:2700.,AR_Outer={0:'outer'},AR_OuterScale=0.,AR_MAX_RADIUS=4000.,
+                    AAUniversalTooltips_GetCachedPreviewRadius=lambda *_:2700.,AAUniversalTooltips_GetCachedPreviewCastRange=lambda *_:2700.,AR_Outer={0:'outer'},AR_OuterScale=0.,AR_MAX_RADIUS=4000.,
                     MoveLocation=lambda *_:None,GetLocationZ=lambda _:0.,
                     BlzSetSpecialEffectPosition=lambda *_:None,
                     BlzSetSpecialEffectScale=lambda e,s:scale.append(s),BlzSetSpecialEffectAlpha=lambda e,a:visible.append(a))

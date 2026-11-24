@@ -1,5 +1,6 @@
 """Execute Return by Death's deadline, positive-buff dispel and cleanup paths."""
 from pathlib import Path
+from types import SimpleNamespace
 import json
 import re
 import unittest
@@ -17,6 +18,8 @@ class ReturnByDeath(unittest.TestCase):
         struct = re.search(r'    private struct ItemsAnimeEffect\b.*?    endstruct', source, re.S)[0]
         funcs = '\n'.join(re.search(r'    private function '+name+r' takes.*?    endfunction', source, re.S)[0]
                           for name in ('ReturnStart', 'KairosekiStart'))
+        gear = (ROOT/'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
+        funcs += '\n' + re.search(r'function GearStripPositiveBuffs takes.*?endfunction', gear, re.S)[0]
         # Expand vJASS's implicit instance-member syntax for the native-mock interpreter.
         vm = JassState(re.sub(r'(?<![\w.\]])\.(?=[A-Za-z_])', 'this.', struct+'\n'+funcs))
         ns = vm.structs['ItemsAnimeEffect']
@@ -31,7 +34,10 @@ class ReturnByDeath(unittest.TestCase):
                     BuffUnit01=lambda c, u, *_: vm.add_ability(u, 'return buff'),
                     MyFrameBuffSlot=lambda *_: None, MakeSound=lambda *_: None,
                     SpellBool=lambda *_: True, ItemsAnime_Curse=lambda *_: None,
-                    DebuffImmune_Start=lambda *_: 0)
+                    SH_NAOFUMI_SHIELD='naofumi', Kairoseki_Curse_ID=15, TurboNekoEvolved_Buff_ID=16,
+                    ItemsSpells_TurboNeko=SimpleNamespace(Interrupt=lambda *_:None),
+                    BuffClear=lambda *_: None, DamageMark_Start=lambda *_: None, DamageMark_Stop=lambda *_: 0.0,
+                    ReturnByDeath_HealTaken=40., SetHpCurrent2=lambda *_: None)
         moves = []
 
         def move(u, x, y):
@@ -68,7 +74,7 @@ class ReturnByDeath(unittest.TestCase):
                 vm.run('ReturnStart', (u,))
                 enemy = vm.unit(owner=1)
                 vm.elapsed = dispel_at
-                vm.run('KairosekiStart', (enemy, u))
+                vm.run('KairosekiStart', (enemy, u, False))
                 vm.run('Tick')
                 self.assertEqual(0, ns.count)
                 self.assertFalse(vm.effects)

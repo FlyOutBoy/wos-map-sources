@@ -84,6 +84,10 @@ library NatsuSpells uses GearSystems
         real NatsuQ_Range = 1300 // base breath
         real NatsuQ_Range2 = 2400
         real NatsuQ_Range3 = 4800
+        // Cast (prepare) times, multiples of 0.03: base / Raienryuu (G) / enhanced roar after G.
+        real NatsuQ_Prepare = 0.39 // was 0.63
+        real NatsuQ_PrepareG = 0.63 // was 1.02
+        real NatsuQ_PrepareRoar = 1.5 // was 2.4
 //---------------W ability-----------------------------------------------------
         integer NatsuW_ID = 'A00F'
         real NatsuW_DamageAgiBase = 1 // base number x Agi damage for 1 level
@@ -234,6 +238,13 @@ library NatsuSpells uses GearSystems
                                     call GroupAddUnit(g2, u)
                                     call DamageSource('A00E')
                                     call dmgmag(c, u, dmg)
+                                    // 22.11: Q applies an element like E (fire, lightning in Raienryuu).
+                                    call DamageSource('A00E')
+                                    if k2 == 0 then
+                                        call ErzaPassive(c, u, 1)
+                                    else
+                                        call ErzaPassive(c, u, 5)
+                                    endif
                                 endif
                                 call GroupRemoveUnit( g , u )
                             endloop
@@ -307,6 +318,13 @@ library NatsuSpells uses GearSystems
                                     call GroupAddUnit(g2, u)
                                     call DamageSource('A00E')
                                     call dmgmag(c, u, dmg)
+                                    // 22.11: Q applies an element like E (fire, lightning in Raienryuu).
+                                    call DamageSource('A00E')
+                                    if k2 == 0 then
+                                        call ErzaPassive(c, u, 1)
+                                    else
+                                        call ErzaPassive(c, u, 5)
+                                    endif
                                 endif
                                 call GroupRemoveUnit( g , u )
                             endloop
@@ -385,6 +403,13 @@ library NatsuSpells uses GearSystems
                                     call GroupAddUnit(g2, u)
                                     call DamageSource('A00E')
                                     call dmgmag(c, u, dmg)
+                                    // 22.11: Q applies an element like E (fire, lightning in Raienryuu).
+                                    call DamageSource('A00E')
+                                    if k2 == 0 then
+                                        call ErzaPassive(c, u, 1)
+                                    else
+                                        call ErzaPassive(c, u, 5)
+                                    endif
                                 endif
                                 call GroupRemoveUnit( g , u )
                             endloop
@@ -446,25 +471,26 @@ library NatsuSpells uses GearSystems
             set aoe = NatsuQ_DamageAoe
             set dmg = GetHeroAgi( c , true) * ( NatsuQ_DamageAgiBase + ( NatsuQ_DamageAgiStep * ( GetUnitAbilityLevel( c , NatsuQ_ID) - 1 ) ) )
             set dmg = dmg + NatsuQ_Damage2StaticBase + ( NatsuQ_Damage2StaticStep * ( GetUnitAbilityLevel( c , NatsuQ_ID) - 1 ) )
+            // 22.11: faster casts (were 2.4 / 1.02 / 0.63 sec); animation scaled by the same factor.
             if k2 == 2 then
-                set r_prepare = 2.4
+                set r_prepare = NatsuQ_PrepareRoar
                 set aoe = NatsuQ_DamageAoe + 175
                 call DebugUnit(c)
                 call MakeSound("war3mapimported\\Hero_Natsu_GQ")
-                call SetUnitTimeScale( c , 0.135)
+                call SetUnitTimeScale( c , 0.135 * 2.4 / NatsuQ_PrepareRoar)
                 set dmg = dmg + GetHeroAgi(c, true) * NatsuGQ2_DamageAgiBonus
                 call MyRemoveEff(EffectSpawnScale("war3mapImported\\wos_yellowspark.mdl", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 1, 0.5, 200, 0.51, 0.5, 2), r_prepare + 0.39)
                 call EffectSpawn2("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_1.mdl", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 1, 0.35, 1, r_prepare + 0.39)
             elseif k2 == 1 then
                 set dmg = dmg + GetHeroAgi(c, true) * NatsuGQ_DamageAgiBonus
-                set r_prepare = 1.02
+                set r_prepare = NatsuQ_PrepareG
                 set aoe = NatsuQ_DamageAoe + 150
                 call MakeSound("war3mapimported\\Hero_Natsu_GQ_01")
-                call SetUnitTimeScale( c , 0.5)
+                call SetUnitTimeScale( c , 0.5 * 1.02 / NatsuQ_PrepareG)
             elseif k2 == 0 then
-                set r_prepare = 0.63
+                set r_prepare = NatsuQ_Prepare
                 call MakeSound("war3mapimported\\Hero_Natsu_Q")
-                call SetUnitTimeScale( c , 1)
+                call SetUnitTimeScale( c , 0.63 / NatsuQ_Prepare)
             endif
             set rmax = r_prepare + 1.5
             call SetUnitFacing( c , a * bj_RADTODEG)
@@ -598,6 +624,8 @@ library NatsuSpells uses GearSystems
         real dmg
         real aoe
         real move
+        real projectileX
+        real projectileY
         real r
         effect e
         effect e2
@@ -609,6 +637,8 @@ library NatsuSpells uses GearSystems
             local integer this
             local integer i = 0
             local real kk = 72
+            local real nextX
+            local real nextY
             loop
                 exitwhen i > MUI_NatsuE
                 set this = m_NatsuE[i]
@@ -639,10 +669,12 @@ library NatsuSpells uses GearSystems
                     if r == 0.69 then
                         call DestroyEffect(e3)
                         call DestroyEffect(e4)
+                        set projectileX = GetUnitX(c)
+                        set projectileY = GetUnitY(c)
                         if k2 == 1 then
-                            set e2 = EffectSpawn("war3mapImported\\wos_lb_hg2-E12B5.mdl", GetUnitX(c), GetUnitY(c), 1, 1, 2.15, GetUnitFlyHeight(c) + 250)
+                            set e2 = EffectSpawn("war3mapImported\\wos_lb_hg2-E12B5.mdl", projectileX, projectileY, 1, 1, 2.15, GetUnitFlyHeight(c) + 250)
                         endif
-                        set e = EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_3.mdx", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1, 0.6, GetUnitFlyHeight(c) + 250)
+                        set e = EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_3.mdx", projectileX, projectileY, a * bj_RADTODEG, 1, 0.6, GetUnitFlyHeight(c) + 250)
                     endif
                     if r == 0.9 then
                         set move = SR3(c, x, y)
@@ -663,23 +695,28 @@ library NatsuSpells uses GearSystems
                         call HeightSet(c, 0.33, 0)
                     endif
                     if r >= 1.02 and r <= 1.5 then
-                        call MoveEff(e, move, a)
-                        set r7 = r7 - fly
-                        if k2 == 1 then
-                            call MoveEff(e2, move, a)
-                            call BlzSetSpecialEffectHeight(e2, r7)
+                        // Vision and impact use the simulated position on every client.
+                        set nextX = projectileX + move * Cos(a)
+                        set nextY = projectileY + move * Sin(a)
+                        if PathableCheck(nextX, nextY) then
+                            set projectileX = nextX
+                            set projectileY = nextY
                         endif
-                        call BlzSetSpecialEffectHeight(e, r7)
-                        if r5>0.03 then 
-                        set r5 = 0
-                        call VisionTimed(GetOwningPlayer(c),GetEffX(e),GetEffY(e),aoe,1.5)
+                        set r7 = r7 - fly
+                        call BlzSetSpecialEffectPosition(e, projectileX, projectileY, r7)
+                        if k2 == 1 then
+                            call BlzSetSpecialEffectPosition(e2, projectileX, projectileY, r7)
+                        endif
+                        if r5 > 0.03 then
+                            set r5 = 0
+                            call VisionTimed(GetOwningPlayer(c), projectileX, projectileY, aoe, 1.5)
                         else
-                        set r5 = r5 + 0.03
+                            set r5 = r5 + 0.03
                         endif
                     endif
                     if r == 1.5 then
-                        set x = GetEffX(e)
-                        set y = GetEffY(e)
+                        set x = projectileX
+                        set y = projectileY
                         set r3 = 10
                         call VisionTimed(GetOwningPlayer(c),x,y,aoe*2.5,3)
                         if k2 == 1 then

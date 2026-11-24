@@ -35,7 +35,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         integer AkainuW_Slow = 20
         integer AkainuW_Duration = 1
         real AkainuW_MaxDuration = 2.10
-        real AkainuW_CastTime = 0.15
+        real AkainuW_CastTime = 0.24
         boolean AkainuW_IsInvul = false
         real AkainuW_DecorFlightDamage = 20.00
         real AkainuW_DecorImpactDamage = 50.00

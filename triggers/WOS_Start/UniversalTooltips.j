@@ -209,6 +209,8 @@ library AAUniversalTooltips initializer Init requires GearSystems, TooltipBuilde
             return "|cffffcc00Applies:|r Water debuff|n"
         elseif elem == 3 then
             return "|cffffcc00Applies:|r Electro debuff|n"
+        elseif elem == 12 then
+            return "|cffffcc00Applies:|r Dendro debuff|n"
         endif
         return ""
     endfunction
@@ -1697,6 +1699,17 @@ endfunction
         if data.fixedReach > 0.0 then
             return data.fixedReach
         endif
+        // Starrk G: the current "no allies within" area (1000/800/600 by level, as StarrkG_Aoe).
+        if abilId == StarrkG_ID then
+            if GetHeroLevel(hero) >= 35 then
+                return StarkG_Aoe35
+            elseif GetHeroLevel(hero) >= 25 then
+                return StarkG_Aoe25
+            elseif GetHeroLevel(hero) >= 12 then
+                return StarkG_Aoe12
+            endif
+            return 0.0
+        endif
         set ab = BlzGetUnitAbility(hero, abilId)
         if ab != null then
             // Channel target mode comes from the exported object data. Heroes
@@ -1753,6 +1766,21 @@ endfunction
         endif
         set ab = null
         return range
+    endfunction
+
+    // Local hover readers use numbers already computed by the shared tooltip refresh.
+    public function GetCachedPreviewRadius takes unit hero, integer abilId returns real
+        if HT_DATA != null and GetUnitAbilityLevel(hero, abilId) > 0 then
+            return LoadReal(HT_DATA, GetHandleId(hero), abilId + 5000000)
+        endif
+        return 0.0
+    endfunction
+
+    public function GetCachedPreviewCastRange takes unit hero, integer abilId returns real
+        if HT_DATA != null and GetUnitAbilityLevel(hero, abilId) > 0 then
+            return LoadReal(HT_DATA, GetHandleId(hero), abilId + 7000000)
+        endif
+        return 0.0
     endfunction
 
     // Tooltip Range: click range, then the actual reach (travel, offsets, area) in brackets.
@@ -1890,6 +1918,8 @@ endif
         
         set previewRadius = GetPreviewRadius(hero, abilId)
         set clickRange = GetPreviewCastRange(hero, abilId)
+        call SaveReal(HT_DATA, heroHandle, abilId + 5000000, previewRadius)
+        call SaveReal(HT_DATA, heroHandle, abilId + 7000000, clickRange)
         // The text shows formulas, not live damage: the hero stat only matters for <V1>/<V2>.
         // Keying on it rebuilt every tooltip (char-by-char filters) on each buff/stack change.
         if data.bMult1 != 0.0 or data.bMult2 != 0.0 then
@@ -2119,17 +2149,8 @@ endif
     endfunction
 
     private function OnHeroEvent takes nothing returns nothing
-        local unit u = GetTriggerUnit()
-        local integer pid = GetPlayerId(GetOwningPlayer(u))
         call FlushHeroSkillChanges()
-        // Re-selecting an already watched hero (F1, held F1 auto-repeat, clicks) changes no
-        // tooltip input: level/skill/item/spell events and the5-second poll refresh real changes.
-        if GetTriggerEventId() == EVENT_PLAYER_UNIT_SELECTED and pid >= 0 and pid <= 11 and WATCHED_HERO[pid] == u then
-            set u = null
-            return
-        endif
-        call RequestHeroTooltipUpdate(u)
-        set u = null
+        call RequestHeroTooltipUpdate(GetTriggerUnit())
     endfunction
 
     // Shared5-second poll (item/level/form changes still update immediately): refresh tooltip text even if only a dynamic
@@ -2175,7 +2196,10 @@ endif
         call FlushHeroSkillChanges()
         loop
             exitwhen i > 11
-            set u = WATCHED_HERO[i]
+            set u = Hero[i]
+            if u == null then
+                set u = WATCHED_HERO[i]
+            endif
 
             if u != null and GetUnitTypeId(u) != 0 then
                 set rangeChanged = CheckAndSaveRangeState(u)
@@ -2197,7 +2221,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_002_CrocodileW_ID takes nothing returns nothing
-        call SpellData.createSimple(CrocodileW_ID, 5, 1, 2, CrocodileW_DamageAgi, 0.0, T_Dur("Cast Time", CrocodileW_CastTime) + T_PropS("Radius", I2S(R2I(CrocodileW_AoeBase)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 2)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 3)) + " / " + I2S(R2I(CrocodileW_Aoe))) + T_Dur("Duration", CrocodileW_Duration) + T_Prop("Hits", I2R(CrocodileW_Hits)) + T_Slow(I2R(CrocodileW_Slow), CrocodileW_Duration) + T_Prop("Max Passive Mana Burns", I2R(CrocodileW_ManaBurnHits)) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("Q Combo", FormatReal(CrocodileW_ComboStunEarly) + " sec stun and a partial pull; Agility x " + FormatReal(CrocodileW_ComboDamageAgi) + " physical damage from Q Lv. " + I2S(CrocodileW_ComboDamageQLevel) + ".") + T_Bonus("Hero Lv. " + I2S(CrocodileW_ComboFullLevel), "Q Combo stun " + FormatReal(CrocodileW_ComboStun) + " sec and pulls enemies up to " + I2S(R2I(CrocodileW_ComboPullRangeFactor * 100)) + "% of the way to the center.") + T_Bonus("R Combo", "Extends both abilities by " + FormatReal(CrocodileWR_DurationBonus) + " sec.") + T_Bonus("Hero Lv. 35", "Cast pause is halved. Applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.")).setPreviewChannel().setPreviewDirected().setDecor("20")
+        call SpellData.createSimple(CrocodileW_ID, 5, 1, 2, CrocodileW_DamageAgi, 0.0, T_Dur("Cast Time", CrocodileW_CastTime) + T_Dur("Zone Activation", CrocodileW_BaseActivationTime + CrocodileW_ExtraActivationTime) + T_PropS("Radius", I2S(R2I(CrocodileW_AoeBase)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 2)) + " / " + I2S(R2I(CrocodileW_AoeBase + CrocodileW_AoeStep * 3)) + " / " + I2S(R2I(CrocodileW_Aoe))) + T_Dur("Duration", CrocodileW_Duration) + T_Prop("Hits", I2R(CrocodileW_Hits)) + T_Slow(I2R(CrocodileW_Slow), CrocodileW_Duration) + T_Prop("Max Passive Mana Burns", I2R(CrocodileW_ManaBurnHits)) + T_Dur("Ground Sand", CrocodileSand_GroundDuration) + T_PropS("Ground Sand Slow", FormatInt(CrocodileSand_Slow) + "% / " + FormatInt(CrocodileSand_SlowLevel25) + "% / " + FormatInt(CrocodileSand_SlowLevel35) + "% at Hero Lv. 1 / " + FormatInt(CrocodileSand_SecondSlowHeroLevel) + " / " + FormatInt(CrocodileSand_ThirdSlowHeroLevel) + "; applies to all ground sand"), T_Bonus("Q Combo", FormatReal(CrocodileW_ComboStunEarly) + " sec stun and a partial pull; Agility x " + FormatReal(CrocodileW_ComboDamageAgi) + " physical damage from Q Lv. " + I2S(CrocodileW_ComboDamageQLevel) + ".") + T_Bonus("Hero Lv. " + I2S(CrocodileW_ComboFullLevel), "Q Combo stun " + FormatReal(CrocodileW_ComboStun) + " sec and pulls enemies up to " + I2S(R2I(CrocodileW_ComboPullRangeFactor * 100)) + "% of the way to the center.") + T_Bonus("R Combo", "Extends both abilities by " + FormatReal(CrocodileWR_DurationBonus) + " sec.") + T_Bonus("Hero Lv. 35", "Cast pause is halved. Zone activates after " + FormatReal(CrocodileW_BaseActivationTime) + " sec. Applies Q's 5 sec sand mark; marked enemies leave ground sand as they move.")).setPreviewChannel().setPreviewDirected().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_003_CrocodileE_ID takes nothing returns nothing
@@ -2287,7 +2311,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_021_AinzT_ID takes nothing returns nothing
-        call SpellData.createUtility(AinzT_ID, 1, T_Dur("Chant Duration", AinzT_Duration) + T_Dur("T Mode Duration", AinzT_AddDuration) + T_Rad(AinzT_DamageAoe) + T_PropS("All Resistances Reduction", "-" + FormatInt(AinzT_ResistReduce) + "%") + T_PropS("Cooldown Reduction", "10 sec"), T_Bonus("Empowerment", "Instantly cuts remaining basic cooldowns by 10 sec and transforms Q, W, E, R into Super-Tier spells") + T_Bonus("Death Toll", "After 12 sec chant, shreds enemy resistances in a massive area for " + FormatInt(AinzT_AddDuration) + " sec")).setDecor(T_Decor(AinzT_DecorDamage)).setPreviewChannel().addMech(T_PropS("Iframe", "0.51 sec (on chant completion)"))
+        call SpellData.createUtility(AinzT_ID, 1, T_Dur("Chant Duration", AinzT_Duration) + T_Dur("T Mode Duration", AinzT_AddDuration) + T_Rad(AinzT_DamageAoe) + T_PropS("All Resistances Reduction", "-" + FormatInt(AinzT_ResistReduce) + "%") + T_Dur("Cooldown Reduction", AinzT_ReduceCd), T_Bonus("Empowerment", "Super-Tier Q, W, E and R inherit the remaining cooldowns, reduced by " + FormatReal(AinzT_ReduceCd) + " sec") + T_Bonus("Death Toll", "After 12 sec chant, shreds enemy resistances in a massive area for " + FormatInt(AinzT_AddDuration) + " sec")).setDecor(T_Decor(AinzT_DecorDamage)).setPreviewChannel().addMech(T_PropS("Iframe", "0.51 sec (on chant completion)"))
     endfunction
 
     function WOS_UTB_Init_022_AinzF_ID takes nothing returns nothing
@@ -2325,7 +2349,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_030_AinzE3_ID takes nothing returns nothing
-        call SpellData.create(AinzE3_ID, 5, 2, 3, AinzTE_DamageIntBase, 0.0, 0.0, 0.0, T_Rad(AinzTE_DamageAoe) + T_DurAuto(AinzTE_Duration, AinzTE_IsInvul) + T_Prop("Pulses", AinzTE_PulseCount) + T_Prop("Pull Range", AinzTE_PullMaxRange), T_Bonus("Form", "|cff00BFFFT Mode: Black Hole|r")).setDecor(T_Decor(AinzTE_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(AinzE3_ID, 5, 2, 3, AinzTE_DamageIntBase, 0.0, 0.0, 0.0, T_Rad(AinzTE_DamageAoe) + T_Cast(AinzTE_CastTime) + T_DurAuto(AinzTE_Duration, AinzTE_IsInvul) + T_Prop("Pulses", AinzTE_PulseCount) + T_Prop("Pull Range", AinzTE_PullMaxRange), T_Bonus("Form", "|cff00BFFFT Mode: Black Hole|r")).setDecor(T_Decor(AinzTE_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_031_AinzR2_ID takes nothing returns nothing
@@ -2364,7 +2388,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_037_LaxusR_ID takes nothing returns nothing
-        call SpellData.create(LaxusR_ID, 5, 2, 1, LaxusR_DamageStrBase, LaxusR_DamageStrStep, LaxusR_Damage2StaticBase, LaxusR_Damage2StaticStep, T_RadExp(LaxusR_DamageAoe, LaxusR_DamageAoe2) + T_CastAuto(LaxusR_CastTime, LaxusR_IsInvul) + T_Stun(LaxusR_Stun), T_Bonus("Electrified Target", "+" + FormatInt(LaxusR_DamageBonus) + "% Damage against targets with Electro debuff") + T_Bonus("Synergy (Natsu)", "Targeting ally Natsu (Lv. 25+) awakens his Raienryuu Mode for 20 sec (60 sec CD)") + T_Bonus("Dragon Slayer Mode", "Deals +Str x " + FormatReal(LaxusGR_DamageStrBonus) + " damage and applies Electro debuff") + T_Bonus("Red Lightning Mode (Lv. 35)", "Deals additional +Str x " + FormatReal(LaxusGR_DamageStrBonus2) + " damage (+Str x 2.0 total bonus)")).setDecor(T_DecorExp(LaxusR_DecorDamage, LaxusR_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(LaxusR_ID, 5, 2, 1, LaxusR_DamageStrBase, LaxusR_DamageStrStep, LaxusR_Damage2StaticBase, LaxusR_Damage2StaticStep, T_RadExp(LaxusR_DamageAoe, LaxusR_DamageAoe2) + T_CastAuto(LaxusR_CastTime, LaxusR_IsInvul) + T_Stun(LaxusR_Stun), T_Bonus("Splash Damage", FormatReal(LaxusR_SplashFactor * 100.0) + "% to secondary enemies") + T_Bonus("Electrified Target", "+" + FormatInt(LaxusR_DamageBonus) + "% Damage against targets with Electro debuff") + T_Bonus("Synergy (Natsu)", "Targeting ally Natsu (Lv. 25+) awakens his Raienryuu Mode for 20 sec (60 sec CD)") + T_Bonus("Dragon Slayer Mode", "Deals +Str x " + FormatReal(LaxusGR_DamageStrBonus) + " damage and applies Electro debuff") + T_Bonus("Red Lightning Mode (Lv. 35)", "Deals additional +Str x " + FormatReal(LaxusGR_DamageStrBonus2) + " damage (+Str x 2.0 total bonus)")).setDecor(T_DecorExp(LaxusR_DecorDamage, LaxusR_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_038_LaxusT_ID takes nothing returns nothing
@@ -2386,7 +2410,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_042_LaxusW2_ID takes nothing returns nothing
-        call SpellData.create(LaxusW2_ID, 1, 1, 1, LaxusW2_DamageStrBase, 0.0, 0.0, 0.0, T_Rad(LaxusW2_DamageAoe) + T_CastAuto(LaxusW2_CastTime, LaxusW2_IsInvul) + T_Stun(LaxusW2_Stun), T_Bonus("Combo Activation", "Available for 3 sec after landing Lightning Dragon Jaw (W)") + T_Bonus("Dragon Slayer Mode", "Applies Electro debuff") + T_Bonus("Red Lightning Mode (Lv. 35)", "Both strikes deal additional +Str x " + FormatReal(LaxusGW2_DamageStrBonus2) + " damage")).setSecondDamage(2, "Mag. Damage (Explosion):", 1, LaxusW2_DamageStrBase2, 0.0, 0.0, 0.0).setDecor(T_Decor(LaxusW2_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(LaxusW2_ID, 1, 1, 1, LaxusW2_DamageStrBase, 0.0, 0.0, 0.0, T_Rad(LaxusW2_DamageAoe) + T_CastAuto(LaxusW2_CastTime, LaxusW2_IsInvul) + T_Stun(LaxusW2_Stun), T_Bonus("Combo Activation", "Available for 3 sec after landing Lightning Dragon Jaw (W)") + T_Bonus("Dragon Slayer Mode", "Applies Electro debuff") + T_Bonus("Red Lightning Mode (Lv. 35)", "Both strikes deal additional +Str x " + FormatReal(LaxusGW2_DamageStrBonus2) + " damage")).setSecondDamage(2, "Mag. Damage (Primary target):", 1, LaxusW2_DamageStrBase2, 0.0, 0.0, 0.0).setDecor(T_Decor(LaxusW2_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_043_LaxusQ2_ID takes nothing returns nothing
@@ -2400,7 +2424,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_045_LaxusW2_ID takes nothing returns nothing
-        call SpellData.createAlt(LaxusW2_ID, 1, 1, 1, 1, LaxusW2_DamageStrBase, 0.0, 0.0, 0.0, T_Rad(LaxusW2_DamageAoe) + T_CastAuto(LaxusW2_CastTime, LaxusW2_IsInvul) + T_Element(LaxusW2_Debuff) + T_Stun(LaxusW2_Stun), T_Bonus("Form", "|cff9933ffDragon Slayer Mode|r") + T_Bonus("Red Lightning Mode (Lv. 35)", "Both strikes deal additional +Str x " + FormatReal(LaxusGW2_DamageStrBonus2) + " damage")).setSecondDamage(2, "Mag. Damage (Explosion):", 1, LaxusW2_DamageStrBase2, 0.0, 0.0, 0.0).setDecor(T_Decor(LaxusW2_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(LaxusW2_ID, 1, 1, 1, 1, LaxusW2_DamageStrBase, 0.0, 0.0, 0.0, T_Rad(LaxusW2_DamageAoe) + T_CastAuto(LaxusW2_CastTime, LaxusW2_IsInvul) + T_Element(LaxusW2_Debuff) + T_Stun(LaxusW2_Stun), T_Bonus("Form", "|cff9933ffDragon Slayer Mode|r") + T_Bonus("Red Lightning Mode (Lv. 35)", "Both strikes deal additional +Str x " + FormatReal(LaxusGW2_DamageStrBonus2) + " damage")).setSecondDamage(2, "Mag. Damage (Primary target):", 1, LaxusW2_DamageStrBase2, 0.0, 0.0, 0.0).setDecor(T_Decor(LaxusW2_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_046_LaxusE_ID takes nothing returns nothing
@@ -2408,7 +2432,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_047_LaxusR_ID takes nothing returns nothing
-        call SpellData.createAlt(LaxusR_ID, 1, 5, 2, 1, LaxusR_DamageStrBase + LaxusGR_DamageStrBonus, LaxusR_DamageStrStep, LaxusR_Damage2StaticBase, LaxusR_Damage2StaticStep, T_RadExp(LaxusR_DamageAoe, LaxusR_DamageAoe2) + T_CastAuto(LaxusR_CastTime, LaxusR_IsInvul) + T_Element(3) + T_Stun(LaxusR_Stun), T_Bonus("Form", "|cff9933ffDragon Slayer Mode|r") + T_Bonus("Electrified Target", "+" + FormatInt(LaxusR_DamageBonus) + "% Damage against targets with Electro debuff") + T_Bonus("Red Lightning Mode (Lv. 35)", "Deals additional +Str x " + FormatReal(LaxusGR_DamageStrBonus2) + " damage")).setDecor(T_DecorExp(LaxusR_DecorDamage, LaxusR_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(LaxusR_ID, 1, 5, 2, 1, LaxusR_DamageStrBase + LaxusGR_DamageStrBonus, LaxusR_DamageStrStep, LaxusR_Damage2StaticBase, LaxusR_Damage2StaticStep, T_RadExp(LaxusR_DamageAoe, LaxusR_DamageAoe2) + T_CastAuto(LaxusR_CastTime, LaxusR_IsInvul) + T_Element(3) + T_Stun(LaxusR_Stun), T_Bonus("Form", "|cff9933ffDragon Slayer Mode|r") + T_Bonus("Splash Damage", FormatReal(LaxusR_SplashFactor * 100.0) + "% to secondary enemies") + T_Bonus("Electrified Target", "+" + FormatInt(LaxusR_DamageBonus) + "% Damage against targets with Electro debuff") + T_Bonus("Red Lightning Mode (Lv. 35)", "Deals additional +Str x " + FormatReal(LaxusGR_DamageStrBonus2) + " damage")).setDecor(T_DecorExp(LaxusR_DecorDamage, LaxusR_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_048_LaxusF_ID takes nothing returns nothing
@@ -2418,7 +2442,7 @@ endif
     function WOS_UTB_Init_049_LaxusQ2_ID takes nothing returns nothing
 
         // --- ФОРМА 2 (RED LIGHTNING DRAGON MODE - LV. 35) ---
-        call SpellData.createAlt(LaxusQ2_ID, 2, 5, 2, 1, LaxusQ_DamageStrBase + LaxusGQ2_DamageStrBonus, LaxusQ_DamageStrStep, LaxusQ_Damage2StaticBase, LaxusQ_Damage2StaticStep, T_RadExp(LaxusQ2_DamageAoe, LaxusQ2_DamageAoe2) + T_CastAuto(LaxusQ2_CastTime, LaxusQ2_IsInvul) + T_Element(LaxusQ2_Debuff), T_Bonus("Form", "|cffFF0000Red Lightning Mode|r") + T_Bonus("Red Dragon Core", "Infused with Red Lightning; maximum roar power unlocked")).setDecor(T_DecorExp(LaxusQ2_DecorDamage, LaxusQ2_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(LaxusQ2_ID, 2, 5, 2, 1, LaxusQ_DamageStrBase + LaxusGQ2_DamageStrBonus, LaxusQ_DamageStrStep, LaxusQ_Damage2StaticBase, LaxusQ_Damage2StaticStep, T_RadExp(LaxusQ2_DamageAoe, LaxusQ2_DamageAoe2) + T_CastAuto(LaxusGQ_CastTime, LaxusQ2_IsInvul) + T_Element(LaxusQ2_Debuff), T_Bonus("Form", "|cffFF0000Red Lightning Mode|r") + T_Bonus("Red Dragon Core", "Infused with Red Lightning; maximum roar power unlocked")).setDecor(T_DecorExp(LaxusQ2_DecorDamage, LaxusQ2_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_050_LaxusW_ID takes nothing returns nothing
@@ -2426,7 +2450,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_051_LaxusW2_ID takes nothing returns nothing
-        call SpellData.createAlt(LaxusW2_ID, 2, 1, 1, 1, LaxusW2_DamageStrBase + LaxusGW2_DamageStrBonus2, 0.0, 0.0, 0.0, T_Rad(LaxusW2_DamageAoe) + T_CastAuto(LaxusW2_CastTime, LaxusW2_IsInvul) + T_Element(LaxusW2_Debuff) + T_Stun(LaxusW2_Stun), T_Bonus("Form", "|cffFF0000Red Lightning Mode|r") + T_Bonus("Red Dragon Core", "Full devastating double impact")).setSecondDamage(2, "Mag. Damage (Explosion):", 1, LaxusW2_DamageStrBase2 + LaxusGW2_DamageStrBonus2, 0.0, 0.0, 0.0).setDecor(T_Decor(LaxusW2_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(LaxusW2_ID, 2, 1, 1, 1, LaxusW2_DamageStrBase + LaxusGW2_DamageStrBonus2, 0.0, 0.0, 0.0, T_Rad(LaxusW2_DamageAoe) + T_CastAuto(LaxusW2_CastTime, LaxusW2_IsInvul) + T_Element(LaxusW2_Debuff) + T_Stun(LaxusW2_Stun), T_Bonus("Form", "|cffFF0000Red Lightning Mode|r") + T_Bonus("Red Dragon Core", "Full devastating double impact")).setSecondDamage(2, "Mag. Damage (Primary target):", 1, LaxusW2_DamageStrBase2 + LaxusGW2_DamageStrBonus2, 0.0, 0.0, 0.0).setDecor(T_Decor(LaxusW2_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_052_LaxusE_ID takes nothing returns nothing
@@ -2434,7 +2458,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_053_LaxusR_ID takes nothing returns nothing
-        call SpellData.createAlt(LaxusR_ID, 2, 5, 2, 1, LaxusR_DamageStrBase + LaxusGR_DamageStrBonus + LaxusGR_DamageStrBonus2, LaxusR_DamageStrStep, LaxusR_Damage2StaticBase, LaxusR_Damage2StaticStep, T_RadExp(LaxusR_DamageAoe, LaxusR_DamageAoe2) + T_CastAuto(LaxusR_CastTime, LaxusR_IsInvul) + T_Element(3) + T_Stun(LaxusR_Stun), T_Bonus("Form", "|cffFF0000Red Lightning Mode|r") + T_Bonus("Electrified Target", "+" + FormatInt(LaxusR_DamageBonus) + "% Damage against targets with Electro debuff")).setDecor(T_DecorExp(LaxusR_DecorDamage, LaxusR_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(LaxusR_ID, 2, 5, 2, 1, LaxusR_DamageStrBase + LaxusGR_DamageStrBonus + LaxusGR_DamageStrBonus2, LaxusR_DamageStrStep, LaxusR_Damage2StaticBase, LaxusR_Damage2StaticStep, T_RadExp(LaxusR_DamageAoe, LaxusR_DamageAoe2) + T_CastAuto(LaxusR_CastTime, LaxusR_IsInvul) + T_Element(3) + T_Stun(LaxusR_Stun), T_Bonus("Form", "|cffFF0000Red Lightning Mode|r") + T_Bonus("Splash Damage", FormatReal(LaxusR_SplashFactor * 100.0) + "% to secondary enemies") + T_Bonus("Electrified Target", "+" + FormatInt(LaxusR_DamageBonus) + "% Damage against targets with Electro debuff")).setDecor(T_DecorExp(LaxusR_DecorDamage, LaxusR_ExplosionDecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_054_LaxusF_ID takes nothing returns nothing
@@ -2547,7 +2571,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_076_PatriotR_ID takes nothing returns nothing
-        call SpellData.createAlt(PatriotR_ID, 1, 5, 1, 2, PatriotR_DamageAgiBase, PatriotR_DamageAgiStep, 0.0, 0.0, T_Rad(PatriotR_DamageAoe) + T_PropS("March Range", "<L:" + FormatInt(PatriotR_RangeBase) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep * 2) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep * 3) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep * 4) + ">") + T_CastDurationAuto(PatriotR_CastTime, PatriotR_IsInvul, PatriotR_Duration, PatriotR_IsInvul), T_Bonus("Form", "|cff9933ffRuination Stance|r") + T_Bonus("Reverse Pull", "Phalanx spawns at target location and marches inward, pulling enemies across full distance") + T_Bonus("Phalanx Wall", "Soldiers plant shields for " + FormatReal(PatriotR_Duration) + " sec, dealing Agility x <L:" + FormatReal(PatriotR2_DamageAgiBase) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep * 2) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep * 3) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep * 4) + "> damage (4 ticks)")).setDecor(T_Decor(PatriotR_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(PatriotR_ID, 1, 5, 1, 2, PatriotR_DamageAgiBase, PatriotR_DamageAgiStep, 0.0, 0.0, T_Rad(PatriotR_DamageAoe) + T_PropS("March Range", "<L:" + FormatInt(PatriotR_RangeBase) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep * 2) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep * 3) + "/" + FormatInt(PatriotR_RangeBase + PatriotR_RangeStep * 4) + ">") + T_CastDurationAuto(PatriotER_CastTime, PatriotR_IsInvul, PatriotR_Duration, PatriotR_IsInvul), T_Bonus("Form", "|cff9933ffRuination Stance|r") + T_Bonus("Reverse Pull", "Phalanx spawns at target location and marches inward, pulling enemies across full distance") + T_Bonus("Phalanx Wall", "Soldiers plant shields for " + FormatReal(PatriotR_Duration) + " sec, dealing Agility x <L:" + FormatReal(PatriotR2_DamageAgiBase) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep * 2) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep * 3) + "/" + FormatReal(PatriotR2_DamageAgiBase + PatriotR2_DamageAgiStep * 4) + "> damage (4 ticks)")).setDecor(T_Decor(PatriotR_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_077_PatriotQ_ID takes nothing returns nothing
@@ -2597,7 +2621,7 @@ endif
 
     function WOS_UTB_Init_085_KiritoR_ID takes nothing returns nothing
         
-        call SpellData.createSimple(KiritoR_ID, 5, 1, 2, KiritoR_DamageAgiBase, KiritoR_DamageAgiStep, "Duration: <L:" + FormatReal(KiritoR_DurationBase) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 2) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 3) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 4) + "> sec|n" + T_Rad(KiritoR_DamageAoe) + "|nEach attack: instant strike + poke " + FormatReal(KiritoR_PokeAgi) + "x Agi, blinks to the target (CD " + FormatReal(KiritoR_BlinkCD) + " sec). Each quick hit stuns " + FormatReal(KiritoR_StunDuration) + " sec." + T_PropS("Attack Speed", "+25% per R hit, up to +" + I2S(KiritoR_ASStacks * 25) + "%")+ T_PropS("After Combo", "Up to " + FormatReal(KiritoR_PostComboDuration) + " sec of R mode remain"), T_Bonus("Final Strike (" + I2S(KiritoR_QuickAttacks + 1) + "th, invulnerable)", "Agility x <L:" + FormatReal(KiritoR_Damage2AgiBase) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 2) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 3) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 4) + "> Dmg")).setPreviewChannel().setDecor("20")
+        call SpellData.createSimple(KiritoR_ID, 5, 1, 2, KiritoR_DamageAgiBase * KiritoR_QuickHitDamageFactor, KiritoR_DamageAgiStep * KiritoR_QuickHitDamageFactor, "Duration: <L:" + FormatReal(KiritoR_DurationBase) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 2) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 3) + "/" + FormatReal(KiritoR_DurationBase + KiritoR_DurationStep * 4) + "> sec|n" + T_Rad(KiritoR_DamageAoe) + "|nEach attack: instant strike + poke " + FormatReal(KiritoR_PokeAgi) + "x Agi, blinks to the target (CD " + FormatReal(KiritoR_BlinkCD) + " sec). Each quick hit stuns " + FormatReal(KiritoR_StunDuration) + " sec." + T_PropS("Attack Speed", "+25% per R hit, up to +" + I2S(KiritoR_ASStacks * 25) + "%")+ T_PropS("After Combo", "Up to " + FormatReal(KiritoR_PostComboDuration) + " sec of R mode remain"), T_Bonus("Final Strike (" + I2S(KiritoR_QuickAttacks + 1) + "th, invulnerable)", "Agility x <L:" + FormatReal(KiritoR_Damage2AgiBase) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 2) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 3) + "/" + FormatReal(KiritoR_Damage2AgiBase + KiritoR_Damage2AgiStep * 4) + "> Dmg")).setPreviewChannel().setDecor("20")
     endfunction
 
     function WOS_UTB_Init_086_KiritoT_ID takes nothing returns nothing
@@ -2610,7 +2634,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_088_KiritoG_ID takes nothing returns nothing
-        call SpellData.createUtility(KiritoG_ID, 1, "Passive|nHeal: Agility x " + FormatReal(KiritoG_Heal) + " every " + FormatReal(KiritoG_Time) + " sec", T_Bonus("Hero Lv. 35", "Each cast of Kirito's own ability brings the next heal " + FormatReal(KiritoG_CastReduce35) + " sec closer (an R strike counts once, not per hit)."))
+        call SpellData.createUtility(KiritoG_ID, 1, "Passive|nHeal: Agility x " + FormatReal(KiritoG_Heal) + " every " + FormatReal(KiritoG_Time) + " sec", T_Bonus("Hero Lv. 35", "Each cast of Kirito's own ability brings the next heal " + FormatReal(KiritoG_CastReduce35) + " sec closer. The R2 follow-up brings it " + FormatReal(KiritoG_R2CastReduce35) + " sec closer."))
     endfunction
 
     function WOS_UTB_Init_089_KiritoE2_ID takes nothing returns nothing
@@ -2688,7 +2712,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_105_AlucardW2_ID takes nothing returns nothing
-        call SpellData.createSimple(AlucardW2_ID, 5, 1, 2, AlucardRW_DamageAgiBase, AlucardRW_DamageAgiStep, T_Rad(AlucardRW_DamageAoe) + T_Dur("Duration", AlucardRW_Duration + 0.33) + "Speed: " + I2S(R2I(AlucardRW_Speed)), "").setPreviewChannel().setDecor("20").addMech(T_Invul(AlucardRW_Duration + 0.33))
+        call SpellData.createSimple(AlucardW2_ID, 5, 1, 2, AlucardRW_DamageAgiBase, AlucardRW_DamageAgiStep, T_Rad(AlucardRW_DamageAoe) + T_Dur("Duration", AlucardRW_Duration + 0.33) + "Speed: " + I2S(R2I(AlucardRW_Speed)) + "|nHP Cost: " + FormatReal(AlucardRW_HpCost) + "% Current HP", "").setPreviewChannel().setDecor("20").addMech(T_Invul(AlucardRW_Duration + 0.33))
     endfunction
 
     function WOS_UTB_Init_106_AlucardT2_ID takes nothing returns nothing
@@ -2735,7 +2759,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_115_StarrkG_ID takes nothing returns nothing
-        call SpellData.createUtility(StarrkG_ID, 1, "Passive (Unlocks at Lv. 12)|nCondition: No allies within " + I2S(R2I(StarkG_Aoe12)) + "/" + I2S(R2I(StarkG_Aoe25)) + "/" + I2S(R2I(StarkG_Aoe35)) + " range|nOn Cast (3+ sec CD):|n- Restores 1.00/1.20/1.40% Max HP & MP|n- Grants +4 Agi, +2 Str/Int for " + I2S(R2I(StarkG_TimeStatAdd)) + " sec|n- Max Stacks: 3/5/7", "")
+        call SpellData.createUtility(StarrkG_ID, 1, "Passive (Unlocks at Lv. 12)|nCondition: No allies within " + I2S(R2I(StarkG_Aoe12)) + "/" + I2S(R2I(StarkG_Aoe25)) + "/" + I2S(R2I(StarkG_Aoe35)) + " range|nOn Cast (3+ sec CD):|n- Restores 1.00/1.20/1.40% Max HP & MP|n- Grants +4 Agi, +2 Str/Int for " + I2S(R2I(StarkG_TimeStatAdd)) + " sec|n- Max Stacks: 3/5/7", "").setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_116_StarrkQ_ID takes nothing returns nothing
@@ -2892,7 +2916,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_148_BarraganE_ID takes nothing returns nothing
-        call SpellData.createUtility(BarraganE_ID, 5, "Duration: <L:" + FormatReal(BarraganE_DurationBase) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*2) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*3) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*4) + "> sec|nBonus Max HP: <L:" + I2S(BarraganE_HP_Base) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*2) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*3) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*4) + ">", T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(BarraganE_ReduceR_CD)) + " sec")).setPreviewChannel().setDecor("25")
+        call SpellData.createUtility(BarraganE_ID, 5, "Duration: <L:" + FormatReal(BarraganE_DurationBase) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*2) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*3) + "/" + FormatReal(BarraganE_DurationBase+BarraganE_DurationStep*4) + "> sec|nBonus Max HP: <L:" + I2S(BarraganE_HP_Base) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*2) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*3) + "/" + I2S(BarraganE_HP_Base+BarraganE_HP_Step*4) + ">" + T_PropS("Physical Resistance", "<L:2/4/6/8/10>"), T_Bonus("Lv. 35", "Reduces R Cooldown by " + I2S(R2I(BarraganE_ReduceR_CD)) + " sec")).setPreviewChannel().setDecor("25")
     endfunction
 
     function WOS_UTB_Init_149_BarraganR_ID takes nothing returns nothing
@@ -2985,7 +3009,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_169_MahoragaG_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaG_ID, 1, 1, 2, MahoragaG_DamageAgiBase, 0.0, "", "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MahoragaG_ID, 1, 1, 2, MahoragaG_DamageAgiBase, 0.0, "", T_Bonus("E3", "Unlocks on a target with at least " + I2S(MahoragaE3_RequiredStacks) + " Adaptation stacks")).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_170_MahoragaQ2_ID takes nothing returns nothing
@@ -2994,7 +3018,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_171_MahoragaW2_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaW2_ID, 5, 1, 2, MahoragaW2_DamageAgiBase, 0.0, T_Stun(MahoragaW2_Stun), "").setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(MahoragaW2_ID, 5, 1, 2, MahoragaW2_DamageAgiBase, 0.0, T_Stun(MahoragaW2_Stun), T_Bonus("E3", "Unlocks on a target with at least " + I2S(MahoragaE3_RequiredStacks) + " Adaptation stacks")).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_172_MahoragaE2_ID takes nothing returns nothing
@@ -3006,7 +3030,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_493_MahoragaGE2_ID takes nothing returns nothing
-        call SpellData.createSimple(MahoragaGE2_ID, 1, 1, 2, MahoragaE3_DamageAgiBase, 0.0, T_Rad(MahoragaE3_DamageAoe) + T_Prop("Bonus Damage to Buildings %", MahoragaE3_DamageAddForBuildings), T_Bonus("After G", "Replaces E for " + I2S(R2I(MahoragaGE2_Window)) + " sec when Cursed Cleave hits")).setPreviewChannel()
+        call SpellData.createSimple(MahoragaGE2_ID, 1, 1, 2, MahoragaE3_DamageAgiBase, 0.0, T_Rad(MahoragaE3_DamageAoe) + T_Prop("Bonus Damage to Buildings %", MahoragaE3_DamageAddForBuildings), T_Bonus("After G", "Replaces E for " + I2S(R2I(MahoragaGE2_Window)) + " sec when Cursed Cleave hits a target with at least " + I2S(MahoragaE3_RequiredStacks) + " Adaptation stacks")).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_174_Mahoraga_ID takes nothing returns nothing
@@ -3292,7 +3316,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_234_DarkShikiF_ID takes nothing returns nothing
-        call SpellData.createUtility(DarkShikiF_ID, 1, "Passive|nAbilities mark the target for " + FormatReal(DarkShikiG_Time) + " sec.|nMarks deal Agility x " + FormatReal(DarkShikiG_Damage) + " damage over time.|nAt 4 stacks, deals Agility x " + FormatReal(DarkShikiG_StackFinalDamage) + " and silences for " + FormatReal(DarkShikiG_StackFinalSilenceDuration) + " sec.", T_Bonus("Lv. 35", "+" + FormatReal(DarkShikiG_Time35BonusAdd) + " sec duration, +" + FormatReal(DarkShikiG_Damage35BonusAdd) + "x Agi DoT, +" + FormatReal(DarkShikiG_StackFinalDamage35BonusAdd) + "x Agi Final Dmg"))
+        call SpellData.createUtility(DarkShikiF_ID, 1, "Passive|nDamaging abilities mark the first enemy hero damaged for " + FormatReal(DarkShikiG_Time) + " sec.|nEach of the first three marks deals Agility x " + FormatReal(DarkShikiG_Damage) + " damage.|nAt 4 stacks, deals Agility x " + FormatReal(DarkShikiG_StackFinalDamage) + " and silences for " + FormatReal(DarkShikiG_StackFinalSilenceDuration) + " sec.", T_Bonus("Lv. 35", "+" + FormatReal(DarkShikiG_Time35BonusAdd) + " sec duration, +" + FormatReal(DarkShikiG_Damage35BonusAdd) + "x Agi per mark, +" + FormatReal(DarkShikiG_StackFinalDamage35BonusAdd) + "x Agi Final Dmg"))
     endfunction
 
     function WOS_UTB_Init_235_DarkShikiQ2_ID takes nothing returns nothing
@@ -3315,7 +3339,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_238_BazzBW_ID takes nothing returns nothing
-        call SpellData.create(BazzBW_ID, 5, 2, 2, BazzBW_DamageAgiBase, BazzBW_DamageAgiStep, BazzBW_Damage2StaticBase, BazzBW_Damage2StaticStep, T_Rad(BazzBW_DamageAoe) + T_CastAuto(BazzBW_CastTime, BazzBW_IsInvul), "").setDecor(T_Decor(BazzBW_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(BazzBW_ID, 5, 2, 2, BazzBW_DamageAgiBase, BazzBW_DamageAgiStep, BazzBW_Damage2StaticBase, BazzBW_Damage2StaticStep, T_Rad(BazzBW_DamageAoe) + T_CastAuto(BazzBW_CastTime, BazzBW_IsInvul), T_Bonus("Splash Damage", FormatReal(BazzB_TargetSplashFactor * 100.0) + "% to secondary enemies")).setDecor(T_Decor(BazzBW_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_239_BazzBE_ID takes nothing returns nothing
@@ -3323,11 +3347,11 @@ endif
     endfunction
 
     function WOS_UTB_Init_240_BazzBR_ID takes nothing returns nothing
-        call SpellData.createSimple(BazzBR_ID, 5, 2, 2, BazzBR_DamageAgiBase, BazzBR_DamageAgiStep, T_Rad(BazzBR_DamageAoe) + T_Stun(BazzBR_StunDuration) + T_CastAuto(BazzBR_CastTime, BazzBR_IsInvul), "").setDecor(T_Decor(BazzBR_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(BazzBR_ID, 5, 2, 2, BazzBR_DamageAgiBase, BazzBR_DamageAgiStep, T_Rad(BazzBR_DamageAoe) + T_Stun(BazzBR_StunDuration) + T_CastAuto(BazzBR_CastTime, BazzBR_IsInvul), T_Bonus("Splash Damage", FormatReal(BazzB_TargetSplashFactor * 100.0) + "% to secondary enemies")).setDecor(T_Decor(BazzBR_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_241_BazzBT_ID takes nothing returns nothing
-        call SpellData.createSimple(BazzBT_ID, 1, 2, 2, BazzBT_DamageAgiBase, 0.0, T_Rad(BazzBT_DamageAoe) + T_Push(BazzBT_Push) + T_CastDurationAuto(BazzBT_CastTime, BazzBT_IsInvul, BazzBT_Duration, BazzBT_IsInvul), "").setDecor(T_Decor(BazzBT_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(BazzBT_ID, 1, 2, 2, BazzBT_DamageAgiBase, 0.0, T_Rad(BazzBT_DamageAoe) + T_Push(BazzBT_Push) + T_Cast(BazzBT_CastTime) + T_Dur("Wave Duration", BazzBT_Duration), T_Bonus("Invulnerability", "Begins after " + FormatReal(BazzBT_WindupDelay) + " sec.")).setDecor(T_Decor(BazzBT_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_242_BazzBG_ID takes nothing returns nothing
@@ -3430,7 +3454,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_262_InoriT_ID takes nothing returns nothing
-        call SpellData.createSimple(InoriT_ID, 1, 2, 3, InoriT_DamageIntBase, 0.0, T_Rad(InoriT_DamageAoe) + "(Max " + I2S(R2I(InoriT_DamageMaxAoe)) + ")|n" + T_Root(InoriT_RootTime), T_Bonus("Lv. 25, T1 selected", "The allied E aura grants 10% physical and 10% magic resistance. Instability stacks remain available.")).setPreviewChannel().addMech(T_Invul(3))
+        call SpellData.createSimple(InoriT_ID, 1, 2, 3, InoriT_DamageIntBase, 0.0, T_Rad(InoriT_DamageAoe) + "(Max " + I2S(R2I(InoriT_DamageMaxAoe)) + ")|n" + T_Root(InoriT_RootTime), T_Bonus("Lv. 25, T1 selected", "The allied E aura grants 10% physical and 10% magic resistance. Instability stacks remain available.")).setPreviewChannel().addMech(T_PropS("Shield", "Shielded for " + FormatReal(InoriT_CastTime) + " sec while casting. Can be pierced."))
     endfunction
 
     function WOS_UTB_Init_263_InoriF_ID takes nothing returns nothing
@@ -3442,7 +3466,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_265_InoriT2_ID takes nothing returns nothing
-        call SpellData.createSimple(InoriT2_ID, 1, 2, 3, InoriT2_DamageIntBase, 0.0, T_Prop("Beam Radius", InoriT2_DamageAoeBeam) + T_Dur("Duration", InoriT2_Duration), T_Bonus("Enemy Aura", "Enemies within " + I2S(R2I(InoriE_AuraRange)) + " range lose " + FormatReal(InoriT2_AuraResistDown) + "% physical and magic resistance, capped at zero. The allied E aura and Instability are disabled during this form.")).setPreviewChannel().setDecor("50").addMech(T_Invul(3))
+        call SpellData.createSimple(InoriT2_ID, 1, 2, 3, InoriT2_DamageIntBase, 0.0, T_Prop("Beam Radius", InoriT2_DamageAoeBeam) + T_Dur("Duration", InoriT2_Duration), T_Bonus("Enemy Aura", "Enemies within " + I2S(R2I(InoriE_AuraRange)) + " range lose " + FormatReal(InoriT2_AuraResistDown) + "% physical and magic resistance, capped at zero. The allied E aura and Instability are disabled during this form.")).setPreviewChannel().setDecor("50").addMech(T_PropS("Shield", "Shielded for " + FormatReal(InoriT_CastTime) + " sec while casting. Can be pierced."))
     endfunction
 
     function WOS_UTB_Init_266_InoriQ2_ID takes nothing returns nothing
@@ -3578,6 +3602,8 @@ endif
     endfunction
 
     function WOS_UTB_Init_295_AlterSaberG_ID takes nothing returns nothing
+        call SpellData.createUtility(AlterSaberG_On_ID, 1, "ON|nNext ready attack deals bonus magic damage. Q can spend the charge for 75% of that damage as physical damage.|nPress G to turn Off.", "")
+        call SpellData.createUtility(AlterSaberG_Off_ID, 1, "OFF|nPress G to enable the bonus attack and Q damage.", "")
         call SpellData.create(AlterSaberG_ID, 3, 2, 2, AlterSaberG_DamageAgiBase, AlterSaberG_DamageAgiStep, AlterSaberG_Damage2StaticBase, AlterSaberG_Damage2StaticStep, "Cooldown: <L:" + I2S(R2I(AlterSaberG_CD_Base)) + "/" + I2S(R2I(AlterSaberG_CD_Base-AlterSaberG_CD_Step)) + "/" + I2S(R2I(AlterSaberG_CD_Base-AlterSaberG_CD_Step*2)) + "> sec", "")
     endfunction
 
@@ -3609,7 +3635,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_301_RaidenW_ID takes nothing returns nothing
-        call SpellData.createUtility(RaidenW_ID, 5, T_PropS("|cff33ccffAttack Bonus Damage", "Agility x <L:" + FormatReal(RaidenW_DamageAgiBase) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep*2) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep*3) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep*4) + "> + " + FormatReal(RaidenW_Damage2StaticBase*2)) + T_PropS("|cff33ccffSpell Bonus Damage", "Agility x <L:" + FormatReal(RaidenTW_DamageAgiBase) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep*2) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep*3) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep*4) + "> + " + FormatReal(RaidenW_Damage2StaticBase)) + T_Dur("Duration", RaidenW_Duration) + T_PropS("Bonus Movement Speed", FormatInt((RaidenW_MoveSpeedBonus - 1.0) * 100.0) + "%") + T_PropS("Mana Restore", FormatInt(RaidenW_ManaRestore) + "% Max Mana over " + FormatInt(RaidenW_ManaRestoreSec) + " sec"), T_Bonus("Synergy (G)", "Reduces required attacks for Thunder Blade to 2") + T_Bonus("Morph (T)", "Converts into periodic AoE lightning strikes") + T_Bonus("Morph (TT)", "+Agility x " + FormatReal(RaidenTTW_DamageAgiBonus) + " Lightning Dmg, " + FormatInt(RaidenTTW_DamageAoeCheck) + " Radius and chaotic Arena Strikes") + T_Bonus("Special", "Buff ends immediately upon entering Morph")).setDecor(T_Decor(RaidenW_DecorDamage)).setCdAfterDuration(true).setPreviewChannel()
+        call SpellData.createUtility(RaidenW_ID, 5, T_PropS("|cff33ccffAttack Bonus Damage", "Agility x <L:" + FormatReal(RaidenW_DamageAgiBase) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep*2) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep*3) + "/" + FormatReal(RaidenW_DamageAgiBase+RaidenW_DamageAgiStep*4) + "> + " + FormatReal(RaidenW_Damage2StaticBase*2)) + T_PropS("|cff33ccffSpell Bonus Damage", "Agility x <L:" + FormatReal(RaidenTW_DamageAgiBase) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep*2) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep*3) + "/" + FormatReal(RaidenTW_DamageAgiBase+RaidenTW_DamageAgiStep*4) + "> + " + FormatReal(RaidenW_Damage2StaticBase)) + T_Dur("Duration", RaidenW_Duration) + T_PropS("Bonus Movement Speed", FormatInt((RaidenW_MoveSpeedBonus - 1.0) * 100.0) + "%") + T_PropS("Mana Restore", FormatInt(RaidenW_ManaRestore) + "% Max Mana over " + FormatInt(RaidenW_ManaRestoreSec) + " sec"), T_Bonus("Synergy (G)", "Reduces required attacks for Thunder Blade to 2") + T_Bonus("Morph (T)", "Converts into periodic AoE lightning strikes") + T_Bonus("Morph (TT)", "+Agility x " + FormatReal(RaidenTTW_DamageAgiBonus) + " Lightning Dmg, " + FormatInt(RaidenTTW_DamageAoeCheck) + " Radius and chaotic Arena Strikes") + T_Bonus("Hero Lv. 35", "Hits apply Lightning") + T_Bonus("Special", "Buff ends immediately upon entering Morph")).setDecor(T_Decor(RaidenW_DecorDamage)).setCdAfterDuration(true).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_302_RaidenE_ID takes nothing returns nothing
@@ -3629,7 +3655,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_306_RaidenF_ID takes nothing returns nothing
-        call SpellData.createUtility(RaidenF_ID, 1, T_Slow(RaidenF_Slow, RaidenF_SlowDuration), T_Bonus("Trigger Condition", "Becomes available after Thunder Blade (G) triggers")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createUtility(RaidenF_ID, 1, T_Slow(RaidenF_Slow, RaidenF_SlowDuration), T_Bonus("Trigger Condition", "Becomes available after Thunder Blade (G) triggers") + T_Bonus("Target", "Blink to an ally or enemy. Only enemies are slowed.") + T_Bonus("Hero Lv. 12 / 25 / 35", "Each threshold grants +" + FormatInt(RaidenF_RangePerTier) + " cast range and -" + FormatInt(RaidenF_CooldownPerTier) + " sec cooldown.")).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_307_RaidenG_ID takes nothing returns nothing
@@ -3642,7 +3668,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_309_RaidenW_ID takes nothing returns nothing
-        call SpellData.createAlt(RaidenW_ID, 1, 5, 2, 2, RaidenTW_DamageAgiBase, RaidenTW_DamageAgiStep, RaidenW_Damage2StaticBase, RaidenW_Damage2StaticStep, T_Rad(RaidenTW_DamageAoeCheck) + T_Dur("Duration", RaidenW_Duration) + T_Dur("Strike Interval", RaidenTW_StrikeInterval), T_Bonus("Form", "|cff9933ffMusou Form (AoE Lightning Strikes)|r") + T_Bonus("Synergy (G)", "Required attacks for G reduced to 2") + T_Bonus("Morph (TT)", "+Agility x " + FormatReal(RaidenTTW_DamageAgiBonus) + " Lightning Dmg, " + FormatInt(RaidenTTW_DamageAoeCheck) + " Radius and chaotic Arena Strikes") + T_Bonus("Special", "Buff ends immediately when Morph expires")).setDecor(T_Decor(RaidenW_DecorDamage)).setCdAfterDuration(true).setPreviewChannel()
+        call SpellData.createAlt(RaidenW_ID, 1, 5, 2, 2, RaidenTW_DamageAgiBase, RaidenTW_DamageAgiStep, RaidenW_Damage2StaticBase, RaidenW_Damage2StaticStep, T_Rad(RaidenTW_DamageAoeCheck) + T_Dur("Duration", RaidenW_Duration) + T_Dur("Strike Interval", RaidenTW_StrikeInterval), T_Bonus("Form", "|cff9933ffMusou Form (AoE Lightning Strikes)|r") + T_Bonus("Synergy (G)", "Required attacks for G reduced to 2") + T_Bonus("Morph (TT)", "+Agility x " + FormatReal(RaidenTTW_DamageAgiBonus) + " Lightning Dmg, " + FormatInt(RaidenTTW_DamageAoeCheck) + " Radius and chaotic Arena Strikes") + T_Bonus("Hero Lv. 35", "Hits apply Lightning") + T_Bonus("Special", "Buff ends immediately when Morph expires")).setDecor(T_Decor(RaidenW_DecorDamage)).setCdAfterDuration(true).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_310_RaidenE_ID takes nothing returns nothing
@@ -3659,7 +3685,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_313_RaidenW_ID takes nothing returns nothing
-        call SpellData.createAlt(RaidenW_ID, 2, 5, 2, 2, RaidenTW_DamageAgiBase + RaidenTTW_DamageAgiBonus, RaidenTW_DamageAgiStep, RaidenW_Damage2StaticBase, RaidenW_Damage2StaticStep, T_Rad(RaidenTTW_DamageAoeCheck) + T_CastAuto(RaidenTTW_CastTime, RaidenTTW_IsInvul) + T_Dur("Strike Interval", RaidenTW_StrikeInterval) + T_PropS("|cff33ccffArena Strikes", "Agility x <L:" + FormatReal(RaidenArena_DamageAgiBase) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep*2) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep*3) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep*4) + "> + <L:" + FormatReal(RaidenArena_StaticBase) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep*2) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep*3) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep*4) + "> Mag. Damage") + T_Dur("Duration", RaidenW_Duration) + T_PropS("Bonus Movement Speed", FormatInt((RaidenW_MoveSpeedBonus - 1.0) * 100.0) + "%"), T_Bonus("Form", "|cffFF0000True God Form|r") + T_Bonus("Synergy (G)", "Required attacks for Thunder Blade reduced to 2") + T_Bonus("Global Strike", "Rains lightning randomly across the entire arena every " + FormatReal(RaidenTTW_ArenaInterval) + " sec") + T_Bonus("Special", "Buff ends immediately when Morph expires")).setDecor(T_Decor(RaidenTTW_ArenaDecorDamage)).setCdAfterDuration(true).setPreviewChannel()
+        call SpellData.createAlt(RaidenW_ID, 2, 5, 2, 2, RaidenTW_DamageAgiBase + RaidenTTW_DamageAgiBonus, RaidenTW_DamageAgiStep, RaidenW_Damage2StaticBase, RaidenW_Damage2StaticStep, T_Rad(RaidenTTW_DamageAoeCheck) + T_CastAuto(RaidenTTW_CastTime, RaidenTTW_IsInvul) + T_Dur("Strike Interval", RaidenTW_StrikeInterval) + T_PropS("|cff33ccffArena Strikes", "Agility x <L:" + FormatReal(RaidenArena_DamageAgiBase) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep*2) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep*3) + "/" + FormatReal(RaidenArena_DamageAgiBase+RaidenArena_DamageAgiStep*4) + "> + <L:" + FormatReal(RaidenArena_StaticBase) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep*2) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep*3) + "/" + FormatReal(RaidenArena_StaticBase+RaidenArena_StaticStep*4) + "> Mag. Damage") + T_Dur("Duration", RaidenW_Duration) + T_PropS("Bonus Movement Speed", FormatInt((RaidenW_MoveSpeedBonus - 1.0) * 100.0) + "%"), T_Bonus("Form", "|cffFF0000True God Form|r") + T_Bonus("Synergy (G)", "Required attacks for Thunder Blade reduced to 2") + T_Bonus("Global Strike", "Rains lightning randomly across the entire arena every " + FormatReal(RaidenTTW_ArenaInterval) + " sec") + T_Bonus("Hero Lv. 35", "Hits apply Lightning") + T_Bonus("Special", "Buff ends immediately when Morph expires")).setDecor(T_Decor(RaidenTTW_ArenaDecorDamage)).setCdAfterDuration(true).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_314_RaidenE_ID takes nothing returns nothing
@@ -3696,7 +3722,7 @@ endif
         // ===================================
         // 27. Нацу (Natsu_ID) -> Ловкость (2)
         // ===================================
-        call SpellData.create(NatsuQ_ID, 5, 2, 2, NatsuQ_DamageAgiBase, NatsuQ_DamageAgiStep, NatsuQ_Damage2StaticBase, NatsuQ_Damage2StaticStep, T_Rad(NatsuQ_DamageAoe), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGQ_DamageAgiBonus) + " Damage|nEnhanced Roar: + Agility x " + FormatReal(NatsuGQ2_DamageAgiBonus) + " Damage")).setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
+        call SpellData.create(NatsuQ_ID, 5, 2, 2, NatsuQ_DamageAgiBase, NatsuQ_DamageAgiStep, NatsuQ_Damage2StaticBase, NatsuQ_Damage2StaticStep, T_Rad(NatsuQ_DamageAoe), T_Bonus("Raienryuu", "+ Agility x " + FormatReal(NatsuGQ_DamageAgiBonus) + " Damage|nEnhanced Roar: + Agility x " + FormatReal(NatsuGQ2_DamageAgiBonus) + " Damage and applies Overload")).setPreviewChannel().setPreviewDirected().setDecor("20 / 50 / 100")
     endfunction
 
     function WOS_UTB_Init_321_NatsuW_ID takes nothing returns nothing
@@ -3847,7 +3873,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_353_FrierenR_ID takes nothing returns nothing
-        call SpellData.createUtility(FrierenR_ID, 5, "Duration: 8 sec|n" + T_Prop("Clone Mirror Range", FrierenR_CloneRangeCast) + "Creates an illusion of Frieren that mirrors your spellcasts|nClone Damage: " + FormatReal(FrierenR_CloneDamageMultiplier1) + "%|nHeight of Magic Clone Damage: " + FormatReal(FrierenR_CloneDamageMultiplier2) + "%", T_Bonus("Morph (T)", "Replaced by a Golem drop (Radius " + I2S(R2I(FrierenTR_DamageAoe)) + ", Stun " + FormatReal(FrierenTR_Stun) + " sec, Golem Duration: " + FormatReal(FrierenTR_Duration) + " sec, Int x " + FormatReal(FrierenTR_DamageIntBase) + " Damage)")).setPreviewChannel().setPreviewDirected()
+        call SpellData.createUtility(FrierenR_ID, 5, "Duration: <L:8/10/12/14/16> sec|n" + T_Prop("Clone Mirror Range", FrierenR_CloneRangeCast) + T_PropS("Clone spell damage", "<L:25/30/35/40/45>%") + T_PropS("Clone damage taken", "<L:250/225/200/175/150>%") + T_PropS("Golem spell damage", "<L:45/50/55/60/65>%"), T_Bonus("Morph (T)", "Replaced by a Golem drop (Radius " + I2S(R2I(FrierenTR_DamageAoe)) + ", Stun " + FormatReal(FrierenTR_Stun) + " sec, Golem Duration: " + FormatReal(FrierenTR_Duration) + " sec, Int x " + FormatReal(FrierenTR_DamageIntBase) + " Damage)")).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_354_FrierenT_ID takes nothing returns nothing
@@ -3871,7 +3897,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_359_FrierenW2_ID takes nothing returns nothing
-        call SpellData.create(FrierenW2_ID, 5, 2, 3, FrierenW2_DamageIntBase, 0.0, FrierenW2_Damage2StaticBase, 0.0, T_Rad(FrierenW2_DamageAoe) + T_Dur("Orb Growth", FrierenW2_GrowTime) + "Stationary orb at the target point; deals damage only after it has formed.|n" + T_PropS("Hits per target", "Up to " + I2S(FrierenW2_MaxHits) + ", once per " + FormatReal(FrierenW2_HitWindow) + " sec"), T_Bonus("With Clone", "Creates one orb: +" + FormatReal(FrierenR_CloneDamageMultiplier2) + "% damage, double radius and lightning reach")).setPreviewChannel().setPreviewDirected().setDecor("50")
+        call SpellData.create(FrierenW2_ID, 5, 2, 3, FrierenW2_DamageIntBase, 0.0, FrierenW2_Damage2StaticBase, 0.0, T_Rad(FrierenW2_DamageAoe) + T_Dur("Orb Growth", FrierenW2_GrowTime) + "Stationary orb at the target point; deals damage only after it has formed.|n" + T_PropS("Hits per target", "Up to 2, at least " + FormatReal(FrierenW2_HitWindow) + " sec apart. Repeat hit: " + FormatReal(FrierenW2_RepeatDamage * 100.0) + "% damage"), T_Bonus("With Clone", "Creates one orb with double radius and adds the summon spell damage share from R.")).setPreviewChannel().setPreviewDirected().setDecor("50")
     endfunction
 
     function WOS_UTB_Init_360_FrierenT2_ID takes nothing returns nothing
@@ -4241,7 +4267,7 @@ endif
     function WOS_UTB_Init_437_AstaQ2_ID takes nothing returns nothing
 
         // --- ВТОРИЧНЫЕ СПОСОБНОСТИ (Form 0) ---
-        call SpellData.create(AstaQ2_ID, 5, 1, 2, AstaQ2_DamageAgiBase, AstaQ2_DamageAgiStep, AstaQ2_Damage2StaticBase, AstaQ2_Damage2StaticStep, T_Prop("Projectile Range", AstaQ2_RangeBase) + T_RadExp(AstaQ2_DamageAoe, AstaQ2_DamageAoe2) + T_Prop("Strikes", 2) + T_CastDurationAuto(AstaQ2_CastTime, AstaQ2_IsInvul, AstaQ2_Duration, AstaQ2_IsInvul) + T_Push(150), T_Bonus("Demon Form (T)", "Increases AoE by +" + FormatInt(AstaTQ_AoeBonus) + "% and amplifies damage (+Agility x " + FormatReal(AstaTQ_DmgBonus) + ")")).setDecor(T_DecorExp(AstaQ2_DecorDamage, AstaQ2_DecorExpDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.create(AstaQ2_ID, 5, 1, 2, AstaQ2_DamageAgiBase, AstaQ2_DamageAgiStep, AstaQ2_Damage2StaticBase, AstaQ2_Damage2StaticStep, T_Prop("Projectile Range", AstaQ2_RangeBase) + T_RadExp(AstaQ2_DamageAoe, AstaQ2_DamageAoe2) + T_PropS("Explosion Damage", FormatInt(AstaQ2_ExplosionDamageFactor * 100.0) + "% of wave damage") + T_Prop("Strikes", 2) + T_CastDurationAuto(AstaQ2_CastTime, AstaQ2_IsInvul, AstaQ2_Duration, AstaQ2_IsInvul) + T_Push(150), T_Bonus("Demon Form (T)", "Increases AoE by +" + FormatInt(AstaTQ_AoeBonus) + "% and amplifies damage (+Agility x " + FormatReal(AstaTQ_DmgBonus) + ")")).setDecor(T_DecorExp(AstaQ2_DecorDamage, AstaQ2_DecorExpDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_438_AstaW2_ID takes nothing returns nothing
@@ -4263,7 +4289,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_442_AstaQ2_ID takes nothing returns nothing
-        call SpellData.createAlt(AstaQ2_ID, 1, 5, 1, 2, AstaQ2_DamageAgiBase + AstaTQ_DmgBonus, AstaQ2_DamageAgiStep, AstaQ2_Damage2StaticBase, AstaQ2_Damage2StaticStep, T_Prop("Projectile Range", AstaQ2_RangeBase) + T_RadExp(AstaQ2_DamageAoe * (1.0 + AstaTQ_AoeBonus / 100.0), AstaQ2_DamageAoe2 * (1.0 + AstaTQ_AoeBonus / 100.0)) + T_Prop("Strikes", 2) + T_CastDurationAuto(AstaQ2_CastTime, AstaQ2_IsInvul, AstaQ2_Duration, AstaQ2_IsInvul) + T_Push(150), T_Bonus("Form", "|cff9933ffDemon Form|r")).setDecor(T_DecorExp(AstaQ2_DecorDamage, AstaQ2_DecorExpDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createAlt(AstaQ2_ID, 1, 5, 1, 2, AstaQ2_DamageAgiBase + AstaTQ_DmgBonus, AstaQ2_DamageAgiStep, AstaQ2_Damage2StaticBase, AstaQ2_Damage2StaticStep, T_Prop("Projectile Range", AstaQ2_RangeBase) + T_RadExp(AstaQ2_DamageAoe * (1.0 + AstaTQ_AoeBonus / 100.0), AstaQ2_DamageAoe2 * (1.0 + AstaTQ_AoeBonus / 100.0)) + T_PropS("Explosion Damage", FormatInt(AstaQ2_ExplosionDamageFactor * 100.0) + "% of wave damage") + T_Prop("Strikes", 2) + T_CastDurationAuto(AstaQ2_CastTime, AstaQ2_IsInvul, AstaQ2_Duration, AstaQ2_IsInvul) + T_Push(150), T_Bonus("Form", "|cff9933ffDemon Form|r")).setDecor(T_DecorExp(AstaQ2_DecorDamage, AstaQ2_DecorExpDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_443_AstaW_ID takes nothing returns nothing
@@ -4466,19 +4492,19 @@ endif
     endfunction
 
     function WOS_UTB_Init_486_FrostnovaE_ID takes nothing returns nothing
-        call SpellData.createSimple(FrostnovaE_ID, 5, 2, 3, FrostnovaE_BurstDamageIntBase, FrostnovaE_BurstDamageIntStep, T_Cast(FrostnovaE_Preparation) + T_PropS("Field damage / sec", "INT x <L:0.30/0.35/0.40/0.45/0.50>") + T_Rad(FrostnovaE_Aoe) + T_Invul(FrostnovaE_Preparation + FrostnovaE_Invulnerability) + T_Dur("Field", FrostnovaE_Duration), "Inside the field: enemies get -35% healing, Frostnova takes -30% damage." + T_Bonus("Winter's Scar", "Burst stuns for " + FormatReal(FrostnovaTE_Stun) + " sec when the cast ends. Aura (" + FormatInt(FrostnovaTE_Aoe) + "): INT x " + FormatReal(FrostnovaTE_DamageInt) + "/sec.")).setDecor(T_Decor(FrostnovaE_DecorDamage)).setPreviewChannel()
+        call SpellData.createSimple(FrostnovaE_ID, 5, 2, 3, FrostnovaE_BurstDamageIntBase, FrostnovaE_BurstDamageIntStep, T_Cast(FrostnovaE_Preparation) + T_PropS("Field damage / sec", "INT x <L:0.30/0.35/0.40/0.45/0.50>") + T_Rad(FrostnovaE_Aoe) + T_Dur("Field", FrostnovaE_Duration) + T_PropS("HP regen in field / sec", "<L:5/10/15/20/25>"), "Removes Frostnova's debuffs. Inside the field: enemies get -35% healing, Frostnova takes -30% damage and regenerates HP." + T_Bonus("Winter's Scar", "Burst stuns for " + FormatReal(FrostnovaTE_Stun) + " sec when the cast ends. Aura (" + FormatInt(FrostnovaTE_Aoe) + "): INT x " + FormatReal(FrostnovaTE_DamageInt) + "/sec.")).setDecor(T_Decor(FrostnovaE_DecorDamage)).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_487_FrostnovaR_ID takes nothing returns nothing
-        call SpellData.createSimple(FrostnovaR_ID, 5, 2, 3, FrostnovaR_DamageIntBase, FrostnovaR_DamageIntStep, T_Rad(FrostnovaR_Aoe) + T_PropS("Duration", "<L:4/5/6/7/8> sec") + T_PropS("Total damage", "INT x <L:4/5/6/7/8>"), "+INT x " + FormatReal(FrostnovaR_StackDamageInt) + " damage per second for each Yeti Princess stack on the target." + T_Bonus("Winter's Scar", "Root " + FormatReal(FrostnovaTR_StartRoot) + " sec on cast; exiting into the " + FormatInt(FrostnovaTR_ExitBand) + "-range outer band roots for " + FormatReal(FrostnovaTR_ExitRoot) + " sec (once per target per field). Random bursts every " + FormatReal(FrostnovaTR_BurstPeriod) + " sec: INT x " + FormatReal(FrostnovaTR_BurstDamageInt) + " in " + FormatInt(FrostnovaTR_BurstAoe) + ".")).setDecor(T_Decor(FrostnovaR_DecorDamage)).setPreviewChannel().setPreviewDirected()
+        call SpellData.createSimple(FrostnovaR_ID, 5, 2, 3, FrostnovaR_DamageIntBase, FrostnovaR_DamageIntStep, T_Rad(FrostnovaR_Aoe) + T_Cast(FrostnovaR_Formation) + T_PropS("Duration", "<L:4/5/6/7/8> sec") + T_PropS("Total damage", "INT x <L:4/5/6/7/8>"), "+INT x " + FormatReal(FrostnovaR_StackDamageInt) + " damage per second for each Yeti Princess stack on the target." + T_Bonus("Winter's Scar", "Root " + FormatReal(FrostnovaTR_StartRoot) + " sec on cast; exiting into the " + FormatInt(FrostnovaTR_ExitBand) + "-range outer band roots for " + FormatReal(FrostnovaTR_ExitRoot) + " sec (once per target per field). Random bursts every " + FormatReal(FrostnovaTR_BurstPeriod) + " sec: INT x " + FormatReal(FrostnovaTR_BurstDamageInt) + " in " + FormatInt(FrostnovaTR_BurstAoe) + ".")).setDecor(T_Decor(FrostnovaR_DecorDamage)).setPreviewChannel().setPreviewDirected()
     endfunction
 
     function WOS_UTB_Init_488_FrostnovaT_ID takes nothing returns nothing
-        call SpellData.createUtility(FrostnovaT_ID, 1, T_Dur("Duration", FrostnovaT_Duration) + T_Dur("Shield", FrostnovaT_ShieldDuration) + T_Prop("W/E/R cooldown cut", FrostnovaT_CooldownReduction), "Refills Q, cuts W/E/R cooldowns. Shield blocks one hit; renewed by each song verse.").setPreviewChannel()
+        call SpellData.createUtility(FrostnovaT_ID, 1, T_Dur("Duration", FrostnovaT_Duration) + T_Dur("Shield", FrostnovaT_ShieldDuration) + T_Prop("W/E/R cooldown cut", FrostnovaT_CooldownReduction), "Refills Q, cuts W/E/R cooldowns. Shield blocks one hit. A new verse cast with Q, W or E renews it.").setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_489_FrostnovaF_ID takes nothing returns nothing
-        call SpellData.createUtility(FrostnovaF_ID, 1, T_Prop("Max stacks", I2R(FrostnovaF_MaxStacks)), "5% slow per stack, " + FormatReal(FrostnovaF_Duration) + " sec. Stacks carry into Winter's Scar." + T_Bonus("Winter's Scar", "6% per stack, " + FormatReal(FrostnovaTF_Duration) + " sec, INT x " + FormatReal(FrostnovaTF_DamageInt) + " magic damage/stack/sec. Dispellable.") + T_Bonus("Hero Lv. 35", "Normal form also deals INT x " + FormatReal(FrostnovaTF_DamageInt) + " magic damage/stack/sec; Winter's Scar adds INT x " + FormatReal(FrostnovaTF_DamageBonus35) + " per sec, once per target, not per stack."))
+        call SpellData.createUtility(FrostnovaF_ID, 1, T_Prop("Max stacks", I2R(FrostnovaF_MaxStacks)), "5% slow per stack, " + FormatReal(FrostnovaF_Duration) + " sec, INT x " + FormatReal(FrostnovaF_DamageInt) + " magic damage/stack/sec (from Hero Lv. " + I2S(FrostnovaF_RequiredLevel) + "). Stacks carry into Winter's Scar." + T_Bonus("Winter's Scar", "Works from Lv. 1: 6% per stack, " + FormatReal(FrostnovaTF_Duration) + " sec, INT x " + FormatReal(FrostnovaTF_DamageInt) + " magic damage/stack/sec. Dispellable.") + T_Bonus("Hero Lv. 35", "INT x " + FormatReal(FrostnovaF_DamageInt35) + " per stack/sec; Winter's Scar INT x " + FormatReal(FrostnovaTF_DamageInt35) + "."))
     endfunction
 
     function WOS_UTB_Init_490_Frostnova takes nothing returns nothing
@@ -4512,7 +4538,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_498_AltairT_ID takes nothing returns nothing
-        call SpellData.createUtility(AltairT_ID, 1, T_PropS("Units", "up to " + I2S(AltairT_MaxMembers)) + T_Rad(AltairT_Aoe) + T_Prop("Pull range", AltairT_EscapeRadius) + T_Dur("Duration", AltairT_Duration) + T_Dur("Portal grows", AltairT_GrowTime) + T_Silence(AltairT_SilenceTime) + T_Slow(AltairT_SlowPercent, AltairT_SlowTime), "Every " + FormatReal(AltairT_PulsePeriod) + " sec the open portal silences and slows enemies under it that are not silenced; allies under it get the Fate Reconstruction buff instead (no silence or slow). Any unit silenced, slowed or with that buff within " + FormatInt(R2I(AltairT_EscapeRadius)) + " range is pulled toward the portal for " + FormatReal(AltairT_PullTime) + " sec (never through it) and blinked into the realm; allies walking away from the portal are not pulled; with all places taken allies get no buff; escaping beyond " + FormatInt(R2I(AltairT_EscapeRadius)) + " or dashing/jumping away cancels the pull and removes these effects; the portal ignores that unit for " + R2SW(AltairT_EscapeGrace, 1, 1) + " sec. If all of them are removed (dispel), the pull stops and waits for a new one. Units cannot simply walk in: only pulled units enter." + T_Bonus("Relocate (T2)", "While the realm is open, T becomes Relocate Portal: no cooldown, any distance, only inside the Arena; the old portal fades in " + FormatReal(AltairT_RelocateFade) + " sec, the new one appears in " + FormatReal(AltairT2_AppearTime) + " sec.") + T_Bonus("Close (G)", "Ends the realm early.") + T_Bonus("Hero Lv. 35", "+" + FormatInt(AltairT_DurationLevel35) + " sec (" + FormatInt(AltairT_Duration + AltairT_DurationLevel35) + " sec).")).setDecor(T_Decor(AltairT_Decor) + " / sec")
+        call SpellData.createUtility(AltairT_ID, 1, T_PropS("Units", "up to " + I2S(AltairT_MaxMembers)) + T_Rad(AltairT_Aoe) + T_Prop("Enter range", AltairT_NearRadius) + T_Dur("Enter time", AltairT_NearTime) + T_Dur("Duration", AltairT_Duration) + T_Dur("Portal grows", AltairT_GrowTime) + T_Silence(AltairT_SilenceTime) + T_Slow(AltairT_SlowPercent, AltairT_SlowTime), "Every " + FormatReal(AltairT_PulsePeriod) + " sec the open portal silences and slows enemies under it that are not silenced; allies under it get the Fate Reconstruction buff instead (no silence or slow; with all places taken allies get no buff). Affected enemies are slowly dragged toward the portal (" + FormatInt(R2I(AltairT_EnemyDragStep / 0.03)) + " per sec) and can walk away. Any affected unit or buffed ally that stays within " + FormatInt(R2I(AltairT_NearRadius)) + " of the portal for " + FormatReal(AltairT_NearTime) + " sec in a row is blinked into the realm; stepping out restarts the count." + T_Bonus("Relocate (T2)", "While the realm is open, T becomes Relocate Portal: no cooldown, any distance, only inside the Arena; the old portal fades in " + FormatReal(AltairT_RelocateFade) + " sec, the new one appears in " + FormatReal(AltairT2_AppearTime) + " sec.") + T_Bonus("Close (G)", "Ends the realm early.") + T_Bonus("Hero Lv. 35", "+" + FormatInt(AltairT_DurationLevel35) + " sec (" + FormatInt(AltairT_Duration + AltairT_DurationLevel35) + " sec).")).setDecor(T_Decor(AltairT_Decor) + " / sec")
     endfunction
 
     function WOS_UTB_Init_499_AltairF_ID takes nothing returns nothing
@@ -4532,7 +4558,7 @@ endif
     endfunction
 
     function WOS_UTB_Init_503_AltairSE_ID takes nothing returns nothing
-        call SpellData.createSimple(AltairSE_ID, 5, 1, 3, AltairSE_DamageIntBase, AltairSE_DamageIntStep, T_PropS("Cost", "2 / 4 / 6 sword stacks") + T_Rad(AltairSE_Aoe) + T_Dur("Duration", AltairSE_Duration) + T_PropS("Hit every", "<L:0.75/0.65/0.55/0.45/0.35> sec"), T_Bonus("Recast", "Up to " + I2S(AltairSE_MaxStacks) + " stacks: faster hits, +20% damage per stack.") + T_Bonus("Attack effects", "As a hit for " + FormatReal(AltairSE_OnHitAtk) + " x attack, at most once per " + FormatReal(AltairSE_OnHitCd) + " sec.") + T_Bonus("Attackers", "-<L:30/40/50/60/70>% attack damage for 3 sec.")).setDecor(T_Decor(AltairSE_Decor)).setPreviewChannel()
+        call SpellData.createSimple(AltairSE_ID, 5, 1, 3, AltairSE_DamageIntBase, AltairSE_DamageIntStep, T_PropS("Cost", "2 / 3 / 4 sword stacks") + T_Rad(AltairSE_Aoe) + T_Dur("Duration", AltairSE_Duration) + T_PropS("Hit every", "<L:0.75/0.65/0.55/0.45/0.35> sec"), T_Bonus("Recast", "Up to " + I2S(AltairSE_MaxStacks) + " stacks. Each additional stack reduces the base tick interval by " + FormatReal(100.0 * AltairSE_PeriodCut) + "% and adds " + FormatReal(100.0 * AltairSE_PowerStep) + "% base damage.") + T_Bonus("Attack effects", "As a hit for " + FormatReal(AltairSE_OnHitAtk) + " x attack, at most once per " + FormatReal(AltairSE_OnHitCd) + " sec.") + T_Bonus("Attackers", "-<L:30/40/50/60/70>% attack damage for 3 sec.")).setDecor(T_Decor(AltairSE_Decor)).setPreviewChannel()
     endfunction
 
     function WOS_UTB_Init_504_AltairSR_ID takes nothing returns nothing
@@ -4564,6 +4590,40 @@ endif
         // Holopsicon and Sword Princess use different ability IDs: one set holds both forms.
         set form = HeroData.create(Altair_ID, 0, AltairQ_ID, AltairW_ID, AltairE_ID, AltairR_ID, AltairT_ID, AltairF_ID, AltairG_ID, AltairTClose_ID, AltairT2_ID, 0)
         call form.addExtra(AltairSQ_ID, AltairSW_ID, AltairSE_ID, AltairSR_ID, AltairST_ID, AltairSF_ID, AltairSG_ID, 0, 0, 0)
+    endfunction
+
+    // Nahida (Genshin Impact, MAIN 17.11): one job per ability, numbers from the globals of Heroes/Nahida.j.
+    function WOS_UTB_Init_511_NahidaQ_ID takes nothing returns nothing
+        call SpellData.create(NahidaQ_ID, 5, 2, 3, NahidaQ_DamageIntBase, NahidaQ_DamageIntStep, NahidaQ_DamageFlat, 0.0, T_Rad(NahidaQ_Aoe) + T_Element(12), T_Bonus("Hero Lv. " + I2S(NahidaQ_RootLevel), "Root " + FormatReal(NahidaQ_RootTime) + " sec.")).setDecor(T_Decor(NahidaQ_Decor)).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_512_NahidaW_ID takes nothing returns nothing
+        call SpellData.create(NahidaW_ID, 5, 2, 3, NahidaW_MarkDamageIntBase, NahidaW_MarkDamageIntStep, NahidaW_MarkDamageFlat, 0.0, T_Dur("Spins", NahidaW_Duration) + T_PropS("Link", "<L:" + FormulaList(0, 0.0, 0.0, NahidaW_LinkBase, NahidaW_LinkStep, 5) + "> sec") + T_PropS("Tri-Karma", "INT x <L:" + FormulaList(0, 0.0, 0.0, NahidaW_TriggerIntBase, NahidaW_TriggerIntStep, 5) + "> to all linked, once per " + FormatReal(NahidaW_TriggerCd) + " sec.") + T_Element(12), T_Bonus("In Shrine", "Marks every enemy inside. While spinning inside her Shrine Nahida takes " + FormatReal(NahidaW_ShrineDamageCut) + "% less damage.") + T_Bonus("Hero Lv. " + I2S(NahidaW_ReplicateLevel), "Elements copy to all linked.")).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_513_NahidaE_ID takes nothing returns nothing
+        call SpellData.createUtility(NahidaE_ID, 5, T_PropS("Duration", "<L:6/7/8/9/10> sec") + T_PropS("Dendro", "The linked ally applies Dendro when dealing more than " + FormatReal(NahidaE_DendroThreshold) + " damage in one hit") + T_PropS("Spell lifesteal", "<L:" + FormulaList(0, 0.0, 0.0, NahidaE_LifestealBase, NahidaE_LifestealStep, 5) + ">% split evenly between both"), T_Bonus("Target", "Allied hero or illusion. Dispelling either buff ends the link.")).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_514_NahidaR_ID takes nothing returns nothing
+        call SpellData.createUtility(NahidaR_ID, 5, T_PropS("Damage dealt", "-<L:" + FormulaList(0, 0.0, 0.0, NahidaR_CutBase, NahidaR_CutStep, 5) + ">%") + T_PropS("Duration", "<L:4/5/6/7/8> sec") + T_Element(12), T_Bonus("Hero Lv. " + I2S(NahidaR_ShrineLevel), "Cast inside her Shrine: cooldown x" + FormatReal(NahidaR_ShrineCdMult) + ".")).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_515_NahidaT_ID takes nothing returns nothing
+        call SpellData.createUtility(NahidaT_ID, 1, T_Rad(NahidaT_Aoe) + T_Dur("Duration", NahidaT_Duration) + T_PropS("Allies", "+" + I2S(NahidaT_MainStat) + " main stat, " + FormatReal(NahidaT_ManaPct) + "% mana/sec") + T_PropS("Reactions", "x" + FormatReal(NahidaT_ReactionMult)) + T_Element(12), "").setDecor(T_Decor(NahidaT_Decor)).setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_516_NahidaF_ID takes nothing returns nothing
+        call SpellData.createUtility(NahidaF_ID, 1, T_Prop("Aura", NahidaF_Range) + T_PropS("Trigger", "Dendro applied/reapplied or a Dendro reaction by Nahida or an allied hero in the aura") + T_PropS("Hero Lv. " + I2S(NahidaF_AllyLevel), "all allied heroes in the aura restore too") + T_PropS("Hero Lv. " + I2S(NahidaF_Lv35Level), "restore x" + FormatReal(NahidaF_Lv35Mult)) + T_PropS("Restore", FormatReal(NahidaF_HpPct) + "% HP, " + FormatReal(NahidaF_ManaPct) + "% mana"), "")
+    endfunction
+
+    function WOS_UTB_Init_517_NahidaG_ID takes nothing returns nothing
+        call SpellData.createUtility(NahidaG_ID, 1, T_PropS("Requires", "hero level " + I2S(NahidaG_Level)) + T_Dur("Cannot die", NahidaG_Duration) + T_PropS("Below " + FormatReal(NahidaG_RegenThreshold) + "% HP", "regenerates " + FormatReal(NahidaG_RegenPerSecond) + "% max HP per sec"), "").setPreviewChannel().setPreviewDirected()
+    endfunction
+
+    function WOS_UTB_Init_518_Nahida takes nothing returns nothing
+        local HeroData form
+        set form = HeroData.create(Nahida_ID, 0, NahidaQ_ID, NahidaW_ID, NahidaE_ID, NahidaR_ID, NahidaT_ID, NahidaF_ID, NahidaG_ID, 0, 0, 0)
     endfunction
 
     private function InitTooltipQueue takes nothing returns nothing
@@ -5077,7 +5137,15 @@ endif
         set UTB_InitJobs[508] = "WOS_UTB_Init_508_AltairTClose_ID"
         set UTB_InitJobs[509] = "WOS_UTB_Init_509_AltairT2_ID"
         set UTB_InitJobs[510] = "WOS_UTB_Init_510_Altair"
-        set UTB_InitJobCount = 510
+        set UTB_InitJobs[511] = "WOS_UTB_Init_511_NahidaQ_ID"
+        set UTB_InitJobs[512] = "WOS_UTB_Init_512_NahidaW_ID"
+        set UTB_InitJobs[513] = "WOS_UTB_Init_513_NahidaE_ID"
+        set UTB_InitJobs[514] = "WOS_UTB_Init_514_NahidaR_ID"
+        set UTB_InitJobs[515] = "WOS_UTB_Init_515_NahidaT_ID"
+        set UTB_InitJobs[516] = "WOS_UTB_Init_516_NahidaF_ID"
+        set UTB_InitJobs[517] = "WOS_UTB_Init_517_NahidaG_ID"
+        set UTB_InitJobs[518] = "WOS_UTB_Init_518_Nahida"
+        set UTB_InitJobCount = 518
         set UTB_InitJobIndex = 1
     endfunction
 
@@ -5138,7 +5206,6 @@ endif
 
         loop
             exitwhen i > 11
-            call TriggerRegisterPlayerUnitEvent(t, Player(i), EVENT_PLAYER_UNIT_SELECTED, null)
             call TriggerRegisterPlayerUnitEvent(t, Player(i), EVENT_PLAYER_HERO_LEVEL, null)
             call TriggerRegisterPlayerUnitEvent(t, Player(i), EVENT_PLAYER_HERO_SKILL, null)
             call TriggerRegisterPlayerUnitEvent(t, Player(i), EVENT_PLAYER_UNIT_PICKUP_ITEM, null)

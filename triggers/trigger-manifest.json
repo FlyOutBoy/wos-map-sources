@@ -8,14 +8,14 @@
     "magic_number": "0x80000004",
     "format_version": 7,
     "trigger_definition_version": 2,
-    "object_count": 131,
-    "custom_text_object_count": 118
+    "object_count": 132,
+    "custom_text_object_count": 119
   },
   "wct": {
     "magic_number": "0x80000004",
     "format_version": 1,
     "header_comment": "",
-    "source_count": 118
+    "source_count": 119
   },
   "sources": [
     {
@@ -148,8 +148,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/ShowCD.j",
-      "source_bytes": 139090,
-      "sha256": "6a12471cd0200c3c679cdb7596b658f418d97ffc5c42511e9d69f629ceeb65f9",
+      "source_bytes": 141139,
+      "sha256": "25cfc095e53d9c84aab8333f98406bc3440c8dd7cea8df2ec6688b73ccc7430c",
       "declarations": {
         "libraries": [
           "AllyHeroAbilityUI"
@@ -230,8 +230,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/UniversalTooltips.j",
-      "source_bytes": 391050,
-      "sha256": "c9ff71aeb9a108090f4ebeb110d354b33e28ef0bdafcd3bd92ceb58f70cd9f68",
+      "source_bytes": 399134,
+      "sha256": "6a6224a24d088339a9ae62e4bbf7763137facf2fac0a5237d025602904c3e3ff",
       "declarations": {
         "libraries": [
           "AAUniversalTooltips"
@@ -319,8 +319,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/DefaultArmorChangeStable_Copy.j",
-      "source_bytes": 64279,
-      "sha256": "9e271b39e8bbb8f47f869ade6343bb7d29c02a2853ce2400b809b36c6c7f8b47",
+      "source_bytes": 62091,
+      "sha256": "7f3b5db96c7e8b3925dd8f89cfc5f8a19c8ffc499659100a0a325ec458756eca",
       "declarations": {
         "libraries": [
           "HeroUnitPanelStats"
@@ -399,8 +399,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/SaveLoad.j",
-      "source_bytes": 177608,
-      "sha256": "64e9da99dd22e92259a83fefd6a1af28ddd903d1541e2fc816987417a44164a9",
+      "source_bytes": 172703,
+      "sha256": "d7ba5d24e2ffaf40038c5b11e0101b0e38f38e93d2faf5e0254bf0b453c29ea7",
       "declarations": {
         "libraries": [
           "AAINIT"
@@ -442,8 +442,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/MusicPlayer.j",
-      "source_bytes": 71912,
-      "sha256": "fd19c4e9b76fcc68d81740faf91f6939826ddde4d05b495d560ad51f256ec7c0",
+      "source_bytes": 71426,
+      "sha256": "a0847a3bb4837e2a8f0a421099d04823c90059b7b45e58c1b262b458aec305de",
       "declarations": {
         "libraries": [
           "LocalMp3Player"
@@ -475,8 +475,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Scoreboard.j",
-      "source_bytes": 115573,
-      "sha256": "dff3d9e898c0e0b0372f7a664470e3997f4df687b4ed0ed4f36bef43570f9ff3",
+      "source_bytes": 115668,
+      "sha256": "946c173372b9f44d7e1beed01f66c8e0ef63673f75c752b463c872fd8744f443",
       "declarations": {
         "libraries": [
           "WosScoreboard"
@@ -626,8 +626,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Captain_Draft.j",
-      "source_bytes": 63771,
-      "sha256": "553a86b815ccc9ca708d4db478bf3becb34387452d2be5b9f1481d82bfd56866",
+      "source_bytes": 63659,
+      "sha256": "2a6364c8ad480294966e9aeacb2d1c5a00660c1369c75f6b52c55bfbec48fbfe",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -651,8 +651,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WoS_Shop_Init.j",
-      "source_bytes": 342459,
-      "sha256": "90d31ffb987be24112ffca2b1ac64120b1001ab43560586a8bb335214cd81c2f",
+      "source_bytes": 346808,
+      "sha256": "90a89bfff911fbdddc142e75d22620942551f8556289aadae1d317cb8f18a17b",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -676,8 +676,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WoS_Pick_Init.j",
-      "source_bytes": 313927,
-      "sha256": "54b1f9401ec34d93106f12b514bda259f44976b05d315a66b18c0013876e8841",
+      "source_bytes": 316139,
+      "sha256": "c5021d0c96d258afb9f6793b8021d954a8d4131503d1e10debbc61063edaac19",
       "declarations": {
         "libraries": [
           "WOSPickBans"
@@ -764,8 +764,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/BuildsForChars.j",
-      "source_bytes": 23980,
-      "sha256": "92174d1b974f5c8d03af1089f5fb3262a55d5a56925ece5da4b2d04f433d98c0",
+      "source_bytes": 24683,
+      "sha256": "d52cf7a48730376be778e1c987f7215327040988b268ddb7d3adc37b5ea3a708",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -814,8 +814,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WoS_Hero_Icons_Init.j",
-      "source_bytes": 98732,
-      "sha256": "f7a99387144e6cc2073059e7c0b0d9b0d530f243fc60ff82e6ed615f61611896",
+      "source_bytes": 96271,
+      "sha256": "357ee50553f402008a18a8ccf2d83137d130556959851e69dbfcf681b893e0f2",
       "declarations": {
         "libraries": [
           "heroicon"
@@ -943,8 +943,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WOSUI.j",
-      "source_bytes": 307804,
-      "sha256": "7118145c71de041dbc2dece1738dbba65ad9488b76c45f4b774d42d7221c8048",
+      "source_bytes": 315832,
+      "sha256": "b4f32b24865c1c869b5363af04908d1d157d377e341d36fc0a22738ca9e5c865",
       "declarations": {
         "libraries": [
           "WOSUI"
@@ -1011,8 +1011,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/AbilityRangePreview.j",
-      "source_bytes": 10876,
-      "sha256": "1ed4664585829195866bae0c33caf33bcbaa4b93b6636d3fc990ebe76c9341c3",
+      "source_bytes": 10888,
+      "sha256": "44362e16fad5023259663f215af129bb416f1777c4b3e6ef92f78edb1d4bd149",
       "declarations": {
         "libraries": [
           "AbilityRangePreview"
@@ -1150,8 +1150,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/GoldTransfer.j",
-      "source_bytes": 22271,
-      "sha256": "c325af52385bc3a500ca6a98f5c5403a7e8791f69df880b984c6a46c68138d75",
+      "source_bytes": 22276,
+      "sha256": "0757030a9445187fe685df9d9e364c8841c44cb14c32feeb9c920ebd0eb01907",
       "declarations": {
         "libraries": [
           "WOSGoldTransfer"
@@ -1203,8 +1203,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Round_End/RoundEnd.j",
-      "source_bytes": 34210,
-      "sha256": "0031268d07a47c2d492395d2aa3cad1aeba17813d4fc525820a206cf8a2af3f0",
+      "source_bytes": 34259,
+      "sha256": "ba08a9be12d579e1c514262bb604c439204ded01d612e23b4292251d22c5fc34",
       "declarations": {
         "libraries": [
           "RoundSpells"
@@ -1253,8 +1253,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/CastAItems.j",
-      "source_bytes": 17063,
-      "sha256": "d8aac7e0539478c79f14795bdcec73dd71b7d8139ba1bef4c2b00826e6d12c77",
+      "source_bytes": 16234,
+      "sha256": "5c99fe6b90ef6d4e3075aa72b374eea55dc048345df8a2ab7a879e4ffc09bc0b",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1316,8 +1316,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/CastCheck.j",
-      "source_bytes": 57389,
-      "sha256": "7fc9b068a708572ce64c01b5dc67912632d60805a389dd6c3c0b47207603b808",
+      "source_bytes": 60644,
+      "sha256": "bfc6e980d7e64955b3cb8b83092a90589e3e2c0eab280d2cb27973921bf7adaa",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1391,14 +1391,17 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/DecorDestroy_and_Erza_Debuff.j",
-      "source_bytes": 80786,
-      "sha256": "670083ecc0ce3522dc1ee661f3cb59b88d161528c61c3bbea1d3a5819c5989be",
+      "source_bytes": 146162,
+      "sha256": "6cdbd6b8b02e4d5942cd1fadb7cca9f0824fc75958d8c9c7d9e1d5a44a04e788",
       "declarations": {
         "libraries": [
           "AAADest"
         ],
         "scopes": [],
         "structs": [
+          "ErzaHyperbloom",
+          "DendroItemVisual",
+          "ErzaCore",
           "ErzaDebuffs"
         ],
         "modules": [],
@@ -1431,8 +1434,8 @@
       "initially_off": false,
       "run_on_map_init": true,
       "path": "Systems/Systems1.j",
-      "source_bytes": 266521,
-      "sha256": "238f3f081cc8fe32402721156d23b42ba906fe957c372efb8c1a14a872d10645",
+      "source_bytes": 270507,
+      "sha256": "9fa0810753c8d7dab901f04ed0c3d2bf28b43a7ab9664510750dcea56adee5a4",
       "declarations": {
         "libraries": [
           "GearSystems"
@@ -1464,8 +1467,8 @@
       "initially_off": false,
       "run_on_map_init": true,
       "path": "Systems/Systems2.j",
-      "source_bytes": 258883,
-      "sha256": "3e696b5a422c3deef55d886d41d7681f7403a3fc6c8be6d6182a4abdd69d69a1",
+      "source_bytes": 269976,
+      "sha256": "3eab3928bfcad342c8bde3e8e48f31c89eb0c976de97765c2220061f45a2cc12",
       "declarations": {
         "libraries": [
           "GearSystems2"
@@ -1536,8 +1539,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/DmgSys.j",
-      "source_bytes": 58708,
-      "sha256": "6b61b737e42f638f96f8335fed617a0f9d0e9f4320f78a8858d9c39d51f1daf9",
+      "source_bytes": 62180,
+      "sha256": "eeacdc327676108178c7dce84dc8963278f04ac0d40bbff4c737be36a78841a2",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1611,8 +1614,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/Death.j",
-      "source_bytes": 8480,
-      "sha256": "4896f753c958755f94b084c4f40c705cb63c8b014233d1740a8503f5cdbe8f78",
+      "source_bytes": 9276,
+      "sha256": "3a6c2bdc102cdc42367a7a6a65c490a059c9183431d73640935bcd9d5652c8a1",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1661,8 +1664,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/LvlUpCheck.j",
-      "source_bytes": 20075,
-      "sha256": "d02de38b90ff954e50774141dd69137966f507d5b9f42e0bf5e5b0646b63648a",
+      "source_bytes": 20672,
+      "sha256": "1a4b95a4e1bafd945c69afdff4ddc46070b6b3a123eda765245f90482b34e31e",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1886,8 +1889,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/ESC.j",
-      "source_bytes": 2445,
-      "sha256": "4e847aee778b2257eb7c404d6989782959673f726f2ed2c3ec16b8145f278407",
+      "source_bytes": 2634,
+      "sha256": "1e8b714b560190ee5ce6f378057e62ab0a5d074b51616de368d8efd0b2a2f20a",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2124,8 +2127,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/ButtonPressed.j",
-      "source_bytes": 7550,
-      "sha256": "7bbe824b3899bca6e70a312c5756731ce10029c66e21bc2cb2b7e2e173336e41",
+      "source_bytes": 7653,
+      "sha256": "22aa16585c25357ba6e5d328e014b4402a8b63b92e52efd04ddb05a5d7b01379",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2324,8 +2327,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/ItemEnter.j",
-      "source_bytes": 10906,
-      "sha256": "c389ac8491393961b3a9ac4fa18d05afc6b64c78401f1954364a394c845b2658",
+      "source_bytes": 13266,
+      "sha256": "fb5cd64487afda77be9f39fa59abffce2897150e452253f2303139af478e326a",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2349,8 +2352,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/ItemLeave.j",
-      "source_bytes": 4890,
-      "sha256": "98b66a09165f0ebc0b9d909a93ae5cd806cd565974ca88f5da12c3c9b4117bb4",
+      "source_bytes": 5174,
+      "sha256": "ca063cbca60a12483e3f1f3989f114dffd21842367bdbde253f68f0bf223acff",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2374,8 +2377,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Items/Items.j",
-      "source_bytes": 311122,
-      "sha256": "4ceec4d1a185609256c578a45fc1a5ccd3b074cc9e3ade0577ba4403ac9db255",
+      "source_bytes": 319130,
+      "sha256": "f2506745bc09fe9ef79a4312d8dd37f30bd431750e1d221a5575bd1f1e3ecabe",
       "declarations": {
         "libraries": [
           "ItemsSpells"
@@ -2486,7 +2489,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Toji.j",
       "source_bytes": 111546,
-      "sha256": "7a3c0ababaef1ae7ae75cc1a2b9fd187f7580bc1136e8d0f0039e00306523ddc",
+      "sha256": "87a5ebfa7a29c8e866cd725c90734928b993592ef5e290de607cae4e4b261f97",
       "declarations": {
         "libraries": [
           "TojiSpells"
@@ -2527,8 +2530,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Raiden.j",
-      "source_bytes": 119930,
-      "sha256": "f2ff5b12fbd1029e39e9d8f84ba6524dcb8fa981502a373a9408948a4c9ad361",
+      "source_bytes": 120757,
+      "sha256": "47f67c8e42fe45fd5535aff1b4ef5947cdc72c224ec7106e4ed73509fe69edc0",
       "declarations": {
         "libraries": [
           "RaidenSpells"
@@ -2572,8 +2575,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Frieren.j",
-      "source_bytes": 131060,
-      "sha256": "1c2601d8352e669b07df59becb5793b427fce46351bd41f1283afa59196bb086",
+      "source_bytes": 131602,
+      "sha256": "a6b4c3d37f4f4d46ff97030c6486adbb6c7077657128f5e682d5ca7e656bde8c",
       "declarations": {
         "libraries": [
           "FrierenSpells"
@@ -2620,8 +2623,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Ainz.j",
-      "source_bytes": 163842,
-      "sha256": "db6c130d1654a952681054d12b72a16c81d9f62d9d26dbaa62fe2be1b8686d1f",
+      "source_bytes": 163916,
+      "sha256": "0257f409a2a7c4960199d3a35450a09125f6271227831c9d1ad3ae3392349e3f",
       "declarations": {
         "libraries": [
           "AinzSpells"
@@ -2667,8 +2670,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Laxus.j",
-      "source_bytes": 116960,
-      "sha256": "5421acf917ac795b9426f70d2c9b38b78e4a05be07b5c27e6650f09c96d6eb38",
+      "source_bytes": 115754,
+      "sha256": "7853c1c64c9cf617b738eb1421357a2c42678d1a7e4207220e72af443bc68b85",
       "declarations": {
         "libraries": [
           "LaxusSpells"
@@ -2715,8 +2718,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Brandish.j",
-      "source_bytes": 59050,
-      "sha256": "8ae6fc41392295630d06c36bb2c13b5b68575e614bacbf79af6a13a4eccfe22f",
+      "source_bytes": 59274,
+      "sha256": "4834aea5052de99d35d58c5a44623e6d1945dfdb4e536cb4d736595de68d200f",
       "declarations": {
         "libraries": [
           "BrandishSpells"
@@ -2757,8 +2760,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Patriot.j",
-      "source_bytes": 97816,
-      "sha256": "4f3fc4466192404e85f33311f9480388fb7e05f9151b0b3e3f5fb99bd7dce05a",
+      "source_bytes": 98466,
+      "sha256": "7023519a29ca0b79bd105e9c249b47e8aba3db37f4c38e2f8dc9781de85d148d",
       "declarations": {
         "libraries": [
           "PatriotSpells"
@@ -2799,8 +2802,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Asta.j",
-      "source_bytes": 95966,
-      "sha256": "e62ca7a4c7cbd1603dca6afb0fb36cfbf4823093e329c09fcccc73db73954f8c",
+      "source_bytes": 96056,
+      "sha256": "f7173c1ce28817fca8bd2bc274c15fcf38b030ccc4a873194a2dbf557412035d",
       "declarations": {
         "libraries": [
           "AstaSpells"
@@ -2841,7 +2844,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Gojo.j",
       "source_bytes": 125442,
-      "sha256": "1afa3c4dccffa1ad643b47b55d1e4f15b5d71ae58aa584045ebb48b3d0990bec",
+      "sha256": "366eb61442aff988529bd3b25073c24f48059a351b301a87488f26e60ba0de15",
       "declarations": {
         "libraries": [
           "GojoSpells"
@@ -2918,8 +2921,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Kirito.j",
-      "source_bytes": 93092,
-      "sha256": "2a6ee51ef6aa76f28a35f1a9734ba549db29cfe99984a6862b4ee3c69dba7f45",
+      "source_bytes": 93031,
+      "sha256": "0865b41bc943a498ad578a261a4573b2d784808b30ef15a0d016f365efeef918",
       "declarations": {
         "libraries": [
           "KiritoSpells"
@@ -2960,8 +2963,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Alucard.j",
-      "source_bytes": 107267,
-      "sha256": "4366b17383db06978cc004f2e782fd68087725d24d2613c9900c47e01758248e",
+      "source_bytes": 107574,
+      "sha256": "d31cfb90242f543fd93e012a1486b07797ef39770b523c9935d4ced9528613fe",
       "declarations": {
         "libraries": [
           "AlucardSpells"
@@ -3002,8 +3005,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Starrk.j",
-      "source_bytes": 150708,
-      "sha256": "0576732222cdc41c55d172bb789b43c7d1b0e0c74d8667837c5bd2a6e86f64ca",
+      "source_bytes": 151048,
+      "sha256": "3c616a6d272c80a28f4cff8b702e3096eb05f72e75133c678d9dd8ca314ba318",
       "declarations": {
         "libraries": [
           "StarrkSpells"
@@ -3046,7 +3049,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Takeshi.j",
       "source_bytes": 151885,
-      "sha256": "a77550c7819212f27dcf46b4001f6df9035417085808f9cd71f454ea28bd1e06",
+      "sha256": "0b2b823c20a9108660e40cbd61481df1aca5a3b29f53e5b3fab52208e65b7abd",
       "declarations": {
         "libraries": [
           "TakeshiSpells"
@@ -3088,7 +3091,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Barragan.j",
       "source_bytes": 89912,
-      "sha256": "c0ff4c4550549f99708295dc4c2471baba92c9a1a1ae89a76edca49c45f5ab3c",
+      "sha256": "f3f7d46f65efca7cf2f2831730b70ab8dc9899c961351c0e338b20146b1dec21",
       "declarations": {
         "libraries": [
           "BarraganSpells"
@@ -3128,8 +3131,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Mahoraga.j",
-      "source_bytes": 95933,
-      "sha256": "1740f3879ca360036317926ae64a78bf3980097bd13b024a2f42a1e28a99e331",
+      "source_bytes": 98182,
+      "sha256": "923c6665e38095bedbdb50aa462f61ab4c3ab5b8e888468da8a3fabe582a913b",
       "declarations": {
         "libraries": [
           "MahoragaSpells"
@@ -3170,8 +3173,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Harribel.j",
-      "source_bytes": 80404,
-      "sha256": "25f53f4b7140cc8acbe81149fec85820be6a50344f6756dd1965049e4fbf4b3f",
+      "source_bytes": 80448,
+      "sha256": "a02ef82f4617e8f589464693c0ddc0126f42c352ee1622d45f149f3277dcbd31",
       "declarations": {
         "libraries": [
           "HarribelSpells"
@@ -3214,8 +3217,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Tsuna.j",
-      "source_bytes": 163502,
-      "sha256": "341182cc31f65e65aa84248010703c0ec4fb839366f84ac17bfe608c086e9e8e",
+      "source_bytes": 163501,
+      "sha256": "c5649e9ba55416d5ffda1ca1a33a1c7d2ad9a8b066ace5dadf05171ac3e6f739",
       "declarations": {
         "libraries": [
           "TsunaSpells"
@@ -3266,7 +3269,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Rimuru.j",
       "source_bytes": 202737,
-      "sha256": "b3d50956f0984b482241e49cdc7c0feced0643ea120036b71a0b0ff8fea9aa41",
+      "sha256": "9138576d8a02c1f7e02db9647ac4d43cca28ce986ed0fab2a4fed53fdf32d342",
       "declarations": {
         "libraries": [
           "RimuruSpells"
@@ -3321,8 +3324,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/DarkShiki.j",
-      "source_bytes": 67392,
-      "sha256": "60c8ee5eaeb5ea313729fcbfe02a3eef6af4a45f087f83d7f8c2c973acf50340",
+      "source_bytes": 68785,
+      "sha256": "d603a8f18010ec173abdb704dd40f15c31db29d084b3d8cbd2dd77e43c3281af",
       "declarations": {
         "libraries": [
           "DarkShikiSpells"
@@ -3365,8 +3368,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/BazzB.j",
-      "source_bytes": 47764,
-      "sha256": "b9ee18f2559f2ee18481c036ce5fd831512c2ae58ef1bbf42b99bf718ae7a5ac",
+      "source_bytes": 48960,
+      "sha256": "5a9aac9180565b8ab6243847f0a66c4d1963c8280794dac189fd435ca0e006bf",
       "declarations": {
         "libraries": [
           "BazzBSpells"
@@ -3486,7 +3489,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Akainu.j",
       "source_bytes": 51677,
-      "sha256": "200c5eaa7bda72373c592af4dedbfd46cb17ef3c7477dbfb02a3090461a6f2da",
+      "sha256": "32df9208fbaf1607981e06c59aab6f5c734002f940dcd67ef9e2f4cddb1a0c86",
       "declarations": {
         "libraries": [
           "AkainuSpells"
@@ -3526,8 +3529,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Inori.j",
-      "source_bytes": 161162,
-      "sha256": "72c9a851812cead0e70cf570d685beead206149300115ca7dddc345f95950ae7",
+      "source_bytes": 161435,
+      "sha256": "0f6cc7964742be2606046ef9742388b16342983b4c987418f3496c3f0e6b2556",
       "declarations": {
         "libraries": [
           "InoriSpells"
@@ -3623,8 +3626,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/AlterSaber.j",
-      "source_bytes": 96557,
-      "sha256": "ef236211390d1b191cd0d408d45e50a5f40ca53db963a0fd1f326d565a8691ac",
+      "source_bytes": 98834,
+      "sha256": "7e3df2cbb91240fe5afa42603bab86d47a0c6b9ccfc7bfcb36916e00cef51c53",
       "declarations": {
         "libraries": [
           "AlterSaberSpells"
@@ -3669,8 +3672,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Natsu.j",
-      "source_bytes": 117745,
-      "sha256": "8953081f8cc12c32207140391b7fd1c70e5451c61fe04ff67075ec7cb9829611",
+      "source_bytes": 120140,
+      "sha256": "bd192b83f6fec0c0b7523ca4a30fb6f87392b6b96c3243aa2ac911eea38accaf",
       "declarations": {
         "libraries": [
           "NatsuSpells"
@@ -3715,8 +3718,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Kyoraku.j",
-      "source_bytes": 139529,
-      "sha256": "6d0d347d87f240536e563c27d00491086a90a97d996062128db66777a7a06cbd",
+      "source_bytes": 139695,
+      "sha256": "f2272d000660b215a1992dff457c46ac1264ec92d72d7e3c814e078f764921c1",
       "declarations": {
         "libraries": [
           "KyorakuSpells"
@@ -3763,8 +3766,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Tomioka.j",
-      "source_bytes": 62683,
-      "sha256": "fec1906f67320b5c8cc554660f125398e15a64d220b6be257aae188cab5d3dbc",
+      "source_bytes": 62636,
+      "sha256": "dbfb5dcb215210f73dad8b571439d2f8dab855295765bd291293bd4509911bb9",
       "declarations": {
         "libraries": [
           "TomiokaSpells"
@@ -4156,7 +4159,7 @@
       "run_on_map_init": false,
       "path": "Heroes/Milim.j",
       "source_bytes": 96746,
-      "sha256": "d33c99ae75cf8b08f137cd616370ca31f3206cd6c91d7f2a9b89b5a464939249",
+      "sha256": "38d83d77fbe710d082a9841d620032cecdb4b677cf8d7ebb59b4e1aaf0e2eb07",
       "declarations": {
         "libraries": [
           "MilimSpells"
@@ -4198,8 +4201,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Crocodile.j",
-      "source_bytes": 183127,
-      "sha256": "731fed3de8b0312e95a2f44c8d54ac43ad9c7595cbfba47519ead0f8eb5e3028",
+      "source_bytes": 186364,
+      "sha256": "31620f775bc9721331ef034a7e986197bc2041220d8ae8c485e623cb580d193c",
       "declarations": {
         "libraries": [
           "CrocodileSpells"
@@ -4210,6 +4213,7 @@
           "CrocodileSand_Debuff",
           "CrocodileQ_ExplosionDecor",
           "CrocodileQ_Trail",
+          "CrocodileQ_PendingPull",
           "CrocodileQ_Struct",
           "CrocodileW_Struct",
           "CrocodileE_Struct",
@@ -4265,8 +4269,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Frostnova.j",
-      "source_bytes": 90931,
-      "sha256": "9b997c750e91380c937a1452139d0d2ac94384864b04b65dff69deca3381d64f",
+      "source_bytes": 91359,
+      "sha256": "74d6524835159670ca5ab4bee2b4c4a3b73739f69eb2aa5d25c682ecda65acea",
       "declarations": {
         "libraries": [
           "FrostnovaSpells"
@@ -4311,8 +4315,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Altair.j",
-      "source_bytes": 331295,
-      "sha256": "a26511723d9229e50ae0b21ebb6d7d119dd1ee58483bb6cb4c4164d3a9136c6d",
+      "source_bytes": 335054,
+      "sha256": "edecb9658d8da8089c8a9bcc790fbb2042486fc8c6fcb4d7c4295672ffae8b36",
       "declarations": {
         "libraries": [
           "AltairSpells"
@@ -4343,6 +4347,50 @@
           "AltairST",
           "AltairSF",
           "AltairTick_Loop"
+        ],
+        "modules": [],
+        "textmacros": []
+      },
+      "dependencies": [
+        {
+          "name": "GearSystems",
+          "optional": false,
+          "keyword": "uses"
+        },
+        {
+          "name": "AAADest",
+          "optional": false,
+          "keyword": "uses"
+        }
+      ]
+    },
+    {
+      "order": 119,
+      "wct_index": 118,
+      "object_order": 131,
+      "object_id": "0x0300001B",
+      "object_type": "trigger",
+      "category": "Heroes",
+      "category_id": "0x0200000F",
+      "trigger_name": "Nahida",
+      "comment": "",
+      "enabled": true,
+      "initially_off": false,
+      "run_on_map_init": false,
+      "path": "Heroes/Nahida.j",
+      "source_bytes": 81876,
+      "sha256": "1e985897242488c9ab0f6debce7fd6fafeee55d38f1bfc321c7cd2c8edc03f81",
+      "declarations": {
+        "libraries": [
+          "NahidaSpells"
+        ],
+        "scopes": [],
+        "structs": [
+          "NahidaWMark",
+          "NahidaHero",
+          "NahidaQ",
+          "NahidaW",
+          "NahidaT"
         ],
         "modules": [],
         "textmacros": []

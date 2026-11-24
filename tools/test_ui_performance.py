@@ -14,27 +14,13 @@ def functions(path,*names):
 
 
 class Performance(unittest.TestCase):
-    def test_disabled_desync_probe_does_no_allocation_rng_enumeration_or_disk_io(self):
-        names=('WOS_ProbeMark','WOS_ProbeWrite','WOS_ProbeDump','WOS_ProbeTick','WOS_ProbeOnLeave','WOS_ProbeStart')
-        vm=JassState(functions('Systems/Systems1.j',*names))
-        def forbidden(*a):self.fail('Disabled diagnostic performed work')
-        vm.g.update(WOS_DESYNC_PROBE_ENABLED=False,WOS_ProbeSnapshots=0,WOS_PROBE_MAX_SNAPSHOTS=6,WOS_ProbeTimer=None)
-        for n in ['Location','CreateTimer','CreateTrigger','GroupEnumUnitsInRect','GetRandomInt','PreloadGenClear','PreloadGenStart','Preload','PreloadGenEnd']:
-            vm.g[n]=forbidden
-        for _ in range(100):
-            vm.run('WOS_ProbeStart');vm.run('WOS_ProbeMark',('b',))
-            vm.run('WOS_ProbeTick');vm.run('WOS_ProbeDump');vm.run('WOS_ProbeOnLeave')
-
-    def test_enabled_desync_probe_is_light(self):
-        # 16.11 diagnostic build: no whole-map enumeration (CP54 stall), no per-pick windows,
-        # bounded ring, the file is rewritten at most every 2 s.
-        text=(ROOT/'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
-        body=functions('Systems/Systems1.j','WOS_ProbeMark','WOS_ProbeWrite','WOS_ProbeTick','WOS_ProbeStart')
-        self.assertNotIn('GroupEnum',body)
-        self.assertIn('constant integer WOS_PROBE_RING = 150',text)
-        self.assertIn('ModuloInteger(WOS_ProbeBeats, 2) == 0',body)
-        self.assertIn('TimerStart(WOS_ProbeTimer, 1.00, true',body)
-        self.assertNotIn('WOS_ProbeStart("',text)
+    def test_runtime_has_no_match_diagnostic_probes(self):
+        for name in ('Systems/Systems1.j', 'Systems/Systems2.j', 'WOS_Start/SaveLoad.j'):
+            source = (ROOT / 'triggers' / name).read_text(encoding='utf-8-sig')
+            for token in ('WOS_Probe', 'WOS_Perf', 'GearPerf_Queues', 'WOS2_desync_probe',
+                          'WOS2_perf_', '"-perf"', '"-careerinfo"', '"wos#probe"'):
+                with self.subTest(name=name, token=token):
+                    self.assertNotIn(token, source)
 
     def test_stats_clock_starts_once_and_sleeps_when_last_shared_window_closes(self):
         vm=JassState(functions('WOS_Start/Scoreboard.j','WOS_STATS_Periodic','WOS_STATS_WakeTimer'))

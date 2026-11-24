@@ -50,7 +50,8 @@ class RangeRuntime(unittest.TestCase):
             'UNIT_TYPE_HERO':'hero','UNIT_TYPE_DEAD':'dead','ANIM_TYPE_STAND':'stand',
             'IsUnitType':lambda u,t:u in self.dead if t=='dead' else True,
             'GetOwningPlayer':lambda u:self.owner[u], 'IsUnitHidden':lambda u:False,
-            'AAUniversalTooltips_GetPreviewRadius':lambda u,a:self.radius,
+            'AAUniversalTooltips_GetCachedPreviewRadius':lambda u,a:self.radius,
+            'AAUniversalTooltips_GetPreviewRadius':lambda u,a:self.radius,  # TEST fixture uses the older API.
             'GetTriggerPlayer':lambda:0,'GetPlayerId':lambda p:p,
             'BlzGetTriggerPlayerKey':lambda:self.key,'BlzGetTriggerPlayerIsKeyDown':lambda:self.down,
             'WUI_GetHotkey':lambda c,p:self.binding,'WUI_HOTKEY_RANGE':6,

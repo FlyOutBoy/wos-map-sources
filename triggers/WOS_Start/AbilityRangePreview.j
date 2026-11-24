@@ -221,8 +221,8 @@ function AR_Render takes integer pid returns nothing
                 endif
             endif
         else
-            set reach = AAUniversalTooltips_GetPreviewRadius(hero, abilityId)
-            set radius = AAUniversalTooltips_GetPreviewCastRange(hero, abilityId)
+            set reach = AAUniversalTooltips_GetCachedPreviewRadius(hero, abilityId)
+            set radius = AAUniversalTooltips_GetCachedPreviewCastRange(hero, abilityId)
         endif
         // Circles up to AR_MAX_RADIUS inclusive; larger/global ranges are not drawn.
         if radius > AR_MAX_RADIUS then

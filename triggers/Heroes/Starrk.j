@@ -101,7 +101,7 @@ library StarrkSpells uses GearSystems
         integer StarrkQ_ID = 'A0BH'
         real StarrkQ_CastTime = 0.72
         real StarrkEQ_CastTime = 0.78
-        real StarrkTQ_CastTime = 0.15
+        real StarrkTQ_CastTime = 0.30
         real StarrkQ_DamageAgiBase = 1 // base number x Int damage for 1 level
         real StarrkQ_DamageAgiStep = 1 // additional number x Int damage for each next level
         real StarrkQ_Damage2StaticBase = 150 // base static damage for 1 level
@@ -2590,6 +2590,19 @@ endloop
 
     endstruct
 
+    // G "no allies within" radius for the hero's level (0 below Lv 12); also the G preview circle.
+    function StarrkG_Aoe takes unit c returns real
+        local integer lvl = GetHeroLevel(c)
+        if lvl >= 35 then
+            return StarkG_Aoe35
+        elseif lvl >= 25 then
+            return StarkG_Aoe25
+        elseif lvl >= 12 then
+            return StarkG_Aoe12
+        endif
+        return 0.0
+    endfunction
+
     function StarrkPas takes unit c returns nothing
         local group g = CreateGroup()
         local unit u = null
@@ -2603,14 +2616,11 @@ endloop
         local boolean b = false
         local integer check = 0
         if lvl >= 12 then
+            set aoe = StarrkG_Aoe(c)
             if lvl >= 35 then
-                set aoe = StarkG_Aoe35
                 set scale = StarkG_Restore35
             elseif lvl >= 25 then
-                set aoe = StarkG_Aoe25
                 set scale = StarkG_Restore25
-            else
-                set aoe = StarkG_Aoe12
             endif
             call GroupEnumUnitsInRange(g, x, y, aoe, null)
             loop

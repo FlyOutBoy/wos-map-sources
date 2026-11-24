@@ -45,12 +45,13 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         real LaxusGQ_DamageStrBonus = 0.0
         real LaxusGQ2_DamageStrBonus = 1.0
         real LaxusQ2_DamageAoe = 350.0
-        real LaxusQ2_DamageAoe2 = 575.0
+        real LaxusQ2_DamageAoe2 = 500.0
         real LaxusQ_Range = 1500.0
         real LaxusQ_Range2 = 1800.0
         real LaxusQ_Range3 = 5000.0
         boolean LaxusQ2_IsInvul = false
         real LaxusQ2_CastTime = 0.60
+        constant real LaxusGQ_CastTime = 0.72
         real LaxusQ2_Duration = 0.90
         real LaxusQ2_DecorDamage = 20.0
         real LaxusQ2_ExplosionDecorDamage = 100.0
@@ -100,7 +101,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         real LaxusE_Damage2StaticBase = 0.0
         real LaxusE_Damage2StaticStep = 0.0
         real LaxusGE_DamageStrBonus = 0.0
-        real LaxusGE_DamageStrBonus2 = 1.0
+        real LaxusGE_DamageStrBonus2 = 1.5
         real LaxusE_DamageAoe = 700.0
         integer LaxusE_Slow = 60
         integer LaxusE_Duration = 1
@@ -115,6 +116,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         real LaxusR_Stun = 1.00
         real LaxusGR_DamageStrBonus = 1.0
         real LaxusGR_DamageStrBonus2 = 1.0
+        constant real LaxusR_SplashFactor = 0.50
         real LaxusR_DamageBonus = 15.0 // Бонус урона по целям с Electro дебаффом
         real LaxusR_DamageStrBase = 4.0
         real LaxusR_DamageStrStep = 1.0
@@ -345,6 +347,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
 
         unit c
         boolean casterReleased
+        real castTime
         unit u
         group g
         group g2
@@ -383,7 +386,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
 
                     if check == 0 then
-                        if r == LaxusQ2_CastTime then
+                        if not casterReleased and r >= castTime then
                             call SetUnitTimeScale(c, 1.0)
                             set move = 180.0
                             if e != null then
@@ -405,7 +408,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                         endif
 
                         if r > 0.03 then
-                            if r > LaxusQ2_CastTime then
+                            if r > castTime then
                                 if r4 > 0.00 then
                                     set r4 = 0.0
                                     set move = move + 5.0
@@ -442,7 +445,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                             endif
                         endif
 
-                        if r < LaxusQ2_CastTime then
+                        if r < castTime then
                             if LaxusQ2_IsInvul then
                                 call DebugUnit(c)
                             else
@@ -450,7 +453,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                             endif
                         endif
 
-                        if r >= LaxusQ2_CastTime then
+                        if r >= castTime then
                             if PathableCheck(x + move * Cos(a), y + move * Sin(a)) then 
                                 set x = x + move * Cos(a)
                                 set y = y + move * Sin(a)
@@ -594,7 +597,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                 call StartSpellUnit2(c)
             endif
             set move = 120.0
-            set rmax = LaxusQ2_CastTime + LaxusQ2_Duration
+            set castTime = LaxusQ2_CastTime
 
             set a = GAngle2(c, x, y)
             set g = CreateGroup()
@@ -612,6 +615,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                 set dmg = dmg + GetHeroStr(c, true) * LaxusGQ_DamageStrBonus
                 if LoadInteger(hs, GetHandleId(c), SH_LVL5) == 1 then
                     set check2 = 1
+                    set castTime = LaxusGQ_CastTime
                     set dmg = dmg + GetHeroStr(c, true) * LaxusGQ2_DamageStrBonus
                 endif
             endif
@@ -621,7 +625,8 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
             else
                 set e = EffectSpawn("war3mapImported\\wos_Lighting collection.mdl", GetUnitX(c) + 150.0 * Cos(a), GetUnitY(c) + 150.0 * Sin(a), a * bj_RADTODEG, 1.0, 2.0, 120.0)
             endif
-            call SetUnitTimeScale(c, 0.55)
+            set rmax = castTime + LaxusQ2_Duration
+            call SetUnitTimeScale(c, 0.55 * LaxusQ2_CastTime / castTime)
             call SetUnitFacing(c, a * bj_RADTODEG)
             set r7 = 0.0
             if MUI_LaxusQ2 == 0 then
@@ -897,24 +902,16 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                     endif
 
                     if r == LaxusW2_SecondExplosionDelay then
-                        call DecorRemove(c, x, y, aoe, LaxusW2_DecorDamage)
-                        call GroupClear(g)
-                        call GroupEnumUnitsInRange(g, x, y, aoe, NoDecor_Cond)
-
-                        loop
-                            set u = FirstOfGroup(g)
-                            exitwhen u == null
-                            if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
-                                if LoadInteger(hs, GetHandleId(c), SH_MODE_G) == 1 and LaxusW2_Debuff > 0 then
-                                    call DamageSource('A0EU')
-                                    call ErzaPassive(c, u, LaxusW2_Debuff)
-                                endif
+                        set x = GetUnitX(td)
+                        set y = GetUnitY(td)
+                        if SpellBool(td) and IsUnitEnemy(td, GetOwningPlayer(c)) then
+                            if LoadInteger(hs, GetHandleId(c), SH_MODE_G) == 1 and LaxusW2_Debuff > 0 then
                                 call DamageSource('A0EU')
-                                call dmgmag(c, u, dmg2)
+                                call ErzaPassive(c, td, LaxusW2_Debuff)
                             endif
-                            call GroupRemoveUnit(g, u)
-                        endloop
-                        set u = null
+                            call DamageSource('A0EU')
+                            call dmgmag(c, td, dmg2)
+                        endif
                         set r = 9999.0
                         call MakeSound("war3mapimported\\Hero_Laxus_W2 3")
                         if check2 == 0 then
@@ -1365,6 +1362,25 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         integer check2
         real rmax
 
+        private method ApplyHit takes unit victim returns nothing
+            local real amount = dmg
+            if victim != td then
+                set amount = amount * LaxusR_SplashFactor
+            endif
+            if GetUnitAbilityLevel(victim, 'B008') > 0 then
+                set amount = amount * (1.0 + LaxusR_DamageBonus / 100.0)
+            endif
+            call GroupAddUnit(g2, victim)
+            call DamageSource('A0EW')
+            call dmgmag(c, victim, amount)
+            if LaxusR_Debuff > 0 then
+                call DamageSource('A0EW')
+                call ErzaPassive(c, victim, LaxusR_Debuff)
+            endif
+            call StunUnit(c, victim, LaxusR_Stun)
+            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", victim, "chest"))
+        endmethod
+
         public static method Loop_LaxusR takes nothing returns nothing
             local thistype this
             local real x1
@@ -1446,20 +1462,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                                     set u = FirstOfGroup(g)
                                     exitwhen u == null
                                     if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, g2) then
-                                        if GetUnitAbilityLevel(u, 'B008') > 0 then 
-                                            call DamageSource('A0EW')
-                                            call dmgmag(c, u, dmg * (1.0 + (LaxusR_DamageBonus / 100.0)))
-                                        else
-                                            call DamageSource('A0EW')
-                                            call dmgmag(c, u, dmg)
-                                        endif
-                                        if LaxusR_Debuff > 0 then
-                                            call DamageSource('A0EW')
-                                            call ErzaPassive(c, u, LaxusR_Debuff)
-                                        endif
-                                        call StunUnit(c, u, LaxusR_Stun)
-                                        call GroupAddUnit(g2, u)
-                                        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
+                                        call ApplyHit(u)
                                     endif
                                     call GroupRemoveUnit(g, u)
                                 endloop
@@ -1531,20 +1534,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                             set u = FirstOfGroup(g)
                             exitwhen u == null
                             if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, g2) then
-                                if GetUnitAbilityLevel(u, 'B008') > 0 then 
-                                    call DamageSource('A0EW')
-                                    call dmgmag(c, u, dmg * (1.0 + (LaxusR_DamageBonus / 100.0)))
-                                else
-                                    call DamageSource('A0EW')
-                                    call dmgmag(c, u, dmg)
-                                endif
-                                if LaxusR_Debuff > 0 then
-                                    call DamageSource('A0EW')
-                                    call ErzaPassive(c, u, LaxusR_Debuff)
-                                endif
-                                call StunUnit(c, u, LaxusR_Stun)
-                                call GroupAddUnit(g2, u)
-                                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
+                                call ApplyHit(u)
                             endif
                             call GroupRemoveUnit(g, u)
                         endloop

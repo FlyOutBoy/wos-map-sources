@@ -40,9 +40,9 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         private rect CrocodileSand_ScanRect = null
         private real CrocodileSand_PulseClock = 0.0
         constant real CrocodileSand_MinDistance = 180.0
-        integer CrocodileSand_Slow = 10
-        integer CrocodileSand_SlowLevel25 = 20
-        integer CrocodileSand_SlowLevel35 = 30
+        integer CrocodileSand_Slow = 5 // 24.11: was 10/20/30 (SlowUnit step is 5%)
+        integer CrocodileSand_SlowLevel25 = 10
+        integer CrocodileSand_SlowLevel35 = 15
         integer CrocodileSand_SecondSlowHeroLevel = 25
         integer CrocodileSand_ThirdSlowHeroLevel = 35
 
@@ -73,6 +73,8 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         integer CrocodileQ_SharedMarkHeroLevel = 35
         real CrocodileQ_PullDistance = 55.0
         real CrocodileQ_PullDuration = 0.21
+        real CrocodileQ_PullDelay = 0.12 // 24.11: pull starts this long after the slash touches the target.
+        real CrocodileQ_ExplosionDelay = 0.12 // 24.11: extra wait at the slash end before the explosion.
         real CrocodileQ_DecorRetryPeriod = 0.06
         real CrocodileQ_DecorRetryDuration = 1.08 // Also covers decor with a 1-second cooldown.
         integer CrocodileQ_Animation = 10
@@ -85,6 +87,8 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         integer CrocodileW_ID = 'A0I8'
         real CrocodileW_Duration = 2.0
         real CrocodileW_CastTime = 0.45
+        constant real CrocodileW_BaseActivationTime = 0.51
+        constant real CrocodileW_ExtraActivationTime = 0.30
         integer CrocodileW_Hits = 6
         real CrocodileW_Aoe = 800.0 // max radius (level 5)
         real CrocodileW_AoeBase = 480.0 // level 1 radius: -40%
@@ -817,6 +821,14 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real age
     endstruct
 
+    private struct CrocodileQ_PendingPull
+        unit u
+        real x // pull point on the slash line
+        real y
+        real age
+        integer next
+    endstruct
+
     private struct CrocodileQ_Struct
         static integer array m
         static integer MUI = -1
@@ -847,6 +859,19 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real nextTrail
         boolean qPauseHeld
         boolean finished
+        integer pulls // CrocodileQ_PendingPull list
+        real endHold // time spent at the slash end before the explosion
+
+        method CrocodileQ_ClearPulls takes nothing returns nothing
+            local CrocodileQ_PendingPull pull
+            loop
+                exitwhen pulls == 0
+                set pull = pulls
+                set pulls = pull.next
+                set pull.u = null
+                call pull.destroy()
+            endloop
+        endmethod
 
         method CrocodileQ_ClearVisuals takes nothing returns nothing
             local CrocodileQ_Trail trail
@@ -880,6 +905,9 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             local real damageDistance
             local real explosionAt
             local CrocodileQ_Trail trail
+            local CrocodileQ_PendingPull pull
+            local CrocodileQ_PendingPull prevPull
+            local CrocodileQ_PendingPull nextPull
             local boolean removeNow
             loop
                 exitwhen i > MUI
@@ -939,15 +967,22 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                                     call SlowUnit(c,u,CrocodileQ_Slow,2)
                                     if CrocodileQ_PullDuration > 0.0 and SR3(u,px,py) > 1.0 then
                                         set projection = RMaxBJ(0.0,RMinBJ(maxDistance,(GetUnitX(u)-startX)*Cos(a)+(GetUnitY(u)-startY)*Sin(a)))
-                                        set px = startX+projection*Cos(a)
-                                        set py = startY+projection*Sin(a)
-                                        call CrocodileQ_Pull(u,px,py)
+                                        set pull = CrocodileQ_PendingPull.create()
+                                        set pull.u = u
+                                        set pull.x = startX+projection*Cos(a)
+                                        set pull.y = startY+projection*Sin(a)
+                                        set pull.age = 0.0
+                                        set pull.next = pulls
+                                        set pulls = pull
                                     endif
                                 endif
                             endloop
                             set scanDistance = scanDistance + section
                         endloop
                         if distance + 0.001 >= maxDistance then
+                            set endHold = endHold + CrocodilePeriod
+                        endif
+                        if distance + 0.001 >= maxDistance and endHold > CrocodileQ_ExplosionDelay + 0.001 then
 //---------------- Q endpoint fade / original explosion layout --------------
                             set amount = 250.0
                             set sectionCount = 0
@@ -1011,6 +1046,29 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                     call BlzSetSpecialEffectAlpha(trail.e,R2I(255.0*(1.0-RMinBJ(1.0,RMaxBJ(0.0,(trail.age-0.45)/0.15)))))
                     set trail = trail.next
                 endloop
+//---------------- Q delayed pulls (CrocodileQ_PullDelay after the hit) ----------
+                set prevPull = 0
+                set pull = pulls
+                loop
+                    exitwhen pull == 0
+                    set nextPull = pull.next
+                    set pull.age = pull.age + CrocodilePeriod
+                    if pull.age + 0.001 >= CrocodileQ_PullDelay then
+                        if SpellBool(pull.u) then
+                            call CrocodileQ_Pull(pull.u,pull.x,pull.y)
+                        endif
+                        if prevPull == 0 then
+                            set pulls = nextPull
+                        else
+                            set prevPull.next = nextPull
+                        endif
+                        set pull.u = null
+                        call pull.destroy()
+                    else
+                        set prevPull = pull
+                    endif
+                    set pull = nextPull
+                endloop
                 if removeNow or r >= rmax or not SpellBoolCaster(c) or LoadInteger(CrocodileTable,GetHandleId(c),CrocodileCore_DataKey) == 0 then
 //---------------- Q cleanup: normal finish OR debug deadline ----------------
                     if qPauseHeld then
@@ -1018,6 +1076,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                         call StopSpellUnit2(c)
                     endif
                     call CrocodileQ_ClearVisuals()
+                    call CrocodileQ_ClearPulls()
                     call FlushChildHashtable(CrocodileDecorHits,decorKey)
                     call DestroyGroup(g)
                     call DestroyGroup(g2)
@@ -1073,7 +1132,9 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             set dmg = GetHeroAgi(c,true)*(CrocodileQ_DamageAgiBase+CrocodileQ_DamageAgiStep*(GetUnitAbilityLevel(c,CrocodileQ_ID)-1))+CrocodileQ_DamageStatic
             set r = 0.0
             // At least 3 sec; large distance/slow movement gets a longer deadline.
-            set rmax = RMaxBJ(CrocodileQ_DebugTime,CrocodileQ_CastTime+maxDistance/move*CrocodilePeriod+1.0)
+            set rmax = RMaxBJ(CrocodileQ_DebugTime,CrocodileQ_CastTime+maxDistance/move*CrocodilePeriod+CrocodileQ_ExplosionDelay+1.0)
+            set pulls = 0
+            set endHold = 0.0
             set nextTrail = RMaxBJ(1.0,CrocodileQ_TrailSpacing)
             set qPauseHeld = true
             call StartSpellUnit2(c)
@@ -1107,6 +1168,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real rmax
         integer hits
         real castTime
+        real activationTime
         boolean castPauseHeld
         real scanTime
         real dmg
@@ -1186,7 +1248,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             loop
                 exitwhen i > MUI
                 set this = m[i]
-                if r == 0.51 then 
+                if r == activationTime then 
             call MakeSound("war3mapImported\\Hero_Crocodile_W2")
                 endif
                 if not combo and SpellBoolCaster(c) and LoadInteger(CrocodileTable,GetHandleId(c),CrocodileCore_DataKey) != 0 then
@@ -1210,7 +1272,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                     call StopSpellUnit2(c)
                 endif
                 set scanTime = scanTime + CrocodilePeriod
-                if SpellBoolCaster(c) and LoadInteger(CrocodileTable,GetHandleId(c),CrocodileCore_DataKey) != 0 and r> 0.51 then
+                if SpellBoolCaster(c) and LoadInteger(CrocodileTable,GetHandleId(c),CrocodileCore_DataKey) != 0 and r > activationTime then
                     if comboPending then
                         call CrocodileW_Combo()
                         set comboPending = false
@@ -1247,7 +1309,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                     endloop
                     set comboPullTime = RMaxBJ(0.0,RoundReal(comboPullTime-CrocodilePeriod,3))
                     loop
-                        exitwhen hits >= CrocodileW_Hits or r + 0.001 < (hits+1)*damageRmax/IMaxBJ(1,CrocodileW_Hits)
+                        exitwhen hits >= CrocodileW_Hits or r - (activationTime - CrocodileW_BaseActivationTime) + 0.001 < (hits+1)*damageRmax/IMaxBJ(1,CrocodileW_Hits)
                         call GroupEnumUnitsInRange(g,x,y,radius,NoDecor_Cond)
                         loop
                             set u = FirstOfGroup(g)
@@ -1316,10 +1378,14 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             set y = NewY
             set radius = RMinBJ(CrocodileW_Aoe,CrocodileW_AoeBase+CrocodileW_AoeStep*(GetUnitAbilityLevel(c,CrocodileW_ID)-1))
             set r = 0.0
-            set rmax = RMaxBJ(0.03,CrocodileW_Duration)+0.51
+            set activationTime = CrocodileW_BaseActivationTime
+            if GetHeroLevel(c) < 35 then
+                set activationTime = activationTime + CrocodileW_ExtraActivationTime
+            endif
+            set rmax = RMaxBJ(0.03,CrocodileW_Duration) + activationTime
             set decorPulse = 0.0
             call VisionTimed(GetOwningPlayer(c),x,y,radius*1.5,3.0)
-            set damageRmax = rmax // Freeze the six original damage times; rmax may extend for R.
+            set damageRmax = RMaxBJ(0.03,CrocodileW_Duration) + CrocodileW_BaseActivationTime // Keep the six damage ticks on their original spacing.
             set hits = 0
             set castTime = CrocodileW_CastTime
             if GetHeroLevel(c) >= 35 then
@@ -1347,7 +1413,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             set dmg = GetHeroAgi(c,true)*CrocodileW_DamageAgi
             set g = CreateGroup()
             set pullGroup = CreateGroup()
-            set e = EffectSpawnScale("war3mapImported\\wos_file00000862.mdl",x,y,0,1,0.01,0,0.51,0.01,radius/1200)
+            set e = EffectSpawnScale("war3mapImported\\wos_file00000862.mdl",x,y,0,1,0.01,0,activationTime,0.01,radius/1200)
             set e2 = EffectSpawnScale("war3mapImported\\wos_az_f076big.mdl",x,y,0,1,0.01,0,0.3,0.01,1)
             call SetUnitAnimationByIndex(c,CrocodileW_Animation)
             call MakeSound("war3mapImported\\Hero_Crocodile_W")
@@ -1986,7 +2052,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                         loop
                             exitwhen j > CrocodileW_Struct.MUI
                             set pit = CrocodileW_Struct.m[j]
-                            if pit.c == c and pit.r > 0.51 and pit.r+0.001 < pit.rmax then
+                            if pit.c == c and pit.r > pit.activationTime and pit.r+0.001 < pit.rmax then
                                 set dx = x-pit.x
                                 set dy = y-pit.y
                                 set distanceSq = dx*dx+dy*dy
@@ -2874,7 +2940,7 @@ endmethod
                 exitwhen j >= count
                 set angle = 2.0*bj_PI*j/count+GetRandomReal(-angleVariation,angleVariation)
                 set radius = RMaxBJ(1.0,distance+GetRandomReal(-radialVariation,radialVariation))
-                call EffectSpawn2("krk (1889)2.mdl",x+radius*Cos(angle),y+radius*Sin(angle),GetRandomReal(0,359),1,(scale+GetRandomReal(0.05,0.1))*GetRandomReal(1.0-CrocodileT2_KrkScaleVariation,1.0+CrocodileT2_KrkScaleVariation),0,0.75)
+                call EffectSpawn2("war3mapImported\\wos_krk (1889)2.mdl",x+radius*Cos(angle),y+radius*Sin(angle),GetRandomReal(0,359),1,(scale+GetRandomReal(0.05,0.1))*GetRandomReal(1.0-CrocodileT2_KrkScaleVariation,1.0+CrocodileT2_KrkScaleVariation),0,0.75)
                 set j = j+1
             endloop
         endmethod

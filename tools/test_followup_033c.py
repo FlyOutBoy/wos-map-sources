@@ -26,7 +26,7 @@ class TwoRingLifecycle:
     def two_ring_globals(self):
         self.cast = None
         self.vm.g.update(AR_Outer=defaultdict(lambda: None), AR_OuterScale=0., AR_MODEL_OUTER='outer.mdx', AR_MAX_RADIUS=4000.,
-            AAUniversalTooltips_GetPreviewCastRange=lambda u, a: self.cast if self.cast is not None else self.radius)
+            AAUniversalTooltips_GetCachedPreviewCastRange=lambda u, a: self.cast if self.cast is not None else self.radius)
 
     def test_synced_create_hidden_deduplicated_and_reused(self):
         self.vm.g['TestUnit'] = 'a'
@@ -428,29 +428,31 @@ class FollowupRuntime(unittest.TestCase):
         self.assertEqual([],released); self.assertEqual([],restored)
 
     def test_laxus_q2_unpauses_at_launch_and_cleanup_does_not_unpause_next_cast(self):
-        vm=JassState(source('Heroes/Laxus.j'));hero=vm.unit();hero.paused=True
-        ns=vm.structs['LaxusQ_KS'];data=ns.create()
-        for key,value in dict(c=hero,r=.57,rmax=1.50,check=0,check2=0,r2=0.,r3=0.,r4=0.,r7=0.,
-                move=0.,a=0.,x=0.,y=0.,aoe=350.,dmg=0.,casterReleased=False,
-                l=None,e=None,g=vm.create_group(),g2=vm.create_group()).items():setattr(data,key,value)
-        ns.statics.update(MUI_LaxusQ2=0,m_LaxusQ2={0:data})
-        unpauses=[]
-        vm.g.update(LaxusQ2_IsInvul=False,LaxusQ2_CastTime=.60,LaxusQ_Range2=1800.,
-            LaxusQ_CasterLightningHeight2=100.,SpellBoolCaster=lambda u:True,
-            PauseUnit=lambda u,b:(setattr(u,'paused',b),unpauses.append(b)),
-            GearSelectOnlyHero=lambda *_:None,SetUnitAnimationByIndex=lambda *_:None,
-            AddLightningEx=lambda *_:'beam',MoveLightningEx=lambda *_:None,
-            PathableCheck=lambda *_:True,GetUnitFlyHeight=lambda u:0.,
-            EffectSpawnColor=lambda *_:None,DestroyEffect=lambda *_:None,
-            DestroyLightning=lambda *_:None,hs={},SH_ORD_MODE='mode')
-        data.deallocate=lambda *_:None;data.LaxusTimer03Release=lambda:None
-        vm.run('Loop_LaxusQ2')
-        self.assertTrue(data.casterReleased);self.assertFalse(hero.paused)
-        self.assertEqual([False],unpauses);self.assertEqual(0,ns.MUI_LaxusQ2)
-        hero.paused=True;data.check=1;data.r2=data.r7
-        vm.run('Loop_LaxusQ2')
-        self.assertTrue(hero.paused);self.assertEqual([False],unpauses)
-        self.assertEqual(-1,ns.MUI_LaxusQ2)
+        for cast_time in (.60, .72):
+            with self.subTest(cast_time=cast_time):
+                vm=JassState(source('Heroes/Laxus.j'));hero=vm.unit();hero.paused=True
+                ns=vm.structs['LaxusQ_KS'];data=ns.create()
+                for key,value in dict(c=hero,r=cast_time-.03,rmax=cast_time+.90,castTime=cast_time,check=0,check2=0,r2=0.,r3=0.,r4=0.,r7=0.,
+                        move=0.,a=0.,x=0.,y=0.,aoe=350.,dmg=0.,casterReleased=False,
+                        l=None,e=None,g=vm.create_group(),g2=vm.create_group()).items():setattr(data,key,value)
+                ns.statics.update(MUI_LaxusQ2=0,m_LaxusQ2={0:data})
+                unpauses=[]
+                vm.g.update(LaxusQ2_IsInvul=False,LaxusQ2_CastTime=.60,LaxusQ_Range2=1800.,
+                    LaxusQ_CasterLightningHeight2=100.,SpellBoolCaster=lambda u:True,
+                    PauseUnit=lambda u,b:(setattr(u,'paused',b),unpauses.append(b)),
+                    GearSelectOnlyHero=lambda *_:None,SetUnitAnimationByIndex=lambda *_:None,
+                    AddLightningEx=lambda *_:'beam',MoveLightningEx=lambda *_:None,
+                    PathableCheck=lambda *_:True,GetUnitFlyHeight=lambda u:0.,
+                    EffectSpawnColor=lambda *_:None,DestroyEffect=lambda *_:None,
+                    DestroyLightning=lambda *_:None,hs={},SH_ORD_MODE='mode')
+                data.deallocate=lambda *_:None;data.LaxusTimer03Release=lambda:None
+                vm.run('Loop_LaxusQ2')
+                self.assertTrue(data.casterReleased);self.assertFalse(hero.paused)
+                self.assertEqual([False],unpauses);self.assertEqual(0,ns.MUI_LaxusQ2)
+                hero.paused=True;data.check=1;data.r2=data.r7
+                vm.run('Loop_LaxusQ2')
+                self.assertTrue(hero.paused);self.assertEqual([False],unpauses)
+                self.assertEqual(-1,ns.MUI_LaxusQ2)
 
 
 if __name__ == '__main__':

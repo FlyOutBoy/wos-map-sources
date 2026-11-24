@@ -75,6 +75,18 @@ library GearSystems2 initializer InitGearSystems2 uses TasAbilityChargeBox, WOSU
 
     // = StringHash(prefix + I2S(n)); the string is built and hashed once per (slot, n).
     // One slot per prefix: never pass two different prefixes with the same slot.
+    function CinderFang_IsActive takes unit u returns boolean
+        return LoadReal(hs, GetHandleId(u), SH_CINDER_END) > TimerGetElapsed(HealRegenClock)
+    endfunction
+
+    function Nichirin_IsActive takes unit u returns boolean
+        return LoadReal(hs, GetHandleId(u), SH_NICHIRIN_END) > TimerGetElapsed(HealRegenClock)
+    endfunction
+
+    function TrueZangetsu_IsActive takes unit u returns boolean
+        return LoadReal(hs, GetHandleId(u), SH_ZANGETSU_END) > TimerGetElapsed(HealRegenClock)
+    endfunction
+
     function GearKey takes integer slot, string prefix, integer n returns integer
         local integer v = LoadInteger(GearKeyCache, slot, n)
         if v == 0 then
@@ -133,11 +145,19 @@ globals
     boolean GearSpellHasListeners = false
     boolean GearSpellHandled = false
     integer GearDamageNextSource = 0
+        integer SH_CINDER_END = StringHash("Cinder Fang end")
+        integer SH_NICHIRIN_END = StringHash("Nichirin resistance end")
+        integer SH_ZANGETSU_END = StringHash("Zangetsu resistance end")
     integer GearDamageActiveSource = 0
     // Damage Stats instances of one ability (Q / EQ / TQ): key -> (0 base ability, 1 caption).
     hashtable GearDamageVariants = InitHashtable()
     // Local selection scan after a hero spell (StopSpellUnit*); contents never used synced.
-    group GearSelectScan = CreateGroup()
+    // Local selection membership. Only the owner's UI and selection commands read it.
+    private integer array GearSelectionHead
+    private unit array GearSelectionUnit
+    private integer array GearSelectionNext
+    private integer GearSelectionCount = 0
+    private integer GearSelectionFree = 0
     integer GearDamageVariantCount = 0
     trigger GearDamageListeners = CreateTrigger()
     boolean GearDamageHasListeners = false
@@ -356,6 +376,21 @@ function MakeSound takes string s returns nothing
         return 0.00
     endfunction
 
+    function DendroItems_DeepwoodActive takes unit target returns boolean
+        local integer hid = GetHandleId(target)
+        return LoadReal(hs, hid, SH_DEEPWOOD_END) > TimerGetElapsed(HealRegenClock) and (GetUnitAbilityLevel(target, ErzaDendro_ID) > 0 or LoadInteger(hs, hid, SH_DENDRO_PENDING) == 1)
+    endfunction
+
+    function DendroRestorationFactor takes unit u returns real
+        if DendroItems_DeepwoodActive(u) then
+            return 0.55
+        endif
+        if GetUnitAbilityLevel(u, ErzaDendro_ID) > 0 then
+            return 1.00 - ErzaDendro_RegenCut / 100.00
+        endif
+        return 1.00
+    endfunction
+
     // Effective mana restoration modifier (SetMpCurrent and passive mana regen).
     function GetManaAmp takes unit u returns real
         local real amp = 0.00
@@ -368,7 +403,7 @@ function MakeSound takes string s returns nothing
         if GetUnitAbilityLevel(u, Samehada_Debuff_ID) > 0 then
             set amp = (1.00 + amp) * (1.00 - Samehada_ManaReduction / 100.0) - 1.00
         endif
-        return amp
+        return (1.00 + amp) * DendroRestorationFactor(u) - 1.00
     endfunction
 
     function HealTT takes unit c,unit td, real r, real start_height returns nothing
@@ -475,6 +510,10 @@ globals
     // add the last window's rate to the +regen number shown on the bars.
     boolean HealRegenTrack = false
     timer HealRegenClock = CreateTimer()
+    integer SH_SINRUSH_PID = StringHash("sin rush pid")
+    timer array SinRush_Timer
+    unit array SinRush_Unit
+    real array SinRush_End
     integer SH_REGEN_HP_SUM = StringHash("regen hp sum")
     integer SH_REGEN_HP_START = StringHash("regen hp start")
     integer SH_REGEN_HP_SHOWN = StringHash("regen hp shown")
@@ -538,7 +577,55 @@ function GearPrisonBlocksHealing takes unit u returns boolean
     return GetUnitAbilityLevel(u, KenjakuF2_Prison_Abi_ID) > 0
 endfunction
 
-function SetHpCurrent2 takes unit c,unit td, real r returns nothing
+globals
+    constant integer HEAL_SOURCE_HOLY_GRAIL = 1
+    constant integer HEAL_SOURCE_DARK_GRAIL = 2
+    constant integer HEAL_SOURCE_NAHIDA_F = 3
+    constant integer HEAL_SOURCE_FROZEN_HEART = 4
+    constant integer HEAL_SOURCE_COUNT = 5
+    integer array HealSourceCurrent
+    integer array HealSourceAll
+    private real array HealSourceFractionCurrent
+    private real array HealSourceFractionAll
+endglobals
+
+function RestoreHealSourceStats takes integer pid, boolean loadAll returns nothing
+    local integer kind = 1
+    local integer index
+    loop
+        exitwhen kind >= HEAL_SOURCE_COUNT
+        set index = pid * HEAL_SOURCE_COUNT + kind
+        set HealSourceCurrent[index] = 0
+        set HealSourceFractionCurrent[index] = 0.00
+        if loadAll then
+            set HealSourceCurrent[index] = HealSourceAll[index]
+            set HealSourceFractionCurrent[index] = HealSourceFractionAll[index]
+        endif
+        set kind = kind + 1
+    endloop
+endfunction
+
+function CreditHealSource takes unit source, real amount, integer kind returns nothing
+    local integer pid = GetPlayerId(GetOwningPlayer(source))
+    local integer index = pid * HEAL_SOURCE_COUNT + kind
+    local integer currentWhole
+    local integer allWhole
+    if amount <= 0.00 or pid >= 10 then
+        return
+    endif
+    set HealSourceFractionCurrent[index] = HealSourceFractionCurrent[index] + amount
+    set HealSourceFractionAll[index] = HealSourceFractionAll[index] + amount
+    set currentWhole = R2I(HealSourceFractionCurrent[index])
+    set allWhole = R2I(HealSourceFractionAll[index])
+    set HealSourceFractionCurrent[index] = HealSourceFractionCurrent[index] - I2R(currentWhole)
+    set HealSourceFractionAll[index] = HealSourceFractionAll[index] - I2R(allWhole)
+    set HealSourceCurrent[index] = HealSourceCurrent[index] + currentWhole
+    set HealSourceAll[index] = HealSourceAll[index] + allWhole
+    set PlayerHeal[pid] = PlayerHeal[pid] + currentWhole
+    set PlayerHealAll[pid] = PlayerHealAll[pid] + allWhole
+endfunction
+
+function SetHpCurrent2WithSource takes unit c, unit td, real r, integer kind, real creditFactor returns nothing
     local integer i = GetPlayerId(GetOwningPlayer(c))
     local real hp
     if td == null or IsUnitType(td, UNIT_TYPE_DEAD) then // no heals (or heal stats) on dead heroes
@@ -551,7 +638,7 @@ function SetHpCurrent2 takes unit c,unit td, real r returns nothing
         set r = r * (1-(DarkHolyGrail_HpRegenReduce/100))
     endif
     if r > 0 then
-        set r = r * (1.00 + GetHealAmp(td))
+        set r = r * (1.00 + GetHealAmp(td)) * DendroRestorationFactor(td)
     endif
     if GetUnitAbilityLevel(td,'B00K')>0 then  // inori T virus
         set r = r *0.6
@@ -562,7 +649,7 @@ function SetHpCurrent2 takes unit c,unit td, real r returns nothing
         call SukunaFinger_HealDamage(td, RMinBJ(r, GetUnitState(td, UNIT_STATE_MAX_LIFE) - GetUnitState(td, UNIT_STATE_LIFE)))
         set r = 0
     endif
-    if r > 0 and GetUnitAbilityLevel(td, CinderFang_Buff_ID) > 0 then // Cinder Fang: no HP restoration
+    if r > 0 and CinderFang_IsActive(td) then // Cinder Fang: no HP restoration
         set r = 0
     endif
     // РЎР‚Р ВµР В°Р В»РЎРЉР Р…РЎвЂ№Р в„– Р С—РЎР‚Р С‘РЎР‚Р С•РЎРѓРЎвЂљ РІР‚вЂќ Р Р…Р Вµ Р В±Р С•Р В»РЎРЉРЎв‚¬Р Вµ Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљР В°РЎР‹РЎвЂ°Р ВµР С–Р С• HP
@@ -570,12 +657,20 @@ function SetHpCurrent2 takes unit c,unit td, real r returns nothing
     if not HealTextQuiet and CheckCoordsInRect(gg_rct_Base,GetUnitX(td),GetUnitY(td)) == false and hp> 0 then 
         call HealTT(c,td,hp,150)
     endif
-    set PlayerHeal[i] = PlayerHeal[i] + R2I(hp)
-    set PlayerHealAll[i] = PlayerHealAll[i] + R2I(hp)
+    if kind == 0 then
+        set PlayerHeal[i] = PlayerHeal[i] + R2I(hp)
+        set PlayerHealAll[i] = PlayerHealAll[i] + R2I(hp)
+    else
+        call CreditHealSource(c, hp * creditFactor, kind)
+    endif
     if HealRegenTrack and r > 0 then
         call HealRegenAdd(td, SH_REGEN_HP_SUM, SH_REGEN_HP_START, SH_REGEN_HP_SHOWN, r)
     endif
     call SetUnitState(td, UNIT_STATE_LIFE, GetUnitState(td, UNIT_STATE_LIFE) + r)
+endfunction
+
+function SetHpCurrent2 takes unit c, unit td, real r returns nothing
+    call SetHpCurrent2WithSource(c, td, r, 0, 1.00)
 endfunction
 
 // Pending cast checks must distinguish scripted mana changes from native payment.
@@ -591,7 +686,7 @@ function GearManaFloorApply takes unit c returns nothing
     local integer h = GetHandleId(c)
     local real before
     local real floor
-    if c == null or GetWidgetLife(c) <= 0.405 or (GetUnitAbilityLevel(c, FiveElementsSeal_Buff_ID) > 0 or GetUnitAbilityLevel(c, CinderFang_Buff_ID) > 0) or LoadReal(hs,h,SH_MANA_FLOOR_END) <= TimerGetElapsed(HealRegenClock) then
+    if c == null or GetWidgetLife(c) <= 0.405 or (GetUnitAbilityLevel(c, FiveElementsSeal_Buff_ID) > 0 or CinderFang_IsActive(c)) or LoadReal(hs,h,SH_MANA_FLOOR_END) <= TimerGetElapsed(HealRegenClock) then
         return
     endif
     set before = GetUnitState(c,UNIT_STATE_MANA)
@@ -611,7 +706,7 @@ function SetMpCurrent takes unit c, real r returns nothing
     if GetUnitAbilityLevel(c,'B00K')>0 then  // inori T virus
         set r = r *0.75
         endif
-    if r > 0 and (GetUnitAbilityLevel(c, FiveElementsSeal_Buff_ID) > 0 or GetUnitAbilityLevel(c, CinderFang_Buff_ID) > 0) then // Five Elements Seal: no mana restoration
+    if r > 0 and (GetUnitAbilityLevel(c, FiveElementsSeal_Buff_ID) > 0 or CinderFang_IsActive(c)) then // Five Elements Seal: no mana restoration
         set r = 0
     endif
     // РЎР‚Р ВµР В°Р В»РЎРЉР Р…РЎвЂ№Р в„– Р С—РЎР‚Р С‘РЎР‚Р С•РЎРѓРЎвЂљ РІР‚вЂќ Р Р…Р Вµ Р В±Р С•Р В»РЎРЉРЎв‚¬Р Вµ Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљР В°РЎР‹РЎвЂ°Р ВµР в„– Р СР В°Р Р…РЎвЂ№
@@ -989,10 +1084,6 @@ endfunction
 private struct KS_Flush
     private static integer array m
     private static integer MUI = -1
-    // Pending instances, read by the -perf probe (WOS_PerfSample).
-    static method PerfCount takes nothing returns integer
-        return MUI + 1
-    endmethod
     // Pending instance per (id, child_id): a repeat with the same value is redundant
     // (the first one to fire sets it; the rest cancel on their next tick).
     private static hashtable pending = InitHashtable()
@@ -1394,35 +1485,116 @@ endfunction
         call SetUnitTimeScale(c, 1)
         call GearPauseSpellImmediate(c, true)
     endfunction
+    private function GearSelectionRemove takes integer pid, integer node, integer previous returns nothing
+        if previous == 0 then
+            set GearSelectionHead[pid] = GearSelectionNext[node]
+        else
+            set GearSelectionNext[previous] = GearSelectionNext[node]
+        endif
+        set GearSelectionUnit[node] = null
+        set GearSelectionNext[node] = GearSelectionFree
+        set GearSelectionFree = node
+    endfunction
+
+    private function GearSelectionChanged takes nothing returns nothing
+        local integer pid = GetPlayerId(GetTriggerPlayer())
+        local unit u = null
+        local integer node
+        local integer previous = 0
+        if GetLocalPlayer() != Player(pid) then
+            return
+        endif
+        set u = GetTriggerUnit()
+        set node = GearSelectionHead[pid]
+        loop
+            exitwhen node == 0 or GearSelectionUnit[node] == u
+            set previous = node
+            set node = GearSelectionNext[node]
+        endloop
+        if GetTriggerEventId() == EVENT_PLAYER_UNIT_DESELECTED then
+            if node != 0 then
+                call GearSelectionRemove(pid, node, previous)
+            endif
+        elseif node == 0 then
+            if GearSelectionFree != 0 then
+                set node = GearSelectionFree
+                set GearSelectionFree = GearSelectionNext[node]
+            elseif GearSelectionCount < 8190 then
+                set GearSelectionCount = GearSelectionCount + 1
+                set node = GearSelectionCount
+            endif
+            if node != 0 then
+                set GearSelectionUnit[node] = u
+                set GearSelectionNext[node] = GearSelectionHead[pid]
+                set GearSelectionHead[pid] = node
+            endif
+        elseif previous != 0 then
+            set GearSelectionNext[previous] = GearSelectionNext[node]
+            set GearSelectionNext[node] = GearSelectionHead[pid]
+            set GearSelectionHead[pid] = node
+        endif
+        set u = null
+    endfunction
+
+    function GearSelectionHeadUnit takes integer pid returns unit
+        return GearSelectionUnit[GearSelectionHead[pid]]
+    endfunction
+
+    function GearSelectionFirst takes integer pid returns unit
+        local integer node = GearSelectionHead[pid]
+        local integer previous = 0
+        local integer next
+        local unit u
+        local integer first = 0
+        loop
+            exitwhen node == 0
+            set next = GearSelectionNext[node]
+            set u = GearSelectionUnit[node]
+            if u == null or GetUnitTypeId(u) == 0 or not IsUnitSelected(u, Player(pid)) then
+                call GearSelectionRemove(pid, node, previous)
+            else
+                if first == 0 and not IsUnitHidden(u) and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405 then
+                    set first = node
+                endif
+                set previous = node
+            endif
+            set node = next
+        endloop
+        set u = null
+        return GearSelectionUnit[first]
+    endfunction
+
+    function GearSelectionHasOther takes integer pid, unit selected returns boolean
+        local integer node = GearSelectionHead[pid]
+        local unit u
+        loop
+            exitwhen node == 0
+            set u = GearSelectionUnit[node]
+            if u != null and u != selected and GetUnitTypeId(u) != 0 and IsUnitSelected(u, Player(pid)) then
+                set u = null
+                return true
+            endif
+            set node = GearSelectionNext[node]
+        endloop
+        set u = null
+        return false
+    endfunction
+
     // After a hero's spell the owner keeps only that hero selected (summons, clicked
     // targets and other units leave the selection). Untouched when already sole.
     // Only with the AUTO SELECT HERO setting on (WUI_AutoSelectHero, default off).
     function GearSelectOnlyHero takes unit c returns nothing
         local integer pid = GetPlayerId(GetOwningPlayer(c))
-        local unit u
-        local boolean other = false
         if pid < 0 or pid >= 10 or Hero[pid] != c or c == null then
             return
         endif
         if not WUI_AutoSelectHero[pid] then
             return
         endif
-        if GetLocalPlayer() == Player(pid) then
-            call GroupEnumUnitsSelected(GearSelectScan, Player(pid), null)
-            loop
-                set u = FirstOfGroup(GearSelectScan)
-                exitwhen u == null
-                call GroupRemoveUnit(GearSelectScan, u)
-                if u != c then
-                    set other = true
-                endif
-            endloop
-            if other or not IsUnitSelected(c, Player(pid)) then
-                call ClearSelection()
-                call SelectUnit(c, true)
-            endif
+        if GetLocalPlayer() == Player(pid) and (not IsUnitSelected(c, Player(pid)) or GearSelectionHasOther(pid, c)) then
+            call ClearSelection()
+            call SelectUnit(c, true)
         endif
-        set u = null
     endfunction
     function StopSpellUnit takes unit c returns nothing
         call IssueImmediateOrder(c, "stop")
@@ -1544,7 +1716,7 @@ endfunction
     // Numeric attribution survives NextDmg and periodic instances, unlike a synchronous flag.
     function ItemDamageCanProc takes integer sourceId returns boolean
         set sourceId = DamageSourceBase(sourceId)
-        return not (sourceId <= -101 and sourceId >= -111) and sourceId != 'I00W' and sourceId != 'I04C' and sourceId != 'I03Y' and sourceId != 'I02H'
+        return not (sourceId <= -101 and sourceId >= -115) and sourceId != 'I00W' and sourceId != 'I04C' and sourceId != 'I03Y' and sourceId != 'I02H'
     endfunction
     // Same-hit flat amplification is safe for elemental ticks; it schedules no new hit.
     function ItemDamageCanReceiveQuincy takes integer sourceId returns boolean
@@ -1675,14 +1847,14 @@ endfunction
         call SetUnitY(c, targetY)
     endif
 endfunction
-function MoveUnit3 takes unit c, real sr, real a returns nothing
+function MoveUnitSteered takes unit c, real sr, real a returns nothing
     local real startX
     local real startY
     local real move
     local real targetX
     local real targetY
 
-    if c == null or GearCCProtected(c) then
+    if c == null then
         return
     endif
 
@@ -1705,6 +1877,12 @@ function MoveUnit3 takes unit c, real sr, real a returns nothing
     if PathableCheck3(targetX, targetY) then
         call SetUnitX(c, targetX)
         call SetUnitY(c, targetY)
+    endif
+endfunction
+
+function MoveUnit3 takes unit c, real sr, real a returns nothing
+    if c != null and not GearCCProtected(c) then
+        call MoveUnitSteered(c, sr, a)
     endif
 endfunction
     // Getter is based on index 0 and 1
@@ -1979,10 +2157,6 @@ endstruct
     private struct KS_RemoveUnit
         private static integer array m_1
         private static integer MUI_1 = -1
-        // Pending instances, read by the -perf probe (WOS_PerfSample).
-        static method PerfCount takes nothing returns integer
-            return MUI_1 + 1
-        endmethod
         real r
         real r3
         real rmax
@@ -2049,10 +2223,6 @@ endstruct
     private struct KS_RemoveEffect
         private static integer array m_2
         private static integer MUI_2 = -1
-        // Pending instances, read by the -perf probe (WOS_PerfSample).
-        static method PerfCount takes nothing returns integer
-            return MUI_2 + 1
-        endmethod
         real r
         real r3
         effect e
@@ -2714,6 +2884,7 @@ endmethod
         real f
         unit d
         unit c
+        boolean seen
 
         public static method Loop_MoveEffectToUnit takes nothing returns nothing
             local thistype this
@@ -2726,7 +2897,14 @@ endmethod
                     set b = r < rmax and IsUnitType(d, UNIT_TYPE_DEAD) == false
                     if check == SH_ALUCARD_BULLET then
                         set b = r < rmax and e != null and LoadInteger(hs, GetHandleId(d), SH_ALUCARD_BULLET) > 0 and IsUnitType(d, UNIT_TYPE_DEAD) == false
-                
+                    elseif check != 0 and b then
+                        // 24.11: EUTU3 buff/ability gate — the effect ends as soon as the debuff is gone
+                        // (dispel, cleanse, immunity). Grace 0.3 s while the dummy root lands.
+                        if GetUnitAbilityLevel(d, check) > 0 then
+                            set seen = true
+                        elseif seen or r >= 0.3 then
+                            set b = false
+                        endif
                     endif
                    /* if check == Harribel_Pas1ID then
                         set b = r < rmax and GetUnitAbilityLevel(d, Harribel_Pas1ID) > 0 and IsUnitType(d, UNIT_TYPE_DEAD) == false
@@ -2792,6 +2970,7 @@ endmethod
             set r = 0
             set k2 = NewDelete
             set check = NewCheck
+            set seen = false
             set id = GetPlayerId(GetOwningPlayer(c))
             set rmax = NewRmax
             set check2 = 0
@@ -2939,6 +3118,66 @@ endif
 
     endstruct
 
+    function GearStackItemAbility takes boolean magic, integer index returns integer
+        if index >= 6 then
+            if magic then
+                return 'A19F' + index - 6
+            endif
+            return 'A19J' + index - 6
+        endif
+        if magic then
+            return 'A010' + index
+        endif
+        if index < 3 then
+            return 'A07H' + index
+        elseif index < 5 then
+            return 'A07F' + index - 3
+        endif
+        return 'A07K'
+    endfunction
+
+    function GearStackItemCharges takes unit c, item it returns nothing
+        local integer id = GetItemTypeId(it)
+        local boolean magic = id == 'I00H' or id == BlackHeartEvolved_ID
+        local integer maxStacks = 6
+        local integer index = 0
+        local integer charges = 0
+        if id != 'I00H' and id != 'I01I' and id != BlackHeartEvolved_ID and id != MihawkEvolved_ID then
+            return
+        endif
+        if id == BlackHeartEvolved_ID or id == MihawkEvolved_ID then
+            set maxStacks = EvolvedStatStackMax
+        endif
+        loop
+            exitwhen index >= maxStacks
+            set charges = charges + GetUnitAbilityLevel(c, GearStackItemAbility(magic, index))
+            set index = index + 1
+        endloop
+        call SetItemCharges(it, charges)
+    endfunction
+
+    private function GearStackItemAbilityExpired takes unit c, integer id returns nothing
+        local integer baseId
+        local integer evolvedId
+        local integer slot
+        if (id >= 'A010' and id <= 'A015') or (id >= 'A19F' and id <= 'A19I') then
+            set baseId = 'I00H'
+            set evolvedId = BlackHeartEvolved_ID
+        elseif (id >= 'A07F' and id <= 'A07K') or (id >= 'A19J' and id <= 'A19M') then
+            set baseId = 'I01I'
+            set evolvedId = MihawkEvolved_ID
+        else
+            return
+        endif
+        set slot = IsItemInInventory3(c, evolvedId)
+        if slot < 0 then
+            set slot = IsItemInInventory3(c, baseId)
+        endif
+        if slot >= 0 then
+            call GearStackItemCharges(c, UnitItemInSlot(c, slot))
+        endif
+    endfunction
+
     private struct KS_BlockRegen
         private static integer array m_13
         private static integer MUI_13 = -1
@@ -3016,10 +3255,6 @@ endif
     private struct KS_RemoveAbility
         private static integer array m_14
         private static integer MUI_14 = -1
-        // Pending instances, read by the -perf probe (WOS_PerfSample).
-        static method PerfCount takes nothing returns integer
-            return MUI_14 + 1
-        endmethod
         real r
         boolean b
         boolean b2
@@ -3070,12 +3305,7 @@ endif
                     else
                         if GetUnitAbilityLevel(c, id) > 0 and GetUnitAbilityLevel(c, id) == check2 then
                             call UnitRemoveAbility(c, id)
-                            if id == 'A010' or id == 'A011' or id == 'A012' or id == 'A013' or id == 'A014' or id == 'A015' then 
-                            call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I00H')))-1)
-                        endif
-                        if id == 'A07H' or id == 'A07I' or id == 'A07J' or id == 'A07K' or id == 'A07F' or id == 'A07G' then 
-                            call SetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')),GetItemCharges(UnitItemInSlot(c,IsItemInInventory3(c,'I01I')))-1)
-                        endif
+                            call GearStackItemAbilityExpired(c, id)
                         endif
                     endif
                     set c = null
@@ -3178,13 +3408,7 @@ endif
                         if GetUnitAbilityLevel(c, id) > 0 and GetUnitAbilityLevel(c, id) == check2 then
                             call UnitRemoveAbility(c, id)
 
-                            if id == 'A010' or id == 'A011' or id == 'A012' or id == 'A013' or id == 'A014' or id == 'A015' then
-                                call SetItemCharges(UnitItemInSlot(c, IsItemInInventory3(c, 'I00H')), GetItemCharges(UnitItemInSlot(c, IsItemInInventory3(c, 'I00H'))) - 1)
-                            endif
-
-                            if id == 'A07H' or id == 'A07I' or id == 'A07J' or id == 'A07K' or id == 'A07F' or id == 'A07G' then
-                                call SetItemCharges(UnitItemInSlot(c, IsItemInInventory3(c, 'I01I')), GetItemCharges(UnitItemInSlot(c, IsItemInInventory3(c, 'I01I'))) - 1)
-                            endif
+                            call GearStackItemAbilityExpired(c, id)
                         endif
                     endif
 
@@ -5250,9 +5474,27 @@ endfunction
     function MyItemStacks takes unit c, integer item_id, integer stack_amount, real r ,boolean add_or_remove returns nothing
         call KS_ItemStacks.MyAddStacks_Start(c, item_id, stack_amount, r,add_or_remove)
     endfunction
-    // Wrath Sin / Lust Sin also pierce survival effects (Will of D., Patriot's revive).
+    function WrathSinIsActive takes unit c returns boolean
+        return c != null and GetUnitAbilityLevel(c, 'B01R') > 0
+    endfunction
+
+    // Envy/Wrath +30% shield damage removed 23.11; callers keep the factor hook (always 1.0).
+    function SinShieldDamageFactor takes unit c returns real
+        return 1.0
+    endfunction
+
+    // Envy Sin active (B089): share of a hit that bypasses finite shields.
+    // Full shields get the same 40% inside LustSin.
+    function EnvySinShieldPierce takes unit c returns real
+        if c != null and GetUnitAbilityLevel(c, EnvySin_Buff_ID) > 0 then
+            return EnvySin_ActivePierce / 100.0
+        endif
+        return 0.0
+    endfunction
+
+    // Wrath's active and Lust Sin pierce survival effects.
     function SinPiercesSurvival takes unit c returns boolean
-        return c != null and (HasCachedItem(c, 'I02E') > 0 or GetUnitAbilityLevel(c, 'A07O') > 0)
+        return c != null and (WrathSinIsActive(c) or GetUnitAbilityLevel(c, 'A07O') > 0)
     endfunction
     function LustSin takes unit c, unit td, real triggerDmg, real shieldDmg returns real
     local real pierce = 0.0
@@ -5265,15 +5507,20 @@ endfunction
         return 0.0
     endif
 
+    if WrathSinIsActive(c) then
+        return shieldDmg
+    endif
+
+    // Envy Sin active (B089): 40%.
+    if GetUnitAbilityLevel(c, EnvySin_Buff_ID) > 0 then
+        set pierce = pierce + EnvySin_ActivePierce
+    endif
+
     // Бонус Фрирен
     if GetUnitTypeId(c) == Frieren_ID or GetUnitTypeId(c) == FrierenTR_unitid then
         set pierce = pierce + FrierenTF_PierceShield
     endif
 
-    // Частичное пробивание B01R; отдельные shieldPen-ветки обходятся полностью.
-    if GetUnitAbilityLevel(c, 'B01R') > 0 then
-        set pierce = pierce + WrathSin_IgnoreAmountAdd
-    endif
     if LoadInteger(hs,GetHandleId(c),SH_TOJI_Q3) > 0 then
         set pierce = pierce + 100.0
     endif
@@ -5287,16 +5534,6 @@ endfunction
         if td != null and GetUnitAbilityLevel(td, AltairW_Pierce_ID) > 0 then
             set pierce = pierce + 100.0
         endif
-    endif
-
-    // Постоянное частичное пробивание от предметов.
-    
-    if shieldDmg > 1 and HasCachedItem(c, 'I02E') > 0 then
-        set pierce = pierce + WrathSin_IgnoreAmount
-        else
-        if shieldDmg > 1 and HasCachedItem(c, 'I02D') > 0 then
-        set pierce = pierce + EnvySin_IgnoreAmount
-    endif
     endif
 
     // Каждый полный щит вызывает функцию отдельно и расходует один заряд.
@@ -5352,19 +5589,18 @@ endfunction
     if c == null then
         return 0.0
     endif
+    if WrathSinIsActive(c) then
+        return 100.0
+    endif
+    if GetUnitAbilityLevel(c, EnvySin_Buff_ID) > 0 then
+        set pierce = pierce + EnvySin_ActivePierce
+    endif
     if GetUnitTypeId(c) == Frieren_ID or GetUnitTypeId(c) == FrierenTR_unitid then
         set pierce = pierce + FrierenTF_PierceShield
     endif
-    if GetUnitAbilityLevel(c, 'B01R') > 0 then
-        set pierce = pierce + WrathSin_IgnoreAmountAdd
-    endif
+
     if LoadInteger(hs, GetHandleId(c), SH_TOJI_Q3) > 0 then
         set pierce = pierce + 100.0
-    endif
-    if HasCachedItem(c, 'I02E') > 0 then
-        set pierce = pierce + WrathSin_IgnoreAmount
-    elseif HasCachedItem(c, 'I02D') > 0 then
-        set pierce = pierce + EnvySin_IgnoreAmount
     endif
     if pierce < 100.0 and GetUnitAbilityLevel(c, 'A07O') > 0 and BlzGetUnitAbilityCooldownRemaining(c, 'A07O') == 0.0 then
         set itemSlot = IsItemInInventory3(c, 'I01W')
@@ -5377,6 +5613,58 @@ endfunction
     endif
     return pierce
     endfunction
+
+// Envy / Wrath Sin passive: hitting an enemy shield with >= SinRush_MinDmg grants
+// +10 allstats / +50 ms / +50% AS for SinRush_Time; each such hit moves the end time.
+// One preallocated one-shot timer per player (SinRush_Timer, InitGearSystems2); while the
+// bonus is up it re-arms itself for the rest of the refreshed time.
+function SinRush_Clear takes integer pid returns nothing
+    local unit u = SinRush_Unit[pid]
+    if u != null then
+        call UnitRemoveAbility(u, SinRush_Stats_ID)
+        call UnitRemoveAbility(u, SinRush_MS_ID)
+        call UnitRemoveAbility(u, SinRush_AS_ID)
+    endif
+    set SinRush_Unit[pid] = null
+    set u = null
+endfunction
+
+function SinRush_Expire takes nothing returns nothing
+    local integer pid = LoadInteger(hs, GetHandleId(GetExpiredTimer()), SH_SINRUSH_PID)
+    local real rest = SinRush_End[pid] - TimerGetElapsed(HealRegenClock)
+    if SinRush_Unit[pid] != null and GetUnitTypeId(SinRush_Unit[pid]) != 0 and rest > 0.02 then
+        call TimerStart(SinRush_Timer[pid], rest, false, function SinRush_Expire)
+    else
+        call SinRush_Clear(pid)
+    endif
+endfunction
+
+function SinRush_OnShieldHit takes unit c, unit td, real dmg returns nothing
+    local integer pid
+    if c == null or td == null or c == td or dmg < SinRush_MinDmg then
+        return
+    endif
+    if not IsUnitEnemy(td, GetOwningPlayer(c)) or IsUnitIllusion(c) then
+        return
+    endif
+    if HasCachedItem(c, 'I02D') == 0 and HasCachedItem(c, 'I02E') == 0 then
+        return
+    endif
+    set pid = GetPlayerId(GetOwningPlayer(c))
+    if SinRush_Timer[pid] == null then
+        return
+    endif
+    set SinRush_End[pid] = TimerGetElapsed(HealRegenClock) + SinRush_Time
+    if SinRush_Unit[pid] == c then
+        return // already up: the timer re-arms to the new end
+    endif
+    call SinRush_Clear(pid) // another unit of the same player held it
+    set SinRush_Unit[pid] = c
+    call UnitAddAbility(c, SinRush_Stats_ID)
+    call UnitAddAbility(c, SinRush_MS_ID)
+    call UnitAddAbility(c, SinRush_AS_ID)
+    call TimerStart(SinRush_Timer[pid], SinRush_Time, false, function SinRush_Expire)
+endfunction
 
 function DamageShieldAllowsType takes integer typedmg, integer allowedType returns boolean
     if allowedType == DAMAGE_SHIELD_TYPE_ALL then
@@ -5395,6 +5683,7 @@ function ApplyFullDamageShield takes unit c, unit td, real dmg, real triggerDmg,
     if not DamageShieldAllowsType(typedmg, allowedType) then
         return dmg
     endif
+    call SinRush_OnShieldHit(c, td, RMaxBJ(dmg, triggerDmg))
     return LustSin(c, td, triggerDmg, dmg)
 endfunction
 
@@ -5530,13 +5819,14 @@ endfunction
         if GetUnitAbilityLevel(u, 'B00K') > 0 then // Inori T virus
             set m = m * 0.60
         endif
+        set m = m * DendroRestorationFactor(u)
         set m = m * (1.00 - GetHellBlazeCut(u))
         static if LIBRARY_FrostnovaSpells then
             if GetUnitAbilityLevel(u, FrostnovaE_HealCutBuffID) > 0 then
                 set m = m * (1.0-FrostnovaE_HealCut)
             endif
         endif
-        if (GetUnitAbilityLevel(u, SukunaFinger_Buff_ID) > 0 or GetUnitAbilityLevel(u, CinderFang_Buff_ID) > 0) then // Sukuna's Finger: regeneration -100%
+        if (GetUnitAbilityLevel(u, SukunaFinger_Buff_ID) > 0 or CinderFang_IsActive(u)) then // Sukuna's Finger: regeneration -100%
             set m = 0.00
         endif
         return m
@@ -5615,10 +5905,6 @@ endfunction
     endfunction
     function SetAnimIndex takes unit c, real r, integer i returns nothing
         call KS_RemoveUnit.MyRemoveUnit_Start(c, r, 2, -1, i, "")
-    endfunction
-    // -perf probe: removal queues (timed effects/units/abilities, delayed flags) and the shared tick users.
-    function GearPerf_Queues takes nothing returns string
-        return "eff=" + I2S(KS_RemoveEffect.PerfCount()) + " unit=" + I2S(KS_RemoveUnit.PerfCount()) + " abil=" + I2S(KS_RemoveAbility.PerfCount()) + " flush=" + I2S(KS_Flush.PerfCount()) + " t03=" + I2S(GearTimer03Users)
     endfunction
     function MyRemoveEff takes effect c, real r returns nothing
         call KS_RemoveEffect.MyRemoveEff_Start(c, r, 0, -1, -1, "")
@@ -6065,11 +6351,25 @@ private function GearTimer10Loop takes nothing returns nothing
 endfunction
 
 private function InitGearSystems2 takes nothing returns nothing
+    local trigger selection = CreateTrigger()
+    local integer i
+    call TriggerRegisterAnyUnitEventBJ(selection, EVENT_PLAYER_UNIT_SELECTED)
+    call TriggerRegisterAnyUnitEventBJ(selection, EVENT_PLAYER_UNIT_DESELECTED)
+    call TriggerAddAction(selection, function GearSelectionChanged)
+    set selection = null
     set GearTimer03Callback = function GearTimer03Loop
     set GearTimer05Callback = function GearTimer05Loop
     set GearTimer10Callback = function GearTimer10Loop
     // Game clock of the scripted regen windows (started here, never from a local block).
     call TimerStart(HealRegenClock, 100000000.0, false, null)
+    // Envy / Wrath Sin shield-hit bonus: one timer per player, never allocated on a damage path.
+    set i = 0
+    loop
+        exitwhen i >= bj_MAX_PLAYER_SLOTS
+        set SinRush_Timer[i] = CreateTimer()
+        call SaveInteger(hs, GetHandleId(SinRush_Timer[i]), SH_SINRUSH_PID, i)
+        set i = i + 1
+    endloop
     set GearTimer03Users = 0
     set GearTimer05Users = 0
     set GearTimer10Users = 0

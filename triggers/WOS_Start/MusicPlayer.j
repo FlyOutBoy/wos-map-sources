@@ -132,7 +132,6 @@ globals
     private boolean array lmpPaused
     private boolean array lmpLoop
     private boolean array lmpShuffle
-    private boolean array lmpLinkVisible
     private boolean array lmpClickBusy
     private integer array lmpOrder
     private integer array lmpShuffleNonce
@@ -639,12 +638,10 @@ function LocalMp3Player_SetTopVisible takes player viewer, boolean visible retur
         return
     endif
     call LMP_SetVisible(viewer, false)
-    set lmpLinkVisible[GetPlayerId(viewer)] = false
     if GetLocalPlayer() == viewer then
         call BlzFrameSetVisible(lmpOpenButton, visible)
+        call WUI_SetLinkPopupOpen(WUI_LINK_APP, false)
         call BlzFrameSetVisible(lmpLinkButton, visible)
-        call BlzFrameSetVisible(lmpLinkActiveButton, false)
-        call BlzFrameSetVisible(lmpLinkEdit, false)
     endif
 endfunction
 
@@ -943,24 +940,15 @@ private function LMP_OnClick takes nothing returns nothing
         // The button stays visible; a second click closes the player.
         call LMP_SetVisible(p, not lmpVisible[pid])
     elseif clicked == lmpLinkButton then
-        set lmpLinkVisible[pid] = true
         if GetLocalPlayer() == p then
-            call BlzFrameSetVisible(lmpLinkButton, false)
-            call BlzFrameSetVisible(lmpLinkActiveButton, true)
-            call BlzFrameSetVisible(lmpLinkEdit, true)
+            call WUI_SetLinkPopupOpen(WUI_LINK_APP, true)
             call BlzFrameSetEnable(lmpLinkEdit, true)
             call BlzFrameSetText(lmpLinkEdit, "")
             call BlzFrameSetText(lmpLinkEdit, LMP_LINK_URL)
         endif
     elseif clicked == lmpLinkActiveButton then
-        set lmpLinkVisible[pid] = false
         if GetLocalPlayer() == p then
-        
-            call BlzFrameSetFocus(lmpLinkEdit, false)
-            call BlzFrameSetVisible(lmpLinkEdit, false)
-            call BlzFrameSetVisible(lmpLinkActiveButton, false)
-            
-            call BlzFrameSetVisible(lmpLinkButton, true)
+            call WUI_SetLinkPopupOpen(WUI_LINK_APP, false)
         endif
     elseif clicked == lmpCloseButton then
         call LMP_SetVisible(p, false)
@@ -1603,6 +1591,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     // После полного создания музыкального UI показываем кнопку открытия.
     call BlzFrameSetVisible(lmpOpenButton, WUI_TopShown())
     call BlzFrameSetVisible(lmpLinkButton, true)
+    call WUI_RegisterLinkPopup(WUI_LINK_APP, lmpLinkButton, lmpLinkActiveButton, lmpLinkEdit, lmpLinkEdit)
     call WUI_ReleaseGhost(0)
 
     call TriggerAddAction(lmpClickTrigger, function LMP_OnClick)
@@ -1686,7 +1675,6 @@ private function LocalMp3Player_Init takes nothing returns nothing
         set lmpLoop[pid] = false
         set lmpShuffle[pid] = false
         set lmpVisible[pid] = false
-        set lmpLinkVisible[pid] = false
         set lmpClickBusy[pid] = false
         set lmpShuffleNonce[pid] = 0
         set lmpElapsed[pid] = 0.00

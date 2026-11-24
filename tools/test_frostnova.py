@@ -131,6 +131,7 @@ class FrostnovaTests(unittest.TestCase):
             SpellBool=lambda u:u.life > 0 and 'Avul' not in u.abilities,
             IssueTargetOrder=self.slow,
             dmgmag=lambda c,u,d:vm.damage.append((c,u,d,vm.g.get('GearDamageNextSource'))),
+            SetHpCurrent2Quiet=lambda c,u,amount:vm.g.setdefault('_heals',[]).append((u,amount)),
             AddSpecialEffect=vm.effect,
             BlzSetSpecialEffectScale=lambda e,s:setattr(e,'scale',s),
             ScaleEffDummy=lambda e,t,s,target:(setattr(e,'scale',s),setattr(e,'scale_transition',(t,s,target))),
@@ -463,21 +464,24 @@ class FrostnovaTests(unittest.TestCase):
         self.assertEqual(0,self.c.cooldown)
         self.assertGreater(self.state().scar,0)
 
-    def test_q_enforces_longer_between_shot_delay_before_consuming_another_charge(self):
+    def test_q_enforces_between_throw_interval_before_consuming_another_charge(self):
+        tracker = self.vm.structs['KS_SpellStacks'].statics
+        tracker['instances'][tracker['lastInstance']].e = [0.] * 32
+        self.vm.g['ABILITY_ILF_MANA_COST'] = 'mana_cost'
+        blocked = int((self.vm.g['FrostnovaQ_UseCooldown'] + 0.03) / .03) - 1
         self.vm.run('FrostnovaQ_Start', (self.c, 1200, 0))
         self.assertEqual(1, self.charges())
-        self.ticks(2)
-        self.assertGreater(self.c.cooldown,.25)
+        self.ticks(blocked)
         self.vm.run('FrostnovaQ_Start', (self.c, 1200, 0))
         self.assertEqual(1, self.charges())
-        self.ticks(20)
+        self.ticks(3)
         self.vm.run('FrostnovaQ_Start', (self.c, 1200, 0))
         self.assertEqual(0, self.charges())
         self.ticks(1)
         # Recharge has already progressed while the first shard was on cooldown.
-        self.assertGreater(self.c.cooldown,self.vm.g['FrostnovaQ_Recharge']-1.0)
+        self.assertGreater(self.c.cooldown,self.vm.g['FrostnovaQ_Recharge']-3.0)
         self.assertLessEqual(self.c.cooldown,self.vm.g['FrostnovaQ_Recharge'])
-        self.ticks(math.ceil(self.vm.g['FrostnovaQ_Recharge']/.03))
+        self.ticks(math.ceil(self.c.cooldown/.03) + 2)
         self.assertEqual(1, self.charges())
         self.assertEqual(0.0, self.c.cooldown)
 
@@ -599,7 +603,7 @@ class FrostnovaTests(unittest.TestCase):
         self.assertIn(id(ground),self.vm.effects)
         self.ticks(self.e_finish_ticks-self.e_prep_ticks-26)
         self.assertEqual(8,len(spikes()))
-        self.assertEqual(int(self.e_duration)+1,len(self.vm.damage))
+        self.assertEqual(int(self.e_duration)+1,len([d for d in self.vm.damage if d[3]!=self.vm.g['FrostnovaF_ID']]))
         self.assertEqual(0,self.state(key=2))
 
     def test_buff_resistance_and_healing_formulas_compose_with_existing_modifiers(self):
@@ -777,15 +781,13 @@ class FrostnovaTests(unittest.TestCase):
         self.ticks(4)
         self.assertEqual([(newcomer,self.vm.g['FrostnovaTR_ExitRoot'])],self.roots)
 
-    def test_f_activates_at_level_twelve_and_five_empowered_stacks_deal_75_percent_int(self):
+    def test_f_normal_form_needs_level_twelve_but_winters_scar_works_from_level_one(self):
         target=self.enemy()
         self.c.hero_level=11
-        self.vm.run('Apply',(self.c,target,True))
+        self.vm.run('Apply',(self.c,target,False))
         self.assertEqual(0,self.state(target,1))
-        self.c.hero_level=12
-        for _ in range(5):self.vm.run('Apply',(self.c,target,True))
-        self.ticks(34)
-        self.assertEqual(.75*self.c.intelligence,self.vm.damage[-1][2])
+        self.vm.run('Apply',(self.c,target,True))
+        self.assertEqual(1,self.state(target,1).stacks)
 
     def test_f_replaces_all_old_tiers_and_carries_normal_stacks_into_t(self):
         target=self.enemy()
@@ -827,18 +829,10 @@ class FrostnovaTests(unittest.TestCase):
         self.vm.run('Apply',(self.c,target,True))
         self.assertEqual(1,self.state(target,1).stacks) # A real dispel still resets the count.
 
-    def test_f_level_35_damage_has_one_flat_t_bonus_not_one_per_stack(self):
-        for level,enhanced,stacks,damage in ((34,False,3,0.),(35,False,3,45.),(34,True,3,45.),(35,True,3,70.),(35,True,5,100.)):
-            target=self.enemy()
+    def test_f_damage_per_stack_by_form_and_level(self):
+        for level,enhanced,rate in ((12,False,.1),(34,False,.1),(35,False,.2),(1,True,.2),(34,True,.2),(35,True,.4)):
             self.c.hero_level=level
-            for _ in range(stacks):self.vm.run('Apply',(self.c,target,enhanced))
-            data=self.state(target,1);data.pulse=0.
-            before=len(self.vm.damage)
-            self.vm.run('FrostnovaF_KS_Loop')
-            hits=[d for d in self.vm.damage[before:] if d[1] is target]
-            self.assertEqual([damage] if damage else [],[d[2] for d in hits])
-            target.life=0
-            self.vm.run('FrostnovaF_KS_Loop')
+            self.assertAlmostEqual(rate,self.vm.run('FrostnovaF_StackDamageInt',(self.c,enhanced)),msg=(level,enhanced))
 
     def test_level_35_range_bonus_updates_native_fields_and_projectile_distances(self):
         writes=[]
@@ -890,69 +884,42 @@ class FrostnovaTests(unittest.TestCase):
         self.assertEqual(0,vm.structs['FrostnovaW_KS'].statics['count'])
         self.assertEqual(set(),vm.groups)
 
-    def test_t_shield_native_duration_is_four_seconds_for_heroes_and_other_units(self):
+    def test_t_shield_native_duration_is_one_second_for_heroes_and_other_units(self):
         import war3_object_workspace as workspace
         docs,_=workspace.prepare_documents(ROOT/'object-data',ROOT/'.object-data-raw')
-        for doc in docs:
-            if doc['source_file'] not in ('war3map.w3a','war3mapSkin.w3a'):continue
-            helper=next(o for o in doc['custom_objects'] if workspace.object_id(o)==self.vm.g['FrostnovaT_ShieldAbilityID'])
-            durations={m['field']['text']:m['data']['value'] for m in helper['modifications'] if m['field']['text'] in ('adur','ahdu')}
-            self.assertEqual({'adur':4.,'ahdu':4.},durations)
+        gameplay=next(doc for doc in docs if doc['source_file']=='war3map.w3a')
+        helper=next(o for o in gameplay['custom_objects'] if workspace.object_id(o)==self.vm.g['FrostnovaT_ShieldAbilityID'])
+        durations={m['field']['text']:m['data']['value'] for m in helper['modifications'] if m['field']['text'] in ('adur','ahdu')}
+        self.assertEqual({'adur':1.5,'ahdu':1.5},durations)
 
-    def test_t_song_bar_counts_voice_then_shows_ready_and_restarts_with_shield(self):
-        vm=self.vm;key=vm.g['FrostnovaT_ID'];shield=vm.g['FrostnovaT_ShieldBuffID']
+    def test_t_shield_shared_loop_caps_lifetime_even_while_paused(self):
+        vm=self.vm;buff=vm.g['FrostnovaT_ShieldBuffID']
         vm.run('FrostnovaT_Start',(self.c,))
-        bar=self.dual_progress[-1]
-        self.assertEqual(key,bar[1])
-        self.assertEqual((20.,20.),bar[3:5])
-        self.assertAlmostEqual(4.393,bar[5])
-        self.assertIn('|cffffffff',bar[-1])
-        self.ticks(150)
-        self.assertIn('Shield Ready',self.dual_progress[-1][-1])
-        self.assertNotIn(shield,self.c.abilities)
-        vm.run('FrostnovaW_Start',(self.c,1500.,0.))
-        self.assertIn(shield,self.c.abilities)
+        self.assertIn(buff,self.c.abilities)
+        self.assertEqual(1.5,self.state().shieldRemaining)
+        self.assertIn('Shield:',self.dual_progress[-1][-1])
+        self.buff_times.clear()
+        self.c.paused=True
+        self.ticks(49)
+        self.assertIn(buff,self.c.abilities)
         self.ticks(1)
-        self.assertAlmostEqual(4.08,self.dual_progress[-1][6])
-        self.assertGreater(self.dual_progress[-1][5],4.)
+        self.assertNotIn(buff,self.c.abilities)
+        self.assertEqual(0.,self.state().shieldRemaining)
+        self.assertEqual(20.,self.state().scar)
+        self.ticks(116)
+        self.assertIn('Shield Ready',self.dual_progress[-1][-1])
+        self.c.paused=False
+        vm.run('FrostnovaW_Start',(self.c,1500.,0.))
+        self.assertIn(buff,self.c.abilities)
+        self.assertAlmostEqual(1.5,self.state().shieldRemaining)
+        self.ticks(1)
+        self.assertAlmostEqual(1.47,self.state().shieldRemaining)
+        self.assertGreater(self.dual_progress[-1][5],0.)
+        self.assertEqual(1.5,self.dual_progress[-1][6])
         self.assertFalse(any(a[1]==vm.g['FrostnovaT_ShieldAbilityID'] for a in vm.progress_calls))
         self.c.life=0
         self.ticks(1)
         self.assertEqual((0.,0.),vm.progress_calls[-1][3:5])
-
-    def test_t_shield_shared_loop_caps_lifetime_even_if_native_buff_does_not_expire(self):
-        vm=self.vm;buff=vm.g['FrostnovaT_ShieldBuffID']
-        vm.run('FrostnovaT_Start',(self.c,))
-        self.buff_times.clear() # Simulate the reported native Frost Armor expiry failure.
-        self.ticks(130)
-        self.assertIn(buff,self.c.abilities)
-        self.ticks(4)
-        self.assertNotIn(buff,self.c.abilities)
-        self.assertEqual(0.,self.state().shieldRemaining)
-        self.ticks(15)
-        vm.run('FrostnovaW_Start',(self.c,1500.,0.))
-        self.assertIn(buff,self.c.abilities)
-        self.buff_times.clear()
-        self.assertEqual(4.,self.state().shieldRemaining)
-        self.ticks(18) # W preparation pauses the hero and shield countdown.
-        self.assertAlmostEqual(3.94,self.state().shieldRemaining)
-        self.buff_times.clear()
-        self.ticks(134)
-        self.assertNotIn(buff,self.c.abilities)
-
-    def test_t_duration_and_shield_freeze_while_paused_but_voice_finishes(self):
-        vm=self.vm
-        vm.run('FrostnovaT_Start',(self.c,))
-        self.buff_times.clear()
-        self.c.paused=True
-        self.ticks(170)
-        self.assertEqual(20.,self.state().scar)
-        self.assertEqual(4.,self.state().shieldRemaining)
-        self.assertEqual(0.,self.state().voiceRemaining)
-        self.c.paused=False
-        self.ticks(134)
-        self.assertNotIn(vm.g['FrostnovaT_ShieldBuffID'],self.c.abilities)
-        self.assertAlmostEqual(15.98,self.state().scar)
 
     def test_e_te_and_r_publish_small_timed_icons(self):
         vm=self.vm
@@ -1091,14 +1058,14 @@ class FrostnovaTests(unittest.TestCase):
         self.ticks(1)
         self.assertEqual(0,self.state(u,1))
 
-    def test_e_releases_only_owned_invulnerability_and_completes_saved_duration(self):
+    def test_e_cast_keeps_caster_vulnerable_and_completes_saved_duration(self):
         self.enemy(100)
         self.vm.run('FrostnovaE_Start',(self.c,))
-        self.assertIn('Avul',self.c.abilities)
+        self.assertNotIn('Avul',self.c.abilities)
         self.ticks(45)
         self.assertNotIn('Avul',self.c.abilities)
         self.ticks(self.e_finish_ticks-45)
-        self.assertEqual(int(self.e_duration)+1,len(self.vm.damage))
+        self.assertEqual(int(self.e_duration)+1,len([d for d in self.vm.damage if d[3]!=self.vm.g['FrostnovaF_ID']]))
         self.vm.add_ability(self.c,'Avul')
         self.vm.run('FrostnovaE_Start',(self.c,));self.ticks(20)
         self.assertIn('Avul',self.c.abilities)
@@ -1316,7 +1283,7 @@ class FrostnovaTests(unittest.TestCase):
         self.assertEqual(['E','E2','E3','E4'],self.sounds)
         self.assertEqual(self.e_duration,self.state(key=2).remaining)
         self.ticks(self.e_finish_ticks-self.e_prep_ticks)
-        self.assertEqual(int(self.e_duration)+1,len(self.vm.damage))
+        self.assertEqual(int(self.e_duration)+1,len([d for d in self.vm.damage if d[3]!=self.vm.g['FrostnovaF_ID']]))
         self.assertEqual(0,self.state(key=2))
         self.sounds.clear();self.vm.damage.clear()
         self.vm.run('FrostnovaR_Start',(self.c,0,0))
@@ -1330,8 +1297,23 @@ class FrostnovaTests(unittest.TestCase):
         self.assertEqual(['R','R2','R3'],self.sounds)
         self.assertEqual(self.vm.g['FrostnovaR_Duration'],field.remaining)
         self.ticks(267)
-        self.assertEqual(int(self.vm.g['FrostnovaR_Duration']),len(self.vm.damage))
+        self.assertEqual(int(self.vm.g['FrostnovaR_Duration']),len([d for d in self.vm.damage if d[3]!=self.vm.g['FrostnovaF_ID']]))
         self.assertEqual(0,self.vm.structs['FrostnovaR_KS'].statics['count'])
+
+    def test_r_pauses_during_formation_without_new_song_shield(self):
+        vm=self.vm;buff=vm.g['FrostnovaT_ShieldBuffID']
+        vm.run('FrostnovaT_Start',(self.c,))
+        self.state().voiceRemaining=0.
+        self.vm.remove_ability(self.c,buff)
+        vm.run('FrostnovaR_Start',(self.c,0.,0.))
+        self.assertTrue(self.c.paused)
+        self.assertNotIn('Avul',self.c.abilities)
+        self.assertNotIn(buff,self.c.abilities)
+        self.ticks(16)
+        self.assertTrue(self.c.paused)
+        self.ticks(1)
+        self.assertFalse(self.c.paused)
+        self.assertNotIn(buff,self.c.abilities)
 
     def test_t_keeps_white_orbit_adds_black_haze_and_uses_mixed_ice_in_flight(self):
         original=self.orbit_effects()
@@ -1455,7 +1437,7 @@ class FrostnovaTests(unittest.TestCase):
             self.assertEqual(expected,self.sounds[-1])
             vm.run('Apply',(self.c,target,True))
             self.assertIn(buff,self.c.abilities)
-            self.assertEqual(4.,self.buff_times[(id(self.c),buff)][1])
+            self.assertEqual(1.5,self.buff_times[(id(self.c),buff)][1])
         shields=[cast for cast in self.buff_casts if cast[1]=='frostarmor']
         self.assertEqual(4,len(shields))
         self.assertTrue(all(cast[0]==vm.g['FrostnovaT_ShieldAbilityID'] and cast[2] is self.c for cast in shields))

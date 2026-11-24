@@ -12,7 +12,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         // ==================== Q: Ice Javelins ====================
         integer FrostnovaQ_ID = 'A116'
         real FrostnovaQ_DamageIntBase = 1.0
-        real FrostnovaQ_DamageIntStep = 0.35
+        real FrostnovaQ_DamageIntStep = 0.30
         real FrostnovaQ_DamageStatic = 75.0
         boolean FrostnovaQ_IsInvul = false
         real FrostnovaQ_Range = 1625.0
@@ -22,7 +22,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaTQ_SpeedMultiplier = 1.15
         real FrostnovaQ_DecorDamage = 20.0
         real FrostnovaQ_Aoe = 150.0
-        real FrostnovaQ_UseCooldown = 0.55 // personal between-shot interval: 0.25 + 0.30
+        real FrostnovaQ_UseCooldown = 1.75 // personal between-shot interval (22.11: was 2.00)
         real FrostnovaQ_Recharge = 12.0
         real FrostnovaQ_Stun = 0.1
         string FrostnovaQ_Model = "war3mapImported\\wos_ice_shard-7716D.mdx"
@@ -81,9 +81,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaE_DamageIntStep = 0.05
         real FrostnovaE_Aoe = 850.0
         real FrostnovaE_Duration = 8.0
-        real FrostnovaE_Preparation = 0.35 // cast time (pause) before the burst
-        real FrostnovaE_Invulnerability = 0.0 // extra invulnerability after the cast; it ends with the burst
-        boolean FrostnovaE_IsInvul = true
+        real FrostnovaE_Preparation = 0.18 // cast time (pause) before the burst; 22.11: x2 faster (was 0.35)
         real FrostnovaE_Push = 250.0
         real FrostnovaTE_Stun = 1.0
         string FrostnovaE_Model = "war3mapImported\\wos_file00004977.mdx"
@@ -96,6 +94,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaE_Resist = 0.30
         real FrostnovaE_HealCut = 0.35
         real FrostnovaE_BuffPeriod = 0.12
+        real FrostnovaE_HpRegenStep = 5.0 // HP per sec per E level inside the field (5/10/15/20/25)
         real FrostnovaE_SpikeScale = 4.0
         real FrostnovaTE_Aoe = 750.0
         real FrostnovaTE_DamageInt = 0.5
@@ -133,7 +132,6 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         private real array FrostnovaIcefieldRadius
         string FrostnovaR_Model = "war3mapImported\\wos_file00005537_3.mdx"
         real FrostnovaR_ModelRadius = 1050.0
-        boolean FrostnovaR_IsInvul = false
 
         // ==================== T: Winter's Scar ====================
         integer FrostnovaT_ID = 'A11A'
@@ -141,7 +139,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaT_CooldownReduction = 10.0
         integer FrostnovaT_ShieldBuffID = 'B0F3'
         integer FrostnovaT_ShieldAbilityID = 'A1F2'
-        real FrostnovaT_ShieldDuration = 2.0 // Native A1F2 duration; the "Shielded" title comes from Starts' full-shield visual.
+        real FrostnovaT_ShieldDuration = 1.5 // 22.11 (was 1.0). Native A1F2 duration (tools/stage_frostnova_2026_11_22.py); the "Shielded" title comes from Starts' full-shield visual.
         boolean FrostnovaT_IsInvul = false
         string FrostnovaT_Model = "war3mapImported\\wos_file00000456.mdx"
 
@@ -163,8 +161,12 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         integer FrostnovaF_RequiredLevel = 12
         real FrostnovaF_Duration = 4.0
         real FrostnovaTF_Duration = 5.0
-        real FrostnovaTF_DamageInt = 0.12
-        real FrostnovaTF_DamageBonus35 = 0.12 // Flat INT multiplier per tick, not per stack.
+        // 22.11: INT x magic damage per stack per second.
+        // Normal form from FrostnovaF_RequiredLevel; Winter's Scar (enhanced) from level 1.
+        real FrostnovaF_DamageInt = 0.10
+        real FrostnovaF_DamageInt35 = 0.20
+        real FrostnovaTF_DamageInt = 0.20
+        real FrostnovaTF_DamageInt35 = 0.40
         real FrostnovaF_ApplyGrace = 0.15 // Native Slow order may resolve after Apply returns.
 
         // ==================== G: no ability assigned ====================
@@ -235,7 +237,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         endmethod
 
         method RefreshShield takes nothing returns nothing
-            // Rare cast: the shared one-shot buff caster in gg_rct_Caster; a recast renews the native 4 sec buff.
+            // A new verse renews the one-hit shield.
             call BuffUnit01(hero, hero, FrostnovaT_ShieldAbilityID, "frostarmor", 1)
             set shieldRemaining = FrostnovaT_ShieldDuration
             call Activate()
@@ -259,9 +261,9 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         endmethod
 
         // Only a Q/W/E/R cast can start a line. Casts during speech are skipped.
-        method Voice takes boolean onCast returns nothing
+        method Voice takes boolean refreshShield returns nothing
             local real duration = 4.05
-            if not onCast or winterRemaining <= 0.0 or voiceRemaining > 0.0001 then
+            if winterRemaining <= 0.0 or voiceRemaining > 0.0001 then
                 return
             endif
             if nextVoice == 3 then
@@ -270,7 +272,9 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
                 set duration = 5.252
             endif
             call MakeSound(FrostnovaSoundPath + "T" + I2S(nextVoice))
-            call this.RefreshShield()
+            if refreshShield then
+                call this.RefreshShield()
+            endif
             set nextVoice = nextVoice + 1
             if nextVoice > 4 then
                 set nextVoice = 2
@@ -392,9 +396,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
                 set orbitTime = orbitTime + 0.03
                 set voiceRemaining = RMaxBJ(0.0, voiceRemaining - 0.03)
                 if shieldRemaining > 0.0 then
-                    if not IsUnitPaused(hero) then
-                        set shieldRemaining = RMaxBJ(0.0, shieldRemaining - 0.03)
-                    endif
+                    set shieldRemaining = RMaxBJ(0.0, shieldRemaining - 0.03)
                     if shieldRemaining <= 0.0001 or GetWidgetLife(hero) <= 0.405 then
                         set shieldRemaining = 0.0
                         call UnitRemoveAbility(hero, FrostnovaT_ShieldBuffID)
@@ -454,6 +456,20 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
     endfunction
 
     // ==================== F: Yeti Princess (shared debuff) ====================
+    // INT multiplier of F damage per stack per second (22.11).
+    function FrostnovaF_StackDamageInt takes unit hero, boolean enhanced returns real
+        if enhanced then
+            if GetHeroLevel(hero) >= 35 then
+                return FrostnovaTF_DamageInt35
+            endif
+            return FrostnovaTF_DamageInt
+        endif
+        if GetHeroLevel(hero) >= 35 then
+            return FrostnovaF_DamageInt35
+        endif
+        return FrostnovaF_DamageInt
+    endfunction
+
     private struct FrostnovaF_KS
         static integer array active
         static integer count = 0
@@ -493,7 +509,8 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             local integer nativeStacks = 0
             local integer nativeLevel
             local boolean nativeEnhanced = false
-            if GetHeroLevel(caster) < FrostnovaF_RequiredLevel or not IsUnitEnemy(target, GetOwningPlayer(caster)) or not SpellBool(target) or IsUnitType(target, UNIT_TYPE_STRUCTURE) or IsUnitType(target, UNIT_TYPE_MAGIC_IMMUNE) then
+            // Winter's Scar applies the passive from level 1; the normal form needs FrostnovaF_RequiredLevel.
+            if (GetHeroLevel(caster) < FrostnovaF_RequiredLevel and not enhanced) or not IsUnitEnemy(target, GetOwningPlayer(caster)) or not SpellBool(target) or IsUnitType(target, UNIT_TYPE_STRUCTURE) or IsUnitType(target, UNIT_TYPE_MAGIC_IMMUNE) then
                 return
             endif
             if DebuffImmune_Start(target, 1) == 0 then
@@ -546,7 +563,6 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             endif
             set applyRemaining = FrostnovaF_ApplyGrace
             call VisionTimed(GetOwningPlayer(caster), GetUnitX(target), GetUnitY(target), FrostnovaQ_Aoe*2.0, 1.0)
-            set damage = I2R(GetHeroInt(caster, true)) * FrostnovaTF_DamageInt
             // Dedicated caster: never put two Slow abilities on DummyPlayer.
             // Offensive orders use Frostnova's owner, not the victim's owner.
             set dummy = FrostnovaDummy[GetPlayerId(GetOwningPlayer(caster))]
@@ -584,11 +600,8 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
                 // multiple of it (4 / 5 sec): still pay that final tick.
                 if damageCountdown <= 0.0001 and remainingTime > -0.0299 and GetUnitTypeId(hero) != 0 and SpellBoolCaster(target) and GetUnitAbilityLevel(target, buffId) > 0 then
                     set damageCountdown = damageCountdown + 1.0
-                    if (empowered or GetHeroLevel(hero) >= 35) and SpellBool(target) then
-                        set pulseDamage = damage * stacks
-                        if empowered and GetHeroLevel(hero) >= 35 then
-                            set pulseDamage = pulseDamage + GetHeroInt(hero, true)*FrostnovaTF_DamageBonus35
-                        endif
+                    if (empowered or GetHeroLevel(hero) >= FrostnovaF_RequiredLevel) and SpellBool(target) then
+                        set pulseDamage = I2R(GetHeroInt(hero, true)) * stacks * FrostnovaF_StackDamageInt(hero, empowered)
                         call DamageSource(FrostnovaF_ID)
                         call dmgmag(hero, target, pulseDamage)
                     endif
@@ -1068,12 +1081,10 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real remainingTime
         real damageCountdown
         real buffCountdown
-        real invulnerabilityRemaining
         real burstCountdown
         real preparationRemaining
         boolean paused
         boolean enhanced
-        boolean ownsInvulnerability
         group targets
         effect mainEffect
         effect fieldEffect
@@ -1088,6 +1099,8 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             if FrostnovaAlive(hero) and (GetUnitX(hero)-positionX)*(GetUnitX(hero)-positionX)+(GetUnitY(hero)-positionY)*(GetUnitY(hero)-positionY) <= FrostnovaE_Aoe*FrostnovaE_Aoe then
                 // Own one-shot caster: the shared dummy's Cripple/Slow orders below replaced this Inner Fire order.
                 call BuffUnit01(hero, hero, FrostnovaE_ResistAbilityID, "innerfire", 1)
+                // 22.11: HP regen 5/10/15/20/25 per sec while Frostnova stands in her field.
+                call SetHpCurrent2Quiet(hero, hero, FrostnovaE_HpRegenStep * GetUnitAbilityLevel(hero, FrostnovaE_ID) * FrostnovaE_BuffPeriod)
             endif
             call GroupEnumUnitsInRange(targets, positionX, positionY, FrostnovaE_Aoe, null)
             loop
@@ -1235,15 +1248,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
                         endif
                     endif
                 endif
-                set invulnerabilityRemaining = RMaxBJ(0.0, invulnerabilityRemaining - 0.03)
-                if (invulnerabilityRemaining <= 0.0001 or not FrostnovaAlive(hero)) and ownsInvulnerability then
-                    call UnitRemoveAbility(hero, 'Avul')
-                    set ownsInvulnerability = false
-                endif
                 if remainingTime <= 0.0001 or GetUnitTypeId(hero) == 0 then
-                    if ownsInvulnerability then
-                        call UnitRemoveAbility(hero, 'Avul')
-                    endif
                     call MyFrameTimed(hero, 0.0, "BTNHero_Frostnova_E", 2)
                     call MyFrameTimed(hero, 0.0, "BTNHero_Frostnova_TE", 3)
                     call RemoveSavedInteger(FrostnovaTable, GetHandleId(hero), 2)
@@ -1281,7 +1286,6 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             if this == 0 then
                 set this = allocate()
                 set hero = caster
-                set ownsInvulnerability = false
                 set burst = null
                 set targets = CreateGroup()
                 set mainEffect = null
@@ -1324,13 +1328,10 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             set damageCountdown = 1.0
             set damage = GetHeroInt(hero, true) * (FrostnovaE_DamageIntBase + FrostnovaE_DamageIntStep * (GetUnitAbilityLevel(hero, FrostnovaE_ID)-1))
             set enhanced = state.winterRemaining > 0.0
-            if not ownsInvulnerability and GetUnitAbilityLevel(hero, 'Avul') == 0 then
-                call UnitAddAbility(hero, 'Avul')
-                set ownsInvulnerability = true
-            endif
+            // 22.11: E also cleanses Frostnova's debuffs.
+            call DebuffClear(hero)
             call SetUnitAnimationByIndex(hero,3)
-            call SetUnitTimeScale(hero,1.5)
-            set invulnerabilityRemaining = FrostnovaE_Preparation + FrostnovaE_Invulnerability
+            call SetUnitTimeScale(hero,1.5 * 0.35 / FrostnovaE_Preparation)
         endmethod
     endstruct
     // ==================== R: Icefield ====================
@@ -1346,6 +1347,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real damage
         real burstCountdown
         real formation
+        boolean casting
         boolean enhanced
         effect mainEffect
         group targets
@@ -1423,11 +1425,19 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             loop
                 exitwhen index >= count
                 set this = active[index]
+                if casting and not FrostnovaAlive(hero) then
+                    call StopSpellUnit2(hero)
+                    set casting = false
+                endif
                 if formation > 0.0 then
                     set formation = RMaxBJ(0.0, formation - 0.03)
                     call BlzSetSpecialEffectScale(mainEffect, RMaxBJ(0.05, 1.0-formation/FrostnovaR_Formation)*radius/FrostnovaR_ModelRadius)
                     if formation <= 0.0001 then
                         set formation = 0.0
+                        if casting then
+                            call StopSpellUnit2(hero)
+                            set casting = false
+                        endif
                         call MakeSound(FrostnovaSoundPath + "R3")
                         if LoadInteger(FrostnovaTable, GetHandleId(hero), 4) == this then
                             call MyFrameTimed(hero, remainingTime, "BTNHero_Frostnova_R", 4)
@@ -1528,7 +1538,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             set damage = GetHeroInt(hero, true) * (FrostnovaR_DamageIntBase + FrostnovaR_DamageIntStep * (GetUnitAbilityLevel(hero, FrostnovaR_ID)-1))
             set enhanced = state.winterRemaining > 0.0
             if enhanced then
-                call state.Voice(true)
+                call state.Voice(false)
             else
                 call MakeSound(FrostnovaSoundPath + "R")
             endif
@@ -1549,6 +1559,8 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
             set FrostnovaIcefieldX[this] = positionX
             set FrostnovaIcefieldY[this] = positionY
             set FrostnovaIcefieldRadius[this] = radius
+            set casting = true
+            call StartSpellUnit2(hero)
             call SetUnitAnimationByIndex(hero,4)
             set targets = CreateGroup()
             set insideTargets = CreateGroup()

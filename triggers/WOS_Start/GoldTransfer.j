@@ -7,11 +7,11 @@ library WOSGoldTransfer initializer GT_Init requires heroicon, AAINIT, WOSUI, WO
 // Balance: per round a player may SEND at most GT_Limit(round) in total and an ally may RECEIVE at
 // most the same amount. Loans are repaid from the next round reward.
 globals
-    // Rounds 1-10: 50 per round (50..500); then +125 per round up to 1500 (round 18+).
-    private constant integer GT_EARLY_STEP = 50
+    // Rounds 1-10: round x (100 + 5 x round). From round 11: +250 each round.
+    private constant integer GT_EARLY_STEP = 100
+    private constant integer GT_EARLY_STEP_GROWTH = 5
     private constant integer GT_EARLY_ROUNDS = 10
-    private constant integer GT_LATE_STEP = 125
-    private constant integer GT_CAP = 1500
+    private constant integer GT_LATE_STEP = 250
     private constant integer GT_ROWS = 5
     private constant string GT_COIN = "ReplaceableTextures\\WOSGold\\coin-256.blp"
     private constant string GT_SEND_ON = "ReplaceableTextures\\WOSGold\\send-on.blp"
@@ -54,10 +54,8 @@ globals
 endglobals
 
 function GT_Limit takes integer round returns integer
-    if round <= GT_EARLY_ROUNDS then
-        return GT_EARLY_STEP * IMaxBJ(1, round)
-    endif
-    return IMinBJ(GT_CAP, GT_EARLY_STEP * GT_EARLY_ROUNDS + GT_LATE_STEP * (round - GT_EARLY_ROUNDS))
+    local integer earlyRound = IMaxBJ(1, IMinBJ(round, GT_EARLY_ROUNDS))
+    return earlyRound * (GT_EARLY_STEP + GT_EARLY_STEP_GROWTH * earlyRound) + GT_LATE_STEP * IMaxBJ(0, round - GT_EARLY_ROUNDS)
 endfunction
 
 private function GT_Human takes integer pid returns boolean

@@ -17,7 +17,7 @@ globals
     framehandle FRAME_BanLockNotice = null
 endglobals
 globals
-    constant string MAP_VERSION = "0.34m"
+    constant string MAP_VERSION = "0.36"
 endglobals
 globals
     integer MaxHeroBans = 4          // Р РЋР С“Р В РЎвЂќР В РЎвЂўР В Р’В»Р РЋР Р‰Р В РЎвЂќР В РЎвЂў Р В РЎвЂ“Р В Р’ВµР РЋР вЂљР В РЎвЂўР В Р’ВµР В Р вЂ  Р В Р’В±Р В Р’В°Р В Р вЂ¦Р В РЎвЂР РЋРІР‚С™Р РЋР С“Р РЋР РЏ Р В Р’В·Р В Р’В° Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР РЋРЎвЂњ Р Р†Р вЂљРІР‚Сњ Р В РЎВР В Р’ВµР В Р вЂ¦Р РЋР РЏР В РІвЂћвЂ“ Р РЋРІР‚С™Р РЋРЎвЂњР РЋРІР‚С™
@@ -25,7 +25,7 @@ globals
     // BAN IMMUNITY: put the three protected hero rawcodes here.
     // Example: integer BanImmuneHero1 = 'H00A'
     // Leave a slot equal to 0 when it is not used.
-    integer BanImmuneHero1 = Altair_ID
+    integer BanImmuneHero1 = Nahida_ID
     integer BanImmuneHero2 = 0
     integer BanImmuneHero3 = 0
     // =========================================================================
@@ -884,6 +884,19 @@ function WOS_HeroVoicePath takes integer heroId, integer i returns string
         elseif i == 4 then
             return "war3mapimported\\Hero_Altair_Pick5"
         endif
+    // HERO TRANSFER: Nahida / OnClick sounds
+    elseif heroId == Nahida_ID then
+        if i == 0 then
+            return "war3mapimported\\Hero_Nahida_Pick1"
+        elseif i == 1 then
+            return "war3mapimported\\Hero_Nahida_Pick2"
+        elseif i == 2 then
+            return "war3mapimported\\Hero_Nahida_Pick3"
+        elseif i == 3 then
+            return "war3mapimported\\Hero_Nahida_Pick4"
+        elseif i == 4 then
+            return "war3mapimported\\Hero_Nahida_Pick5"
+        endif
     endif
     return ""
 endfunction
@@ -972,41 +985,42 @@ endfunction
 // Regenerate with tools/build_pick_stat_table.py after editing hero units.
 function WOS_PickStatsInit takes nothing returns nothing
     // BEGIN GENERATED PICK STATS (tools/build_pick_stat_table.py)
-    call WOS_PickStatRow('H000', 15, 30, 15, 165, 225, 175, 3, 1, 20, 0, 310, 150, 145)
-    call WOS_PickStatRow('H01C', 15, 15, 30, 185, 175, 200, 2, 1, 20, 0, 310, 170, 125)
-    call WOS_PickStatRow('H02A', 10, 32, 18, 210, 190, 150, 3, 1, 20, 0, 280, 170, 135)
-    call WOS_PickStatRow('H002', 15, 15, 30, 145, 185, 200, 2, 0, 20, 0, 290, 150, 725)
-    call WOS_PickStatRow('H004', 15, 15, 30, 145, 185, 185, 2, 1, 20, 0, 290, 150, 125) // Altair: INT, melee
-    call WOS_PickStatRow('H00U', 15, 35, 10, 200, 200, 150, 3, 1, 20, 0, 300, 150, 125)
-    call WOS_PickStatRow('H01G', 20, 25, 15, 190, 260, 115, 3, 1, 20, 0, 270, 170, 125)
-    call WOS_PickStatRow('H01P', 15, 25, 20, 180, 265, 120, 3, 1, 20, 0, 290, 150, 125)
-    call WOS_PickStatRow('H01R', 20, 15, 25, 200, 150, 215, 2, 1, 20, 0, 300, 170, 145)
-    call WOS_PickStatRow('H01X', 15, 30, 15, 175, 240, 150, 3, 1, 20, 0, 290, 150, 125)
-    call WOS_PickStatRow('H026', 15, 23, 22, 170, 225, 150, 3, 1, 20, 0, 280, 170, 135)
-    call WOS_PickStatRow('H001', 17, 28, 15, 185, 265, 120, 3, 1, 20, 0, 290, 150, 125)
-    call WOS_PickStatRow('H00H', 20, 25, 15, 200, 200, 160, 3, 1, 20, 0, 280, 150, 125)
-    call WOS_PickStatRow('H02B', 15, 20, 25, 175, 125, 250, 2, 1, 20, 0, 300, 170, 125)
-    call WOS_PickStatRow('H02C', 20, 23, 17, 230, 185, 170, 1, 1, 20, 0, 290, 170, 125)
-    call WOS_PickStatRow('H01A', 20, 30, 10, 200, 225, 130, 3, 1, 20, 0, 280, 170, 125)
-    call WOS_PickStatRow('H02M', 15, 30, 15, 165, 225, 175, 3, 1, 20, 0, 310, 150, 145)
-    call WOS_PickStatRow('H009', 15, 15, 30, 180, 175, 210, 2, 1, 20, 0, 280, 170, 125)
-    call WOS_PickStatRow('H010', 10, 10, 40, 140, 175, 250, 2, 1, 20, 0, 300, 170, 125)
-    call WOS_PickStatRow('H021', 20, 25, 15, 200, 230, 125, 3, 1, 20, 0, 300, 170, 125)
-    call WOS_PickStatRow('H02J', 20, 30, 0, 240, 300, 0, 3, 1, 20, 0, 330, 170, 125)
-    call WOS_PickStatRow('H00A', 15, 25, 20, 175, 225, 175, 3, 1, 20, 0, 310, 150, 125)
-    call WOS_PickStatRow('H00B', 15, 30, 15, 220, 225, 120, 3, 1, 20, 0, 300, 150, 145)
-    call WOS_PickStatRow('H017', 16, 20, 24, 180, 160, 220, 2, 1, 20, 0, 300, 170, 125)
-    call WOS_PickStatRow('H01B', 15, 15, 30, 160, 155, 250, 2, 1, 20, 0, 300, 150, 125)
-    call WOS_PickStatRow('H01D', 15, 30, 15, 175, 225, 165, 3, 1, 20, 0, 300, 150, 125)
-    call WOS_PickStatRow('H01H', 18, 30, 12, 190, 235, 140, 3, 1, 20, 0, 300, 150, 125)
-    call WOS_PickStatRow('H01K', 15, 25, 20, 190, 240, 135, 3, 1, 20, 0, 300, 150, 125)
-    call WOS_PickStatRow('H01M', 15, 15, 30, 180, 180, 200, 2, 1, 20, 0, 275, 170, 135)
-    call WOS_PickStatRow('H01Z', 18, 30, 12, 185, 235, 145, 3, 0, 20, 0, 280, 150, 725)
-    call WOS_PickStatRow('H023', 15, 25, 20, 190, 210, 165, 3, 1, 20, 0, 300, 150, 125)
-    call WOS_PickStatRow('H028', 20, 30, 10, 192, 230, 140, 3, 1, 20, 0, 280, 150, 165)
-    call WOS_PickStatRow('H02E', 13, 15, 30, 145, 185, 200, 2, 0, 20, 0, 290, 150, 725)
-    call WOS_PickStatRow('H02H', 15, 15, 30, 145, 185, 200, 2, 0, 20, 0, 290, 150, 725)
-    call WOS_PickStatRow('H02K', 20, 25, 15, 200, 200, 160, 3, 1, 20, 0, 280, 150, 125)
+    call WOS_PickStatRow('H000', 15, 30, 15, 165, 185, 175, 3, 1, 20, 0, 310, 140, 145)
+    call WOS_PickStatRow('H01C', 15, 15, 30, 185, 175, 160, 2, 1, 20, 0, 310, 160, 125)
+    call WOS_PickStatRow('H02A', 10, 32, 18, 210, 175, 150, 3, 1, 20, 0, 280, 160, 135)
+    call WOS_PickStatRow('H002', 15, 15, 30, 120, 185, 185, 2, 0, 10, 0, 290, 180, 700)
+    call WOS_PickStatRow('H005', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 180, 700)
+    call WOS_PickStatRow('H00U', 15, 35, 10, 190, 150, 150, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H01G', 20, 25, 15, 190, 245, 115, 3, 1, 20, 0, 270, 160, 125)
+    call WOS_PickStatRow('H01P', 15, 25, 20, 180, 240, 120, 3, 1, 20, 0, 290, 140, 125)
+    call WOS_PickStatRow('H01R', 20, 15, 25, 175, 150, 180, 2, 1, 20, 0, 300, 160, 145)
+    call WOS_PickStatRow('H01X', 15, 30, 15, 175, 200, 150, 3, 1, 20, 0, 290, 170, 125)
+    call WOS_PickStatRow('H026', 15, 23, 22, 170, 185, 150, 3, 1, 20, 0, 280, 160, 135)
+    call WOS_PickStatRow('H001', 17, 28, 15, 185, 250, 120, 3, 1, 20, 0, 290, 140, 125)
+    call WOS_PickStatRow('H00H', 20, 25, 15, 180, 180, 160, 3, 1, 20, 0, 280, 140, 125)
+    call WOS_PickStatRow('H02B', 15, 20, 25, 175, 125, 210, 2, 1, 20, 0, 300, 160, 125)
+    call WOS_PickStatRow('H02C', 22, 21, 17, 215, 185, 170, 1, 1, 20, 0, 290, 160, 125)
+    call WOS_PickStatRow('H01A', 20, 30, 10, 195, 190, 130, 3, 1, 20, 0, 280, 160, 125)
+    call WOS_PickStatRow('H02M', 15, 30, 15, 165, 185, 175, 3, 1, 20, 0, 310, 140, 145)
+    call WOS_PickStatRow('H009', 15, 15, 30, 180, 175, 170, 2, 1, 20, 0, 280, 160, 125)
+    call WOS_PickStatRow('H010', 10, 10, 40, 140, 175, 210, 2, 1, 20, 0, 300, 160, 125)
+    call WOS_PickStatRow('H021', 20, 25, 15, 180, 185, 165, 3, 1, 20, 0, 300, 160, 125)
+    call WOS_PickStatRow('H02J', 20, 30, 0, 240, 250, 0, 3, 1, 20, 0, 330, 160, 125)
+    call WOS_PickStatRow('H00A', 15, 25, 20, 175, 185, 175, 3, 1, 20, 0, 310, 140, 125)
+    call WOS_PickStatRow('H00B', 15, 30, 15, 205, 180, 120, 3, 1, 20, 0, 300, 140, 145)
+    call WOS_PickStatRow('H017', 16, 20, 24, 180, 160, 180, 2, 0, 10, 0, 300, 200, 600)
+    call WOS_PickStatRow('H01B', 15, 15, 30, 160, 155, 180, 2, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H01D', 15, 30, 15, 175, 215, 165, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H01H', 18, 30, 12, 190, 195, 140, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H01K', 15, 25, 20, 190, 200, 135, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H01M', 15, 15, 30, 180, 180, 180, 2, 1, 20, 0, 275, 160, 135)
+    call WOS_PickStatRow('H01Z', 18, 30, 12, 185, 195, 145, 3, 0, 20, 0, 280, 180, 625)
+    call WOS_PickStatRow('H023', 15, 25, 20, 185, 175, 165, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H028', 20, 30, 10, 192, 190, 140, 3, 1, 20, 0, 280, 140, 165)
+    call WOS_PickStatRow('H02E', 13, 15, 30, 145, 185, 160, 2, 0, 10, 0, 290, 180, 625)
+    call WOS_PickStatRow('H02H', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 180, 700)
+    call WOS_PickStatRow('H02K', 20, 25, 15, 185, 190, 160, 3, 1, 20, 0, 280, 140, 125)
+    call WOS_PickStatRow('H004', 15, 15, 30, 145, 185, 185, 2, 1, 10, 0, 290, 170, 125)
     // END GENERATED PICK STATS
 endfunction
 
@@ -1597,7 +1611,6 @@ function TestUnit_CloseHeroPicker takes player p returns nothing
         call BlzFrameSetVisible(FRAME_StatusHeroMain2, true)
         call BlzFrameSetVisible(FRAME_StatusHeroMain3, true)
         call BlzFrameSetVisible(FRAME_StatusHeroMain4, true)
-        call BlzFrameSetVisible(FRAME_LINK2, true)
         call BlzFrameSetEnable(FRAME_Pick[3], true)
     endif
 
@@ -1942,6 +1955,10 @@ function RandomPick takes player p returns nothing
         elseif k2 == Hero_ID5[14] then
             set FRAME_PlayerPickString[pid] = "Altair"
             call MakeSoundLocal("war3mapimported\\Hero_Altair_Pick1", p)
+        // HERO TRANSFER: Nahida / RandomPick
+        elseif k2 == Hero_ID0[4] then
+            set FRAME_PlayerPickString[pid] = "Nahida"
+            call MakeSoundLocal("war3mapimported\\Hero_Nahida_Pick1", p)
         endif
         call MakeSoundLocal("Pick\\PickPick2",p)
         set PickedOnce[pid] = PickedOnce[pid] + 1
@@ -1969,7 +1986,6 @@ call BlzFrameSetVisible(EmojiToggle, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain2, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain3, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain4, true)
-            call BlzFrameSetVisible(FRAME_LINK2, true)
             if PickedOnce[pid] == 1 then
                 call BlzFrameSetEnable(FRAME_Repick[pid], true)
                 call BlzFrameSetVisible(FRAME_Repick[pid], true)
@@ -2151,7 +2167,7 @@ function WOS_HeroAnime takes string hero returns string
         return "That Time I Got Reincarnated as a Slime"
     elseif hero == "Tsuna" or hero == "Takeshi" then
         return "Reborn!"
-    elseif hero == "Raiden" or hero == "Neuvillette" then
+    elseif hero == "Raiden" or hero == "Neuvillette" or hero == "Nahida" then
         return "Genshin Impact"
     elseif hero == "Patriot" or hero == "Frostnova" then
         return "Arknights"
@@ -2918,6 +2934,25 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
             elseif hoverSlot == 6 then
                 set id = AltairG_ID
             endif
+        // HERO TRANSFER: Nahida / GuideRefreshAbilityTooltip
+        elseif PlayerFrameCurrent_ID[pid] == Hero_ID0[4] then
+            set i = 4
+            set d = Hero_ID0_Dummy[i]
+            if hoverSlot == 0 then
+                set id = NahidaQ_ID
+            elseif hoverSlot == 1 then
+                set id = NahidaW_ID
+            elseif hoverSlot == 2 then
+                set id = NahidaE_ID
+            elseif hoverSlot == 3 then
+                set id = NahidaR_ID
+            elseif hoverSlot == 4 then
+                set id = NahidaT_ID
+            elseif hoverSlot == 5 then
+                set id = NahidaF_ID
+            elseif hoverSlot == 6 then
+                set id = NahidaG_ID
+            endif
         endif
         if id != 0 then
             // Read the same global research text written by UniversalTooltips.
@@ -3167,6 +3202,14 @@ endif
                     set s_name = "Frostnova"
                     if GetLocalPlayer() == p then
                         call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                    endif
+                // HERO TRANSFER: Nahida / OnClick details
+                elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Nahida_ID then
+                    set s = "Nahida"
+                    set b = 2
+                    set s_name = "Nahida"
+                    if GetLocalPlayer() == p then
+                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = Hero_ID0[k3]
@@ -3682,6 +3725,10 @@ endif
         elseif id == Hero_ID5[14] then
             set FRAME_PlayerPickString[pid] = "Altair"
             call MakeSoundLocal("war3mapimported\\Hero_Altair_Pick2", p)
+        // HERO TRANSFER: Nahida / OnClick confirm
+        elseif id == Hero_ID0[4] then
+            set FRAME_PlayerPickString[pid] = "Nahida"
+            call MakeSoundLocal("war3mapimported\\Hero_Nahida_Pick2", p)
         endif
        // set Hero_ID0[0] = 12
        // call BlzFrameSetTexture(FRAME_ICON2[0], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false) 
@@ -3705,7 +3752,6 @@ call BlzFrameSetVisible(EmojiToggle, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain2, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain3, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain4, true)
-            call BlzFrameSetVisible(FRAME_LINK2, true)
         endif
         call RecommenedItems(p)
         call SaveSystem_SetCurrentHero(p, Hero[pid])
@@ -5195,7 +5241,7 @@ if PickPhaseActive == false then
                     call BlzFrameSetTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
                     call BlzFrameSetEnable(FRAME_Pick[3], true)
                   
-                    if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "Soul") and (PlayerFrameCurrent_ID[i] == Altair_ID) then
+                    if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "Soul") and (PlayerFrameCurrent_ID[i] == Nahida_ID) then
                         call BlzFrameSetTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
                         call BlzFrameSetEnable(FRAME_Pick[2], true)
                     endif
@@ -5302,7 +5348,6 @@ endif
             call BlzFrameSetVisible(FRAME_StatusHeroMain2, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain3, true)
             call BlzFrameSetVisible(FRAME_StatusHeroMain4, true)
-            call BlzFrameSetVisible(FRAME_LINK2, true)
         endif
                     call HideBottomUI(Player(i), false)
                     call SetCameraFieldForPlayer(Player(i), CAMERA_FIELD_TARGET_DISTANCE, 3500, 0.25)
@@ -5643,6 +5688,9 @@ endloop
                 set CurrentRound = CurrentRound + 1
                 static if LIBRARY_ItemsSpells then
                     call ItemsAnime_RoundEnd()
+                endif
+                static if LIBRARY_RicardoSpells then
+                    call Ricardo_RoundEnd() // метки Vendetta живут до конца раунда
                 endif
                 static if LIBRARY_HeroUnitPanelStats then
                     call UNITSTAT_CamFollowRoundEnd()

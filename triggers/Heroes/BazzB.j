@@ -35,6 +35,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
         real BazzBW_Damage2StaticBase = 175.00
         real BazzBW_Damage2StaticStep = 0.00
         real BazzBW_DamageAoe = 225.00
+        constant real BazzB_TargetSplashFactor = 0.70
         real BazzBW_CastTime = 0.75
         boolean BazzBW_InvulGain = false
         boolean BazzBW_IsInvul = false
@@ -68,7 +69,8 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
         real BazzBT_Push = 750.00
         real BazzBT_PushDuration = 0.42
         real BazzBT_StunDuration = 0.00
-        real BazzBT_CastTime = 1.50
+        constant real BazzBT_WindupDelay = 0.21
+        real BazzBT_CastTime = 1.71
         real BazzBT_Duration = 1.00
         boolean BazzBT_IsInvul = true
         real BazzBT_DecorDamage = 100.00
@@ -393,7 +395,11 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
                                 call GroupRemoveUnit(g, u)
                                 if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, g2) then
                                     call DamageSource('A08N')
-                                    call dmgmag(c, u, dmg)
+                                    if u == td then
+                                        call dmgmag(c, u, dmg)
+                                    else
+                                        call dmgmag(c, u, dmg * BazzB_TargetSplashFactor)
+                                    endif
                                     if GetHeroLevel(c) >= BazzB_FireLevel then
                                         call ErzaPassive(c, u, 1)
                                     endif
@@ -438,7 +444,11 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
                             call GroupRemoveUnit(g, u)
                             if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, g2) then
                                 call DamageSource('A08N')
-                                call dmgmag(c, u, dmg)
+                                if u == td then
+                                    call dmgmag(c, u, dmg)
+                                else
+                                    call dmgmag(c, u, dmg * BazzB_TargetSplashFactor)
+                                endif
                                 if GetHeroLevel(c) >= BazzB_FireLevel then
                                     call ErzaPassive(c, u, 1)
                                 endif
@@ -744,7 +754,11 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
                             call GroupRemoveUnit(g, u)
                             if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
                                 call DamageSource('A08P')
-                                call dmgmag(c, u, dmg)
+                                if u == td then
+                                    call dmgmag(c, u, dmg)
+                                else
+                                    call dmgmag(c, u, dmg * BazzB_TargetSplashFactor)
+                                endif
                                 if GetHeroLevel(c) >= BazzB_FireLevel then
                                     call ErzaPassive(c, u, 1)
                                 endif
@@ -878,7 +892,11 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
                     set remove = true
                 elseif SpellBoolCaster(c) and r <= rmax then
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
-                    call DebugUnit(c)
+                    if check == 0 and r < BazzBT_WindupDelay then
+                        call DebugUnit2(c)
+                    else
+                        call DebugUnit(c)
+                    endif
 
                     if r7 > 0.24 and r > 0.40 then
                         set r7 = 0.0
@@ -891,7 +909,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
                         if r == 0.39 or r == 0.75 then
                             call DestroyEffect(EffectSpawn("war3mapImported\\wos_chargeorange2.mdx", GetUnitX(c) + 10.0 * Cos(a), GetUnitY(c) + 10.0 * Sin(a), 14.0, 1.0, 4.0, 60.0))
                         endif
-                        if r == 1.20 then
+                        if r == RoundReal(BazzBT_CastTime - 0.30, 2) then
                             call SetUnitAnimationByIndex(c, 8)
                             call SetUnitTimeScale(c, 0.35)
                         endif
@@ -967,7 +985,11 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
 
                 if remove then
                     if c != null and GetUnitTypeId(c) != 0 then
-                        call StopSpellUnit(c)
+                        if check == 0 and r < BazzBT_WindupDelay then
+                            call StopSpellUnit2(c)
+                        else
+                            call StopSpellUnit(c)
+                        endif
                         call SetUnitTimeScale(c, 1.0)
                     endif
                     if e != null then
@@ -1036,7 +1058,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
             set r6 = 0.0
             set r7 = 0.0
             set check = 0
-            call StartSpellUnit(c)
+            call StartSpellUnit2(c)
             set g = CreateGroup()
             set g2 = CreateGroup()
             set a = GAngle2(c, x, y)
@@ -1045,8 +1067,8 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
             set aoe = BazzBT_DamageAoe
             set dmg = GetHeroAgi(c, true) * BazzBT_DamageAgiBase
             set rmax = 3.0
-            call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand right"), 1.41)
-            call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand left"), 1.41)
+            call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand right"), BazzBT_CastTime - 0.09)
+            call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand left"), BazzBT_CastTime - 0.09)
             call SetUnitAnimationByIndex(c, 3)
             call SetUnitTimeScale(c, 0.65)
             call MakeSound("war3mapimported\\Hero_BazzB_T")

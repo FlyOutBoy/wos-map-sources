@@ -4,7 +4,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         private integer SH_FRIEREN_F_DMG = StringHash("frieren f dmg")
         private integer SH_FRIEREN_Q_GROUP = StringHash("frieren q group")
         private integer SH_FRIEREN_R_ILLUSION = StringHash("Frieren R illusion")
-        private integer SH_FRIEREN_R_OWNER = StringHash("Frieren R owner")
+        private integer SH_FRIEREN_R_SUMMON_RANK = StringHash("Frieren R summon rank")
         private integer SH_FRIEREN_R_SEARCH_GENERATION = StringHash("Frieren R search generation")
         private integer SH_FRIEREN_T_PUSH = StringHash("frieren t push")
         private integer SH_FRIEREN_T_PUSH_HIT = StringHash("frieren t push hit")
@@ -45,11 +45,11 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenW2_DamageIntBase = 1.35 // base number x Str damage for 1 level
         real FrierenW2_Damage2StaticBase = 67.5 // base static damage for 1 level
         real FrierenW2_DamageAoe = 600
-        real FrierenW2_Range = 1800.00
+        real FrierenW2_Range = 1600.00
         real FrierenW2_Speed = 850.00
-        integer FrierenW2_MaxHits = 5
         real FrierenW2_GrowTime = 0.5 // the orb forms first, no damage until it is grown
-        real FrierenW2_HitWindow = 0.62 // was 0.5: one hit per target per window
+        real FrierenW2_HitWindow = 2.0
+        real FrierenW2_RepeatDamage = 0.70
         private hashtable FrierenW2_Hits = InitHashtable()
         real FrierenW_DamageIntBase = 1 // base number x Str damage for 1 level
         real FrierenW_DamageIntStep = 1 // additional number x Str damage for each next level
@@ -77,6 +77,9 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         integer FrierenTR_unitid = 'h02I'
         real FrierenR_CloneDamageMultiplier1 = 40 // %
         real FrierenR_CloneDamageMultiplier2 = 60 // %
+        constant real FrierenR_SpellDamageBase = 25.0
+        constant real FrierenR_SpellDamageStep = 5.0
+        constant real FrierenTR_SpellDamageBonus = 20.0
         real FrierenTR_DamageIntBase = 4 // base number x Str damage for 1 level
         real FrierenTR_DamageAoe = 550
         real FrierenTR_Stun = 0.5
@@ -124,6 +127,26 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
     endglobals
     private function FrierenCloneCheck takes unit c returns boolean
         return IsUnitIllusion(c) == false and GetUnitTypeId(c) != FrierenTR_unitid
+    endfunction
+    // Spell damage is based on the R rank at summon time. Native attacks use the original multipliers.
+    function FrierenSummonDamageFactor takes unit summon, boolean spell returns real
+        local integer rank = LoadInteger(hs, GetHandleId(summon), SH_FRIEREN_R_SUMMON_RANK)
+        local boolean golem = GetUnitTypeId(summon) == FrierenTR_unitid
+        local real percent
+        if not golem and (GetUnitTypeId(summon) != Frieren_ID or not IsUnitIllusion(summon)) then
+            return 1.0
+        endif
+        if spell and rank > 0 and (golem or GetUnitUserData(summon) == 25) then
+            set percent = FrierenR_SpellDamageBase + I2R(rank - 1) * FrierenR_SpellDamageStep
+            if golem then
+                set percent = percent + FrierenTR_SpellDamageBonus
+            endif
+            return percent / 100.0
+        endif
+        if golem then
+            return FrierenR_CloneDamageMultiplier2 / 100.0
+        endif
+        return FrierenR_CloneDamageMultiplier1 / 100.0
     endfunction
     private function FrierenQ_UnlockFinisher takes unit c returns nothing
         // Q3 has one object level; do not inherit Q1's learned rank.
@@ -1118,13 +1141,11 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         unit c
         unit u
         group g
-        group g2
         effect e
         real a2
         real x
         real move
         real travelled
-        real limit
         real a
         effect array ee[7]
         real y
@@ -1133,7 +1154,6 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real r3
         real r4
         real r5
-        real r6
         real rmax
         real aoe
         real dmg
@@ -1149,6 +1169,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             local real y1
             local real rr1
             local real rr2
+            local real nextHit
+            local real hitDamage
             loop
                 exitwhen i > MUI_FrierenW2
                 set this = m_FrierenW2[i]
@@ -1158,9 +1180,6 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                     set r3 = I2R(R2I((r3 + 0.03) * 1000.0 + 0.5)) / 1000.0
                     set r4 = I2R(R2I((r4 + 0.03) * 1000.0 + 0.5)) / 1000.0
                     set r5 = I2R(R2I((r5 + 0.03) * 1000.0 + 0.5)) / 1000.0
-                    if r > FrierenW2_GrowTime then
-                        set r6 = RoundReal(r6 + 0.03, 3)
-                    endif
                     set rr1 = RMinBJ(1.0, r / FrierenW2_GrowTime)
                     set aoe = FrierenW2_DamageAoe * sizeMultiplier * (0.35 + 0.65 * rr1)
                     call BlzSetSpecialEffectScale(e, (0.01 + 2.44 * rr1) * orbVisualMultiplier)
@@ -1207,10 +1226,6 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                    //call EffectSpawn2("war3mapimported\\wos_Naruto_Effect_DaiTu_ShenWei.mdl", x, y, GetRandomReal(0, 359), 0.65, 3, 275,0.5)
                    // call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_BY_Wood_Effect_Void_KaKaXi_ShenWei_FangChu.mdl", x, y, GetRandomReal(0, 359), 0.65, 2.75, 275, 255, 255, 255, 255))
                     endif
-                    if r6 + 0.001 >= FrierenW2_HitWindow then
-                        set r6 = 0
-                        call GroupClear(g2)
-                    endif
                     if r5 >= 0.1 and r + 0.001 >= FrierenW2_GrowTime then
                         set r5 = 0.00
                         call DecorRemove(c, x, y, aoe, 50)
@@ -1219,15 +1234,19 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                         loop
                             set u = FirstOfGroup(g)
                             exitwhen u == null
-                            if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and IsUnitInGroup(u, g2) == false and LoadInteger(FrierenW2_Hits, this, GetHandleId(u)) < FrierenW2_MaxHits then
-                                call SaveInteger(FrierenW2_Hits, this, GetHandleId(u), LoadInteger(FrierenW2_Hits, this, GetHandleId(u)) + 1)
+                            set nextHit = LoadReal(FrierenW2_Hits, this, GetHandleId(u))
+                            if r >= nextHit and SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
+                                set hitDamage = dmg
+                                if nextHit > 0.0 then
+                                    set hitDamage = hitDamage * FrierenW2_RepeatDamage
+                                endif
+                                call SaveReal(FrierenW2_Hits, this, GetHandleId(u), r + FrierenW2_HitWindow)
                                 call DamageSource('A0GO')
-                                call dmgmag(c, u, dmg)
+                                call dmgmag(c, u, hitDamage)
                                 if GetHeroLevel(c)>=1 then 
                                 call DamageSource('A0GO')
                                 call ErzaPassive(c,u,3)
                                 endif
-                                call GroupAddUnit(g2, u)
                                 call ColorEffDummy3(EffectSpawn("war3mapimported\\wos_[1]AtomicThunder.mdx", GetUnitX(u), GetUnitY(u), GetRandomReal(0, 359), 1, 1.1 * lightningVisualMultiplier, 0), 0.3, 255, 255, 255, 0.3)
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_mei-trlightning2.mdl", GetUnitX(u), GetUnitY(u), GetRandomReal(0, 359), 1, 2 * lightningVisualMultiplier, 0))
                             endif
@@ -1246,10 +1265,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                     //call ColorEffDummy3(e,0,255,255,255,0.15)
                     call DestroyEffect(e)
                     call DestroyGroup(g)
-                    call DestroyGroup(g2)
                     call FlushChildHashtable(FrierenW2_Hits, this)
                     set g = null
-                    set g2 = null
                     set c = null
                     set u = null
                     set e = null
@@ -1265,7 +1282,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                 set i = i + 1
             endloop
         endmethod
-        public static method FrierenW2_Start takes unit NewC, unit owner, real NewX, real NewY, boolean withClone returns nothing
+        public static method FrierenW2_Start takes unit NewC, real NewX, real NewY, unit mirror returns nothing
             local thistype this
             if NewC == null then
                 return
@@ -1278,7 +1295,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             set orbVisualMultiplier = 1.0
             set lightningVisualMultiplier = 1.0
             set ambientInterval = 0.12
-            if withClone then
+            if mirror != null then
                 set sizeMultiplier = 2.0
                 set orbVisualMultiplier = 1.7
                 set lightningVisualMultiplier = 0.8
@@ -1289,7 +1306,6 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             set r = 0.00
             set r2 = 0.3
             set r3 = 0.3
-            set r6 = 0
             set r5 = 0
             set r4 = 0
             set rmax = 4
@@ -1299,18 +1315,16 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             set travelled = 1.00
             call FlushChildHashtable(FrierenW2_Hits, this)
             set g = CreateGroup()
-            set g2 = CreateGroup()
             set u = null
             set dmg = FrierenW2_Damage2StaticBase+ (GetInt(c) * FrierenW2_DamageIntBase)
-            if withClone then
-                set dmg = dmg * (1.0 + FrierenR_CloneDamageMultiplier2 / 100.0)
+            if mirror != null then
+                set dmg = dmg * (1.0 + FrierenSummonDamageFactor(mirror, true))
             endif
             set a = GAngle2(c, x, y)
             set a2 = GAngle2(c, x, y)
             // The orb stays at the selected point, including a clone cast.
             set x = NewX
             set y = NewY
-            set limit = FrierenRayLimit(x, y, a, GetUnitX(owner), GetUnitY(owner), FrierenW2_Range)
             call BlzSetUnitFacingEx(c, a * bj_RADTODEG)
             call SetUnitAnimationByIndex(c, 21)
             set e = EffectSpawn("war3mapimported\\wos_3ygnz_1_2.mdx", x, y, 1, 0.45, 3, 225)
@@ -1515,6 +1529,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real y
         real r
         integer generation
+        integer summonRank
         real cloneDuration
         group g
         group existing
@@ -1558,7 +1573,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                         call UnitAddAbility(illusion, 'A01C')
                     endif
                     call SetUnitAbilityLevel(illusion, 'A01C', GetUnitAbilityLevel(c, 'A01C'))
-                    call SaveInteger(hs, GetHandleId(illusion), SH_FRIEREN_R_OWNER, GetHandleId(c))
+                    call SaveInteger(hs, GetHandleId(illusion), SH_FRIEREN_R_SUMMON_RANK, summonRank)
                     call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_ade (blue).mdx", illusion, "origin"))
                     call BlinkEff(illusion)
                     call PosUnit(illusion, x, y)
@@ -1608,7 +1623,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                 exitwhen u == null
                 call GroupRemoveUnit(cleanup, u)
                 if GetOwningPlayer(u) == GetOwningPlayer(caster) and IsUnitIllusion(u) and GetUnitTypeId(u) == GetUnitTypeId(caster) and GetUnitUserData(u)== 25 then
-                    call RemoveSavedInteger(hs, GetHandleId(u), SH_FRIEREN_R_OWNER)
+                    call RemoveSavedInteger(hs, GetHandleId(u), SH_FRIEREN_R_SUMMON_RANK)
                     call RemoveUnit(u)
                 endif
             endloop
@@ -1631,7 +1646,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
 
             set d = CreateUnit(GetOwningPlayer(c), 'h0C9', GetUnitX(c), GetUnitY(c), 0)
             call UnitAddAbility(d, FrierenR_SpellID)
-            call SetUnitAbilityLevel(d, FrierenR_SpellID, GetUnitAbilityLevel(c, FrierenR_ID))
+            set summonRank = GetUnitAbilityLevel(c, FrierenR_ID)
+            call SetUnitAbilityLevel(d, FrierenR_SpellID, summonRank)
             set cloneDuration = BlzGetAbilityRealLevelField(BlzGetUnitAbility(d, FrierenR_SpellID), ABILITY_RLF_DURATION_NORMAL, GetUnitAbilityLevel(d, FrierenR_SpellID) - 1)
             call IssueTargetOrderById(d, 852274, c)
             call MyRemoveUnit(d, 0.1)
@@ -1685,6 +1701,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                     set u = null
                     set u = CreateUnit(GetOwningPlayer(c), FrierenTR_unitid, x, y, a * bj_RADTODEG)
                     call SaveUnitHandle(hs, GetHandleId(c), SH_FRIEREN_R_ILLUSION, u)
+                    call SaveInteger(hs, GetHandleId(u), SH_FRIEREN_R_SUMMON_RANK, GetUnitAbilityLevel(c, FrierenR_ID))
                     call UnitApplyTimedLife(u, 'BTLF', FrierenTR_Duration)
                     call SetUnitVertexColor(u, 255, 255, 255, 0)
                     call DecorRemove(c,x,y,aoe, 50)
@@ -2024,16 +2041,6 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real dmg2
         integer damagePulses
         integer k
-        // Convert only the clone fraction before combining into one real-caster hit.
-        static method SourceMultiplier takes unit caster returns real
-            if GetUnitTypeId(caster) == FrierenTR_unitid then
-                return FrierenR_CloneDamageMultiplier2 / 100.0
-            elseif GetUnitTypeId(caster) == Frieren_ID and IsUnitIllusion(caster) then
-                return FrierenR_CloneDamageMultiplier1 / 100.0
-            endif
-            return 1.0
-        endmethod
-
         method Burst takes real amount, real damageRadius, real pullRadius returns nothing
             call DestroyEffect(EffectSpawn("war3mapimported\\wos_OPm (597)red.mdx", x, y, GetRandomReal(0, 359), 2, 1.45, 0))
             call DestroyEffect(EffectSpawn("war3mapimported\\wos_1hongse_2red.mdl", x, y, a * bj_RADTODEG + 180, 1, 6.35 * scale, 1))
@@ -2072,7 +2079,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                 set primary = partner
                 set secondary = this
             endif
-            set primary.dmg2 = (primary.dmg2 + primary.dmg * (6 - primary.damagePulses)) * SourceMultiplier(primary.c) + (secondary.dmg2 + secondary.dmg * (6 - secondary.damagePulses)) * SourceMultiplier(secondary.c)
+            set primary.dmg2 = (primary.dmg2 + primary.dmg * (6 - primary.damagePulses)) * FrierenSummonDamageFactor(primary.c, true) + (secondary.dmg2 + secondary.dmg * (6 - secondary.damagePulses)) * FrierenSummonDamageFactor(secondary.c, true)
             set primary.c = primary.owner
             set secondary.dmg2 = 0.0
             set primary.dmg = 0.0
@@ -2546,9 +2553,11 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
     endfunction
     function FrierenW2_Start takes unit c, real x, real y returns nothing
         local unit illusion = FrierenR_GetIllusion(c)
-        local boolean withClone = illusion != null and SR2(c,illusion)<=FrierenR_CloneRangeCast
-        call FrierenSpells_W2.FrierenW2_Start(c, c, x, y, withClone)
-        if withClone then
+        if illusion != null and SR2(c, illusion) > FrierenR_CloneRangeCast then
+            set illusion = null
+        endif
+        call FrierenSpells_W2.FrierenW2_Start(c, x, y, illusion)
+        if illusion != null then
             call BlzSetUnitFacingEx(illusion, GAngle2(illusion, x, y) * bj_RADTODEG)
             call SetUnitAnimationByIndex(illusion, 21)
         endif

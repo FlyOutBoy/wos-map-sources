@@ -1,5 +1,31 @@
-library AAADest uses GearSystems, EnvironmentRoundRules
+library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRules
     globals
+        private hashtable DendroItemMarks = InitHashtable()
+        private constant integer IRMINSUL_BRANCH_END = 0
+        private constant integer IRMINSUL_BRANCH_ELEMENT = 10
+        private constant integer IRMINSUL_BRANCH_READY = 20
+        private constant integer SKANDHA_END = 30
+        private constant integer SKANDHA_READY = 40
+        private constant integer DEEPWOOD_VISUAL = 50
+        private constant integer WISDOM_VISUAL = 51
+        private constant integer WISDOM_BUFF_SPELL = 'A19A'
+        private constant integer WISDOM_BUFF = 'B087'
+        private constant real WISDOM_DURATION = 5.00
+        private constant integer WISDOM_MAX_STACKS = 5
+        private constant real WISDOM_MANA_CD = 3.00
+        private constant integer MEMORY_VISUAL = 52
+        private constant integer SKANDHA_SCAN_UNTIL = 53
+        private constant integer ELEMENT_SIGN_VISUAL = 54
+        private constant integer ITEM_VISUAL_OFFSET = 60
+        private integer SH_BLOOM_READY = StringHash("dendro core spawn ready")
+        private integer SH_MEMORY_END = StringHash("irminsul memory end")
+        private integer SH_MEMORY_CD = StringHash("irminsul memory cd")
+        private integer SH_ELEMENT_SIGN = StringHash("element sign last")
+        private integer SH_ELEMENT_SIGN_END = StringHash("element sign end")
+        private integer SH_FLOATING_DREAMS_CD = StringHash("floating dreams cd")
+        private integer SH_FLOWER_CD = StringHash("flower of paradise lost cd")
+        private integer SH_WISDOM_CD = StringHash("dreams of wisdom cd")
+        private integer SH_TERMINAL_CD = StringHash("akasha terminal cd")
         // Hashed once at map load (was StringHash(...) on every call).
         private integer SH_DECOR_ADD = StringHash("decor add")
         private integer SH_DMG_STOP_MAG = StringHash("dmg stop mag")
@@ -18,6 +44,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         integer SH_ICD_KYOKA = StringHash("icd kyoka")
         integer SH_ICD_KYOKA_STEAM = StringHash("icd kyoka steam")
         integer SH_FIRE_END = StringHash("fire end") // game time the Fire debuff on a unit runs out
+        integer SH_DENDRO_PENDING = StringHash("dendro pending") // Dendro dummy cast in flight (0.3 sec)
         integer ErzaPassive_LastReaction = 0 // 15.11: reaction (4 Steam / 5 Overload / 6 Electrized) resolved by the last ErzaPassive call, else 0
         private integer SH_MURASAME_LEFT = StringHash("murasame left")
         private integer SH_MURASAME_BONUS = StringHash("murasame bonus")
@@ -30,11 +57,56 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         integer ErzaWater_ID = 'B007'
         integer ErzaLightning_ID = 'B008'
         integer ErzaWape_ID = 'B009'
-        real ErzaWape_IncreaseDmg = 12 // % additional physical damage taken while Steam is active
+        real ErzaWape_IncreaseDmg = 18 // % additional physical damage taken while Steam is active
         integer ErzaWape_DecreaseArmor_ID = 'A04T'
         integer ErzaOverload_ID = 'B00A'
         integer ErzaElectrized_ID = 'B00B'
         hashtable TrainBreakerTable = InitHashtable() // [блокер поезда B017] -> юнит, чей DecorRemove его сломал (TrainOverload)
+        // ==================== DENDRO (17.11, Nahida) ====================
+        // A03T levels: 12 Dendro, 13 Burning (Dendro + Fire), 14 Bloom (Dendro + Water), 15 Quicken (Dendro + Lightning).
+        // Levels 11 is a placeholder (Ashisogi uses its own dummy ability).
+        integer ErzaDendro_ID = 'B080'
+        integer ErzaBurning_ID = 'B081'
+        integer ErzaBloom_ID = 'B082'
+        integer ErzaQuicken_ID = 'B083'
+        real ErzaDendro_Duration = 5.0 // sec; A03T level 12
+        real ErzaDendro_RegenCut = 15.0 // % less HP / mana regeneration and restoration while Dendro (GetHealMultiplierNoBlock, GetManaAmp)
+        // Burning (Dendro + Fire): ErzaBurning_Damage x main stat of the reacting hero, magic, every ErzaBurning_Tick.
+        real ErzaBurning_Duration = 5.0 // sec; A03T level 13
+        real ErzaBurning_Tick = 0.5
+        real ErzaBurning_Damage = 0.25 // x main stat per tick
+        // Bloom (Dendro + Water): a Dendro Core unit (struct ErzaCore).
+        integer ErzaCore_UnitID = 'h0DC' // Dendro Core, owned by the TARGET's owner (17.11), vulnerable, never dies by damage (DmgSys)
+        integer ErzaCore_Max = 3 // cores per player; a new one over the limit explodes the oldest
+        private constant real ERZA_CORE_SPAWN_INTERVAL = 2.00
+        private constant real ERZA_CORE_HIT_DELAY = 0.20
+        real ErzaCore_Life = 3.0 // sec, then explodes by itself
+        real ErzaCore_Damage = 1.0 // x main stat of the creator, magic, to EVERY unit in ErzaCore_Aoe (allies and the creator too)
+        real ErzaCore_Aoe = 425.0
+        real ErzaCore_OffsetMin = 100.0 // random offset of a new core from the target
+        real ErzaCore_OffsetMax = 185.0
+        real ErzaCore_BurstRadius = 425.0 // radius of wos_Dendro_CoreBurst.mdx at scale 1 (build_nahida_g_roots_burst.py)
+        real ErzaBurgeon_DamageMult = 1.25
+        real ErzaBurgeon_AoeMult = 1.15 // Fire on a core: it bursts at once, AoE +15%
+        real ErzaHyperbloom_DamageMult = 1.25 // Lightning of the creator / his ally on a core: lightning missile, 1.25 x core damage
+        real ErzaHyperbloom_Range = 1000.0 // random enemy of the creator around the core
+        real ErzaHyperbloom_Speed = 1200.0
+        integer ErzaBloom_Source = -114 // damage source of all core damage (= A03T level 14, Tri-Karma reads -101..-115)
+        // Catalyze boosts physical and magic damage from heroes.
+        // a damaged target is slowed ErzaQuicken_SlowPercent % for ErzaQuicken_SlowTime sec, at most every ErzaQuicken_SlowCooldown.
+        real ErzaQuicken_Duration = 8.0 // sec; A03T level 15
+        real ErzaQuicken_DamageAmp = 10.0
+        integer ErzaQuicken_SlowPercent = 80
+        integer ErzaQuicken_SlowTime = 1
+        real ErzaQuicken_SlowCooldown = 2.0
+        integer SH_QUICKEN_SLOW_AT = StringHash("quicken slow at") // HealRegenClock time of the next allowed slow
+        private integer SH_NAHIDA_TRIKARMA = StringHash("nahida trikarma")
+        private integer SH_NAHIDA_COMPASSION = StringHash("nahida compassion")
+        private constant integer ERZA_COPY_CAPACITY = 256
+        private integer ErzaCopyCount = 0
+        private unit array ErzaCopySource
+        private unit array ErzaCopyTarget
+        private integer array ErzaCopyLevel
         integer ErzaNakagamiBuff = 'A04K'
         integer ErzaWater_Slow1 = 10 // percantage 30 = 30% slow
         integer ErzaWater_Slow2 = 20 // percantage 30 = 30% slow
@@ -115,6 +187,828 @@ library AAADest uses GearSystems, EnvironmentRoundRules
             call IssueTargetOrder(DummyPlayer4[i], "slow", u)
         endif
     endfunction
+    // Plain functions are defined here so vJASS does not generate TriggerEvaluate
+    // trampolines when AAADest inspects Nahida's state.
+    static if LIBRARY_NahidaSpells then
+        function NahidaNow takes nothing returns real
+            return TimerGetElapsed(HealRegenClock)
+        endfunction
+
+        function NahidaAlive takes unit u returns boolean
+            return u != null and GetUnitTypeId(u) != 0 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405
+        endfunction
+
+        function NahidaHeroOf takes unit u returns NahidaHero
+            return LoadInteger(NahidaTable, GetHandleId(u), NAHIDA_KEY_HERO)
+        endfunction
+
+        function NahidaInShrine takes NahidaHero h, unit u returns boolean
+            local real dx
+            local real dy
+            if not h.shrine then
+                return false
+            endif
+            set dx = GetUnitX(u) - h.shrineX
+            set dy = GetUnitY(u) - h.shrineY
+            return dx*dx + dy*dy <= NahidaT_Aoe*NahidaT_Aoe
+        endfunction
+
+        function NahidaIsLinked takes NahidaHero h, unit u returns boolean
+            local NahidaWMark mark
+            if not NahidaAlive(u) or not IsUnitEnemy(u, GetOwningPlayer(h.c)) then
+                return false
+            endif
+            set mark = LoadInteger(NahidaTable, GetHandleId(h.c), -GetHandleId(u))
+            return (mark != 0 and mark.expires > NahidaNow()) or NahidaInShrine(h, u)
+        endfunction
+
+        function NahidaCollectLinked takes NahidaHero h, group out returns nothing
+            local unit u
+            local group tmp = null
+            local NahidaWMark mark = h.firstMark
+            call GroupClear(out)
+            loop
+                exitwhen mark == 0
+                if NahidaIsLinked(h, mark.target) then
+                    call GroupAddUnit(out, mark.target)
+                endif
+                set mark = mark.next
+            endloop
+            if h.shrine then
+                set tmp = CreateGroup()
+                call GroupEnumUnitsInRange(tmp, h.shrineX, h.shrineY, NahidaT_Aoe, null)
+                loop
+                    set u = FirstOfGroup(tmp)
+                    exitwhen u == null
+                    call GroupRemoveUnit(tmp, u)
+                    if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(h.c)) then
+                        call GroupAddUnit(out, u)
+                    endif
+                endloop
+                call DestroyGroup(tmp)
+                set tmp = null
+            endif
+        endfunction
+
+        function NahidaAkashaHasPartners takes NahidaHero h, real now returns boolean
+            return NahidaAlive(h.c) and NahidaAlive(h.eAlly) and IsUnitAlly(h.eAlly, GetOwningPlayer(h.c)) and LoadReal(NahidaTable, GetHandleId(h.eAlly), NAHIDA_KEY_AKASHA_END) > now
+        endfunction
+
+        // Damage and element resolution only inspect the link. The hero tick owns buff updates.
+        function NahidaActiveAkasha takes unit u returns NahidaHero
+            local NahidaHero h = LoadInteger(NahidaTable, GetHandleId(u), NAHIDA_KEY_AKASHA_HERO)
+            local real now = NahidaNow()
+            if h == 0 then
+                set h = NahidaHeroOf(u)
+            endif
+            if h != 0 and NahidaAkashaHasPartners(h, now) then
+                if (GetUnitAbilityLevel(h.c, NahidaE_Buff_ID) > 0 and GetUnitAbilityLevel(h.eAlly, NahidaE_Buff_ID) > 0) then
+                    return h
+                endif
+            endif
+            return 0
+        endfunction
+
+        function NahidaTriKarma_Queue takes NahidaHero h returns nothing
+            if not h.triKarmaPending and NahidaAlive(h.c) and IntegerCdKey(h.c, SH_NAHIDA_TRIKARMA, NahidaW_TriggerCd) then
+                set h.triKarmaPending = true
+            endif
+        endfunction
+
+        private function NahidaF_Queue takes NahidaHero h, unit source returns nothing
+            local boolean ready
+            if h.compassionSource != null then
+                return
+            endif
+            if NahidaF_NativeCooldown then
+                set ready = GetUnitAbilityLevel(h.c, NahidaF_ID) > 0 and BlzGetUnitAbilityCooldownRemaining(h.c, NahidaF_ID) <= 0.0
+            else
+                set ready = IntegerCdKey(h.c, SH_NAHIDA_COMPASSION, NahidaF_Cd)
+            endif
+            if ready then
+                set h.compassionSource = source
+            endif
+        endfunction
+    endif
+
+    function ErzaReactionMult takes unit c, unit u returns real
+        static if LIBRARY_NahidaSpells then
+            local real mult = 1.0
+            local integer i = 0
+            local NahidaHero h
+            loop
+                exitwhen i > NahidaHero.MUI_NahidaHero
+                set h = NahidaHero.m_NahidaHero[i]
+                if h.shrine and IsUnitAlly(c, GetOwningPlayer(h.c)) and NahidaInShrine(h, u) then
+                    set mult = RMaxBJ(mult, NahidaT_ReactionMult)
+                endif
+                set i = i + 1
+            endloop
+            return mult
+        else
+            return 1.0
+        endif
+    endfunction
+
+    static if LIBRARY_NahidaSpells then
+        private function ErzaNahida_QueueCopies takes NahidaHero h, unit source, unit target, integer level returns nothing
+            local group linked = CreateGroup()
+            local unit u
+            call NahidaCollectLinked(h, linked)
+            loop
+                exitwhen ErzaCopyCount >= ERZA_COPY_CAPACITY
+                set u = FirstOfGroup(linked)
+                exitwhen u == null
+                call GroupRemoveUnit(linked, u)
+                if u != target and SpellBool(u) then
+                    set ErzaCopySource[ErzaCopyCount] = source
+                    set ErzaCopyTarget[ErzaCopyCount] = u
+                    set ErzaCopyLevel[ErzaCopyCount] = level
+                    set ErzaCopyCount = ErzaCopyCount + 1
+                endif
+            endloop
+            call DestroyGroup(linked)
+            set u = null
+            set linked = null
+        endfunction
+
+        private function ErzaNahida_AfterElement takes unit source, unit target, integer level, boolean canReplicate returns nothing
+            local NahidaHero h
+            local integer i = 0
+            loop
+                exitwhen i > NahidaHero.MUI_NahidaHero
+                set h = NahidaHero.m_NahidaHero[i]
+                if NahidaAlive(h.c) then
+                    if NahidaIsLinked(h, target) then
+                        call NahidaTriKarma_Queue(h)
+                        if canReplicate and (level == 1 or level == 2 or level == 3 or level == 12) and GetHeroLevel(h.c) >= NahidaW_ReplicateLevel then
+                            call ErzaNahida_QueueCopies(h, source, target, level)
+                        endif
+                    endif
+                    if level >= 12 and level <= 15 and IsUnitType(source, UNIT_TYPE_HERO) and IsUnitAlly(source, GetOwningPlayer(h.c)) and (SR2(h.c, source) <= NahidaF_Range or SR2(h.c, target) <= NahidaF_Range) then
+                        call NahidaF_Queue(h, source)
+                    endif
+                endif
+                set i = i + 1
+            endloop
+        endfunction
+    endif
+    // ==================== DENDRO CORE (Bloom, 17.11) ====================
+    // Hyperbloom missile: flies from the core to td, a lightning ribbon trails behind it (tail follows with a lag).
+    //   ErzaHyperbloom.ErzaHyperbloom_Start   effect "FarseerMissile" + lightning "CLPB" (green), speed ErzaHyperbloom_Speed (1200)
+    //   ErzaHyperbloom.ErzaHyperbloom_Loop    0.03: move, tail = 35% towards the missile; hit -> dmgmag(c, td, dmg)
+    struct ErzaHyperbloom
+        private static thistype array list
+        private static integer count = 0
+        private static timer clock = CreateTimer()
+        private static location loc = Location(0, 0)
+        unit c
+        unit td
+        effect e
+        lightning l
+        real x
+        real y
+        real z
+        real tx
+        real ty
+        real tz
+        real dmg
+        real t
+        private static method GroundZ takes real x, real y returns real
+            call MoveLocation(loc, x, y)
+            return GetLocationZ(loc)
+        endmethod
+        private method finish takes boolean hit returns nothing
+            if hit and SpellBool(td) then
+                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Weapons\\Bolt\\BoltImpact.mdl", td, "chest"))
+                call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Nahida_GreenBox.mdx", td, "origin"))
+                if c != null and GetUnitTypeId(c) != 0 then
+                    call DamageSource(ErzaBloom_Source)
+                    call dmgmag(c, td, dmg)
+                endif
+            endif
+            call DestroyEffect(e)
+            call DestroyLightning(l)
+            set e = null
+            set l = null
+            set c = null
+            set td = null
+            call destroy()
+        endmethod
+        private static method ErzaHyperbloom_Loop takes nothing returns nothing
+            local thistype this
+            local integer i = 0
+            local real dx
+            local real dy
+            local real dz
+            local real dist
+            local real step = ErzaHyperbloom_Speed * 0.03 // 36
+            local real gz
+            loop
+                exitwhen i >= count
+                set this = list[i]
+                set t = t + 0.03
+                set dx = GetUnitX(td) - x
+                set dy = GetUnitY(td) - y
+                set dz = GroundZ(GetUnitX(td), GetUnitY(td)) + 60.0 - z
+                set dist = SquareRoot(dx * dx + dy * dy + dz * dz)
+                if dist <= step or t > 2.5 or GetUnitTypeId(td) == 0 then
+                    call this.finish(dist <= step)
+                    set list[i] = list[count - 1]
+                    set count = count - 1
+                    set i = i - 1
+                else
+                    set x = x + dx / dist * step
+                    set y = y + dy / dist * step
+                    set z = z + dz / dist * step
+                    // ribbon tail lags behind the missile
+                    set tx = tx + (x - tx) * 0.35
+                    set ty = ty + (y - ty) * 0.35
+                    set tz = tz + (z - tz) * 0.35
+                    call BlzSetSpecialEffectPosition(e, x, y, z)
+                    call MoveLightningEx(l, true, tx, ty, tz, x, y, z)
+                endif
+                set i = i + 1
+            endloop
+            if count == 0 then
+                call PauseTimer(clock)
+            endif
+        endmethod
+        static method ErzaHyperbloom_Start takes unit c, unit td, real x, real y, real dmg returns nothing
+            local thistype this = thistype.create()
+            set this.c = c
+            set this.td = td
+            set this.dmg = dmg
+            set this.t = 0.0
+            set this.x = x
+            set this.y = y
+            set this.z = GroundZ(x, y) + 70.0
+            set this.tx = this.x
+            set this.ty = this.y
+            set this.tz = this.z
+            set e = AddSpecialEffect("Abilities\\Weapons\\FarseerMissile\\FarseerMissile.mdl", x, y)
+            call BlzSetSpecialEffectZ(e, this.z)
+            call BlzSetSpecialEffectColor(e, 170, 255, 120)
+            set l = AddLightningEx("CLPB", true, x, y, this.z, x, y, this.z)
+            call SetLightningColor(l, 0.65, 1.0, 0.45, 1.0)
+            set list[count] = this
+            set count = count + 1
+            if count == 1 then
+                call TimerStart(clock, 0.03, true, function thistype.ErzaHyperbloom_Loop)
+            endif
+        endmethod
+    endstruct
+
+    // Visuals share the target/owner keys of their gameplay marks and the common tick.
+    private struct DendroItemVisual
+        private static thistype array active
+        private static integer count = 0
+        private static boolean listening = false
+        unit target
+        integer key
+        real until
+        string model
+        effect art
+
+        private method Hide takes nothing returns nothing
+            if key == WISDOM_VISUAL then
+                call DreamsOfWisdom_UpdateCharges(target, 0)
+                call UnitRemoveAbility(target, WISDOM_BUFF)
+            endif
+            call RemoveSavedInteger(DendroItemMarks, GetHandleId(target), key + ITEM_VISUAL_OFFSET)
+            if art != null then
+                call DestroyEffect(art)
+            endif
+            set target = null
+            set art = null
+        endmethod
+
+        private static method Tick takes nothing returns boolean
+            local integer i = 0
+            local thistype visual
+            local real now
+            if count == 0 then
+                return false
+            endif
+            set now = TimerGetElapsed(HealRegenClock)
+            loop
+                exitwhen i >= count
+                set visual = active[i]
+                if visual.target != null then
+                    if LoadInteger(DendroItemMarks, GetHandleId(visual.target), visual.key + ITEM_VISUAL_OFFSET) != visual then
+                        // Death cleared the mark table; a new mark may already use this key.
+                        if visual.art != null then
+                            call DestroyEffect(visual.art)
+                            set visual.art = null
+                        endif
+                        set visual.target = null
+                    elseif now >= visual.until or GetWidgetLife(visual.target) <= 0.405 or (visual.key == DEEPWOOD_VISUAL and not DendroItems_DeepwoodActive(visual.target)) then
+                        call visual.Hide()
+                    endif
+                endif
+                if visual.target == null then
+                    set visual.model = null
+                    call visual.destroy()
+                    set count = count - 1
+                    set active[i] = active[count]
+                else
+                    set i = i + 1
+                endif
+            endloop
+            if count == 0 then
+                call GearTimer03Release()
+            endif
+            return false
+        endmethod
+
+        static method Clear takes unit u, integer slot returns nothing
+            local thistype visual = LoadInteger(DendroItemMarks, GetHandleId(u), slot + ITEM_VISUAL_OFFSET)
+            if visual != 0 then
+                call visual.Hide()
+            endif
+        endmethod
+
+        static method Show takes unit u, integer slot, string path, real deadline returns nothing
+            local integer hid = GetHandleId(u)
+            local thistype visual = LoadInteger(DendroItemMarks, hid, slot + ITEM_VISUAL_OFFSET)
+            if visual == 0 then
+                set visual = thistype.create()
+                set visual.target = u
+                set visual.key = slot
+                set visual.model = path
+                if path != "" then
+                    set visual.art = AddSpecialEffectTarget(path, u, "overhead")
+                endif
+                call SaveInteger(DendroItemMarks, hid, slot + ITEM_VISUAL_OFFSET, visual)
+                set active[count] = visual
+                set count = count + 1
+                if count == 1 then
+                    if not listening then
+                        set listening = true
+                        call TriggerAddCondition(GearTimer03Listeners, Condition(function thistype.Tick))
+                    endif
+                    call GearTimer03Acquire()
+                endif
+            elseif path != visual.model then
+                call DestroyEffect(visual.art)
+                set visual.model = path
+                set visual.art = AddSpecialEffectTarget(path, u, "overhead")
+            endif
+            set visual.until = deadline
+        endmethod
+    endstruct
+
+    // Dendro items use the same damage and element-resolution entry points as
+    // the other items. The per-target marks are keyed by the holder's player.
+    private function DendroItems_ActiveHero takes unit u returns boolean
+        local integer pid
+        if u == null or GetWidgetLife(u) <= 0.405 then
+            return false
+        endif
+        set pid = GetPlayerId(GetOwningPlayer(u))
+        return pid < 10 and Hero[pid] == u
+    endfunction
+
+    private function DreamsOfWisdom_Grant takes unit hero, real now, boolean restoreMana returns nothing
+        local integer hid = GetHandleId(hero)
+        local integer stacks = IMinBJ(WISDOM_MAX_STACKS, DreamsOfWisdom_Stacks(hero) + 1)
+        local real deadline = now + WISDOM_DURATION
+        if deadline > LoadReal(hs, hid, SH_DREAMS_END) then
+            call BuffUnit01(hero, hero, WISDOM_BUFF_SPELL, "innerfire", 1)
+        endif
+        call SaveInteger(hs, hid, SH_DREAMS_STACKS, stacks)
+        call SaveReal(hs, hid, SH_DREAMS_END, deadline)
+        call DreamsOfWisdom_UpdateCharges(hero, stacks)
+        // Track expiration on the shared tick with no overhead effect.
+        call DendroItemVisual.Show(hero, WISDOM_VISUAL, "", deadline)
+        if restoreMana then
+            call SetMpCurrent(hero, GetUnitState(hero, UNIT_STATE_MAX_MANA) * 0.03)
+        endif
+    endfunction
+
+    private function DreamsOfWisdom_Proc takes unit source, boolean reaction returns nothing
+        local integer pid = 0
+        local real now
+        local real distance
+        local real nearestDistance = 0.00
+        local boolean restoreMana
+        local unit ally
+        local unit nearest = null
+        local player owner
+        if not DendroItems_ActiveHero(source) or HasCachedItem(source, DreamsOfWisdom_ID) == 0 then
+            return
+        endif
+        set now = TimerGetElapsed(HealRegenClock)
+        set owner = GetOwningPlayer(source)
+        loop
+            exitwhen pid >= 10
+            set ally = Hero[pid]
+            if ally != source and DendroItems_ActiveHero(ally) and IsUnitAlly(ally, owner) then
+                set distance = SR2(ally, source)
+                if nearest == null or distance < nearestDistance then
+                    set nearestDistance = distance
+                    set nearest = ally
+                endif
+            endif
+            set pid = pid + 1
+        endloop
+        set restoreMana = reaction and IntegerCdKey(source, SH_WISDOM_CD, WISDOM_MANA_CD)
+        if restoreMana then
+            call BlzStartUnitAbilityCooldown(source, DreamsOfWisdom_CD_ID, WISDOM_MANA_CD)
+        endif
+        call DreamsOfWisdom_Grant(source, now, restoreMana)
+        if nearest != null then
+            call DreamsOfWisdom_Grant(nearest, now, restoreMana)
+        endif
+        set ally = null
+        set nearest = null
+        set owner = null
+    endfunction
+
+    // Called after an elemental application has passed immunity and reaction locks.
+    // Use the incoming element so that an application consumed in a reaction still counts.
+    function DendroItems_OnElement takes unit source, unit target, integer element, integer resolved returns nothing
+        local integer hid
+        local integer pid = 0
+        local real now
+        local real branchMult
+        local unit owner
+        local player sourcePlayer
+        if not DendroItems_ActiveHero(source) or not IsUnitEnemy(target, GetOwningPlayer(source)) then
+            return
+        endif
+        set hid = GetHandleId(target)
+        set now = TimerGetElapsed(HealRegenClock)
+        set sourcePlayer = GetOwningPlayer(source)
+        if resolved == 12 then
+            // A fresh Dendro application owns the native debuff after this point.
+            if HasCachedItem(source, FlowerOfParadiseLost_ID) > 0 then
+                call SaveReal(hs, hid, SH_DEEPWOOD_END, now + ErzaDendro_Duration)
+                call DendroItemVisual.Show(target, DEEPWOOD_VISUAL, "war3mapImported\\wos_mark_FlowerOfParadiseLost.mdx", now + ErzaDendro_Duration)
+            elseif HasCachedItem(source, DeepwoodMemories_ID) > 0 then
+                call SaveReal(hs, hid, SH_DEEPWOOD_END, now + ErzaDendro_Duration)
+                call DendroItemVisual.Show(target, DEEPWOOD_VISUAL, "war3mapImported\\wos_mark_DeepwoodMemories.mdx", now + ErzaDendro_Duration)
+            else
+                call RemoveSavedReal(hs, hid, SH_DEEPWOOD_END)
+                call DendroItemVisual.Clear(target, DEEPWOOD_VISUAL)
+            endif
+        endif
+        if (element >= 1 and element <= 3) or element == 12 then
+            loop
+                exitwhen pid >= 10
+                set owner = Hero[pid]
+                if DendroItems_ActiveHero(owner) and HasCachedItem(owner, IrminsulBranch_ID) > 0 and IsUnitAlly(owner, sourcePlayer) then
+                    if now < LoadReal(DendroItemMarks, hid, IRMINSUL_BRANCH_END + pid) and element != LoadInteger(DendroItemMarks, hid, IRMINSUL_BRANCH_ELEMENT + pid) then
+                        call RemoveSavedReal(DendroItemMarks, hid, IRMINSUL_BRANCH_END + pid)
+                        call DendroItemVisual.Clear(target, IRMINSUL_BRANCH_END + pid)
+                        call DamageSource(IrminsulBranch_ID)
+                        set branchMult = 3.00
+                        if owner == source then
+                            set branchMult = 1.50
+                        endif
+                        call NextDmg(owner, target, branchMult * GetMainStatValue(owner, true), 1, 0.05)
+                    elseif owner == source and now >= LoadReal(DendroItemMarks, hid, IRMINSUL_BRANCH_READY + pid) then
+                        call SaveReal(DendroItemMarks, hid, IRMINSUL_BRANCH_END + pid, now + 6.00)
+                        call DendroItemVisual.Show(target, IRMINSUL_BRANCH_END + pid, "war3mapImported\\wos_mark_IrminsulBranch.mdx", now + 6.00)
+                        call SaveInteger(DendroItemMarks, hid, IRMINSUL_BRANCH_ELEMENT + pid, element)
+                        call SaveReal(DendroItemMarks, hid, IRMINSUL_BRANCH_READY + pid, now + 5.00)
+                    endif
+                endif
+                set pid = pid + 1
+            endloop
+        endif
+        set owner = null
+        set sourcePlayer = null
+    endfunction
+
+    // Returns a flat addition only for Bloom. Other reactions schedule their own
+    // magic hit so the source is attributed to the item and cannot re-proc it.
+    function DendroItems_OnReaction takes unit source, unit target, boolean bloom returns real
+        local integer pid = 0
+        local real bonus = 0.00
+        local real distance
+        local real restoration
+        local unit ally
+        local player sourcePlayer
+        if not DendroItems_ActiveHero(source) then
+            return 0.00
+        endif
+        if target != null and IsUnitEnemy(target, GetOwningPlayer(source)) and HasCachedItem(source, FlowerOfParadiseLost_ID) > 0 and IntegerCdKey(source, SH_FLOWER_CD, 1.00) then
+            set bonus = GetMainStatValue(source, true)
+            if not bloom then
+                call DamageSource(FlowerOfParadiseLost_ID)
+                call NextDmg(source, target, bonus, 1, 0.05)
+                set bonus = 0.00
+            endif
+        endif
+        set sourcePlayer = GetOwningPlayer(source)
+        loop
+            exitwhen pid >= 10
+            set ally = Hero[pid]
+            if DendroItems_ActiveHero(ally) and IsUnitAlly(ally, sourcePlayer) then
+                set distance = SR2(ally, source)
+                if distance <= 1200.00 and HasCachedItem(ally, AkashaTerminal_ID) > 0 and IntegerCdKey(ally, SH_TERMINAL_CD, 3.00) then
+                    set restoration = GetMainStatValue(ally, true)
+                    call SetHpCurrent2Quiet(ally, source, restoration)
+                    call SetMpCurrentQuiet(source, restoration)
+                    call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_mark_AkashaTerminal.mdx", source, "overhead"), 0.80)
+                    if ally != source then
+                        call SetHpCurrent2Quiet(ally, ally, restoration)
+                        call SetMpCurrentQuiet(ally, restoration)
+                        call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_mark_AkashaTerminal.mdx", ally, "overhead"), 0.80)
+                    endif
+                endif
+            endif
+            set pid = pid + 1
+        endloop
+        call DreamsOfWisdom_Proc(source, true)
+        set ally = null
+        set sourcePlayer = null
+        return bonus
+    endfunction
+
+    // Water + Dendro -> a Dendro Core unit (ErzaCore_UnitID 'h0DC', model wos_Dendro_Core.mdx: Birth / Stand turn / Death pop).
+    //   ErzaCore.ErzaCore_Spawn   at the target, ErzaCore_Max (3) per player: the oldest is queued for eviction;
+    //                             damage = ErzaCore_Damage (1.0) x main stat of the creator x reaction multiplier (Shrine).
+    //   ErzaCore.ErzaCore_Loop    0.05: resolves what hit the core this tick (priority Hyperbloom > Burgeon > hit),
+    //                             ErzaCore_Life (3 sec) -> explodes; Death plays 0.45 sec, then the unit is removed.
+    //   ErzaCore_OnHit (DmgSys)   ordinary damage -> starts a 0.20 sec window for an elemental reaction;
+    //   ErzaCore_OnElement (ErzaPassive) Fire -> Burgeon (AoE x1.15, fire burst), Lightning of the creator or his ally ->
+    //                             Hyperbloom (no explosion, missile to a random enemy, x1.25).
+    // Explosion damages EVERY unit in ErzaCore_Aoe (425): enemies, allies and the creator, from the creator.
+    struct ErzaCore
+        private static thistype array list
+        private static integer count = 0
+        private static timer clock = CreateTimer()
+        private static integer serial = 0
+        unit u
+        unit c
+        integer pid
+        integer born
+        integer pending // 0 none, 1 hit, 2 Burgeon (Fire), 3 Hyperbloom (Lightning)
+        unit reactor
+        real expires
+        real hitAt
+        real dmg
+        boolean evicted
+        real dying // > 0: Death is playing
+        private method pop takes nothing returns nothing
+            set dying = 0.45
+            call SetUnitInvulnerable(u, true)
+            call SetUnitAnimation(u, "death")
+        endmethod
+        method Explode takes real aoeMult, boolean burgeon returns nothing
+            local group g
+            local unit v
+            local unit reactionVictim = null
+            local real x = GetUnitX(u)
+            local real y = GetUnitY(u)
+            local real aoe = ErzaCore_Aoe * aoeMult
+            local real burstDamage = dmg
+            local effect fx
+            if dying > 0 then
+                return
+            endif
+            call pop()
+            // 17.11: big Dendro burst — hemisphere flash, ground ring and particles over the whole AoE.
+            set fx = AddSpecialEffect("war3mapImported\\wos_Dendro_CoreBurst.mdx", x, y)
+            call BlzSetSpecialEffectScale(fx, aoe / ErzaCore_BurstRadius)
+            call DestroyEffect(fx)
+            set fx = null
+            if burgeon then
+                set burstDamage = dmg * ErzaBurgeon_DamageMult
+                call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl", x, y))
+                call DestroyEffect(AddSpecialEffect("Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl", x, y))
+            endif
+            if c == null or GetUnitTypeId(c) == 0 then
+                return
+            endif
+            set g = CreateGroup()
+            call GroupEnumUnitsInRange(g, x, y, aoe + 64.0, null)
+            loop
+                set v = FirstOfGroup(g)
+                exitwhen v == null
+                call GroupRemoveUnit(g, v)
+                if GetUnitTypeId(v) != ErzaCore_UnitID and SpellBool(v) and IsUnitInRangeXY(v, x, y, aoe) then
+                    static if LIBRARY_ItemsSpells then
+                        if burgeon and reactor != null and reactionVictim == null and IsUnitEnemy(v, GetOwningPlayer(reactor)) then
+                            set reactionVictim = v
+                            call DendroItems_OnReaction(reactor, v, false)
+                        endif
+                    endif
+                    call DamageSource(ErzaBloom_Source)
+                    call dmgmag(c, v, burstDamage)
+                endif
+            endloop
+            static if LIBRARY_ItemsSpells then
+                if burgeon and reactor != null and reactionVictim == null then
+                    call DendroItems_OnReaction(reactor, null, false)
+                endif
+            endif
+            set reactionVictim = null
+            call DestroyGroup(g)
+            set g = null
+        endmethod
+        method Hyperbloom takes nothing returns nothing
+            local group g
+            local unit v
+            local unit pick = null
+            local integer n = 0
+            local real x = GetUnitX(u)
+            local real y = GetUnitY(u)
+            if dying > 0 then
+                return
+            endif
+            call pop()
+            call DestroyEffect(AddSpecialEffect("Abilities\\Weapons\\Bolt\\BoltImpact.mdl", x, y))
+            if c == null or GetUnitTypeId(c) == 0 then
+                return
+            endif
+            set g = CreateGroup()
+            call GroupEnumUnitsInRange(g, x, y, ErzaHyperbloom_Range, null) // 1000
+            loop
+                set v = FirstOfGroup(g)
+                exitwhen v == null
+                call GroupRemoveUnit(g, v)
+                if GetUnitTypeId(v) != ErzaCore_UnitID and SpellBool(v) and IsUnitEnemy(v, GetOwningPlayer(c)) and IsUnitVisible(v, GetOwningPlayer(c)) then
+                    set n = n + 1
+                    if GetRandomInt(1, n) == 1 then
+                        set pick = v
+                    endif
+                endif
+            endloop
+            static if LIBRARY_ItemsSpells then
+                call DendroItems_OnReaction(reactor, pick, false)
+            endif
+            if pick != null then
+                call ErzaHyperbloom.ErzaHyperbloom_Start(c, pick, x, y, dmg * ErzaHyperbloom_DamageMult) // x1.25
+            endif
+            call DestroyGroup(g)
+            set g = null
+            set pick = null
+        endmethod
+        private static method ErzaCore_Loop takes nothing returns nothing
+            local thistype this
+            local integer i = 0
+            local integer tickSerial = serial
+            local real now = TimerGetElapsed(HealRegenClock)
+            loop
+                exitwhen i >= count
+                set this = list[i]
+                if born > tickSerial then
+                    // Damage during this pass can spawn more cores. Resolve them on the next tick.
+                elseif dying > 0 then
+                    set dying = dying - 0.05
+                    if dying <= 0 then
+                        call RemoveUnit(u)
+                        set u = null
+                        set c = null
+                        set reactor = null
+                        set list[i] = list[count - 1]
+                        set count = count - 1
+                        set i = i - 1
+                        call this.destroy()
+                    endif
+                elseif GetUnitTypeId(u) == 0 or GetWidgetLife(u) <= 0.405 then
+                    // removed from outside (round cleanup)
+                    set u = null
+                    set c = null
+                    set reactor = null
+                    set list[i] = list[count - 1]
+                    set count = count - 1
+                    set i = i - 1
+                    call this.destroy()
+                else
+                    if pending == 3 then
+                        call this.Hyperbloom()
+                    elseif pending == 2 then
+                        call this.Explode(ErzaBurgeon_AoeMult, true)
+                    elseif now >= expires or (pending == 1 and now >= hitAt) then
+                        call this.Explode(1.0, false)
+                    endif
+                endif
+                set i = i + 1
+            endloop
+            if count == 0 then
+                call PauseTimer(clock)
+            endif
+        endmethod
+        static method Find takes unit core returns thistype
+            local integer i = 0
+            loop
+                exitwhen i >= count
+                if list[i].u == core then
+                    return list[i]
+                endif
+                set i = i + 1
+            endloop
+            return 0
+        endmethod
+        static method ErzaCore_Spawn takes unit c, unit target, real reactionBonus returns nothing
+            local thistype this
+            local thistype oldest = 0
+            local integer pid = GetPlayerId(GetOwningPlayer(c))
+            local integer i = 0
+            local integer n = 0
+            local real now = TimerGetElapsed(HealRegenClock)
+            local integer hid = GetHandleId(target)
+            local real a
+            local real r
+            if now < LoadReal(hs, hid, SH_BLOOM_READY) then
+                return
+            endif
+            call SaveReal(hs, hid, SH_BLOOM_READY, now + ERZA_CORE_SPAWN_INTERVAL)
+            set a = GetRandomReal(0, 2 * bj_PI)
+            set r = GetRandomReal(ErzaCore_OffsetMin, ErzaCore_OffsetMax)
+            loop
+                exitwhen i >= count
+                set this = list[i]
+                if this.pid == pid and this.dying <= 0 and not this.evicted then
+                    set n = n + 1
+                    if oldest == 0 or this.born < oldest.born then
+                        set oldest = this
+                    endif
+                endif
+                set i = i + 1
+            endloop
+            if n >= ErzaCore_Max and oldest != 0 then // 3
+                set oldest.evicted = true
+                if oldest.pending == 0 then
+                    // Keep AoE damage out of ErzaPassive and its damage callbacks.
+                    set oldest.pending = 1
+                    set oldest.hitAt = now
+                endif
+            endif
+            set this = thistype.create()
+            set serial = serial + 1
+            set this.born = serial
+            set this.pid = pid
+            set this.c = c
+            set this.expires = now + ErzaCore_Life
+            set this.pending = 0
+            set this.hitAt = 0.00
+            set this.evicted = false
+            set this.reactor = null
+            set this.dying = 0.0
+            set this.dmg = ErzaCore_Damage * GetMainStatValue(c, true) * ErzaReactionMult(c, target) + reactionBonus
+            // Owner = owner of the target: its team cannot attack / pop its own core, the creator's side can.
+            set this.u = CreateUnit(GetOwningPlayer(target), ErzaCore_UnitID, GetUnitX(target) + r * Cos(a), GetUnitY(target) + r * Sin(a), GetRandomReal(0, 360))
+            call SetUnitAnimation(this.u, "birth")
+            call QueueUnitAnimation(this.u, "stand")
+            set list[count] = this
+            set count = count + 1
+            if count == 1 then
+                call TimerStart(clock, 0.05, true, function thistype.ErzaCore_Loop)
+            endif
+        endmethod
+        static method Mark takes unit core, integer kind, unit source returns nothing
+            local thistype this = Find(core)
+            if this != 0 and dying <= 0 and kind > pending then
+                if kind == 1 then
+                    set hitAt = TimerGetElapsed(HealRegenClock) + ERZA_CORE_HIT_DELAY
+                endif
+                set pending = kind
+                set reactor = source
+            endif
+        endmethod
+    endstruct
+    // DmgSys cancels the incoming damage; the first hit schedules a normal burst.
+    function ErzaCore_OnHit takes unit core, unit source returns nothing
+        // The core belongs to the target's owner: its own team never pops it.
+        if source != null and IsUnitAlly(source, GetOwningPlayer(core)) then
+            return
+        endif
+        call ErzaCore.Mark(core, 1, null)
+    endfunction
+    // ErzaPassive: Fire -> Burgeon; Lightning of the creator or his ally -> Hyperbloom; other elements do nothing.
+    function ErzaCore_OnElement takes unit core, unit source, integer level returns nothing
+        local ErzaCore core2 = ErzaCore.Find(core)
+        if core2 == 0 or (source != null and IsUnitAlly(source, GetOwningPlayer(core))) then
+            return
+        endif
+        if level == 1 then
+            call ErzaCore.Mark(core, 2, source)
+        elseif level == 3 then
+            if core2.c != null and (source == core2.c or IsUnitAlly(source, GetOwningPlayer(core2.c))) then
+                call ErzaCore.Mark(core, 3, source)
+            else
+                call ErzaCore.Mark(core, 1, null)
+            endif
+        endif
+    endfunction
+    // Catalyze slows the damaged target, at most once per cooldown.
+    function ErzaCatalyze_OnDamage takes unit c, unit td, real dmg returns nothing
+        local integer h = GetHandleId(td)
+        local real now
+        if dmg <= 0 or GetUnitAbilityLevel(td, ErzaQuicken_ID) == 0 then
+            return
+        endif
+        set now = TimerGetElapsed(HealRegenClock)
+        if now >= LoadReal(hs, h, SH_QUICKEN_SLOW_AT) then
+            call SaveReal(hs, h, SH_QUICKEN_SLOW_AT, now + ErzaQuicken_SlowCooldown) // 2
+            call SlowUnit(c, td, ErzaQuicken_SlowPercent, ErzaQuicken_SlowTime) // 80% 1 sec
+        endif
+    endfunction
     private function FormatK takes integer value returns string
         local integer thousands
         local integer remainder
@@ -132,7 +1026,10 @@ library AAADest uses GearSystems, EnvironmentRoundRules
     endfunction
     private struct ErzaDebuffs
         integer damageSource
+        boolean cleansed
         integer itemRefreshes // one item-driven refresh per uninterrupted non-Fire debuff
+        real dtick // Dendro / Burning drain clock
+        real ftick // Burning Fire tick clock
         private static timer t_ErzaPas = CreateTimer( )
         private static integer array m_ErzaPas
         private static integer MUI_ErzaPas = -1
@@ -439,11 +1336,23 @@ library AAADest uses GearSystems, EnvironmentRoundRules
                 else
                     set alive = GetWidgetLife(td) > 0.405 and GetUnitAbilityLevel(td, id) > 0
                 endif
-                if alive then
+                // Burning: ErzaBurning_Damage (0.25) x main stat magic every ErzaBurning_Tick (0.5 sec).
+                if alive and not cleansed and k2 == 13 then
+                    set ftick = ftick + 0.1
+                    if ftick >= ErzaBurning_Tick - 0.01 then // 0.5
+                        set ftick = 0.0
+                        call SaveInteger(hs, GetHandleId(c), SH_DMG_STOP_MAG, 1)
+                        call MyFlush(GetHandleId(c), SH_DMG_STOP_MAG, 0, 0.06)
+                        call DamageSource(damageSource)
+                        call dmgmag(c, td, dmg)
+                        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl", td, "origin"))
+                    endif
+                endif
+                if alive and not cleansed then
                     set r2 = r2 + 0.1
                     if r2 >= 1.0 then
                         set r2 = r2 - 1.0
-                        if dmg != 0 then
+                        if dmg != 0 and k2 < 12 then // Dendro kinds tick above
                             if k2 == 6 then
                                 call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_by_wood_effect_yubanmeiqin_lightning_dianjishanghai.mdx", td, "chest"))
                             endif
@@ -475,7 +1384,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
 
                         endif
                     endif
-                    if (k2 == 2 or k2 == 6 ) then
+                    if not cleansed and (k2 == 2 or k2 == 6) then
                         if GetUnitAbilityLevel(c, ErzaW_ID) == 1 then
                             call SlowUnitErza(c, td, ErzaWater_Slow1)
                         elseif GetUnitAbilityLevel(c, ErzaW_ID) == 2 then
@@ -491,34 +1400,39 @@ library AAADest uses GearSystems, EnvironmentRoundRules
                         endif
                     endif
                 else
-                    if k2 == 2 or k2 == 6 then
-                        call UnitRemoveAbility(td, 'B012')
-                    endif
-                    if k2 == 3 and GetUnitTypeId(td) != Laxus_ID then
-                        call SetMpCurrent(td, -(ErzaLightning_ManaBurnBase + (ErzaLightning_ManaBurnStep * (GetUnitAbilityLevel(c, ErzaE_ID) - 1))))
-                        call StunUnit(c, td, ErzaLightning_Stun)
-                        if check2 == 1 then
-                            call DamageSource(damageSource)
-                            call dmgmag(c, td, 300)
+                    if not cleansed then
+                        if k2 == 2 or k2 == 6 then
+                            call UnitRemoveAbility(td, 'B012')
+                        endif
+                        if k2 == 3 and GetUnitTypeId(td) != Laxus_ID then
+                            call SetMpCurrent(td, -(ErzaLightning_ManaBurnBase + (ErzaLightning_ManaBurnStep * (GetUnitAbilityLevel(c, ErzaE_ID) - 1))))
+                            call StunUnit(c, td, ErzaLightning_Stun)
+                            if check2 == 1 then
+                                call DamageSource(damageSource)
+                                call dmgmag(c, td, 300)
 
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_RedMissile.mdl", GetUnitX(td), GetUnitY(td), 1, 1, 3, 50))
-                            call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_by_wood_effect_yubanmeiqin_lightning_dianjishanghaired.mdx", td, "chest"))
-                        else
-                            call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_by_wood_effect_yubanmeiqin_lightning_dianjishanghai.mdx", td, "chest"))
+                                call DestroyEffect(EffectSpawn("war3mapImported\\wos_RedMissile.mdl", GetUnitX(td), GetUnitY(td), 1, 1, 3, 50))
+                                call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_by_wood_effect_yubanmeiqin_lightning_dianjishanghaired.mdx", td, "chest"))
+                            else
+                                call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_by_wood_effect_yubanmeiqin_lightning_dianjishanghai.mdx", td, "chest"))
+                            endif
+                        endif
+                        if k2 == 4 then
+                            call UnitRemoveAbility(td, ErzaWape_DecreaseArmor_ID)
+                        endif
+                        if k2 == 15 then
+                            call RemoveSavedReal(hs, GetHandleId(td), SH_QUICKEN_SLOW_AT)
+                        endif
+                        call UnitRemoveAbility(td, id)
+                        if k2 == 10 then
+                            call SaveInteger(hs, GetHandleId(td), SH_MURASAME_ACTIVE, 0)
+                            call SaveReal(hs, GetHandleId(td), SH_MURASAME_LEFT, 0)
+                            call SaveReal(hs, GetHandleId(td), SH_MURASAME_BONUS, 0)
+                        elseif k2 == 11 then
+                            call SaveInteger(hs, GetHandleId(td), SH_ASHISOGI_ACTIVE, 0)
                         endif
                     endif
-                    if k2 == 4 then
-                        call UnitRemoveAbility(td, ErzaWape_DecreaseArmor_ID)
-                    endif
                     call DestroyEffect(e2)
-                    call UnitRemoveAbility(td, id)
-                    if k2 == 10 then
-                        call SaveInteger(hs, GetHandleId(td), SH_MURASAME_ACTIVE, 0)
-                        call SaveReal(hs, GetHandleId(td), SH_MURASAME_LEFT, 0)
-                        call SaveReal(hs, GetHandleId(td), SH_MURASAME_BONUS, 0)
-                    elseif k2 == 11 then
-                        call SaveInteger(hs, GetHandleId(td), SH_ASHISOGI_ACTIVE, 0)
-                    endif
                     call DestroyEffect(e)
                     set c = null
                     set td = null
@@ -535,6 +1449,19 @@ library AAADest uses GearSystems, EnvironmentRoundRules
                 set i = i + 1
             endloop
         endmethod
+        // Retire timers without letting their cleanup touch a newly applied debuff.
+        static method CancelDebuffs takes unit target returns nothing
+            local integer i = 0
+            local thistype this
+            loop
+                exitwhen i > MUI_ErzaPas
+                set this = m_ErzaPas[i]
+                if td == target then
+                    set cleansed = true
+                endif
+                set i = i + 1
+            endloop
+        endmethod
     // Item damage may refresh once; ability damage is unrestricted. Fire has no refresh cap.
     public static method AllowApplication takes unit target, integer kind, boolean fromItem returns boolean
         local integer i = 0
@@ -545,7 +1472,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         loop
             exitwhen i > MUI_ErzaPas
             set this = m_ErzaPas[i]
-            if td == target and k2 == kind then
+            if not cleansed and td == target and k2 == kind then
                 if itemRefreshes >= 1 then
                     return false
                 endif
@@ -563,7 +1490,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         loop
             exitwhen i > MUI_ErzaPas
             set this = m_ErzaPas[i]
-            if td == target and k2 == 1 then
+            if not cleansed and td == target and k2 == 1 then
                 set dmg = RMinBJ(dmg + amount, ZankaNoTachi_MaxDamage)
                 return
             endif
@@ -573,12 +1500,13 @@ library AAADest uses GearSystems, EnvironmentRoundRules
     public static method ErzaPas_Start takes unit NewC, unit NewTd , integer NewId, integer NewSource returns nothing
         local thistype this
         local integer i = 0
+        local real reactionMult
         // One instance per target/kind; refreshing never duplicates its timer or visuals.
         if NewId != 7 and NewId != 8 then
             loop
                 exitwhen i > MUI_ErzaPas
                 set this = m_ErzaPas[i]
-                if td == NewTd and k2 == NewId then
+                if not cleansed and td == NewTd and k2 == NewId then
                     return
                 endif
                 set i = i + 1
@@ -590,6 +1518,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
         set c = NewC
         set td = NewTd
         set r = 0
+        set cleansed = false
         set itemRefreshes = 0
         set e = null
         set e2 = null
@@ -647,7 +1576,7 @@ library AAADest uses GearSystems, EnvironmentRoundRules
             call UnitMakeAbilityPermanent(td, true, ErzaWape_DecreaseArmor_ID)
             if IsUnitEnemy(td, GetOwningPlayer(c)) then
                 call DamageSource(damageSource)
-                call NextDmg(c, td, ErzaWape_Damage * GetMainStatValue(c, true), 0, 0.3)
+                call NextDmg(c, td, ErzaWape_Damage * GetMainStatValue(c, true) * ErzaReactionMult(c, td), 0, 0.3)
             endif
         elseif NewId == 5 then
             set id = ErzaOverload_ID
@@ -657,18 +1586,22 @@ library AAADest uses GearSystems, EnvironmentRoundRules
             if IsUnitEnemy(td, GetOwningPlayer(c)) then
                 call DamageSource(damageSource)
                 if HasCachedItem(c, Tobiume_ID) > 0 then
-                    call NextDmg(c, td, ErzaOverload_Damage * Tobiume_DamageMult * GetMainStatValue(c, true), 0, 0.3)
+                    call NextDmg(c, td, ErzaOverload_Damage * Tobiume_DamageMult * GetMainStatValue(c, true) * ErzaReactionMult(c, td), 0, 0.3)
                     call StunUnit(c, td, ErzaOverload_Stun + Tobiume_Stun)
                 else
-                    call NextDmg(c, td, ErzaOverload_Damage * GetMainStatValue(c, true), 0, 0.3)
+                    call NextDmg(c, td, ErzaOverload_Damage * GetMainStatValue(c, true) * ErzaReactionMult(c, td), 0, 0.3)
                     call StunUnit(c, td, ErzaOverload_Stun)
                 endif
             endif
         elseif NewId == 6 then
             set id = ErzaElectrized_ID
-            set dmg = GetMainStatValue(c, true) * ErzaElectrized_Damage
+            set reactionMult = ErzaReactionMult(c, td)
+            set dmg = GetMainStatValue(c, true) * ErzaElectrized_Damage * reactionMult
             if HasCachedItem(c, Suzumebachi_ID) > 0 then
                 set dmg = dmg * Suzumebachi_DamageMult
+            endif
+            if HasCachedItem(c, SogyoNoKotowariEvolved_ID) > 0 then
+                set dmg = dmg + 0.20 * GetMainStatValue(c, true) * reactionMult
             endif
             set e2 = AddSpecialEffectTarget("war3mapImported\\wos_Opdef (1005)2.mdl", td, "origin")
             set e = AddSpecialEffectTarget("war3mapImported\\wos_laz (167).mdl", td, "origin")
@@ -698,14 +1631,82 @@ library AAADest uses GearSystems, EnvironmentRoundRules
             set e = AddSpecialEffectTarget("Abilities\\Weapons\\PoisonSting\\PoisonStingTarget.mdl", td, "chest")
             set id = AshisogiJizo_Buff_ID
             call SaveInteger(hs, GetHandleId(td), SH_ASHISOGI_ACTIVE, 1)
+        elseif NewId == 12 then
+            // Dendro: -ErzaDendro_RegenCut % HP / mana regeneration (Systems2 GetHealMultiplierNoBlock / GetManaAmp).
+            set id = ErzaDendro_ID
+        elseif NewId == 13 then
+            // Burning: ErzaBurning_Damage x main stat every ErzaBurning_Tick (Shrine x2); green Dendro fire, not the Pyro ground fire.
+            set id = ErzaBurning_ID
+            set dmg = ErzaBurning_Damage * GetMainStatValue(c, true) * ErzaReactionMult(c, td) // 0.25 x main stat
+            set e = AddSpecialEffectTarget("war3mapImported\\wos_Nahida_Flames.mdx", td, "origin")
+            set e2 = AddSpecialEffectTarget("Abilities\\Spells\\Other\\ImmolationRed\\ImmolationRedTarget.mdl", td, "chest")
+        elseif NewId == 15 then
+            // DamageCheckModifiers applies the bonus. DmgSys handles the slow.
+            set id = ErzaQuicken_ID
+            call SaveReal(hs, GetHandleId(td), SH_QUICKEN_SLOW_AT, 0.0)
+            set e = AddSpecialEffectTarget("war3mapImported\\wos_Nahida_Particles.mdx", td, "origin")
+            set e2 = AddSpecialEffectTarget("war3mapImported\\wos_Opdef (1005)2.mdl", td, "origin")
         endif
+        set dtick = 0.0
+        set ftick = 0.0
     set r2 = 0.06
     if MUI_ErzaPas == 0 then
         call TimerStart( t_ErzaPas, 0.1, true, function thistype.Loop_Elemental )
     endif
 endmethod
 endstruct
-function ErzaPassive takes unit c, unit u, integer level returns nothing // min 0.5 , max 5.0 sec
+private function ErzaElementSignIsReaction takes integer level returns boolean
+    return (level >= 4 and level <= 8) or (level >= 13 and level <= 15)
+endfunction
+
+private function ErzaElementSign takes unit target, integer level returns nothing
+    local integer hid
+    local integer previous
+    local real now
+    local real duration = 0.50
+    local boolean reaction = ErzaElementSignIsReaction(level)
+    local string model
+    if level == 1 then
+        set model = "war3mapImported\\wos_Fire_Sign.mdx"
+    elseif level == 2 then
+        set model = "war3mapImported\\wos_Element_Water_Sign.mdx"
+    elseif level == 3 then
+        set model = "war3mapImported\\wos_Lightning_Sign.mdx"
+    elseif level == 4 then
+        set model = "war3mapImported\\wos_Steam_Sign.mdx"
+    elseif level == 5 then
+        set model = "war3mapImported\\wos_Overload_Sign.mdx"
+    elseif level == 6 or level == 7 or level == 8 then
+        set model = "war3mapImported\\wos_Electrized_Sign.mdx"
+        set level = 6
+    elseif level == 12 then
+        set model = "war3mapImported\\wos_Dendro_Sign.mdx"
+    elseif level == 13 then
+        set model = "war3mapImported\\wos_Burning_Sign.mdx"
+    elseif level == 14 then
+        set model = "war3mapImported\\wos_Bloom_Sign.mdx"
+    elseif level == 15 then
+        set model = "war3mapImported\\wos_Quicken_Sign.mdx"
+    else
+        return
+    endif
+    set hid = GetHandleId(target)
+    set now = TimerGetElapsed(HealRegenClock)
+    if now < LoadReal(hs, hid, SH_ELEMENT_SIGN_END) then
+        set previous = LoadInteger(hs, hid, SH_ELEMENT_SIGN)
+        if previous == level or (not reaction and ErzaElementSignIsReaction(previous)) then
+            return
+        endif
+    endif
+    if reaction then
+        set duration = 1.40
+    endif
+    call SaveInteger(hs, hid, SH_ELEMENT_SIGN, level)
+    call SaveReal(hs, hid, SH_ELEMENT_SIGN_END, now + duration)
+    call DendroItemVisual.Show(target, ELEMENT_SIGN_VISUAL, model, now + duration)
+endfunction
+
+function ErzaApplyElement takes unit c, unit u, integer level, boolean canReplicate returns nothing
 local integer i = GetPlayerId(GetOwningPlayer(u))
 local integer id
 local integer cancel = 0
@@ -714,8 +1715,19 @@ local boolean fromItem = (damageSource >= 'I000' and damageSource <= 'Izzz') or 
 local unit d = DummyPlayer2[i]
 local integer skip = 0
 local real fireDur = ErzaFire_Duration
+local boolean dendro = false // the target counts as Dendro-marked
+local integer appliedElement
+local boolean evolvedSogyo = false
+local real reactionBonus = 0.00
 set GearDamageNextSource = 0
 set ErzaPassive_LastReaction = 0
+// Dendro Core (17.11): elements do not stick to a core - Fire bursts it (Burgeon), Lightning of the creator's team
+// shoots it (Hyperbloom), resolved on the core's next tick (ErzaCore_OnElement).
+if GetUnitTypeId(u) == ErzaCore_UnitID then
+    call ErzaCore_OnElement(u, c, level)
+    set d = null
+    return
+endif
 if level == 9 then
     set damageSource = 'I00W'
 elseif level == 10 then
@@ -791,15 +1803,18 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
         return
     endif
     if level > 0 then
+        set appliedElement = level
+        set evolvedSogyo = level == 2 and HasCachedItem(c, SogyoNoKotowariEvolved_ID) > 0 and IsUnitEnemy(u, GetOwningPlayer(c))
         if GetUnitAbilityLevel(d, ErzaElemntalAbi_ID) == 0 and (level < 9 or level > 11) then
             call UnitAddAbility(d, ErzaElemntalAbi_ID)
         endif
         call SetUnitFacing(d, GAngle(d, u) * bj_RADTODEG)
         // Kyoka Suigetsu: a lone Fire or Water becomes Steam at once. Sogyo no Kotowari keeps its Water
         // (Water -> Lightning -> Electrized), so a holder of both only converts Fire.
-        if (level == 1 or level == 2) and HasCachedItem(c, KyokaSuigetsu_ID) > 0 and IsUnitEnemy(u, GetOwningPlayer(c)) and GetUnitAbilityLevel(u, ErzaFire_ID) == 0 and GetUnitAbilityLevel(u, ErzaWater_ID) == 0 and GetUnitAbilityLevel(u, ErzaLightning_ID) == 0 and GetUnitAbilityLevel(u, ErzaWape_ID) == 0 and not (level == 2 and IsItemInInventory(c, 'I01P') > 0) and IntegerCdKey(u, SH_ICD_KYOKA_STEAM, KyokaSuigetsu_SteamCD) then
+        if (level == 1 or level == 2) and HasCachedItem(c, KyokaSuigetsu_ID) > 0 and IsUnitEnemy(u, GetOwningPlayer(c)) and GetUnitAbilityLevel(u, ErzaFire_ID) == 0 and GetUnitAbilityLevel(u, ErzaWater_ID) == 0 and GetUnitAbilityLevel(u, ErzaLightning_ID) == 0 and GetUnitAbilityLevel(u, ErzaWape_ID) == 0 and not (level == 2 and (IsItemInInventory(c, 'I01P') > 0 or HasCachedItem(c, SogyoNoKotowariEvolved_ID) > 0)) and IntegerCdKey(u, SH_ICD_KYOKA_STEAM, KyokaSuigetsu_SteamCD) then
             set level = 4
         endif
+        set dendro = GetUnitAbilityLevel(u, ErzaDendro_ID) > 0 or LoadInteger(hs, GetHandleId(u), SH_DENDRO_PENDING) == 1
         if level == 1 then
             set id = ErzaFire_ID
             if GetUnitAbilityLevel(u, ErzaWater_ID) > 0 then
@@ -813,6 +1828,30 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
                 set skip = 1
                 call UnitRemoveAbility(u, ErzaFire_ID)
                 call UnitRemoveAbility(u, ErzaLightning_ID)
+            endif
+            if skip == 0 and dendro then // Burning
+                set level = 13
+                set skip = 1
+                call UnitRemoveAbility(u, ErzaFire_ID)
+                call UnitRemoveAbility(u, ErzaDendro_ID)
+            endif
+        elseif level == 12 then
+            set id = ErzaDendro_ID
+            if GetUnitAbilityLevel(u, ErzaFire_ID) > 0 then // Burning
+                set level = 13
+                set skip = 1
+                call UnitRemoveAbility(u, ErzaFire_ID)
+                call UnitRemoveAbility(u, ErzaDendro_ID)
+            elseif GetUnitAbilityLevel(u, ErzaWater_ID) > 0 or LoadInteger(hs, GetHandleId(u), SH_WATER_PENDING) == 1 then // Bloom
+                set level = 14
+                set skip = 1
+                call UnitRemoveAbility(u, ErzaWater_ID)
+                call UnitRemoveAbility(u, ErzaDendro_ID)
+            elseif GetUnitAbilityLevel(u, ErzaLightning_ID) > 0 then // Quicken
+                set level = 15
+                set skip = 1
+                call UnitRemoveAbility(u, ErzaLightning_ID)
+                call UnitRemoveAbility(u, ErzaDendro_ID)
             endif
         elseif level == 2 then
             set id = ErzaWater_ID
@@ -828,6 +1867,12 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
                 call UnitRemoveAbility(u, ErzaWater_ID)
                 call UnitRemoveAbility(u, ErzaLightning_ID)
             endif
+            if skip == 0 and dendro then // Bloom
+                set level = 14
+                set skip = 1
+                call UnitRemoveAbility(u, ErzaWater_ID)
+                call UnitRemoveAbility(u, ErzaDendro_ID)
+            endif
         elseif level == 3 then
             set id = ErzaLightning_ID
             if GetUnitAbilityLevel(u, ErzaFire_ID) > 0 then
@@ -841,6 +1886,12 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
                 set skip = 1
                 call UnitRemoveAbility(u, ErzaWater_ID)
                 call UnitRemoveAbility(u, ErzaLightning_ID)
+            endif
+            if skip == 0 and dendro then // Quicken
+                set level = 15
+                set skip = 1
+                call UnitRemoveAbility(u, ErzaLightning_ID)
+                call UnitRemoveAbility(u, ErzaDendro_ID)
             endif
         elseif level == 4 then
             set id = ErzaWape_ID
@@ -856,12 +1907,26 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
             set id = 'B03C'
         elseif level == 11 then
             set id = AshisogiJizo_Buff_ID
+        elseif level == 13 then
+            set id = ErzaBurning_ID
+        elseif level == 14 then
+            set id = ErzaBloom_ID
+        elseif level == 15 then
+            set id = ErzaQuicken_ID
+        endif
+        // Sogyo upgrades a lone Water application directly, without leaving a
+        // second Water debuff or replacing a competing elemental reaction.
+        if evolvedSogyo and level == 2 and GetUnitTypeId(u) != Laxus_ID then
+            set level = 6
+            set id = ErzaElectrized_ID
+            set skip = 1
         endif
         call SetUnitAbilityLevel(d, ErzaElemntalAbi_ID, level)
         if level >= 4 and level <= 6 then
             set ErzaPassive_LastReaction = level
         endif
-        if (level < 9 or level > 11) and (GetUnitAbilityLevel(u, ErzaWape_ID) > 0 or GetUnitAbilityLevel(u, ErzaOverload_ID) > 0 or GetUnitAbilityLevel(u, ErzaElectrized_ID) > 0) then
+        // An active reaction blocks new elements; Bloom ends at once and does not block (Dendro reaction rule).
+        if (level < 9 or level > 11) and (GetUnitAbilityLevel(u, ErzaWape_ID) > 0 or GetUnitAbilityLevel(u, ErzaOverload_ID) > 0 or GetUnitAbilityLevel(u, ErzaElectrized_ID) > 0 or GetUnitAbilityLevel(u, ErzaBurning_ID) > 0 or GetUnitAbilityLevel(u, ErzaQuicken_ID) > 0) then
             set cancel = 1
         endif
         // Zanka no Tachi: Fire always burns 6 sec (4 + Extend 2); the first one already deals 70 per sec.
@@ -876,13 +1941,17 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
             // one burn per target: no extra effect per re-application
         endif
         // Attribution belongs to the resolved reaction, including Water + Raiden E.
-        if level >= 1 and level <= 8 then
+        if (level >= 1 and level <= 8) or level >= 12 then
             set damageSource = -100-level
         endif
         // Kyoka Suigetsu: Fire or Water meeting Steam refreshes it and adds a burst.
         if (level == 1 or level == 2) and skip == 0 and GetUnitAbilityLevel(u, ErzaWape_ID) > 0 and HasCachedItem(c, KyokaSuigetsu_ID) > 0 and IsUnitEnemy(u, GetOwningPlayer(c)) and IntegerCdKey(u, SH_ICD_KYOKA, KyokaSuigetsu_CD) and ErzaDebuffs.AllowApplication(u, 4, fromItem) then
             call SetUnitAbilityLevel(d, ErzaElemntalAbi_ID, 4)
             call IssueTargetOrder(d, "curse", u)
+            call ErzaElementSign(u, 4)
+            static if LIBRARY_ItemsSpells then
+                call DreamsOfWisdom_Proc(c, true)
+            endif
             call SetUnitAbilityLevel(d, ErzaElemntalAbi_ID, level)
             call DamageSource(KyokaSuigetsu_ID)
             call NextDmg(c, u, KyokaSuigetsu_Bonus * GetMainStatValue(c, true), 0, 0.15)
@@ -890,6 +1959,25 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
         endif
         if level == 7 or level == 8 then
             set cancel = 0
+        endif
+        if cancel == 0 and evolvedSogyo and (level == 2 or level == 6) then
+            if level == 6 then
+                call UnitRemoveAbility(u, ErzaWater_ID)
+            endif
+            if GetUnitAbilityLevel(c, SogyoNoKotowariEvolvedBonus_ID) == 0 then
+                call UnitAddAbility(c, SogyoNoKotowariEvolvedBonus_ID)
+                call MyRemoveAbility(c, 10.00, SogyoNoKotowariEvolvedBonus_ID, 1)
+            endif
+        endif
+        static if LIBRARY_ItemsSpells then
+            if cancel == 0 and ((level >= 1 and level <= 6) or (level >= 12 and level <= 15)) then
+                call DendroItems_OnElement(c, u, appliedElement, level)
+                if (level >= 4 and level <= 6) or level >= 13 then
+                    set reactionBonus = DendroItems_OnReaction(c, u, level == 14)
+                else
+                    call DreamsOfWisdom_Proc(c, false)
+                endif
+            endif
         endif
         if level == 10 then
             // Murasame/Ashisogi instances live while their tick counter runs.
@@ -899,6 +1987,11 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
         elseif level == 11 then
             if LoadInteger(hs, GetHandleId(u), SH_ASHISOGI_ACTIVE) == 0 and cancel == 0 then
                 call ErzaDebuffs.ErzaPas_Start(c, u, level, damageSource)
+            endif
+        elseif level == 14 then
+            // Bloom: a Dendro Core next to the target (no debuff instance).
+            if cancel == 0 then
+                call ErzaCore.ErzaCore_Spawn(c, u, reactionBonus)
             endif
         elseif (GetUnitAbilityLevel(u, id) == 0 or skip == 1 ) and cancel == 0 and level != 7 and level != 8 then
             call ErzaDebuffs.ErzaPas_Start(c, u, level, damageSource)
@@ -922,23 +2015,242 @@ if IsUnitVisible(u, Player(i)) == true and LoadInteger(hs, GetHandleId(u), SH_NA
                 call SaveInteger(hs, GetHandleId(u), SH_WATER_PENDING, 1)
                 call MyFlush(GetHandleId(u), SH_WATER_PENDING, 0, 0.3)
             endif
+            // Dendro family durations come from code too (A03T levels 12-15).
+            if level == 12 then
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, ErzaElemntalAbi_ID), ABILITY_RLF_DURATION_HERO, 11, ErzaDendro_Duration)
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, ErzaElemntalAbi_ID), ABILITY_RLF_DURATION_NORMAL, 11, ErzaDendro_Duration)
+                call SaveInteger(hs, GetHandleId(u), SH_DENDRO_PENDING, 1)
+                call MyFlush(GetHandleId(u), SH_DENDRO_PENDING, 0, 0.3)
+            elseif level == 13 then
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, ErzaElemntalAbi_ID), ABILITY_RLF_DURATION_HERO, 12, ErzaBurning_Duration)
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, ErzaElemntalAbi_ID), ABILITY_RLF_DURATION_NORMAL, 12, ErzaBurning_Duration)
+            elseif level == 15 then
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, ErzaElemntalAbi_ID), ABILITY_RLF_DURATION_HERO, 14, ErzaQuicken_Duration)
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, ErzaElemntalAbi_ID), ABILITY_RLF_DURATION_NORMAL, 14, ErzaQuicken_Duration)
+            endif
+            if level >= 13 then
+                call UnitRemoveAbility(u, ErzaDendro_ID)
+                call SaveInteger(hs, GetHandleId(u), SH_DENDRO_PENDING, 0)
+                call RemoveSavedReal(hs, GetHandleId(u), SH_DEEPWOOD_END)
+                call DendroItemVisual.Clear(u, DEEPWOOD_VISUAL)
+            endif
 
 
             call IssueTargetOrder(d, "curse", u)
-            if level == 2 and IsItemInInventory(c, 'I01P') > 0 and IntegerCdKey(u, SH_ICD_CD_SOG, SogyoNoKotowari_CD) then
+            call ErzaElementSign(u, level)
+            static if LIBRARY_NahidaSpells then
+                if (level >= 1 and level <= 6) or level >= 12 then
+                    call ErzaNahida_AfterElement(c, u, level, canReplicate)
+                endif
+            endif
+            // Laxus still consumes the Electro reaction instead of receiving it.
+            if evolvedSogyo and level == 2 then
+                call DamageSource(SogyoNoKotowariEvolved_ID)
+                call ErzaApplyElement(c, u, 6, canReplicate)
+            elseif level == 2 and IsItemInInventory(c, 'I01P') > 0 and IntegerCdKey(u, SH_ICD_CD_SOG, SogyoNoKotowari_CD) then
                    // call BlzStartUnitAbilityCooldown(c,'A09O',SogyoNoKotowari_CD)
                 if GetUnitAbilityLevel(c, 'A07Z') == 0 then
                     call UnitAddAbility(c, 'A07Z')
                     call MyRemoveAbility(c, 10, 'A07Z', 1)
                 endif
                 call DamageSource('I01P')
-                call ErzaPassive(c, u, 3)
+                call ErzaApplyElement(c, u, 3, canReplicate)
             endif
         endif
     endif
 endif
 set d = null
 endfunction
+function ErzaPassive takes unit c, unit u, integer level returns nothing
+    static if LIBRARY_NahidaSpells then
+        local NahidaHero h
+        if GearDamageActiveSource == NahidaW_ID then
+            set h = NahidaHeroOf(c)
+            if h != 0 and h.triKarmaFiring then
+                call ErzaApplyElement(c, u, level, false)
+                return
+            endif
+        endif
+    endif
+    call ErzaApplyElement(c, u, level, true)
+endfunction
+
+    static if LIBRARY_NahidaSpells then
+        function ErzaNahida_FlushCopies takes nothing returns nothing
+            local integer i = 0
+            local unit source
+            local unit target
+            loop
+                exitwhen i >= ErzaCopyCount
+                set source = ErzaCopySource[i]
+                set target = ErzaCopyTarget[i]
+                if GetUnitTypeId(source) != 0 and SpellBool(target) then
+                    call DamageSource(NahidaW_ID)
+                    call ErzaApplyElement(source, target, ErzaCopyLevel[i], false)
+                endif
+                set ErzaCopySource[i] = null
+                set ErzaCopyTarget[i] = null
+                set i = i + 1
+            endloop
+            set ErzaCopyCount = 0
+            set source = null
+            set target = null
+        endfunction
+    endif
+
+    function DendroItems_OnDamage takes unit source, unit target, real damage, integer sourceId returns nothing
+        local integer baseId = DamageSourceBase(sourceId)
+        local integer lamp = ThousandFloatingDreams_ID
+        local boolean ready
+        if damage < 200.00 or not DendroItems_ActiveHero(source) or baseId < 0 or not ItemDamageCanProc(baseId) or (baseId >= 'I000' and baseId <= 'Izzz') then
+            return
+        endif
+        if HasCachedItem(source, ThousandFloatingDreamsEvolved_ID) > 0 then
+            set lamp = ThousandFloatingDreamsEvolved_ID
+        elseif HasCachedItem(source, lamp) == 0 then
+            return
+        endif
+        set ready = IntegerCdKey(source, SH_FLOATING_DREAMS_CD, 7.00)
+        if ready then
+            if lamp == ThousandFloatingDreamsEvolved_ID then
+                call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_mark_ThousandFloatingDreamsEvolved.mdx", target, "overhead"), 0.80)
+            else
+                call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_mark_ThousandFloatingDreams.mdx", target, "overhead"), 0.80)
+            endif
+            call DamageSource(lamp)
+            call NextDmg(source, target, 2.00 * GetMainStatValue(source, true), 1, 0.05)
+        endif
+        if ready or lamp == ThousandFloatingDreamsEvolved_ID then
+            call DamageSource(lamp)
+            call ErzaPassive(source, target, 12)
+        endif
+    endfunction
+
+    // Any allied unit can consume a mark. The item holder applies it with their own damage.
+    function DendroItems_SkandhaDamage takes unit source, unit target, real damage, integer sourceId returns nothing
+        local integer pid = 0
+        local integer hid
+        local real now
+        local unit owner
+        local player sourcePlayer
+        if damage <= 100.00 or DamageSourceBase(sourceId) == SeedOfSkandha_ID then
+            return
+        endif
+        set hid = GetHandleId(target)
+        set now = TimerGetElapsed(HealRegenClock)
+        set sourcePlayer = GetOwningPlayer(source)
+        if now < LoadReal(DendroItemMarks, hid, SKANDHA_SCAN_UNTIL) then
+            loop
+                exitwhen pid >= 10
+                if now < LoadReal(DendroItemMarks, hid, SKANDHA_END + pid) and Player(pid) != sourcePlayer then
+                    set owner = Hero[pid]
+                    if DendroItems_ActiveHero(owner) and IsUnitAlly(owner, sourcePlayer) and HasCachedItem(owner, SeedOfSkandha_ID) > 0 then
+                        call RemoveSavedReal(DendroItemMarks, hid, SKANDHA_END + pid)
+                        call SaveReal(DendroItemMarks, hid, SKANDHA_READY + pid, now + 5.00)
+                        call DendroItemVisual.Clear(target, SKANDHA_END + pid)
+                        call DamageSource(SeedOfSkandha_ID)
+                        call NextDmg(owner, target, 2.50 * GetMainStatValue(owner, true), 1, 0.05)
+                    endif
+                endif
+                set pid = pid + 1
+            endloop
+        endif
+        if damage > 200.00 and DendroItems_ActiveHero(source) and HasCachedItem(source, SeedOfSkandha_ID) > 0 then
+            set pid = GetPlayerId(sourcePlayer)
+            if now >= LoadReal(DendroItemMarks, hid, SKANDHA_READY + pid) then
+                call SaveReal(DendroItemMarks, hid, SKANDHA_END + pid, now + 6.00)
+                call SaveReal(DendroItemMarks, hid, SKANDHA_SCAN_UNTIL, now + 6.00)
+                call DendroItemVisual.Show(target, SKANDHA_END + pid, "war3mapImported\\wos_mark_SeedOfSkandha.mdx", now + 6.00)
+            endif
+        endif
+        set owner = null
+        set sourcePlayer = null
+    endfunction
+
+    function DendroItems_PreventLethal takes unit source, unit target, real damage returns real
+        local integer hid
+        local real life
+        local real maxLife
+        local real now
+        local real mana
+        if damage <= 0.00 or HasCachedItem(target, IrminsulMemory_ID) == 0 or not DendroItems_ActiveHero(target) or SinPiercesSurvival(source) then
+            return damage
+        endif
+        set life = GetWidgetLife(target)
+        set maxLife = GetUnitState(target, UNIT_STATE_MAX_LIFE)
+        set hid = GetHandleId(target)
+        set now = TimerGetElapsed(HealRegenClock)
+        // The hit that crosses the threshold can also be the lethal hit.
+        if now >= LoadReal(hs, hid, SH_MEMORY_END) and life - damage < maxLife * 0.20 and (life >= maxLife * 0.20 or damage >= life - 0.405) and IntegerCdKey(target, SH_MEMORY_CD, 60.00) then
+            call BlzStartUnitAbilityCooldown(target, IrminsulMemory_CD_ID, 60.00)
+            call SaveReal(hs, hid, SH_MEMORY_END, now + 3.00)
+            if damage < life - 0.405 then
+                call DendroItemVisual.Show(target, MEMORY_VISUAL, "war3mapImported\\wos_mark_IrminsulMemory.mdx", now + 3.00)
+            endif
+        endif
+        if damage >= life - 0.405 and now < LoadReal(hs, hid, SH_MEMORY_END) then
+            call RemoveSavedReal(hs, hid, SH_MEMORY_END)
+            call DendroItemVisual.Clear(target, MEMORY_VISUAL)
+            call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_mark_IrminsulMemory.mdx", target, "overhead"), 0.60)
+            call SetWidgetLife(target, RMinBJ(maxLife, life + maxLife * 0.15))
+            set mana = GetUnitState(target, UNIT_STATE_MANA)
+            call SetUnitState(target, UNIT_STATE_MANA, RMinBJ(GetUnitState(target, UNIT_STATE_MAX_MANA), mana + GetUnitState(target, UNIT_STATE_MAX_MANA) * 0.15))
+            call GearManaScriptChange(target, mana)
+            return 0.00
+        endif
+        return damage
+    endfunction
+
+    private function ErzaClearDebuffState takes unit target returns nothing
+        local integer hid = GetHandleId(target)
+        local integer pid = 0
+        local real now = TimerGetElapsed(HealRegenClock)
+        call ErzaDebuffs.CancelDebuffs(target)
+        call UnitRemoveAbility(target, ErzaDendro_ID)
+        call UnitRemoveAbility(target, ErzaBurning_ID)
+        call UnitRemoveAbility(target, ErzaBloom_ID)
+        call UnitRemoveAbility(target, ErzaQuicken_ID)
+        call UnitRemoveAbility(target, ErzaWape_DecreaseArmor_ID)
+        call RemoveSavedInteger(hs, hid, SH_DENDRO_PENDING)
+        call RemoveSavedInteger(hs, hid, SH_WATER_PENDING)
+        call RemoveSavedReal(hs, hid, SH_DEEPWOOD_END)
+        call RemoveSavedReal(hs, hid, SH_QUICKEN_SLOW_AT)
+        call RemoveSavedInteger(hs, hid, SH_MURASAME_ACTIVE)
+        call RemoveSavedInteger(hs, hid, SH_ASHISOGI_ACTIVE)
+        call RemoveSavedReal(hs, hid, SH_MURASAME_LEFT)
+        call RemoveSavedReal(hs, hid, SH_MURASAME_BONUS)
+        call DendroItemVisual.Clear(target, DEEPWOOD_VISUAL)
+        call RemoveSavedInteger(hs, hid, SH_ELEMENT_SIGN)
+        call RemoveSavedReal(hs, hid, SH_ELEMENT_SIGN_END)
+        call DendroItemVisual.Clear(target, ELEMENT_SIGN_VISUAL)
+        call RemoveSavedReal(DendroItemMarks, hid, SKANDHA_SCAN_UNTIL)
+        loop
+            exitwhen pid >= 10
+            call RemoveSavedReal(DendroItemMarks, hid, IRMINSUL_BRANCH_END + pid)
+            call RemoveSavedInteger(DendroItemMarks, hid, IRMINSUL_BRANCH_ELEMENT + pid)
+            call DendroItemVisual.Clear(target, IRMINSUL_BRANCH_END + pid)
+            if LoadReal(DendroItemMarks, hid, SKANDHA_END + pid) > now then
+                call SaveReal(DendroItemMarks, hid, SKANDHA_READY + pid, now + 5.00)
+            endif
+            call RemoveSavedReal(DendroItemMarks, hid, SKANDHA_END + pid)
+            call DendroItemVisual.Clear(target, SKANDHA_END + pid)
+            set pid = pid + 1
+        endloop
+    endfunction
+
+    function DendroItems_OnDeath takes unit target returns nothing
+        local integer hid = GetHandleId(target)
+        call FlushChildHashtable(DendroItemMarks, hid)
+        call RemoveSavedInteger(hs, hid, SH_ELEMENT_SIGN)
+        call RemoveSavedReal(hs, hid, SH_ELEMENT_SIGN_END)
+        call RemoveSavedReal(hs, hid, SH_DEEPWOOD_END)
+        call RemoveSavedReal(hs, hid, SH_DREAMS_END)
+        call RemoveSavedInteger(hs, hid, SH_DREAMS_STACKS)
+        call DreamsOfWisdom_UpdateCharges(target, 0)
+        call UnitRemoveAbility(target, WISDOM_BUFF)
+        call RemoveSavedReal(hs, hid, SH_MEMORY_END)
+    endfunction
+
 // Murasame bleed: the first hit bleeds for Murasame_Duration ticks; every further hit
 // adds Murasame_StackFactor of a tick to the next tick (2026-11-11: no longer shortens the bleed, so fast
 // attackers cannot restart a fresh full bleed every ~2 sec).
@@ -1173,7 +2485,7 @@ if b then
                         call SetItemCharges(trackedItem, 0)
                         call BlzStartUnitAbilityCooldown(source, 'A07N', FrozenHeart_cd)
                     endif
-                    call SetHpCurrent2(source, source, FrozenHeart_hp)
+                    call SetHpCurrent2WithSource(source, source, FrozenHeart_hp, HEAL_SOURCE_FROZEN_HEART, 1.00 - GetHealCut(source))
                     call SetMpCurrent(source, FrozenHeart_mp)
                 endif
             elseif hungryCount > 0 then
@@ -1561,6 +2873,9 @@ set decordmg = dmg
 set decorunit = c
 call EnumDestructablesInRect(gg_rct_Arena, DecorAliveCond, function decordestroy)
 endfunction
+    private function InitDebuffClear takes nothing returns nothing
+        set GearElementDebuffClear = ErzaClearDebuffState
+    endfunction
 endlibrary
 
 

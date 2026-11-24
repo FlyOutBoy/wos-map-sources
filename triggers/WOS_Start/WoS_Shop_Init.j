@@ -46,6 +46,28 @@ function ShopElementalClass takes integer id returns integer
     return 0
 endfunction
 // END GENERATED ACTIVE ITEM POLICY
+
+// Shared by shop purchase validation and inventory pickup.
+function ShopInventoryConflictClass takes integer id returns integer
+    if id == 'I01Q' or id == 'I01X' or id == 'I01Y' or id == RyujinJakkaEvolved_ID or id == NejibanaEvolved_ID or id == GonryomaruEvolved_ID or id == ThousandFloatingDreams_ID or id == ThousandFloatingDreamsEvolved_ID then
+        return 4
+    endif
+    if id == 'I01P' or id == SogyoNoKotowariEvolved_ID then
+        return 5
+    endif
+    if id == ItachiSet_ID or id == ItachiSetEvolved_ID then
+        return 6
+    elseif id == RaikageHat_ID or id == RaikageHatEvolved_ID then
+        return 7
+    elseif id == Samehada_ID or id == SamehadaEvolved_ID then
+        return 8
+    elseif id == 'I00H' or id == BlackHeartEvolved_ID then
+        return 9
+    elseif id == 'I01I' or id == MihawkEvolved_ID then
+        return 10
+    endif
+    return ShopElementalClass(id)
+endfunction
 //==============================================================================
 //  SHOP CATALOGUE - which items every tab shows (inside a tab items are sorted by price).
 //  Add an item: one line   call ShopCat(SHOP_TAB_<TAB>, 'Ixxx') // name
@@ -133,7 +155,9 @@ function ShopCatalogue_Define takes nothing returns nothing
     // ---------------- Agility -----------------------------------------------------
     call ShopCat(SHOP_TAB_AGILITY,       'I03D') // Tome of Agility +30
     call ShopCat(SHOP_TAB_AGILITY,       'I01I') // Sword of Dracule Mihawk
+    call ShopCat(SHOP_TAB_AGILITY, MihawkEvolved_ID)
     call ShopCat(SHOP_TAB_AGILITY,       'I00T') // Raikage Hat
+    call ShopCat(SHOP_TAB_AGILITY, RaikageHatEvolved_ID)
     call ShopCat(SHOP_TAB_AGILITY,       'I010') // Pochita
     call ShopCat(SHOP_TAB_AGILITY,       'I015') // Raijin's Wrath
     call ShopCat(SHOP_TAB_AGILITY,       'I016') // Shark Trail
@@ -149,7 +173,9 @@ function ShopCatalogue_Define takes nothing returns nothing
     // ---------------- Intelligence ------------------------------------------------
     call ShopCat(SHOP_TAB_INTELLIGENCE,  'I03H') // Tome of Intelligence +30
     call ShopCat(SHOP_TAB_INTELLIGENCE,  'I00H') // Black Heart
+    call ShopCat(SHOP_TAB_INTELLIGENCE, BlackHeartEvolved_ID)
     call ShopCat(SHOP_TAB_INTELLIGENCE,  'I01B') // Itachi Set
+    call ShopCat(SHOP_TAB_INTELLIGENCE, ItachiSetEvolved_ID)
     call ShopCat(SHOP_TAB_INTELLIGENCE,  'I01C') // Gokon Tekko
     call ShopCat(SHOP_TAB_INTELLIGENCE,  'I01U') // Red Flower
     call ShopCat(SHOP_TAB_INTELLIGENCE,  'I01S') // Red Cup
@@ -204,28 +230,39 @@ function ShopCatalogue_Define takes nothing returns nothing
     call ShopCat(SHOP_TAB_UNIVERSAL,     PhilosopherEvolved_ID) // Philosopher's Stone Evolved
     call ShopCat(SHOP_TAB_UNIVERSAL,     BloodPactRingEvolved_ID) // Blood Pact Ring Evolved
     call ShopCat(SHOP_TAB_UNIVERSAL,     RyujinJakkaEvolved_ID) // Ryujin Jakka Evolved
+    call ShopCat(SHOP_TAB_UNIVERSAL,     ThousandFloatingDreams_ID)
+    call ShopCat(SHOP_TAB_UNIVERSAL,     ThousandFloatingDreamsEvolved_ID)
+    call ShopCat(SHOP_TAB_UNIVERSAL,     DeepwoodMemories_ID)
+    call ShopCat(SHOP_TAB_UNIVERSAL,     FlowerOfParadiseLost_ID)
+    call ShopCat(SHOP_TAB_INTELLIGENCE,  DreamsOfWisdom_ID)
+    call ShopCat(SHOP_TAB_INTELLIGENCE,  IrminsulBranch_ID)
+    call ShopCat(SHOP_TAB_UNIVERSAL,     AkashaTerminal_ID)
+    call ShopCat(SHOP_TAB_UNIVERSAL,     SeedOfSkandha_ID)
+    call ShopCat(SHOP_TAB_INTELLIGENCE,  IrminsulMemory_ID)
+    call ShopCat(SHOP_TAB_UNIVERSAL,     SogyoNoKotowariEvolved_ID)
     call ShopCat(SHOP_TAB_UNIVERSAL,     NejibanaEvolved_ID) // Nejibana Evolved
     call ShopCat(SHOP_TAB_UNIVERSAL,     GonryomaruEvolved_ID) // Gonryomaru Evolved
     // ---------------- Defensive ---------------------------------------------------
+    // ShopCat 0 starts a new price-sorted group on its own row (SortShopPageByPrice).
+    // Row 1: defensive set, at most SHOP_DEFENSIVE_SET_MAX at once (ShopDefensiveSetBlocked).
+    call ShopCat(SHOP_TAB_DEFENSIVE,     'I020') // The Jewel of Four Souls
+    call ShopCat(SHOP_TAB_DEFENSIVE,     'I00L') // Witch Sin
+    call ShopCat(SHOP_TAB_DEFENSIVE,     'I013') // Black Clover
+    call ShopCat(SHOP_TAB_DEFENSIVE,     'I00X') // Emperor's Blue Armor
+    call ShopCat(SHOP_TAB_DEFENSIVE,     'I00B') // Oken
+    call ShopCat(SHOP_TAB_DEFENSIVE,     'I02N') // Susanoo Shield
+    call ShopCat(SHOP_TAB_DEFENSIVE,     0)
+    // Row 2: components and unlimited defensive items.
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00I') // Midnight Cloak
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00K') // Mizukage Hat
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00Y') // Angel's Blessing
-    call ShopCat(SHOP_TAB_DEFENSIVE,     'I020') // The Jewel of Four Souls
-    call ShopCat(SHOP_TAB_DEFENSIVE,     'I00L') // Witch Sin
-    call ShopCat(SHOP_TAB_DEFENSIVE,     'I00X') // Emperor's Blue Armor
-    call ShopCat(SHOP_TAB_DEFENSIVE,     'I00B') // Oken
-    call ShopCat(SHOP_TAB_DEFENSIVE,     'I013') // Black Clover
-    call ShopCat(SHOP_TAB_DEFENSIVE,     'I02N') // Susanoo Shield
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I045') // Avalon Evolved
-    call ShopCat(SHOP_TAB_DEFENSIVE,     ArmamentHaki_ID) // Armament Haki
-    call ShopCat(SHOP_TAB_DEFENSIVE,     ArmamentHakiEvolved_ID) // Armament Haki Evolved
     call ShopCat(SHOP_TAB_DEFENSIVE,     Tekkai_ID) // Rokushiki: Tekkai
     call ShopCat(SHOP_TAB_DEFENSIVE,     IceCoffin_ID) // Hyorinmaru Ice Coffin
-    // Empty cells finish the 7-wide row: the items below start a row of their own.
     call ShopCat(SHOP_TAB_DEFENSIVE,     0)
-    call ShopCat(SHOP_TAB_DEFENSIVE,     0)
-    call ShopCat(SHOP_TAB_DEFENSIVE,     0)
-    call ShopCat(SHOP_TAB_DEFENSIVE,     0)
+    // Rows 3+: Armament Haki and active defensive items.
+    call ShopCat(SHOP_TAB_DEFENSIVE,     ArmamentHaki_ID) // Armament Haki
+    call ShopCat(SHOP_TAB_DEFENSIVE,     ArmamentHakiEvolved_ID) // Armament Haki Evolved
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I00Z') // Naofumi Shield
     call ShopCat(SHOP_TAB_DEFENSIVE,     NaofumiShieldEvolved_ID) // Naofumi Shield Evolved
     call ShopCat(SHOP_TAB_DEFENSIVE,     'I02A') // Turbo Neko
@@ -246,6 +283,7 @@ function ShopCatalogue_Define takes nothing returns nothing
     call ShopCat(SHOP_TAB_ATTACK,        'I048') // Kusanagi: Water Release
     call ShopCat(SHOP_TAB_ATTACK,        'I049') // Chidori Kusanagi
     call ShopCat(SHOP_TAB_ATTACK,        Samehada_ID) // Samehada
+    call ShopCat(SHOP_TAB_ATTACK, SamehadaEvolved_ID)
 endfunction
 
 // WoS Shop - audited/refactored version
@@ -374,7 +412,7 @@ integer array ItemsSearchAll_Index
     // Checkpoint 25: long item descriptions scroll (wheel over the text or the
     // slider at its right). Local presentation only.
     constant integer SHOP_DESC_LINES = 8
-    constant integer SHOP_DESC_CHARS = 48
+    constant integer SHOP_DESC_WIDTH = 2040 // hundredths of the font size, with room for native glyph spacing
     string array ShopDescLine
     integer ShopDescCount = 0
     integer ShopDescOffset = 0
@@ -475,6 +513,7 @@ integer array ItemsSearchAll_Index
     constant integer SHOP_PAGE_LAST = 7 // last catalogue page (ItemsPage1..7_ID)
     constant integer SHOP_TAB_VIP = 8
     constant integer SHOP_TAB_COUNT = 9
+    constant integer SHOP_DEFENSIVE_SET_MAX = 2 // Jewel, Witch Sin, Emperor's Blue Armor, Oken, Black Clover, Susanoo
     constant integer SHOP_SECTION_STRIDE = 8 // ShopSectionPage[pid * SHOP_SECTION_STRIDE + page]
     constant integer SHOP_SEARCH_PAGE = 9
     constant integer SHOP_SEARCH_PAGE_SIZE = 35
@@ -802,72 +841,92 @@ function ShopDescRender takes nothing returns nothing
     endif
 endfunction
 
-// Local: word-wraps the description into ShopDescLine[] (colour codes do
-// not count as characters and are carried over to the next line).
+// Approximate Friz Quadrata advances before the native TEXT frame can wrap the line again.
+function ShopDescGlyphWidth takes string ch returns integer
+    if ch == " " then
+        return 28
+    elseif ch == "i" or ch == "l" or ch == "I" or ch == "j" or ch == "." or ch == "," or ch == ":" or ch == ";" or ch == "'" then
+        return 31
+    elseif ch == "m" or ch == "w" or ch == "M" or ch == "W" or ch == "%" or ch == "@" then
+        return 93
+    elseif ch != StringCase(ch, false) then
+        return 71
+    endif
+    return 56
+endfunction
+
+// Colour escapes take no space. Re-scan the unfinished word after a soft break
+// so both its width and the colour at the break are independent of later tokens.
 function ShopDescWrap takes string text returns nothing
     local integer length = StringLength(text)
     local integer i = 0
-    local integer visible = 0
+    local integer width = 0
     local integer lastSpace = -1
     local integer lineStart = 0
+    local integer breakSize
+    local integer next
     local string color = ""
     local string lineColor = ""
+    local string spaceColor = ""
     local string ch
+    local string escape
     set ShopDescCount = 0
     set ShopDescOffset = 0
     loop
         exitwhen i >= length or ShopDescCount >= 60
         set ch = SubString(text, i, i + 1)
-        if ch == "\n" or ch == "\r" then
-            // Object-editor tooltips use real line breaks, not only |n.
-            set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, i)
+        set escape = SubString(text, i + 1, i + 2)
+        set breakSize = 0
+        if ch == "\r" and escape == "\n" then
+            set breakSize = 2
+        elseif ch == "\n" or ch == "\r" then
+            set breakSize = 1
+        elseif ch == "|" and (escape == "n" or escape == "N") then
+            set breakSize = 2
+        endif
+        if breakSize > 0 then
+            set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, i) + "|r"
             set ShopDescCount = ShopDescCount + 1
-            set i = i + 1
-            if ch == "\r" and SubString(text, i, i + 1) == "\n" then
-                set i = i + 1
-            endif
+            set i = i + breakSize
             set lineStart = i
             set lineColor = color
-            set visible = 0
+            set width = 0
             set lastSpace = -1
-        elseif ch == "|" and i + 1 < length then
-            set ch = SubString(text, i + 1, i + 2)
-            if (ch == "c" or ch == "C") and i + 10 <= length then
-                set color = SubString(text, i, i + 10)
-                set i = i + 10
-            elseif ch == "r" or ch == "R" then
-                set color = ""
-                set i = i + 2
-            elseif ch == "n" or ch == "N" then
-                set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, i)
-                set ShopDescCount = ShopDescCount + 1
-                set i = i + 2
-                set lineStart = i
-                set lineColor = color
-                set visible = 0
-                set lastSpace = -1
-            else
-                set i = i + 1
-                set visible = visible + 1
-            endif
+        elseif ch == "|" and (escape == "c" or escape == "C") and i + 10 <= length then
+            set color = SubString(text, i, i + 10)
+            set i = i + 10
+        elseif ch == "|" and (escape == "r" or escape == "R") then
+            set color = ""
+            set i = i + 2
         else
-            if ch == " " then
+            set next = i + 1
+            if ch == "|" and escape == "|" then
+                set next = i + 2
+            elseif ch == " " and width > 0 then
                 set lastSpace = i
+                set spaceColor = color
             endif
-            set visible = visible + 1
-            set i = i + 1
-            if visible > SHOP_DESC_CHARS and lastSpace > lineStart then
-                set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, lastSpace)
+            set width = width + ShopDescGlyphWidth(ch)
+            if width > SHOP_DESC_WIDTH then
+                if lastSpace > lineStart then
+                    set i = lastSpace
+                    set next = lastSpace + 1
+                    set color = spaceColor
+                else
+                    set next = i
+                endif
+                set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, i) + "|r"
                 set ShopDescCount = ShopDescCount + 1
-                set lineStart = lastSpace + 1
+                set lineStart = next
                 set lineColor = color
-                set visible = i - lineStart
+                set width = 0
                 set lastSpace = -1
             endif
+            set i = next
         endif
     endloop
     if lineStart < length and ShopDescCount < 60 then
-        set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, length)
+        set ShopDescLine[ShopDescCount] = lineColor + SubString(text, lineStart, length) + "|r"
         set ShopDescCount = ShopDescCount + 1
     endif
     call ShopDescRender()
@@ -2044,11 +2103,37 @@ function ShopPlanCraftSlots takes unit c, integer id returns nothing
     endloop
 endfunction
 
+// 22.11 defensive set: at most SHOP_DEFENSIVE_SET_MAX of these items at once (own shop row).
+// Armament Haki, Tekkai and Hyorinmaru are not in the set.
+function ShopIsDefensiveSetItem takes integer id returns boolean
+    return id == 'I020' or id == 'I00L' or id == 'I00X' or id == 'I00B' or id == 'I013' or id == 'I02N'
+endfunction
+
+// Read-only (also used by local shop rendering).
+function ShopDefensiveSetBlocked takes unit c, integer id returns boolean
+    local integer slot = 0
+    local integer count = 0
+    if c == null or not ShopIsDefensiveSetItem(id) then
+        return false
+    endif
+    loop
+        exitwhen slot >= 6
+        if ShopIsDefensiveSetItem(GetItemTypeId(UnitItemInSlot(c, slot))) then
+            set count = count + 1
+        endif
+        set slot = slot + 1
+    endloop
+    return count >= SHOP_DEFENSIVE_SET_MAX
+endfunction
+
 function CheckBanItems takes integer id, unit c returns boolean
-    local integer element = ShopElementalClass(id)
+    local integer family = ShopInventoryConflictClass(id)
     local integer slot = 0
     local integer carried
-    if element > 0 then
+    if (id == WillOfD_ID and GetUnitTypeId(c) == Patriot_ID) or ((id == 'I00M' or id == 'I043') and GetUnitTypeId(c) == Tsuna_ID) then
+        return true
+    endif
+    if family > 0 then
         loop
             exitwhen slot >= 6
             set UsedSlot[slot] = false
@@ -2059,7 +2144,7 @@ function CheckBanItems takes integer id, unit c returns boolean
         loop
             exitwhen slot >= 6
             set carried = GetItemTypeId(UnitItemInSlot(c, slot))
-            if ShopElementalClass(carried) == element and not UsedSlot[slot] then
+            if ShopInventoryConflictClass(carried) == family and not UsedSlot[slot] then
                 return true
             endif
             set slot = slot + 1
@@ -2067,9 +2152,6 @@ function CheckBanItems takes integer id, unit c returns boolean
     endif
     // Round-gated items look and act like banned combinations until their round.
     if ShopRoundLocked(id) then
-        return true
-    endif
-    if CheckBanGroup(c, id, 'I01Q', 'I01X', 'I01Y') then
         return true
     endif
     if CheckBanGroup(c, id, 'I00E', 'I00O','I01N' ) then
@@ -2088,6 +2170,9 @@ function CheckBanItems takes integer id, unit c returns boolean
     // Elemental Kusanagi: buying another element swaps the carried one for free
     // (CheckItemsReduceCostCraft); only the same element is banned.
     if ShopIsElementalKusanagi(id) and IsItemInInventory(c, id) > 0 then
+        return true
+    endif
+    if ShopDefensiveSetBlocked(c, id) then
         return true
     endif
     if CheckBanGroup(c, id, 'I00J', 'I01M', 0) then
@@ -2114,16 +2199,6 @@ function CheckBanItems takes integer id, unit c returns boolean
     */ or (id == 'I01N' and IsItemInInventory(c, HiraishinEvolved_ID) > 0) or (id == Kairoseki_ID and IsItemInInventory(c, KairosekiEvolved_ID) > 0) then
         return true
     endif
-    // One zanpakuto: a base and another type's Evolved never go together; base -> own Evolved upgrades.
-    if CheckBanGroup(c, id, RyujinJakkaEvolved_ID, NejibanaEvolved_ID, GonryomaruEvolved_ID) then
-        return true
-    endif
-    if CheckBanGroup(c, id, 'I01Q', NejibanaEvolved_ID, GonryomaruEvolved_ID) or CheckBanGroup(c, id, 'I01X', RyujinJakkaEvolved_ID, GonryomaruEvolved_ID) or CheckBanGroup(c, id, 'I01Y', RyujinJakkaEvolved_ID, NejibanaEvolved_ID) then
-        return true
-    endif
-    if (id == 'I01Q' and IsItemInInventory(c, RyujinJakkaEvolved_ID) > 0) or (id == 'I01X' and IsItemInInventory(c, NejibanaEvolved_ID) > 0) or (id == 'I01Y' and IsItemInInventory(c, GonryomaruEvolved_ID) > 0) then
-        return true
-    endif
     return false
 endfunction
 
@@ -2134,6 +2209,7 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft('I053', "I00U I036")
     call RegisterCraft('I054', "I02R I03J")
     call RegisterCraft('I055', "I03Z I036")
+    call RegisterCraft(SamehadaEvolved_ID, "I01J I055")
     call RegisterCraft('I056', "I02K I03C I000")
     call RegisterCraft('I057', "I00U I02R")
     call RegisterCraft('I058', "I01K I036")
@@ -2195,7 +2271,9 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft('I01Q', "I033 I03E")
     call RegisterCraft('I00Z', "I01J I022")
     call RegisterCraft('I01B', "I03H")
+    call RegisterCraft(ItachiSetEvolved_ID, "I01J I01B")
     call RegisterCraft('I01I', "I000 I031 I018")
+    call RegisterCraft(MihawkEvolved_ID, "I01J I01I")
     call RegisterCraft('I01C', "I034 I02V")
     call RegisterCraft('I012', "I02X I030 I02W")
     call RegisterCraft('I010', "I034 I031")
@@ -2206,6 +2284,7 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft('I02C', "I033 I00P")
     call RegisterCraft('I019', "I037")
     call RegisterCraft('I00T', "I030 I02P")
+    call RegisterCraft(RaikageHatEvolved_ID, "I01J I00T")
     call RegisterCraft('I013', "I00I I03B")
     call RegisterCraft('I016', "I01X I006") // Shark Trail: Nejibana + Tome of Agility +20
     call RegisterCraft('I015', "I01Y I006") // Raijin's Wrath: Gonryomaru + Tome of Agility +20
@@ -2224,6 +2303,16 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft(FairyTailEvolved_ID, "I01J I012")
     // 2026-10-28 Evolved items: base + Pakkun +5.
     call RegisterCraft(RyujinJakkaEvolved_ID, "I01J I01Q")
+    call RegisterCraft(ThousandFloatingDreams_ID, "I034 I02O")
+    call RegisterCraft(ThousandFloatingDreamsEvolved_ID, "I01J I07D")
+    call RegisterCraft(DeepwoodMemories_ID, "I034 I00K")
+    call RegisterCraft(FlowerOfParadiseLost_ID, "I07F I034")
+    call RegisterCraft(DreamsOfWisdom_ID, "I02O I034 I00D")
+    call RegisterCraft(IrminsulBranch_ID, "I034 I02O")
+    call RegisterCraft(AkashaTerminal_ID, "I036 I018")
+    call RegisterCraft(SeedOfSkandha_ID, "I022 I01J")
+    call RegisterCraft(IrminsulMemory_ID, "I00H I000")
+    call RegisterCraft(SogyoNoKotowariEvolved_ID, "I01J I01P")
     call RegisterCraft(NejibanaEvolved_ID, "I01J I01X")
     call RegisterCraft(GonryomaruEvolved_ID, "I01J I01Y")
     call RegisterCraft(YataMirrorEvolved_ID, "I01J I02H")
@@ -2242,6 +2331,7 @@ function InitCraftRecipes takes nothing returns nothing
     call RegisterCraft('I00J', "I036")
     call RegisterCraft('I00R', "I036")
     call RegisterCraft('I00H', "I03Q I02V")
+    call RegisterCraft(BlackHeartEvolved_ID, "I01J I00H")
     call RegisterCraft('I02H', "I028 I02R")
     call RegisterCraft('I02J', "I02Y I034")
     call RegisterCraft('I02L', "I01Q I005") // Rhitta: Ryujin Jakka + Tome of Strength +20
@@ -3319,7 +3409,7 @@ function ShopSearchOnTextChanged takes nothing returns nothing
     local string loweredQuery
 
     // Событие вызвано нашим собственным BlzFrameSetText.
-    if ShopSearchUpdating[pid] then
+    if not Shop_Active[pid] or ShopVipOpen[pid] or ShopSearchUpdating[pid] then
         set p = null
         return
     endif
@@ -3335,7 +3425,6 @@ function ShopSearchOnTextChanged takes nothing returns nothing
 
         if GetLocalPlayer() == p then
             call BlzFrameSetText(FRAME_ShopSearchEditBox, query)
-            call BlzFrameSetFocus(FRAME_ShopSearchEditBox, true)
         endif
 
         set ShopSearchUpdating[pid] = false
@@ -3557,7 +3646,6 @@ endfunction
 
 // Highest VIP tier of a nickname (0 = none).
 function ShopVipTierOf takes string name returns integer
-    set name = ShopVipBareName(name)
     if VIPCheckLvl3(name) then
         return 3
     elseif VIPCheckLvl2(name) then
@@ -3621,17 +3709,19 @@ function ShopShowVip takes player p, boolean open returns nothing
     local integer tab = 0
     // Computed for everyone (plain strings), used only in direct frame calls.
     local string bareName = ShopVipBareName(FramePlayerFirstName[pid])
-    local integer owned = ShopVipTierOf(FramePlayerFirstName[pid])
+    local integer owned = ShopVipTierOf(bareName)
+    local string caption = "|cff9aa0a8Your name:|r |cffffffff" + bareName + "|r|cffffd34d[VIP]|r"
     set ShopVipOpen[pid] = open
     if FRAME_ShopVipPage != null and GetLocalPlayer() == p then
         call BlzFrameSetVisible(FRAME_ShopVipOwned[1], open and owned == 1)
         call BlzFrameSetVisible(FRAME_ShopVipOwned[2], open and owned == 2)
         call BlzFrameSetVisible(FRAME_ShopVipOwned[3], open and owned == 3)
-        call BlzFrameSetText(FRAME_ShopVipName, "|cff9aa0a8Your name:|r |cffffffff" + bareName + "|r|cffffd34d[VIP]|r")
+        call BlzFrameSetText(FRAME_ShopVipName, caption)
     endif
     if GetLocalPlayer() != p or FRAME_ShopVipPage == null then
         return
     endif
+    call WUI_ReleaseShopTextFocus()
     call BlzFrameSetVisible(FRAME_ShopVipPage, open)
     call BlzFrameSetVisible(FRAME_ShopItemList, not open)
     call BlzFrameSetVisible(FRAME_ShopItemCraft, not open)
@@ -3650,6 +3740,18 @@ function ShopShowVip takes player p, boolean open returns nothing
         endif
         set tab = tab + 1
     endloop
+endfunction
+
+function ShopCloseFor takes player p returns nothing
+    local integer pid = GetPlayerId(p)
+    set Shop_Active[pid] = false
+    call WUI_SetShopRmb(pid, false)
+    if GetLocalPlayer() == p then
+        if ShopUICreated and FRAME_ShopMAIN != null then
+            call WUI_ReleaseShopTextFocus()
+            call BlzFrameSetVisible(FRAME_ShopMAIN, false)
+        endif
+    endif
 endfunction
 
 function OnClickItem takes nothing returns nothing
@@ -3671,11 +3773,7 @@ function OnClickItem takes nothing returns nothing
     if frameCode == 408 then
         // Same state change as the shop key (ButtonPressed.j WOS_ToggleShop).
         if Shop_Active[pid] then
-            set Shop_Active[pid] = false
-            call WUI_SetShopRmb(pid, false)
-            if GetLocalPlayer() == p then
-                call BlzFrameSetVisible(FRAME_ShopMAIN, false)
-            endif
+            call ShopCloseFor(p)
         endif
         set clicked = null
         set d = null
@@ -3716,7 +3814,7 @@ function OnClickItem takes nothing returns nothing
         set clicked = null
         set d = null
         set p = null
-        call WUI_ResetClickedButtonFocus()
+        call WUI_ResetShopButtonFocus()
         return
     endif
 
@@ -3725,7 +3823,7 @@ if frameCode == 100 + SHOP_TAB_VIP then
         set clicked = null
         set d = null
         set p = null
-        call WUI_ResetClickedButtonFocus()
+        call WUI_ResetShopButtonFocus()
         return
     endif
 
@@ -3756,7 +3854,7 @@ if frameCode >= 100 and frameCode <= 100 + SHOP_PAGE_LAST then
         set clicked = null
         set d = null
         set p = null
-        call WUI_ResetClickedButtonFocus()
+        call WUI_ResetShopButtonFocus()
         return
     endif
 
@@ -3852,6 +3950,9 @@ if frameCode >= 100 and frameCode <= 100 + SHOP_PAGE_LAST then
             elseif ShopRoundLocked(id) then
                 call StartSoundForPlayerBJ(p, gg_snd_Error)
                 call DisplayTimedTextToPlayer(p, 0, 0, 2, "|c00FF0303Available from round " + I2S(ScrollOfMastery_Round) + ".|r")
+            elseif ShopDefensiveSetBlocked(d, id) then
+                call StartSoundForPlayerBJ(p, gg_snd_Error)
+                call DisplayTimedTextToPlayer(p, 0, 0, 2, "|c00FF0303Defensive set: you can carry at most " + I2S(SHOP_DEFENSIVE_SET_MAX) + " of these items.|r")
             elseif CheckBanItems(id, d) then
                 call StartSoundForPlayerBJ(p, gg_snd_Error)
                 call DisplayTimedTextToPlayer(p, 0, 0, 2, "|c00FF0303This item conflicts with your inventory. One active item per element.|r")
@@ -5609,7 +5710,7 @@ function QB_ButtonEvent takes nothing returns nothing
     set fr = null
     set p = null
     if codeId >= 600 and codeId < 600 + REC_CAPACITY then
-        call WUI_ResetClickedButtonFocus()
+        call WUI_ResetShopButtonFocus()
     else
         call WUI_ReleaseClickFocus()
     endif
@@ -5868,6 +5969,8 @@ function ShopRefreshGoldLabel takes boolean always returns nothing
     endif
 endfunction
 
+
+
 function WOS_ToggleShop takes player p returns nothing
     local integer id = GetPlayerId(p)
     local integer playerHandleId = GetHandleId(p)
@@ -5880,13 +5983,9 @@ function WOS_ToggleShop takes player p returns nothing
     call SaveInteger(hs, playerHandleId, SH_WoS_Shop_Init_SHOP_KEY_GUARD, 1)
     call MyFlush(playerHandleId, SH_WoS_Shop_Init_SHOP_KEY_GUARD, 0, 0.15)
     if Shop_Active[id] then
-        set Shop_Active[id] = false
-        call WUI_SetShopRmb(id, false)
+        call ShopCloseFor(p)
         if GetLocalPlayer() == p then
             call QB_CancelDrag()
-        endif
-        if ShopUICreated and FRAME_ShopMAIN != null and GetLocalPlayer() == p then
-            call BlzFrameSetVisible(FRAME_ShopMAIN, false)
         endif
     elseif END1 == 0 then
         if not ShopUICreated or FRAME_ShopMAIN == null then
@@ -6790,7 +6889,7 @@ function FrameShopCheckboxCheck takes nothing returns nothing
         endif
     endif
     set clicked = null
-    call WUI_ResetClickedButtonFocus()
+    call WUI_ResetShopButtonFocus()
 endfunction
 
 // ФИКС АСИНХРОНА: Этот обработчик ловит события UI и меняет глобальные данные.

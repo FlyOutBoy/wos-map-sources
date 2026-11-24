@@ -24,7 +24,7 @@ class ResetKeys(unittest.TestCase):
   snapshots=[]
   for local in [0,1]:
    vm=self.client(local);vm.run('WUI_ResetHotkeys',(1,));snapshots.append([vm.g['WUI_HotkeyName'][c*16+1] for c in range(6)])
-   self.assertEqual(bool(self.paint),local==1);self.assertEqual(bool(self.paused),local==1);self.assertEqual(self.disabled,['capture1','slotcap1'])
+   self.assertEqual(bool(self.paint),local==1);self.assertFalse(self.paused);self.assertEqual(self.disabled,['capture1','slotcap1'])
   self.assertEqual(snapshots[0],snapshots[1])
  def test_old_custom_events_filtered_default_registered_events_still_work(self):
   vm=self.client();g=vm.g;before=dict(g['WUI_HotkeyUsed']);vm.run('WUI_ResetHotkeys',(0,));g['BlzGetTriggerPlayerKey']=lambda:'X0';self.assertFalse(vm.run('WUI_HotkeyFilter'));g['BlzGetTriggerPlayerKey']=lambda:'F2';self.assertTrue(vm.run('WUI_HotkeyFilter'));self.assertEqual(dict(g['WUI_HotkeyUsed']),before);self.assertEqual(g['WUI_HotkeyUsedCount'][0],2)
@@ -46,7 +46,7 @@ class ResetKeys(unittest.TestCase):
   self.assertEqual(g['WUI_TOP_ROW_TEXT'],.66)
 class ResetFlow(unittest.TestCase):
  def client(self,p=0,local=0):
-  vm=ui.load_source('SaveLoad.j');g=vm.g;self.sync=[];self.reset=[];self.save=[];self.load=[];g.update(ss_SettingsLastPacket="",ss_SettingsReadReady=False,GetTriggerPlayer=lambda:p,GetLocalPlayer=lambda:local,GetPlayerId=lambda p:p,Player=lambda p:p,BlzGetTriggerFrame=lambda:'reset',ss_ResetButton='reset',BlzSendSyncData=lambda *a:self.sync.append(a),BlzGetTriggerSyncPrefix=lambda:'WOS2SAVE',BlzGetTriggerSyncData=lambda:'R',WUI_ResetHotkeys=self.reset.append,SaveSystem_SaveButtonRequest=self.save.append,SubString=lambda s,a,b:s[a:b],StringLength=len,S2I=lambda s:int(s) if s.lstrip('-').isdigit() else 0,ExecuteFunc=lambda *_:None,WUI_ApplyPanelPreferences=lambda:None,DisplayTimedTextToPlayer=lambda *_:None,IsGamePlayerSlot=lambda p:0<=p<10,WUI_ApplySavedHotkey=lambda *a:self.load.append(a),WUI_ApplySavedSlotKey=lambda *a:self.load.append(a))
+  vm=ui.load_source('SaveLoad.j');g=vm.g;self.sync=[];self.reset=[];self.save=[];self.load=[];g.update(ss_SettingsLastPacket="",ss_SettingsReadReady=False,GetTriggerPlayer=lambda:p,GetLocalPlayer=lambda:local,GetPlayerId=lambda p:p,Player=lambda p:p,BlzGetTriggerFrame=lambda:'reset',ss_ResetButton='reset',BlzSendSyncData=lambda *a:self.sync.append(a),BlzGetTriggerSyncPrefix=lambda:'WOS2SAVE',BlzGetTriggerSyncData=lambda:'R',WUI_ResetHotkeys=self.reset.append,SaveSystem_SaveButtonRequest=self.save.append,SubString=lambda s,a,b:s[a:b],StringLength=len,S2I=lambda s:int(s) if s.lstrip('-').isdigit() else 0,ExecuteFunc=lambda *_:None,WUI_ApplyPanelPreferences=lambda:None,WUI_UpdateNahidaKeyTooltips=lambda *_:None,DisplayTimedTextToPlayer=lambda *_:None,IsGamePlayerSlot=lambda p:0<=p<10,WUI_ApplySavedHotkey=lambda *a:self.load.append(a),WUI_ApplySavedSlotKey=lambda *a:self.load.append(a))
   return vm
  def test_click_only_sends_own_reset_request_save_stays_one(self):
   vm=self.client();vm.run('SaveSystem_OnSaveButton');self.assertEqual(self.sync,[('WOS2SAVE','R')]);self.assertFalse(self.reset);vm.g['BlzGetTriggerFrame']=lambda:'save';vm.run('SaveSystem_OnSaveButton');self.assertEqual(self.sync[-1],('WOS2SAVE','1'))

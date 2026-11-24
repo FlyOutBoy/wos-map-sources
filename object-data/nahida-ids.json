@@ -1,0 +1,19 @@
+{
+  "hero": "H005",
+  "Q": "A18C",
+  "W": "A18D",
+  "E": "A18E",
+  "R": "A18F",
+  "T": "A18G",
+  "F": "A18H",
+  "G": "A18I",
+  "Dendro": "B080",
+  "Burning": "B081",
+  "Bloom": "B082",
+  "Quicken": "B083",
+  "DendroCore": "h0DC",
+  "R_DebuffSpell": "A190",
+  "R_Debuff": "B084",
+  "E_BuffSpell": "A191",
+  "E_Buff": "B085"
+}

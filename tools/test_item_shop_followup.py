@@ -32,14 +32,14 @@ def numeric(text):
 
 
 class ItemShopFollowup(unittest.TestCase):
-    def test_steam_adds_twelve_percent_physical_or_twenty_four_with_kyoka(self):
+    def test_steam_adds_eighteen_percent_physical_or_thirty_with_kyoka(self):
         text = source('Systems/Systems1.j')
         start = text.index('    if typedmg == 0 or typedmg == 2 then')
         end = text.index('    if typedmg == 1 then', start)
         vm = JassState('function SteamHit takes unit c, unit td, real dmg, integer typedmg returns real\n'+
                        text[start:end]+'\nreturn dmg\nendfunction')
         audit = Audit()
-        self.assertEqual(12., audit.values['ErzaWape_IncreaseDmg'])
+        self.assertEqual(18., audit.values['ErzaWape_IncreaseDmg'])
         self.assertEqual(12., audit.values['KyokaSuigetsu_SteamBonus'])
         vm.g.update(ErzaWape_ID='steam', KyokaSuigetsu_ID='kyoka',
                     ErzaWape_IncreaseDmg=audit.values['ErzaWape_IncreaseDmg'],
@@ -51,9 +51,9 @@ class ItemShopFollowup(unittest.TestCase):
                 vm.g.update(GetUnitAbilityLevel=lambda u, a: int(u is td and a == 'steam' and steam),
                             HasCachedItem=lambda u, a: int(u is c and a == 'kyoka' and kyoka))
                 for damage_type in (0, 1, 2):
-                    expected = 100. if not steam or damage_type == 1 else 124. if kyoka else 112.
+                    expected = 100. if not steam or damage_type == 1 else 130. if kyoka else 118.
                     self.assertAlmostEqual(expected, vm.run('SteamHit', (c, td, 100., damage_type)))
-        self.assertIn('+24% physical damage from you in total (12% normally)', audit.expected('I06F'))
+        self.assertIn('+30% physical damage from you in total (18% normally)', audit.expected('I06F'))
 
     def test_mana_headers_match_native_objects_and_damage_ranges_match_book(self):
         items = json.loads((ROOT/'object-data/items.json').read_text(encoding='utf-8-sig'))
@@ -93,11 +93,11 @@ class ItemShopFollowup(unittest.TestCase):
 
     def test_every_same_element_pair_is_blocked_and_other_elements_are_allowed(self):
         text = source('WOS_Start/WoS_Shop_Init.j')
-        vm = JassState(numeric(function(text, 'ShopElementalClass')+'\n'+function(text, 'CheckBanItems')))
+        vm = JassState(numeric('\n'.join(function(text, name) for name in ('ShopElementalClass', 'ShopInventoryConflictClass', 'CheckBanItems'))))
         c = vm.unit(owner=0)
         inventory = [0]*6
         vm.g.update(ShopRoundLocked=lambda _: False, CheckBanGroup=lambda *_: False,
-                    ShopIsElementalKusanagi=lambda _: False,
+                    ShopIsElementalKusanagi=lambda _: False, ShopDefensiveSetBlocked=lambda *_: False,
                     UsedSlot=defaultdict(bool), ShopPlanCraftSlots=lambda *_: None,
                     IsItemInInventory=lambda c, iid: inventory.count(iid),
                     UnitItemInSlot=lambda c, slot: inventory[slot], GetItemTypeId=lambda i: i)
@@ -108,9 +108,38 @@ class ItemShopFollowup(unittest.TestCase):
                 inventory[4] = rawcode(carried)
                 self.assertEqual(element == other, vm.run('CheckBanItems', (rawcode(incoming), c)), (incoming, carried))
 
+    def test_pickup_auto_sells_later_slot_for_each_exclusive_family(self):
+        shop = source('WOS_Start/WoS_Shop_Init.j')
+        pickup = source('Systems/ItemEnter.j')
+        systems = source('Systems/Systems1.j')
+        vm = JassState(numeric('\n'.join([
+            function(shop, 'ShopElementalClass'), function(shop, 'ShopInventoryConflictClass'),
+            function(pickup, 'ItemEnter_SellClassConflicts'), function(systems, 'AutoSellConflictingItem'),
+        ])))
+        for name, code in Audit().ids.items():
+            vm.g[name] = rawcode(code)
+        inventory = [None] * 6
+        gold, removed = [], []
+        vm.g.update(UnitItemInSlot=lambda _, slot: inventory[slot],
+                    GetItemTypeId=lambda item: rawcode(item[0]) if item else 0,
+                    GetItemValue=lambda iid: iid, AddGold=lambda _, amount, __: gold.append(amount),
+                    UnitRemoveItem=lambda _, item: inventory.__setitem__(inventory.index(item), None),
+                    RemoveItem=removed.append, DisplayTimedTextToPlayer=lambda *_: None)
+        carrier = vm.unit(owner=0)
+        for kept, incoming, other in [('I060', 'I065', 'I061'), ('I061', 'I062', 'I063'),
+                                       ('I063', 'I064', 'I060'), ('I01Q', 'I07D', 'I060'),
+                                       ('I01P', 'I086', 'I07E')]:
+            inventory[:] = [(kept,), None, (other,), None, (incoming,), None]
+            gold.clear()
+            removed.clear()
+            vm.run('ItemEnter_SellClassConflicts', (carrier, rawcode(incoming)))
+            self.assertEqual([(kept,), None, (other,), None, None, None], inventory)
+            self.assertEqual([rawcode(incoming)], gold)
+            self.assertEqual([(incoming,)], removed)
+
     def test_elemental_upgrade_consumes_only_recipe_slots_and_never_bypasses_extra_conflicts(self):
         text = source('WOS_Start/WoS_Shop_Init.j')
-        names = ('ShopElementalClass', 'CheckBanItems', 'CheckItemsReduceCostCraft',
+        names = ('ShopElementalClass', 'ShopInventoryConflictClass', 'CheckBanItems', 'CheckItemsReduceCostCraft',
                  'ReduceCostRecursive', 'ShopPlanCraftSlots', 'ShopIsElementalKusanagi', 'ShopKusanagiSwapCost')
         vm = JassState(numeric('\n'.join(function(text, n) for n in names)))
         recipes = {rawcode(a): [rawcode(c) for c in parts.split()] for a, parts in
@@ -118,7 +147,7 @@ class ItemShopFollowup(unittest.TestCase):
         inventory = [None]*6
         hero = vm.unit(owner=0)
         vm.g.update(UsedSlot=defaultdict(bool), ShopRoundLocked=lambda _: False,
-                    CheckBanGroup=lambda *_: False, UnitItemInSlot=lambda _, s: inventory[s],
+                    CheckBanGroup=lambda *_: False, ShopDefensiveSetBlocked=lambda *_: False, UnitItemInSlot=lambda _, s: inventory[s],
                     GetItemTypeId=lambda it: it or 0,
                     GetItemValue=lambda _: self.fail('Ban checks must never create a pricing item'),
                     GetCraftComponentCount=lambda iid: len(recipes.get(iid, [])),

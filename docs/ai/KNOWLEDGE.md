@@ -209,10 +209,12 @@ TestUnit_FastStartReady counts active humans plus each test hero once, using
 current coordinates in gg_rct_Go. Test owners already have Hero[] entries;
 counting both double-counts the RightArrow ally and blocks fast start. Native
 shared vision follows both test heroes for their controller; sight radius1800.
-Saber F uses permanent Channel pair A02C/A115, explicit player availability and
-AHUI swap metadata, no swap timer. Off2.5% current MP free; on15% with equal raw
-MP cost per attack. Initialize first grant to clear stale replacement state.
-See RESUME CP62 and `_build/hero-refinement-20261018/publication.json`.
+Saber F uses permanent buttons A02C/A115, player ability availability and the
+AHUI swap key. G uses the same slot mechanism with two distinct Channel orders
+(A19S/A19T). Hidden A02F retains its ranks and passive cooldown. AHUI resolves
+both buttons to that timer, so toggling stays available during cooldown and
+cannot reset it. G starts enabled. Turning it off clears the ready sword charge
+and disables both its attack and Q proc. Original F integration: RESUME CP62 and `_build/hero-refinement-20261018/publication.json`.
 
 CP64 supersedes CP63's added attack-type icon: it is removed from the HUD and
 the original number inset.0145 restored. WUI_AttackDamageColor reads live weapon0
@@ -385,6 +387,13 @@ updates cancel any previous WUI_HeroDuration clock for the same key. Caption
 geometry changes only when its text changes. Keep SIMPLEFRAME buff/charge badges
 and Erza Second Origin's non-bar card outside this normal FRAME meter API.
 
+Frieren R records the summon rank on the unit. Mirrored spell damage reads
+that rank through FrierenSummonDamageFactor, including the clone contribution
+for the combined TW orb and merged T2. Native attack scaling keeps the previous
+factors. The illusion's damage taken is owned by A0GS Iilw at each rank. TW uses
+a per-target next-hit time and applies the repeat multiplier only after the
+first hit. Native TW cast range and its range preview both use 1600.
+
 Frieren T's clone used to run player-wide ability-slot cleanup when it expired,
 so the real hero lost T2/TF/W2 before her independent timer ended. Only the real
 hero's instance (b = FrierenCloneCheck(c)) may restore those player-wide slots.
@@ -400,6 +409,10 @@ the cloned copy from Systems1.FixHeroPas.
 Sukuna's shared location is chosen once at Time_Sukuna-15, cached for the public
 15s minimap warning, and reused by SukunaEnd_Start. Reset the cache at round start;
 direct summons without warning prepare it on demand. Do not reroll at summon.
+The cached point is the center of the shrine model, warning effect, damaging
+zone and minimap ring. The casting dummy stands 350 units ahead of that point.
+The domain effects always use the cached coordinates, including if pathing
+displaces the dummy.
 CP38 production checks: tools/test_hero_progress.py and the UI runner. These are
 script/native-mock checks; visual placement and Warcraft pause behavior still
 require engine acceptance.
@@ -1166,6 +1179,14 @@ only packed script/editor/object entries, silently omitting newly staged icons.
 Button Manager Clear supports opening an image on its command line; AutoBorder,
 AndSave and AutoCreateDis in a private settings copy generate paired BLP icons
 without UI automation or changes to the user's installed settings.
+
+The MAIN icon refresh (2026-11-19) exports stock Disabled directly with
+BorderType=5, AutoBorder=1, AndSave=1 and AutoCreateDis=0. It uses unframed art
+when available or crops the frame from the matching BTN before exporting.
+Button Manager Clear produces the dark passive edge and preserves subdued
+color. Keep the Disabled variants under assets/ReplaceableTextures/
+CommandButtonsDisabled so the normal MAIN build can reinstall them. When
+replacing a Disabled BLP in a release packet, update its manifest checksum.
 
 Verification: test_frostnova.py executes production state methods; existing
 hero-transfer, TEST-profile/workflow, trigger-sync and hero-progress suites pass.
@@ -1967,6 +1988,18 @@ snapshots were updated after backup. Evidence:
 visuals still need Warcraft verification; the game was not launched.
 
 
+### Envy and Wrath Sin damage against shields
+
+Envy and Wrath share a non-stacking 30% bonus against finite absorb capacity.
+Apply it only inside the shield branches in Systems1 and DmgSys. Mera stores
+the multiplied amount consumed and forwards ordinary damage minus the
+absorbed amount divided by the factor. Erza's mana shield and the fixed
+Ainz W and Sea God Shield reductions use the same conversion. Full blocks
+have no capacity to multiply. Wrath's B01R returns full damage from LustSin
+before it can spend a Last Sin charge and bypasses the finite reductions.
+Only active Wrath retains its survival bypass. Test the contract with
+tools/test_sin_shields.py.
+
 ### Item reactions, recipes and input follow-up (2026-10-29)
 
 Inverted Spear of Heaven (2026-10-30): I074 / active A161 / curse A162 /
@@ -2493,6 +2526,13 @@ with the T2 cancel A06E. At four stacks the added button is ranked, enabled and
 unhidden; AHUI explicitly prioritizes it over still-live service aura candidates.
 InoriAttackArt updates the native attack interval too: crystal1.8/base2.0, because
 BlzSetUnitSkin alone does not apply the skin object's weapon gameplay values.
+The selected HUD reads weapon 0 via BlzGetUnitAttackCooldown, matching the setter.
+GetAS reads Isx1 only on the AIsx/AIs2 templates and their MAIN copies. It does
+not treat Quincy Cross's A0BY cooldown carrier or other unrelated abilities as
+bonus attack speed. Keep the rawcode list in sync when staging new Isx1 objects.
+With 107 total agility and no other attack-speed effects, the projected
+intervals are 1.14s with the gun and 1.03s with the crystal (+74.9% in both).
+Timed native attack intervals and other native buffs still require engine QA.
 S cancellation latches are driven by active spell flags without a raw type gate;
 both key-down and key-up are registered, with idempotent writes. No stop order is
 required from a paused native command card to end the timed spell.
@@ -2605,7 +2645,126 @@ after all changes, without launching the game.
 После перепаковки или очистки импортов проверяй в MPQ оба столбца вместе и
 сравнивай байты таблицы и всех семи текстур с сохранёнными ассетами.
 
+Инвентарный аудит выполняет tools/find_unused_assets.py. war3map.imp служит
+индексом и не считается ссылкой. Корни включают поля юнитов, баффов,
+способностей и их skin-файлы, код, таблицы, описания звуков и интерфейс.
+Зависимости моделей читаются рекурсивно, включая MDX TEXS. Сохраняются
+штатные подмены путей, семейства динамических имён и текстуры из LightningData
+даже при записи имени без расширения. Озвучки не входят в список удаления.
+
+У TEST Нахиды своя таблица `assets/NahidaTest/Splats/LightningData.slk`.
+`tools/build_nahida_w.py` добавляет `NHW1` в таблицу из сохранённой TEST-карты,
+сохраняя её прежние строки. Для W нужны этот путь в MPQ и BLP нити из
+`assets/NahidaTest/war3mapImported`. Обычная сборка TEST сохраняет существующие
+импорты, поэтому при замене ресурсов надо сверять таблицу, текстуру и вызов
+`AddLightningEx("NHW1", ...)` в готовом архиве.
+
+В TEST Нахиды `MouseOn` и `MouseOff` включают и выключают ввод на время W.
+Профильный `Systems/MouseMove.j` создаёт выключенные триггеры при загрузке
+и подписывает их на движение мыши. С регистрацией через 5 секунд первый каст
+успевал вызвать `MouseOn` до создания триггера. `EffectSpawn3(..., -90)`
+укладывает модель линии W из YZ в XY. Линия направлена по +X и заканчивается
+на 1200. Рамка `W_Cast` сделана в XY с корневыми костями без billboard,
+поэтому тот же поворот ставит её вертикально. Отбор идёт на
+375 в каждую сторону от оси при масштабе 1. В MAIN W читает дальность из
+A18D (1350–1950) и делит её на длину модели 1200. Этим коэффициентом
+масштабируются полуширина отбора, линия и прицел.
+
+Akasha Link делит окончательный урон в `EVENT_PLAYER_UNIT_DAMAGED`. Профильный
+`DmgSys.j` пропускает обработку второй половины, помеченной
+`NahidaE_TransferSource`. Она сохраняет атакующего и может активировать G.
+Spell lifesteal начисляется участникам связи по половине указанного процента.
+MAIN ставит лечение в очередь после расчёта итогового урона в DmgSys, используя
+его классификацию попадания. Обычные и имитированные атаки не запускают лечение.
+Akasha Link держится на двух нативных баффах из TEST-профиля Нахиды. Вне её
+активного Shrine of Maya снятие одного баффа завершает связь и очищает эффекты
+обоих участников. Когда оба стоят в храме, UpdateAkasha повторно накладывает
+снятые баффы до исходного срока связи. Урон, реакции и таймер используют ту же
+проверку. У Samsara модель крепится к overhead через объект дебаффа. Снятие
+B084 сразу прекращает снижение урона на любом уровне Нахиды. Тик удаляет
+состояние цели и наземный эффект после очищения, смерти цели или истечения
+срока. BuffClear и DebuffClear подключают эти объекты, когда включена
+библиотека NahidaSpells.
+Эти пути проверяются в упакованных J/WCT TEST и отдельно в движке.
+
+MAIN DebuffClear также снимает Дендро, Горение, Катализ и метки W Нахиды
+вне действия правила храма. ErzaClearDebuffState сбрасывает ожидающие
+элементальные метки, отменяет старые тики и снимает скриптовые метки Deepwood,
+Irminsul Branch и Seed of Skandha без сброса их кулдаунов. Старые таймеры
+удаляют свои визуальные эффекты на ближайшем тике. Ядро Блума уже создано как
+отдельный юнит и продолжает действовать. Altair Erased, Heaven Severed и другие
+явно неснимаемые эффекты сохраняют свои правила.
+
+2026-11-19, MAIN: в очереди Akasha был сброс источника в 0 прямо перед
+UnitDamageTarget. Из-за этого перенос обходил фильтр NahidaE_TransferSource
+и повторно входил в общий обработчик урона. Теперь очередь выставляет
+NahidaE_TransferSource и восстанавливает прежний источник после обработки.
+Регрессия в test_dendro_shop_items.py вызывает фактический фильтр DmgSys
+во время переноса и проверяет, что обычный урон по-прежнему обрабатывается.
+В исполняемом скрипте сыгранной 0.36_1 ещё был сброс в 0. В STABLE от 19.11
+маркер установлен. Причина зависания матча в движке пока не подтверждена.
+Журнал Windows фиксирует зависание Warcraft в 02:02:04. Следующий процесс
+запущен в 02:02:28, а в 03:17:06 завершился ACCESS_VIOLATION при чтении
+нулевого адреса. В аварийном реплее второй сессии приказ earthquake (Altair T)
+был за 7.6 с до конца, а rejuvination (Nahida E) отсутствовал.
+Отчёт не содержит JASS-стека. Связь раннего зависания с E и конкретный
+вызов движка, вызвавший вылет, не подтверждены.
+
+Повторное зависание 19.11 в 13:44 записано на 0.36a. Код сыгранной
+карты соответствует MAIN с уже установленным маркером переноса. Последний
+приказ E есть примерно за 16 с до конца сохранённой части реплея. Реплей
+фиксирует приказы и не определяет точный вызов движка, на котором игра встала.
+
+MAIN теперь выполняет перенос и вампиризм Akasha через ограниченную очередь
+в тике героя 0.03 с. Деление исходного удара происходит только при принятом
+переносе. Перенос сохраняет атакующего и маркер -116, а хук G по-прежнему
+может предотвратить смертельный удар. При обработке очереди новые переносы и
+вампиризм E запрещены, включая урон от проклятого лечения. Боевые проверки
+связи только читают состояние. Повторное наложение и снятие баффов выполняет
+тик героя. Compassion F запускает КД и лечит на том же тике после реакции.
+A18H сохраняет нулевой запас трупов и получает интервал adur = 1.0, как у
+других Aexh в MAIN. У 0.36a этот интервал был равен нулю.
+test_dendro_shop_items.py проверяет удары в обе стороны, переполнение, вызов
+из проклятого лечения, баффы связи и отложенное восстановление F. Повторный
+матч нужен для проверки зависания в Warcraft.
+
+Текущий контракт MAIN от 20.11. Akasha даёт Dendro от имени Нахиды,
+когда связанный союзник наносит врагу больше 100 урона одним попаданием
+после щитов и модификаторов. В очередь тика героя попадает только вампиризм
+заклинаний, по половине указанного процента каждому из участников.
+Обе стороны должны сохранять B085, включая храм T. Потеря любого баффа сразу
+отключает срабатывания, а тик снимает второй бафф и эффекты. Предыдущий
+перенос входящего урона удалён из DmgSys. В test_dendro_shop_items.py
+проверяются порог, очередь лечения, повторный вход от проклятого лечения
+и снятие баффов. Поведение в Warcraft требует проверки в игре.
+
+W синхронизирует расчёт длины линии с Birth модели wos_NahidaW_Line.mdx.
+Локальная ось Z модели растёт от 0,001 до 1 за первые 0,45 с каста.
+MAIN ставит готовую модель из assets/effects/war3mapImported через
+install_project_assets.py, генератор геометрии находится в tools/build_nahida_w.py.
+
+Прямой маршрут Nahida в AAADest. ErzaApplyElement проверяет Akasha перед
+реакцией и вызывает обработку Tri-Karma и Compassion после успешного
+наложения. ErzaReactionMult читает состояние Shrine напрямую. Общие функции
+связи и меток определены в AAADest: ссылки на методы из более поздней
+библиотеки vJASS генерировали бы переходы через TriggerEvaluate.
+
+Копии W с 35 уровня хранят применение и цель в очереди до тика героя.
+Флаг canReplicate передаётся в вызове и запрещает копиям, импульсу W и
+массовому Dendro T повторно добавлять копии. Реакция исходной цели остаётся
+доступна вызывающему коду сразу. В MAIN и TEST удалены Nahida_ElementHook,
+ErzaHook_Replicated и отладочные команды Nahida_OnChat. TEST сохраняет
+скриптовый ICD Compassion. MAIN сохраняет КД нативной способности.
+Регрессии проверяют очередь копий, порог 35, Akasha и Compassion.
+
 ## Portal self-entry and Prison Realm healing
+
+Altair T closes and relocates while its portal is still growing. The old shared
+scale and fade-in jobs could then update an effect after the fade-out destroyed
+it. Growth and fade-in now run on Altair's existing T tick. FadeGates stops
+growth and hands the effects off once, at their current opacity. A T2 replacement
+starts its own growth. The early G, T2, death and expiry cases are covered by
+test_altair_portal_lifetime.py. Warcraft runtime behavior remains unverified.
 
 CastCheck calculates Altair's R and T cooldowns on the opening cast and stores
 them on the active spell. R starts that cooldown on the volley or when the
@@ -2620,6 +2779,12 @@ must defer to `CanEnter` for the self-entry toggle. An unconditional exclusion
 of the caster from that pulse leaves her without the marker required to start
 and continue the pull. Allied units and the caster share the same pull path.
 
+The portal checks spell eligibility, native invulnerability and GearCCProtected
+both on admission and on every pull tick. MoveUnit already refuses movement
+under GearCCProtected. Without the portal check, the countdown kept running
+and SetUnitPosition could still teleport the protected unit into the realm.
+Dropping the pull releases its slot and leaves active buffs to expire normally.
+
 Kenjaku F owns A05Y for the duration of imprisonment. Both shared HP restore
 functions check that marker before healing. The prison tick offsets positive
 native HP regen, accounts for changes to gear and buffs, and rolls back HP
@@ -2627,3 +2792,243 @@ gains above the previous tick's ceiling. On release, including early cleanup,
 it removes the marker and restores its own regen offset. A05Y is a unit
 ability, so normal buff removal cannot end the healing block. The F icon on
 the prisoner's HUD shows the duration. Engine timing requires an in-game check.
+
+
+## Dendro shop items and Nahida HUD (2026-11-18)
+
+The shop and pickup event share ShopInventoryConflictClass. Fire, Water and
+Lightning active groups use the generated policy. The four on-hit elemental
+triggers share a separate group across both tiers. Sogyo is its own upgrade
+pair. Shop validation accounts for slots the recipe consumes. Ground pickup
+keeps the earliest slot and sells later family conflicts at the existing
+family sale value. Exact duplicates retain the normal duplicate rule.
+
+MAIN damage dispatch (2026-11-19): both the element hook and DmgSys queue
+one Tri-Karma pulse per Nahida, with the existing cooldown taken at admission.
+The hero tick runs the pulse outside damage dispatch. The pending flag remains
+set until the pulse returns. Bloom overflow queues the oldest core on the
+existing core timer and keeps a pending Burgeon/Hyperbloom. Cores created inside
+a timer pass are resolved the next pass. ItemDamageCanProc covers the whole
+elemental source range (-101 through -115), including Burning and Bloom.
+The Dendro and item-proc tests exercise the queues and filter. These changes
+remove nested damage paths; the reported second-round hang remains an engine check.
+
+Dendro item marks are keyed by target and owner. Element procs use the
+incoming element after resolution accepts it. Bloom adds Flower damage to
+the core before the burst. Burgeon and Hyperbloom credit the chosen reaction
+source even when an ally created the core. Deepwood and Flower use the same
+Dendro lifetime for the 15-point magic resistance reduction and quadruple Dendro (60%)
+restoration/regeneration cut. A reaction consumes both. Wisdom uses the common resistance calculation for combat and the HUD.
+Each accepted elemental application or reaction grants a stack once per
+resolution to the holder and the nearest allied hero. Reaction-only mana
+restoration uses its own three-second cooldown. The five-second stack
+window is shown by native buff B087 with no attached model. Seed uses final damage, starts
+its per-target cooldown when a different allied player consumes the mark, and
+excludes Seed bonus damage from triggering Seed. Irminsul Memory arms below
+20% before checking whether that same hit is lethal. The eligible lethal hit
+consumes the three-second window and restores 15% max HP and MP once. Survival
+piercing keeps its existing precedence.
+Hiraishin-based item art is built by build_item_buff_marks.py and installed
+through assets/effects. Every native or scripted item mark has its own alpha
+cutout in assets/item_buff_textures, matched to its shop icon. The shared
+billboard is scaled 2.55x from the original Hiraishin model and raised by
+200 model units. Philosopher's Stone has another 15% reduction and 100-unit
+rise. Core Drill, Mera Mera and Kurikara keep their original gameplay and lose
+only the Hiraishin-based mark. Scripted marks attach at overhead and end with
+their tracked states.
+
+MAIN signs use the existing Pyro art and the Hydro, Electro and Dendro glyphs
+from the Nahida resources. build_element_signs.py packages 256x256 application
+textures and wide 512x256 reaction textures. Single signs retain the legacy
+emitters at 55% of the original rate. Reactions use a separate billboard with a
+fully visible Stand sequence and show both elements and a plus for 1.4 seconds.
+The shared overhead slot replaces the lone element with the resolved reaction.
+Only a different reaction can replace that display before it expires. Sign
+dispatch follows elemental resolution and is independent of dummy-cast success.
+
+MAIN Crocodile and Nahida use Frostnova's selection sphere (center 0/0/125,
+radius 135) as a root-level shape. Each sequence uses the shape's projected
+bounds, -135 to +135 on both X and Y, as a fallback for selection. Nahida sets
+maximum extent Z to 350 in SEQS and MODL for her HP bar.
+align_hero_model_bounds.py writes the two models under assets/optimized so
+MAIN builds restore these imports after a World Editor save. Verify selection
+and the height of the health bar in Warcraft after editing either model.
+Dendro shop objects and icon crops are staged by stage_dendro_items.py and
+build_dendro_item_icons.py. Game Info groups basic elements on page 1,
+all six element combos on page 2, and Dendro cores on page 3. Destructible
+decor and round-end damage still refresh on round start (pages 4 and 5).
+MAIN balance uses 15% Dendro restoration and regeneration cut, 5-second
+Burning, 10% physical and magic hero damage from Quicken, and 18% Steam
+physical vulnerability. Burgeon multiplies stored core damage by 1.25.
+Akasha Terminal includes the holder’s reactions and restores once on a
+self-trigger. The holder and triggering ally each restore HP and mana equal to
+the holder's main stat. Raiden W applies Lightning at level 35 through the shared
+damage path for W, TW and both TTW strikes. W and elemental damage cannot
+trigger another Eye of Judgment strike. Thunder Step updates its native range
+and cooldown through LvlUpCheck using the same 12/25/35 thresholds as G.
+Only enemy targets receive its slow and follow-up attack order.
+
+Kairoseki calls both the native dispel and BuffClear, which also clears
+Will of D.'s deadline. The item clears the Naofumi shield flag as soon
+as it strips B005 so the active block ends in the same call. Both
+Kairoseki versions bypass scripted debuff immunity. Evolved strips new
+buffs for 4 seconds. Turbo Neko and its Evolved version skip the scripted
+immunity check on allies at admission and throughout the lift. Allied
+steering still uses the wall and arena checks shared with MoveUnit3.
+
+С 20.11 цикл Turbo Neko Evolved зависит от B07A на любой цели. Внешнее
+очищение или снятие положительных баффов убирает B07A. Периодическое
+самоочищение союзного циклона сохраняет его собственный бафф. Для Cinder
+Fang, Nichirin и True Zangetsu состояние хранит исходный срок действия
+отдельно от нативного баффа. Общий тик восстанавливает значок после
+очищения без продления эффекта.
+
+Во втором патче 20.11 Kairoseki помечает получателя на +25% входящего
+урона. Оба нативных актива допускают invulnerable. Каст выставляет флаг
+остановки для обычного и Evolved Turbo Neko до применения нативного B05C.
+Тик снимает паузу, высоту и неуязвимость циклона без финального очищения,
+чтобы обычный Turbo Neko не снял только что наложенный Kairoseki.
+Samehada использует абсолютный срок общего КД 0,50 с на владельце. Урон,
+лечение и обмен маной идут от одного разрешённого попадания. Повторный
+удар Lostvayne и Dark Repulser запланирован с задержкой 0,51 с.
+
+Группы Object Editor задаются в нативных данных, даже если редактируемый
+JSON скрывает значение по умолчанию. У команд Q/W/E/R/T/F/G Нахиды раса
+orc и aher=1, editor name Gacha - Nahida - <клавиша>. Служебные способности
+A190/A191/A192 остаются командами дамми, их баффы B084–B086 относятся к
+орочьим баффам со своими подписями. Night Elf Dendro и категории
+предметов сохраняются независимо от происхождения героя.
+
+Nahida F uses Patriot G's Aexh cooldown scheme with zero corpses, empty native
+art fields and the same BTN asset paths. Both App settings exports derive
+G,<F>,<G> from the native hotkey grid and preserve camera and shop settings.
+The App preserves bit 16 in U (stock pause display) when saving other UI options.
+MAIN reads WOS2S1 through its ordered chunk reader, with a fallback for the
+App's single AIcy carrier. Sync applies G per owner and the HUD uses it for
+F/G labels on both native and custom slots. Save Keys preserves this record.
+Native command input remains owned by Warcraft. Nahida's F/G object titles
+omit literal key suffixes because Warcraft appends the effective native key.
+
+
+### Shop focus, Bloom timing and healing credit (2026-11-18)
+
+As of 2026-11-19 MAIN contains neither the former desync probe nor the
+chat-triggered performance sampler. There is no diagnostic match timer,
+leave listener, whole-map sampler or log writer. The career carrier
+mutation test and the native clock-tooltip experiment were also removed.
+`-saveinfo` displays cached load status without loading or probing carriers.
+Shop clicks retain the native enable cycle for controls
+that needed it and omit the cursor warp. Closing or switching away releases
+the search and VIP edit boxes. Name formatting stays on the rendering path;
+the save identity and build filename keys retain their existing format.
+Shop prices use a synchronized rawcode-keyed cache that also keeps zero
+prices. The key-capture pulse uses the existing shared dock tick, with only
+the active slot painted locally. Multiplayer and Alt+Tab require game testing.
+
+Bloom's spawn deadline is per reaction target. The first ordinary core hit
+sets a game-clock deadline of 0.20 seconds and later hits do not extend it.
+Burgeon and Hyperbloom take priority at the next core tick. Dreams of Wisdom
+writes live stacks into inventory charges and clears them at expiry or death.
+Dreams of Wisdom and Irminsul Memory each use a distinct first item ability
+for their native cooldown display. Deepwood reduction spends existing magic
+resistance and never creates vulnerability by itself. Deepwood and Flower also
+share a 0.55 restoration multiplier across direct HP/MP healing and passive
+regeneration. The direct HP setters apply it only to positive amounts.
+
+F2 Heal separates Holy Grail, Dark Holy Grail, Compassion Illuminated and
+Frozen Heart from the existing generic heal count. Aura ticks credit the
+nearest eligible Grail holder, with Dark Holy Grail taking priority in overlap.
+Nahida Q checks life after damage before applying Dendro or root. Nahida F
+credits Nahida even when a teammate starts the reaction. It uses Sukuna's
+Finger's shared active check and damage conversion, including the scripted
+curse deadline while the native buff is absent. Blocked HP is capped by
+missing life and earns no heal credit. Frozen
+Heart counts its decoration heal. The source totals follow the same clear,
+load and final-screen rules as the Heal column, with fractional HP carried
+forward for each source. The tooltip uses native hover ownership and its
+frames are allocated during synchronized scoreboard bootstrap.
+
+### F2 healing hover freeze (2026-11-19)
+
+The match was reported to freeze for all players when the HEAL breakdown
+tooltip appeared. The hotfix removes the healing hover hitbox and native
+tooltip binding in both scoreboard layouts. F2 still shows healing totals,
+and clearing/loading the figures still updates per-source healing counters.
+The engine-level cause has not been isolated. Verify any replacement tooltip
+in a multiplayer match before re-enabling healing hover.
+
+### Mahoraga W2/G leap handoff (2026-11-19)
+
+W2 and G offer the same E3 leap with one shared cooldown. Its duration comes
+from the cast variant (A0CJ 21 sec, A16B 6 sec). When the other variant is
+offered, it takes over the remaining native cooldown. The active E swap owns
+the pending target. A successful E3 cast
+consumes that target and owns its movement until release. W2 cleanup may
+clear only its own pending target and stops moving a target captured by E3.
+G offers E3 after its recoil so the two movement loops cannot overlap in
+the G-to-E3 sequence. Check hit eligibility before damage: a reaction can add
+`Avul` before the E3 offer, which only requires the target to be alive and out
+of Prison Realm. Starting the leap still checks `SpellBool`. The offer hides
+both competing E variants, and a pending leap takes priority over E2 from E
+cleanup until cast or expiry. `test_hero_balance_followup.py` exercises both
+variants through the shared swap timer. E3 uses E1's ascent speed because G
+can leave its victim at ground height.
+
+### MAIN alliance cursor targeting (2026-11-20)
+
+MAIN installs `assets/UI/Cursor/HumanCursor.mdx` via the UI asset installer and
+sets `CustomSkin.Cursor` to the same path. Warcraft selects `Target` for ground
+aiming and `TargetSelect` for unit aiming. Omitting those sequences left the
+normal arrow visible during spell targeting. The model toggles the arrow and
+reticle geosets by sequence, centers the reticle at the click hotspot and
+disables gold ribbon emission while aiming. Keep the separate `PlacementCursor`
+texture for the ground area indicator. See the
+[retail cursor mode trace](https://corepunch.github.io/open-realm/games/warcraft-3/cursor-rendering/#animation-and-mode-state).
+
+The November 22 textures give the arrow a pale outline, charcoal face and
+turquoise chevrons. The targeting reticle uses red with a dark border and
+extends farther within the same texture. The separate PlacementCursor uses a
+strong red perimeter and a mostly transparent centre. Keep the ring aligned
+to the texture edge so its visible rim indicates the native area. The MAIN
+installer copies the existing BLP paths. The cursor model and click hotspot
+are unchanged. Native appearance still needs an in-game check.
+
+The animated arrow uses a second geoset with a stepped TXAN shimmer atlas and
+one small world-space PRE2 spark emitter at the ribbon pivot. Both are hidden
+for Target, TargetSelect and InvalidTarget. The original arrow and reticle
+geosets, and the ribbon emitter and texture, are preserved. The two FX textures
+are registered by `install_wos_ui_assets.py` with the existing cursor imports.
+In-game particle rendering still needs a check on the intended graphics mode.
+
+### Projectile coordinates and the 0.36e_1 desync (2026-11-20)
+
+Natsu E and Brandish Q used the local special-effect X/Y for vision, destructible
+damage and enemy enumeration. Their cast instances now advance shared X/Y from
+the original spawn point and drive the visuals from that position. Natsu keeps
+the Arena/Cage boundary check and the same flight ticks in both forms. Brandish
+still travels without that boundary check. Effect height stays visual.
+
+The local 0.36e_1 desync report records turn 57706. At that turn the replay shows
+Starrk's smart order targeting Brandish. Natsu's R order against Alter Saber was
+1.286 seconds earlier. The played script contains both local coordinate reads.
+This evidence does not identify the first divergent operation. A two-client test
+is needed to determine whether the reported disconnect still occurs.
+
+### Hero click dispatch and native handle reads (2026-11-20)
+
+The follow-up covers both native selection and target orders. The local
+selection list moved to GearSystems2 and is shared by the local HUD, camera
+follow, allied command card and return-to-hero logic. The three previous
+GroupEnumUnitsSelected calls are gone. The events no longer schedule a
+UniversalTooltips timer. The HUD samples attack speed on its shared clock, and
+the range ring reads the shared tooltip range cache without requesting native
+ability handles locally.
+
+The dispatch audit now parses indented compiled functions and checks the
+selection paths for implicit TriggerEvaluate, native ability-handle acquisition
+and group enumeration. The resistance preview passes test=true and skips combat
+procs. The ability-availability and disable hooks seen under damage and casting
+are shared combat paths. The attack bridge dispatches only for explicit scripted
+attack callers, currently Altair. This audit and the two-client selection mocks
+do not identify an engine divergence. The saved replay contains several mutual
+selections and target orders earlier than turn 57706.

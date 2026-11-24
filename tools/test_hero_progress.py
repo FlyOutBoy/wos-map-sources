@@ -323,14 +323,14 @@ class HeroClocks(unittest.TestCase):
 
 
 class RoundWarnings(unittest.TestCase):
-    def test_sukuna_warning_caches_exact_spawn_without_a_second_random_draw(self):
+    def test_sukuna_warning_marker_and_domain_share_the_cached_center(self):
         vm = JassState(source('Round_End/RoundEnd.j'))
-        pings, draws = [], []
+        pings, markers, draws = [], [], []
         vm.g.update(GetRandomInt=lambda a,b: draws.append((a,b)) or 4,
                     SukunaSpawnPrepared=False, SukunaSpawnX=0., SukunaSpawnY=0.,
                     GetRectCenterX=lambda _:100., GetRectCenterY=lambda _:200.,
                     gg_rct_Arena='arena', PingMinimapEx=lambda *a:pings.append(a),
-                    WOS_MiniSukunaHide=lambda:None, WOS_MiniSukunaShow=lambda *a:None)
+                    WOS_MiniSukunaHide=lambda:None, WOS_MiniSukunaShow=lambda *a:markers.append(a))
         vm.run('SukunaResetSpawn')
         vm.run('SukunaWarnSpawn')
         point = (vm.g['SukunaSpawnX'], vm.g['SukunaSpawnY'])
@@ -338,9 +338,17 @@ class RoundWarnings(unittest.TestCase):
         self.assertEqual([(0,4)],draws)
         self.assertEqual(point, pings[0][:2])
         self.assertEqual(15., pings[0][2])
-        spawn=source('Round_End/RoundEnd.j').split('public static method SukunaEnd_Start takes')[1].split('endmethod')[0]
+        self.assertEqual((*point, 5000.), markers[0])
+        round_end = source('Round_End/RoundEnd.j')
+        spawn = round_end.split('public static method SukunaEnd_Start takes')[1].split('endmethod')[0]
         self.assertIn('set x = SukunaSpawnX',spawn)
         self.assertIn('set y = SukunaSpawnY',spawn)
+        self.assertIn('WOS_MiniSukunaShow(x, y, aoe)', spawn)
+        self.assertIn('x + SUKUNA_CASTER_OFFSET * Cos(a), y + SUKUNA_CASTER_OFFSET * Sin(a)', spawn)
+        loop = round_end.split('private static method Loop_SukunaEnd takes')[1].split('endmethod')[0]
+        for model in ('wos_hakkestart.mdx', 'wos_SukunaDomain.mdx',
+                      'wos_OuterCircleRed.mdl', 'wos_SukunaDomainArea2.mdl'):
+            self.assertIn(f'{model}", x, y,', loop)
         pick=source('WOS_Start/WoS_Pick_Init.j')
         self.assertRegex(pick,r'if not TestMode and TimeMove == Time_Sukuna - 15 then\s+call SukunaWarnSpawn\(\)')
         vm.run('SukunaResetSpawn');vm.run('SukunaPrepareSpawn')

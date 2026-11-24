@@ -101,7 +101,7 @@ library BarraganSpells uses GearSystems
         integer BarraganW2_LevelGain = 15 // write here a number of level afther reaching that he would take a W2 ability after W cast
 //---------------E ability-----------------------------------------------------
         integer BarraganE_ID = 'A0B3'
-        real BarraganE_ReduceR_CD = 15
+        real BarraganE_ReduceR_CD = 12
         real BarraganE_DamageAoe = 750 // write aoe where passive would be caused each second
         integer BarraganE_IdDummy = 'h00E'
         integer BarraganE_Def_ID = 'A0B9'

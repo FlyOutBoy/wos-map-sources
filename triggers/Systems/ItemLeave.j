@@ -5,6 +5,9 @@ function Trig_ItemLeave_Actions takes nothing returns nothing
     local integer i = GetPlayerId(GetOwningPlayer(c))
     local real r
 
+    if id == DreamsOfWisdom_ID then
+        call AddMpRegen(c, 3, false)
+    endif
     if id == HashiramaCells_ID then
         call AddHpRegen(c, HashiramaCells_HpRegen, false)
     endif
@@ -38,12 +41,15 @@ function Trig_ItemLeave_Actions takes nothing returns nothing
     endif
     if id == 'I024' then
         call AddHpRegen(c, 15, false)
+        call AddMpRegen(c, 5, false)
     endif
     if id == 'I025' then
         call AddHpRegen(c, 15, false)
+        call AddMpRegen(c, 5, false)
     endif
     if id == 'I011' then
         call AddHpRegen(c, 15, false)
+        call AddMpRegen(c, 5, false)
     endif
     if id == 'I00G' then
         call AddMpRegen(c, 1, false)
@@ -130,6 +136,9 @@ function Trig_ItemLeave_Actions takes nothing returns nothing
     // Здесь нет вызова SaveSystem: предмет остаётся в метрике used до конца
     // матча, даже если его продали или выбросили. Метрика final будет получена
     // из реального инвентаря внутри SaveSystem_OnGameEndEx.
+    if id == DreamsOfWisdom_ID then
+        call SetItemCharges(ti, 0)
+    endif
     call RefreshItemCache(c)
     call RemoveAinzItemGoldCost(c, ti)
     call SaveBoolean(ItemCache, GetHandleId(c), id, false)

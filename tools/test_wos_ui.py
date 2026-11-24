@@ -11,13 +11,13 @@ from install_wos_ui_assets import install_ui, ASSET_NAMES, FRAME_RESOURCES
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_source(filename):
+def load_source(filename, extra_source=''):
     source = (ROOT / 'triggers/WOS_Start' / filename).read_text(encoding='utf-8-sig')
     # Comments include retired implementations, which are not compiled by Warcraft.
     source = re.sub(r'/\*.*?\*/', '', source, flags=re.S)
     source = source.replace('static if LIBRARY_DamageStats then','if LIBRARY_DamageStats then')
     source = source.replace('static if LIBRARY_WOSTestNativeUI then','if LIBRARY_WOSTestNativeUI then')
-    vm = JassState(source)
+    vm = JassState(source + '\n' + extra_source)
     vm.g.setdefault('CondArena', 0)
     vm.g.setdefault('LIBRARY_DamageStats', False)
     vm.g.setdefault('LIBRARY_WOSTestNativeUI', False)

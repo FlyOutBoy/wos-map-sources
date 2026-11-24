@@ -123,10 +123,10 @@ library KiritoSpells uses GearSystems
         real KiritoR_DamageAgiBase = 1.2 // base number x Agi damage for each strike
         real KiritoR_DamageAgiStep = 0.4 // additional number x Agi damage for each next level each strike
         real KiritoR_Damage2AgiBase = 3 // base number x Agi damage for each strike
-        real KiritoR_Damage2AgiStep = 0.3 // additional number x Agi damage for each next level each strike
+        real KiritoR_Damage2AgiStep = 0.15 // additional number x Agi damage for each next level each strike
         integer KiritoR_QuickHits = 2 // legacy: quick damage = 2 halves per attack -> now one instant hit of the same total
         integer KiritoR_QuickAttacks = 10 // attacks with an instant R hit before the final (paused, invulnerable) strike
-        real KiritoR_QuickHitDamageFactor = 0.3 // 10 hits x 0.3 = same total as the old 3 attacks x 1
+        real KiritoR_QuickHitDamageFactor = 0.25
         integer KiritoR_VoiceEvery = 2 // one voice line every N R hits (order R1, R2, R6, R7, R11+R5 as before)
         real KiritoR_PokeAgi = 0.4 // extra poke on every R attack: 0.4 x Agi physical
         real KiritoR_BlinkCD = 1.0 // R attack blinks Kirito to the target at most once per sec
@@ -156,7 +156,8 @@ library KiritoSpells uses GearSystems
         integer KiritoG2_ID = 'A0E3'
         real KiritoG_Heal = 1 // x agi
         real KiritoG_Time = 5.00 // every 5 sec heal
-        real KiritoG_CastReduce35 = 1.00 // hero level 35: each own ability cast (one R strike = one cast) -1 sec to the next heal
+        real KiritoG_CastReduce35 = 1.00 // Seconds removed from the next heal by a regular cast at level 35.
+        real KiritoG_R2CastReduce35 = 0.50 // R2 casts give half credit.
         private integer SH_KIRITO_G = StringHash("kirito g passive")
 //---------------F ability-----------------------------------------------------
         integer KiritoF_ID = 'A0DA'
@@ -1045,9 +1046,7 @@ library KiritoSpells uses GearSystems
                                 endif
                                 call DamageSource('A0D7')
                                 call dmgphysattack(c, u, dmg)
-                                if check == 1 then
-                                    call StunUnit(c, u, KiritoR_StunDuration) // first hit only
-                                endif
+                                call StunUnit(c, u, KiritoR_StunDuration)
                                 if u == td then
                                   //  call UnitAddAbility(td, 'Avul')
                                 endif
@@ -1161,9 +1160,7 @@ library KiritoSpells uses GearSystems
             call MakeSound("war3mapImported\\Hero_Kirito_R1")
         endif
         call SetUnitAnimation(c,"attack")
-        if check == 1 then
-            call StunUnit(c, td, KiritoR_StunDuration) // first hit only
-        endif
+        call StunUnit(c, td, KiritoR_StunDuration)
         call DamageSource('A0D7')
         call dmgphysattack(c, td, dmg)
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", td, "chest"))
@@ -1203,7 +1200,7 @@ library KiritoSpells uses GearSystems
             endloop
         endmethod
 
-        // One instant hit per attack while R is active (no pause, no tick); stun only on the first R hit.
+        // While R is active, each attack triggers an instant hit and stun.
         public static method KiritoR3_Start takes unit NewC, unit NewTd, real NewDmg returns nothing
             local integer atk = LoadInteger(hs, GetHandleId(GetOwningPlayer(NewC)), SH_R_ATK_COUNT)
             local real hx = GetUnitX(NewTd)
@@ -1221,9 +1218,7 @@ if SR2(NewC, NewTd) > KiritoR_BlinkDistance + 40 and IntegerCdKey(NewC, SH_KIRIT
                 call PosUnit(NewC, hx - KiritoR_BlinkDistance * Cos(ha), hy - KiritoR_BlinkDistance * Sin(ha))
                 call BlzSetUnitFacingEx(NewC, ha * bj_RADTODEG)
             endif
-            if atk == 0 then
-            endif
-                call StunUnit(NewC, NewTd, KiritoR_StunDuration) // first R hit only
+            call StunUnit(NewC, NewTd, KiritoR_StunDuration) // Each quick hit stuns.
             // voice: same order as the old 3-attack sequence, spread one line per KiritoR_VoiceEvery hits
             if ModuloInteger(atk, KiritoR_VoiceEvery) == 0 then
                 set voice = atk / KiritoR_VoiceEvery
@@ -1619,12 +1614,12 @@ if SR2(NewC, NewTd) > KiritoR_BlinkDistance + 40 and IntegerCdKey(NewC, SH_KIRIT
         endmethod
 
         // Hero level 35: each own ability cast brings the next G heal closer.
-        public static method KiritoG_CastReduce takes unit NewC returns nothing
+        public static method KiritoG_CastReduce takes unit NewC, real reduction returns nothing
             local thistype this = LoadInteger(hs, GetHandleId(NewC), SH_KIRITO_G)
             if this == 0 or c != NewC or GetHeroLevel(NewC) < 35 then
                 return
             endif
-            set r2 = RMaxBJ(PERIOD, r2 - KiritoG_CastReduce35)
+            set r2 = RMaxBJ(PERIOD, r2 - reduction)
             call BlzStartUnitAbilityCooldown(c, KiritoG_ID, r2)
         endmethod
 
@@ -1768,8 +1763,12 @@ endfunction
     function KiritoT2_Start takes unit c, real x,real y returns nothing
         call KiritoSpells_T.KiritoT2_Start( c , x,y)
     endfunction
-    function KiritoG_CastReduce takes unit c returns nothing
-        call KiritoSpells_G.KiritoG_CastReduce(c)
+    function KiritoG_CastReduce takes unit c, integer spellId returns nothing
+        if spellId == KiritoR2_ID then
+            call KiritoSpells_G.KiritoG_CastReduce(c, KiritoG_R2CastReduce35)
+        else
+            call KiritoSpells_G.KiritoG_CastReduce(c, KiritoG_CastReduce35)
+        endif
     endfunction
     function KiritoPas takes unit c returns nothing
         if LoadInteger(hs, GetHandleId(c), SH_PASSIVE_ACTIVE) == 0 then

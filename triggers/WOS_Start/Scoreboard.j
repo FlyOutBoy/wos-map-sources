@@ -1798,6 +1798,7 @@ private function WOS_STATS_OnData takes nothing returns nothing
         set PlayerDamagePhys[id] = 0
         set PlayerDamageMag[id] = 0
         set PlayerHeal[id] = 0
+        call RestoreHealSourceStats(id, false)
     else
         static if LIBRARY_DamageStats then
             static if DAMAGE_STATS_ENABLED then
@@ -1809,6 +1810,7 @@ private function WOS_STATS_OnData takes nothing returns nothing
         set PlayerDamagePhys[id] = PlayerDamagePhysAll[id]
         set PlayerDamageMag[id] = PlayerDamageMagAll[id]
         set PlayerHeal[id] = PlayerHealAll[id]
+        call RestoreHealSourceStats(id, true)
     endif
     call WOS_STATS_Snapshot()
     if GetLocalPlayer() == whichPlayer then

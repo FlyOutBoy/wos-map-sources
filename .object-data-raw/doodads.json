@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3d",
-  "source_sha256": "5c4a7cde60d8fc26d9265bf8d3898bcbf9a51f18cd18de4f488601cdb7dc5ac8",
+  "source_sha256": "5ccaafcc34a1d8f20634dc2e2862b38dd7510e960f70709d3168b29cc3ffb5cf",
   "kind": "doodads",
   "record_mode": "variation",
   "format_version": 3,
@@ -11370,10 +11370,10 @@
           "variation": 0,
           "data_pointer": 0,
           "data": {
-            "value": "war3mapImported\\wos_ggap1.mdl",
-            "_original_value": "war3mapImported\\wos_ggap1.mdl",
+            "value": "war3mapImported\\wos_BillboardLoad.mdx",
+            "_original_value": "war3mapImported\\wos_BillboardLoad.mdx",
             "_encoding": "utf-8",
-            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19nZ2FwMS5tZGw="
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19CaWxsYm9hcmRMb2FkLm1keA=="
           },
           "sanity_check": {
             "text": "",
@@ -11410,12 +11410,12 @@
           "variation": 0,
           "data_pointer": 0,
           "data": {
-            "value": "TRIGSTR_4120",
-            "_original_value": "TRIGSTR_4120",
+            "value": "TRIGSTR_1467",
+            "_original_value": "TRIGSTR_1467",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl80MTIw",
-            "resolved_value": "БИЛБОРД ТУРНИР",
-            "_original_resolved_value": "БИЛБОРД ТУРНИР"
+            "_raw_base64": "VFJJR1NUUl8xNDY3",
+            "resolved_value": "WOS2 Billboard - Loading Art",
+            "_original_resolved_value": "WOS2 Billboard - Loading Art"
           },
           "sanity_check": {
             "text": "",
@@ -11537,7 +11537,7 @@
           }
         }
       ],
-      "display_name": "БИЛБОРД ТУРНИР"
+      "display_name": "WOS2 Billboard - Loading Art"
     },
     {
       "old_id": {
@@ -12171,6 +12171,217 @@
         }
       ],
       "display_name": "КЕЙДЖ 3"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D01U",
+        "hex": "44303155"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "dmis",
+            "hex": "646D6973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dfil",
+            "hex": "6466696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "war3mapImported\\wos_BillboardDonators.mdx",
+            "_original_value": "war3mapImported\\wos_BillboardDonators.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19CaWxsYm9hcmREb25hdG9ycy5tZHg="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dptx",
+            "hex": "64707478"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dnam",
+            "hex": "646E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "TRIGSTR_1700",
+            "_original_value": "TRIGSTR_1700",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xNzAw",
+            "resolved_value": "WOS2 Billboard - Top Donators",
+            "_original_resolved_value": "WOS2 Billboard - Top Donators"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsmm",
+            "hex": "64736D6D"
+          },
+          "field_name": "",
+          "type": "int",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ddes",
+            "hex": "64646573"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 6.0,
+            "_original_value": 6.0,
+            "_raw_hex": "0000C040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsnd",
+            "hex": "64736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dcat",
+            "hex": "64636174"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "O",
+            "_original_value": "O",
+            "_encoding": "utf-8",
+            "_raw_base64": "Tw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dvis",
+            "hex": "64766973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsel",
+            "hex": "6473656C"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "WOS2 Billboard - Top Donators"
     }
   ]
 }

@@ -87,6 +87,31 @@ class HeroTimingWave(unittest.TestCase):
   vm.g.update(AlterSaberW_ID='w',AlterSaberW2_ID='rw',BlzGetUnitAbilityCooldownRemaining=lambda u,a:cd[a],BlzStartUnitAbilityCooldown=lambda u,a,v:cd.update({a:v}))
   vm.run('AlterSaber_ShareWCooldown',(c,));self.assertEqual({'w':8.,'rw':8.},cd)
   cd.update(w=0.,rw=4.);vm.run('AlterSaber_ShareWCooldown',(c,));self.assertEqual({'w':4.,'rw':4.},cd)
+ def test_raiden_f_has_cumulative_level_bonuses_and_a_safe_ally_blink(self):
+  text=src('Heroes/Raiden.j')
+  vm=JassState(fn(src('Systems/Systems1.j'),'GetLevelPas3Check')+'\n'+
+   '\n'.join(fn(text,n) for n in ('RaidenF_UpdateAbility','RaidenF_Start')))
+  c,ally,enemy=vm.unit(owner=0),vm.unit(owner=0),vm.unit(owner=5)
+  ranges,cds,moves,slows,orders=[],[],[],[],[]
+  vm.g.update(RaidenF_ID=1,RaidenF_BaseCooldown=20.,RaidenF_CooldownPerTier=4.,
+   RaidenF_BaseRange=550.,RaidenF_RangePerTier=100.,RaidenF_Slow=20,RaidenF_SlowDuration=3,
+   BlzGetUnitAbility=lambda *_:'f',BlzSetAbilityRealLevelField=lambda *a:ranges.append(a[3]),
+   BlzSetUnitAbilityCooldown=lambda *a:cds.append(a[3]),Raiden_F_Dummy='unlock',
+   RemoveUnit=lambda *_:None,GAngle=lambda *_:0.,EffectSpawn=lambda *_:None,
+   DestroyEffect=lambda *_:None,BlinkEff=lambda *_:None,ColorEffDummy3=lambda *_:None,
+   SetUnitPosition=lambda *args:moves.append(args),BlzSetUnitFacingEx=lambda *_:None,
+   IssueTargetOrder=lambda *args:orders.append(args),BlinkEff2=lambda *_:None,
+   SlowUnit=lambda *args:slows.append(args))
+  for level in (1,11,12,24,25,34,35,46):
+   c.hero_level=level
+   vm.run('RaidenF_UpdateAbility',(c,))
+  self.assertEqual([550.,550.,650.,650.,750.,750.,850.,850.],ranges)
+  self.assertEqual([20.,20.,16.,16.,12.,12.,8.,8.],cds)
+  vm.run('RaidenF_Start',(c,ally))
+  self.assertEqual(1,len(moves));self.assertEqual([],slows);self.assertEqual([],orders)
+  vm.run('RaidenF_Start',(c,enemy))
+  self.assertEqual(2,len(moves));self.assertEqual([(c,enemy,20,3)],slows)
+  self.assertEqual([(c,'attack',enemy)],orders)
  def test_raiden_aimed_and_arena_lightning_share_target_deadline(self):
   text=src('Heroes/Raiden.j');guards=re.findall(r'if TimerGetElapsed\(HealRegenClock\) >= LoadReal\(RaidenTTWHits, this, GetHandleId\(u\)\) then.*?endif',text,re.S)
   self.assertEqual(2,len(guards));code='\n'.join('function Hit'+str(i)+' takes unit c, unit u, integer instance, real dmg, real dmg_arena returns nothing\n'+g.replace('this','instance')+'\nendfunction' for i,g in enumerate(guards))
@@ -105,16 +130,42 @@ class HeroTimingWave(unittest.TestCase):
   vm.g.update(SaveReal=lambda h,k,f,v:h.update({(key(k),f):v}),LoadReal=lambda h,k,f:h.get((key(k),f),0.))
   for _ in range(120):vm.run('Loop_FrierenE')
   self.assertEqual(6,d.k)
- def test_inori_fq_keeps_five_hits_in_shortened_window(self):
-  text=re.search(r'    private struct InoriQ_KS\b.*?    endstruct',src('Heroes/Inori.j'),re.S)[0];vm=JassState(text);c=vm.unit(owner=0);enemy=vm.unit(owner=1);enemy.x=250.
-  ns=vm.structs['InoriQ_KS'];d=ns.create();d.deallocate=lambda *_:None
-  for k,v in dict(c=c,r=.42,rmax=1.45,check2=2,r7=1000.,dmg=200.,aoe=365.,a=0.,e=None,e2=None,g=vm.create_group(),g2=vm.create_group(),fqPulses=0).items():setattr(d,k,v)
-  ns.statics.update(MUI_InoriQ=0,m_InoriQ={0:d});hits=[]
-  vm.g.update(EffectSpawn=vm.effect,DamageSource=lambda *_:None,dmgmag=lambda c,u,v:hits.append(v),StunUnit=lambda *_:None,InoriFQ_StunPeriodic=.1,StopSpellUnit2=lambda *_:None,InoriTick_Off=lambda *_:None)
-  for _ in range(36):
-   if ns.MUI_InoriQ<0:break
+ def test_inori_fq_starts_earlier_and_keeps_five_stunning_hits_without_invulnerability(self):
+  inori=src('Heroes/Inori.j')
+  text=re.search(r'    private struct InoriQ_KS\b.*?    endstruct',inori,re.S)[0]
+  vm=JassState(text)
+  c=vm.unit(owner=0)
+  enemy=vm.unit(x=250.,owner=1)
+  ns=vm.structs['InoriQ_KS']
+  ns.statics.update(MUI_InoriQ=-1,m_InoriQ={})
+  for name,value in re.findall(r'\breal (Inori(?:F?Q_)[A-Za-z0-9]+) = ([0-9.]+)',inori):
+   vm.g[name]=float(value)
+  vm.add_ability(c,'q')
+  hits,stuns,casts=[],[],[]
+  vm.g.update(
+   InoriCastSource=0,InoriQ_ID='q',SH_INORI_E_ACTIVE='e',SH_MODE_F='f',hs={(id(c),'f'):1},
+   GetHeroInt=lambda *_:100.,GAngle2=lambda *_:0.,InoriTick_On=lambda *_:None,InoriTick_Off=lambda *_:None,
+   StartSpellUnit2=lambda u:setattr(u,'paused',True),StopSpellUnit2=lambda u:setattr(u,'paused',False),
+   StartSpellUnit=lambda u:vm.add_ability(u,'Avul'),StopSpellUnit=lambda u:vm.remove_ability(u,'Avul'),
+   EffectSpawn=lambda model,*args:(casts.append(model),vm.effect(model,*args))[1],
+   DamageSource=lambda *_:None,dmgmag=lambda source,target,value:hits.append((tick,value)),
+   StunUnit=lambda source,target,value:stuns.append((tick,value)),deallocate=lambda obj:obj.deallocate(),
+  )
+  vm.run('InoriQ_Start',(c,1000.,0.))
+  d=ns.statics['m_InoriQ'][0]
+  d.deallocate=lambda *_:setattr(d,'alive',False)
+  self.assertEqual(2,d.check2)
+  self.assertTrue(c.paused)
+  for tick in range(1,43):
    vm.run('Loop_InoriQ')
-  self.assertEqual(5,d.fqPulses);self.assertEqual(1000.,sum(hits));self.assertLessEqual(d.r,1.48)
+   self.assertNotIn('Avul',c.abilities)
+   if tick==6:
+    self.assertEqual([],casts)
+  self.assertTrue(any('Rapid fire.mdl' in model for model in casts))
+  self.assertEqual([(tick,55.) for tick in (7,15,23,31,39)],hits)
+  self.assertEqual([(tick,.1) for tick in (7,15,23,31,39)],stuns)
+  self.assertEqual(-1,ns.statics['MUI_InoriQ'])
+  self.assertFalse(c.paused)
  def test_native_elements_exceptions_growth_and_shared_cooldowns(self):
   docs,_=ws.prepare_documents(ROOT/'object-data',ROOT/'.object-data-raw')
   for doc in docs:

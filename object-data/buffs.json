@@ -13,7 +13,9 @@
     "tooltip": "Witch Sin",
     "extended_tooltip": "Unit gain additional 10 allstat and 15% magic resistance",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_WitchSin.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B002": {
     "name": "",
@@ -21,8 +23,9 @@
     "tooltip": "Kansho and Bakuya",
     "extended_tooltip": "Marked by Kansho and Bakuya.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Kansho_Bakuya.blp",
-    "target_art": "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl",
-    "target_attachment_point_1": "chest"
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B003": {
     "name": "",
@@ -30,8 +33,9 @@
     "tooltip": "Kazekage Hat",
     "extended_tooltip": "Marked by Kazekage Hat.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_KazekageHut.blp",
-    "target_art": "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl",
-    "target_attachment_point_1": "chest"
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B004": {
     "name": "",
@@ -84,7 +88,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Wape Stack",
-    "extended_tooltip": "Takes 12% additional physical damage. Physical damage from a Kyoka Suigetsu wielder deals 24% additional physical damage instead.",
+    "extended_tooltip": "Takes 18% additional physical damage. Physical damage from a Kyoka Suigetsu wielder deals 30% additional physical damage instead.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNElem_Wape.blp",
     "target_art": "war3mapImported\\wos_steam.mdx",
     "race": "nightelf"
@@ -145,7 +149,8 @@
     "tooltip": "Kurikara Flame",
     "extended_tooltip": "Unit burns",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Kurikara.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B00G": {
     "name": "",
@@ -254,19 +259,21 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "True Zangetsu",
-    "extended_tooltip": "Magic Resistance decreased by 14%",
+    "extended_tooltip": "Magic resistance reduced by 18 percentage points. The debuff persists through cleansing.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_True_Zangetsu.blp",
-    "target_art": "Abilities\\Spells\\Other\\HowlOfTerror\\HowlTarget.mdl",
-    "target_attachment_point_1": "chest"
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B00S": {
     "name": "",
     "base_id": "BHds",
     "tooltip": "Nichirin Sword Whip",
-    "extended_tooltip": "Phys resistance decreased by 14%",
+    "extended_tooltip": "Physical resistance reduced by 18 percentage points. The debuff persists through cleansing.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_Nichirin_Sword_Whip.blp",
-    "target_art": "Abilities\\Spells\\Undead\\Cripple\\CrippleTarget.mdl",
-    "target_attachment_point_1": "chest"
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B00T": {
     "name": "",
@@ -274,7 +281,9 @@
     "tooltip": "Frozen Heart",
     "extended_tooltip": "slowed by 25%",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_Frozen_Heart.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B00U": {
     "name": "6",
@@ -368,7 +377,9 @@
     "tooltip": "Holy Grail",
     "extended_tooltip": "+10 HP/sec (heroes only)\n+4 MP/sec\n+10% movement speed\nAura radius: 1200",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_Holy_Grail.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B014": {
     "name": "",
@@ -491,7 +502,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 5% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 3.75% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff1.mdx",
     "editor_suffix": "1",
@@ -501,7 +512,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 10% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 7.5% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff2.mdx",
     "editor_suffix": "2",
@@ -511,7 +522,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 15% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 11.25% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff3.mdx",
     "editor_suffix": "3",
@@ -521,7 +532,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 20% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 15% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff4.mdx",
     "editor_suffix": "4",
@@ -531,7 +542,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 25% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 18.75% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff5.mdx",
     "editor_suffix": "5",
@@ -541,7 +552,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 30% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 22.5% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff6.mdx",
     "editor_suffix": "6",
@@ -551,7 +562,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation",
-    "extended_tooltip": "Deals 35% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 26.25% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff7.mdx",
     "editor_suffix": "7",
@@ -561,7 +572,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Absolute Adaptation (Complete)",
-    "extended_tooltip": "Deals 40% less damage to Mahoraga while adaptation is active.",
+    "extended_tooltip": "Deals 30% less damage to Mahoraga while adaptation is active.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Mahoraga_T.blp",
     "target_art": "war3mapImported\\wos_mahoragawheelbuff8.mdx",
     "editor_suffix": "8",
@@ -581,9 +592,11 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Dark Holy Grail",
-    "extended_tooltip": "+20 HP/sec (heroes only)\n+6 MP/sec\n+15% movement speed\nAura radius: 1500",
+    "extended_tooltip": "+15 HP/sec (heroes only)\n+6 MP/sec\n+15% movement speed\nAura radius: 1500",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_DarkGrail.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B01Q": {
     "name": "",
@@ -592,13 +605,15 @@
     "extended_tooltip": "Receives 30% less active healing.\nDark Holy Grail aura radius: 1500.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_DarkGrail.blp",
     "target_art": "",
-    "editor_suffix": "ENEMY"
+    "editor_suffix": "ENEMY",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B01R": {
     "name": "",
     "base_id": "BHds",
     "tooltip": "Wrath Sin",
-    "extended_tooltip": "Unit Pierce  shields by 75%",
+    "extended_tooltip": "Bypasses 100% of shields.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_WrathSin.blp",
     "target_art": "war3mapimported\\wos_JY-Shio_Super_Saiyan_JN_ZiRed.mdl"
   },
@@ -813,8 +828,9 @@
     "tooltip": "Guts Armor",
     "extended_tooltip": "Next Dealt damage from this unit deal additional damage",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_GutsArmor.blp",
-    "target_art": "Abilities\\Spells\\Human\\SunderingBlades\\SunderingBlades.mdl",
-    "target_attachment_point_1": "head"
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B02E": {
     "name": "6 Hell Blaze",
@@ -929,7 +945,9 @@
     "tooltip": "Chogurt",
     "extended_tooltip": "+7.5% resistance",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_Chogurt.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B02R": {
     "name": "1",
@@ -958,7 +976,8 @@
     "tooltip": "Mera Mera no Mi",
     "extended_tooltip": "unit take damage",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_MeraMera.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B02U": {
     "name": "Frieren F",
@@ -1002,7 +1021,9 @@
     "tooltip": "Chogurt Evolved",
     "extended_tooltip": "+12.5% resistance",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNitem_Chogurt_Evolved.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B02Z": {
     "name": "Toji W",
@@ -1091,7 +1112,9 @@
     "tooltip": "Sesshou Sakura",
     "extended_tooltip": "Unit revealed",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_SakuraSesshou.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B039": {
     "name": "Demon Dweller Magic",
@@ -1099,7 +1122,7 @@
     "tooltip": "Demon-Dweller Sword",
     "extended_tooltip": "Unit Gain 30% more magical damage",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_DemonDwellerSword.blp",
-    "target_art": "war3mapImported\\wos_purpaura.mdx"
+    "target_art": ""
   },
   "B03A": {
     "name": "Demon Dweller Physical",
@@ -1107,7 +1130,7 @@
     "tooltip": "Demon-Dweller Sword",
     "extended_tooltip": "Unit Gain 30% more physical damage",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_DemonDwellerSword.blp",
-    "target_art": "war3mapImported\\wos_purpaura.mdx"
+    "target_art": ""
   },
   "B03B": {
     "name": "1",
@@ -1125,7 +1148,9 @@
     "tooltip": "Murasame",
     "extended_tooltip": "Unit bleeds",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Murasame.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B03D": {
     "name": "Desert Spada: Sand Mark",
@@ -1150,7 +1175,9 @@
     "tooltip": "Shun Shun Rikka",
     "extended_tooltip": "Receives 18% more HP regeneration and healing; stuns last 0.5 sec shorter.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_ShunShunRikka.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B040": {
     "name": "",
@@ -1158,7 +1185,9 @@
     "tooltip": "Frozen Heart Blessing",
     "extended_tooltip": "Receives 15% more mana regeneration and mana restoration. Slows are 15% weaker (slow auras are not).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Frozen_Heart.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B041": {
     "name": "",
@@ -1166,7 +1195,9 @@
     "tooltip": "Ashisogi Jizo",
     "extended_tooltip": "Poisoned: takes 0.5x the attacker's Agility physical damage every second for 5 sec. Can be dispelled.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_AshisogiJizo.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B042": {
     "name": "Frostnova F (1/5)",
@@ -1275,7 +1306,8 @@
     "tooltip": "Core Drill: Physical (1/5)",
     "extended_tooltip": "+4.25% physical ability damage. Each physical ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillPhys.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B04E": {
     "name": "Core Drill Physical 2",
@@ -1283,7 +1315,8 @@
     "tooltip": "Core Drill: Physical (2/5)",
     "extended_tooltip": "+8.5% physical ability damage. Each physical ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillPhys.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B04F": {
     "name": "Core Drill Physical 3",
@@ -1291,7 +1324,8 @@
     "tooltip": "Core Drill: Physical (3/5)",
     "extended_tooltip": "+12.75% physical ability damage. Each physical ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillPhys.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B050": {
     "name": "Core Drill Physical 4",
@@ -1299,7 +1333,8 @@
     "tooltip": "Core Drill: Physical (4/5)",
     "extended_tooltip": "+17% physical ability damage. Each physical ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillPhys.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B051": {
     "name": "Core Drill Physical 5",
@@ -1307,7 +1342,8 @@
     "tooltip": "Core Drill: Physical (5/5)",
     "extended_tooltip": "+21.25% physical ability damage. Each physical ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillPhys.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B052": {
     "name": "Core Drill Magic 1",
@@ -1315,7 +1351,8 @@
     "tooltip": "Core Drill: Magic (1/5)",
     "extended_tooltip": "+4.25% magic ability damage. Each magic ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillMag.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B053": {
     "name": "Core Drill Magic 2",
@@ -1323,7 +1360,8 @@
     "tooltip": "Core Drill: Magic (2/5)",
     "extended_tooltip": "+8.5% magic ability damage. Each magic ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillMag.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B054": {
     "name": "Core Drill Magic 3",
@@ -1331,7 +1369,8 @@
     "tooltip": "Core Drill: Magic (3/5)",
     "extended_tooltip": "+12.75% magic ability damage. Each magic ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillMag.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B055": {
     "name": "Core Drill Magic 4",
@@ -1339,7 +1378,8 @@
     "tooltip": "Core Drill: Magic (4/5)",
     "extended_tooltip": "+17% magic ability damage. Each magic ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillMag.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B056": {
     "name": "Core Drill Magic 5",
@@ -1347,7 +1387,8 @@
     "tooltip": "Core Drill: Magic (5/5)",
     "extended_tooltip": "+21.25% magic ability damage. Each magic ability hit adds a stack and refreshes it (4 sec).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CoreDrillMag.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": ""
   },
   "B057": {
     "name": "",
@@ -1355,7 +1396,9 @@
     "tooltip": "Armament Haki",
     "extended_tooltip": "Immune to debuffs.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_ArmamentHakiEvolved.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_ArmamentHaki.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B058": {
     "name": "",
@@ -1363,7 +1406,9 @@
     "tooltip": "Sukuna's Curse",
     "extended_tooltip": "Cannot restore HP (healing and HP regeneration -100%); slowed by 15%.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_SukunaFinger.blp",
-    "target_art": "war3mapImported\\wos_file00003018.mdx"
+    "target_art": "war3mapImported\\wos_mark_SukunaFinger.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B059": {
     "name": "",
@@ -1371,7 +1416,9 @@
     "tooltip": "Five Elements Seal: Mana",
     "extended_tooltip": "Mana regeneration and restoration -100%. Cannot be dispelled.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_FiveElementsSeal.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_FiveElementsSeal.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B05A": {
     "name": "",
@@ -1387,15 +1434,19 @@
     "tooltip": "Will of D.",
     "extended_tooltip": "HP cannot drop below 1. Dispelling this buff ends protection.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_WillOfD.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_WillOfD.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B05C": {
     "name": "",
     "base_id": "BHds",
     "tooltip": "Kairoseki",
-    "extended_tooltip": "Deals 18% less damage.",
+    "extended_tooltip": "Takes 25% more damage.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Kairoseki.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_Kairoseki.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B05D": {
     "name": "",
@@ -1411,7 +1462,9 @@
     "tooltip": "Chogurt",
     "extended_tooltip": "+8 mana regeneration.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Chogurt_Evolved.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B05F": {
     "name": "",
@@ -1427,7 +1480,9 @@
     "tooltip": "Philosopher's Stone",
     "extended_tooltip": "Restores an additional 18% of damage dealt as HP.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_PhilosopherStoneEvolved.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_PhilosopherStone.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B061": {
     "name": "",
@@ -1511,7 +1566,9 @@
     "tooltip": "Emberbreaker",
     "extended_tooltip": "Damage to the caster triggers retaliation. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Emberbreaker.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B06A": {
     "name": "Thunder Verdict",
@@ -1519,7 +1576,9 @@
     "tooltip": "Thunder Verdict",
     "extended_tooltip": "Moving 500 from the first strike triggers extra damage. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_ThunderVerdict.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B06B": {
     "name": "Thunder Bastion",
@@ -1527,15 +1586,19 @@
     "tooltip": "Thunder Bastion",
     "extended_tooltip": "Incoming hits consume Static Counter charges. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_ThunderBastion.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B06C": {
     "name": "Cinder Fang",
     "base_id": "BHds",
     "tooltip": "Cinder Fang",
-    "extended_tooltip": "HP and mana restoration are blocked; the caster's next hit deals bonus damage. Dispelling this buff cancels the effect.",
+    "extended_tooltip": "HP and mana restoration are blocked. The caster’s next hit deals bonus damage. The mark persists through cleansing.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_CinderFang.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_CinderFang.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B06D": {
     "name": "Mirror Tide",
@@ -1543,7 +1606,9 @@
     "tooltip": "Mirror Tide",
     "extended_tooltip": "The caster's hits reflect a projectile to another enemy, once per second. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_MirrorTide.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B06E": {
     "name": "Volt Thread",
@@ -1551,7 +1616,9 @@
     "tooltip": "Volt Thread",
     "extended_tooltip": "Lightning thread: periodic damage and Static Needle charges. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_VoltThread.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B06F": {
     "name": "Phoenix Seal",
@@ -1559,7 +1626,9 @@
     "tooltip": "Phoenix Seal",
     "extended_tooltip": "Casting a hero ability triggers an explosion. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_PhoenixSeal.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_PhoenixSeal.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B070": {
     "name": "Siren's Tear",
@@ -1567,7 +1636,9 @@
     "tooltip": "Siren's Tear",
     "extended_tooltip": "Mana is drained and returned to the caster. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_SirenTear.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B071": {
     "name": "Constellation Coil",
@@ -1575,7 +1646,9 @@
     "tooltip": "Constellation Coil",
     "extended_tooltip": "Separating the linked targets triggers extra damage. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_ConstellationCoil.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B072": {
     "name": "Emberbreaker",
@@ -1583,7 +1656,9 @@
     "tooltip": "Emberbreaker",
     "extended_tooltip": "Burns for 4 seconds. Dispel to end the damage. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Emberbreaker.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B073": {
     "name": "Phoenix Seal",
@@ -1591,15 +1666,19 @@
     "tooltip": "Phoenix Seal",
     "extended_tooltip": "Burning. Dispel to end the damage. Dispelling this buff cancels the effect.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_PhoenixSeal.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B074": {
     "name": "Heaven Severed",
     "base_id": "BHds",
     "tooltip": "Heaven Severed",
-    "extended_tooltip": "50% of physical and magic resistance is ignored for 9 sec. Cannot be dispelled.",
+    "extended_tooltip": "Physical and magic resistance are removed. The debuff persists through cleansing.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_InvertedSpear.blp",
-    "target_art": ""
+    "target_art": "war3mapImported\\wos_mark_InvertedSpear.mdx",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B075": {
     "name": "Altair F",
@@ -1624,7 +1703,7 @@
     "name": "Altair W Debuff",
     "base_id": "BHds",
     "tooltip": "Ninth Movement: Erased",
-    "extended_tooltip": "The plot element is erased: positive buffs are removed constantly (shields stay; the Shield Break debuff pierces them).",
+    "extended_tooltip": "The plot element is erased: positive buffs, including removable shields, are removed repeatedly.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_W.blp",
     "target_art": "war3mapImported\\wos_blossomsmissile.mdx",
     "target_attachment_point_1": "hand,right"
@@ -1649,7 +1728,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Turbo Neko Evolved",
-    "extended_tooltip": "Click to steer the cyclone (500 speed).",
+    "extended_tooltip": "Removing this buff ends the cyclone. An allied target can click to steer it (500 speed).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_TurboNekoEvolved.blp",
     "target_art": ""
   },
@@ -1667,7 +1746,9 @@
     "tooltip": "Samehada: Mana Suppression",
     "extended_tooltip": "Mana restoration and regeneration reduced by 15%.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Samehada.blp",
-    "target_art": ""
+    "target_art": "",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
   },
   "B07D": {
     "name": "Altair W Shield Break",
@@ -1694,6 +1775,102 @@
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Altair_T.blp",
     "race": "orc"
   },
+  "B080": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Dendro",
+    "extended_tooltip": "15% less HP and mana regeneration and restoration. Duration: 5 sec.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNElem_Dendro.blp",
+    "target_art": "war3mapImported\\wos_Nahida_GreenAura.mdx",
+    "race": "nightelf",
+    "target_attachment_point_1": "chest"
+  },
+  "B081": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Burning (Dendro + Fire)",
+    "extended_tooltip": "Takes 0.25 x main stat magic damage every 0.5 sec. Duration: 5 sec.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNElem_Burning.blp",
+    "target_art": "",
+    "race": "nightelf",
+    "target_attachment_point_1": "chest"
+  },
+  "B082": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Bloom (Dendro + Water)",
+    "extended_tooltip": "A Dendro Core appears at most once per target every 2 sec. A normal hit gives elements 0.2 sec to react before the core bursts for 1 x main stat magic damage within 275. Unhit cores burst after 6 sec. Fire triggers Burgeon (1.25x core damage, +15% radius). Allied Lightning triggers Hyperbloom.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNElem_Bloom.blp",
+    "target_art": "",
+    "race": "nightelf",
+    "target_attachment_point_1": "chest"
+  },
+  "B083": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Catalyze (Dendro + Lightning)",
+    "extended_tooltip": "Takes 10% more physical and magic damage from heroes. Taking damage slows by 80% for 1 sec, at most every 2 sec. Duration: 8 sec.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNElem_Quicken.blp",
+    "target_art": "",
+    "race": "nightelf",
+    "target_attachment_point_1": "chest"
+  },
+  "B084": {
+    "name": "Gacha - Nahida - R - Samsara",
+    "base_id": "BHds",
+    "tooltip": "Samsara",
+    "extended_tooltip": "Trapped in an endless dream. Deals less damage.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_R.blp",
+    "target_art": "war3mapImported\\wos_NahidaR_Samsara.mdx",
+    "editor_suffix": "(Gacha - Nahida - R)",
+    "race": "orc",
+    "target_attachment_point_1": "overhead",
+    "target_attachments": 1
+  },
+  "B085": {
+    "name": "Gacha - Nahida - E - Akasha Link",
+    "base_id": "Binf",
+    "tooltip": "Akasha Link",
+    "extended_tooltip": "The linked ally applies Dendro with hits above 100 damage. Both partners share spell lifesteal. Removing either buff ends the link.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp",
+    "target_art": "",
+    "editor_suffix": "(Gacha - Nahida - E)",
+    "race": "orc"
+  },
+  "B086": {
+    "name": "Gacha - Nahida - T - Shrine of Maya",
+    "base_id": "Binf",
+    "tooltip": "Shrine of Maya",
+    "extended_tooltip": "Inside Nahida's Shrine of Maya.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_T.blp",
+    "target_art": "",
+    "editor_suffix": "(Gacha - Nahida - T)",
+    "race": "orc"
+  },
+  "B087": {
+    "name": "Dreams of Wisdom",
+    "base_id": "Binf",
+    "tooltip": "Dreams of Wisdom",
+    "extended_tooltip": "Receives 4% less damage per stack, up to 5 stacks. Lasts 5 sec and refreshes when a stack is granted.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_DreamsOfWisdom.blp",
+    "target_art": ""
+  },
+  "B088": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Samehada Evolved",
+    "extended_tooltip": "Once per 0.50 sec, a basic attack deals bonus physical damage and heals you.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp",
+    "target_art": ""
+  },
+  "B089": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Envy Sin",
+    "extended_tooltip": "Bypasses 40% of shields.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_EnvySin.blp",
+    "target_art": "war3mapImported\\wos_brandi_green_increase.mdx"
+  },
   "B0F0": {
     "name": "Frostnova E - Frozen Shelter",
     "base_id": "Binf",
@@ -1714,7 +1891,7 @@
     "name": "Frostnova T - Song Shield",
     "base_id": "BUfa",
     "tooltip": "Song Shield",
-    "extended_tooltip": "Blocks the next hit. Lasts 4 sec.",
+    "extended_tooltip": "Blocks the next hit. Lasts 1 sec.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Frostnova_T.blp",
     "target_art": "",
     "target_attachments": "origin"

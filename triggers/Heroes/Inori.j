@@ -126,6 +126,7 @@ library InoriSpells uses GearSystems
         real InoriFQ_Damage2StaticStep = 0 // additional static damage for each next level
         real InoriFQ_StunPeriodic = 0.1
         real InoriFQ_DamageAoe = 365
+        constant real InoriFQ_Windup = 0.21
 //---------------EQ ability-----------------------------------------------------
         integer InoriQ2_ID = 'A067'
         real InoriEQ_DamageIntBase = 1 // base number x Int damage for 1 level
@@ -273,6 +274,7 @@ library InoriSpells uses GearSystems
         real InoriT_CrystalMaxRange = 2500
         real InoriT_CrystallLifeTime = 14
         real InoriT_RootTime = 3
+        constant real InoriT_CastTime = 3.0
         real InoriT2_Duration = 25
         
 //--------------------------------------Inori--------------------------------------------------------------
@@ -297,7 +299,6 @@ library InoriSpells uses GearSystems
             endif
     endfunction
 
-    // Invulnerability: this spell contains a StartSpellUnit/Avul phase.
     private struct InoriQ_KS
         integer src
         private static integer array m_InoriQ
@@ -452,7 +453,7 @@ library InoriSpells uses GearSystems
                             endif
                         endif
                     elseif check2 == 2 then
-                        if r == 0.45 then
+                        if r == InoriFQ_Windup then
                             set move = 23
                             set r5 = 0
                             call MakeSound("war3mapimported\\Hero_Inori_Q4")
@@ -460,12 +461,12 @@ library InoriSpells uses GearSystems
                             set y1 = GetUnitY(c) + 0 * Sin(a)
                             set e = EffectSpawn("war3mapImported\\wos_Rapid fire.mdl", GetUnitX(c) + 100 * Cos(a), GetUnitY(c) + 100 * Sin(a), a * bj_RADTODEG, 1, 2.8*(r7/1400), 100)
                         endif
-                        if r == 1.02 then
+                        if r == 0.78 then
                             call MakeSound("war3mapimported\\Hero_Inori_Q4")
                         endif
-                        if r >= 0.45 then
+                        if r >= InoriFQ_Windup then
                             call BlzSetSpecialEffectPosition(e, GetUnitX(c) + 90 * Cos(a), GetUnitY(c) + 90 * Sin(a), 100)
-                            if fqPulses < 5 and r + 0.0001 >= 0.45 + I2R(fqPulses) * 0.24 then
+                            if fqPulses < 5 and r + 0.0001 >= InoriFQ_Windup + I2R(fqPulses) * 0.24 then
                                 set fqPulses = fqPulses + 1
                                 call GroupClear(g2)
                                 set r2 = 0
@@ -507,9 +508,6 @@ library InoriSpells uses GearSystems
                     call SetUnitTimeScale( c , 1)
                     if r <= 0.39 or check2 >= 1 then
                         call StopSpellUnit2(c)
-                    endif
-                    if check2 == 2 then
-                        call StopSpellUnit(c)
                     endif
                     call DestroyGroup( g2 )
                     call DestroyGroup( g )
@@ -573,8 +571,7 @@ library InoriSpells uses GearSystems
                 call MakeSound("war3mapimported\\Hero_Inori_EQ")
             elseif LoadInteger(hs, GetHandleId(c), SH_MODE_F) == 1 then
                 set check2 = 2
-                set rmax = 1.45
-                call StartSpellUnit(c)
+                set rmax = InoriFQ_Windup + 1.00
                 set dmg = GetHeroInt( c , true) * ( InoriFQ_DamageIntBase + ( InoriFQ_DamageIntStep * ( GetUnitAbilityLevel( c , InoriQ_ID) - 1 ) ) )
                 set dmg = dmg + InoriFQ_Damage2StaticBase + ( InoriFQ_Damage2StaticStep * ( GetUnitAbilityLevel( c , InoriQ_ID) - 1 ) )
                 set dmg = dmg / 5
@@ -1994,7 +1991,6 @@ library InoriSpells uses GearSystems
         endmethod
     endstruct
 
-    // Invulnerability: this spell contains a StartSpellUnit/Avul phase.
     private struct InoriT_KS
         private static integer array m_InoriT
         private static integer MUI_InoriT = -1
@@ -2030,8 +2026,8 @@ library InoriSpells uses GearSystems
                 call WUI_HeroProgress(c, InoriT_ID, "Apocalypse Virus", rmax - r, rmax, true)
                 if SpellBoolCaster(c) and r <= rmax and CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) == false then
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
-                    if r< 3 then 
-                    call DebugUnit(c)
+                    if r < InoriT_CastTime then
+                        call DebugUnit2(c)
                     endif
                     
                     set x = GetUnitX(c)
@@ -2056,9 +2052,10 @@ library InoriSpells uses GearSystems
                     else
                         set r4 = r4 + 0.03
                     endif
-                    if r == 3 then
+                    if r == InoriT_CastTime then
                         set check2 = 1
-                        call StopSpellUnit(c)
+                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
+                        call StopSpellUnit2(c)
                     endif
                     if r == 1.5 then
                         call MakeSound("war3mapImported\\Hero_Inori_T1 2")
@@ -2129,8 +2126,9 @@ library InoriSpells uses GearSystems
                 else
                     call ColorEffDummy3(e, 0, 255, 255, 255, 0.45)
                     call SetUnitVertexColor(c, 255, 255, 255, 255)
-                    if r< 3 then 
-                    call StopSpellUnit(c)
+                    if r < InoriT_CastTime then
+                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
+                        call StopSpellUnit2(c)
                     endif
                     call DestroyGroup(g)
                     set c = null
@@ -2167,7 +2165,8 @@ library InoriSpells uses GearSystems
             set dmg = dmg / 9
             set aoe = InoriT_DamageAoe
             set rmax = 10
-            call StartSpellUnit(c)
+            call StartSpellUnit2(c)
+            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1)
             call MakeSound("war3mapImported\\Hero_Inori_T1 1")
             call SetUnitAnimationByIndex( c , 8)
             call SetUnitTimeScale(c, 0.75)
@@ -2179,7 +2178,6 @@ library InoriSpells uses GearSystems
         endmethod
     endstruct
 
-    // Invulnerability: this spell contains a StartSpellUnit/Avul phase.
     private struct InoriT2_KS
         private static integer array m_InoriT2
         private static integer MUI_InoriT2 = -1
@@ -2261,7 +2259,7 @@ library InoriSpells uses GearSystems
                         endif
                     endif
                     if check == 0 then
-                        call DebugUnit(c)
+                        call DebugUnit2(c)
                         set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                         set r = RoundReal(r, 3)
                        
@@ -2314,10 +2312,11 @@ library InoriSpells uses GearSystems
                             call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_FSAeff (203).mdl", c, "origin"))
                             call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_FSAeff (200).mdl", c, "origin"))
                         endif
-                        if r == 3 then
+                        if r == InoriT_CastTime then
                             set r = 0
                             set check = 1
-                            call StopSpellUnit(c)
+                            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
+                            call StopSpellUnit2(c)
                         endif
                     elseif check == 1 then
                         if IsUnitPaused(c) == false then
@@ -2362,6 +2361,7 @@ library InoriSpells uses GearSystems
                     call InoriAttackArt(c)
                     call EUTU2_3(e, 0.3, 0, c)
                     if check == 0 then
+                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
                         call StopSpellUnit2(c)
                         call DestroyEffect(e2)
                     endif
@@ -2401,7 +2401,8 @@ library InoriSpells uses GearSystems
             set c = NewC
             set x = GetUnitX(c)
             set y = GetUnitY(c)
-            call StartSpellUnit(c)
+            call StartSpellUnit2(c)
+            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1)
             set check = 0
             set r = 0
             set aoe = InoriT2_DamageAoeBeam

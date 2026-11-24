@@ -170,7 +170,7 @@ library KyorakuSpells uses GearSystems
         private integer array KyorakuBankaiStage
         boolean BankaiActive = false
         unit KyorakuBankaiCaster = null // only enemies of this hero can activate the bankai debuff
-        real KyorakuT_BuffDelay = 0.5 // bankai debuff starts 0.5 sec after the cast
+        real KyorakuT_BuffDelay = 0.75 // time from cast to the first Bankai debuff pulse
         real KyorakuT_Dan1_MinHp = 15 // hp cant go lower than this amount
         real KyorakuT_Dan1_Reverse = 0.7 // 1 = 100% reverse, 0.8 = 80%
         real KyorakuT_Dan2_KyorakuSelfHealEnter = 5 // % of max hp that kyoraku will restore for each main enemy hero that attacked someone while 1 - st dan, for example 3 heroes deal damage while 1 - st dan, when second activated kyoraku will restore instantly 3x10% = 30% of max hp
@@ -2265,6 +2265,7 @@ endfunction
             set .r2 = 10
             set .r3 = 0
             set .r4 = 0
+            set .r7 = 0.15
             set .check = 0
             set .check3 = 0
             set .x = GetUnitX(.c)
@@ -2301,6 +2302,7 @@ endfunction
             call MakeSound3("war3mapimported\\Hero_Kyoraku_T1")
             set .a = GetUnitFacing(.c) * bj_DEGTORAD
             set .aoe = KyorakuT_DamageAoe
+            call EffectSpawn2("war3mapImported\\WOSRange\\wos_range_white.mdx", .x, .y, 0, 1, .aoe / 512.0, 10, KyorakuT_BuffDelay)
             set .dmg = GetHeroAgi(.c, true) * KyorakuT_Dan2_DamageAgi
             set .dmg2 = GetHeroAgi(.c, true) * KyorakuT_Dan3_Dmg
             set .rmax = 16.12

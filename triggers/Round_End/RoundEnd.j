@@ -1,5 +1,7 @@
 library RoundSpells uses GearSystems, EnvironmentRoundRules, AAADest, optional DamageStats
     globals
+        private constant real SUKUNA_FACING = 270.00
+        private constant real SUKUNA_CASTER_OFFSET = 350.00
         private boolean SukunaSpawnPrepared = false
         private real SukunaSpawnX = 0.00
         private real SukunaSpawnY = 0.00
@@ -24,7 +26,7 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, AAADest, optional D
         call WOS_MiniSukunaHide()
     endfunction
 
-    // Shared RNG is resolved once, before the warning; the summon reuses this point.
+    // The warning, minimap ring and shrine share one cached domain center.
     private function SukunaPrepareSpawn takes nothing returns nothing
         local integer k
         local real a
@@ -162,13 +164,13 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, AAADest, optional D
                 if SpellBoolCaster(c) and r <= rmax and CondArena == 1 then
                     set r = r + 1
                     if r == 5 then
-                        call DestroyEffect(EffectSpawn("war3mapimported\\wos_hakkestart.mdx", GetUnitX(c) - 350 * Cos(a), GetUnitY(c) - 350 * Sin(a), a * bj_RADTODEG, 0.15, 1.8, 0))
+                        call DestroyEffect(EffectSpawn("war3mapimported\\wos_hakkestart.mdx", x, y, a * bj_RADTODEG, 0.15, 1.8, 0))
                     elseif r == 6 then
-                        set e = EffectSpawn("war3mapImported\\wos_SukunaDomain.mdx", GetUnitX(c) - 350 * Cos(a), GetUnitY(c) - 350 * Sin(a), a * bj_RADTODEG, 1, 6.5, 0)
+                        set e = EffectSpawn("war3mapImported\\wos_SukunaDomain.mdx", x, y, a * bj_RADTODEG, 1, 6.5, 0)
                     elseif r == 7 then
                         call PlayersMsg("|c00FF0303Author:|r Struggle if you wish. Destruction is inevitable.", 2)
-                        set e2 = EffectSpawnScale("war3mapImported\\wos_OuterCircleRed.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1, 22, 1, 59, 22, 6)
-                        set e4 = EffectSpawnScale("war3mapImported\\wos_SukunaDomainArea2.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1, 1.92, 10, 59, 1.92, 0.54)
+                        set e2 = EffectSpawnScale("war3mapImported\\wos_OuterCircleRed.mdl", x, y, a * bj_RADTODEG, 1, 22, 1, 59, 22, 6)
+                        set e4 = EffectSpawnScale("war3mapImported\\wos_SukunaDomainArea2.mdl", x, y, a * bj_RADTODEG, 1, 1.92, 10, 59, 1.92, 0.54)
                         call BlzSetSpecialEffectAlpha(e4, 125)
                     endif
                     if r > 6 then
@@ -279,14 +281,14 @@ library RoundSpells uses GearSystems, EnvironmentRoundRules, AAADest, optional D
             set g = CreateGroup()
             set u = null
             call StartSound(gg_snd_Round_Sukuna)
-            set c = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'h005', x, y, 270)
+            set a = SUKUNA_FACING * bj_DEGTORAD
+            set c = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), 'h005', x + SUKUNA_CASTER_OFFSET * Cos(a), y + SUKUNA_CASTER_OFFSET * Sin(a), SUKUNA_FACING)
             call BlinkEff2(c)
             set rmax = 180
             set dmg = 1.00
             set aoe = 5000
             set k2 = 36
             call WOS_MiniSukunaShow(x, y, aoe)
-            set a = 270 * bj_DEGTORAD
             call SetUnitAnimation(c, "spell five")
             set k = 0
             loop

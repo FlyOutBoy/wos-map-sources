@@ -132,7 +132,8 @@ class GoldTransferDebt(unittest.TestCase):
         )
         self.gold = defaultdict(lambda: 5000)
         self.vm.g.update(
-            GT_EARLY_STEP=50, GT_EARLY_ROUNDS=10, GT_LATE_STEP=125, GT_CAP=1500, CurrentRound=18, END1=0,
+            **{name: int(value) for name, value in re.findall(r'constant integer (GT_(?:EARLY|LATE)_\w+) = (\d+)', panel)},
+            CurrentRound=10, END1=0,
             GT_Sent=defaultdict(int), GT_SentRound=defaultdict(int),
             GT_Recv=defaultdict(int), GT_RecvRound=defaultdict(int), GT_Debt=defaultdict(int),
             Player=lambda pid: pid, GT_Allies=lambda a, b: a != b,
@@ -141,6 +142,16 @@ class GoldTransferDebt(unittest.TestCase):
             GetPlayerSlotState=lambda _: 'playing', PLAYER_SLOT_STATE_PLAYING='playing',
             PLAYER_STATE_RESOURCE_GOLD='gold', GetLocalPlayer=lambda: -1,
         )
+
+    def test_round_limits_ramp_to_1500_then_increase_by_250(self):
+        expected = [105, 220, 345, 480, 625, 780, 945, 1120, 1305, 1500, 1750, 2000]
+        self.assertEqual(expected, [self.vm.run('GT_Limit', (round_number,)) for round_number in range(1, 13)])
+        self.vm.run('GT_Transfer', (0, 2, 2000))
+        self.assertEqual(0, self.vm.run('GT_SendLeft', (0,)))
+        self.assertEqual(0, self.vm.run('GT_RecvLeft', (2,)))
+        self.vm.g['CurrentRound'] = 11
+        self.assertEqual(1750, self.vm.run('GT_SendLeft', (0,)))
+        self.assertEqual(1750, self.vm.run('GT_RecvLeft', (2,)))
 
     def test_round_reward_reimburses_every_lender_and_clears_debt(self):
         self.vm.run('GT_Transfer', (0, 2, 1000))

@@ -2001,58 +2001,58 @@
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_E.blp",
-      "bytes": 3252,
-      "sha256": "69f73178165931b9a824d78375283f3ccd674be6d6cd4baa795e911ffecf3297"
+      "bytes": 3440,
+      "sha256": "9a82a611f73dc8c0ef94346e6939247b94eb5192736f84fd718322d924f8f6c5"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_F.blp",
-      "bytes": 2948,
-      "sha256": "4558d83b6e3d6248d4bffde3ab2834dbe7427666d35c86c8b153b46f0bd047c0"
+      "bytes": 2793,
+      "sha256": "7a63317c173c656570dcbaa41f4e2f313c9f184966616f7031de0b9e91a2647b"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_Icon.blp",
-      "bytes": 2423,
-      "sha256": "a097c6c968237f75a8417f29c5f817dfebc479c501118dd3748aad9939782ad0"
+      "bytes": 6300,
+      "sha256": "09948c9337e4b936e9fe2fa60e11f9ee5a474a8249b279d38806b5014ba11691"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_Q.blp",
-      "bytes": 3565,
-      "sha256": "7cda8602b7f7f39bc143ec4da72b9beb14c3535942bfe893cf9e59eff68c1016"
+      "bytes": 3406,
+      "sha256": "ff501d54cc75aec406afca13d54a8d7c3c7fda48d0b302ebdfcfcb1c23324f27"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_R.blp",
       "bytes": 6300,
-      "sha256": "231fe21b98231a3e2f4ab7b2d8faa2d57f091a9d876809df121f270c13c9b294"
+      "sha256": "4e893ee994d1d4873104da93240441aef352f35afb283a641fbb420e20d2d9cc"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_T.blp",
-      "bytes": 3251,
-      "sha256": "d77f453a2ce277dabc480b6f01c7487d70520ad7e96c11fa68ddcfddd4ea878a"
+      "bytes": 3091,
+      "sha256": "a493dd0270f87e282e37fcb798e070e4e1bf4d604cd8ae19d7d053e0c65d4a36"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_TE.blp",
-      "bytes": 3325,
-      "sha256": "b3e36cd067254935c4e84c956436b4831d5a3f46f0e53c41123c61e0bbae1748"
+      "bytes": 3255,
+      "sha256": "9a663d80d6e81872d7814446fb8234e1c098c5c6229163697bfa59c5b582a6fc"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_TQ.blp",
-      "bytes": 2635,
-      "sha256": "4120ce6766d20426380afdf41ee3bc1fc39d3a407447122e2931c635ffcf16b8"
+      "bytes": 2640,
+      "sha256": "635bc095b77762fd4c08a52354232e83052e2251f49265776469cd7447a3b4df"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_TR.blp",
-      "bytes": 2731,
-      "sha256": "d0266717280a7885e0435882fcbbf14304e677847f1e99f778ce066444f38c01"
+      "bytes": 2815,
+      "sha256": "a5a4ffbf969121ca2e085d1df67e067c06e6ee6c8406044881edab75705542fa"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_TW.blp",
-      "bytes": 6300,
-      "sha256": "05f95a4cc972e33fdff7905f427c9c72a4186fde8597d841bc8533f5c8f5fe4f"
+      "bytes": 2096,
+      "sha256": "bcd0712d54d38b24775ca24d0bb7fba1569bdbebec32f0174ede4c4de57f7d18"
     },
     {
       "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Frostnova_W.blp",
-      "bytes": 2978,
-      "sha256": "6953535942f2aade4ae0bbeb8af5f42fa52e11b9e0f2e9f661806c440e8eb18c"
+      "bytes": 2840,
+      "sha256": "6d681f7d12ab6385a1ffaf93f17f0008a0ca6069c12f0a8c5414558dcf0681cd"
     }
   ],
   "reused": [

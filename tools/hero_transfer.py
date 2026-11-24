@@ -637,6 +637,26 @@ def test_hero_gate(text: str, hero: str) -> str:
     return text[:start]+'    '+condition+'\n'+text[start:finish]+'    endif\n'+text[finish:]
 
 
+ROOT = Path(__file__).resolve().parents[1]
+GENERATED_TABLES = (
+    # Learn schedule of hero skills (HeroSkill_InitLevelTable in Systems1.j: levels / required level / skip
+    # from object-data/abilities.json for every ability of LearnHeroSpells and AHUI_ConfigureHeroAbilities).
+    'build_ability_level_table.py',
+    # Pick card stat fallback (WoS_Pick_Init.j) from object-data/units.json.
+    'build_pick_stat_table.py',
+)
+
+
+def refresh_generated_tables(workspace: Path) -> None:
+    """Regenerate the tables that list every hero (2026-11-17: Nahida had no learn levels after transfer)."""
+    if workspace.resolve() != ROOT.resolve():
+        return
+    for script in GENERATED_TABLES:
+        result = subprocess.run([sys.executable, str(ROOT / 'tools' / script)], cwd=ROOT,
+                                capture_output=True, text=True, check=True)
+        print(f"{script}: {result.stdout.strip().splitlines()[-1] if result.stdout.strip() else 'OK'}")
+
+
 def file_changed(file: TextFile) -> bool:
     return not file.path.is_file() or file.encoded() != file.path.read_bytes()
 
@@ -839,6 +859,7 @@ def main() -> int:
             return 0
 
         backup = write_transaction(write_files, workspace, hero)
+        refresh_generated_tables(workspace)
         if backup is None:
             print("\nHERO TRANSFER ALREADY APPLIED: no duplicate code was added")
         else:

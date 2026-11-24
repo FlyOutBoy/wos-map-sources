@@ -23,6 +23,9 @@ function Trig_Death_Actions takes nothing returns nothing
     local integer k = 0
     local integer k2 = 0
     local boolean death = true 
+    static if LIBRARY_ItemsSpells then
+        call DendroItems_OnDeath(td)
+    endif
     static if LIBRARY_AkainuSpells then
         call Akainu_Death(td)
     endif
@@ -35,7 +38,10 @@ function Trig_Death_Actions takes nothing returns nothing
     static if LIBRARY_AltairSpells then
         call Altair_Death(td)
     endif
-    if IsUnitType(td, UNIT_TYPE_HERO) == true  and IsUnitIllusion(td)== false then 
+    static if LIBRARY_RicardoSpells then
+        call Ricardo_Death(td, c) // F: убийца союзника Рикардо получает 10 меток Vendetta
+    endif
+    if IsUnitType(td, UNIT_TYPE_HERO) == true  and IsUnitIllusion(td)== false then
     
     if IsUnitEnemy(td,GetOwningPlayer(c)) then 
     set k = 0
@@ -119,8 +125,20 @@ endloop
     // HERO TRANSFER: Altair / Death
     elseif td_id == Altair_ID then
     call MakeSound("war3mapimported\\Hero_Altair_Death")
+    // HERO TRANSFER: Nahida / Death
+    elseif td_id == Nahida_ID then
+    call MakeSound("war3mapimported\\Hero_Nahida_Death")
+    else
+    // Ricardo (TEST): static if, чтобы MAIN без RicardoSpells компилировался; Hero Transfer добавит обычную ветку выше.
+    static if LIBRARY_RicardoSpells then
+    if td_id == Ricardo_ID then
+    call MakeSound("war3mapimported\\Hero_Ricardo_Death")
     else
     call MakeSound("war3mapimported\\Hero_Gojo_RW3")
+    endif
+    else
+    call MakeSound("war3mapimported\\Hero_Gojo_RW3")
+    endif
     endif
     if td_id == Gojo_ID and c_id == Toji_ID then 
     call MakeSound("war3mapimported\\Hero_Toji_GojoKill")

@@ -81,6 +81,21 @@ def minimal_ui(workspace: Path, destination: Path) -> None:
                 blocks.append(f"    return {value}\n")
             blocks.append("endfunction\n")
         blocks.append("endlibrary\n")
+    # TooltipBuilder is disabled in TEST too; shared gameplay sources (ItemEnter) call these few entries.
+    builder = workspace/"triggers/WOS_Start/TooltipBuilder.j"
+    builder_text = builder.read_text(encoding="utf-8-sig") if builder.is_file() else ""
+    blocks.append("library WOSTestTooltipStubs\n")
+    for name in ("TooltipApplyItemText",):
+        match = re.search(r"(?m)^[ \t]*(?:public )?function "+name+r" takes ([^\r\n]+) returns (\w+)[ \t]*\r?$", builder_text)
+        if match and match[2] == "nothing":
+            blocks.append(f"function {name} takes {match[1]} returns nothing\nendfunction\n")
+    blocks.append("endlibrary\n")
+    # WoS_Shop_Init is not in TEST; shared ItemEnter (22.11 shop limits) calls these: no shop, no limits.
+    blocks.append("library WOSTestShopStubs\n"
+                  "globals\n    constant integer SHOP_DEFENSIVE_SET_MAX = 6\nendglobals\n"
+                  "function ShopInventoryConflictClass takes integer id returns integer\n    return 0\nendfunction\n"
+                  "function ShopIsDefensiveSetItem takes integer id returns boolean\n    return false\nendfunction\n"
+                  "endlibrary\n")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text("".join(blocks), encoding="utf-8")
 

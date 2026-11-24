@@ -1,0 +1,19 @@
+{
+  "hero": "H02O",
+  "Q": "A19U",
+  "W": "A19V",
+  "E": "A19W",
+  "R": "A19X",
+  "T": "A19Y",
+  "T2": "A19Z",
+  "F": "A1A4",
+  "G": "A1A5",
+  "BleedSpell": "A1A6",
+  "VendettaSpell": "A1A7",
+  "GuardSpell": "A1A8",
+  "VengeanceSpell": "A1A9",
+  "Bleed": "B08A",
+  "Vendetta": "B08B",
+  "Guard": "B08C",
+  "Vengeance": "B08D"
+}

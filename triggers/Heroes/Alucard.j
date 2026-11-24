@@ -132,8 +132,9 @@ library AlucardSpells uses GearSystems
         real AlucardRW_DamageAgiBase = 5 // base number x Str damage for 1 level
         real AlucardRW_DamageAgiStep = 1 // additional number x Str damage for each next level
         real AlucardRW_Duration = 2 // in seconds, 3 = 3 sec, also can be 3.5..... 4.1 ...... 5.. and any other number, but not lower than 0.5
+        constant real AlucardRW_HpCost = 10.0
         real AlucardRW_Speed = 1000 // how fast for a second alucard can move in blood pool state
-        real AlucardRW_DamageAoe = 725 // blood pool aoe        
+        real AlucardRW_DamageAoe = 650 // blood pool aoe        
 //---------------E ability-----------------------------------------------------
         integer AlucardE_ID = 'A0C4'
         real AlucardE_DamageAgiBase = 2 // base number x Str damage for 1 level
@@ -1086,12 +1087,12 @@ library AlucardSpells uses GearSystems
                             set x = GetUnitX(c)
                             set y = GetUnitY(c)
                             call DecorRemove(c,x,y,aoe,20)
-                            set r5 = GetRandomReal(0, 450)
+                            set r5 = GetRandomReal(0, 450 * (aoe / 725.0))
                             set r6 = GetRandomReal(0, 359) * bj_DEGTORAD
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_red claw.mdl", x + r5 * Cos(r6), y + r5 * Sin(r6), GetRandomReal(0, 359), 1.85, 2.15, 1))
-                            set r5 = GetRandomReal(0, 450)
+                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_red claw.mdl", x + r5 * Cos(r6), y + r5 * Sin(r6), GetRandomReal(0, 359), 1.85, 2.15 * (aoe / 725.0), 1))
+                            set r5 = GetRandomReal(0, 450 * (aoe / 725.0))
                             set r6 = GetRandomReal(0, 359) * bj_DEGTORAD
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_red claw.mdl", x + r5 * Cos(r6), y + r5 * Sin(r6), GetRandomReal(0, 359), 1.85, 2.35, 1))
+                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_red claw.mdl", x + r5 * Cos(r6), y + r5 * Sin(r6), GetRandomReal(0, 359), 1.85, 2.35 * (aoe / 725.0), 1))
                         else
                             set r3 = r3 + 0.03
                         endif
@@ -1162,8 +1163,8 @@ library AlucardSpells uses GearSystems
             set rmax = AlucardRW_Duration + 0.33
             call SetUnitAnimationByIndex( c , 12)
             call SetUnitTimeScale( c , 1)
-            set e = EffectSpawn("war3mapImported\\wos_crimson aura wbats.mdl", x, y, 0, 1, 1, 5)
-            set e2 = EffectSpawn("war3mapImported\\wos_Evtx_x120_rb2.mdl", x, y, 0, 1, 1, 5)
+            set e = EffectSpawn("war3mapImported\\wos_crimson aura wbats.mdl", x, y, 0, 1, aoe / 725.0, 5)
+            set e2 = EffectSpawn("war3mapImported\\wos_Evtx_x120_rb2.mdl", x, y, 0, 1, aoe / 725.0, 5)
             call SaveReal(hs, GetHandleId(GetOwningPlayer(c)), SH_W_START, 1)
             if MUI_AlucardW2 == 0 then
                 call AlucardTick_On(1)
@@ -1919,6 +1920,10 @@ library AlucardSpells uses GearSystems
         call AlucardSpells_W.AlucardW_Start( c, td )
     endfunction
     function AlucardW2_Start takes unit c returns nothing
+        local real life = GetWidgetLife(c)
+        if life > 1.0 then
+            call SetWidgetLife(c, RMaxBJ(1.0, life * (1.0 - AlucardRW_HpCost / 100.0)))
+        endif
         call AlucardT_ArmCDR(c, AlucardW2_ID)
         call AlucardSpells_W.AlucardW2_Start( c )
     endfunction

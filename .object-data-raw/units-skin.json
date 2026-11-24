@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3u",
-  "source_sha256": "4c58dd3d71e5931e206a5decc9d031f3a24c0fc2626206ee9e315c2b05064095",
+  "source_sha256": "69ee552b4a8fd6ce795a634c6ad363e1be41a8f1a4f0a9be659d49240ea9e4cb",
   "kind": "units",
   "record_mode": "simple",
   "format_version": 3,
@@ -26578,6 +26578,542 @@
         }
       ],
       "display_name": "Altair"
+    },
+    {
+      "old_id": {
+        "text": "hpea",
+        "hex": "68706561"
+      },
+      "new_id": {
+        "text": "h0DC",
+        "hex": "68304443"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "uabs",
+            "hex": "75616273"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uerd",
+            "hex": "75657264"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umxp",
+            "hex": "756D7870"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umxr",
+            "hex": "756D7872"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umdl",
+            "hex": "756D646C"
+          },
+          "field_name": "Model / Модель",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Dendro_Core.mdx",
+            "_original_value": "war3mapImported\\wos_Dendro_Core.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19EZW5kcm9fQ29yZS5tZHg="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_071",
+            "_original_value": "TRIGSTR_071",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8wNzE=",
+            "resolved_value": "Dendro Core",
+            "_original_resolved_value": "Dendro Core"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uico",
+            "hex": "7569636F"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNElem_Bloom.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNElem_Bloom.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5FbGVtX0Jsb29tLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "usnd",
+            "hex": "75736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ushu",
+            "hex": "75736875"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uble",
+            "hex": "75626C65"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Dendro Core"
+    },
+    {
+      "old_id": {
+        "text": "Hpal",
+        "hex": "4870616C"
+      },
+      "new_id": {
+        "text": "H005",
+        "hex": "48303035"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "umdl",
+            "hex": "756D646C"
+          },
+          "field_name": "Model / Модель",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Nahida.mdl",
+            "_original_value": "war3mapImported\\wos_Nahida.mdl",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19OYWhpZGEubWRs"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uico",
+            "hex": "7569636F"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_Icon.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_Icon.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX05haGlkYV9JY29uLmJscA=="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ussi",
+            "hex": "75737369"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_Icon.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_Icon.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX05haGlkYV9JY29uLmJscA=="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_097",
+            "_original_value": "TRIGSTR_097",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8wOTc=",
+            "resolved_value": "Nahida",
+            "_original_resolved_value": "Nahida"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "upro",
+            "hex": "7570726F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_104",
+            "_original_value": "TRIGSTR_104",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMDQ=",
+            "resolved_value": "Lesser Lord Kusanali",
+            "_original_resolved_value": "Lesser Lord Kusanali"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "upru",
+            "hex": "75707275"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uawt",
+            "hex": "75617774"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_196",
+            "_original_value": "TRIGSTR_196",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xOTY=",
+            "resolved_value": "Nahida",
+            "_original_resolved_value": "Nahida"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utpr",
+            "hex": "75747072"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_197",
+            "_original_value": "TRIGSTR_197",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xOTc=",
+            "resolved_value": "Genshin Impact | Difficulty: Easy. Dendro support: links enemies with Tri-Karma, feeds allies elemental reactions and opens the Shrine of Maya.",
+            "_original_resolved_value": "Genshin Impact | Difficulty: Easy. Dendro support: links enemies with Tri-Karma, feeds allies elemental reactions and opens the Shrine of Maya."
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uhas",
+            "hex": "75686173"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uspa",
+            "hex": "75737061"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "usnd",
+            "hex": "75736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uimz",
+            "hex": "75696D7A"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 150.0,
+            "_original_value": 150.0,
+            "_raw_hex": "00001643"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ulpz",
+            "hex": "756C707A"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 150.0,
+            "_original_value": 150.0,
+            "_raw_hex": "00001643"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ussc",
+            "hex": "75737363"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 3.0,
+            "_original_value": 3.0,
+            "_raw_hex": "00004040"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1m",
+            "hex": "7561316D"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_NahidaAttack.mdx",
+            "_original_value": "war3mapImported\\wos_NahidaAttack.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19OYWhpZGFBdHRhY2subWR4"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Nahida"
     }
   ]
 }

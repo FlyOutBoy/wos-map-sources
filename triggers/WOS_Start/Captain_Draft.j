@@ -1234,7 +1234,6 @@ function CaptainDraft_CreateHero takes integer pid, integer heroId returns nothi
         call BlzFrameSetVisible(FRAME_StatusHeroMain2, true)
         call BlzFrameSetVisible(FRAME_StatusHeroMain3, true)
         call BlzFrameSetVisible(FRAME_StatusHeroMain4, true)
-        call BlzFrameSetVisible(FRAME_LINK2, true)
         call SetCameraFieldForPlayer(Player(pid), CAMERA_FIELD_TARGET_DISTANCE, 3500, 0.25)
         call PanCameraToTimedForPlayer(Player(pid), x, y, 0.25)
     endif
@@ -1402,7 +1401,6 @@ function CaptainDraft_Finish takes nothing returns nothing
                 call BlzFrameSetVisible(FRAME_StatusHeroMain2, true)
                 call BlzFrameSetVisible(FRAME_StatusHeroMain3, true)
                 call BlzFrameSetVisible(FRAME_StatusHeroMain4, true)
-                call BlzFrameSetVisible(FRAME_LINK2, true)
             endif
         endif
         set pid = pid + 1

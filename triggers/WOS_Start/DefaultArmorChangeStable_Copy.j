@@ -4,7 +4,6 @@ library HeroUnitPanelStats initializer HeroUnitPanelStats_Init requires WOSPickB
 // comes from the map's existing functions or the stock engine panel.
 globals
     private integer UNITSTAT_SeenSettingsRevision = 0
-    private group UNITSTAT_SelectedGroup = null
     private timer UNITSTAT_UpdateTimer = null
     private framehandle UNITSTAT_Root = null
     private framehandle UNITSTAT_Portrait = null
@@ -42,7 +41,6 @@ globals
     private boolean array UNITSTAT_CamFollow
     private timer UNITSTAT_CamFollowTimer = null
     private integer UNITSTAT_CamFollowUsers = 0
-    private group UNITSTAT_CamFollowGroup = null
     private integer UNITSTAT_GoldHudRevision = -1
     private boolean UNITSTAT_GoldFolded = false
     private framehandle UNITSTAT_EngineDamage = null
@@ -73,13 +71,10 @@ globals
     // Checkpoint 26d: last selected unit per player from the synced selection
     // events, so the portrait voice is the selected hero's on every client.
     private unit array UNITSTAT_VoiceUnit
-    // UI-only selection records. No game group, hashtable or handle allocation.
     private unit array UNITSTAT_Picked
-    private integer array UNITSTAT_PickHead
-    private unit array UNITSTAT_PickUnit
-    private integer array UNITSTAT_PickNext
-    private integer UNITSTAT_PickCount = 0
-    private integer UNITSTAT_PickFree = 0
+    private unit array UNITSTAT_AttackSpeedUnit
+    private real array UNITSTAT_AttackSpeed
+    private integer UNITSTAT_AttackSpeedNext = 0
     private trigger UNITSTAT_ShopKeys = null
     private trigger UNITSTAT_VoiceSelect = null
     private trigger UNITSTAT_VoiceDeselect = null
@@ -91,38 +86,8 @@ globals
     private constant real UNITSTAT_MS_PER_AGI = 0.72
 endglobals
 
-private function UNITSTAT_RemovePick takes integer pid, integer node, integer previous returns nothing
-    if previous == 0 then
-        set UNITSTAT_PickHead[pid] = UNITSTAT_PickNext[node]
-    else
-        set UNITSTAT_PickNext[previous] = UNITSTAT_PickNext[node]
-    endif
-    set UNITSTAT_PickUnit[node] = null
-    set UNITSTAT_PickNext[node] = UNITSTAT_PickFree
-    set UNITSTAT_PickFree = node
-endfunction
-
 private function UNITSTAT_ResolvePicked takes integer pid returns unit
-    local integer node = UNITSTAT_PickHead[pid]
-    local integer previous = 0
-    local integer next
-    local unit u
-    set UNITSTAT_Picked[pid] = null
-    loop
-        exitwhen node == 0
-        set next = UNITSTAT_PickNext[node]
-        set u = UNITSTAT_PickUnit[node]
-        if u == null or GetUnitTypeId(u) == 0 or not IsUnitSelected(u, Player(pid)) then
-            call UNITSTAT_RemovePick(pid, node, previous)
-        else
-            if UNITSTAT_Picked[pid] == null and not IsUnitHidden(u) and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405 then
-                set UNITSTAT_Picked[pid] = u
-            endif
-            set previous = node
-        endif
-        set node = next
-    endloop
-    set u = null
+    set UNITSTAT_Picked[pid] = GearSelectionFirst(pid)
     return UNITSTAT_Picked[pid]
 endfunction
 
@@ -134,79 +99,23 @@ endfunction
 private function UNITSTAT_OnSelectVoice takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
     local unit u = GetTriggerUnit()
-    local integer node = UNITSTAT_PickHead[pid]
-    local integer previous = 0
-    // Voice cache: synced (the event itself is synced).
     set UNITSTAT_VoiceUnit[pid] = u
-    // Pick list (multi-selection fallback for the HUD/shop) is local-only (16.11): the periodic
-    // resolve reads IsUnitSelected, which other clients learn with network delay, so a shared
-    // list/free-list drifted apart between clients. All readers are local renders.
-    if GetLocalPlayer() != Player(pid) then
-        set u = null
-        return
-    endif
-    if u != null and UNITSTAT_Picked[pid] == u and node != 0 and UNITSTAT_PickUnit[node] == u then
-        set u = null
-        return
-    endif
-    loop
-        exitwhen node == 0 or UNITSTAT_PickUnit[node] == u
-        set previous = node
-        set node = UNITSTAT_PickNext[node]
-    endloop
-    if node == 0 then
-        if UNITSTAT_PickFree != 0 then
-            set node = UNITSTAT_PickFree
-            set UNITSTAT_PickFree = UNITSTAT_PickNext[node]
-        elseif UNITSTAT_PickCount < 8190 then
-            set UNITSTAT_PickCount = UNITSTAT_PickCount + 1
-            set node = UNITSTAT_PickCount
-        endif
-        if node != 0 then
-            set UNITSTAT_PickUnit[node] = u
-            set UNITSTAT_PickNext[node] = UNITSTAT_PickHead[pid]
-            set UNITSTAT_PickHead[pid] = node
-        endif
-    elseif previous != 0 then
-        set UNITSTAT_PickNext[previous] = UNITSTAT_PickNext[node]
-        set UNITSTAT_PickNext[node] = UNITSTAT_PickHead[pid]
-        set UNITSTAT_PickHead[pid] = node
-    endif
-    // Local re-render only when the picked unit changed (already inside the local branch).
-    if UNITSTAT_Picked[pid] != u then
+    if GetLocalPlayer() == Player(pid) and UNITSTAT_Picked[pid] != u then
+        set UNITSTAT_Picked[pid] = u
         set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
         call WUI_PinNativePortrait()
     endif
-    set UNITSTAT_Picked[pid] = u
     set u = null
 endfunction
 
 private function UNITSTAT_OnDeselectVoice takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
     local unit u = GetTriggerUnit()
-    local integer node = UNITSTAT_PickHead[pid]
-    local integer previous = 0
     if UNITSTAT_VoiceUnit[pid] == u then
         set UNITSTAT_VoiceUnit[pid] = null
     endif
-    // Pick list is local-only (see UNITSTAT_OnSelectVoice).
-    if GetLocalPlayer() != Player(pid) then
-        set u = null
-        return
-    endif
-    loop
-        exitwhen node == 0 or UNITSTAT_PickUnit[node] == u
-        set previous = node
-        set node = UNITSTAT_PickNext[node]
-    endloop
-    if node != 0 then
-        call UNITSTAT_RemovePick(pid, node, previous)
-    endif
-    if UNITSTAT_Picked[pid] == u then
-        set UNITSTAT_Picked[pid] = null
-        if UNITSTAT_PickHead[pid] != 0 then
-            set UNITSTAT_Picked[pid] = UNITSTAT_PickUnit[UNITSTAT_PickHead[pid]]
-        endif
+    if GetLocalPlayer() == Player(pid) and UNITSTAT_Picked[pid] == u then
+        set UNITSTAT_Picked[pid] = GearSelectionHeadUnit(pid)
         set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
         call WUI_PinNativePortrait()
     endif
@@ -229,6 +138,7 @@ private function UNITSTAT_CreateToolbar takes nothing returns nothing
     call BlzFrameSetTexture(icon, "UI\\WOS\\toolbar-shop.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
     call WUI_Tooltip(UNITSTAT_Shop, "SHOP|nOpen or close your current shop tab.|nClick the key badge to rebind.")
+    call WOS_CreateDiscordUI()
     // Checkpoint 27: rebindable shop key (was the Shop Key button + Tab/I/B).
 
 
@@ -581,7 +491,7 @@ private function UNITSTAT_UpdateColumnC takes unit u returns nothing
     set phys = GetShieldPiercePreview(u)
     call WUI_SetText(UNITSTAT_Value[15], "|cffe9cf8f" + UNITSTAT_Pct(phys) + "|r")
     if UNITSTAT_Hover == 15 then
-        set UNITSTAT_Help[15] = "|cffe9cf8fSHIELD PENETRATION|r|nNow: " + R2SW(phys, 0, 0) + "% of shield damage ignored|n(Lust / Envy / Wrath Sin, buffs; ready charges only)"
+        set UNITSTAT_Help[15] = "|cffe9cf8fSHIELD PENETRATION|r|nNow: " + R2SW(phys, 0, 0) + "% of shield damage ignored|n(Lust Sin, active Wrath / Envy Sin, buffs; ready charges only)"
     endif
     // Heal amplification: Ainz F / Shun Shun Rikka bonuses minus Hell Blaze and other heal cuts.
     set hp = 100.00 * (GetHealMultiplier(u) - 1.00)
@@ -654,10 +564,7 @@ private function UNITSTAT_CamFollowTick takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
     local unit u
     if pid < 15 and UNITSTAT_CamFollow[pid] then
-        call GroupClear(UNITSTAT_CamFollowGroup)
-        call GroupEnumUnitsSelected(UNITSTAT_CamFollowGroup, Player(pid), null)
-        set u = FirstOfGroup(UNITSTAT_CamFollowGroup)
-        call GroupClear(UNITSTAT_CamFollowGroup)
+        set u = GearSelectionFirst(pid)
         if u != null and GetHandleId(u) != UNITSTAT_CamLockId[pid] then
             set UNITSTAT_CamLockId[pid] = GetHandleId(u)
             call SetCameraTargetController(u, 0, 0, false)
@@ -678,7 +585,6 @@ private function UNITSTAT_SetCamFollow takes integer pid, boolean enabled return
         set UNITSTAT_CamFollowUsers = UNITSTAT_CamFollowUsers + 1
         if UNITSTAT_CamFollowTimer == null then
             set UNITSTAT_CamFollowTimer = CreateTimer()
-            set UNITSTAT_CamFollowGroup = CreateGroup()
         endif
         set UNITSTAT_CamLockId[pid] = 0
         if UNITSTAT_CamFollowUsers == 1 then
@@ -802,6 +708,49 @@ endfunction
 
 // Tooltip texts (UNITSTAT_Help) of the 0.20 s render are built only for the row
 // under the cursor (UNITSTAT_PollHover runs first); the other rows only set values.
+// Scan ability handles on the shared HUD clock, two roster slots per tick.
+private function UNITSTAT_SampleAttackSpeed takes nothing returns nothing
+    local integer first = UNITSTAT_AttackSpeedNext
+    local integer i = first
+    local unit u
+    loop
+        exitwhen i >= first + 2
+        if i < 10 then
+            set u = Hero[i]
+        elseif i == 10 then
+            set u = TestUnit
+        else
+            set u = TestAllyUnit
+        endif
+        set UNITSTAT_AttackSpeedUnit[i] = u
+        if u != null and GetUnitTypeId(u) != 0 then
+            set UNITSTAT_AttackSpeed[i] = GetAS(u)
+        endif
+        set i = i + 1
+    endloop
+    if i >= 12 or (i >= 10 and not TestMode) then
+        set i = 0
+    endif
+    set UNITSTAT_AttackSpeedNext = i
+    set u = null
+endfunction
+
+private function UNITSTAT_ReadAttackSpeed takes unit u returns real
+    local integer slot = GetPlayerId(GetOwningPlayer(u))
+    if TestMode then
+        if u == TestUnit then
+            set slot = 10
+        elseif u == TestAllyUnit then
+            set slot = 11
+        endif
+    endif
+    if slot >= 0 and slot < 12 and UNITSTAT_AttackSpeedUnit[slot] == u then
+        return UNITSTAT_AttackSpeed[slot]
+    endif
+    // Non-roster units still show the base interval plus agility.
+    return BlzGetUnitAttackCooldown(u, 0) / (1.0 + RMinBJ(4.0, GetHeroAgi(u, true) * agi_as))
+endfunction
+
 private function UNITSTAT_Render takes unit selected, integer pid returns nothing
     local integer i = 0
     local integer heroType
@@ -912,11 +861,18 @@ private function UNITSTAT_Render takes unit selected, integer pid returns nothin
     set UNITSTAT_Help[1] = "|cffff8a83PHYSICAL RESISTANCE|r|n" + R2SW(physRes, 0, 2) + "%"
     set UNITSTAT_Help[2] = "|cff7caefaMAGICAL RESISTANCE|r|n" + R2SW(magRes, 0, 2) + "%"
     // Attack speed / move speed / range rows (heroes and units alike).
-    set value = GetAS(selected)
-    set maximum = BlzGetUnitWeaponRealField(selected, UNIT_WEAPON_RF_ATTACK_BASE_COOLDOWN, 0)
+    set value = UNITSTAT_ReadAttackSpeed(selected)
     call WUI_SetText(UNITSTAT_Value[10], "|cffe1e5eb" + R2SW(value, 0, 2) + "s|r")
     if UNITSTAT_Hover == 10 then
-        set UNITSTAT_Help[10] = "|cffffb36bATTACK SPEED|r|nAttack interval: " + R2SW(value, 0, 2) + "s|nBase interval: " + R2SW(maximum, 0, 2) + "s|nBonus speed: +" + I2S(R2I(100.00 * (maximum / RMaxBJ(0.01, value) - 1.00) + 0.5)) + "%"
+        set maximum = BlzGetUnitAttackCooldown(selected, 0)
+        set color = ""
+        if value > 0.0 then
+            if maximum >= value then
+                set color = "+"
+            endif
+            set color = "|nBonus speed: " + color + UNITSTAT_Pct(100.0 * (maximum / value - 1.0))
+        endif
+        set UNITSTAT_Help[10] = "|cffffb36bATTACK SPEED|r|nAttack interval: " + R2SW(value, 0, 2) + "s|nBase interval: " + R2SW(maximum, 0, 2) + "s" + color
     endif
     call WUI_SetText(UNITSTAT_Value[11], "|cffe1e5eb" + I2S(R2I(GetUnitMoveSpeed(selected))) + "|r")
     if UNITSTAT_Hover == 11 then
@@ -991,6 +947,7 @@ private function UNITSTAT_Update takes nothing returns nothing
         set UNITSTAT_SeenSettingsRevision = WUI_SettingsRevision
         call UNITSTAT_ApplySaved()
     endif
+    call UNITSTAT_SampleAttackSpeed()
     // No retry of WUI_CacheGroupButtons here: the stock group panel is created only on the
     // client that multi-selects, so GetChild there allocated frame handles on one client (desync).
     loop
@@ -1040,7 +997,6 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     call TriggerAddAction(UNITSTAT_VoiceSelect, function UNITSTAT_OnSelectVoice)
     call TriggerAddAction(UNITSTAT_VoiceDeselect, function UNITSTAT_OnDeselectVoice)
     set i = 0
-    set UNITSTAT_SelectedGroup = CreateGroup()
     // The graphite chassis is native (WOSUI); this owner adds only presentation.
     set UNITSTAT_Root = WUI_Passive("WOSSelectedUnitHUD", WUI_GetRoot())
     // Portrait column: .160-.2285. Larger portrait with a flush gold frame and a

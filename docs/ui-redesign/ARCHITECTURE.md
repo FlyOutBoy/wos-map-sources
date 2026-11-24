@@ -420,12 +420,12 @@ Checkpoint 13 has compile/archive evidence, NOT successful input/visual acceptan
 
 | Source | Responsibility / data |
 |---|---|
-| WOS_Start/WoS_Hero_Icons_Init.j (`heroicon`) | Existing ten-player HeroIcons, train/round scores/timers, camera slider, player statistics, Discord. `Hero[]`, Team1Round/Team2Round/TrainKill/CurrentRound. `UpdateStatusHeroSlotOptimized`, `PlayerStatusHeroPeriodic`, manual initialization from map start. |
+| WOS_Start/WoS_Hero_Icons_Init.j (`heroicon`) | Existing ten-player HeroIcons, train/round scores/timers, camera slider, player statistics, Discord. `Hero[]`, Team1Round/Team2Round/TrainKill/CurrentRound. `UpdateStatusHeroSlotOptimized`, `PlayerStatusHeroPeriodic`. The HUD toolbar creates Discord alongside Shop. Its copy field and QR share a parent under the HUD info root. The local window Escape handler closes Discord and WOS App through the same link-popup state and releases editbox focus. |
 | WOS_Start/DefaultArmorChangeStable_Copy.j (`HeroUnitPanelStats`) | Existing selected unit overlay now native portrait/stats/vitals/gold HUD. `GetHpRegen`, `GetMpRegen`, `GetPhysRes`, `GetMagRes`, Avul/base exception. Native damage text context 0; local visibility guard. |
-| WOS_Start/ShowCD.j (`AllyHeroAbilityUI`) | Command-slot mapping QWERTFG, genuine origin commands for own selected unit, presentation overlays/tooltips for other units; enemies never expose cooldown. `AHUI_GetOriginSlot`, `AHUI_UpdateOriginState`, `AHUI_Periodic`. |
+| WOS_Start/ShowCD.j (`AllyHeroAbilityUI`) | Command-slot mapping QWERTFG, genuine origin commands for own selected unit, presentation overlays/tooltips for other units; allied F/G appears when the ability is granted and its requirements are satisfied. Enemies never expose cooldown. `AHUI_GetOriginSlot`, `AHUI_UpdateOriginState`, `AHUI_Periodic`. |
 | WOS_Start/WoS_Pick_Init.j (`AAINIT`) | Actual category/page/hero preview/confirm/random/ban/repick/swap UI; normal/captain/draft bindings; map-start initialization. |
 | WOS_Start/WoS_Shop_Init.j | Actual shop tabs/search, recipes/craft, auto-buy, inventory; existing input/event handlers. |
-| WOS_Start/GoldTransfer.j (`WOSGoldTransfer`) | Sends gold through the synced WOSGOLD handler, records principal per borrower and lender in GearSystems, and displays each ally's total debt. CANCEL clears the draft amount and is disabled at zero. MAIN round awards repay lenders before crediting the borrower. The HUD gold preview applies outgoing and incoming repayments to the next round reward and shows the amounts on hover. Departure settles from the leaver's existing estate before distribution and closes their remaining balances. |
+| WOS_Start/GoldTransfer.j (`WOSGoldTransfer`) | Sends gold through the synced WOSGOLD handler, records principal per borrower and lender in GearSystems, and displays each ally's total debt. Send and receive limits both use GT_Limit: round × (100 + 5 × round) through round 10, then +250 per round. CANCEL clears the draft amount and is disabled at zero. MAIN round awards repay lenders before crediting the borrower. The HUD gold preview applies outgoing and incoming repayments to the next round reward and shows the amounts on hover. Departure settles from the leaver's existing estate before distribution and closes their remaining balances. |
 | WOS_Start/Scoreboard.j (`WosScoreboard`) | Graphite style reference; team/player stats, saved hero records; requires heroicon. |
 | WOS_Start/DamageStats.j (`DamageStats`) | Optional numeric damage collector and independent upper-left collapsed colored-bar leaderboard; Dealt/Taken x Round/Game/Session/Previous plus paged per-source details. `DAMAGE_STATS_ENABLED`; local UI reads shared numeric buckets. Cached WindowPart12/13/14 (details/compact/tooltip), TopActionOwner parent, shared staged startup. |
 | WOS_Start/Starts.j | TestMode and mode dialog, combat/system setup; mode handlers; TestComm now shows the scrollable help panel (permanent instructional tags removed). |
@@ -435,7 +435,7 @@ Checkpoint 13 has compile/archive evidence, NOT successful input/visual acceptan
 | WOS_Start/Player_Pick_Mode.j, Captain_Draft.j | Mode-specific selection/vote interfaces and handlers. |
 | WOS_Start/UI_CAREER.j, MusicPlayer.j, UniversalTooltips.j | Career UI/music controls/shared tooltips. UniversalTooltips separates positive red Iframe notices from lore/mechanics in learn, initial and live generation; TooltipBuilder places them before the stat separator. Abilities without invulnerability have no notice. |
 | Systems/Systems2.j, TasBox.j | Hero ability/counter bars, charge box library; some SIMPLEFRAME children under native Console. |
-| Heroes/*.j | Spell loops publish authoritative remaining time/resources through WUI_HeroProgress/Text/Counter; public spells use WUI_HeroProgressPublic. WUI_HeroProgressIcon updates public artwork for all viewers and private artwork only for its owner. Kyoraku supplies act captions/art and measures its description text for WUI_ColumnHeight (CP66). WOSUI owns keyed FRAME creation, captions, formatting, visibility and expiry. |
+| Heroes/*.j | Spell loops publish authoritative remaining time/resources through WUI_HeroProgress/Text/Counter; public spells use WUI_HeroProgressPublic. WUI_HeroProgressIcon updates public artwork for all viewers and private artwork only for its owner. Kyoraku supplies act captions/art and measures its description text for WUI_ColumnHeight (CP66). Altair T publishes its realm group through WUI_HeroProgressPublicRoster. WOSUI reuses passive portrait frames, shows living occupants after teleport, and reserves space for the portrait row in the public dock. WOSUI owns keyed FRAME creation, captions, formatting, visibility and expiry. |
 
 Paths above are relative to `triggers/`. Exhaustive inventory is saved in FRAME_INVENTORY.md; inspect only affected files in subsequent sessions.
 
@@ -447,8 +447,18 @@ Paths above are relative to `triggers/`. Exhaustive inventory is saved in FRAME_
   Working feed X is min(.442,screen-right-.250), on the existing changed-only
   .25 clock. CP58's .560 and old DamageStats were regressions, not defaults.
 
-- Selected-unit HUD: `UNITSTAT_Update` visits player slots; selection events maintain private UI-only per-player records, including remaining units after multi-deselect. `GetLocalPlayer` selects only `UNITSTAT_Render` for that client's existing frames. Selection records must never feed gameplay setters, RNG or handle allocation. Render uses shared read-only `DamageCheckModifiers`; combat `DamageCheck` retains `GearDamageRun` and listeners. Current listeners are empty; future amount-changing listeners require a pure-preview contract. Native portrait/attack text primary-unit agreement for multi-selection still needs engine testing. Full MAIN R was multiplayer-confirmed by the user; the engine-internal cause is not proved. CP54 user-requested performance pass uses .20 HUD refresh; selection ownership and pure outgoing preview stay unchanged.
-- CP54 scheduling/input: see RESUME CP54. WUI_StopPingTarget is agreed-event-only; frame hover never enables/disables shared listeners. F2/ping timers stop from shared state; local visibility may gate rendering only. WOS_DESYNC_PROBE_ENABLED defaults false.
+- Selected-unit HUD: GearSystems2 registers select/deselect once and maintains the
+  local client's selection list, including remaining units after multi-deselect.
+  HUD, camera follow, the allied ability card and return-to-hero selection read
+  that list. They never enumerate local selection into a native group. The shared
+  HUD clock samples attack intervals two roster slots per tick. Local HUD reads
+  those numbers and existing frames. Non-roster units use base interval and
+  agility. UniversalTooltips refreshes on shared hero/item events and the roster
+  poll. Local range rings read the resulting numbers. Render uses
+  DamageCheckModifiers and preview-only resistance. Combat DamageCheck retains
+  GearDamageRun and listeners. Do not feed the local selection list into
+  gameplay setters, RNG, native handle lookup or trigger dispatch.
+- CP54 scheduling/input: see RESUME CP54. WUI_StopPingTarget is agreed-event-only; frame hover never enables/disables shared listeners. F2/ping timers stop from shared state; local visibility may gate rendering only. MAIN has no desync or performance probe, including the former chat switch.
 - TEXT geometry follows the working Scoreboard constructor: anchor and physical width/height first, alignment and font scale last. Do not set inverse-scaled dimensions after font scale. Cached tooltip text can use AllPoints like F2; anchor the box to its source. CP52 geometry tests catch outside-owner text and icon values, but cannot certify native font rasterization. DamageStats source digits sit BELOW the full-square art; never use white.blp + vertex tint for their backing. Its WUI_CreateFill bars use precolored textures and WUI_SetValue, not STATUSBAR or WUI_FrameSetValue. CP53 uses BlzFrameSetFont at unit frame scale for DamageStats, anchoring totals to the fixed bar RIGHT edge. Hover cells include art and digits; one manual tooltip owner, no engine tooltip binding or duplicate passive-focus cleanup.
 - FRAME and SIMPLEFRAME have separate hierarchies. Native command/inventory
   SIMPLEFRAME parents must not be rebound to a normal leaderboard FRAME.
@@ -810,8 +820,10 @@ Source-of-truth fixes: Frieren clone expiry cannot reset player-wide slots;
 Toji W both tether states pause their clock with the target; Takeshi accumulation
 and threshold dummy are independent of frame creation. TasBox's read-only live
 state covers Shiki passive stacks and registered Rimuru Q2/F3 dodge windows.
-Sukuna warning and summon consume one cached shared RNG location, reset each
-round, with the minimap warning exactly15s before Time_Sukuna. No new UI timer
+Sukuna warning, minimap icon and ring share a cached domain center with the
+shrine model and damaging zone. The casting dummy stands 350 units ahead.
+The shared RNG point resets each round, with the warning exactly15s before
+Time_Sukuna. No new UI timer
 or local gameplay state was introduced. Engine rendering/pause acceptance is
 outside the compile/static regression evidence.
 

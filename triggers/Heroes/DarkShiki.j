@@ -70,9 +70,9 @@ library DarkShikiSpells uses GearSystems
         integer DarkShikiF_ID = 'A09J'
         integer DarkShiki_Clone_ID = 'h01L' // dummmy id used for post clone effect
         real DarkShikiG_Damage = 1 // 1x agi for each cause stack
-        real DarkShikiG_Damage35BonusAdd = 0.5 // add bonus to prev damage
-        real DarkShikiG_StackFinalDamage = 5 // when trigger next passive after 3 - th stack , cause this amount of damage and remove stacks
-        real DarkShikiG_StackFinalDamage35BonusAdd = 2.5 // add bonus to prev damage
+        real DarkShikiG_Damage35BonusAdd = 0.4 // add bonus to prev damage
+        real DarkShikiG_StackFinalDamage = 4.0 // when trigger next passive after 3 - th stack , cause this amount of damage and remove stacks
+        real DarkShikiG_StackFinalDamage35BonusAdd = 2.0 // add bonus to prev damage
         real DarkShikiG_StackFinalSilenceDuration = 2 // from 0.1 to 3.0 , final big damage will cause stun for this time
         real DarkShikiG_Time = 5 // in seconds
         real DarkShikiG_Time35BonusAdd = 2 // in seconds
@@ -97,7 +97,7 @@ library DarkShikiSpells uses GearSystems
        // integer DarkShikiW_SilenceDuration = 2 // in seconds, from 2 to 4
 //---------------E ability-----------------------------------------------------
         integer DarkShikiE_ID = 'A09G'
-        real DarkShikiE_Stun = 1 // from 0.1 to 3
+        real DarkShikiE_Stun = 0.8 // from 0.1 to 3
         real DarkShikiE_DamageAgiBase = 2 // base number x Agi damage for 1 level
         real DarkShikiE_DamageAgiStep = 1 // additional number x Agi damage for each next level
 //---------------R ability-----------------------------------------------------
@@ -334,6 +334,57 @@ library DarkShikiSpells uses GearSystems
         endmethod
     endstruct
 
+    globals
+        private trigger DarkShikiHitTrigger = null
+        private unit DarkShikiHitSource = null
+        private unit DarkShikiHitTarget = null
+        private integer DarkShikiHitAbility = 0
+        private boolean DarkShikiHitConfirmed = false
+    endglobals
+
+    private function DarkShikiConfirmHit takes nothing returns boolean
+        if DarkShikiHitTarget == GetTriggerUnit() and DarkShikiHitSource == GetEventDamageSource() and DarkShikiHitAbility == GearDamageActiveSource and GetEventDamage() > 0.0 then
+            set DarkShikiHitConfirmed = true
+        endif
+        return false
+    endfunction
+
+    // Each cast can mark at most one hero, and only after a positive native damage event.
+    private function DarkShikiAbilityHit takes unit caster, unit target, real amount, integer abilityId, boolean canMark returns boolean
+        local unit previousSource = DarkShikiHitSource
+        local unit previousTarget = DarkShikiHitTarget
+        local integer previousAbility = DarkShikiHitAbility
+        local boolean previousConfirmed = DarkShikiHitConfirmed
+        local boolean confirmed = false
+        if canMark and GetHeroLevel(caster) >= 6 and IsUnitType(target, UNIT_TYPE_HERO) and not IsUnitIllusion(target) then
+            if DarkShikiHitTrigger == null then
+                set DarkShikiHitTrigger = CreateTrigger()
+                call TriggerRegisterAnyUnitEventBJ(DarkShikiHitTrigger, EVENT_PLAYER_UNIT_DAMAGED)
+                call TriggerAddCondition(DarkShikiHitTrigger, Condition(function DarkShikiConfirmHit))
+            endif
+            set DarkShikiHitSource = caster
+            set DarkShikiHitTarget = target
+            set DarkShikiHitAbility = abilityId
+            set DarkShikiHitConfirmed = false
+            call DamageSource(abilityId)
+            call dmgphys(caster, target, amount)
+            set confirmed = DarkShikiHitConfirmed and GetWidgetLife(target) > 0.405
+            set DarkShikiHitSource = previousSource
+            set DarkShikiHitTarget = previousTarget
+            set DarkShikiHitAbility = previousAbility
+            set DarkShikiHitConfirmed = previousConfirmed
+            if confirmed then
+                call DarkShikiPassive_KS.DarkShikiPassiveApply(caster, target)
+            endif
+        else
+            call DamageSource(abilityId)
+            call dmgphys(caster, target, amount)
+        endif
+        set previousSource = null
+        set previousTarget = null
+        return confirmed
+    endfunction
+
     private struct DarkShikiQ_KS
         private static integer array m_DarkShikiQ
         private static integer MUI_DarkShikiQ = -1
@@ -406,12 +457,9 @@ library DarkShikiSpells uses GearSystems
                                 exitwhen u == null
                                 if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and IsUnitInGroup(u, g2) == false then
                                     call GroupAddUnit(g2, u)
-                                    if IsUnitIllusion(u) == false and check2 == 0 then
-                                        call DarkShikiPassive_KS.DarkShikiPassiveApply(c, u)
+                                    if DarkShikiAbilityHit(c, u, dmg, 'A09D', check2 == 0) then
                                         set check2 = 1
                                     endif
-                                    call DamageSource('A09D')
-                                    call dmgphys(c, u, dmg)
                                     call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
                                 endif
                                 call GroupRemoveUnit( g , u )
@@ -593,13 +641,10 @@ library DarkShikiSpells uses GearSystems
                         call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.35, 3, 145))
                         call DestroyEffect( EffectSpawn("war3mapimported\\wos_bloodex-special-23.mdx", x, y, a * bj_RADTODEG, 2, 3, 145))
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_Lucia-leimitx10.mdx", x, y, 0, 2, 2, 1))
-                        call DamageSource('A09F')
-                        call dmgphys(c, td, dmg)
-                        //call SilenceUnit(c, td, 2)
-                        if IsUnitIllusion(td) == false and check2 == 0 then
-                            call DarkShikiPassive_KS.DarkShikiPassiveApply(c, td)
+                        if DarkShikiAbilityHit(c, td, dmg, 'A09F', check2 == 0) then
                             set check2 = 1
                         endif
+                        //call SilenceUnit(c, td, 2)
                     endif
                 else
                     call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 0)
@@ -707,13 +752,10 @@ library DarkShikiSpells uses GearSystems
                     set y = GetUnitY(td)
                     if check == 1 then
                         call SetUnitPosition(c, x + 150 * Cos(a), y + 150 * Sin(a))
-                        call DamageSource('A09G')
-                        call dmgphys(c, td, dmg)
-                        call StunUnit(c, td, DarkShikiE_Stun)
-                        if IsUnitIllusion(td) == false and check2 == 0 then
-                            call DarkShikiPassive_KS.DarkShikiPassiveApply(c, td)
+                        if DarkShikiAbilityHit(c, td, dmg, 'A09G', check2 == 0) then
                             set check2 = 1
                         endif
+                        call StunUnit(c, td, DarkShikiE_Stun)
                         call DecorRemove(c, GetUnitX(td), GetUnitY(td), 300, 20)
                         call MakeSound("war3mapimported\\Hero_DarkShiki_E2")
                         call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_Satsu-WSFX-1_1.mdl", x, y, a * bj_RADTODEG, 1.25, 2, 1, 255, 25, 25, 255))
@@ -874,13 +916,10 @@ library DarkShikiSpells uses GearSystems
                                 set u = FirstOfGroup( g )
                                 exitwhen u == null
                                 if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and IsUnitInGroup(u, g2) == false then
-                                    call DamageSource('A09H')
-                                    call dmgphys(c, u, dmg)
-                                    call GroupAddUnit(g2, u)
-                                    if IsUnitIllusion(u) == false and check2 == 0 then
-                                        call DarkShikiPassive_KS.DarkShikiPassiveApply(c, u)
+                                    if DarkShikiAbilityHit(c, u, dmg, 'A09H', check2 == 0) then
                                         set check2 = 1
                                     endif
+                                    call GroupAddUnit(g2, u)
                                     call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.35, 3, 145))
                                 endif
                                 call GroupRemoveUnit( g , u )
@@ -1067,12 +1106,9 @@ library DarkShikiSpells uses GearSystems
                                 set k2 = 1
                             //    call UnitRemoveAbility(td, 'Avul')
                             endif
-                            if IsUnitIllusion(td) == false and check2 == 0 then
-                                call DarkShikiPassive_KS.DarkShikiPassiveApply(c, td)
+                            if DarkShikiAbilityHit(c, td, dmg, 'A09I', check2 == 0) then
                                 set check2 = 1
                             endif
-                            call DamageSource('A09I')
-                            call dmgphys(c, td, dmg)
                            // call StunUnit(c, td, DarkShikiT_Stun)
                             if k2 == 1 then
                                // call UnitAddAbility(td, 'Avul')
@@ -1193,10 +1229,7 @@ library DarkShikiSpells uses GearSystems
                                 set u = FirstOfGroup( g )
                                 exitwhen u == null
                                 if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c ))  then
-                                    call DamageSource('A0CO')
-                                    call dmgphys(c, u, dmg)
-                                    if IsUnitIllusion(u) == false and check2 == 0 then
-                                        call DarkShikiPassive_KS.DarkShikiPassiveApply(c, u)
+                                    if DarkShikiAbilityHit(c, u, dmg, 'A0CO', check2 == 0) then
                                         set check2 = 1
                                     endif
                                     call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.35, 3, 145))

@@ -1309,12 +1309,6 @@ globals
     integer array ss_AppSeasonWins
     integer array ss_AppSeasonAvg
     integer array ss_AppSeasonCounted
-    // -saveinfo / -careerinfo diagnostics (local only).
-    integer ss_AppExtCarriersFilled = 0
-    integer ss_AppExtFirstGap = -1
-    integer ss_AppExtFailPiece = -1
-    string ss_AppExtFailRecord = ""
-    integer ss_AppExtParts = 0
     constant integer SAVE_APP_EXT_MAX_PARTS = 16
     // APP2 carriers: the ten APP1 carriers (filled in LoadAppProfile).
     integer array ss_AppExtId
@@ -1537,18 +1531,10 @@ function SaveSystem_AppExtParseChunk takes nothing returns boolean
     if length <= start or SubString(chunk, length - 1, length) != "|" then
         set ss_AppExtInvalid = true
     endif
-    if ss_AppExtInvalid and ss_AppExtFailPiece < 0 then
-        set ss_AppExtFailPiece = ss_AppExtPiece - 1
-        set ss_AppExtFailRecord = "chunk frame " + SubString(chunk, 0, IMinBJ(length, 12))
-    endif
     loop
         exitwhen position >= length or ss_AppExtInvalid
         if SubString(chunk, position, position + 1) == "|" then
             call SaveSystem_AppExtApply(SubString(chunk, start, position))
-            if ss_AppExtInvalid and ss_AppExtFailPiece < 0 then
-                set ss_AppExtFailPiece = ss_AppExtPiece - 1
-                set ss_AppExtFailRecord = SubString(chunk, start, IMinBJ(position, start + 24))
-            endif
             set start = position + 1
         endif
         set position = position + 1
@@ -1592,14 +1578,12 @@ function SaveSystem_LoadAppExtended takes integer pid returns nothing
             exitwhen k >= 10
             set piece = BlzGetAbilityTooltip(ss_AppExtId[k], 0)
             if piece != null and piece != "" and piece != "WOS2APP_EMPTY" then
-                set ss_AppExtCarriersFilled = ss_AppExtCarriersFilled + 1
                 if filled == k then
                     set ss_AppExtChunk[ss_AppExtChunkCount] = piece
                     set ss_AppExtChunkCount = ss_AppExtChunkCount + 1
                     set filled = k + 1
-                elseif ss_AppExtFirstGap < 0 then
+                else
                     // Дыра внутри части: дальнейшие куски сместились бы — расширение отвергается.
-                    set ss_AppExtFirstGap = ss_AppExtChunkCount
                     set ss_AppExtInvalid = true
                 endif
             endif
@@ -1609,7 +1593,6 @@ function SaveSystem_LoadAppExtended takes integer pid returns nothing
         endloop
         exitwhen filled == 0
         set part = part + 1
-        set ss_AppExtParts = part
     endloop
     set piece = null
     if ss_AppExtChunkCount == 0 then
@@ -2185,6 +2168,10 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                 else
                     call WUI_ApplySavedSlotKey(p, a, label)
                 endif
+            elseif kind == "G" then
+                set label = SaveSystem_SettingsField(record)
+                call WUI_ApplySavedNativeFG(pid, label, SaveSystem_SettingsField(record))
+                set applied = applied + 1
             elseif kind == "Y" then
                 // Ice Coffin item key (WUI_SetCoffinKey re-checks conflicts).
                 set label = SaveSystem_SettingsField(record)
@@ -2278,6 +2265,22 @@ function SaveSystem_ReadPlayedOnce takes nothing returns nothing
     endif
 endfunction
 
+// The desktop app writes one AIcy carrier, even if another legacy
+// carrier now comes first in the engine's readable carrier list.
+private function SaveSystem_ReadSettingsPayload takes string path returns string
+    local string payload = SaveSystem_ChunkRead(path)
+    local string original
+    if SubString(payload, 0, StringLength(SAVE_SETTINGS_FORMAT)) == SAVE_SETTINGS_FORMAT then
+        return payload
+    endif
+    set original = BlzGetAbilityTooltip('AIcy', 0)
+    call BlzSetAbilityTooltip('AIcy', SAVE_CHUNK_FREE, 0)
+    call Preloader(path)
+    set payload = BlzGetAbilityTooltip('AIcy', 0)
+    call BlzSetAbilityTooltip('AIcy', original, 0)
+    return payload
+endfunction
+
 // Local read; the owner then sends the settings once (BlzSendSyncData).
 function SaveSystem_LoadSettings takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
@@ -2298,7 +2301,7 @@ function SaveSystem_LoadSettings takes nothing returns nothing
         return
     endif
     set originalTooltip = BlzGetAbilityTooltip(SAVE_ABILITY, 0)
-    set buffer = SaveSystem_ChunkRead(SaveSystem_SettingsFilePath(pid))
+    set buffer = SaveSystem_ReadSettingsPayload(SaveSystem_SettingsFilePath(pid))
     call BlzSetAbilityTooltip(SAVE_ABILITY, originalTooltip, 0)
     if StringLength(buffer) <= StringLength(SAVE_SETTINGS_FORMAT) or SubString(buffer, 0, StringLength(SAVE_SETTINGS_FORMAT)) != SAVE_SETTINGS_FORMAT then
         return
@@ -3900,121 +3903,6 @@ function SaveSystem_PrintItemStatsEnglish takes player whichPlayer returns nothi
     call SaveSystem_PrintItemStats(whichPlayer)
 endfunction
 
-// -careerinfo: does BlzSetAbilityTooltip really hold on this ability (restored afterwards).
-function SaveSystem_CarrierHolds takes integer abilityId returns boolean
-    local string original = BlzGetAbilityTooltip(abilityId, 0)
-    local boolean holds
-    call BlzSetAbilityTooltip(abilityId, "wos#probe", 0)
-    set holds = BlzGetAbilityTooltip(abilityId, 0) == "wos#probe"
-    call BlzSetAbilityTooltip(abilityId, original, 0)
-    set original = null
-    return holds
-endfunction
-
-function SaveSystem_CarrierReport takes nothing returns string
-    local integer alliance = 0
-    local integer orc = 0
-    if SaveSystem_CarrierHolds('AHbz') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHwe') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHab') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHmt') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHtb') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHtc') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHbh') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHav') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHhb') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHds') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHad') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHre') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHfs') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHbn') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHdr') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AHpx') then
-        set alliance = alliance + 1
-    endif
-    if SaveSystem_CarrierHolds('AOcl') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOfs') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOsf') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOeq') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOwk') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOcr') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOmi') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOww') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOsh') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOws') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOae') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOre') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOhw') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOhx') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOsw') then
-        set orc = orc + 1
-    endif
-    if SaveSystem_CarrierHolds('AOvd') then
-        set orc = orc + 1
-    endif
-    call SaveSystem_ChunkInit()
-    call SaveSystem_PartInit()
-    return "Носители tooltip: AIxx " + I2S(ss_ChunkCount) + "/120; Альянс " + I2S(alliance) + "/16; Орда " + I2S(orc) + "/16; app1 " + I2S(ss_PartCount) + "/10"
-endfunction
-
 function SaveSystem_PrintLoadInfo takes player whichPlayer returns nothing
     local integer pid
     local string status
@@ -4025,7 +3913,6 @@ function SaveSystem_PrintLoadInfo takes player whichPlayer returns nothing
     if not IsGamePlayerSlot(pid) then
         return
     endif
-    call SaveSystem_LoadLocalPlayer(pid)
     if ss_LocalLoadFailed then
         set status = "|cffff7777Ошибка чтения; прежний файл сохранён.|r"
     elseif ss_LocalSaveWritten then
@@ -4040,29 +3927,13 @@ function SaveSystem_PrintLoadInfo takes player whichPlayer returns nothing
     if ss_AppInvalid then
         call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "Профиль WOSApp отклонён; используется локальная карьера.")
     endif
-    call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, SaveSystem_CarrierReport())
     if ss_PartWarning then
         call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "|cffff7777Сейв записан не полностью: мало рабочих носителей.|r")
     endif
-    // APP2 (extended career) diagnostics.
     if ss_AppExtLoaded then
-        set status = "|cff76d7a8загружен|r"
-    elseif ss_AppExtCarriersFilled == 0 then
-        set status = "|cffff7777файл не прочитан (нет файла или Warcraft не перезапущен)|r"
-    else
-        set status = "|cffff7777отклонён|r"
-    endif
-    call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "WOSApp APP2: " + status + "; частей: " + I2S(ss_AppExtParts) + "; носителей: " + I2S(ss_AppExtCarriersFilled) + "; подряд: " + I2S(ss_AppExtChunkCount) + "; разрыв на: " + I2S(ss_AppExtFirstGap) + "; записей: " + I2S(ss_AppExtRecords))
-    if not ss_AppExtLoaded and ss_AppExtCarriersFilled > 0 then
-        if ss_AppExtFailPiece >= 0 then
-            call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "APP2 ошибка в чанке " + I2S(ss_AppExtFailPiece) + ": " + ss_AppExtFailRecord)
-        endif
-        if not ss_AppExtHeader then
-            call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "APP2: нет/неверный заголовок S")
-        endif
-        if not ss_AppExtFooter then
-            call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "APP2: нет/неверный футер E")
-        endif
+        call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "WOSApp APP2: |cff76d7a8загружен|r.")
+    elseif ss_AppExtInvalid or ss_AppExtChunkCount > 0 then
+        call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "WOSApp APP2: |cffff7777отклонён|r.")
     endif
     call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "Игры: " + I2S(ss_LocalGames) + "; победы: " + I2S(ss_LocalWins) + "; записей загружено: " + I2S(ss_LocalLoadedRecordCount) + "; отклонено: " + I2S(ss_LocalRejectedRecordCount))
 endfunction
@@ -4076,7 +3947,7 @@ function SaveSystem_OnChat takes nothing returns nothing
         call SaveSystem_PrintHeroStats(whichPlayer)
     elseif message == "-istats" then
         call SaveSystem_PrintItemStats(whichPlayer)
-    elseif message == "-saveinfo" or message == "-careerinfo" then
+    elseif message == "-saveinfo" then
         call SaveSystem_PrintLoadInfo(whichPlayer)
     endif
     set whichPlayer = null
@@ -4094,7 +3965,6 @@ function SaveSystem_RegisterChat takes nothing returns nothing
         call TriggerRegisterPlayerChatEvent(ss_ChatTrigger, Player(pid), "-hstats", true)
         call TriggerRegisterPlayerChatEvent(ss_ChatTrigger, Player(pid), "-istats", true)
         call TriggerRegisterPlayerChatEvent(ss_ChatTrigger, Player(pid), "-saveinfo", true)
-        call TriggerRegisterPlayerChatEvent(ss_ChatTrigger, Player(pid), "-careerinfo", true)
         set pid = pid + 1
     endloop
     call TriggerAddAction(ss_ChatTrigger, function SaveSystem_OnChat)

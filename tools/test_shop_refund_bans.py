@@ -29,6 +29,11 @@ class RefundWindow(unittest.TestCase):
         self.gold = defaultdict(int)
         self.g = g = self.vm.g
         g.update(ShopRefundData={}, ShopClock='clock', Refund100Time=15.0, RefundPercent=85,
+                 ThousandFloatingDreams_ID='I07D', ThousandFloatingDreamsEvolved_ID='I07E',
+                 SogyoNoKotowariEvolved_ID='I086', ItachiSet_ID='I01B', ItachiSetEvolved_ID='I087',
+                 RaikageHat_ID='I00T', RaikageHatEvolved_ID='I088', Samehada_ID='I055',
+                 SamehadaEvolved_ID='I089', BlackHeartEvolved_ID='I08A', MihawkEvolved_ID='I08B',
+                 Patriot_ID='H05P', Tsuna_ID='H05T', WillOfD_ID='I056',
                  TimerGetElapsed=lambda _: self.now, GetHandleId=lambda u: u['uid'] if isinstance(u, dict) and 'uid' in u else id(u),
                  UnitItemInSlot=lambda u, s: u['inv'][s],
                  GetItemTypeId=lambda it: self.types.get(it, 0),
@@ -181,6 +186,15 @@ class RefundWindow(unittest.TestCase):
         self.mark(3, 0)
         self.assertFalse(self.full())
         self.assertEqual(2550, self.sell())
+
+    def test_personal_shop_bans(self):
+        self.g.update(IsItemInInventory=lambda *_: 0, ShopRoundLocked=lambda _: False)
+        for hero_type, item in (('H05P', 'I056'), ('H05T', 'I00M'), ('H05T', 'I043')):
+            self.hero['type'] = hero_type
+            self.assertTrue(self.vm.run('CheckBanItems', (item, self.hero)))
+        self.hero['type'] = 'H001'
+        for item in ('I056', 'I00M', 'I043'):
+            self.assertFalse(self.vm.run('CheckBanItems', (item, self.hero)))
 
     def test_normal_autobuy_marks_each_component_and_the_crafted_result(self):
         self.hero['inv'] = [None] * 6

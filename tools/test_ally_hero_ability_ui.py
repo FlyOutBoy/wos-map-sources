@@ -9,6 +9,65 @@ from test_crocodile import JassState
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class AllyPassiveVisibility(unittest.TestCase):
+    def test_allied_fg_require_grant_level_and_unlock_conditions(self):
+        source = (ROOT/'triggers/WOS_Start/ShowCD.j').read_text(encoding='utf-8-sig')
+        names = (
+            'AHUI_IsAbilityAvailable', 'AHUI_RequirementLocked', 'AHUI_LevelReqLocked',
+            'AHUI_IsVisibleSlotCandidate', 'AHUI_PassiveLocked', 'AHUI_ShouldHideAllyPassive',
+        )
+        methods = '\n'.join(re.search(r'function '+name+r' takes.*?endfunction', source, re.S)[0] for name in names)
+        vm = JassState(methods)
+        hero = vm.unit(0)
+        hero.owner = 1
+        hero.hero_level = 34
+        spell = 'TEST'
+        vm.g.update(
+            AHUI_SLOT_F=5, RaidenF_ID='RAIN', Raiden_F_Dummy=None,
+            TakeshiG_ID='TATS', SH_TAKESHI_DMG=1, TakeshiG_TakenDamageToEnter=5000.0,
+            HeroSkillLevelData={(spell,1):35}, AHUI_ReqLevel={},
+            AHUI_AbilityAvailability={}, AHUI_UnitAbilityHidden={}, AHUI_UnitAbilityDisableHidden={},
+            hs={}, HaveSavedInteger=lambda h,a,k:(a,k) in h, HaveSavedBoolean=lambda h,a,k:(a,k) in h,
+            Player=lambda pid:pid, GetPlayerId=lambda player:player,
+            IsPlayerAlly=lambda viewer,owner:viewer in (0,owner) and owner==1,
+        )
+
+        def hidden(ability=spell, slot=5, viewer=0):
+            return vm.run('AHUI_ShouldHideAllyPassive',(hero,viewer,slot,ability))
+
+        self.assertTrue(hidden())
+        vm.add_ability(hero,spell)
+        self.assertTrue(hidden())
+        self.assertFalse(hidden(slot=4))
+        self.assertFalse(hidden(viewer=1))
+        self.assertFalse(hidden(viewer=2))
+        hero.hero_level = 35
+        self.assertFalse(hidden())
+        vm.g['AHUI_ReqLevel'][spell,0] = 35
+        vm.g['lvl_35'] = {1: None}
+        self.assertTrue(hidden())
+        vm.g['lvl_35'][1] = hero
+        self.assertFalse(hidden())
+        vm.g['AHUI_AbilityAvailability'][1,spell] = False
+        self.assertTrue(hidden())
+        vm.g['AHUI_AbilityAvailability'][1,spell] = True
+
+        vm.add_ability(hero,'RAIN')
+        self.assertTrue(hidden('RAIN'))
+        raiden_dummy = vm.unit(0)
+        raiden_dummy.owner = 1
+        vm.g['Raiden_F_Dummy'] = raiden_dummy
+        self.assertFalse(hidden('RAIN'))
+
+        vm.add_ability(hero,'TATS')
+        self.assertTrue(hidden('TATS',slot=6))
+        vm.g['hs'][id(hero),1] = 5000.0
+        self.assertFalse(hidden('TATS',slot=6))
+
+        refresh = re.search(r'function AHUI_RefreshSlot takes.*?endfunction', source, re.S)[0]
+        self.assertRegex(refresh, r'if AHUI_ShouldHideAllyPassive[^\n]* then\s+call AHUI_HideSlot\(pid, slot\)\s+return')
+
+
 class AllyAbilityUI(unittest.TestCase):
     def test_disabled_visible_harribel_e2_keeps_dimmed_icon_and_restores(self):
         g=self.vm.g;self.c.owner=0;self.c.type=g['Harribel_ID']
@@ -261,7 +320,7 @@ class AllyAbilityUI(unittest.TestCase):
         self.reads = []
         g = self.vm.g
         g.update({'AR_Cancel':lambda *_:None,'AR_Hide':lambda *_:None,'AR_Request':lambda *_:None,'AR_Render':lambda *_:None,'AR_Reconcile':lambda:None,'WUI_RangePreviewBlocked':lambda:False,'WUI_RangeNativeSlotVisible':lambda *_:False})
-        g.update(AHUI_SelGroup=[],AHUI_MultiShown=False,QB_PreviewStep=defaultdict(lambda:-1),AHUI_QBIntentHeld=defaultdict(bool))
+        g.update(GearSelectionHasOther=lambda *_:False,AHUI_MultiShown=False,QB_PreviewStep=defaultdict(lambda:-1),AHUI_QBIntentHeld=defaultdict(bool))
         g.setdefault('AHUI_DeselectPending', __import__('collections').defaultdict(bool))
         g.setdefault('WUI_ReleaseClickFocus', lambda: None)  # Shared button owner, checked by test_wos_ui_focus.
         wui = (ROOT/'triggers/WOS_Start/WOSUI.j').read_text(encoding='utf-8-sig')

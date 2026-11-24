@@ -1,0 +1,40 @@
+{
+ "imports": [
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Dome.blp",
+   "sha256": "e249876265597afb161ebc2db36a34c485b33866101dee66033ab684ecaae206"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Glow.blp",
+   "sha256": "bb4d9ce145b44dc63384f66cd5fb56f97b31c1b92ee48e9bdfaae4e6a3500639"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Leaf.blp",
+   "sha256": "f9af49e166ce3daac258b0949bc9e78aa6a79c7494c9942b2e99a85c9480ce27"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Ring.blp",
+   "sha256": "22095320b991538b021fbde8858c6dda648671b7fe278b57bd8465555556a42e"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Sigil.blp",
+   "sha256": "423ca173c791fe3f594fd7fd4f11061041f3611ac45a046a659c6889c6203237"
+  },
+  {
+   "path": "war3mapImported\\wos_DendroBurst_Spark.blp",
+   "sha256": "88c81eedfa9be2575e2705cebc5bae15180b431b3c516a25a86618a81d1b7f58"
+  },
+  {
+   "path": "war3mapImported\\wos_Dendro_CoreBurst.mdx",
+   "sha256": "3decc02f06391aaeced4dbf92c04dc0ff5bcb382822f71f251761aac299090b5"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_RootAura.mdx",
+   "sha256": "17529fc03c6881bed88a8053ba2e7000b905c2340706737fe952fb6564cf0dfa"
+  },
+  {
+   "path": "war3mapImported\\wos_NahidaG_Roots.blp",
+   "sha256": "79b5355c58d41ccc4262f4f0b15b23e2a5c6ae6b1f9a4600af024006e6122ca0"
+  }
+ ]
+}

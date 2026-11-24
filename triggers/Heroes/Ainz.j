@@ -90,7 +90,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzTQ_DamageIntBase2 = 5.5
         real AinzTQ_DamageAoe = 250.00
         real AinzTQ_DamageAoe2 = 750.00
-        real AinzTQ_SearchAoe = 1000.00
+        real AinzTQ_SearchAoe = 800.00
         real AinzTQ_MinChainDistance = 300.00
         integer AinzTQ_MaxChain = 4
         real AinzTQ_StartAngle = 30.00
@@ -199,7 +199,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzTE_PullDuration = 0.18
         real AinzTE_PullMaxRange = 120.00
         boolean AinzTE_IsInvul = false
-        real AinzTE_CastTime = 0.00
+        real AinzTE_CastTime = 0.36
         real AinzTE_DecorDamage = 50.0
 
 //---------------R ability (True Dark Lightning)-------------------------------
@@ -230,7 +230,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzTR_HitWidth = 110.00
         real AinzTR_EffectPeriod = 0.12
         boolean AinzTR_IsInvul = false
-        real AinzTR_CastTime = 0.66
+        real AinzTR_CastTime = 0.81
         real AinzTR_DecorDamage = 100.0
 
 //---------------T ability (The Goal of All Life is Death)---------------------
@@ -244,7 +244,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         boolean AinzT_IsInvul = false
         real AinzT_CastTime = 0.00
         real AinzT_DecorDamage = 100.0
-        real AinzT_ReduceCd = 7.5
+        real AinzT_ReduceCd = 5.0
 
 //---------------F ability (Dozen Layer Buffs)---------------------------------
         integer AinzF_ID = 'A0FU'
@@ -2730,7 +2730,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
                     if r == 0.45 then 
                         call StopSpellUnit2(c)
                     endif
-                    if r2 >= AinzTE_PulsePeriod then
+                    if r >= AinzTE_CastTime and r2 >= AinzTE_PulsePeriod then
                         set r2 = 0.00
                         set k = k + 1
                         call DecorRemove(c, x, y, aoe * 1.25, AinzTE_DecorDamage)
@@ -2756,7 +2756,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
                     else
                         set r4 = r4 + 0.03
                     endif
-                    if r3 >= AinzTE_DamagePeriod then
+                    if r >= AinzTE_CastTime and r3 >= AinzTE_DamagePeriod then
                         set r3 = 0.00
                         call GroupClear(g)
                         call GroupEnumUnitsInRange(g, x, y, aoe, NoDecor_Cond)
@@ -2810,7 +2810,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
             set r = 0.00
             set r2 = AinzTE_PulsePeriod
             set r3 = AinzTE_DamagePeriod
-            set rmax = AinzTE_Duration
+            set rmax = AinzTE_Duration + AinzTE_CastTime - 0.03
             set aoe = AinzTE_DamageAoe
             set k = 0
             set g = CreateGroup()

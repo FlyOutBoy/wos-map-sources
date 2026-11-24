@@ -3195,9 +3195,11 @@ Evidence: _build/items-shop-followup-main-{build.log,result.json}. No game launc
 
 ## CP75 — item descriptions, native marks and local HUD stability (2026-10-29)
 
-The shop description panel extends to the bottom of the inventory/quick-buy area;
-eight lines at 48 visible characters use a left-aligned 0.0095 font and a gutter
-before the slider. Nonzero mana has its own cached ToolTipManaIcon and number,
+The shop description panel extends to the bottom of the inventory/quick-buy area.
+Eight lines use a left-aligned 0.0095 font and a gutter before the slider.
+The wrapper budgets proportional glyph widths to avoid a second wrap by the
+native text frame. It reapplies the colour at the beginning of each scrolled
+line and retains explicit paragraph breaks. Nonzero mana has its own cached ToolTipManaIcon and number,
 left of the title. Catalogue/inventory hover headings use the same separate mana
 frames. All new frames are allocated in the shared bootstrap; local rendering
 only changes existing handles. TooltipBuilder exports shared body width/font

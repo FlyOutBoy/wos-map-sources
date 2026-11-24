@@ -149,12 +149,12 @@ library TsunaSpells uses GearSystems
 //---------------W ability (Zero Point Breakthrough)---------------------------
         integer TsunaW_ID = 'A083'
         integer TsunaW_Buff_ID = 'B00V'
-        real TsunaW_DamageAgiBase = 0.4              // Доп. урон атак под W (Agility x)
+        real TsunaW_DamageAgiBase = 0.2              // Доп. урон атак под W (Agility x)
         real TsunaW_DamageAgiStep = 0.2              // Прирост урона атак за уровень
-        real TsunaW_Damage2StaticBase = 50.0         // Базовый статик урона атак под W
+        real TsunaW_Damage2StaticBase = 30.0         // Базовый статик урона атак под W
         real TsunaW_Damage2StaticStep = 0.0          // Прирост статика атак за уровень
-        real TsunaW_BuffDuration = 6.0               // Длительность стойки / баффа W
-        real TsunaW_Root = 0.25                      // Рут от первого каста стойки
+        real TsunaW_BuffDuration = 7.0               // Длительность стойки / баффа W
+        real TsunaW_Root = 0.4                      // Рут от первого каста стойки
 
 //---------------W2 ability (Удар из стойки W)---------------------------------
         integer TsunaW2_ID = 'A084'
@@ -162,7 +162,7 @@ library TsunaSpells uses GearSystems
         real TsunaW2_DamageAgiStep = 1.0
         real TsunaW2_Damage2StaticBase = 150.0
         real TsunaW2_Damage2StaticStep = 0.0
-        real TsunaW2_Root = 1.0                      // Длительность обездвиживания врагов волной
+        real TsunaW2_Root = 0.8                      // Длительность обездвиживания врагов волной
         real TsunaW_DamageAoe = 325.0                // Начальный радиус волны
         real TsunaW_DamageAoeAdd = 110.0             // Прирост радиуса за каждую волну (5 волн)
         real TsunaW2_DecorDamage = 20.0              // Урон по декорациям от ударной волны
@@ -227,7 +227,7 @@ library TsunaSpells uses GearSystems
 //---------------T ability (X-Burner)------------------------------------------
         integer TsunaT_ID = 'A087'
         integer TsunaT2_ID = 'A088'                  // Абилка-свап для досрочного запуска
-        real TsunaT_DamageAgiBase = 12.0
+        real TsunaT_DamageAgiBase = 11.0
         real TsunaT_Duration = 2.0
         integer TsunaT_Ticks = 8                    // Количество тиков урона
         real TsunaT_DamageAoe = 465.0
@@ -238,7 +238,7 @@ library TsunaSpells uses GearSystems
         real TsunaT_ReleaseTime = 0.54 // 0.36 sec earlier; starts at 50% power
         real TsunaT_ChargeTimeFull = 1.20            // Полное время зарядки до 100% (сек)
         real TsunaT_OverchargeTime = 4.00            // Время удержания до перегрузки на Lv. 35 (сек)
-        real TsunaT_OverchargeDmgPct = 125.0         // Процент урона при перегрузке на Lv. 35 (%)
+        real TsunaT_OverchargeDmgPct = 120.0         // Процент урона при перегрузке на Lv. 35 (%)
         real TsunaT_TurnSpeed = 1.20                 // Скорость поворота луча мышкой (градусов/тик)
         real TsunaT_DecorDamage = 100.0              // Урон по декорациям лучом
 

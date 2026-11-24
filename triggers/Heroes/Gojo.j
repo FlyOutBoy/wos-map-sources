@@ -86,7 +86,7 @@ library GojoSpells initializer InitGojoSpells uses GearSystems
         real GojoE_Duration = 3 // how much sec ability works on lvl 1 - 4, on lvl 5 how much sec before mana drain start
         real GojoE_AddDuration = 0.5 // for each next level
         real GojoE_MaxDuration = 2 // free duration on level 5; afterwards sustained by mana
-        real GojoE_Lvl5Manacost = 10 // manacost for each sec at 5 lvl after base duration of ability
+        real GojoE_Lvl5Manacost = 12 // manacost for each sec at 5 lvl after base duration of ability
         real GojoE_DamageAoe = 335
 //---------------R ability-----------------------------------------------------
         integer GojoR_ID = 'A01P'

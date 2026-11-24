@@ -148,7 +148,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
         integer RimuruR2_ID = 'A0A6'
         real RimuruR2_DamageIntBase = 4 // base number x Int damage per 1 second
         real RimuruR2_DamageIntStep = 1 // additional number x Int damage for each next level per second
-        real RimuruR2_DamageAoe = 800
+        real RimuruR2_DamageAoe = 725
         integer RimuruR2_Slow = 40 // from 0.1 to 3
         integer RimuruR2_SlowDuration = 2 // from 0.1 to 3
 //---------------R3 ability-----------------------------------------------------
@@ -169,7 +169,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
         integer RimuruT2_SlowTime = 1 // cause when deal dps
         real RimuruT2_Root = 1.5 // applied when catch any enemy at aoe check area
         real RimuruT2_CircleTime = 10 // how long mIntc circle live till removd
-        real RimuruT2_DamageIntBase = 12 // base number x Int damage for 1 level
+        real RimuruT2_DamageIntBase = 11 // base number x Int damage for 1 level
 //---------------T3 ability-----------------------------------------------------
         integer RimuruT3_ID = 'A0AG'
         real RimuruT3_DamageAoe = 1500 // explosion dealt damage area

@@ -1,127 +1,177 @@
-"""Report imported files of the folder MAIN map that nothing references. DRY RUN: never deletes.
+"""Audit unused MAIN models/textures, without writing to the map.
 
-Lessons from the 2026-11-06 "unused assets" cleanup (backups/unused-assets_2026-11-06):
-  * Splats/LightningData.slk references lightning textures by BARE NAME, often WITHOUT an extension
-    (K"wos_LightningYellow2"): the cleanup deleted all 7 of them (restored in assets/Lightning, 2026-11-12).
-    -> every *.slk / *.txt in the map is read, and matching is also done by file stem.
-  * Files that override stock game paths have no references at all (ReplaceableTextures\\Cliff\\Cliff1.blp,
-    TerrainArt\\*, UI\\..., Splats\\...): they are never reported (PROTECTED_TOP / PROTECTED_PREFIXES).
-  * Code uses .mdl while the file is .mdx; .tga and .blp of the same stem are treated as one asset.
-
-Reference sources (all case-insensitive):
-  - project code and objects: triggers/**/*.j, object-data/*.json, assets/**/*.fdf|*.toc
-  - the map: war3map.* binaries/text (j, wts, w3i, w3s, w3u/w3a/... skin files), *.txt, *.slk, *.fdf, *.toc
-  - every model inside the map (.mdx/.mdl): texture and model paths stored in the file
-
-    python tools/find_unused_assets.py [--map <folder map>] [--out _build/unused-assets-report.txt]
+Map import indexes enumerate assets but do not establish use. Gameplay source,
+all object and skin files, WTS, UI, LightningData, installer assets and explicit
+references between models form the dependency graph. Stock override paths and
+runtime name families are retained. Audio is scanned for references via the
+map's sound definitions and scripts and is outside the removal scope.
 """
-from pathlib import Path
+
 import argparse
+from collections import defaultdict, deque
 import json
+from pathlib import Path
 import re
+import struct
+
+from install_project_assets import collect as installed_assets
+
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET_EXT = ('.blp', '.tga', '.dds', '.mdx', '.mdl', '.mp3', '.wav', '.flac', '.ogg')
-TEXT_EXT = ('.j', '.json', '.txt', '.slk', '.fdf', '.toc', '.wts', '.ini')
-# Folders whose files override stock game files by path: never "unused".
-PROTECTED_TOP = {'replaceabletextures', 'terrainart', 'splats', 'ui', 'textures', 'units', 'abilities',
-                 'buildings', 'doodads', 'environment', 'objects', 'sound', 'sharedmodels', 'fonts', '_locales'}
-# Inside a protected top folder these are still our own imports and may be reported.
-OWN_PREFIXES = ('replaceabletextures\\commandbuttons\\btnitem_', 'replaceabletextures\\commandbuttonsdisabled\\disbtnitem_',
-                'replaceabletextures\\wosminimap\\', 'replaceabletextures\\wosgold\\', 'ui\\wos\\')
-PATH_RE = re.compile(rb'[A-Za-z0-9_\\/ .()\-\[\]#&+,!~]{2,259}\.(?:blp|tga|dds|mdx|mdl|mp3|wav|flac|ogg)', re.I)
+MODEL_SUFFIXES = {".mdx", ".mdl"}
+TEXTURE_SUFFIXES = {".blp", ".tga", ".dds", ".png", ".jpg", ".jpeg"}
+ASSET_SUFFIXES = MODEL_SUFFIXES | TEXTURE_SUFFIXES
+TEXT_SUFFIXES = {".j", ".vj", ".json", ".txt", ".slk", ".fdf", ".toc", ".wts", ".ini"}
+PROTECTED_TOP = {
+    "replaceabletextures", "terrainart", "splats", "ui", "textures", "units",
+    "abilities", "buildings", "doodads", "environment", "objects", "sound",
+    "sharedmodels", "fonts", "_locales",
+}
+PATH_RE = re.compile(
+    rb'[\x80-\xffA-Za-z0-9_\\/ .()\-\[\]#&+!~%@]{2,259}\.'
+    rb'(?:mdx|mdl|blp|tga|dds|png|jpeg|jpg)(?![A-Za-z0-9])', re.I,
+)
 SLK_VALUE_RE = re.compile(rb'K"([^"\r\n]{2,259})"')
+DYNAMIC_PREFIX_RE = re.compile(rb'"([^"\r\n]*[/\\][^"\r\n]+)"\s*\+')
 
 
 def norm(path):
-    return path.replace('/', '\\').strip().strip('"').lower()
+    while "\\\\" in path:
+        path = path.replace("\\\\", "\\")
+    return path.replace("/", "\\").strip().casefold()
+
+
+def as_text(value):
+    return value.decode("utf-8", errors="surrogateescape")
 
 
 def stem(path):
-    name = norm(path).rsplit('\\', 1)[-1]
-    return name.rsplit('.', 1)[0] if '.' in name else name
+    return Path(norm(path).rsplit("\\", 1)[-1]).stem
 
 
-def scan_bytes(data, refs, stems, slk=False):
-    for match in PATH_RE.finditer(data):
-        text = match.group(0).decode('latin-1')
-        refs.add(norm(text))
-        stems.add(stem(text))
-    if slk:  # bare names without extension (LightningData.slk texture column)
-        for match in SLK_VALUE_RE.finditer(data):
-            stems.add(stem(match.group(1).decode('latin-1')))
+def companion_stem(model):
+    name = stem(model)
+    return re.sub(r"_(?:portrait\d*|port|sd|hd)$", "", name)
+
+
+def content_refs(data, slk=False):
+    refs = {stem(as_text(m[0])) for m in PATH_RE.finditer(data)}
+    if slk:
+        refs.update(stem(as_text(m[1])) for m in SLK_VALUE_RE.finditer(data))
+    return refs
+
+
+def texture_fields(data):
+    """MDLX TEXS uses 268-byte entries, including the 260-byte path."""
+    if not data.startswith(b"MDLX"):
+        return
+    cursor = 4
+    while cursor + 8 <= len(data):
+        tag, size = struct.unpack_from("<4sI", data, cursor)
+        start = cursor + 8
+        cursor = start + size
+        if cursor > len(data):
+            raise ValueError("Model has a truncated chunk")
+        if tag == b"TEXS":
+            if size % 268:
+                raise ValueError("Model TEXS has an unknown record size")
+            for pos in range(start, cursor, 268):
+                texture = data[pos + 4:pos + 264].split(b"\0", 1)[0]
+                if texture:
+                    yield stem(as_text(texture))
 
 
 def main_map():
-    config = json.loads((ROOT / '.vscode/wos-build.json').read_text(encoding='utf-8-sig'))
-    return Path(config['mainMap'])
-
-
-def collect(map_dir):
-    refs, stems = set(), set()
-    project = [p for p in (ROOT / 'triggers').rglob('*.j')]
-    project += list((ROOT / 'object-data').glob('*.json'))
-    project += [p for p in (ROOT / 'assets').rglob('*') if p.suffix.lower() in ('.fdf', '.toc')]
-    for path in project:
-        scan_bytes(path.read_bytes(), refs, stems)
-    assets = []
-    for path in map_dir.rglob('*'):
-        if not path.is_file():
-            continue
-        suffix = path.suffix.lower()
-        relative = norm(str(path.relative_to(map_dir)))
-        if path.parent == map_dir and path.name.lower().startswith('war3map'):
-            scan_bytes(path.read_bytes(), refs, stems, slk=False)
-        elif suffix in TEXT_EXT:
-            scan_bytes(path.read_bytes(), refs, stems, slk=suffix == '.slk')
-        if suffix in ('.mdx', '.mdl'):
-            scan_bytes(path.read_bytes(), refs, stems)
-        if suffix in ASSET_EXT:
-            assets.append((relative, path))
-    return refs, stems, assets
+    config = json.loads((ROOT / ".vscode/wos-build.json").read_text(encoding="utf-8-sig"))
+    return Path(config["mainMap"])
 
 
 def is_protected(relative):
-    top = relative.split('\\', 1)[0]
-    if '\\' not in relative and relative.startswith('war3map'):
-        return True  # war3mapMap.blp, war3mapPreview.tga: read by the game by name
-    if top == 'war3mapimported' or relative.startswith(OWN_PREFIXES):
-        return False
-    return top in PROTECTED_TOP
+    top = relative.split("\\", 1)[0]
+    return top in PROTECTED_TOP or ("\\" not in relative and relative.startswith("war3map"))
 
 
-def is_referenced(relative, refs, stems):
-    candidates = {relative}
-    if relative.startswith('war3mapimported\\'):
-        candidates.add(relative[len('war3mapimported\\'):])
-    for c in list(candidates):
-        base = c.rsplit('.', 1)[0]
-        candidates.update(base + ext for ext in ('.mdx', '.mdl', '.blp', '.tga', '.dds'))
-    return bool(candidates & refs) or stem(relative) in stems
+def collect(map_dir):
+    paths = [p for p in map_dir.rglob("*") if p.is_file()]
+    assets = {norm(str(p.relative_to(map_dir))): p for p in paths if p.suffix.lower() in ASSET_SUFFIXES}
+    by_stem = defaultdict(set)
+    for relative in assets:
+        by_stem[stem(relative)].add(relative)
+    project = [*(ROOT / "triggers").rglob("*.j"), *(ROOT / "map_source").glob("*.vj"),
+               *(ROOT / "object-data").glob("*.json")]
+    project.extend(p for p in (ROOT / "assets").rglob("*") if p.suffix.lower() in {".fdf", ".toc", ".slk", ".json"})
+    roots = [p for p in paths if p.suffix.lower() in TEXT_SUFFIXES or
+             (p.parent == map_dir and p.name.startswith("war3map") and
+              p.suffix.lower() not in ASSET_SUFFIXES | {".imp"})]
+    root_refs, prefixes, raw_roots = set(), set(), []
+    for p in (*project, *roots):
+        data = p.read_bytes()
+        raw_roots.append(as_text(data).casefold())
+        root_refs.update(content_refs(data, p.suffix.lower() == ".slk"))
+        if p.suffix.lower() in {".j", ".vj"}:
+            for match in DYNAMIC_PREFIX_RE.finditer(data):
+                prefix = stem(as_text(match[1]))
+                if len(prefix) >= 4 and prefix not in {"wos_", "btnitem_", "btnhero_"}:
+                    prefixes.add(prefix)
+    code = "\n".join(raw_roots)
+
+    dependencies = {}
+    for name, path in assets.items():
+        if path.suffix.lower() in MODEL_SUFFIXES:
+            data = path.read_bytes()
+            refs = content_refs(data)
+            try:
+                refs.update(texture_fields(data))
+            except ValueError as exc:
+                # A broken or unknown binary cannot support a safe cleanup.
+                raise ValueError(f"{path}: {exc}") from exc
+            dependencies[name] = refs
+
+    installed = {norm(relative) for _, relative in installed_assets()}
+    referenced = set()
+    for name in assets:
+        key = stem(name)
+        portrait = name in dependencies and key.endswith(("_port", "_portrait"))
+        disabled_icon = key.removeprefix("dis") if key.startswith("disbtn") else key
+        if (is_protected(name) or name in installed or portrait or key in root_refs
+                or key in code or disabled_icon in code or any(key.startswith(p) for p in prefixes)):
+            referenced.add(name)
+    queue = deque(referenced)
+    while queue:
+        relative = queue.popleft()
+        key = stem(relative)
+        deps = set(dependencies.get(relative, ()))
+        if relative in dependencies:
+            base = companion_stem(relative)
+            deps.update((base, base + "_portrait", base + "_port", base + "_sd", base + "_hd"))
+        for related in deps:
+            for dependency in by_stem.get(related, ()):
+                if dependency not in referenced:
+                    referenced.add(dependency)
+                    queue.append(dependency)
+    return assets, referenced
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--map', type=Path, default=None)
-    parser.add_argument('--out', type=Path, default=ROOT / '_build/unused-assets-report.txt')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--map", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=ROOT / "_build/unused-assets-report.txt")
+    parser.add_argument("--manifest", type=Path, help="Write full paths and sizes for reviewed cleanup")
     args = parser.parse_args()
-    map_dir = args.map or main_map()
-    refs, stems, assets = collect(map_dir)
-    unused, protected = [], 0
-    for relative, path in sorted(assets):
-        if is_protected(relative):
-            protected += 1
-        elif not is_referenced(relative, refs, stems):
-            unused.append((relative, path.stat().st_size))
+    map_dir = (args.map or main_map()).resolve()
+    assets, referenced = collect(map_dir)
+    unused = [{"path": p.relative_to(map_dir).as_posix(), "size": p.stat().st_size}
+              for name, p in sorted(assets.items()) if name not in referenced]
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    total = sum(size for _, size in unused)
-    lines = [f'# {len(unused)} unreferenced of {len(assets)} assets ({total / 1048576:.1f} MB); '
-             f'{protected} protected game-path overrides skipped. Review by hand before deleting anything.']
-    lines += [f'{size:>10}  {relative}' for relative, size in unused]
-    args.out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    total = sum(row["size"] for row in unused)
+    lines = [f"# {len(unused)} unreferenced of {len(assets)} models/textures ({total / 1048576:.1f} MiB).",
+             "# Review before deleting. Dynamic imports and protected overrides remain in the map."]
+    lines.extend(f'{row["size"]:>10}  {row["path"]}' for row in unused)
+    args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if args.manifest:
+        args.manifest.write_text(json.dumps(unused, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(lines[0])
-    print(f'report: {args.out}')
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

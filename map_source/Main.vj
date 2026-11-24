@@ -117,6 +117,7 @@
 //! import "..\triggers\Heroes\Crocodile.j"
 //! import "..\triggers\Heroes\Frostnova.j"
 //! import "..\triggers\Heroes\Altair.j"
+//! import "..\triggers\Heroes\Nahida.j"
 // END AUTO TRIGGER IMPORTS
 
 globals
@@ -300,6 +301,7 @@ trigger gg_trg_Milim= null
 trigger gg_trg_Crocodile= null
 trigger gg_trg_Frostnova= null
 trigger gg_trg_Altair= null
+trigger gg_trg_Nahida= null
 endglobals
 
 //   Warcraft III map script
@@ -643,6 +645,7 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_Crocodile()
     //Function not found: call InitTrig_Frostnova()
     //Function not found: call InitTrig_Altair()
+    //Function not found: call InitTrig_Nahida()
 endfunction
 
 //===========================================================================
@@ -1231,6 +1234,8 @@ function main takes nothing returns nothing
     call InitSounds()
     call CreateRegions()
     call InitBlizzard()
+
+
 
 
     call InitGlobals()
