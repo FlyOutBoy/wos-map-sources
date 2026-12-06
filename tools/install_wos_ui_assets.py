@@ -50,12 +50,17 @@ ASSET_NAMES.add('slider-track-h')  # rotated camera slider track (music sliders)
 ASSET_NAMES.update(f'rank-fill-{rank}-{step}' for rank in range(5) for step in range(10))
 ASSET_NAMES.add('rank-gold')
 ASSET_NAMES.add('glyph-hero-lock')
+ASSET_NAMES.update('arena-wipe-' + suffix for suffix in ('veil', 'rim', 'logo'))
+ASSET_NAMES.update(['glyph-ui', 'ui-notice-red', 'ui-notice-gold', 'ui-preview-gold', 'ui-preview-winter'])
 ASSET_NAMES.update(['glyph-minimap-icons', 'glyph-minimap-dots'])  # tools/build_minimap_mode_glyphs.py
 ASSET_NAMES.update(['glyph-pause-stock-off', 'glyph-pause-stock-on', 'ability-pause-black'])  # tools/build_ability_pause_glyphs.py
 ASSET_NAMES.update(['silence-label', 'discord-qr'])
 ASSET_NAMES.update(['autobuy-on', 'autobuy-off'])  # tools/build_autobuy_fills.py
+ASSET_NAMES.update(['slot-frame', 'shop-card', 'shop-card-wide', 'sell-fill'])  # tools/build_shop_slot_textures.py (04.12)
 CONSOLE_MODEL = 'UI/WOS/empty-clock.mdx'
 CURSOR_MODEL = 'UI/Cursor/HumanCursor.mdx'
+# 03.12: shop Sell full-refund glow (tools/build_refund_glow_model.py; textures already imported).
+MODEL_RESOURCES = ('UI/WOS/refund-glow.mdx',)
 CURSOR_RESOURCES = (CURSOR_MODEL, 'war3mapImported/WOS2_Cursor.blp',
                     'war3mapImported/WOS2_CursorRibbon.blp', 'war3mapImported/WOS2_CursorTarget.blp',
                     'war3mapImported/WOS2_CursorShimmer.blp', 'war3mapImported/WOS2_CursorSpark.blp')
@@ -161,6 +166,7 @@ def install_console(map_dir):
     skin = map_dir / 'war3mapSkin.txt'
     original = skin.read_bytes() if skin.exists() else b''
     old_text = original.decode('utf-8-sig')
+    # Native dialogs that open before the runtime theme hook use the gold HUD asset.
     updated_text = hide_stock_console(old_text)
     updated = updated_text.encode('utf-8') if updated_text != old_text else original
     imp = map_dir / 'war3map.imp'
@@ -225,7 +231,7 @@ def install_frame_resources(map_dir):
         offset = end + 1
     if version not in (1, 2) or offset != len(original):
         raise ValueError('Invalid imports; frame installation stopped')
-    resources = (*FRAME_RESOURCES, *CURSOR_RESOURCES)
+    resources = (*FRAME_RESOURCES, *CURSOR_RESOURCES, *MODEL_RESOURCES)
     changed = [name for name in resources if not (map_dir / name).exists()
                or (map_dir / name).read_bytes() != (ROOT / 'assets' / name).read_bytes()]
     additions = [name for name in resources if name.casefold() not in registered]

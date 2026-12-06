@@ -1,5 +1,5 @@
-// Main.vj - complete MAIN map source based on Anime_WOS2_0.32.w3x
-// World Editor initialization comes from Anime_WOS2_0.32.w3x/war3map.j.
+// Main.vj - complete MAIN map source based on release-source
+// World Editor initialization comes from release-source/war3map.j.
 // Current external files under triggers are the source of truth.
 
 // BEGIN AUTO TRIGGER IMPORTS
@@ -32,6 +32,9 @@
 //! import "..\triggers\WOS_Start\MatchVotes.j"
 //! import "..\triggers\WOS_Start\DamageStats.j"
 //! import "..\triggers\WOS_Start\GoldTransfer.j"
+//! import "..\triggers\WOS_Start\KillFeed.j"
+//! import "..\triggers\WOS_Start\MultiSelectUI.j"
+//! import "..\triggers\WOS_Start\SettingsMenuUI.j"
 //! import "..\triggers\Round_End\RoundEnd.j"
 //! import "..\triggers\Systems\CastAItems.j"
 //! import "..\triggers\Systems\TasBox.j"
@@ -74,7 +77,9 @@
 //! import "..\triggers\Systems\ItemCupOfTea.j"
 //! import "..\triggers\Systems\ItemEnter.j"
 //! import "..\triggers\Systems\ItemLeave.j"
+//! import "..\triggers\Systems\DebuffBars.j"
 //! import "..\triggers\Items\Items.j"
+//! import "..\triggers\Items\SnowballItem.j"
 //! import "..\triggers\Heroes\Toji.j"
 //! import "..\triggers\Heroes\Raiden.j"
 //! import "..\triggers\Heroes\Frieren.j"
@@ -118,10 +123,11 @@
 //! import "..\triggers\Heroes\Frostnova.j"
 //! import "..\triggers\Heroes\Altair.j"
 //! import "..\triggers\Heroes\Nahida.j"
+//! import "..\triggers\Heroes\Ricardo.j"
 // END AUTO TRIGGER IMPORTS
 
 globals
-    // World Editor generated handles from Anime_WOS2_0.32.w3x
+    // World Editor generated handles from release-source
 rect gg_rct_Caster= null
 rect gg_rct_Base= null
 rect gg_rct_Test= null
@@ -153,6 +159,7 @@ rect gg_rct_LL= null
 rect gg_rct_Cage= null
 rect gg_rct_TestMode= null
 rect gg_rct_TestMode2= null
+rect gg_rct_Snow= null
 sound gg_snd_GoblinMerchantWhat1= null
 sound gg_snd_GoblinMerchantWhat2= null
 sound gg_snd_GoblinMerchantWhat3= null
@@ -214,6 +221,9 @@ trigger gg_trg_AbilityRangePreview= null
 trigger gg_trg_MatchVotes= null
 trigger gg_trg_DamageStats= null
 trigger gg_trg_GoldTransfer= null
+trigger gg_trg_KillFeed= null
+trigger gg_trg_MultiSelectUI= null
+trigger gg_trg_SettingsMenuUI= null
 trigger gg_trg_RoundEnd= null
 trigger gg_trg_CastAItems= null
 trigger gg_trg_TasBox= null
@@ -256,9 +266,11 @@ trigger gg_trg_LeavesRegion= null
 trigger gg_trg_ItemCupOfTea= null
 trigger gg_trg_ItemEnter= null
 trigger gg_trg_ItemLeave= null
+trigger gg_trg_DebuffBars= null
 trigger gg_trg_Items= null
 trigger gg_trg_ItemsAnime= null
 trigger gg_trg_ItemsElements= null
+trigger gg_trg_SnowballItem= null
 trigger gg_trg_Toji= null
 trigger gg_trg_Raiden= null
 trigger gg_trg_Frieren= null
@@ -302,6 +314,7 @@ trigger gg_trg_Crocodile= null
 trigger gg_trg_Frostnova= null
 trigger gg_trg_Altair= null
 trigger gg_trg_Nahida= null
+trigger gg_trg_Ricardo= null
 endglobals
 
 //   Warcraft III map script
@@ -487,10 +500,14 @@ function CreateRegions takes nothing returns nothing
 
     set gg_rct_Caster=Rect(17632.0, - 5408.0, 17792.0, - 5216.0)
     set gg_rct_Base=Rect(14272.0, 14304.0, 16448.0, 16448.0)
+    set we=AddWeatherEffect(gg_rct_Base, 'SNhs')
+    call EnableWeatherEffect(we, true)
     set gg_rct_Test=Rect(17376.0, - 5664.0, 18048.0, - 4864.0)
     set gg_rct_Pick=Rect(15264.0, 15584.0, 15456.0, 15776.0)
     set gg_rct_Shop=Rect(15712.0, 15712.0, 16352.0, 16352.0)
     set gg_rct_Arena=Rect(- 4096.0, 6656.0, 7168.0, 16384.0)
+    set we=AddWeatherEffect(gg_rct_Arena, 'SNls')
+    call EnableWeatherEffect(we, true)
     set gg_rct_Spawn1=Rect(- 3872.0, 15840.0, - 3552.0, 16160.0)
     set gg_rct_Spawn2=Rect(6592.0, 15744.0, 6912.0, 16064.0)
     set gg_rct_Spawn3=Rect(6208.0, 7296.0, 6528.0, 7616.0)
@@ -516,6 +533,7 @@ function CreateRegions takes nothing returns nothing
     set gg_rct_Cage=Rect(- 5760.0, - 5664.0, - 3840.0, - 3712.0)
     set gg_rct_TestMode=Rect(13184.0, 15680.0, 13440.0, 16000.0)
     set gg_rct_TestMode2=Rect(16544.0, 15712.0, 16800.0, 16032.0)
+    set gg_rct_Snow=Rect(13856.0, 13760.0, 16704.0, 16832.0)
 endfunction
 
 //***************************************************************************
@@ -560,6 +578,9 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_MatchVotes()
     //Function not found: call InitTrig_DamageStats()
     //Function not found: call InitTrig_GoldTransfer()
+    //Function not found: call InitTrig_KillFeed()
+    //Function not found: call InitTrig_MultiSelectUI()
+    //Function not found: call InitTrig_SettingsMenuUI()
     //Function not found: call InitTrig_RoundEnd()
     //Function not found: call InitTrig_CastAItems()
     //Function not found: call InitTrig_TasBox()
@@ -602,7 +623,9 @@ function InitCustomTriggers takes nothing returns nothing
     call InitTrig_ItemCupOfTea()
     call InitTrig_ItemEnter()
     call InitTrig_ItemLeave()
+    //Function not found: call InitTrig_DebuffBars()
     //Function not found: call InitTrig_Items()
+    //Function not found: call InitTrig_SnowballItem()
     //Function not found: call InitTrig_Toji()
     //Function not found: call InitTrig_Raiden()
     //Function not found: call InitTrig_Frieren()
@@ -646,6 +669,7 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_Frostnova()
     //Function not found: call InitTrig_Altair()
     //Function not found: call InitTrig_Nahida()
+    //Function not found: call InitTrig_Ricardo()
 endfunction
 
 //===========================================================================
@@ -1234,8 +1258,6 @@ function main takes nothing returns nothing
     call InitSounds()
     call CreateRegions()
     call InitBlizzard()
-
-
 
 
     call InitGlobals()

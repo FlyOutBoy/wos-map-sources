@@ -17,7 +17,7 @@ globals
     framehandle FRAME_BanLockNotice = null
 endglobals
 globals
-    constant string MAP_VERSION = "0.36"
+    constant string MAP_VERSION = "0.37a"
 endglobals
 globals
     integer MaxHeroBans = 4          // Р РЋР С“Р В РЎвЂќР В РЎвЂўР В Р’В»Р РЋР Р‰Р В РЎвЂќР В РЎвЂў Р В РЎвЂ“Р В Р’ВµР РЋР вЂљР В РЎвЂўР В Р’ВµР В Р вЂ  Р В Р’В±Р В Р’В°Р В Р вЂ¦Р В РЎвЂР РЋРІР‚С™Р РЋР С“Р РЋР РЏ Р В Р’В·Р В Р’В° Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР РЋРЎвЂњ Р Р†Р вЂљРІР‚Сњ Р В РЎВР В Р’ВµР В Р вЂ¦Р РЋР РЏР В РІвЂћвЂ“ Р РЋРІР‚С™Р РЋРЎвЂњР РЋРІР‚С™
@@ -25,7 +25,7 @@ globals
     // BAN IMMUNITY: put the three protected hero rawcodes here.
     // Example: integer BanImmuneHero1 = 'H00A'
     // Leave a slot equal to 0 when it is not used.
-    integer BanImmuneHero1 = Nahida_ID
+    integer BanImmuneHero1 = Ricardo_ID
     integer BanImmuneHero2 = 0
     integer BanImmuneHero3 = 0
     // =========================================================================
@@ -284,20 +284,20 @@ library WOSPickBans requires GearSystems, WOSUI
             return
         endif
         if heroId == 0 then
-            call BlzFrameSetTexture(WOS_PickBanIcon[index], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
-            call BlzFrameSetTexture(WOS_PickBanEdge[index], WUI_ICON_FRAME, 0, true)
+            call WUI_ThemeTexture(WOS_PickBanIcon[index], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+            call WUI_ThemeTexture(WOS_PickBanEdge[index], WUI_ICON_FRAME, 0, true)
             call BlzFrameSetVisible(WOS_PickBanSlash[index], false)
-            call BlzFrameSetText(WOS_PickBanName[index], "")
-            call BlzFrameSetText(WOS_PickBanTipText[index], "")
+            call WUI_ThemeText(WOS_PickBanName[index], "")
+            call WUI_ThemeText(WOS_PickBanTipText[index], "")
         else
-            call BlzFrameSetTexture(WOS_PickBanIcon[index], BlzGetAbilityIcon(heroId), 0, false)
-            call BlzFrameSetTexture(WOS_PickBanEdge[index], WUI_ICON_FRAME_BAN, 0, true)
+            call WUI_ThemeTexture(WOS_PickBanIcon[index], BlzGetAbilityIcon(heroId), 0, false)
+            call WUI_ThemeTexture(WOS_PickBanEdge[index], WUI_ICON_FRAME_BAN, 0, true)
             call BlzFrameSetVisible(WOS_PickBanSlash[index], true)
-            call BlzFrameSetText(WOS_PickBanTipText[index], "|cffff7a6aBANNED|r  " + WUI_TEXT + GetObjectName(heroId) + "|r")
+            call WUI_ThemeText(WOS_PickBanTipText[index], "|cffff7a6aBANNED|r  " + WUI_TEXT + GetObjectName(heroId) + "|r")
             if WOS_PickBanShowNames and proposer >= 0 and proposer < 12 then
-                call BlzFrameSetText(WOS_PickBanName[index], SplitName(GetPlayerName(Player(proposer))))
+                call WUI_ThemeText(WOS_PickBanName[index], SplitName(GetPlayerName(Player(proposer))))
             else
-                call BlzFrameSetText(WOS_PickBanName[index], "")
+                call WUI_ThemeText(WOS_PickBanName[index], "")
             endif
         endif
     endfunction
@@ -369,7 +369,7 @@ library WOSPickBans requires GearSystems, WOSUI
             return
         endif
         set WOS_PickBanPlate = BlzCreateFrameByType("BACKDROP", "WOSPickBanPlate", parent, "", 0)
-        call BlzFrameSetTexture(WOS_PickBanPlate, "UI\\WOS\\panel-soft.blp", 0, true)
+        call WUI_ThemeTexture(WOS_PickBanPlate, "UI\\WOS\\panel-soft.blp", 0, true)
         call BlzFrameSetEnable(WOS_PickBanPlate, false)
         call BlzFrameSetLevel(WOS_PickBanPlate, 2)
         set part = WUI_GoldFrame("WOSPickBanPlateEdge", WOS_PickBanPlate, 0.0030, 0.0070)
@@ -378,7 +378,7 @@ library WOSPickBans requires GearSystems, WOSUI
         call BlzFrameSetSize(WOS_PickBanTitle, 0.080, 0.012)
         call BlzFrameSetTextAlignment(WOS_PickBanTitle, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetScale(WOS_PickBanTitle, 0.80)
-        call BlzFrameSetText(WOS_PickBanTitle, "|cffe0614cB A N S|r")
+        call WUI_ThemeText(WOS_PickBanTitle, "|cffe0614cB A N S|r")
         call BlzFrameSetEnable(WOS_PickBanTitle, false)
         loop
             exitwhen i >= WOS_PICK_BAN_MAX
@@ -391,7 +391,7 @@ library WOSPickBans requires GearSystems, WOSUI
             set WOS_PickBanSlash[i] = BlzCreateFrameByType("BACKDROP", "WOSPickBanSlash", WOS_PickBanButton[i], "", i)
             call BlzFrameSetPoint(WOS_PickBanSlash[i], FRAMEPOINT_TOPLEFT, WOS_PickBanButton[i], FRAMEPOINT_TOPLEFT, 0.0, 0.0)
             call BlzFrameSetPoint(WOS_PickBanSlash[i], FRAMEPOINT_BOTTOMRIGHT, WOS_PickBanButton[i], FRAMEPOINT_BOTTOMRIGHT, 0.0, 0.0)
-            call BlzFrameSetTexture(WOS_PickBanSlash[i], "UI\\WOS\\ban-cover.blp", 0, true)
+            call WUI_ThemeTexture(WOS_PickBanSlash[i], "UI\\WOS\\ban-cover.blp", 0, true)
             call BlzFrameSetAlpha(WOS_PickBanSlash[i], 255)
             call BlzFrameSetEnable(WOS_PickBanSlash[i], false)
             set WOS_PickBanEdge[i] = WUI_IconFrame(WOS_PickBanButton[i], WUI_ICON_FRAME)
@@ -897,6 +897,19 @@ function WOS_HeroVoicePath takes integer heroId, integer i returns string
         elseif i == 4 then
             return "war3mapimported\\Hero_Nahida_Pick5"
         endif
+    // HERO TRANSFER: Ricardo / OnClick sounds
+    elseif heroId == Ricardo_ID then
+        if i == 0 then
+            return "war3mapimported\\Hero_Ricardo_Pick1"
+        elseif i == 1 then
+            return "war3mapimported\\Hero_Ricardo_Pick2"
+        elseif i == 2 then
+            return "war3mapimported\\Hero_Ricardo_Pick3"
+        elseif i == 3 then
+            return "war3mapimported\\Hero_Ricardo_Pick4"
+        elseif i == 4 then
+            return "war3mapimported\\Hero_Ricardo_Pick5"
+        endif
     endif
     return ""
 endfunction
@@ -989,7 +1002,8 @@ function WOS_PickStatsInit takes nothing returns nothing
     call WOS_PickStatRow('H01C', 15, 15, 30, 185, 175, 160, 2, 1, 20, 0, 310, 160, 125)
     call WOS_PickStatRow('H02A', 10, 32, 18, 210, 175, 150, 3, 1, 20, 0, 280, 160, 135)
     call WOS_PickStatRow('H002', 15, 15, 30, 120, 185, 185, 2, 0, 10, 0, 290, 180, 700)
-    call WOS_PickStatRow('H005', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 180, 700)
+    call WOS_PickStatRow('H005', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 200, 700)
+    call WOS_PickStatRow('H02O', 26, 16, 14, 240, 150, 120, 1, 1, 20, 0, 320, 150, 125)
     call WOS_PickStatRow('H00U', 15, 35, 10, 190, 150, 150, 3, 1, 20, 0, 300, 140, 125)
     call WOS_PickStatRow('H01G', 20, 25, 15, 190, 245, 115, 3, 1, 20, 0, 270, 160, 125)
     call WOS_PickStatRow('H01P', 15, 25, 20, 180, 240, 120, 3, 1, 20, 0, 290, 140, 125)
@@ -1004,7 +1018,7 @@ function WOS_PickStatsInit takes nothing returns nothing
     call WOS_PickStatRow('H02M', 15, 30, 15, 165, 185, 175, 3, 1, 20, 0, 310, 140, 145)
     call WOS_PickStatRow('H009', 15, 15, 30, 180, 175, 170, 2, 1, 20, 0, 280, 160, 125)
     call WOS_PickStatRow('H010', 10, 10, 40, 140, 175, 210, 2, 1, 20, 0, 300, 160, 125)
-    call WOS_PickStatRow('H021', 20, 25, 15, 180, 185, 165, 3, 1, 20, 0, 300, 160, 125)
+    call WOS_PickStatRow('H021', 25, 20, 15, 185, 180, 165, 1, 1, 20, 0, 300, 160, 125)
     call WOS_PickStatRow('H02J', 20, 30, 0, 240, 250, 0, 3, 1, 20, 0, 330, 160, 125)
     call WOS_PickStatRow('H00A', 15, 25, 20, 175, 185, 175, 3, 1, 20, 0, 310, 140, 125)
     call WOS_PickStatRow('H00B', 15, 30, 15, 205, 180, 120, 3, 1, 20, 0, 300, 140, 145)
@@ -1114,14 +1128,14 @@ function WOS_PickExtraUpdate takes nothing returns nothing
             set mainRow = 2
         endif
         if WOS_PickMainTipText != null then
-            call BlzFrameSetText(WOS_PickMainTipText, "|cffd5b876MAIN STAT|r|n" + mainName + " is this hero's main stat: it adds attack damage and its growth matters most.")
+            call WUI_ThemeText(WOS_PickMainTipText, "|cfff4f8fcMAIN STAT|r|n" + mainName + " is this hero's main stat: it adds attack damage and its growth matters most.")
         endif
         if WOS_PickPrimaryMark[mainRow] != null then
             call BlzFrameSetVisible(WOS_PickPrimaryMark[mainRow], true)
         endif
-        call BlzFrameSetText(FRAME_HeroArmor, "|cffff8a83PR|r  |cffffffff" + phys + "%|r")
-        call BlzFrameSetText(FRAME_HeroMagRes, "|cff7caefaMR|r  |cffffffff" + mag + "%|r")
-        call BlzFrameSetText(FRAME_HeroRange, "|cffd5b876RNG|r  |cffffffff" + range + "|r")
+        call WUI_ThemeText(FRAME_HeroArmor, "|cffff8a83PR|r  |cffffffff" + phys + "%|r")
+        call WUI_ThemeText(FRAME_HeroMagRes, "|cff7caefaMR|r  |cffffffff" + mag + "%|r")
+        call WUI_ThemeText(FRAME_HeroRange, "|cfff4f8fcRNG|r  |cffffffff" + range + "|r")
     endif
     set d = null
 endfunction
@@ -1143,12 +1157,12 @@ function WOS_PickExtraCreate takes nothing returns nothing
         call BlzFrameSetVisible(WOS_PickCellIcon[i], false)
         set i = i + 1
     endloop
-    call BlzFrameSetTexture(WOS_PickCellIcon[0], "UI\\WOS\\icon-attack.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickCellIcon[1], "UI\\WOS\\icon-range.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickCellIcon[2], "UI\\WOS\\icon-phys.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickCellIcon[3], "UI\\WOS\\icon-magic.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickCellIcon[4], "UI\\WOS\\icon-movespeed.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickCellIcon[5], "UI\\WOS\\icon-attackspeed.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickCellIcon[0], "UI\\WOS\\icon-attack.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickCellIcon[1], "UI\\WOS\\icon-range.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickCellIcon[2], "UI\\WOS\\icon-phys.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickCellIcon[3], "UI\\WOS\\icon-magic.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickCellIcon[4], "UI\\WOS\\icon-movespeed.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickCellIcon[5], "UI\\WOS\\icon-attackspeed.blp", 0, true)
     // Hover over the main stat medallion: engine tooltip (no mouse events).
     set WOS_PickMainHit = BlzCreateFrameByType("BUTTON", "WOSPickMainStatHit", FRAME_HeroAttribute, "", 0)
     call WUI_RegisterPassiveFocus(WOS_PickMainHit)
@@ -1233,11 +1247,163 @@ function IsHeroTypeBanned takes integer heroId returns boolean
     return false
 endfunction
 
+// 03.12: buyers' priority pick, buyer check marks and the VIP hero protection.
+globals
+    boolean WOS_PriorityWindow = false     // last pre-pick second: buyers may confirm early
+    integer array WOS_PriorityGranted      // pid -> hero granted by the new-hero buyer line in PrepareStart
+    integer array WOS_ProtectHero          // pid -> hero protected from bans by Uriska/Zesu/ThunderGear (0 = none)
+    framehandle WOS_ProtectButton = null
+    framehandle WOS_ProtectButtonIcon = null
+    framehandle array WOS_ProtectGlow      // grid slot -> gold shine (protected hero)
+    framehandle array WOS_PriorityMark     // grid slot -> buyer check mark
+    framehandle WOS_PriorityBadge = null   // check mark + caption under the Q..G icons
+    framehandle WOS_PriorityBadgeText = null
+    integer array WOS_PriorityChoice        // 03.12c: VIP (any-hero) pre-chosen priority hero, handed over in the priority second
+    framehandle WOS_PrioChoiceButton = null // under W in the hero panel
+    framehandle WOS_PrioChoiceIcon = null
+endglobals
+
+// Any hero with priority pick + the right to protect one hero from bans.
+function WOS_PriorityAnyHero takes integer pid returns boolean
+    return SaveSystem_IsGreatestSponsor(pid)
+endfunction
+
+// Buyers: the hero may be confirmed in the last pre-pick second (permanent).
+// 03.12c: 50+ games on a hero (History, all time) = priority pick on that hero. The count is local
+// (save file), so each client sends its own list once ("WOS2VET") and everyone stores it here.
+globals
+    hashtable WOS_VetTable = InitHashtable()
+    trigger WOS_VetSync = null
+    boolean WOS_VetSentEarly = false
+endglobals
+
+function WOS_IsVeteranHero takes integer pid, integer heroId returns boolean
+    if pid < 0 or pid >= 10 or heroId == 0 or heroId == 12 then
+        return false
+    endif
+    return LoadBoolean(WOS_VetTable, pid, heroId)
+endfunction
+
+// Bought priority (the buyers list); WOS_HasPriorityPick adds the 50-games veterans.
+function WOS_HasBoughtPick takes integer pid, integer heroId returns boolean
+    local string n
+    if pid < 0 or pid >= 10 or heroId == 0 or heroId == 12 then
+        return false
+    endif
+    if WOS_PriorityAnyHero(pid) then
+        return true
+    endif
+    set n = StringCase(FramePlayerFirstName[pid], false)
+    if heroId == Ricardo_ID and (n == "c130" or n == "demetriusbr" or n == "knox0x1" or n == "kn0x0x1" or n == "cruia" or n == "voteee") then
+        return true
+    endif
+    // 04.12: C130 - only Ricardo (above) and Milim, no other buyer perks.
+    if n == "c130" then
+        return heroId == Milim_ID
+    endif
+    if n == "soul" then
+        return heroId == Frieren_ID or heroId == Nahida_ID or heroId == Altair_ID
+    elseif n == "mato" then
+        return heroId == Kirito_ID
+    elseif n == "head" then
+        return heroId == AlterSaber_ID
+    elseif n == "luxun" then
+        return heroId == BazzB_ID or heroId == Takeshi_ID or heroId == Bambietta_ID
+    elseif n == "soldierpl" or n == "soldierspl" then
+        return heroId == Frostnova_ID or heroId == Patriot_ID
+    elseif n == "chungabunga" then
+        return heroId == Mahoraga_ID
+    elseif n == "dspk" then
+        return heroId == Inori_ID
+    elseif n == "hansel" then
+        return heroId == Alucard_ID or heroId == Starrk_ID or heroId == Barragan_ID or heroId == Harribel_ID or heroId == Crocodile_ID or heroId == Ainz_ID
+    elseif n == "dizmus" then
+        return heroId == Asta_ID
+    endif
+    return false
+endfunction
+
+// 03.12b: who may protect a hero from bans - the 3 VIPs (any hero) and buyers (one of
+// their own heroes). 04.12: Ricardo buyers (C130, DemetriusBR, Knox, Cruia, voteee) may protect
+// Ricardo too (they still get no other buyer perks, e.g. no x2 UI matches).
+function WOS_IsProtectBuyer takes integer pid returns boolean
+    local string n
+    if WOS_PriorityAnyHero(pid) then
+        return true
+    endif
+    if pid < 0 or pid >= 10 then
+        return false
+    endif
+    set n = StringCase(FramePlayerFirstName[pid], false)
+    if n == "c130" or n == "demetriusbr" or n == "knox0x1" or n == "kn0x0x1" or n == "cruia" or n == "voteee" then
+        return true
+    endif
+    return n == "soul" or n == "mato" or n == "head" or n == "luxun" or n == "soldierpl" or n == "soldierspl" or n == "chungabunga" or n == "dspk" or n == "hansel" or n == "dizmus"
+endfunction
+
+function WOS_HasPriorityPick takes integer pid, integer heroId returns boolean
+    return WOS_HasBoughtPick(pid, heroId) // OFF-0312d VET50: or WOS_IsVeteranHero(pid, heroId)
+endfunction
+
+
+function WOS_CanProtectHero takes integer pid, integer heroId returns boolean
+    if WOS_PriorityAnyHero(pid) then
+        return heroId != 0 and heroId != 12
+    endif
+    // 04.12: Ricardo is protectable by its buyers (WOS_HasBoughtPick is true for Ricardo only for them).
+    return WOS_IsProtectBuyer(pid) and WOS_HasBoughtPick(pid, heroId)
+endfunction
+
+function WOS_CanPriorityConfirm takes integer pid, integer heroId returns boolean
+    if heroId == 0 or heroId == 12 then
+        return false
+    endif
+    return WOS_HasPriorityPick(pid, heroId) or (pid >= 0 and pid < 10 and heroId == WOS_PriorityGranted[pid])
+endfunction
+
+// 03.12c: buyers (their heroes) and the top 3 (any hero) may confirm from the start of the preparation,
+// except while the ban roulette spins (BanPhaseActive). 50-games veterans wait for the priority second.
+// Priority / early pick never protects a hero from bans (protection = crown button only).
+// 04.12: no early pick while bans are open - only in the "Time to pick" countdown after the roulette
+// (CanPickRandom = 1 is set by EndBanPhase), so a pick can no longer cancel ban proposals.
+function WOS_CanEarlyPick takes integer pid, integer heroId returns boolean
+    if PickPhaseActive or BanPhaseActive or not BanPhaseTriggered or CanPickRandom == 0 or TestMode or CaptainDraftMode then
+        return false
+    endif
+    if pid < 0 or pid >= 10 or TestUnitPickMode[pid] != 0 or not IsHeroAvailableForPick(heroId) then
+        return false
+    endif
+    if WOS_PriorityWindow and WOS_CanPriorityConfirm(pid, heroId) then
+        return true
+    endif
+    return WOS_HasBoughtPick(pid, heroId)
+endfunction
+
+function WOS_IsHeroProtected takes integer heroId returns boolean
+    local integer i = 0
+    if heroId == 0 or heroId == 12 then
+        return false
+    endif
+    loop
+        exitwhen i >= 10
+        if WOS_ProtectHero[i] == heroId then
+            return true
+        endif
+        set i = i + 1
+    endloop
+    return false
+endfunction
+
+// Protection exists only while bans are proposed / rolled (not in Test / Captain Draft).
+function WOS_ProtectPhase takes nothing returns boolean
+    return not TestMode and not CaptainDraftMode and not PickPhaseActive and (not BanPhaseTriggered or BanPhaseActive)
+endfunction
+
 function IsHeroBanImmune takes integer heroId returns boolean
     if heroId == 0 or heroId == 12 then
         return false
     endif
-    return heroId == BanImmuneHero1 or heroId == BanImmuneHero2 or heroId == BanImmuneHero3
+    return heroId == BanImmuneHero1 or heroId == BanImmuneHero2 or heroId == BanImmuneHero3 or WOS_IsHeroProtected(heroId)
 endfunction
 
 function GetBanLockedHeroType takes integer page, integer slot returns integer
@@ -1255,9 +1421,15 @@ function ReloadHeroPage takes integer page, player p returns nothing
     local boolean isDraftLocked
     local boolean frameEnabled
     local string iconPath
+    local boolean anyHero = WOS_PriorityAnyHero(pid)
+    local boolean protectPhase = WOS_ProtectPhase()
+    local boolean glow
+    local boolean mark
     loop
         exitwhen i == 30
         set id = GetHeroId(page, i)
+        set glow = false
+        set mark = false
         set lockedHeroId = 0
         set isProposed = false
         set isImmuneLocked = false
@@ -1270,15 +1442,22 @@ function ReloadHeroPage takes integer page, player p returns nothing
             if CaptainDraftMode then
                 set isImmuneLocked = CaptainDraftStage == 1 and CaptainDraft_IsBanImmune(id)
             else
-                set isImmuneLocked = not TestMode and IsHeroBanImmune(id) and (not BanPhaseTriggered or BanPhaseActive)
+                // 03.12: a VIP-protected hero glows instead of greying out
+                set isImmuneLocked = not TestMode and IsHeroBanImmune(id) and not WOS_IsHeroProtected(id) and (not BanPhaseTriggered or BanPhaseActive)
             endif
             set isDraftLocked = CaptainDraftMode and CaptainDraft_HeroUsed(id)
             set iconPath = BlzGetAbilityIcon(id)
             if isProposed or isImmuneLocked or isDraftLocked then
                 set iconPath = ConvertBTNtoDISBTN(iconPath)
+                // 03.12: Uriska/Zesu/ThunderGear may open a proposed hero to protect it
+                if isProposed and not isImmuneLocked and not isDraftLocked and protectPhase and not BanPhaseTriggered and WOS_CanProtectHero(pid, id) then
+                    set frameEnabled = true
+                endif
             else
                 set frameEnabled = true
             endif
+            set glow = protectPhase and WOS_IsHeroProtected(id)
+            set mark = not anyHero and WOS_HasPriorityPick(pid, id)
         elseif id == 12 then
             set lockedHeroId = GetBanLockedHeroType(page, i)
             if lockedHeroId != 0 then
@@ -1289,11 +1468,24 @@ function ReloadHeroPage takes integer page, player p returns nothing
         endif
 
         if GetLocalPlayer() == p then
-            call BlzFrameSetTexture(FRAME_ICON2[i], iconPath, 0, false)
+            call WUI_ThemeTexture(FRAME_ICON2[i], iconPath, 0, false)
             call BlzFrameSetEnable(FRAME_ICON[i], frameEnabled)
+            if WOS_ProtectGlow[i] != null then
+                call BlzFrameSetVisible(WOS_ProtectGlow[i], glow)
+                call BlzFrameSetVisible(WOS_PriorityMark[i], mark)
+            endif
         endif
         set i = i + 1
     endloop
+    if GetLocalPlayer() == p and WOS_ProtectButton != null then
+        call BlzFrameSetVisible(WOS_ProtectButton, WOS_IsProtectBuyer(pid) and protectPhase and not BanPhaseTriggered and not IsObserverSlot(pid))
+        call BlzFrameSetVisible(WOS_PrioChoiceButton, WOS_PriorityAnyHero(pid) and not TestMode and not CaptainDraftMode and not PickPhaseActive and not IsObserverSlot(pid))
+        if WOS_PriorityChoice[pid] != 0 then
+            call WUI_ThemeTexture(WOS_PrioChoiceIcon, BlzGetAbilityIcon(WOS_PriorityChoice[pid]), 0, false)
+        else
+            call WUI_ThemeTexture(WOS_PrioChoiceIcon, "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        endif
+    endif
 endfunction
 function RefreshAllPlayersHeroPage takes nothing returns nothing
     local integer i = 0
@@ -1350,7 +1542,7 @@ function WOS_PreviewRender takes nothing returns nothing
         set i = i + 1
     endloop
     if count > 0 then
-        call BlzFrameSetTexture(FRAME_HeroModel, LoadStr(WOS_PreviewTable, WOS_PreviewHero, key + 1), 0, true)
+        call WUI_ThemeTexture(FRAME_HeroModel, LoadStr(WOS_PreviewTable, WOS_PreviewHero, key + 1), 0, true)
     endif
     set i = 0
     loop
@@ -1359,14 +1551,14 @@ function WOS_PreviewRender takes nothing returns nothing
         if WOS_PreviewHero == Toji_ID and WOS_PreviewForm == 1 and i < 3 then
             set label = "Q" + I2S(i + 1)
         endif
-        call BlzFrameSetText(FRAME_AbiText[i], label)
+        call WUI_ThemeText(FRAME_AbiText[i], label)
         set abilityId = LoadInteger(WOS_PreviewTable, WOS_PreviewHero, key + 10 + i)
         call BlzFrameSetVisible(FRAME_ICON5[i], count == 0 or abilityId != 0)
         if count > 0 then
             call BlzFrameSetEnable(FRAME_ICON5[i], abilityId != 0)
             if abilityId != 0 then
                 // Actual rawcode icons fix Rimuru R/T's inverted filename suffixes.
-                call BlzFrameSetTexture(FRAME_ICON6[i], BlzGetAbilityIcon(abilityId), 0, true)
+                call WUI_ThemeTexture(FRAME_ICON6[i], BlzGetAbilityIcon(abilityId), 0, true)
                 set title = BlzGetAbilityResearchTooltip(abilityId, 0)
                 set details = BlzGetAbilityResearchExtendedTooltip(abilityId, 0)
                 if title == null or title == "" or title == "Tool tip missing!" then
@@ -1377,13 +1569,13 @@ function WOS_PreviewRender takes nothing returns nothing
                 endif
                 if WOS_PreviewHero == Starrk_ID and WOS_PreviewForm == 1 and i < 2 then
                     if i == 0 then
-                        call BlzFrameSetTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TQ.blp", 0, true)
+                        call WUI_ThemeTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TQ.blp", 0, true)
                     else
-                        call BlzFrameSetTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TW.blp", 0, true)
+                        call WUI_ThemeTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TW.blp", 0, true)
                     endif
                     set details = AAUniversalTooltips_GetFormGuide(abilityId, 2)
                 endif
-                call BlzFrameSetText(FRAME_AbilityTooltipText[i], title + "|n|n" + details)
+                call WUI_ThemeText(FRAME_AbilityTooltipText[i], title + "|n|n" + details)
             endif
         endif
         set i = i + 1
@@ -1426,7 +1618,7 @@ function ReloadAfterPick takes player p returns nothing
             exitwhen k2 == 15
             if PlayerFrameCurrentPage_ID[pid] == PlayerFrameCurrentPage_ID[k2] then
                 if GetLocalPlayer() == Player(k2) then
-                    call BlzFrameSetTexture(FRAME_ICON2[result], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON2[result], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false)
                     call BlzFrameSetEnable(FRAME_ICON[result], false)
                 endif
             endif
@@ -1440,13 +1632,13 @@ function ReloadAfterPick takes player p returns nothing
             if PlayerFrameCurrent_ID[pid] == PlayerFrameCurrent_ID[k] then
                 set PlayerFrameCurrent_ID[k] = 0
                 if GetLocalPlayer() == Player(k) then
-                    call BlzFrameSetTexture(FRAME_ICON6[0], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-                    call BlzFrameSetTexture(FRAME_ICON6[1], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-                    call BlzFrameSetTexture(FRAME_ICON6[2], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-                    call BlzFrameSetTexture(FRAME_ICON6[3], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-                    call BlzFrameSetTexture(FRAME_ICON6[4], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-                    call BlzFrameSetTexture(FRAME_ICON6[5], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-                    call BlzFrameSetTexture(FRAME_ICON6[6], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[0], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[1], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[2], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[3], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[4], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[5], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+                    call WUI_ThemeTexture(FRAME_ICON6[6], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
                     call BlzFrameSetVisible(FRAME_ICON5[5], true)
                     call BlzFrameSetVisible(FRAME_ICON5[6], true)
                     call BlzFrameSetVisible(FRAME_PlayerPickDifficultPlate, false)
@@ -1455,7 +1647,7 @@ function ReloadAfterPick takes player p returns nothing
                     call BlzFrameSetVisible(FRAME_ICON6[6], true)
                     call BlzFrameSetEnable(FRAME_ICON5[5], true)
                     call BlzFrameSetEnable(FRAME_ICON5[6], true)
-                    call BlzFrameSetTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
                     call BlzFrameSetVisible(FRAME_HeroAttribute, false)
                     call BlzFrameSetVisible(FRAME_HeroAttackType, false)
                     call BlzFrameSetVisible(FRAME_HeroStr, false)
@@ -1524,7 +1716,7 @@ function CaptainDraft_ClearHeroPreview takes integer pid returns nothing
     endif
     loop
         exitwhen i >= 7
-        call BlzFrameSetTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         set i = i + 1
     endloop
     call BlzFrameSetVisible(FRAME_ICON5[5], true)
@@ -1533,7 +1725,7 @@ function CaptainDraft_ClearHeroPreview takes integer pid returns nothing
     call BlzFrameSetVisible(FRAME_ICON6[6], true)
     call BlzFrameSetEnable(FRAME_ICON5[5], true)
     call BlzFrameSetEnable(FRAME_ICON5[6], true)
-    call BlzFrameSetTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
+    call WUI_ThemeTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
     call BlzFrameSetVisible(FRAME_HeroAttribute, false)
     call BlzFrameSetVisible(FRAME_HeroAttackType, false)
     call BlzFrameSetVisible(FRAME_HeroStr, false)
@@ -1595,7 +1787,10 @@ function TestUnit_CloseHeroPicker takes player p returns nothing
     local integer mode = TestUnitPickMode[pid]
     local unit selected = null
 
-    if mode == TestUnitPickAlly then
+    if TestUnit_IsDummy(HeroChosen[pid]) and TestDummyMode[GetPlayerId(GetOwningPlayer(HeroChosen[pid]))] == mode then
+        // The dummy just created (or replaced) by this picker.
+        set selected = HeroChosen[pid]
+    elseif mode == TestUnitPickAlly then
         set selected = TestAllyUnit
     else
         set selected = TestUnit
@@ -1675,12 +1870,19 @@ endfunction
 // Настраивает отношение владельца тестового героя к управляющему игроку.
 function TestUnit_ConfigureControl takes player controller, integer ownerId, boolean allied returns nothing
     local player owner = Player(ownerId)
-    local player previousController = null
+    local player previousController = TestDummyController[ownerId]
+    local integer mode = TestUnitPickEnemy
+    local integer i = 0
 
-    if ownerId == TestAllyUnitPlayerId then
-        set previousController = TestAllyUnitController
-    else
-        set previousController = TestUnitController
+    if allied then
+        set mode = TestUnitPickAlly
+    endif
+    if previousController == null then
+        if ownerId == TestAllyUnitPlayerId then
+            set previousController = TestAllyUnitController
+        elseif ownerId == TestUnitPlayerId then
+            set previousController = TestUnitController
+        endif
     endif
 
     if previousController != null and previousController != controller then
@@ -1702,9 +1904,22 @@ function TestUnit_ConfigureControl takes player controller, integer ownerId, boo
      // stock "Team resources" board pop up at the top right.
      call SetPlayerAlliance(owner, controller, ALLIANCE_SHARED_ADVANCED_CONTROL, false)
 
+    // Several dummies: same-mode dummies are allies, enemy vs ally dummies fight.
+    loop
+        exitwhen i >= 10
+        if i != ownerId and TestDummyMode[i] != 0 and Hero[i] != null then
+            call SetPlayerAlliance(owner, Player(i), ALLIANCE_PASSIVE, TestDummyMode[i] == mode)
+            call SetPlayerAlliance(Player(i), owner, ALLIANCE_PASSIVE, TestDummyMode[i] == mode)
+            call SetPlayerAlliance(owner, Player(i), ALLIANCE_SHARED_VISION, true)
+            call SetPlayerAlliance(Player(i), owner, ALLIANCE_SHARED_VISION, true)
+        endif
+        set i = i + 1
+    endloop
+
+    set TestDummyController[ownerId] = controller
     if ownerId == TestAllyUnitPlayerId then
         set TestAllyUnitController = controller
-    else
+    elseif ownerId == TestUnitPlayerId then
         set TestUnitController = controller
     endif
 
@@ -1712,17 +1927,61 @@ function TestUnit_ConfigureControl takes player controller, integer ownerId, boo
     set owner = null
 endfunction
 
+// Extra dummy owner: an empty slot without a real player, hero or other dummy.
+// The reserved slot of the opposite mode stays free for its own dummy.
+function TestUnit_ExtraSlotFree takes integer i, integer mode returns boolean
+    if i < 0 or i >= 10 or Hero[i] != null or TestDummyMode[i] != 0 or IsActivePlayerSlot(i) then
+        return false
+    endif
+    if mode == TestUnitPickAlly then
+        return i != TestUnitPlayerId
+    endif
+    return i != TestAllyUnitPlayerId
+endfunction
+
+// Reserved slot (6 enemy / 1 ally) first; if it is taken, another free slot:
+// enemies prefer the controller's opposite team, allies its own team.
+// -1 = no free slot (the caller replaces an existing dummy).
+function TestUnit_PickOwner takes integer pid, integer mode returns integer
+    local integer reserved = TestUnitPlayerId
+    local integer first = 5
+    local integer i = 0
+    if mode == TestUnitPickAlly then
+        set reserved = TestAllyUnitPlayerId
+    endif
+    if TestDummyMode[reserved] == 0 and (Hero[reserved] == null or not IsActivePlayerSlot(reserved)) then
+        return reserved
+    endif
+    // pid 0..4 = first team. Enemy: other team first; ally: same team first.
+    if (pid < 5) == (mode == TestUnitPickAlly) then
+        set first = 0
+    endif
+    loop
+        exitwhen i >= 10
+        if TestUnit_ExtraSlotFree(ModuloInteger(first + i, 10), mode) then
+            return ModuloInteger(first + i, 10)
+        endif
+        set i = i + 1
+    endloop
+    return -1
+endfunction
+
 // Пересоздание по rawcode переносит модель и способности выбранного героя.
+// Слот занят → новый даммик на свободном игроке; свободных нет → заменяется
+// выбранный даммик этого типа (иначе даммик зарезервированного слота).
 function TestUnit_CreateSelectedHero takes player controller, integer heroId, integer mode returns nothing
     local integer pid = GetPlayerId(controller)
     local integer ownerId = TestUnitPlayerId
     local boolean allied = false
-    local unit oldUnit = TestUnit
+    local unit oldUnit = null
     local unit created
+    local unit chosen = HeroChosen[pid]
     local real offset = 700.0
     local real x = GetRectCenterX(gg_rct_Pick)
     local real y = GetRectCenterY(gg_rct_Pick)
     local real facing = 0.0
+    local integer extra = 0
+    local integer i = 0
 
     if IsObserverSlot(GetPlayerId(controller)) then
         return
@@ -1730,13 +1989,38 @@ function TestUnit_CreateSelectedHero takes player controller, integer heroId, in
     if mode == TestUnitPickAlly then
         set ownerId = TestAllyUnitPlayerId
         set allied = true
-        set oldUnit = TestAllyUnit
         set offset = 300.0
     endif
 
+    set i = TestUnit_PickOwner(pid, mode)
+    if i >= 0 then
+        set ownerId = i
+    elseif chosen != null and TestUnit_IsDummy(chosen) and TestDummyMode[GetPlayerId(GetOwningPlayer(chosen))] == mode then
+        set ownerId = GetPlayerId(GetOwningPlayer(chosen))
+        set oldUnit = chosen
+    elseif allied then
+        set oldUnit = TestAllyUnit
+    else
+        set oldUnit = TestUnit
+    endif
+    if oldUnit == null and TestDummyMode[ownerId] != 0 then
+        set oldUnit = Hero[ownerId]
+    endif
+    set chosen = null
+
+    // Each further dummy of a mode stands a bit further along the line.
+    set i = 0
+    loop
+        exitwhen i >= 10
+        if i != ownerId and TestDummyMode[i] == mode and Hero[i] != null then
+            set extra = extra + 1
+        endif
+        set i = i + 1
+    endloop
+
     if Hero[pid] != null then
         set x = GetUnitX(Hero[pid]) - offset
-        set y = GetUnitY(Hero[pid])
+        set y = GetUnitY(Hero[pid]) + I2R(extra) * 180.0
     endif
 
     // При смене типа сохраняем позицию и направление соответствующего тестового героя.
@@ -1756,19 +2040,20 @@ function TestUnit_CreateSelectedHero takes player controller, integer heroId, in
 
     set Hero[ownerId] = null
     set level_id[ownerId] = 0
-    if allied then
+    if ownerId == TestAllyUnitPlayerId then
         set TestAllyUnit = null
-    else
+    elseif ownerId == TestUnitPlayerId then
         set TestUnit = null
     endif
 
     set created = CreateUnit(Player(ownerId), heroId, x, y, facing)
     set Hero[ownerId] = created
+    set TestDummyMode[ownerId] = mode
     call BlzSetUnitRealField(created, UNIT_RF_SIGHT_RADIUS, 1800.0)
     call Crocodile_InitializeHero(created)
-    if allied then
+    if ownerId == TestAllyUnitPlayerId then
         set TestAllyUnit = created
-    else
+    elseif ownerId == TestUnitPlayerId then
         set TestUnit = created
     endif
 
@@ -1800,6 +2085,58 @@ function TestUnit_CreateSelectedHero takes player controller, integer heroId, in
 
     set created = null
     set oldUnit = null
+endfunction
+
+// 03.12: "-remove" (TestMode) - deletes the selected enemy or allied test dummy and frees its player slot.
+function TestUnit_RemoveSelected takes player controller returns nothing
+    local integer pid = GetPlayerId(controller)
+    local unit u = HeroChosen[pid]
+    local integer ownerId
+    local player owner
+    local player ctrl
+    local integer i = 0
+    if not TestMode or u == null or not TestUnit_IsDummy(u) then
+        call DisplayTimedTextToPlayer(controller, 0, 0, 3, "|cfff4f8fc-remove:|r select an enemy or allied test dummy first.")
+        set u = null
+        return
+    endif
+    set ownerId = GetPlayerId(GetOwningPlayer(u))
+    set owner = Player(ownerId)
+    call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", GetUnitX(u), GetUnitY(u)))
+    if GetUnitTypeId(u) == Erza_ID then
+        call ErzaF_Start(u)
+    endif
+    call WUI_ReleaseHeroMeters(ownerId)
+    call RemoveUnit(u)
+    set Hero[ownerId] = null
+    set level_id[ownerId] = 0
+    set TestDummyMode[ownerId] = 0
+    if ownerId == TestAllyUnitPlayerId then
+        set TestAllyUnit = null
+    elseif ownerId == TestUnitPlayerId then
+        set TestUnit = null
+    endif
+    // revoke the control / vision given to its controller
+    set ctrl = TestDummyController[ownerId]
+    if ctrl != null then
+        call SetPlayerAlliance(owner, ctrl, ALLIANCE_SHARED_CONTROL, false)
+        call SetPlayerAlliance(owner, ctrl, ALLIANCE_SHARED_ADVANCED_CONTROL, false)
+        call SetPlayerAlliance(owner, ctrl, ALLIANCE_SHARED_VISION, false)
+        call SetPlayerAlliance(ctrl, owner, ALLIANCE_SHARED_VISION, false)
+    endif
+    set TestDummyController[ownerId] = null
+    // nobody keeps the removed dummy as the selected test hero
+    loop
+        exitwhen i >= bj_MAX_PLAYERS
+        if HeroChosen[i] == u then
+            set HeroChosen[i] = Hero[i]
+        endif
+        set i = i + 1
+    endloop
+    call DisplayTimedTextToPlayer(controller, 0, 0, 3, "|cfff4f8fc-remove:|r test dummy removed.")
+    set u = null
+    set owner = null
+    set ctrl = null
 endfunction
 function RandomPick takes player p returns nothing
     local integer i = 0
@@ -1925,7 +2262,7 @@ function RandomPick takes player p returns nothing
         elseif k2 == Hero_ID4[2] then
             call MakeSoundLocal("war3mapimported\\Hero_Mahoraga_Pick5", p)
             set FRAME_PlayerPickString[pid] = "Mahoraga"
-        elseif k2 == Hero_ID4[2] then
+        elseif k2 == Hero_ID4[3] then // 04.12: was Hero_ID4[2] (Mahoraga's slot) - Toji got Mahoraga's line
             call MakeSoundLocal("war3mapimported\\Hero_Toji_Pick5", p)
             set FRAME_PlayerPickString[pid] = "Toji"
         elseif k2 == Hero_ID5[9] then
@@ -1947,10 +2284,12 @@ function RandomPick takes player p returns nothing
         // HERO TRANSFER: Crocodile / RandomPick
         elseif k2 == Hero_ID3[1] then
             set FRAME_PlayerPickString[pid] = "Crocodile"
-            call MakeSoundLocal("war3mapimported\\Hero_Crocodile_Pick1", p)
+            // 04.12: random played Pick1 (0.77 s clip reported as Patriot's voice); same line as the manual pick now.
+            call MakeSoundLocal("war3mapimported\\Hero_Crocodile_Pick2", p)
         // HERO TRANSFER: Frostnova / RandomPick
         elseif k2 == Hero_ID0[3] then
             set FRAME_PlayerPickString[pid] = "Frostnova"
+            call MakeSoundLocal("war3mapimported\\Hero_Frostnova_Pick1", p) // 06.12: random had no voice
         // HERO TRANSFER: Altair / RandomPick
         elseif k2 == Hero_ID5[14] then
             set FRAME_PlayerPickString[pid] = "Altair"
@@ -1959,6 +2298,10 @@ function RandomPick takes player p returns nothing
         elseif k2 == Hero_ID0[4] then
             set FRAME_PlayerPickString[pid] = "Nahida"
             call MakeSoundLocal("war3mapimported\\Hero_Nahida_Pick1", p)
+        // HERO TRANSFER: Ricardo / RandomPick
+        elseif k2 == Hero_ID0[5] then
+            set FRAME_PlayerPickString[pid] = "Ricardo"
+            call MakeSoundLocal("war3mapimported\\Hero_Ricardo_Pick1", p)
         endif
         call MakeSoundLocal("Pick\\PickPick2",p)
         set PickedOnce[pid] = PickedOnce[pid] + 1
@@ -1974,7 +2317,7 @@ call BlzFrameSetVisible(EmojiToggle, true)
         call SetFlyInit(Hero[pid])
         call LearnHeroSpells(Hero[pid])
         call TojiStartZeroMana(Hero[pid])
-        call BlzFrameSetTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(PlayerFrameCurrent_ID[pid]), 0, false)
+        call WUI_ThemeTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(PlayerFrameCurrent_ID[pid]), 0, false)
        
         call HideBottomUI(Player(pid), false)
         call PanCameraToTimedForPlayer(p, BaseX, BaseY, 0.25)
@@ -2003,9 +2346,9 @@ call BlzFrameSetVisible(EmojiToggle, true)
           set PlayerFrameCurrent_ID[pid] = 0
         if PickedOnce[pid] == 1 then
             call AddGold(p, AddRandom, true)
-            call WUI_Feed( GetPlayerColorString(p) + GetPlayerName(p) + "|r randomed |c00FFFF00" + BlzGetUnitStringField(Hero[pid], UNIT_SF_NAME) + " and gain +" + I2S(AddRandom) + " gold|r", 1 )
+            call WUI_Feed( GetPlayerColorString(p) + GetPlayerName(p) + "|r randomed |cfff4f8fc" + BlzGetUnitStringField(Hero[pid], UNIT_SF_NAME) + " and gain +" + I2S(AddRandom) + " gold|r", 1 )
         else
-            call WUI_Feed( GetPlayerColorString(p) + GetPlayerName(p) + "|r repicked |c00FFFF00" + BlzGetUnitStringField(Hero[pid], UNIT_SF_NAME) + " and lost -" + I2S(R2I(AddRandom / 2)) + " gold|r", 1 )
+            call WUI_Feed( GetPlayerColorString(p) + GetPlayerName(p) + "|r repicked |cfff4f8fc" + BlzGetUnitStringField(Hero[pid], UNIT_SF_NAME) + " and lost -" + I2S(R2I(AddRandom / 2)) + " gold|r", 1 )
         endif
         call EUTU2_3(EffectSpawn("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl", GetUnitX(Hero[pid]), GetUnitY(Hero[pid]), 270, 0.85, 1.45, 0), 2.5, 0, Hero[pid])
         
@@ -2068,12 +2411,14 @@ endfunction
 function UpdateBanProposalSlot takes integer pid returns nothing
 local integer heroId = BanProposalHero[pid]
 
-if heroId == 0 then
-call BlzFrameSetTexture(FRAME_PlayerPickBack[pid],"ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder",0,false)
+if heroId == 0 and Hero[pid] != null and GetUnitTypeId(Hero[pid]) != 0 then
+call WUI_ThemeTexture(FRAME_PlayerPickBack[pid],BlzGetAbilityIcon(GetUnitTypeId(Hero[pid])),0,false) // 03.12c: early pick
+elseif heroId == 0 then
+call WUI_ThemeTexture(FRAME_PlayerPickBack[pid],"ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder",0,false)
 elseif IsHeroTypeBanned(heroId) then
-call BlzFrameSetTexture(FRAME_PlayerPickBack[pid],ConvertBTNtoDISBTN(BlzGetAbilityIcon(heroId)),0,false)
+call WUI_ThemeTexture(FRAME_PlayerPickBack[pid],ConvertBTNtoDISBTN(BlzGetAbilityIcon(heroId)),0,false)
 else
-call BlzFrameSetTexture(FRAME_PlayerPickBack[pid],BlzGetAbilityIcon(heroId),0,false)
+call WUI_ThemeTexture(FRAME_PlayerPickBack[pid],BlzGetAbilityIcon(heroId),0,false)
 endif
 endfunction
 
@@ -2081,7 +2426,7 @@ function WOS_DisableBanProposalButton takes player p returns nothing
     if GetLocalPlayer() == p then
         call BlzFrameSetEnable(FRAME_Pick[4], false)
         call BlzFrameSetEnable(FRAME_ICON_Pick[4], false)
-        call BlzFrameSetTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
+        call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
     endif
 endfunction
 
@@ -2092,7 +2437,7 @@ function WOS_LockBanSelection takes integer timeLeft returns nothing
         return
     endif
     set BanSelectionLocked = true
-    call BlzFrameSetText(FRAME_BanLockNotice, "|cffffd36b" + I2S(BanLockTime) + " SECONDS LEFT|r|n|cffffffffBan choices cannot be changed or cancelled.|r")
+    call WUI_ThemeText(FRAME_BanLockNotice, "|cffffd36b" + I2S(BanLockTime) + " SECONDS LEFT|r|n|cffffffffBan choices cannot be changed or cancelled.|r")
     call BlzFrameSetVisible(FRAME_BanLockNotice, true)
     loop
         exitwhen pid >= 10
@@ -2137,6 +2482,93 @@ function WOS_ProposeHeroBan takes player p returns nothing
     endif
 endfunction
 
+// 03.12: Uriska/Zesu/ThunderGear protect one hero from bans (gold shine). It cancels
+// every ban proposal on that hero; those players may propose another (not this one).
+// 03.12c: VIP (Uriska/Zesu/ThunderGear) marks the previewed hero as the priority pick; in the priority
+// second it becomes the selected hero and Confirm takes it at once. Same hero again - cleared.
+function WOS_PriorityChoiceClick takes player p returns nothing
+    local integer pid = GetPlayerId(p)
+    local integer id = PlayerFrameCurrent_ID[pid]
+    if IsObserverSlot(pid) or not WOS_PriorityAnyHero(pid) or TestMode or CaptainDraftMode or PickPhaseActive then
+        return
+    endif
+    if WOS_PriorityChoice[pid] != 0 and (WOS_PriorityChoice[pid] == id or id == 0 or id == 12) then
+        set WOS_PriorityChoice[pid] = 0
+        call MakeSoundLocal("Pick\\PickCount5", p)
+        call DisplayTimedTextToPlayer(p, 0, 0, 3, "|cffffd36bPriority pick|r cleared.")
+    elseif id == 0 or id == 12 then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060Select a hero for your priority pick first.|r")
+        return
+    elseif not IsHeroAvailableForPick(id) then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060This hero is no longer available.|r")
+        return
+    else
+        set WOS_PriorityChoice[pid] = id
+        call MakeSoundLocal("Pick\\PickCount3", p)
+        call DisplayTimedTextToPlayer(p, 0, 0, 4, "|cffffd36bPriority pick:|r " + GetObjectName(id) + " - it is selected for you in the priority second, press CONFIRM.")
+    endif
+    if GetLocalPlayer() == p then
+        if WOS_PriorityChoice[pid] != 0 then
+            call WUI_ThemeTexture(WOS_PrioChoiceIcon, BlzGetAbilityIcon(WOS_PriorityChoice[pid]), 0, false)
+        else
+            call WUI_ThemeTexture(WOS_PrioChoiceIcon, "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        endif
+    endif
+endfunction
+
+function WOS_ProtectHeroClick takes player p returns nothing
+    local integer pid = GetPlayerId(p)
+    local integer id = PlayerFrameCurrent_ID[pid]
+    local integer j = 0
+    if IsObserverSlot(pid) or not WOS_IsProtectBuyer(pid) or not WOS_ProtectPhase() or BanPhaseTriggered then
+        return
+    endif
+    if id == 0 or id == 12 then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060Select a hero to protect first.|r")
+        return
+    endif
+    // 03.12b: buyers protect only one of their own heroes (not Ricardo); the 3 VIPs - any hero
+    if WOS_ProtectHero[pid] != id and not WOS_CanProtectHero(pid, id) then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060You can protect only a hero you own.|r")
+        return
+    endif
+    if WOS_ProtectHero[pid] == id then
+        set WOS_ProtectHero[pid] = 0
+        call MakeSoundLocal("Pick\\PickCount5", p)
+        call DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 4, "|cffffd36b" + FramePlayerFirstName[pid] + "|r removed the protection from |cffffd36b" + GetObjectName(id) + "|r.")
+        call RefreshAllPlayersHeroPage()
+        return
+    endif
+    if not IsHeroAvailableForPick(id) then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060This hero is no longer available.|r")
+        return
+    endif
+    if WOS_IsHeroProtected(id) then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060This hero is already protected.|r")
+        return
+    endif
+    set WOS_ProtectHero[pid] = id
+    loop
+        exitwhen j >= 10
+        if BanProposalHero[j] == id then
+            set BanProposalHero[j] = 0
+            call UpdateBanProposalSlot(j)
+            if j != pid then
+                call DisplayTimedTextToPlayer(Player(j), 0, 0, 6, "|cffffd36b" + FramePlayerFirstName[pid] + "|r protected |cffffd36b" + GetObjectName(id) + "|r: your ban was cancelled. Choose another hero to ban.")
+            endif
+            if GetLocalPlayer() == Player(j) then
+                call BlzFrameSetEnable(FRAME_Pick[4], true)
+                call BlzFrameSetEnable(FRAME_ICON_Pick[4], true)
+                call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban.blp", 0, true)
+            endif
+        endif
+        set j = j + 1
+    endloop
+    call MakeSoundLocal("Pick\\PickCount3", p)
+    call DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 5, "|cffffd36b" + FramePlayerFirstName[pid] + "|r protected |cffffd36b" + GetObjectName(id) + "|r from bans.")
+    call RefreshAllPlayersHeroPage()
+endfunction
+
 // Checkpoint 22: pick voice lines in turn (index 0..4), local to p. Used by
 // the hero name button in the picker and by the HUD portrait toggle.
 
@@ -2169,6 +2601,8 @@ function WOS_HeroAnime takes string hero returns string
         return "Reborn!"
     elseif hero == "Raiden" or hero == "Neuvillette" or hero == "Nahida" then
         return "Genshin Impact"
+    elseif hero == "Ricardo" then
+        return "Limbus Company"
     elseif hero == "Patriot" or hero == "Frostnova" then
         return "Arknights"
     elseif hero == "AlterSaber" then
@@ -2230,6 +2664,8 @@ function WOS_PreviewInit takes nothing returns nothing
     call WOS_PreviewData(Erza_ID, 5, "T Form", "war3mapImported\\wos_ErzaT_port.blp", Erza5Q_ID, Erza5W_ID, Erza5E_ID, Erza5R_ID, Erza5T_ID, Erza5F_ID, ErzaG_ID)
     call WOS_PreviewData(Erza_ID, 6, "G1 Form", "war3mapImported\\wos_ErzaNakagami_port.blp", Erza6Q_ID, Erza6W_ID, Erza6E_ID, Erza6R_ID, Erza6T_ID, ErzaF_ID, ErzaG_ID)
     call WOS_PreviewData(Erza_ID, 7, "G2 Form", "war3mapImported\\wos_ErzaFairy_port.blp", Erza7Q_ID, Erza7W_ID, Erza7E_ID, Erza7R_ID, Erza7T_ID, ErzaF_ID, ErzaG_ID)
+    call WOS_PreviewData(Altair_ID, 0, "Kit1", "war3mapImported\\wos_Altair_port.blp", AltairQ_ID, AltairW_ID, AltairE_ID, AltairR_ID, AltairT_ID, AltairF_ID, AltairG_ID)
+    call WOS_PreviewData(Altair_ID, 1, "Kit2", "war3mapImported\\wos_Altair_port.blp", AltairSQ_ID, AltairSW_ID, AltairSE_ID, AltairSR_ID, AltairST_ID, AltairSF_ID, AltairSG_ID)
     call WOS_PreviewData(Takeshi_ID, 0, "Kit1", "war3mapImported\\wos_Takeshi_port.blp", TakeshiQ_ID, TakeshiW_ID, TakeshiE_ID, TakeshiR_ID, TakeshiT_ID, TakeshiF_ID, TakeshiG_ID)
     call WOS_PreviewData(Takeshi_ID, 1, "Kit2", "war3mapImported\\wos_Takeshi_port.blp", TakeshiQ2_ID, TakeshiW2_ID, TakeshiE2_ID, TakeshiR2_ID, TakeshiT_ID, TakeshiF_ID, TakeshiG_ID)
     call WOS_PreviewData(Takeshi_ID, 2, "Cambio", "war3mapImported\\wos_Takeshi2_port.blp", TakeshiGQ_ID, TakeshiGW_ID, TakeshiGE_ID, TakeshiGR_ID, TakeshiT_ID, TakeshiGF_ID, TakeshiG2_ID)
@@ -2244,9 +2680,10 @@ function WOS_PreviewInit takes nothing returns nothing
     call WOS_PreviewData(Kyoraku_ID, 1, "W Kit", "war3mapImported\\wos_Kyoraku_port.blp", KyorakuQ2_ID, KyorakuW2_ID, KyorakuE2_ID, 0, 0, 0, 0)
     call WOS_PreviewData(Toji_ID, 0, "Form1", "war3mapImported\\wos_Toji_port.blp", TojiQ_ID, TojiW_ID, TojiE_ID, TojiR_ID, TojiT_ID, TojiF_ID, TojiG_ID)
     call WOS_PreviewData(Toji_ID, 1, "Q variants", "war3mapImported\\wos_Toji_port.blp", TojiQ_ID, TojiQ2_ID, TojiQ3_ID, 0, 0, 0, 0)
-    call WOS_PreviewData(Inori_ID, 0, "Form1", "war3mapImported\\wos_Inori_port.blp", InoriQ_ID, InoriW_ID, InoriE_ID, InoriR_ID, InoriT_ID, InoriF_ID, InoriG_ID)
-    call WOS_PreviewData(Inori_ID, 1, "E Form", "war3mapImported\\wos_Inori_port.blp", InoriQ2_ID, InoriW2_ID, InoriE_ID, InoriR_ID, InoriT_ID, InoriF_ID, InoriG_ID)
-    call WOS_PreviewData(Inori_ID, 2, "T2 Form", "war3mapImported\\wos_Inori_port2.blp", InoriQ3_ID, InoriW3_ID, InoriE2_ID, InoriR2_ID, InoriT3_ID, InoriF_ID, InoriG_ID)
+    // 06.12: G forms - Support (base) / Offensive (EQ/EW/ER, T = Mana Ascension) / Mana Ascension
+    call WOS_PreviewData(Inori_ID, 0, "Support Form", "war3mapImported\\wos_Inori_port.blp", InoriQ_ID, InoriW_ID, InoriE_ID, InoriR_ID, InoriT_ID, InoriF_ID, InoriG_ID)
+    call WOS_PreviewData(Inori_ID, 1, "Offensive Form", "war3mapImported\\wos_Inori_port.blp", InoriQ2_ID, InoriW2_ID, InoriE_ID, InoriER_ID, InoriT2_ID, InoriF_ID, InoriG_ID)
+    call WOS_PreviewData(Inori_ID, 2, "Mana Ascension","war3mapImported\\wos_Inori_port2.blp", InoriQ3_ID, InoriW3_ID, InoriE2_ID, InoriR2_ID, InoriT3_ID, InoriF_ID, InoriG_ID)
     call WOS_PreviewData(Frieren_ID, 0, "Form1", "war3mapImported\\wos_Frieren_port.blp", FrierenQ_ID, FrierenW_ID, FrierenE_ID, FrierenR_ID, FrierenT_ID, FrierenF_ID, FrierenG_ID)
     call WOS_PreviewData(Frieren_ID, 1, "T Form", "war3mapImported\\wos_Frieren_port.blp", FrierenQ_ID, FrierenW2_ID, FrierenE_ID, FrierenR_ID, FrierenT2_ID, FrierenTF_ID, FrierenG_ID)
     call WOS_PreviewData(Natsu_ID, 0, "Form1", "war3mapImported\\Wos_Natsu_port.blp", NatsuQ_ID, NatsuW_ID, NatsuE_ID, NatsuR_ID, NatsuT_ID, NatsuF_ID, NatsuG_ID)
@@ -2255,6 +2692,10 @@ function WOS_PreviewInit takes nothing returns nothing
     call WOS_PreviewData(Starrk_ID, 1, "T Kit", "war3mapImported\\wos_Starrk2_Port.blp", StarrkQ_ID, StarrkW_ID, StarrkE2_ID, StarrkR3_ID, StarrkT2_ID, StarrkF_ID, StarrkG_ID)
     call WOS_PreviewData(Gojo_ID, 0, "Form1", "war3mapImported\\wos_Gojo_port.blp", GojoQ_ID, GojoW_ID, GojoE_ID, GojoR_ID, GojoT_ID, GojoF_ID, 0)
     call WOS_PreviewData(Gojo_ID, 1, "R Kit", "war3mapImported\\wos_Gojo_port.blp", GojoRQ_ID, GojoRW_ID, GojoE_ID, GojoRR_ID, GojoT_ID, GojoF_ID, 0)
+    static if LIBRARY_RicardoSpells then
+        call WOS_PreviewData(Ricardo_ID, 0, "Base", "war3mapImported\\wos_Ricardo_port.blp", RicardoQ_ID, RicardoW_ID, RicardoE_ID, RicardoR_ID, RicardoT_ID, RicardoF_ID, RicardoG_ID)
+        call WOS_PreviewData(Ricardo_ID, 1, "T2", "war3mapImported\\wos_Ricardo_port.blp", RicardoQ_ID, RicardoW_ID, RicardoE_ID, RicardoR_ID, RicardoT2_ID, RicardoF_ID, RicardoG_ID)
+    endif
     set clicks = CreateTrigger()
     call TriggerAddAction(clicks, function WOS_PreviewClick)
     loop
@@ -2301,7 +2742,7 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
 
     if hoverSlot < 7 then
         if GetLocalPlayer() == p then
-            call BlzFrameSetText(FRAME_AbilityTooltipText[hoverSlot], "")
+            call WUI_ThemeText(FRAME_AbilityTooltipText[hoverSlot], "")
         endif
         if PlayerFrameCurrent_ID[pid] == Hero_ID0[0] then
             set i = 0
@@ -2475,37 +2916,37 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
             if hoverSlot == 0 then
                 set id = ErzaQ_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaQ_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaQ_port", 0, false)
                 endif
             elseif hoverSlot == 1 then
                 set id = ErzaW_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaW_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaW_port", 0, false)
                 endif
             elseif hoverSlot == 2 then
                 set id = ErzaE_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaE_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaE_port", 0, false)
                 endif
             elseif hoverSlot == 3 then
                 set id = ErzaR_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaR_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaR_port", 0, false)
                 endif
             elseif hoverSlot == 4 then
                 set id = ErzaT_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaT_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_ErzaT_port", 0, false)
                 endif
             elseif hoverSlot == 5 then
                 set id = ErzaF_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_Erza_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_Erza_port", 0, false)
                 endif
             elseif hoverSlot == 6 then
                 set id = ErzaG_ID
                 if GetLocalPlayer() == p then
-                    call BlzFrameSetTexture(FRAME_HeroModel, "war3mapimported\\wos_Erza_port", 0, false)
+                    call WUI_ThemeTexture(FRAME_HeroModel, "war3mapimported\\wos_Erza_port", 0, false)
                 endif
             endif
         elseif PlayerFrameCurrent_ID[pid] == Hero_ID2[2] then
@@ -2953,6 +3394,25 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
             elseif hoverSlot == 6 then
                 set id = NahidaG_ID
             endif
+        // HERO TRANSFER: Ricardo / GuideRefreshAbilityTooltip
+        elseif PlayerFrameCurrent_ID[pid] == Hero_ID0[5] then
+            set i = 5
+            set d = Hero_ID0_Dummy[i]
+            if hoverSlot == 0 then
+                set id = RicardoQ_ID
+            elseif hoverSlot == 1 then
+                set id = RicardoW_ID
+            elseif hoverSlot == 2 then
+                set id = RicardoE_ID
+            elseif hoverSlot == 3 then
+                set id = RicardoR_ID
+            elseif hoverSlot == 4 then
+                set id = RicardoT_ID
+            elseif hoverSlot == 5 then
+                set id = RicardoF_ID
+            elseif hoverSlot == 6 then
+                set id = RicardoG_ID
+            endif
         endif
         if id != 0 then
             // Read the same global research text written by UniversalTooltips.
@@ -2967,7 +3427,7 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
             endif
             set tooltipText = tooltipTitle + "|n|n" + tooltipExtended
             if GetLocalPlayer() == p then
-                call BlzFrameSetText(FRAME_AbilityTooltipText[hoverSlot], tooltipText)
+                call WUI_ThemeText(FRAME_AbilityTooltipText[hoverSlot], tooltipText)
             endif
         endif
     endif
@@ -3009,6 +3469,9 @@ function OnClick takes nothing returns nothing
     local integer pid = GetPlayerId(p)
     local boolean canShowSwap = IsAllyExist(p) or TestMode == true or CaptainDraftPreRoundUnlimitedSwap
     local boolean testUnitPickHandled = false
+    local boolean prioHero = false
+    local boolean prioWindow = false
+    local boolean prioConfirm = false
     local integer number_hero
     local real x = 0.025
     local real y = -0.05
@@ -3118,20 +3581,20 @@ function OnClick takes nothing returns nothing
         set PlayerFrameCurrent_ID[pid] = 0
         call MakeSoundLocal("Pick\\PickCount5",p)
         if GetLocalPlayer() == p then
-            call BlzFrameSetTexture(FRAME_ICON6[0], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-            call BlzFrameSetTexture(FRAME_ICON6[1], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-            call BlzFrameSetTexture(FRAME_ICON6[2], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-            call BlzFrameSetTexture(FRAME_ICON6[3], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-            call BlzFrameSetTexture(FRAME_ICON6[4], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-            call BlzFrameSetTexture(FRAME_ICON6[5], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
-            call BlzFrameSetTexture(FRAME_ICON6[6], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[0], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[1], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[2], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[3], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[4], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[5], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON6[6], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
             call BlzFrameSetVisible(FRAME_ICON5[5], true)
             call BlzFrameSetVisible(FRAME_ICON5[6], true)
             call BlzFrameSetVisible(FRAME_ICON6[5], true)
             call BlzFrameSetVisible(FRAME_ICON6[6], true)
             call BlzFrameSetEnable(FRAME_ICON5[5], true)
             call BlzFrameSetEnable(FRAME_ICON5[6], true)
-            call BlzFrameSetTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
+            call WUI_ThemeTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
             call BlzFrameSetVisible(FRAME_HeroAttribute, false)
             call BlzFrameSetVisible(FRAME_HeroAttackType, false)
             call BlzFrameSetVisible(FRAME_HeroStr, false)
@@ -3167,6 +3630,12 @@ function OnClick takes nothing returns nothing
 if clicked == FRAME_Pick[4] then
     call WOS_ProposeHeroBan(p)
 endif
+if clicked == WOS_PrioChoiceButton then
+    call WOS_PriorityChoiceClick(p)
+endif
+if clicked == WOS_ProtectButton then
+    call WOS_ProtectHeroClick(p)
+endif
 
     set k3 = 0
     loop
@@ -3178,7 +3647,7 @@ endif
                     set s = "Raiden"
                     set s_name = "Raiden Ei"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                     set b = 2
                 elseif k3 == 1 then
@@ -3186,14 +3655,14 @@ endif
                     set s = "Neuvillette"
                     set s_name = "Neuvillette"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                  elseif k3 == 2 then
                     set b = 2
                     set s = "Patriot"
                     set s_name = "Patriot"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 // HERO TRANSFER: Frostnova / OnClick details
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Frostnova_ID then
@@ -3201,7 +3670,7 @@ endif
                     set b = 4
                     set s_name = "Frostnova"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 // HERO TRANSFER: Nahida / OnClick details
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Nahida_ID then
@@ -3209,7 +3678,15 @@ endif
                     set b = 2
                     set s_name = "Nahida"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                    endif
+                // HERO TRANSFER: Ricardo / OnClick details
+                elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Ricardo_ID then
+                    set s = "Ricardo"
+                    set b = 2
+                    set s_name = "Ricardo"
+                    if GetLocalPlayer() == p then
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = Hero_ID0[k3]
@@ -3220,42 +3697,42 @@ endif
                     set s = "Kyoraku"
                     set s_name = "Kyoraku Shunsui"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 elseif k3 == 1 then
                     set b = 3
                     set s = "BazzB"
                     set s_name = "BazzB"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif k3 == 2 then
                     set b = 3
                     set s = "Harribel"
                     set s_name = "Harribel"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif k3 == 3 then
                     set b = 3
                     set s = "Barragan"
                     set s_name = "Barragan"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif k3 == 4 then
                     set b = 3
                     set s = "Starrk"
                     set s_name = "Starrk"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif k3 == 5 then
                     set b = 3
                     set s = "Bambietta"
                     set s_name = "Bambietta"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = Hero_ID1[k3]
@@ -3266,28 +3743,28 @@ endif
                     set s = "Natsu"
                     set s_name = "Natsu Dragneel"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif k3 == 1 then
                     set b = 2
                     set s = "Erza"
                     set s_name = "Erza Scarlet"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 elseif k3 == 2 then
                     set b = 4
                     set s = "Brandish"
                     set s_name = "Brandish"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif k3 == 3 then
                     set b = 2
                     set s = "Laxus"
                     set s_name = "Laxus"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = Hero_ID2[k3]
@@ -3298,7 +3775,7 @@ endif
                     set s = "Akainu"
                     set s_name = "Sakazuki Akainu"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 // HERO TRANSFER: Crocodile / OnClick details
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Crocodile_ID then
@@ -3306,7 +3783,7 @@ endif
                     set b = 2
                     set s_name = "Crocodile"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = Hero_ID3[k3]
@@ -3317,119 +3794,119 @@ endif
                     set b = 4
                     set s_name = "Satoru Gojo"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Tomioka_ID then
                     set s = "Tomioka"
                     set b = 2
                     set s_name = "Giyu Tomioka"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == AlterSaber_ID then
                     set s = "AlterSaber"
                     set b = 2
                     set s_name = "Alter Saber"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Kenjaku_ID then
                     set s = "Kenjaku"
                     set b = 2
                     set s_name = "Kenjaku"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Inori_ID then
                     set s = "Inori"
                     set b = 2
                     set s_name = "Inori"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Okarun_ID then
                     set s = "Okarun"
                     set b = 4
                     set s_name = "Okarun"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Tsuna_ID then
                     set s = "Tsuna"
                     set b = 2
                     set s_name = "Tsuna"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Takeshi_ID then
                     set s = "Takeshi"
                     set b = 2
                     set s_name = "Takeshi"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == DarkShiki_ID then
                     set s = "DarkShiki"
                     set b = 2
                     set s_name = "DarkShiki"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Rimuru_ID then
                     set s = "Rimuru"
                     set b = 2
                     set s_name = "Rimuru"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Alucard_ID then
                     set s = "Alucard"
                     set b = 2
                     set s_name = "Alucard"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Mahoraga_ID then
                     set s = "Mahoraga"
                     set b = 2
                     set s_name = "Mahoraga"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Toji_ID then
                     set s = "Toji"
                     set b = 2
                     set s_name = "Toji"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Kirito_ID then
                     set s = "Kirito"
                     set b = 2
                     set s_name = "Kirito"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Asta_ID then
                     set s = "Asta"
                     set b = 2
                     set s_name = "Asta"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Ainz_ID then
                     set s = "Ainz"
                     set b = 2
                     set s_name = "Ainz"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF9428Normal|r")
                     endif
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Frieren_ID then
                     set s = "Frieren"
                     set b = 2
                     set s_name = "Frieren"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 
                 
@@ -3439,7 +3916,7 @@ endif
                     set b = 2
                     set s_name = "Milim"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c0028E800Easy|r")
                     endif
                 // HERO TRANSFER: Altair / OnClick details
                 elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Altair_ID then
@@ -3447,7 +3924,7 @@ endif
                     set b = 2
                     set s_name = "Altair"
                     if GetLocalPlayer() == p then
-                        call BlzFrameSetText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
                 endif
                 set PlayerFrameCurrent_ID[pid] = GetHeroId(PlayerFrameCurrentPage_ID[pid], k3)
@@ -3488,10 +3965,10 @@ endif
                 set heroStrText = "|cffff8a83STR|r  |cffffffff" + I2S(BlzGetUnitIntegerField(d, UNIT_IF_STRENGTH)) + "|r  |cff9aa0a8+" + R2SW(BlzGetUnitRealField(d, UNIT_RF_STRENGTH_PER_LEVEL), 0, 2) + " / lvl|r"
                 set heroAgiText = "|cff7cd67cAGI|r  |cffffffff" + I2S(BlzGetUnitIntegerField(d, UNIT_IF_AGILITY)) + "|r  |cff9aa0a8+" + R2SW(BlzGetUnitRealField(d, UNIT_RF_AGILITY_PER_LEVEL), 0, 2) + " / lvl|r"
                 set heroIntText = "|cff7caefaINT|r  |cffffffff" + I2S(BlzGetUnitIntegerField(d, UNIT_IF_INTELLIGENCE)) + "|r  |cff9aa0a8+" + R2SW(BlzGetUnitRealField(d, UNIT_RF_INTELLIGENCE_PER_LEVEL), 0, 2) + " / lvl|r"
-                set heroAtkText = "|cffd5b876ATK|r  " + WUI_AttackDamageText(d, I2S(BlzGetUnitWeaponIntegerField(d, UNIT_WEAPON_IF_ATTACK_DAMAGE_BASE, 0)))
-                set heroArmorText = "|cffd5b876DEF|r  |cffffffff" + R2SW(BlzGetUnitArmor(d), 0, 2) + "|r"
-                set heroMoveSpeedText = "|cffd5b876MS|r  |cffffffff" + I2S(R2I(GetUnitDefaultMoveSpeed(d))) + "|r"
-                set heroAttackSpeedText = "|cffd5b876AS|r  |cffffffff" + R2SW(BlzGetUnitWeaponRealField(d, UNIT_WEAPON_RF_ATTACK_BASE_COOLDOWN, 0), 0, 2) + "s|r"
+                set heroAtkText = "|cfff4f8fcATK|r  " + WUI_AttackDamageText(d, I2S(BlzGetUnitWeaponIntegerField(d, UNIT_WEAPON_IF_ATTACK_DAMAGE_BASE, 0)))
+                set heroArmorText = "|cfff4f8fcDEF|r  |cffffffff" + R2SW(BlzGetUnitArmor(d), 0, 2) + "|r"
+                set heroMoveSpeedText = "|cfff4f8fcMS|r  |cffffffff" + I2S(R2I(GetUnitDefaultMoveSpeed(d))) + "|r"
+                set heroAttackSpeedText = "|cfff4f8fcAS|r  |cffffffff" + R2SW(BlzGetUnitWeaponRealField(d, UNIT_WEAPON_RF_ATTACK_BASE_COOLDOWN, 0), 0, 2) + "s|r"
             else
                 set statId = PlayerFrameCurrent_ID[pid]
                 set heroIsMelee = WOS_PickStat(statId, 7) == 1
@@ -3499,19 +3976,19 @@ endif
                 set heroStrText = "|cffff8a83STR|r  |cffffffff" + I2S(WOS_PickStat(statId, 0)) + "|r  |cff9aa0a8+" + WOS_PickHundredths(WOS_PickStat(statId, 3)) + " / lvl|r"
                 set heroAgiText = "|cff7cd67cAGI|r  |cffffffff" + I2S(WOS_PickStat(statId, 1)) + "|r  |cff9aa0a8+" + WOS_PickHundredths(WOS_PickStat(statId, 4)) + " / lvl|r"
                 set heroIntText = "|cff7caefaINT|r  |cffffffff" + I2S(WOS_PickStat(statId, 2)) + "|r  |cff9aa0a8+" + WOS_PickHundredths(WOS_PickStat(statId, 5)) + " / lvl|r"
-                set heroAtkText = "|cffd5b876ATK|r  " + WUI_AttackDamageText(null, I2S(WOS_PickStat(statId, 8)))
-                set heroArmorText = "|cffd5b876DEF|r  |cffffffff" + WOS_PickHundredths(WOS_PickStat(statId, 9)) + "|r"
-                set heroMoveSpeedText = "|cffd5b876MS|r  |cffffffff" + I2S(WOS_PickStat(statId, 10)) + "|r"
-                set heroAttackSpeedText = "|cffd5b876AS|r  |cffffffff" + WOS_PickHundredths(WOS_PickStat(statId, 11)) + "s|r"
+                set heroAtkText = "|cfff4f8fcATK|r  " + WUI_AttackDamageText(null, I2S(WOS_PickStat(statId, 8)))
+                set heroArmorText = "|cfff4f8fcDEF|r  |cffffffff" + WOS_PickHundredths(WOS_PickStat(statId, 9)) + "|r"
+                set heroMoveSpeedText = "|cfff4f8fcMS|r  |cffffffff" + I2S(WOS_PickStat(statId, 10)) + "|r"
+                set heroAttackSpeedText = "|cfff4f8fcAS|r  |cffffffff" + WOS_PickHundredths(WOS_PickStat(statId, 11)) + "s|r"
             endif
             if GetLocalPlayer() == p then
-                call BlzFrameSetTexture(FRAME_ICON6[0], iconQ, 0, false)
-                call BlzFrameSetTexture(FRAME_ICON6[1], iconW, 0, false)
-                call BlzFrameSetTexture(FRAME_ICON6[2], iconE, 0, false)
-                call BlzFrameSetTexture(FRAME_ICON6[3], iconR, 0, false)
-                call BlzFrameSetTexture(FRAME_ICON6[4], iconT, 0, false)
-                call BlzFrameSetTexture(FRAME_ICON6[5], iconF, 0, false)
-                call BlzFrameSetTexture(FRAME_ICON6[6], iconG, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[0], iconQ, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[1], iconW, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[2], iconE, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[3], iconR, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[4], iconT, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[5], iconF, 0, false)
+                call WUI_ThemeTexture(FRAME_ICON6[6], iconG, 0, false)
                 call BlzFrameSetEnable(FRAME_ICON5[5], frameFEnabled)
                 call BlzFrameSetEnable(FRAME_ICON5[6], frameGEnabled)
                 if CaptainDraftMode then
@@ -3531,25 +4008,25 @@ endif
                 call BlzFrameSetVisible(FRAME_HeroArmor, true)
                 call BlzFrameSetVisible(FRAME_HeroMS, true)
                 call BlzFrameSetVisible(FRAME_HeroAS, true)
-                call BlzFrameSetTexture(FRAME_HeroModel, heroModelPath, 0, false)
+                call WUI_ThemeTexture(FRAME_HeroModel, heroModelPath, 0, false)
                 call WUI_SetButtonCaption(FRAME_HeroName, s_name)
-                call BlzFrameSetText(FRAME_PlayerPickAnimeText, "|cffffd36b" + WOS_HeroAnime(s) + "|r")
+                call WUI_ThemeText(FRAME_PlayerPickAnimeText, "|cffffd36b" + WOS_HeroAnime(s) + "|r")
                 call BlzFrameSetSize(FRAME_PlayerPickAnimePlate, RMinBJ(0.164, RMaxBJ(0.112, I2R(StringLength(WOS_HeroAnime(s))) * 0.0036)), 0.0165)
                 call BlzFrameSetScale(FRAME_PlayerPickAnimeText, RMinBJ(0.82, RMinBJ(0.164, RMaxBJ(0.112, I2R(StringLength(WOS_HeroAnime(s))) * 0.0036)) * 190.0 / I2R(IMaxBJ(1, StringLength(WOS_HeroAnime(s))))))
-                call BlzFrameSetText(FRAME_HeroStr, heroStrText)
-                call BlzFrameSetText(FRAME_HeroAgi, heroAgiText)
-                call BlzFrameSetText(FRAME_HeroInt, heroIntText)
-                call BlzFrameSetText(FRAME_HeroAtk, heroAtkText)
-                call BlzFrameSetText(FRAME_HeroArmor, heroArmorText)
-                call BlzFrameSetText(FRAME_HeroMS, heroMoveSpeedText)
-                call BlzFrameSetText(FRAME_HeroAS, heroAttackSpeedText)
+                call WUI_ThemeText(FRAME_HeroStr, heroStrText)
+                call WUI_ThemeText(FRAME_HeroAgi, heroAgiText)
+                call WUI_ThemeText(FRAME_HeroInt, heroIntText)
+                call WUI_ThemeText(FRAME_HeroAtk, heroAtkText)
+                call WUI_ThemeText(FRAME_HeroArmor, heroArmorText)
+                call WUI_ThemeText(FRAME_HeroMS, heroMoveSpeedText)
+                call WUI_ThemeText(FRAME_HeroAS, heroAttackSpeedText)
                 if heroIsMelee then
-                    call BlzFrameSetTexture(FRAME_HeroAttackType, "UI\\WOS\\attack-melee.blp", 0, true)
+                    call WUI_ThemeTexture(FRAME_HeroAttackType, "UI\\WOS\\attack-melee.blp", 0, true)
                 else
-                    call BlzFrameSetTexture(FRAME_HeroAttackType, "UI\\WOS\\attack-ranged.blp", 0, true)
+                    call WUI_ThemeTexture(FRAME_HeroAttackType, "UI\\WOS\\attack-ranged.blp", 0, true)
                 endif
                 // Primary attribute: medallion by the name + gold underline on its row.
-                call BlzFrameSetTexture(FRAME_HeroAttribute, WOS_StatIconPath(heroPrimaryAttribute), 0, true)
+                call WUI_ThemeTexture(FRAME_HeroAttribute, WOS_StatIconPath(heroPrimaryAttribute), 0, true)
                 call BlzFrameSetVisible(WOS_PickPrimaryMark[0], false)
                 call BlzFrameSetVisible(WOS_PickPrimaryMark[1], false)
                 call BlzFrameSetVisible(WOS_PickPrimaryMark[2], false)
@@ -3572,6 +4049,24 @@ endif
             set GuideTooltipRefreshPlayer = null
             if GetLocalPlayer() == p then
                 call WOS_PreviewSelect(PlayerFrameCurrent_ID[pid])
+            endif
+            // 03.12: buyer badge; in the priority second Confirm follows the previewed hero
+            set prioHero = WOS_HasPriorityPick(pid, PlayerFrameCurrent_ID[pid])
+            set prioWindow = not PickPhaseActive and not TestMode and not CaptainDraftMode and TestUnitPickMode[pid] == 0
+            set prioConfirm = WOS_CanEarlyPick(pid, PlayerFrameCurrent_ID[pid])
+            if GetLocalPlayer() == p then
+                if WOS_PriorityBadge != null then
+                    call BlzFrameSetVisible(WOS_PriorityBadge, prioHero)
+                    call BlzFrameSetVisible(WOS_PriorityBadgeText, prioHero)
+                endif
+                if prioWindow then
+                    call BlzFrameSetEnable(FRAME_Pick[2], prioConfirm)
+                    if prioConfirm then
+                        call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
+                    else
+                        call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide-off.blp", 0, true)
+                    endif
+                endif
             endif
         endif
         set k3 = k3 + 1
@@ -3598,6 +4093,33 @@ endif
 
     if clicked == FRAME_Pick[2] and testUnitPickHandled == false and PlayerFrameCurrent_ID[pid] != 0 and PlayerFrameCurrent_ID[pid] != 12 then
         set id = PlayerFrameCurrent_ID[pid]
+        // 03.12: before the pick phase only buyers confirm, and only their heroes
+        if not PickPhaseActive and not TestMode and not CaptainDraftMode and not WOS_CanEarlyPick(pid, id) then
+            call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060Priority pick: this hero is not yours. Wait for the pick phase.|r")
+            call WOS_FinishPickerClick()
+            return
+        endif
+        // 03.12c: early pick during the bans - the picker's own proposal and every proposal on this hero are cancelled
+        if not PickPhaseActive then
+            set i = 0
+            loop
+                exitwhen i >= 10
+                if BanProposalHero[i] != 0 and (i == pid or BanProposalHero[i] == id) then
+                    set BanProposalHero[i] = 0
+                    call UpdateBanProposalSlot(i)
+                    if i != pid then
+                        call DisplayTimedTextToPlayer(Player(i), 0, 0, 5, "|cffffd36b" + GetObjectName(id) + "|r was picked: your ban was cancelled. Choose another hero to ban.")
+                        if GetLocalPlayer() == Player(i) then
+                            call BlzFrameSetEnable(FRAME_Pick[4], true)
+                            call BlzFrameSetEnable(FRAME_ICON_Pick[4], true)
+                            call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban.blp", 0, true)
+                        endif
+                    endif
+                endif
+                set i = i + 1
+            endloop
+            set WOS_PriorityChoice[pid] = 0
+        endif
         if not IsHeroAvailableForPick(id) then
             set PlayerFrameCurrent_ID[pid] = 0
             call ReloadHeroPage(PlayerFrameCurrentPage_ID[pid], p)
@@ -3614,7 +4136,7 @@ endif
         //
        // call BlzFrameSetEnable(FRAME_ICON[0], false)
        // call BlzFrameSetEnable(FRAME_ICON2[0], false)
-        call BlzFrameSetTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(id), 0, false)
+        call WUI_ThemeTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(id), 0, false)
         if id == Hero_ID0[0] then
             set FRAME_PlayerPickString[pid] = "Raiden Ei"
             call MakeSoundLocal("war3mapimported\\Hero_Raiden_Intro3", p)
@@ -3721,6 +4243,7 @@ endif
         // HERO TRANSFER: Frostnova / OnClick confirm
         elseif id == Hero_ID0[3] then
             set FRAME_PlayerPickString[pid] = "Frostnova"
+            call MakeSoundLocal("war3mapimported\\Hero_Frostnova_Pick1", p) // 06.12: confirm had no voice
         // HERO TRANSFER: Altair / OnClick confirm
         elseif id == Hero_ID5[14] then
             set FRAME_PlayerPickString[pid] = "Altair"
@@ -3729,9 +4252,13 @@ endif
         elseif id == Hero_ID0[4] then
             set FRAME_PlayerPickString[pid] = "Nahida"
             call MakeSoundLocal("war3mapimported\\Hero_Nahida_Pick2", p)
+        // HERO TRANSFER: Ricardo / OnClick confirm
+        elseif id == Hero_ID0[5] then
+            set FRAME_PlayerPickString[pid] = "Ricardo"
+            call MakeSoundLocal("war3mapimported\\Hero_Ricardo_Pick2", p)
         endif
        // set Hero_ID0[0] = 12
-       // call BlzFrameSetTexture(FRAME_ICON2[0], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false) 
+       // call WUI_ThemeTexture(FRAME_ICON2[0], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false) 
         if GetLocalPlayer() == p then
     call BlzFrameSetVisible(EmojiMuteButton, true)
 call BlzFrameSetVisible(EmojiToggle, true)
@@ -3764,7 +4291,7 @@ call BlzFrameSetVisible(EmojiToggle, true)
         call ReloadAfterPick(p)
         
         set PlayerFrameCurrent_ID[pid] = 0
-        call WUI_Feed( GetPlayerColorString(p) + GetPlayerName(p) + "|r picked |c00FFFF00" + BlzGetUnitStringField(Hero[pid], UNIT_SF_NAME) + "|r", 1 )
+        call WUI_Feed( GetPlayerColorString(p) + GetPlayerName(p) + "|r picked |cfff4f8fc" + BlzGetUnitStringField(Hero[pid], UNIT_SF_NAME) + "|r", 1 )
     endif
     set s = null
     set d = null
@@ -3786,7 +4313,7 @@ function GuideCreateAbilityTooltip takes integer slot returns nothing
     call BlzFrameSetAllPoints(tooltipText, tooltip)
     call BlzFrameSetTextAlignment(tooltipText, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(tooltipText, 1.00)
-    call BlzFrameSetText(tooltipText, "")
+    call WUI_ThemeText(tooltipText, "")
 
     call BlzFrameSetVisible(tooltip, false)
     call BlzFrameSetTooltip(FRAME_ICON5[slot], tooltip)
@@ -3815,22 +4342,22 @@ endfunction
 function WOS_StylePickIconButton takes framehandle control, framehandle fill, framehandle oldText, string glyph, string caption, real x, real y returns nothing
     local framehandle part
     call WUI_Place(control, x, y, 0.026, 0.026)
-    call BlzFrameSetTexture(fill, WUI_FILL_NORMAL, 0, true)
+    call WUI_ThemeTexture(fill, WUI_FILL_NORMAL, 0, true)
     call BlzFrameSetAllPoints(fill, control)
     set part = BlzCreateFrameByType("BACKDROP", "WOSPickIconGlyph", control, "", 0)
     call BlzFrameSetPoint(part, FRAMEPOINT_TOPLEFT, control, FRAMEPOINT_TOPLEFT, 0.003, -0.003)
     call BlzFrameSetPoint(part, FRAMEPOINT_BOTTOMRIGHT, control, FRAMEPOINT_BOTTOMRIGHT, -0.003, 0.003)
-    call BlzFrameSetTexture(part, glyph, 0, true)
+    call WUI_ThemeTexture(part, glyph, 0, true)
     call BlzFrameSetEnable(part, false)
     set part = WUI_GoldFrame("WOSPickIconEdge", control, 0.0036, 0.0070)
-    call BlzFrameSetTexture(oldText, WUI_EMPTY_TEXTURE, 0, true)
+    call WUI_ThemeTexture(oldText, WUI_EMPTY_TEXTURE, 0, true)
     call WUI_Place(oldText, x, y - 0.020, 0.001, 0.001)
     set part = BlzCreateFrameByType("TEXT", "WOSPickIconCaption", control, "", 0)
     call BlzFrameSetPoint(part, FRAMEPOINT_TOP, control, FRAMEPOINT_BOTTOM, 0.00, -0.002)
     call BlzFrameSetSize(part, 0.040, 0.010)
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(part, 0.62)
-    call BlzFrameSetText(part, WUI_GOLD + caption + "|r")
+    call WUI_ThemeText(part, WUI_GOLD + caption + "|r")
     call BlzFrameSetEnable(part, false)
     set part = null
 endfunction
@@ -3901,7 +4428,7 @@ function WOS_LayoutHeroPick takes nothing returns nothing
         call WUI_Place(WOS_PickStatIcon[i], 0.5135, 0.3155 - I2R(i) * 0.016, 0.0115, 0.0115)
         set WOS_PickPrimaryMark[i] = BlzCreateFrameByType("BACKDROP", "WOSPickPrimaryMark", FRAME_MAIN3, "", i)
         call WUI_Place(WOS_PickPrimaryMark[i], 0.5305, 0.3155 - I2R(i) * 0.016 - 0.0058, 0.024, 0.0056)
-        call BlzFrameSetTexture(WOS_PickPrimaryMark[i], "UI\\WOS\\stat-underline.blp", 0, true)
+        call WUI_ThemeTexture(WOS_PickPrimaryMark[i], "UI\\WOS\\stat-underline.blp", 0, true)
         call BlzFrameSetLevel(WOS_PickStatIcon[i], 6)
         call BlzFrameSetLevel(WOS_PickPrimaryMark[i], 5)
         call BlzFrameSetEnable(WOS_PickStatIcon[i], false)
@@ -3911,9 +4438,9 @@ function WOS_LayoutHeroPick takes nothing returns nothing
         set i = i + 1
     endloop
     set i = 0
-    call BlzFrameSetTexture(WOS_PickStatIcon[0], "UI\\WOS\\stat-str.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickStatIcon[1], "UI\\WOS\\stat-agi.blp", 0, true)
-    call BlzFrameSetTexture(WOS_PickStatIcon[2], "UI\\WOS\\stat-int.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickStatIcon[0], "UI\\WOS\\stat-str.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickStatIcon[1], "UI\\WOS\\stat-agi.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickStatIcon[2], "UI\\WOS\\stat-int.blp", 0, true)
     // Right side: three rows, two values per row
     // (ATK | RANGE, PHYS RES | MAG RES, MS | AS); RANGE/MAG RES in WOS_PickExtraLayout.
     call WOS_PickStatLine(FRAME_HeroAtk, 0.6150, 0.3155, 0.058)
@@ -3931,7 +4458,7 @@ function WOS_LayoutHeroPick takes nothing returns nothing
     set FRAME_PlayerPickDifficultPlate = BlzCreateFrameByType("BACKDROP", "WOSPickDifficultyPlate", FRAME_MAIN3, "", 0)
     set FRAME_PlayerPickAnimePlate = BlzCreateFrameByType("BACKDROP", "WOSPickAnimePlate", FRAME_MAIN3, "", 0)
     call WUI_Place(FRAME_PlayerPickAnimePlate, 0.613, 0.495, 0.112, 0.0165)
-    call BlzFrameSetTexture(FRAME_PlayerPickAnimePlate, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_PlayerPickAnimePlate, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetLevel(FRAME_PlayerPickAnimePlate, 7)
     call BlzFrameSetEnable(FRAME_PlayerPickAnimePlate, false)
     call WUI_GoldFrame("WOSPickAnimeEdge", FRAME_PlayerPickAnimePlate, 0.0030, 0.0060)
@@ -3941,7 +4468,7 @@ function WOS_LayoutHeroPick takes nothing returns nothing
     call BlzFrameSetEnable(FRAME_PlayerPickAnimeText, false)
     call BlzFrameSetLevel(FRAME_PlayerPickAnimeText, 8)
     call WUI_Place(FRAME_PlayerPickDifficultPlate, 0.613, 0.3435, 0.112, 0.0165)
-    call BlzFrameSetTexture(FRAME_PlayerPickDifficultPlate, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_PlayerPickDifficultPlate, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetLevel(FRAME_PlayerPickDifficultPlate, 7)
     call BlzFrameSetEnable(FRAME_PlayerPickDifficultPlate, false)
     set part = WUI_GoldFrame("WOSPickDifficultyEdge", FRAME_PlayerPickDifficultPlate, 0.0030, 0.0060)
@@ -3959,7 +4486,7 @@ function WOS_LayoutHeroPick takes nothing returns nothing
     // Checkpoint 22: the round timer has its own framed plate in the top-left
     // corner, above the franchise logos (it used to float in the title row).
     set WOS_PickTimerPlate = BlzCreateFrameByType("BACKDROP", "WOSPickTimerPlate", FRAME_MAIN, "", 0)
-    call BlzFrameSetTexture(WOS_PickTimerPlate, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(WOS_PickTimerPlate, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetEnable(WOS_PickTimerPlate, false)
     call BlzFrameSetLevel(WOS_PickTimerPlate, 6)
     set part = WUI_GoldFrame("WOSPickTimerEdge", WOS_PickTimerPlate, 0.0030, 0.0070)
@@ -3981,12 +4508,12 @@ function WOS_LayoutHeroPick takes nothing returns nothing
         call WUI_Place(Frame_PageHeroList[i], 0.181, 0.476 - I2R(i) * 0.049, 0.156, 0.039)
         set i = i + 1
     endloop
-    call BlzFrameSetTexture(Frame_PageHeroListImage[0], "UI\\WOS\\pick-logo-gacha.blp", 0, true)
-    call BlzFrameSetTexture(Frame_PageHeroListImage[1], "UI\\WOS\\pick-logo-bleach.blp", 0, true)
-    call BlzFrameSetTexture(Frame_PageHeroListImage[2], "UI\\WOS\\pick-logo-fairytail.blp", 0, true)
-    call BlzFrameSetTexture(Frame_PageHeroListImage[3], "UI\\WOS\\pick-logo-onepiece.blp", 0, true)
-    call BlzFrameSetTexture(Frame_PageHeroListImage[4], "UI\\WOS\\pick-logo-jujutsu.blp", 0, true)
-    call BlzFrameSetTexture(Frame_PageHeroListImage[5], "UI\\WOS\\pick-logo-other.blp", 0, true)
+    call WUI_ThemeTexture(Frame_PageHeroListImage[0], "UI\\WOS\\pick-logo-gacha.blp", 0, true)
+    call WUI_ThemeTexture(Frame_PageHeroListImage[1], "UI\\WOS\\pick-logo-bleach.blp", 0, true)
+    call WUI_ThemeTexture(Frame_PageHeroListImage[2], "UI\\WOS\\pick-logo-fairytail.blp", 0, true)
+    call WUI_ThemeTexture(Frame_PageHeroListImage[3], "UI\\WOS\\pick-logo-onepiece.blp", 0, true)
+    call WUI_ThemeTexture(Frame_PageHeroListImage[4], "UI\\WOS\\pick-logo-jujutsu.blp", 0, true)
+    call WUI_ThemeTexture(Frame_PageHeroListImage[5], "UI\\WOS\\pick-logo-other.blp", 0, true)
     // Checkpoint 24: there is never a second hero page, so the page arrows
     // stay hidden; confirm / random / ban spread over the grid's width.
     call BlzFrameSetVisible(FRAME_Pick[0], false)
@@ -4018,7 +4545,7 @@ function WOS_LayoutHeroPick takes nothing returns nothing
         // Description overlays the portrait + stat card (.214 x .232) with an
         // inner margin, so long texts have room and never spill outside.
         call WUI_Place(FRAME_AbilityTooltip[i], 0.613, 0.3925, 0.226, 0.232)
-        call BlzFrameSetTexture(FRAME_AbilityTooltip[i], WUI_PANEL_TEXTURE, 0, true)
+        call WUI_ThemeTexture(FRAME_AbilityTooltip[i], WUI_PANEL_TEXTURE, 0, true)
         call BlzFrameSetAlpha(FRAME_AbilityTooltip[i], 250)
         set part = WUI_GoldFrame("WOSPickTooltipEdge", FRAME_AbilityTooltip[i], 0.0040, 0.0080)
         call BlzFrameClearAllPoints(FRAME_AbilityTooltipText[i])
@@ -4049,13 +4576,136 @@ function WOS_LayoutHeroPick takes nothing returns nothing
         // heroicon library shows disabled plates in the same spots.
         call WOS_StylePickIconButton(FRAME_Repick[i], FRAME_RepickHover[i], FRAME_RepickText[i], "UI\\WOS\\glyph-repick.blp", "", WOS_REPICK_X, WOS_SWAP_Y)
         call WOS_StylePickIconButton(FRAME_Swap[i], FRAME_SwapHover[i], FRAME_SwapText[i], "UI\\WOS\\glyph-swap.blp", "", WOS_SWAP_X, WOS_SWAP_Y)
-        call WUI_TooltipBelow(FRAME_Repick[i], "|cffd5b876REPICK|r|nReturn to the hero selection (costs " + I2S(R2I(AddRandom / 2)) + " gold).")
-        call WUI_TooltipBelow(FRAME_Swap[i], "|cffd5b876SWAP|r|nChoose an ally; they accept or decline.")
+        call WUI_TooltipBelow(FRAME_Repick[i], "|cfff4f8fcREPICK|r|nReturn to the hero selection (costs " + I2S(R2I(AddRandom / 2)) + " gold).")
+        call WUI_TooltipBelow(FRAME_Swap[i], "|cfff4f8fcSWAP|r|nChoose an ally; they accept or decline.")
         set i = i + 1
     endloop
     call WOS_CreatePickBans(FRAME_MAIN)
     call WOS_PickBanLayout(MaxHeroBans, true)
     set part = null
+endfunction
+
+// 03.12c: each client sends the heroes its own player has 50+ games on (History, all time).
+// Called synchronously on every client; only the local data is read. Lists only add, so a resend is harmless.
+function WOS_VeteranSend takes nothing returns nothing
+    local integer page = 1
+    local integer slot
+    local integer id
+    local string packet = ""
+    local player p = GetLocalPlayer()
+    if TestMode or GetPlayerId(p) >= 10 then
+        set p = null
+        return
+    endif
+    loop
+        exitwhen page > 6
+        set slot = 0
+        loop
+            exitwhen slot >= 30
+            set id = GetHeroId(page, slot)
+            if id == 12 then
+                set id = GetBanLockedHeroType(page, slot)
+            endif
+            if id != 0 and id != 12 and SaveSystem_GetHeroGames(p, id) >= WCS_PRIORITY_GAMES then
+                if StringLength(packet) > 230 then
+                    call BlzSendSyncData("WOS2VET", packet)
+                    set packet = ""
+                endif
+                set packet = packet + I2S(id) + ","
+            endif
+            set slot = slot + 1
+        endloop
+        set page = page + 1
+    endloop
+    if packet != "" then
+        call BlzSendSyncData("WOS2VET", packet)
+    endif
+    set p = null
+endfunction
+
+function WOS_VeteranOnSync takes nothing returns nothing
+    local integer pid = GetPlayerId(GetTriggerPlayer())
+    local string data = BlzGetTriggerSyncData()
+    local integer i = 0
+    local integer start = 0
+    local integer id
+    if pid < 0 or pid >= 10 then
+        return
+    endif
+    loop
+        exitwhen i >= StringLength(data)
+        if SubString(data, i, i + 1) == "," then
+            set id = S2I(SubString(data, start, i))
+            if id != 0 and id != 12 then
+                call SaveBoolean(WOS_VetTable, pid, id, true)
+            endif
+            set start = i + 1
+        endif
+        set i = i + 1
+    endloop
+    call ReloadHeroPage(PlayerFrameCurrentPage_ID[pid], Player(pid))
+endfunction
+
+// 03.12: created synchronously with the picker grid (all clients); shown locally.
+function WOS_CreatePriorityUi takes nothing returns nothing
+    local integer i = 0
+    loop
+        exitwhen i >= 30
+        // Same shine/transform as the Player Pick captain slot, scaled to the .036 grid icon.
+        set WOS_ProtectGlow[i] = BlzCreateFrameByType("SPRITE", "WOSProtectGlow", FRAME_MAIN2, "WarCraftIIILogo", i)
+        call BlzFrameSetPoint(WOS_ProtectGlow[i], FRAMEPOINT_LEFT, FRAME_ICON[i], FRAMEPOINT_LEFT, 0.0000, 0.48)
+        call BlzFrameSetSize(WOS_ProtectGlow[i], 1.00, 1.00)
+        call BlzFrameSetScale(WOS_ProtectGlow[i], 0.72 * 0.036 / 0.027)
+        call BlzFrameSetModel(WOS_ProtectGlow[i], "Pick\\wos_IconShine1.mdx", 0)
+        call BlzFrameSetLevel(WOS_ProtectGlow[i], 8)
+        call BlzFrameSetEnable(WOS_ProtectGlow[i], false)
+        call BlzFrameSetVisible(WOS_ProtectGlow[i], false)
+        set WOS_PriorityMark[i] = BlzCreateFrameByType("BACKDROP", "WOSPriorityMark", FRAME_ICON[i], "", i)
+        call BlzFrameSetPoint(WOS_PriorityMark[i], FRAMEPOINT_TOPRIGHT, FRAME_ICON[i], FRAMEPOINT_TOPRIGHT, 0.002, 0.002)
+        call BlzFrameSetSize(WOS_PriorityMark[i], 0.013, 0.013)
+        call WUI_ThemeTexture(WOS_PriorityMark[i], "UI\\WOS\\checked.blp", 0, true)
+        call BlzFrameSetLevel(WOS_PriorityMark[i], 9)
+        call BlzFrameSetEnable(WOS_PriorityMark[i], false)
+        call BlzFrameSetVisible(WOS_PriorityMark[i], false)
+        set i = i + 1
+    endloop
+    // Protect button (03.12c): in the hero panel layer (FRAME_MAIN3) under Q, clickable; VIPs and buyers only.
+    set WOS_ProtectButton = BlzCreateFrameByType("BUTTON", "MyIconButton", FRAME_MAIN3, "WOSIconButtonTemplate", 0)
+    set WOS_ProtectButtonIcon = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", WOS_ProtectButton, "", 0)
+    call BlzFrameSetAllPoints(WOS_ProtectButtonIcon, WOS_ProtectButton)
+    call WUI_ThemeTexture(WOS_ProtectButtonIcon, "UI\\WOS\\glyph-crown.blp", 0, true)
+    call BlzFrameSetEnable(WOS_ProtectButtonIcon, false)
+    call WUI_Place(WOS_ProtectButton, 0.520, 0.2135, 0.020, 0.020)
+    call BlzFrameSetLevel(WOS_ProtectButton, 20)
+    call BlzTriggerRegisterFrameEvent(FrameClick, WOS_ProtectButton, FRAMEEVENT_CONTROL_CLICK)
+    call WUI_Tooltip(WOS_ProtectButton, "|cffffd36bPROTECT HERO|r|nThe selected hero cannot be banned (gold shine). Buyers: one of your own heroes.|nCancels bans already proposed on it. Click again to remove.")
+    call BlzFrameSetVisible(WOS_ProtectButton, false)
+    // 03.12c: VIP priority hero button under W (same panel layer as the crown, so it stays clickable).
+    set WOS_PrioChoiceButton = BlzCreateFrameByType("BUTTON", "MyIconButton", FRAME_MAIN3, "WOSIconButtonTemplate", 0)
+    set WOS_PrioChoiceIcon = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", WOS_PrioChoiceButton, "", 0)
+    call BlzFrameSetAllPoints(WOS_PrioChoiceIcon, WOS_PrioChoiceButton)
+    call WUI_ThemeTexture(WOS_PrioChoiceIcon, "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+    call BlzFrameSetEnable(WOS_PrioChoiceIcon, false)
+    call WUI_Place(WOS_PrioChoiceButton, 0.551, 0.2135, 0.020, 0.020)
+    call BlzFrameSetLevel(WOS_PrioChoiceButton, 20)
+    call BlzTriggerRegisterFrameEvent(FrameClick, WOS_PrioChoiceButton, FRAMEEVENT_CONTROL_CLICK)
+    call WUI_Tooltip(WOS_PrioChoiceButton, "|cffffd36bPRIORITY HERO|r|nMark the selected hero as your priority pick.|nIn the priority second it is selected for you - press CONFIRM. Click again to clear.")
+    call BlzFrameSetVisible(WOS_PrioChoiceButton, false)
+    // Buyer badge under the Q..G ability row.
+    set WOS_PriorityBadge = BlzCreateFrameByType("BACKDROP", "WOSPriorityBadge", FRAME_MAIN3, "", 0)
+    call WUI_Place(WOS_PriorityBadge, 0.5725, 0.2135, 0.014, 0.014)
+    call BlzFrameSetLevel(WOS_PriorityBadge, 20)
+    call WUI_ThemeTexture(WOS_PriorityBadge, "UI\\WOS\\checked.blp", 0, true)
+    call BlzFrameSetEnable(WOS_PriorityBadge, false)
+    call BlzFrameSetVisible(WOS_PriorityBadge, false)
+    set WOS_PriorityBadgeText = BlzCreateFrameByType("TEXT", "WOSPriorityBadgeText", FRAME_MAIN3, "", 0)
+    call BlzFrameSetPoint(WOS_PriorityBadgeText, FRAMEPOINT_LEFT, WOS_PriorityBadge, FRAMEPOINT_RIGHT, 0.003, 0.0)
+    call BlzFrameSetSize(WOS_PriorityBadgeText, 0.150, 0.014)
+    call BlzFrameSetTextAlignment(WOS_PriorityBadgeText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
+    call WUI_ThemeText(WOS_PriorityBadgeText, "|cffffd36bPriority pick|r |cffc8c8c8(purchased)|r")
+    call BlzFrameSetLevel(WOS_PriorityBadgeText, 20)
+    call BlzFrameSetEnable(WOS_PriorityBadgeText, false)
+    call BlzFrameSetVisible(WOS_PriorityBadgeText, false)
 endfunction
 
 // Created synchronously with the picker; the cutoff only shows this existing text.
@@ -4101,7 +4751,7 @@ function WOS_CreatePickShell takes nothing returns nothing
     set FRAME_PlayerPickDifficultText = BlzCreateFrameByType("TEXT", "MyHeroNameButton", FRAME_MAIN3, "ScriptDialogButton", 0)
     call BlzFrameSetAbsPoint(FRAME_PlayerPickDifficultText, FRAMEPOINT_CENTER, 0.395, 0.0675)
     call BlzFrameSetSize(FRAME_PlayerPickDifficultText, 0.095, 0.055)
-    call BlzFrameSetText(FRAME_PlayerPickDifficultText, "")
+    call WUI_ThemeText(FRAME_PlayerPickDifficultText, "")
     call BlzFrameSetScale(FRAME_PlayerPickDifficultText, 2.4)
     call BlzFrameSetVisible(FRAME_PlayerPickDifficultPlate, false)
     call BlzFrameSetVisible(FRAME_PlayerPickAnimePlate, false)
@@ -4109,7 +4759,7 @@ function WOS_CreatePickShell takes nothing returns nothing
     set FRAME_HeroModel = BlzCreateFrameByType("BACKDROP", "Port", FRAME_MAIN3, "", 0)
     call BlzFrameSetAbsPoint(FRAME_HeroModel, FRAMEPOINT_CENTER, 0.645, 0.39)
     call BlzFrameSetSize(FRAME_HeroModel, 0.19, 0.19)
-    call BlzFrameSetTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
+    call WUI_ThemeTexture(FRAME_HeroModel, "Textures\\black32.blp", 0, false)
     // Модель также остается прозрачной для событий мыши.
     call BlzFrameSetEnable(FRAME_HeroModel, false)
     call BlzFrameSetLevel(FRAME_HeroModel, 2) // Р В РЎвЂ”Р В РЎвЂўР В Р вЂ Р В Р’ВµР РЋР вЂљР РЋРІР‚В¦ Р В РЎвЂќР В РЎвЂўР В Р вЂ¦Р РЋРІР‚С™Р В Р’ВµР В РІвЂћвЂ“Р В Р вЂ¦Р В Р’ВµР РЋР вЂљР В Р’В°
@@ -4119,13 +4769,13 @@ function WOS_CreatePickShell takes nothing returns nothing
     set FRAME_HeroAttribute = BlzCreateFrameByType("BACKDROP", "attribute", FRAME_MAIN3, "", 0)
     call BlzFrameSetAbsPoint(FRAME_HeroAttribute, FRAMEPOINT_CENTER, 0.54, 0.5075)
     call BlzFrameSetSize(FRAME_HeroAttribute, 0.0375, 0.0375)
-    call BlzFrameSetTexture(FRAME_HeroAttribute, "Textures\\black32.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_HeroAttribute, "Textures\\black32.blp", 0, true)
     call BlzFrameSetVisible(FRAME_HeroAttribute, false)
     call BlzFrameSetLevel(FRAME_HeroAttribute, 2) // Р В РЎвЂ”Р В РЎвЂўР В Р вЂ Р В Р’ВµР РЋР вЂљР РЋРІР‚В¦ Р В РЎвЂќР В РЎвЂўР В Р вЂ¦Р РЋРІР‚С™Р В Р’ВµР В РІвЂћвЂ“Р В Р вЂ¦Р В Р’ВµР РЋР вЂљР В Р’В°
     set FRAME_HeroAttackType = BlzCreateFrameByType("BACKDROP", "atk", FRAME_MAIN3, "", 0)
     call BlzFrameSetAbsPoint(FRAME_HeroAttackType, FRAMEPOINT_CENTER, 0.755, 0.51)
     call BlzFrameSetSize(FRAME_HeroAttackType, 0.0315, 0.0315)
-    call BlzFrameSetTexture(FRAME_HeroAttackType, "Textures\\black32.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_HeroAttackType, "Textures\\black32.blp", 0, true)
     call BlzFrameSetVisible(FRAME_HeroAttackType, false)
     call BlzFrameSetLevel(FRAME_HeroAttackType, 2) // Р В РЎвЂ”Р В РЎвЂўР В Р вЂ Р В Р’ВµР РЋР вЂљР РЋРІР‚В¦ Р В РЎвЂќР В РЎвЂўР В Р вЂ¦Р РЋРІР‚С™Р В Р’ВµР В РІвЂћвЂ“Р В Р вЂ¦Р В Р’ВµР РЋР вЂљР В Р’В°
     set FRAME_HeroStr = BlzCreateFrameByType("TEXT", "MyHeroStatButton", FRAME_MAIN3, "ScriptDialogButton", 0)
@@ -4191,21 +4841,21 @@ function WOS_CreatePickCatalogue takes nothing returns nothing
         call BlzFrameSetPoint(FRAME_Pick[k], FRAMEPOINT_LEFT, FRAME_MAIN2, FRAMEPOINT_TOPLEFT, x + 0.05 * k, -0.3525 )// - 0.03 * i)
         call BlzFrameSetSize(FRAME_Pick[k], 0.05, 0.05)
         if k == 0 then
-            call BlzFrameSetTexture(FRAME_ICON_Pick[k], "Pick\\PickButton_Page_Left", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[k], "Pick\\PickButton_Page_Left", 0, true)
             call BlzFrameSetSize(FRAME_Pick[k], 0.037, 0.037)
         elseif k == 1 then
-            call BlzFrameSetTexture(FRAME_ICON_Pick[k], "Pick\\PickButton_Page_Right", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[k], "Pick\\PickButton_Page_Right", 0, true)
             call BlzFrameSetSize(FRAME_Pick[k], 0.037, 0.037)
         elseif k == 2 then
-            call BlzFrameSetTexture(FRAME_ICON_Pick[k], "UI\\WOS\\pick-confirm-wide-off.blp", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[k], "UI\\WOS\\pick-confirm-wide-off.blp", 0, true)
         elseif k == 3 then
-            call BlzFrameSetTexture(FRAME_ICON_Pick[k], "UI\\WOS\\pick-random-wide-off.blp", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[k], "UI\\WOS\\pick-random-wide-off.blp", 0, true)
             // Keep Random attached to the pick panel itself. This avoids the
             // accumulated TOPLEFT offset moving it on 16:10 resolutions.
             call BlzFrameClearAllPoints(FRAME_Pick[k])
             call BlzFrameSetPoint(FRAME_Pick[k], FRAMEPOINT_BOTTOM, FRAME_MAIN2, FRAMEPOINT_BOTTOM, 0.05, 0.0225)
         elseif k == 4 then
-            call BlzFrameSetTexture(FRAME_ICON_Pick[k], "UI\\WOS\\pick-ban.blp", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[k], "UI\\WOS\\pick-ban.blp", 0, true)
             call BlzFrameSetSize(FRAME_Pick[k], 0.05, 0.05)
         endif
         // disable ALL pick buttons initially, enable after pre-pick
@@ -4232,15 +4882,15 @@ function WOS_CreatePickCatalogue takes nothing returns nothing
         // Р В РЎв„ўР В Р’В»Р В РЎвЂР В РЎвЂќР В Р’В°Р В Р’В±Р В Р’ВµР В Р’В»Р РЋР Р‰Р В Р вЂ¦Р РЋРІР‚в„–Р В РІвЂћвЂ“ Р РЋРІР‚С›Р РЋР вЂљР В Р’ВµР В РІвЂћвЂ“Р В РЎВ (Р В РЎвЂќР В Р вЂ¦Р В РЎвЂўР В РЎвЂ”Р В РЎвЂќР В Р’В°)
         set FRAME_ICON[i] = BlzCreateFrameByType("BUTTON", "MyIconButton", FRAME_MAIN2, "WOSIconButtonTemplate", 0)
         set FRAME_ICON2[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_ICON[i], "", 0)
-        call BlzFrameSetTexture(FRAME_ICON[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(FRAME_ICON[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         call BlzFrameSetAllPoints(FRAME_ICON2[i], FRAME_ICON[i])
         call BlzFrameSetPoint(FRAME_ICON[i], FRAMEPOINT_LEFT, FRAME_MAIN2, FRAMEPOINT_TOPLEFT, x + 0.05 * k, y )// - 0.03 * i)
     //call BlzFrameSetAbsPoint(FRAME_ICON[i], FRAMEPOINT_CENTER, -0.11, 0.21)
         call BlzFrameSetSize(FRAME_ICON[i], 0.05, 0.05)
         if true then//Hero_ID0[i] != 0 then
-            call BlzFrameSetTexture(FRAME_ICON2[i], BlzGetAbilityIcon(Hero_ID0[i]), 0, false)
+            call WUI_ThemeTexture(FRAME_ICON2[i], BlzGetAbilityIcon(Hero_ID0[i]), 0, false)
             call BlzTriggerRegisterFrameEvent(FrameClick, FRAME_ICON[i], FRAMEEVENT_CONTROL_CLICK)
-            call BlzFrameSetTexture(FRAME_ICON2[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+            call WUI_ThemeTexture(FRAME_ICON2[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
             call BlzFrameSetEnable(FRAME_ICON2[i], false)
             call BlzFrameSetEnable(FRAME_ICON[i], false)
         endif
@@ -4252,6 +4902,15 @@ function WOS_CreatePickCatalogue takes nothing returns nothing
             set y = y - 0.05
         endif
     endloop
+    call WOS_CreatePriorityUi()
+// OFF-0312d VET50:     set WOS_VetSync = CreateTrigger()
+// OFF-0312d VET50:     set k = 0
+// OFF-0312d VET50:     loop
+// OFF-0312d VET50:         exitwhen k >= 10
+// OFF-0312d VET50:         call BlzTriggerRegisterPlayerSyncEvent(WOS_VetSync, Player(k), "WOS2VET", false)
+// OFF-0312d VET50:         set k = k + 1
+// OFF-0312d VET50:     endloop
+// OFF-0312d VET50:     call TriggerAddAction(WOS_VetSync, function WOS_VeteranOnSync)
 
 endfunction
 
@@ -4271,24 +4930,24 @@ function WOS_CreatePickCategories takes nothing returns nothing
         // Р В РЎв„ўР В Р’В»Р В РЎвЂР В РЎвЂќР В Р’В°Р В Р’В±Р В Р’ВµР В Р’В»Р РЋР Р‰Р В Р вЂ¦Р РЋРІР‚в„–Р В РІвЂћвЂ“ Р РЋРІР‚С›Р РЋР вЂљР В Р’ВµР В РІвЂћвЂ“Р В РЎВ (Р В РЎвЂќР В Р вЂ¦Р В РЎвЂўР В РЎвЂ”Р В РЎвЂќР В Р’В°)
         set Frame_PageHeroList[i] = BlzCreateFrameByType("BUTTON", "MyIconButton", FRAME_MAIN2, "WOSIconButtonTemplate", 0)
         set Frame_PageHeroListImage[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", Frame_PageHeroList[i], "", 0)
-        call BlzFrameSetTexture(Frame_PageHeroList[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(Frame_PageHeroList[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         call BlzFrameSetAllPoints(Frame_PageHeroListImage[i], Frame_PageHeroList[i])
         call BlzFrameSetPoint(Frame_PageHeroList[i], FRAMEPOINT_LEFT, FRAME_MAIN, FRAMEPOINT_TOPLEFT, x, y )
         call BlzFrameSetSize(Frame_PageHeroList[i], 0.185, 0.05)
         if i == 0 then
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "Pick\\Pick_Gacha.blp", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "Pick\\Pick_Gacha.blp", 0, true)
         elseif i == 1 then
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "Pick\\Pick_Bleach.blp", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "Pick\\Pick_Bleach.blp", 0, true)
         elseif i == 2 then
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "Pick\\Pick_FairyTail.blp", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "Pick\\Pick_FairyTail.blp", 0, true)
         elseif i == 3 then
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "Pick\\Pick_OnePiece.blp", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "Pick\\Pick_OnePiece.blp", 0, true)
         elseif i == 4 then
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "Pick\\Pick_JujutsuKaisen.blp", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "Pick\\Pick_JujutsuKaisen.blp", 0, true)
         elseif i == 5 then
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "Pick\\Pick_Other.blp", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "Pick\\Pick_Other.blp", 0, true)
         else
-            call BlzFrameSetTexture(Frame_PageHeroListImage[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, true)
+            call WUI_ThemeTexture(Frame_PageHeroListImage[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, true)
         endif
        // call BlzFrameSetLevel(Frame_PageHeroListImage[i],10)
     // Р В РЎв„ўР В Р’В»Р В РЎвЂР В РЎвЂќ
@@ -4303,11 +4962,11 @@ function WOS_CreatePickCategories takes nothing returns nothing
         call BlzFrameSetSize(FRAME_Repick[i], 0.05, 0.05)
         call BlzTriggerRegisterFrameEvent(FrameClick, FRAME_Repick[i], FRAMEEVENT_CONTROL_CLICK)
         set FRAME_RepickHover[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_Repick[i], "", 0)
-        call BlzFrameSetTexture(FRAME_RepickHover[i], "Pick\\RepickButton", 0, true)
+        call WUI_ThemeTexture(FRAME_RepickHover[i], "Pick\\RepickButton", 0, true)
         call BlzFrameSetAllPoints(FRAME_RepickHover[i], FRAME_Repick[i])
         call WUI_Place(FRAME_Repick[i], 0.018, 0.552, 0.027, 0.027)
         set FRAME_RepickText[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_Repick[i], "", 0)
-        call BlzFrameSetTexture(FRAME_RepickText[i], "Pick\\RepickButtonText", 0, true)
+        call WUI_ThemeTexture(FRAME_RepickText[i], "Pick\\RepickButtonText", 0, true)
         call BlzFrameSetSize(FRAME_RepickText[i], 0.06, 0.02)
         call BlzFrameSetPoint(FRAME_RepickText[i], FRAMEPOINT_LEFT, FRAME_Repick[i], FRAMEPOINT_TOPLEFT, 0., -0.0575 )
         call BlzFrameSetEnable(FRAME_Repick[i], false)
@@ -4316,11 +4975,11 @@ function WOS_CreatePickCategories takes nothing returns nothing
         call BlzFrameSetSize(FRAME_Swap[i], 0.04, 0.04)
         call BlzTriggerRegisterFrameEvent(FrameClick, FRAME_Swap[i], FRAMEEVENT_CONTROL_CLICK)
         set FRAME_SwapHover[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_Swap[i], "", 0)
-        call BlzFrameSetTexture(FRAME_SwapHover[i], "Pick\\SwapButton", 0, true)
+        call WUI_ThemeTexture(FRAME_SwapHover[i], "Pick\\SwapButton", 0, true)
         call BlzFrameSetAllPoints(FRAME_SwapHover[i], FRAME_Swap[i])
         call WUI_Place(FRAME_Swap[i], 0.052, 0.552, 0.027, 0.027)
         set FRAME_SwapText[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_Swap[i], "", 0)
-        call BlzFrameSetTexture(FRAME_SwapText[i], "Pick\\SwapButtonText", 0, true)
+        call WUI_ThemeTexture(FRAME_SwapText[i], "Pick\\SwapButtonText", 0, true)
         call BlzFrameSetSize(FRAME_SwapText[i], 0.055, 0.0175)
         call BlzFrameSetPoint(FRAME_SwapText[i], FRAMEPOINT_LEFT, FRAME_Swap[i], FRAMEPOINT_TOPLEFT, -0.005, -0.0525 )
         call BlzFrameSetEnable(FRAME_Swap[i], false)
@@ -4346,13 +5005,13 @@ function WOS_CreatePickAbilities takes nothing returns nothing
         set FRAME_ICON5[i] = BlzCreateFrameByType("BUTTON", "MyIconButton", FRAME_MAIN3, "WOSIconButtonTemplate", 0)
         call WUI_RegisterPassiveFocus(FRAME_ICON5[i])
         set FRAME_ICON6[i] = BlzCreateFrameByType("BACKDROP", "MyIconButtonIcon", FRAME_ICON5[i], "", 0)
-        call BlzFrameSetTexture(FRAME_ICON5[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(FRAME_ICON5[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         call BlzFrameSetAllPoints(FRAME_ICON6[i], FRAME_ICON5[i])
         call BlzFrameSetLevel(FRAME_ICON5[i], 5)
         call BlzFrameSetPoint(FRAME_ICON5[i], FRAMEPOINT_LEFT, FRAME_MAIN3, FRAMEPOINT_BOTTOMLEFT, x, y )// - 0.03 * i)
     //call BlzFrameSetAbsPoint(FRAME_ICON[i], FRAMEPOINT_CENTER, -0.11, 0.21)
         call BlzFrameSetSize(FRAME_ICON5[i], 0.035, 0.035)
-        call BlzFrameSetTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         call GuideCreateAbilityTooltip(i)
         set FRAME_AbiText[i] = BlzCreateFrameByType("TEXT", "MyIconTextAbi", FRAME_ICON5[i], "", 0)
         if i < 5 then
@@ -4363,19 +5022,19 @@ function WOS_CreatePickAbilities takes nothing returns nothing
         call BlzFrameSetTextAlignment(FRAME_AbiText[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetSize(FRAME_AbiText[i], 0.01, 0.01)
         if i == 0 then
-            call BlzFrameSetText(FRAME_AbiText[i], "Q")
+            call WUI_ThemeText(FRAME_AbiText[i], "Q")
         elseif i == 1 then
-            call BlzFrameSetText(FRAME_AbiText[i], "W")
+            call WUI_ThemeText(FRAME_AbiText[i], "W")
         elseif i == 2 then
-            call BlzFrameSetText(FRAME_AbiText[i], "E")
+            call WUI_ThemeText(FRAME_AbiText[i], "E")
         elseif i == 3 then
-            call BlzFrameSetText(FRAME_AbiText[i], "R")
+            call WUI_ThemeText(FRAME_AbiText[i], "R")
         elseif i == 4 then
-            call BlzFrameSetText(FRAME_AbiText[i], "T")
+            call WUI_ThemeText(FRAME_AbiText[i], "T")
         elseif i == 5 then
-            call BlzFrameSetText(FRAME_AbiText[i], "F")
+            call WUI_ThemeText(FRAME_AbiText[i], "F")
         elseif i == 6 then
-            call BlzFrameSetText(FRAME_AbiText[i], "G")
+            call WUI_ThemeText(FRAME_AbiText[i], "G")
         endif
         // Q/W/E/R/T/F/G используются только для нативного hover-tooltip.
         // CONTROL_CLICK намеренно не регистрируется: нажатие не вызывает OnClick.
@@ -4404,7 +5063,7 @@ function WOS_CreatePickPlayers takes nothing returns nothing
         // Р В РЎв„ўР В Р’В»Р В РЎвЂР В РЎвЂќР В Р’В°Р В Р’В±Р В Р’ВµР В Р’В»Р РЋР Р‰Р В Р вЂ¦Р РЋРІР‚в„–Р В РІвЂћвЂ“ Р РЋРІР‚С›Р РЋР вЂљР В Р’ВµР В РІвЂћвЂ“Р В РЎВ (Р В РЎвЂќР В Р вЂ¦Р В РЎвЂўР В РЎвЂ”Р В РЎвЂќР В Р’В°)        
         set FRAME_PlayerPick[i] = BlzCreateFrameByType("BUTTON", "MyPickTeamButton", FRAME_MAIN, "", 0)
         call BlzFrameSetSize(FRAME_PlayerPick[i], 0.035, 0.035)
-        call BlzFrameSetTexture(FRAME_PlayerPick[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(FRAME_PlayerPick[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         set FRAME_PlayerPickBack[i] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", FRAME_PlayerPick[i], "", 0)
         call BlzFrameSetSize(FRAME_PlayerPickBack[i], 0.035, 0.035)
         call BlzFrameSetAllPoints(FRAME_PlayerPickBack[i], FRAME_PlayerPick[i])
@@ -4415,7 +5074,7 @@ function WOS_CreatePickPlayers takes nothing returns nothing
         else
             call BlzFrameSetPoint(FRAME_PlayerPick[i], FRAMEPOINT_LEFT, FRAME_MAIN, FRAMEPOINT_BOTTOMLEFT, x, y )// - 0.03 * i)
         endif
-        call BlzFrameSetTexture(FRAME_PlayerPickBack[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        call WUI_ThemeTexture(FRAME_PlayerPickBack[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         set FRAME_PlayerPickText[i] = BlzCreateFrameByType("TEXT", "MyIconTextAbi", FRAME_PlayerPick[i], "", 0)
         if SplitNameCheck(GetPlayerName(Player(i))) then
             call BlzFrameSetPoint(FRAME_PlayerPickText[i], FRAMEPOINT_BOTTOM, FRAME_PlayerPick[i], FRAMEPOINT_BOTTOMLEFT, (x + 0.017 + 0.03) - ( 0.069 + 0.05 * I2R(i) ), (y - 0.0575) - 0.025 )// - 0.03 * i)
@@ -4424,9 +5083,9 @@ function WOS_CreatePickPlayers takes nothing returns nothing
         endif
         call BlzFrameSetTextAlignment(FRAME_PlayerPickText[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetSize(FRAME_PlayerPickText[i], 0.0, 0.0)
-        call BlzFrameSetText(FRAME_PlayerPickText[i], SplitName(GetPlayerName(Player(i))))
+        call WUI_ThemeText(FRAME_PlayerPickText[i], SplitName(GetPlayerName(Player(i))))
         if CaptainDraftMode then
-            call BlzFrameSetText(FRAME_PlayerPickText[i], "")
+            call WUI_ThemeText(FRAME_PlayerPickText[i], "")
             call BlzFrameSetVisible(FRAME_PlayerPickText[i], false)
             call BlzFrameSetEnable(FRAME_PlayerPick[i], false)
             call BlzTriggerRegisterFrameEvent(FrameClick, FRAME_PlayerPick[i], FRAMEEVENT_CONTROL_CLICK)
@@ -4456,9 +5115,9 @@ function WOS_CreatePickPlayers takes nothing returns nothing
     set FRAME_TimerToStart = BlzCreateFrameByType("TEXT", "TextT", FRAME_MAIN2, "", 0)
     call BlzFrameSetPoint(FRAME_TimerToStart, FRAMEPOINT_BOTTOM, FRAME_MAIN2, FRAMEPOINT_BOTTOMLEFT, -0.055, 0.26 )// - 0.03 * i)
     if TestMode == true then
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Choose a hero|r")
+        call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcChoose a hero|r")
     else
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FF0303Time to ban: "+I2S(PrePickTime)+"|r")
+        call WUI_ThemeText(FRAME_TimerToStart, "|c00FF0303Time to ban: "+I2S(PrePickTime)+"|r")
     endif
     call BlzFrameSetSize(FRAME_TimerToStart, 0.1, 0.005)
     call BlzFrameSetScale(FRAME_TimerToStart, 1.5)
@@ -4485,7 +5144,7 @@ function WOS_PickApplyMode takes nothing returns nothing
     if CaptainDraftMode then
         loop
             exitwhen i == 10
-            call BlzFrameSetText(FRAME_PlayerPickText[i], "")
+            call WUI_ThemeText(FRAME_PlayerPickText[i], "")
             call BlzFrameSetVisible(FRAME_PlayerPickText[i], false)
             call BlzFrameSetEnable(FRAME_PlayerPick[i], false)
             call BlzTriggerRegisterFrameEvent(FrameClick, FRAME_PlayerPick[i], FRAMEEVENT_CONTROL_CLICK)
@@ -4493,9 +5152,9 @@ function WOS_PickApplyMode takes nothing returns nothing
         endloop
     endif
     if TestMode == true then
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Choose a hero|r")
+        call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcChoose a hero|r")
     else
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FF0303Time to ban: "+I2S(PrePickTime)+"|r")
+        call WUI_ThemeText(FRAME_TimerToStart, "|c00FF0303Time to ban: "+I2S(PrePickTime)+"|r")
     endif
 endfunction
 
@@ -4688,6 +5347,7 @@ function SaveCareerMatchResult takes integer pid, boolean isWin returns nothing
     local boolean isTeammate
     local unit savedHero
     local unit otherHero
+    local boolean careerCounts
 
     if pid < 0 or pid >= 10 or not SaveSystem_IsMatchParticipant(pid) then
         return
@@ -4695,7 +5355,9 @@ function SaveCareerMatchResult takes integer pid, boolean isWin returns nothing
 
     set team = SaveSystem_GetMatchTeam(pid)
     set savedHero = SaveSystem_GetMatchHero(pid)
-    if not WOS_CareerMatchCounts(pid) then
+    set careerCounts = WOS_CareerMatchCounts(pid)
+    call SaveSystem_SetWinterMatchEligible(pid, savedHero != null and careerCounts and CanSaveBotMatchStats() and not TestMode)
+    if not careerCounts then
         // Server export keeps its own rules; the local career / rank skips this match.
         call SaveSystem_BotExportAddPlayer(Player(pid), SaveSystem_GetMatchStableName(pid), savedHero, team, isWin, PlayerKill[pid], PlayerDeath[pid], PlayerDamagePhysAll[pid], PlayerDamageMagAll[pid], PlayerHealAll[pid], R2I(PlayerDamageTakenPhysAll[pid]), R2I(PlayerDamageTakenMagAll[pid]))
         set savedHero = null
@@ -4800,7 +5462,7 @@ function ShowBanSpriteOnSlot takes integer pid returns nothing
     call BlzFrameSetPoint(FRAME_BanSpinSprite, FRAMEPOINT_LEFT, FRAME_PlayerPick[pid], FRAMEPOINT_LEFT, -0.0012, 0.48 )
     call BlzFrameSetLevel(FRAME_BanSpinSprite, 10)
     call BlzFrameSetVisible(FRAME_BanSpinSprite, true)
-    call BlzFrameSetText(FRAME_TimerToStart, "|c00FF0303Banning heroes...|r")
+    call WUI_ThemeText(FRAME_TimerToStart, "|c00FF0303Banning heroes...|r")
 endfunction
 function EndBanPhase takes nothing returns nothing
     local integer i = 0
@@ -4809,7 +5471,7 @@ function EndBanPhase takes nothing returns nothing
     set TimeMove = PrePickTime - 5
     set time = PrePickTime -TimeMove
     call StartSound(gg_snd_BattleNetTick)
-    call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Time to pick: " + I2S(time) + "|r")
+    call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcTime to pick: " + I2S(time) + "|r")
     set CanPickRandom = 1
     call BlzFrameSetVisible(FRAME_BanSpinSprite, false)
     call WOS_PickBanHideFx()
@@ -4828,11 +5490,11 @@ function EndBanPhase takes nothing returns nothing
     set i = 0
     loop
         exitwhen i == 10
-        call BlzFrameSetTexture(FRAME_PlayerPickBack[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        call UpdateBanProposalSlot(i) // 03.12c: placeholder, or the hero of an early picker
         set i = i + 1
     endloop
     call RefreshAllPlayersHeroPage()
-    call BlzFrameSetTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
     call BlzFrameSetEnable(FRAME_Pick[4], false)
     call BlzFrameSetEnable(FRAME_ICON_Pick[4], false)
 endfunction
@@ -4921,7 +5583,7 @@ endloop
 set BanCandidateCount = 0
 call RefreshAllPlayersHeroPage()
 call MusicBan()
-call BlzFrameSetText(FRAME_TimerToStart,"|c00FF0303Heroes banned|r")
+call WUI_ThemeText(FRAME_TimerToStart,"|c00FF0303Heroes banned|r")
 call TimerStart(CreateTimer(),2.0,false,function BanInstantFinish)
 return true
 endfunction
@@ -4959,7 +5621,7 @@ call RefreshAllPlayersHeroPage()
 call MusicBan()
 call WUI_Feed("|c00FF0303Banned hero:|r "+GetObjectName(heroId),1)
 set BanPhaseStage = 1
-call BlzFrameSetText(FRAME_TimerToStart,"|c00FF0303Banned: "+GetObjectName(heroId)+"|r")
+call WUI_ThemeText(FRAME_TimerToStart,"|c00FF0303Banned: "+GetObjectName(heroId)+"|r")
 call TimerStart(CreateTimer(),2.0,false,function BanPhaseTick)
 else
 set delay = 0.10+(I2R(BanRevealStep)/I2R(BanRevealTotalSteps))*0.30
@@ -4997,6 +5659,7 @@ endfunction
 
 function StartBanPhase takes nothing returns nothing
     call BlzFrameSetVisible(FRAME_BanLockNotice, false)
+    // OFF-0312d VET50: call WOS_VeteranSend() // 03.12c: resend before the priority second (save surely loaded by now)
     // Сначала фиксируются капитанские предложения. Рулетка разыгрывает только
     // оставшиеся места до общего лимита MaxHeroBans.
     set BannedHeroCount = 0
@@ -5009,7 +5672,7 @@ function StartBanPhase takes nothing returns nothing
         return
     endif
     set BanPhaseActive = true
-    call WUI_Feed("|c00FFFF00Hero ban phase starting!|r", 2)
+    call WUI_Feed("|cfff4f8fcHero ban phase starting!|r", 2)
     if BanAllCandidatesNow() then
         return
     endif
@@ -5151,7 +5814,7 @@ function TestUnit_PrimaryDefeated takes nothing returns boolean
     loop
         exitwhen i >= 10
         set u = Hero[i]
-        if IsActivePlayerSlot(i) and GetPlayerController(Player(i)) == MAP_CONTROL_USER and (u == null or (u != TestUnit and u != TestAllyUnit)) and Leave[i] == 0 then
+        if IsActivePlayerSlot(i) and GetPlayerController(Player(i)) == MAP_CONTROL_USER and (u == null or not TestUnit_IsDummy(u)) and Leave[i] == 0 then
             set primary = primary+1
             if u == null or GetUnitTypeId(u) == 0 then
                 // A removed primary cannot revive; no death grace is needed.
@@ -5175,6 +5838,7 @@ endfunction
 
 function PrepareStart takes nothing returns nothing
     local timer t = GetExpiredTimer()
+    local boolean prio = false
     local integer i = 0
     local integer i2 = 0
     local integer i3 = 0
@@ -5225,24 +5889,40 @@ if PickPhaseActive == false then
         return   // Р В Р вЂ Р РЋР С“Р РЋРІР‚В Р В Р’В·Р В Р’В°Р В РЎВР В РЎвЂўР РЋР вЂљР В РЎвЂўР В Р’В¶Р В Р’ВµР В Р вЂ¦Р В РЎвЂў, Р В РЎвЂ”Р В РЎвЂўР В РЎвЂќР В Р’В° Р В РЎвЂќР РЋР вЂљР РЋРЎвЂњР РЋРІР‚С™Р В РЎвЂР РЋРІР‚С™Р РЋР С“Р РЋР РЏ/Р В РЎвЂ”Р В РЎвЂўР В РЎвЂќР В Р’В°Р В Р’В·Р РЋРІР‚в„–Р В Р вЂ Р В Р’В°Р В Р’ВµР РЋРІР‚С™Р РЋР С“Р РЋР РЏ Р В Р’В±Р В Р’В°Р В Р вЂ¦
     endif
     set timeLeft = PrePickTime - TimeMove
+// OFF-0312d VET50:     if not WOS_VetSentEarly then
+// OFF-0312d VET50:         set WOS_VetSentEarly = true
+// OFF-0312d VET50:         call WOS_VeteranSend() // 03.12c: 50-games priority list (grid check marks during bans)
+// OFF-0312d VET50:     endif
     if timeLeft > 0 then
     if CanPickRandom == 0 then 
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FF0303Time to ban: " + I2S(timeLeft) + "|r")
+        call WUI_ThemeText(FRAME_TimerToStart, "|c00FF0303Time to ban: " + I2S(timeLeft) + "|r")
         else
     call StartSound(gg_snd_BattleNetTick)
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Time to pick: " + I2S(timeLeft) + "|r")
+        call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcTime to pick: " + I2S(timeLeft) + "|r")
         endif
         call WOS_LockBanSelection(timeLeft)
         if timeLeft == 1 and CanPickRandom == 1 then
+            // 03.12: priority second - buyers (WOS_HasPriorityPick) may confirm their hero early
+            set WOS_PriorityWindow = true
             set i = 0
             loop
                 exitwhen i == 10
+                set WOS_PriorityGranted[i] = 0
+                // HERO TRANSFER: new-hero buyer (tools/hero_transfer.py rewrites this condition)
+                if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "Soul") and (PlayerFrameCurrent_ID[i] == Nahida_ID) then
+                    set WOS_PriorityGranted[i] = PlayerFrameCurrent_ID[i]
+                endif
+                // 03.12c: the VIP's pre-chosen priority hero becomes the selected hero for this second
+                if WOS_PriorityAnyHero(i) and WOS_PriorityChoice[i] != 0 and IsHeroAvailableForPick(WOS_PriorityChoice[i]) then
+                    set PlayerFrameCurrent_ID[i] = WOS_PriorityChoice[i]
+                    call DisplayTimedTextToPlayer(Player(i), 0, 0, 3, "|cffffd36bPriority pick:|r " + GetObjectName(WOS_PriorityChoice[i]) + " - press CONFIRM now!")
+                endif
+                set prio = WOS_CanPriorityConfirm(i, PlayerFrameCurrent_ID[i]) and IsHeroAvailableForPick(PlayerFrameCurrent_ID[i])
                 if GetLocalPlayer() == Player(i) then
-                    call BlzFrameSetTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
+                    call WUI_ThemeTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
                     call BlzFrameSetEnable(FRAME_Pick[3], true)
-                  
-                    if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "Soul") and (PlayerFrameCurrent_ID[i] == Nahida_ID) then
-                        call BlzFrameSetTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
+                    if prio then
+                        call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
                         call BlzFrameSetEnable(FRAME_Pick[2], true)
                     endif
                 endif
@@ -5259,7 +5939,7 @@ if PickPhaseActive == false then
                 if GetLocalPlayer() == Player(i) then
                     call BlzFrameSetEnable(FRAME_Pick[4], false)
                     call BlzFrameSetEnable(FRAME_ICON_Pick[4], false)                    
-                call BlzFrameSetTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
+                call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
                 endif
                 set i = i + 1
             endloop
@@ -5267,15 +5947,16 @@ if PickPhaseActive == false then
             return
         endif
         set PickPhaseActive = true
-        call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Time Left: " + I2S(R2I(FRAME_RoundCountSecBasePrepare) - R2I(TimeMove) + PrePickTime) + "|r")
+        set WOS_PriorityWindow = false
+        call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcTime Left: " + I2S(R2I(FRAME_RoundCountSecBasePrepare) - R2I(TimeMove) + PrePickTime) + "|r")
         set i = 0
         loop
             exitwhen i == 10
             if GetLocalPlayer() == Player(i) then
                 call BlzFrameSetEnable(FRAME_Pick[2], true)
-                call BlzFrameSetTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
-                call BlzFrameSetTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
-                call BlzFrameSetTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
+                call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
+                call WUI_ThemeTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
+                call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
                 call BlzFrameSetEnable(FRAME_Pick[3], true)
             endif
             if GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(i)) == MAP_CONTROL_USER then
@@ -5290,9 +5971,9 @@ endif
            
 // Normal pick phase timer update
             if TestMode == true then
-                call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Choose a hero|r")
+                call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcChoose a hero|r")
             else
-                call BlzFrameSetText(FRAME_TimerToStart, "|c00FFFF00Time Left: " + I2S(R2I(FRAME_RoundCountSecBasePrepare) - R2I(TimeMove) + PrePickTime) + "|r")
+                call WUI_ThemeText(FRAME_TimerToStart, "|cfff4f8fcTime Left: " + I2S(R2I(FRAME_RoundCountSecBasePrepare) - R2I(TimeMove) + PrePickTime) + "|r")
             endif
             // Проверяем ВСЕХ реально играющих игроков 0..9.
 // Не зависит от CaptainMode.
@@ -5402,9 +6083,9 @@ endif
                     call PauseTimer(FrameCapTimer2)
                 endif
                 if (Time_RoundEnd - (Time_RoundEnd/60)*60) < 10 then
-    call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(Time_RoundEnd/60) + ":0" + I2S(Time_RoundEnd - (Time_RoundEnd/60)*60))
+    call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(Time_RoundEnd/60) + ":0" + I2S(Time_RoundEnd - (Time_RoundEnd/60)*60))
 else
-    call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(Time_RoundEnd/60) + ":" + I2S(Time_RoundEnd - (Time_RoundEnd/60)*60))
+    call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(Time_RoundEnd/60) + ":" + I2S(Time_RoundEnd - (Time_RoundEnd/60)*60))
 endif
                 set k1 = GetRandomInt(1, 4)
                 if k1 == 1 then
@@ -5443,7 +6124,7 @@ endif
                 set FirstTime = 1
                 set FRAME_RoundCountSec = 0
                 set FRAME_RoundCountMin = 0
-    call BlzFrameSetText(FRAME_RoundTimer, "|c00FFFF00STARTS NOW")
+    call WUI_ThemeText(FRAME_RoundTimer, "|cfff4f8fcSTARTS NOW")
                 set TimeMove = 1
                 if TestMode == false then
                     call BlzFrameSetEnable(FRAME_ShopItemInventorySlot[6], false)
@@ -5501,7 +6182,6 @@ endif
                         set PlayerVision[i] = CreateFogModifierRadius(Player(i), FOG_OF_WAR_VISIBLE, GetUnitX(Hero[i]), GetUnitY(Hero[i]), 1800, true, false)
                         call FogModifierStart(PlayerVision[i])
                         call SelectUnitForPlayerSingle(Hero[i], Player(i))
-                        call PanCameraToTimedForPlayer(Player(i), GetUnitX(Hero[i]), GetUnitY(Hero[i]), 0.25)
                     endif
                     set i = i + 1
                 endloop
@@ -5639,7 +6319,7 @@ endif
                         call SaveSystem_BotExportBegin(Team1Round, Team2Round)
                         call SaveSystem_BotExportSetTrainKills(TrainKill)
                    // else
-                      //  call PlayersMsg("|cffffcc00Bot stats not recorded: fewer than 8 players at the 9-win checkpoint (" + I2S(BotStatsPlayersAtNineWins) + ").|r", 10)
+                      //  call PlayersMsg("|cfff4f8fcBot stats not recorded: fewer than 8 players at the 9-win checkpoint (" + I2S(BotStatsPlayersAtNineWins) + ").|r", 10)
                     //endif
                   set i = 0
 loop
@@ -5660,10 +6340,10 @@ endloop
                     set y1 = (GetRectCenterY(gg_rct_Chest) - 500 * Sin(180 * bj_DEGTORAD) + 1150 * Sin(270 * bj_DEGTORAD))
                     if Team1Round >= MaxRounds then
                         call CreateTT_perm(x1, y1, 1050, 50, "|c00FFFC01First team|r |c00FF0303win |r")
-                        call PlayerMsg("|c00FFFF00First team|r " + "|c00FF0303win the game|r", 1)
+                        call PlayerMsg("|cfff4f8fcFirst team|r " + "|c00FF0303win the game|r", 1)
                     elseif Team2Round >= MaxRounds then
                         call CreateTT_perm(x1, y1, 1050, 50, "|c00FFFC01Second team|r |c00FF0303win |r")
-                        call PlayerMsg("|c00FFFF00Second team|r " + "|c00FF0303win the game|r", 1)
+                        call PlayerMsg("|cfff4f8fcSecond team|r " + "|c00FF0303win the game|r", 1)
                     endif
                     // Финал: скрываем обычный интерфейс и показываем подробное табло.
                     set i = 0
@@ -5697,9 +6377,9 @@ endloop
                 endif
                 set r_ping = 1
                 set r_train   = 1
-                //call BlzFrameSetText(FRAME_Team1Rounds, "|cffff0000" + I2S(Team1Round) + "/" + I2S(MaxRounds) + "|r")
-               // call BlzFrameSetText(FRAME_Team2Rounds, "|c002F63FF" + I2S(Team2Round) + "/" + I2S(MaxRounds) + "|r")
-                call BlzFrameSetText(FRAME_RoundCount, "Round: |c00FFFF00" + I2S(CurrentRound) + "|r")
+                //call WUI_ThemeText(FRAME_Team1Rounds, "|cffff0000" + I2S(Team1Round) + "/" + I2S(MaxRounds) + "|r")
+               // call WUI_ThemeText(FRAME_Team2Rounds, "|c002F63FF" + I2S(Team2Round) + "/" + I2S(MaxRounds) + "|r")
+                call WUI_ThemeText(FRAME_RoundCount, "Round: |cfff4f8fc" + I2S(CurrentRound) + "|r")
                 set FRAME_RoundCountSec = 0
                 set FRAME_RoundCountMin = 0
                 call BlzFrameSetEnable(FRAME_ShopItemInventorySlot[6], true)
@@ -5772,7 +6452,7 @@ endloop
                         call SetFly(Hero[i], 0)
                         if IsUnitType(Hero[i], UNIT_TYPE_DEAD) then
                             call ReviveHero(Hero[i], GetUnitX(Hero[i]), GetUnitY(Hero[i]), true)
-                            
+
                         endif
                         call SetScale(Hero[i],1)
                         call SaveReal(hs, GetHandleId(Hero[i]), SH_WoS_Pick_Init_TMULT,1)
@@ -5814,6 +6494,8 @@ endloop
                     endif
                     set i = i + 1
                 endloop
+                // 01.12: once on arrival at the base — force unpause, invulnerability off, debuffs off.
+                call KM_BaseResetAllLater()
                 set TransferClearMax = true
             endif
         endif
@@ -6061,6 +6743,13 @@ function Map_Start takes nothing returns nothing
         set FramePlayerFirstNameBase[i] = GetPlayerName(Player(i))
         if IsGamePlayerSlot(i) then
             call SaveSystem_SetIdentity(Player(i), FramePlayerFirstNameBase[i])
+            if SaveSystem_IsGreatestSponsor(i) then
+                call DisplayTimedTextToPlayer(Player(i), 0.0, 0.0, 14.0, "|cffffd36bGreatest Sponsor|r\nThank you for supporting War of Souls 2. You have my deepest respect and gratitude. As one of our Greatest Sponsors, you have permanent priority picks, hero ban protection, and access to every UI style.")
+            elseif SaveSystem_HasInstantUI(i) then
+                call DisplayTimedTextToPlayer(Player(i), 0.0, 0.0, 14.0, "|cffffd36bVIP|r\nThank you for supporting War of Souls 2! Every UI style (UI 2 Winter included) is unlocked for you right away.")
+            elseif SaveSystem_IsUIVip(i) then
+                call DisplayTimedTextToPlayer(Player(i), 0.0, 0.0, 14.0, "|cffffd36bVIP / Hero buyer|r\nThank you for supporting War of Souls 2! Your matches count |cffffd36bx2|r toward unlocking UI 2 Winter (" + I2S(WOS_UI_WINTER_MATCHES) + " matches). Open the UI tab to see your progress.")
+            endif
         endif
 
         call SetPlayerName(Player(i), RemoveHashTag(GetPlayerName(Player(i))))
@@ -6099,7 +6788,7 @@ endif
                 elseif FramePlayerFirstName[i] == "Zesu" then
                     call SetPlayerName(Player(i), FramePlayerFirstName[i] + "|c009428FF[VIP]|r")
                 else
-                    call SetPlayerName(Player(i), FramePlayerFirstName[i] + "|c00FFFF00[VIP]|r")
+                    call SetPlayerName(Player(i), FramePlayerFirstName[i] + "|c00FFFF00[VIP]|r") // 06.12: yellow restored (theme pass made it near-white)
                 endif
             endif
         endif

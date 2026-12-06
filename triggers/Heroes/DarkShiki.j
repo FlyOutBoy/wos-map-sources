@@ -73,7 +73,7 @@ library DarkShikiSpells uses GearSystems
         real DarkShikiG_Damage35BonusAdd = 0.4 // add bonus to prev damage
         real DarkShikiG_StackFinalDamage = 4.0 // when trigger next passive after 3 - th stack , cause this amount of damage and remove stacks
         real DarkShikiG_StackFinalDamage35BonusAdd = 2.0 // add bonus to prev damage
-        real DarkShikiG_StackFinalSilenceDuration = 2 // from 0.1 to 3.0 , final big damage will cause stun for this time
+        real DarkShikiG_StackFinalSilenceDuration = 1 // 03.12: 2 -> 1; from 0.1 to 3.0 , final big damage will cause stun for this time
         real DarkShikiG_Time = 5 // in seconds
         real DarkShikiG_Time35BonusAdd = 2 // in seconds
 //---------------Q ability-----------------------------------------------------
@@ -113,7 +113,7 @@ library DarkShikiSpells uses GearSystems
         real DarkShikiF_KnifeEvolvedBonus = 5.0 // % урона F
         real DarkShikiT_KnifeEvolvedCdr = 3.0 // секунд КД T
         real DarkShikiT_Stun = 0 // from 0.1 to 3
-        real DarkShikiT_DamageAgiBase = 11 // base number x Agi damage for 1 level
+        real DarkShikiT_DamageAgiBase = 10 // base number x Agi damage for 1 level (05.12: was 11)
         real DarkShikiT_ProjectileOffset = 140 // initial projectile offset from caster
         real DarkShikiT_Range = 2400 // base number x Agi damage for 1 level
         real DarkShikiT_AoE = 300 // base number x Agi damage for 1 level

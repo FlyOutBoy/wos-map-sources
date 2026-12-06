@@ -160,19 +160,203 @@ library BarraganSpells uses GearSystems
         integer BarraganG_AbilityEnchantLevelGain = 35 // write here a number of level afther reaching that he would add a 1x stack of passive burning to his Q and W
 //----------------------------------------------------------------------------------------------------------------------------- 
     endglobals
+    globals
+        // 26.11: one burn per target, stacks up to BarraganG_MaxStacks; each application adds a stack
+        // and refreshes the duration. Damage over BarraganG_DamageDuration =
+        //   static x stacks + INT x (BarraganG_DamageIntBase + BarraganG_DamageIntStack x (stacks - 1)).
+        // Removed by DebuffClear (GearBarraganDebuffClear hook).
+        integer BarraganG_MaxStacks = 6
+        real BarraganG_DamageIntStack = 0.5 // INT multiplier added by each stack after the first
+        private constant real BARRAGAN_G_STEP = 0.05
+        private integer SH_BARRAGAN_G_BURN = StringHash("barragan g burn")
+        private timer BarraganG_Timer = CreateTimer()
+        // Visible debuff (tools/stage_barragan_g_burn_debuff.py): Curse clone, level = stacks,
+        // buffs B08E..B093 = 1..6 stacks. The burn lives only while one of them is on the target.
+        integer BarraganG_Burn_ID = 'A1BA'
+        private constant real BARRAGAN_G_BUFF_GRACE = 0.15 // the dummy cast lands a moment later
+    endglobals
+
+    function BarraganG_BurnBuff takes integer level returns integer
+        if level <= 1 then
+            return 'B08E'
+        elseif level == 2 then
+            return 'B08F'
+        elseif level == 3 then
+            return 'B090'
+        elseif level == 4 then
+            return 'B091'
+        elseif level == 5 then
+            return 'B092'
+        endif
+        return 'B093'
+    endfunction
+
+    function BarraganG_HasBurnBuff takes unit u returns boolean
+        local integer level = 1
+        loop
+            exitwhen level > 6
+            if GetUnitAbilityLevel(u, BarraganG_BurnBuff(level)) > 0 then
+                return true
+            endif
+            set level = level + 1
+        endloop
+        return false
+    endfunction
+
+    // Removes every level except `keep` (0 = all).
+    function BarraganG_RemoveBurnBuffs takes unit u, integer keep returns nothing
+        local integer level = 1
+        loop
+            exitwhen level > 6
+            if level != keep then
+                call UnitRemoveAbility(u, BarraganG_BurnBuff(level))
+            endif
+            set level = level + 1
+        endloop
+    endfunction
+
+    function BarraganG_Static takes unit c returns real
+        if GetHeroLevel(c) >= 35 then
+            return BarraganG_Damage2Static_35
+        elseif GetHeroLevel(c) >= 25 then
+            return BarraganG_Damage2Static_25
+        endif
+        return BarraganG_Damage2Static_6
+    endfunction
+
+    // Total damage of one full burn at the given stacks (for tooltips/tests too).
+    function BarraganG_BurnTotal takes unit c, integer stacks returns real
+        return BarraganG_Static(c) * stacks + GetHeroInt(c, true) * (BarraganG_DamageIntBase + BarraganG_DamageIntStack * (stacks - 1))
+    endfunction
+
+    private struct BarraganGBurn
+        private static thistype array list
+        private static integer count = 0
+        unit c
+        unit td
+        integer stacks
+        real remaining
+        real acc
+        real sinceCast
+        effect e
+
+        private method finish takes integer i returns nothing
+            call RemoveSavedInteger(hs, GetHandleId(td), SH_BARRAGAN_G_BURN)
+            if td != null then
+                call BarraganG_RemoveBurnBuffs(td, 0)
+            endif
+            if e != null then
+                call DestroyEffect(e)
+                set e = null
+            endif
+            set c = null
+            set td = null
+            set count = count - 1
+            set list[i] = list[count]
+            if count == 0 then
+                call PauseTimer(BarraganG_Timer)
+            endif
+            call destroy()
+        endmethod
+
+        private static method Loop takes nothing returns nothing
+            local integer i = 0
+            local thistype this
+            loop
+                exitwhen i >= count
+                set this = list[i]
+                set sinceCast = sinceCast + BARRAGAN_G_STEP
+                // Dispelled (debuff removed by any cleanse) = no burn.
+                if remaining <= 0.001 or td == null or GetUnitTypeId(td) == 0 or IsUnitType(td, UNIT_TYPE_DEAD) or GetWidgetLife(td) <= 0.405 or (sinceCast >= BARRAGAN_G_BUFF_GRACE and not BarraganG_HasBurnBuff(td)) then
+                    call finish(i)
+                else
+                    set remaining = remaining - BARRAGAN_G_STEP
+                    set acc = acc + BARRAGAN_G_STEP
+                    if acc >= BarraganG_DamagePeriodic - 0.001 then
+                        set acc = 0.00
+                        call DamageSource('A0B8')
+                        call dmgmag(c, td, BarraganG_BurnTotal(c, stacks) * BarraganG_DamagePeriodic / BarraganG_DamageDuration)
+                    endif
+                    set i = i + 1
+                endif
+            endloop
+        endmethod
+
+        static method Apply takes unit NewC, unit NewTd, integer add returns nothing
+            local thistype this = LoadInteger(hs, GetHandleId(NewTd), SH_BARRAGAN_G_BURN)
+            local integer level
+            if this == 0 then
+                set level = IMinBJ(BarraganG_MaxStacks, IMaxBJ(1, add))
+            else
+                set level = IMinBJ(BarraganG_MaxStacks, stacks + IMaxBJ(1, add))
+            endif
+            // Debuff first: debuff immunity (Armament Haki etc.) blocks the whole burn.
+            call BarraganG_RemoveBurnBuffs(NewTd, level)
+            if BuffUnit01(NewC, NewTd, BarraganG_Burn_ID, "curse", level) <= 0.0 then
+                return
+            endif
+            if this == 0 then
+                set this = thistype.create()
+                set td = NewTd
+                set stacks = 0
+                set acc = 0.00
+                set e = AddSpecialEffectTarget("war3mapImported\\wos_zz-fire-ore-hit1-zihei_2.mdx", NewTd, "origin")
+                call SaveInteger(hs, GetHandleId(NewTd), SH_BARRAGAN_G_BURN, this)
+                set list[count] = this
+                set count = count + 1
+                if count == 1 then
+                    call TimerStart(BarraganG_Timer, BARRAGAN_G_STEP, true, function thistype.Loop)
+                endif
+            endif
+            set c = NewC
+            set stacks = level
+            set remaining = BarraganG_DamageDuration
+            set sinceCast = 0.00
+        endmethod
+
+        static method Clear takes unit target returns nothing
+            local thistype this = LoadInteger(hs, GetHandleId(target), SH_BARRAGAN_G_BURN)
+            local integer i = 0
+            if this == 0 then
+                return
+            endif
+            loop
+                exitwhen i >= count
+                if list[i] == this then
+                    call finish(i)
+                    return
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
+        static method Stacks takes unit target returns integer
+            local thistype this = LoadInteger(hs, GetHandleId(target), SH_BARRAGAN_G_BURN)
+            if this == 0 then
+                return 0
+            endif
+            return stacks
+        endmethod
+    endstruct
+
+    function BarraganG_ClearBurn takes unit target returns nothing
+        call BarraganGBurn.Clear(target)
+    endfunction
+
+    function BarraganG_GetStacks takes unit target returns integer
+        return BarraganGBurn.Stacks(target)
+    endfunction
+
+    // Adds `add` G stacks at once (E + T attacks add 2).
+    function BarraganPassiveBurnStacks takes unit c, unit td, integer add returns nothing
+        if c == null or td == null or IsUnitType(td, UNIT_TYPE_DEAD) then
+            return
+        endif
+        call BarraganGBurn.Apply(c, td, add)
+    endfunction
+
     function BarraganPassiveBurn takes unit c, unit td returns nothing
-    local real dmg = 0
-    if GetHeroLevel(c) >= 35 then 
-    set dmg = BarraganG_Damage2Static_35
-    elseif GetHeroLevel(c) >= 25 then
-    set dmg = BarraganG_Damage2Static_25
-    else
-    set dmg = BarraganG_Damage2Static_6
-    endif
-    set dmg = dmg + (GetHeroInt(c, true) * BarraganG_DamageIntBase)
-        call DamageSource('A0B8')
-        call DmgPTime(c, td,dmg, BarraganG_DamageDuration, BarraganG_DamagePeriodic, 1)
-        call EffectSpawnTarget("war3mapImported\\wos_zz-fire-ore-hit1-zihei_2.mdx", td, "origin", GetRandomReal(0, 359), 1.15, 2, 0, BarraganG_DamageDuration)
+        call BarraganPassiveBurnStacks(c, td, 1)
     endfunction
     
     // Invulnerability: this spell contains a StartSpellUnit/Avul phase.
@@ -1705,6 +1889,8 @@ library BarraganSpells uses GearSystems
 
         private static method onInit takes nothing returns nothing
             set BarraganTick05_Callback = function thistype.Loop
+            // DebuffClear (Systems1) removes the G burn through this hook.
+            set GearBarraganDebuffClear = BarraganG_ClearBurn
         endmethod
     endstruct
 

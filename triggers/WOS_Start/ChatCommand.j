@@ -244,8 +244,8 @@ private function RenderFeed takes nothing returns nothing
             set key = FeedSenderPid[i] * 1000 + FeedEmojiId[i] + 1
             if FeedShownKey[i] != key then
                 set FeedShownKey[i] = key
-                call BlzFrameSetText(EmojiFeedName[i], GetColoredPlayerName(Player(FeedSenderPid[i])) + ":|r")
-                call BlzFrameSetTexture(EmojiFeedIcon[i], EmojiPath[FeedEmojiId[i]], 0, true)
+                call WUI_ThemeText(EmojiFeedName[i], GetColoredPlayerName(Player(FeedSenderPid[i])) + ":|r")
+                call WUI_ThemeTexture(EmojiFeedIcon[i], EmojiPath[FeedEmojiId[i]], 0, true)
             endif
 
             // The newest post stays at the bottom; older posts move upward.
@@ -415,7 +415,7 @@ private function ApplyEmojiPaletteForPlayer takes player p returns nothing
     call BlzFrameSetVisible(EmojiPrev, EmojiPageCount > 1)
     call BlzFrameSetVisible(EmojiNext, EmojiPageCount > 1)
     call BlzFrameSetVisible(EmojiPageText, EmojiPageCount > 1)
-    call BlzFrameSetText(EmojiPageText, WUI_GOLD + I2S(EmojiPage + 1) + " / " + I2S(EmojiPageCount) + "|r")
+    call WUI_ThemeText(EmojiPageText, WUI_GOLD + I2S(EmojiPage + 1) + " / " + I2S(EmojiPageCount) + "|r")
 
     set i = 1
     loop
@@ -475,9 +475,9 @@ private function OnEmojiFrameClick takes nothing returns nothing
             set PlayerEmojiEnabled[pid] = not PlayerEmojiEnabled[pid]
 
             if PlayerEmojiEnabled[pid] then
-                call BlzFrameSetTexture(EmojiMuteIcon, "UI\\WOS\\checked.blp", 0, true)
+                call WUI_ThemeTexture(EmojiMuteIcon, "UI\\WOS\\checked.blp", 0, true)
             else
-                call BlzFrameSetTexture(EmojiMuteIcon, "UI\\WOS\\unchecked.blp", 0, true)
+                call WUI_ThemeTexture(EmojiMuteIcon, "UI\\WOS\\unchecked.blp", 0, true)
                 set FeedCount = 0
                 call HideFeedFrames()
             endif
@@ -719,7 +719,7 @@ private function CreateEmojiPalette takes nothing returns nothing
     // Checkpoint 26e: toolbar buttons are visible from UI startup on.
     set EmojiToggleIcon = BlzCreateFrameByType("BACKDROP", "NativeEmojiToggleIcon", EmojiToggle, "", 0)
     call BlzFrameSetAllPoints(EmojiToggleIcon, EmojiToggle)
-    call BlzFrameSetTexture(EmojiToggleIcon, "UI\\WOS\\toolbar-chat.blp", 0, true)
+    call WUI_ThemeTexture(EmojiToggleIcon, "UI\\WOS\\toolbar-chat.blp", 0, true)
     call BlzFrameSetAlpha(EmojiToggleIcon, 255)
     call BlzFrameSetEnable(EmojiToggleIcon, false)
     call WUI_Tooltip(EmojiToggle, "CHAT EMOJIS|nOpen the chat emoji palette.")
@@ -727,12 +727,12 @@ private function CreateEmojiPalette takes nothing returns nothing
     call WUI_PlaceToolbar(EmojiMuteButton, 2, 1)
     set EmojiMuteIcon = WUI_Panel("WOSChatMuteButtonBack", EmojiMuteButton, 0.023, 0.023)
     call BlzFrameSetAllPoints(EmojiMuteIcon, EmojiMuteButton)
-    call BlzFrameSetTexture(EmojiMuteIcon, "UI\\WOS\\button.blp", 0, true)
+    call WUI_ThemeTexture(EmojiMuteIcon, "UI\\WOS\\button.blp", 0, true)
 
     set EmojiMuteIcon = BlzCreateFrameByType("BACKDROP", "NativeEmojiMuteIcon", EmojiMuteButton, "", 0)
     call BlzFrameSetPoint(EmojiMuteIcon, FRAMEPOINT_CENTER, EmojiMuteButton, FRAMEPOINT_CENTER, 0.00, 0.00)
     call BlzFrameSetSize(EmojiMuteIcon, 0.022, 0.022)
-    call BlzFrameSetTexture(EmojiMuteIcon, "UI\\WOS\\checked.blp", 0, true)
+    call WUI_ThemeTexture(EmojiMuteIcon, "UI\\WOS\\checked.blp", 0, true)
     call BlzFrameSetAlpha(EmojiMuteIcon, 255)
     call BlzFrameSetEnable(EmojiMuteIcon, false)
     call WUI_Tooltip(EmojiMuteButton, "SHOW CHAT EMOJIS|nChecked: enabled. Unchecked: muted.")
@@ -741,7 +741,7 @@ private function CreateEmojiPalette takes nothing returns nothing
     call WUI_RegisterRangeCover(EmojiPanel)
     call BlzFrameSetAbsPoint(EmojiPanel, FRAMEPOINT_BOTTOMLEFT, EMOJI_PANEL_X, EMOJI_PANEL_Y)
     call BlzFrameSetSize(EmojiPanel, 0.172, 0.106)
-    call BlzFrameSetTexture(EmojiPanel, WUI_PANEL_TEXTURE, 0, true)
+    call WUI_ThemeTexture(EmojiPanel, WUI_PANEL_TEXTURE, 0, true)
     call BlzFrameSetAlpha(EmojiPanel, 190)
     call BlzFrameSetLevel(EmojiPanel, 1)
     // Disable the semi-transparent backdrop itself. EmojiButton frames are
@@ -766,7 +766,7 @@ private function CreateEmojiPalette takes nothing returns nothing
 
         set EmojiButtonIcon[i] = BlzCreateFrameByType("BACKDROP", "NativeEmojiButtonIcon", EmojiButton[i], "", 0)
         call BlzFrameSetAllPoints(EmojiButtonIcon[i], EmojiButton[i])
-        call BlzFrameSetTexture(EmojiButtonIcon[i], EmojiPath[i], 0, true)
+        call WUI_ThemeTexture(EmojiButtonIcon[i], EmojiPath[i], 0, true)
         call BlzFrameSetAlpha(EmojiButtonIcon[i], 255)
         call BlzFrameSetEnable(EmojiButtonIcon[i], false)
         call BlzFrameSetVisible(EmojiButton[i], false)

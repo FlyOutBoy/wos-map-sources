@@ -89,7 +89,8 @@ class ElementalBalance(unittest.TestCase):
         }
         for name, budget in budgets.items():
             self.assertGreater(budget, 0., name)
-            limit = {'Anchor':6.75,'Crimson':8.,'Phoenix':6.5,'Coil':8.5}.get(name, 8. if name == 'Ember' else 6. if name in ('Shark','RedFlower') else 5.5 if name in ('Verdict','Bastion','Cinder','Mirror','Volt target','Phoenix') else 5.)
+            # 26.11 buff of weak/situational actives: Grasp, Verdict, Bastion, Mirror, Phoenix, Siren.
+            limit = {'Anchor':6.75,'Crimson':8.,'Phoenix':8.5,'Coil':8.5,'Grasp':7.,'Verdict':10.5,'Bastion':11.,'Mirror':12.,'Siren':6.5,'Cinder':7.}.get(name, 8. if name == 'Ember' else 6. if name in ('Shark','RedFlower') else 5.5 if name in ('Verdict','Bastion','Cinder','Mirror','Volt target','Phoenix') else 5.)
             self.assertLessEqual(budget, limit, name)
 
     def test_native_binary_ranges_have_engine_types_and_skillshots_hide_cursor_discs(self):

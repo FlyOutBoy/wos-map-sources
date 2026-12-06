@@ -1,0 +1,67 @@
+[
+  {
+    "id": "Ldrt",
+    "path": "TerrainArt/LordaeronSummer/Lords_Dirt.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Ldro",
+    "path": "TerrainArt/LordaeronSummer/Lords_DirtRough.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Ldrg",
+    "path": "TerrainArt/LordaeronSummer/Lords_DirtGrass.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Lrok",
+    "path": "TerrainArt/LordaeronSummer/Lords_Rock.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Lgrs",
+    "path": "TerrainArt/LordaeronSummer/Lords_Grass.blp",
+    "kind": "grass dust"
+  },
+  {
+    "id": "Lgrd",
+    "path": "TerrainArt/LordaeronSummer/Lords_GrassDark.blp",
+    "kind": "grass dust"
+  },
+  {
+    "id": "Adrg",
+    "path": "TerrainArt/Ashenvale/Ashen_DirtGrass.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Wdrt",
+    "path": "TerrainArt/LordaeronWinter/Lordw_Dirt.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Wdro",
+    "path": "TerrainArt/LordaeronWinter/Lordw_DirtRough.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Avin",
+    "path": "TerrainArt/Ashenvale/Ashen_Vines.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "Adrd",
+    "path": "TerrainArt/Ashenvale/Ashen_DirtRough.blp",
+    "kind": "restored ground"
+  },
+  {
+    "id": "CLdi",
+    "path": "ReplaceableTextures/Cliff/Cliff0",
+    "kind": "cliff frost"
+  },
+  {
+    "id": "CLgr",
+    "path": "ReplaceableTextures/Cliff/Cliff1",
+    "kind": "cliff frost"
+  }
+]

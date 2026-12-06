@@ -17,7 +17,7 @@ class Fix6(prior.Fix5):
  def test_layout_all_supported_aspects_reflows_names_and_keeps_footer_in_panel(self):
   g=self.vm.g;source=(ui.ROOT/'triggers/WOS_Start/WoS_Shop_Init.j').read_text(encoding='utf-8');placed={}
   for array,name in re.findall(r'(?m)^    framehandle (array )?(\w+)\s*(?:=.*)?$',source):g[name]={i:(name,i) for i in range(80)} if array else name
-  g.update(WUI_Place=lambda f,x,y,a,z:placed.update({f:(x,y,a,z)}),BlzFrameSetTextAlignment=lambda *_:None,TEXT_JUSTIFY_MIDDLE='TEXT_JUSTIFY_MIDDLE',TEXT_JUSTIFY_LEFT='TEXT_JUSTIFY_LEFT',ShopPlacePrice=lambda *_:None,BlzFrameSetScale=lambda *_:None,BlzFrameSetSize=lambda *_:None,BlzFrameClearAllPoints=lambda *_:None,BlzFrameSetAllPoints=lambda *_:None)
+  g.update(WUI_Place=lambda f,x,y,a,z:placed.update({f:(x,y,a,z)}),BlzFrameSetTextAlignment=lambda *_:None,TEXT_JUSTIFY_MIDDLE='TEXT_JUSTIFY_MIDDLE',TEXT_JUSTIFY_LEFT='TEXT_JUSTIFY_LEFT',ShopPlacePrice=lambda *_:None,BlzFrameSetScale=lambda *_:None,BlzFrameSetSize=lambda *_:None,BlzFrameClearAllPoints=lambda *_:None,BlzFrameSetAllPoints=lambda *_:None,BlzFrameSetPoint=lambda *_:None,FRAMEPOINT_TOPRIGHT='tr',TEXT_JUSTIFY_CENTER='TEXT_JUSTIFY_CENTER',BlzFrameSetAbsPoint=lambda *_:None,BlzFrameSetVisible=lambda *_:None,FRAMEPOINT_TOPLEFT='tl',FRAMEPOINT_BOTTOMLEFT='bl',TEXT_JUSTIFY_TOP='TEXT_JUSTIFY_TOP',TEXT_JUSTIFY_BOTTOM='TEXT_JUSTIFY_BOTTOM')
   for aspect in [5/4,4/3,16/9,21/9]:
    g['WUI_ScreenRight']=lambda a=aspect:.4+.3*a;g['QB_Right']=0;placed.clear();self.vm.run('QB_Layout');panel=placed['QB_Panel'];hint=placed['QB_Hint'];status=placed['QB_StateText'];self.assertAlmostEqual(panel[1]-panel[3]/2,.098)
    self.assertAlmostEqual(hint[1],.126);self.assertAlmostEqual(status[1],.107);self.assertGreater(status[1]-.01/2,.098)
@@ -32,7 +32,8 @@ class Fix6(prior.Fix5):
   for name in ['ItemsCurrentItem_ID','ItemsCurrentItem_ID_BACKUP','ItemsCurrentItemBag_ID','ShopCraftUpgradeOffset','ShopCraftComponentOffset','ShopCraftScrollItemId']:self.assertEqual(g[name][0],0,name)
   self.assertTrue(all(g['ShopCraftSlotItem'][i]==0 for i in range(24)));self.assertEqual(g['ShopDescCount'],0);self.assertEqual(g['ShopDescOffset'],0)
   for name in ['FRAME_ShopItemCost','FRAME_ShopItemName','FRAME_ShopItemTooltipText']:self.assertEqual(self.texts[g[name][42]],'')
-  self.assertFalse(self.visible[g['FRAME_ShopItem'][42]]);self.assertFalse(self.visible[g['FRAME_ShopItemInventorySlot'][6]]);self.assertFalse(self.visible[g['FRAME_ShopItemInventorySlot'][7]])
+  # 03.12: Buy/Sell stay visible (greyed by ShopRefreshTrade), the clear no longer hides them.
+  self.assertFalse(self.visible[g['FRAME_ShopItem'][42]]);self.assertNotIn(g['FRAME_ShopItemInventorySlot'][6],self.visible);self.assertNotIn(g['FRAME_ShopItemInventorySlot'][7],self.visible)
   for i in range(72):self.assertFalse(self.visible[g['FRAME_ShopRecipeLine'][i]])
  def test_clear_other_player_leaves_local_tree_paint_and_data_unchanged(self):
   g=self.vm.g;g['ItemsCurrentItem_ID'][0]=3;g['ItemsCurrentItem_ID'][1]=5;self.vm.run('ShopClearItemTree',(1,));self.assertEqual(g['ItemsCurrentItem_ID'][1],0);self.assertEqual(g['ItemsCurrentItem_ID'][0],3);self.assertFalse(self.visible);self.assertFalse(self.texts)
@@ -52,6 +53,7 @@ class Fix6(prior.Fix5):
   self.sell();g=self.vm.g;test={'pid':6,'inv':[1,0,0,0,0,0]};self.units[0]['inv'][0]=5
   g.update(TestMode=True,TestUnit=test,TestAllyUnit=None,TestUnitController=0,TestAllyUnitController=None,
    GetSelectedHeroForPlayer=lambda p:test,RemoveItem=lambda it:test['inv'].__setitem__(test['inv'].index(it),0))
+  __import__('test_dummy_fixture').install(g)
   for fast in (False,True):
    test['inv'][0]=1;g['ItemsCurrentItemBag_ID'][0]=1;g['ItemsCurrentItem_ID'][0]=1
    g['ShopFrameTable'][77,0]=300 if fast else 307

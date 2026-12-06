@@ -70,7 +70,7 @@ function Trig_ItemLeave_Actions takes nothing returns nothing
         call AddMpRegen(c, 10, false)
     endif
     if id == 'I020' then
-        call AddHpRegen(c, 15, false)
+        call AddHpRegen(c, 25, false) // Jewel 26.11: was 15
     endif
     if id == 'I00O' then
         call AddMpRegen(c, 4, false)

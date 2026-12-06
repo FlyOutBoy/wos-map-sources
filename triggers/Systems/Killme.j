@@ -7,6 +7,7 @@ globals
     private real array KM_Duration
     private integer KM_Count = 0
     private timer KM_RenderTimer = null
+    private timer KM_BaseResetTimer = null
     private framehandle KM_Panel = null
     private framehandle KM_Fill = null
     private framehandle KM_Text = null
@@ -32,6 +33,81 @@ function KM_Cancel takes unit hero returns nothing
     if KM_Count == 0 and KM_RenderTimer != null then
         call PauseTimer(KM_RenderTimer)
     endif
+endfunction
+
+// 01.12: forced reset once on arrival at the base (round end) and by KM_Unstick:
+// every pause released (plain + counted Ex spell pauses), invulnerability removed, debuffs cleared.
+function KM_BaseReset takes unit c returns nothing
+    if c == null or GetUnitTypeId(c) == 0 or IsUnitType(c, UNIT_TYPE_DEAD) then
+        return
+    endif
+    call GearReleaseAllSpellPauses(c)
+    call UnitRemoveAbility(c, 'Avul')
+    call SetUnitInvulnerable(c, false)
+    call DebuffClear(c)
+    call SetUnitTimeScale(c, 1)
+    call IssueImmediateOrder(c, "stop")
+    // 03.12: сброс снимал и неуязвимость базы — герои на базе ~1 с могли бить друг друга. На базе Avul сразу обратно.
+    if CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) then
+        call UnitAddAbility(c, 'Avul')
+    endif
+endfunction
+
+private function KM_BaseResetAll takes nothing returns nothing
+    local integer pid = 0
+    loop
+        exitwhen pid >= 10
+        if Hero[pid] != null and Leave[pid] == 0 and CheckCoordsInRect(gg_rct_Base, GetUnitX(Hero[pid]), GetUnitY(Hero[pid])) then
+            call KM_BaseReset(Hero[pid])
+        endif
+        set pid = pid + 1
+    endloop
+endfunction
+
+// Round end (PrepareStart touches frames, so DebuffClear's dispatch runs from a separate 0 s timer).
+function KM_BaseResetAllLater takes nothing returns nothing
+    if KM_BaseResetTimer == null then
+        set KM_BaseResetTimer = CreateTimer()
+    endif
+    call TimerStart(KM_BaseResetTimer, 0.0, false, function KM_BaseResetAll)
+endfunction
+
+// 01.12: hero stuck after a round change (Bunshin Scroll images, Prison Realm, a spell that never
+// released it): visible, unpaused, no order, own images removed, standing in the pick zone.
+// Used by Bunshin Scroll on round change and by -killme typed in the base.
+function KM_Unstick takes unit c returns nothing
+    local group g
+    local player p
+    local unit u
+    if c == null or GetUnitTypeId(c) == 0 or IsUnitType(c, UNIT_TYPE_DEAD) then
+        return
+    endif
+    set g = CreateGroup()
+    set p = GetOwningPlayer(c)
+    call GroupEnumUnitsOfPlayer(g, p, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if u != c and IsUnitIllusion(u) and GetUnitTypeId(u) == GetUnitTypeId(c) then
+            call RemoveUnit(u)
+        endif
+    endloop
+    call DestroyGroup(g)
+    if IsUnitHidden(c) then
+        call ShowUnit(c, true)
+    endif
+    call KM_BaseReset(c)
+    call SetFly(c, 0)
+    call SetUnitPosition(c, GetRectCenterX(gg_rct_Pick), GetRectCenterY(gg_rct_Pick))
+    if CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) then
+        call UnitAddAbility(c, 'Avul') // 03.12: на базе — неуязвим (как при входе на базу)
+    endif
+    call SelectUnitForPlayerSingle(c, p)
+    call PanCameraToTimedForPlayer(p, GetRectCenterX(gg_rct_Pick), GetRectCenterY(gg_rct_Pick), 0.25)
+    set g = null
+    set p = null
+    set u = null
 endfunction
 
 private function KM_Expire takes nothing returns nothing
@@ -117,6 +193,9 @@ function Trig_Killme_Actions takes nothing returns nothing
             call TimerStart(KM_RenderTimer, 0.05, true, function KM_Tick)
         endif
         call KM_Render()
+    elseif hero != null and KM_Hero[pid] == null and not IsUnitType(hero, UNIT_TYPE_DEAD) and CheckCoordsInRect(gg_rct_Base, GetUnitX(hero), GetUnitY(hero)) then
+        // In the base -killme does not kill: it frees a stuck hero (stop + unhide + unpause, to the pick zone).
+        call KM_Unstick(hero)
     endif
     set hero = null
 endfunction

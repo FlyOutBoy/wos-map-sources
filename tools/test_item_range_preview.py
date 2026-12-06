@@ -19,7 +19,7 @@ def rules_vm():
     # 2026-10-27 item rawcodes live in ItemsAnime.j.
     anime = (ROOT / 'triggers/Items/ItemsAnime.j').read_text(encoding='utf-8-sig') + (ROOT / 'triggers/Items/ItemsElements.j').read_text(encoding='utf-8-sig')
     globals_text = ''.join(re.findall(r'globals(.*?)endglobals', source + anime, re.S))
-    for name, value in re.findall(r"^\s+(?:integer|real) (\w+) = ('[^']+'|[0-9.]+)", globals_text, re.M):
+    for name, value in re.findall(r"^\s+(?:constant )?(?:integer|real) (\w+) = ('[^']+'|[0-9.]+)", globals_text, re.M):
         vm.g[name] = value[1:-1] if value.startswith("'") else float(value)
     vm.g.update(ABILITY_RLF_CAST_RANGE='cast', ABILITY_RLF_AREA_OF_EFFECT='area',
                 BlzGetAbilityRealLevelField=lambda a, field, level: a[field])
@@ -32,6 +32,12 @@ class Rules(unittest.TestCase):
 
     def radius(self, iid, ability=None):
         return self.vm.run('GetItemPreviewRadius', (iid, ability))
+
+    def test_snowball_targets_at_the_same_range_it_flies(self):
+        abilities = json.loads((ROOT / 'object-data/abilities.json').read_text(encoding='utf-8-sig'))
+        self.assertEqual('A1C5', self.vm.run('GetPreviewAbility', ('I08E',)))
+        self.assertEqual(1600.0, self.radius('I08E'))
+        self.assertEqual(1600.0, abilities['A1C5']['cast_range level 1'])
 
     def test_grail_uses_live_aura_field_not_cast_range(self):
         self.assertEqual(1200, self.radius('I021'))

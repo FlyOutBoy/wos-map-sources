@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3u",
-  "source_sha256": "69ee552b4a8fd6ce795a634c6ad363e1be41a8f1a4f0a9be659d49240ea9e4cb",
+  "source_sha256": "8fe40219cffdef451e2509f1e5419d6c176a24acfe0adf3f007d17e8a8d8bc21",
   "kind": "units",
   "record_mode": "simple",
   "format_version": 3,
@@ -27114,6 +27114,330 @@
         }
       ],
       "display_name": "Nahida"
+    },
+    {
+      "old_id": {
+        "text": "Hpal",
+        "hex": "4870616C"
+      },
+      "new_id": {
+        "text": "H02O",
+        "hex": "4830324F"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "umdl",
+            "hex": "756D646C"
+          },
+          "field_name": "Model / Модель",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Ricardo.mdx",
+            "_original_value": "war3mapImported\\wos_Ricardo.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19SaWNhcmRvLm1keA=="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uico",
+            "hex": "7569636F"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Icon.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Icon.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX1JpY2FyZG9fSWNvbi5ibHA="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ussi",
+            "hex": "75737369"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Icon.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Icon.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX1JpY2FyZG9fSWNvbi5ibHA="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "unam",
+            "hex": "756E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_239",
+            "_original_value": "TRIGSTR_239",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yMzk=",
+            "resolved_value": "Ricardo",
+            "_original_resolved_value": "Ricardo"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "upro",
+            "hex": "7570726F"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_248",
+            "_original_value": "TRIGSTR_248",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yNDg=",
+            "resolved_value": "Big Brother of the Middle",
+            "_original_resolved_value": "Big Brother of the Middle"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "upru",
+            "hex": "75707275"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uawt",
+            "hex": "75617774"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utip",
+            "hex": "75746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_317",
+            "_original_value": "TRIGSTR_317",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zMTc=",
+            "resolved_value": "Ricardo",
+            "_original_resolved_value": "Ricardo"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utpr",
+            "hex": "75747072"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "utub",
+            "hex": "75747562"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_318",
+            "_original_value": "TRIGSTR_318",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8zMTg=",
+            "resolved_value": "Limbus Company | Strength. A melee bruiser who causes Bleed and marks enemies who harm his allies.",
+            "_original_resolved_value": "Limbus Company | Strength. A melee bruiser who causes Bleed and marks enemies who harm his allies."
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uhas",
+            "hex": "75686173"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uspa",
+            "hex": "75737061"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uhot",
+            "hex": "75686F74"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "usnd",
+            "hex": "75736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "uimz",
+            "hex": "75696D7A"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 150.0,
+            "_original_value": 150.0,
+            "_raw_hex": "00001643"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ulpz",
+            "hex": "756C707A"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 150.0,
+            "_original_value": 150.0,
+            "_raw_hex": "00001643"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "ussc",
+            "hex": "75737363"
+          },
+          "field_name": "",
+          "type": "real",
+          "data": {
+            "value": 3.0,
+            "_original_value": 3.0,
+            "_raw_hex": "00004040"
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        }
+      ],
+      "display_name": "Ricardo"
     }
   ]
 }

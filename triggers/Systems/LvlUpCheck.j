@@ -245,12 +245,16 @@ if Laxus_ID == id then
     call SaveInteger(hs,GetHandleId(c),SH_LvlUpCheck_PAS_START,1)
     call InoriE_Start(c)
     endif
-    if GetUnitAbilityLevel(c,InoriG_ID) == 0 then 
+    if GetUnitAbilityLevel(c,InoriG_ID) == 0 then
     call UnitAddAbility(c,InoriG_ID)
     call UnitMakeAbilityPermanent(c,true,InoriG_ID)
+    endif
+    // 26.11: Inori F only from hero level 12 (AHUI_ReqLevel 'A065' = 12)
+    if k >= 12 and GetUnitAbilityLevel(c,InoriF_ID) == 0 then
     call UnitAddAbility(c,InoriF_ID)
     call UnitMakeAbilityPermanent(c,true,InoriF_ID)
     endif
+    call InoriForm_Sync(c) // 03.12: forms, F cooldown, R AoE marker at Lv. 35
     endif
     if Erza_ID == id and GetUnitAbilityLevel(c,ErzaF_ID) == 0 then 
     call UnitAddAbility(c,ErzaF_ID)
@@ -387,7 +391,7 @@ if Laxus_ID == id then
     call UnitMakeAbilityPermanent(c,true,InoriEAlt_ID)
     call SetPlayerAbilityAvailable(GetOwningPlayer(c),InoriEAlt_ID,false)
     endif
-    call InoriE_UpdateAura(c)
+    call InoriForm_Sync(c)
     endif
     endif
     if Akainu_ID == id and GetUnitAbilityLevel(c,AkainuF_ID) == 0 then 
@@ -446,6 +450,13 @@ if Laxus_ID == id then
     // Nahida: состояние героя, управление W и однократный прогрев звуков.
     if Nahida_ID == id then
     call Nahida_Register(c)
+    endif
+    // HERO TRANSFER: Ricardo / LvlUpCheck
+    static if LIBRARY_RicardoSpells then
+        if id == Ricardo_ID then
+            call Ricardo_Register(c)
+            call Ricardo_UpdateAbilities(c)
+        endif
     endif
     set c = null
 endfunction

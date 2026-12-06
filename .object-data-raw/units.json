@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3u",
-  "source_sha256": "dd2cf17e4d260e853a5ad8fe8b6860f851253bc58c0a964e466b19ee36ff77b6",
+  "source_sha256": "afa2cb316ab55101df523bfab54a60cb224a7cc1baaee1adeacd276bdd69e9f0",
   "kind": "units",
   "record_mode": "simple",
   "format_version": 3,
@@ -32557,23 +32557,6 @@
         },
         {
           "field": {
-            "text": "ua1c",
-            "hex": "75613163"
-          },
-          "field_name": "",
-          "type": "unreal",
-          "data": {
-            "value": 2.200000047683716,
-            "_original_value": 2.200000047683716,
-            "_raw_hex": "CDCC0C40"
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
             "text": "ustp",
             "hex": "75737470"
           },
@@ -34453,9 +34436,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.7999999523162842,
-            "_original_value": 1.7999999523162842,
-            "_raw_hex": "6666E63F"
+            "value": 1.850000023841858,
+            "_original_value": 1.850000023841858,
+            "_raw_hex": "CDCCEC3F"
           },
           "sanity_check": {
             "text": "H021",
@@ -34470,7 +34453,7 @@
           "field_name": "",
           "type": "int",
           "data": {
-            "value": 25
+            "value": 20
           },
           "sanity_check": {
             "text": "",
@@ -34500,7 +34483,7 @@
           "field_name": "",
           "type": "int",
           "data": {
-            "value": 20
+            "value": 25
           },
           "sanity_check": {
             "text": "",
@@ -34518,24 +34501,6 @@
             "value": 1.0,
             "_original_value": 1.0,
             "_raw_hex": "0000803F"
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
-            "text": "upra",
-            "hex": "75707261"
-          },
-          "field_name": "",
-          "type": "string",
-          "data": {
-            "value": "AGI",
-            "_original_value": "AGI",
-            "_encoding": "utf-8",
-            "_raw_base64": "QUdJ"
           },
           "sanity_check": {
             "text": "",
@@ -34855,9 +34820,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 1.850000023841858,
-            "_original_value": 1.850000023841858,
-            "_raw_hex": "CDCCEC3F"
+            "value": 1.7999999523162842,
+            "_original_value": 1.7999999523162842,
+            "_raw_hex": "6666E63F"
           },
           "sanity_check": {
             "text": "H021",
@@ -48482,6 +48447,664 @@
         }
       ],
       "display_name": "Nahida"
+    },
+    {
+      "old_id": {
+        "text": "Hpal",
+        "hex": "4870616C"
+      },
+      "new_id": {
+        "text": "H02O",
+        "hex": "4830324F"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "uhab",
+            "hex": "75686162"
+          },
+          "field_name": "Hero abilities / Способности героя",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1c",
+            "hex": "75613163"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.5,
+            "_original_value": 1.5,
+            "_raw_hex": "0000C03F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ustp",
+            "hex": "75737470"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 2.4000000953674316,
+            "_original_value": 2.4000000953674316,
+            "_raw_hex": "9A991940"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uagi",
+            "hex": "75616769"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 16
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uint",
+            "hex": "75696E74"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 14
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ustr",
+            "hex": "75737472"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 26
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umpr",
+            "hex": "756D7072"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uagp",
+            "hex": "75616770"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.5,
+            "_original_value": 1.5,
+            "_raw_hex": "0000C03F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umvr",
+            "hex": "756D7672"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urq2",
+            "hex": "75727132"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urq1",
+            "hex": "75727131"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urqc",
+            "hex": "75727163"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umvs",
+            "hex": "756D7673"
+          },
+          "field_name": "Movement speed / Скорость движения",
+          "type": "int",
+          "data": {
+            "value": 320
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umpi",
+            "hex": "756D7069"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 6000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umpm",
+            "hex": "756D706D"
+          },
+          "field_name": "Maximum mana / Максимум маны",
+          "type": "int",
+          "data": {
+            "value": 400
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ucbs",
+            "hex": "75636273"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ucpt",
+            "hex": "75637074"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ulum",
+            "hex": "756C756D"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "upoi",
+            "hex": "75706F69"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "upri",
+            "hex": "75707269"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ugor",
+            "hex": "75676F72"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ulur",
+            "hex": "756C7572"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urtm",
+            "hex": "7572746D"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1g",
+            "hex": "75613167"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "debris,ground,item,structure,ward",
+            "_original_value": "debris,ground,item,structure,ward",
+            "_encoding": "utf-8",
+            "_raw_base64": "ZGVicmlzLGdyb3VuZCxpdGVtLHN0cnVjdHVyZSx3YXJk"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uinp",
+            "hex": "75696E70"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1.2000000476837158,
+            "_original_value": 1.2000000476837158,
+            "_raw_hex": "9A99993F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "usid",
+            "hex": "75736964"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 400
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "usin",
+            "hex": "7573696E"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 400
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "udef",
+            "hex": "75646566"
+          },
+          "field_name": "Base armor / Базовая броня",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ufle",
+            "hex": "75666C65"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1r",
+            "hex": "75613172"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 125
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "umh1",
+            "hex": "756D6831"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ucs1",
+            "hex": "75637331"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "WoodMediumBash",
+            "_original_value": "WoodMediumBash",
+            "_encoding": "utf-8",
+            "_raw_base64": "V29vZE1lZGl1bUJhc2g="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "urb1",
+            "hex": "75726231"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 1000.0,
+            "_original_value": 1000.0,
+            "_raw_hex": "00007A44"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uhpm",
+            "hex": "7568706D"
+          },
+          "field_name": "Maximum hit points / Максимум здоровья",
+          "type": "int",
+          "data": {
+            "value": 250
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua1b",
+            "hex": "75613162"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 20
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ua2r",
+            "hex": "75613272"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 125
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "uacq",
+            "hex": "75616371"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 600.0,
+            "_original_value": 600.0,
+            "_raw_hex": "00001644"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ufil",
+            "hex": "7566696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "war3mapImported\\wos_Ricardo.mdx",
+            "_original_value": "war3mapImported\\wos_Ricardo.mdx",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcEltcG9ydGVkXHdvc19SaWNhcmRvLm1keA=="
+          },
+          "sanity_check": {
+            "text": "H004",
+            "hex": "48303034"
+          }
+        },
+        {
+          "field": {
+            "text": "udp1",
+            "hex": "75647031"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 0.30000001192092896,
+            "_original_value": 0.30000001192092896,
+            "_raw_hex": "9A99993E"
+          },
+          "sanity_check": {
+            "text": "H02O",
+            "hex": "4830324F"
+          }
+        },
+        {
+          "field": {
+            "text": "ubs1",
+            "hex": "75627331"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "data": {
+            "value": 0.30000001192092896,
+            "_original_value": 0.30000001192092896,
+            "_raw_hex": "9A99993E"
+          },
+          "sanity_check": {
+            "text": "H02O",
+            "hex": "4830324F"
+          }
+        }
+      ],
+      "display_name": "Ricardo"
     }
   ]
 }

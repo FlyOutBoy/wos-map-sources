@@ -10,6 +10,7 @@ function Trig_EnterRegion_Actions takes nothing returns nothing
 local player p = GetOwningPlayer(GetEnteringUnit())
 local integer id = GetPlayerId(p)
  set Shop_Active[id] = true
+call WOS_ProbeNote("shop+ p" + I2S(id))
 call WUI_EnterExclusiveWindow(0, p)
  if GetLocalPlayer() == p then 
 call StartSound(gg_snd_wos_shopenter)
@@ -26,7 +27,7 @@ function TestUnit_FastStartReady takes nothing returns boolean
     loop
         exitwhen i == 10
         set u = Hero[i]
-        if IsActivePlayerSlot(i) and not (u != null and (u == TestUnit or u == TestAllyUnit)) then
+        if IsActivePlayerSlot(i) and not TestUnit_IsDummy(u) then
             set required = required + 1
             if u != null and CheckCoordsInRect(gg_rct_Go, GetUnitX(u), GetUnitY(u)) then
                 set ready = ready + 1

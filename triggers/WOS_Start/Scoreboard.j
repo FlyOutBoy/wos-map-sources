@@ -187,7 +187,7 @@ private function WOS_STATS_Text takes framehandle frame, string text returns not
         return
     endif
     call SaveStr(WOS_STATS_Cache, id, 0, text)
-    call BlzFrameSetText(frame, text)
+    call WUI_ThemeText(frame, text)
 endfunction
 
 private function WOS_STATS_Tex takes framehandle frame, string texture, integer flag, boolean blend returns nothing
@@ -199,7 +199,7 @@ private function WOS_STATS_Tex takes framehandle frame, string texture, integer 
         return
     endif
     call SaveStr(WOS_STATS_Cache, id, 1, texture)
-    call BlzFrameSetTexture(frame, texture, flag, blend)
+    call WUI_ThemeTexture(frame, texture, flag, blend)
 endfunction
 
 private function WOS_STATS_Alpha takes framehandle frame, integer alpha returns nothing
@@ -1780,9 +1780,9 @@ private function WOS_STATS_OnData takes nothing returns nothing
     local boolean clear = BlzGetTriggerFrame() == WOS_STATS_ClearButton
     if GetTriggeringTrigger() == WOS_STATS_DataKeys then
         // Key event: only the player's current F3 / F4 (rebindable) count.
-        if BlzGetTriggerPlayerKey() == WUI_GetHotkey(WUI_HOTKEY_CLEAR, id) then
+        if WUI_HotkeyEventIs(WUI_HOTKEY_CLEAR, id) then
             set clear = true
-        elseif BlzGetTriggerPlayerKey() != WUI_GetHotkey(WUI_HOTKEY_LOAD, id) then
+        elseif not WUI_HotkeyEventIs(WUI_HOTKEY_LOAD, id) then
             set whichPlayer = null
             return
         endif

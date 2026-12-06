@@ -35,6 +35,9 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         integer NahidaE_ID = 'A18E'
         private constant integer NAHIDA_E_BUFF_SPELL = 'A191'
         constant integer NahidaE_Buff_ID = 'B085'
+        // 06.12: заряд Dendro у союзника связи (Ainf 1 с, tools/stage_nahida_e_charge_buff.py)
+        private constant integer NAHIDA_E_CHARGE_SPELL = 'A1C6'
+        constant integer NahidaE_ChargeBuff_ID = 'B09D'
         integer NahidaR_ID = 'A18F'
         private constant integer NAHIDA_R_DEBUFF_SPELL = 'A190'
         constant integer NahidaR_Debuff_ID = 'B084'
@@ -51,6 +54,8 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         private constant integer KEY_SAMSARA_END = 20 // на враге
         private constant integer KEY_SAMSARA_CUT = 21 // % меньше урона
         private constant integer KEY_SAMSARA_OWNER = 22 // экземпляр NahidaHero
+        private constant integer KEY_SAMSARA_FX = 23 // знак R под ногами
+        private group NahidaR_Scan = CreateGroup()
         private constant integer KEY_G_END = 30 // на союзнике
         private constant integer KEY_G_FX = 31
         private constant integer KEY_G_OWNER = 33 // экземпляр NahidaHero
@@ -90,16 +95,22 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         real NahidaW_LinkStep = 1.0
         real NahidaW_TriggerIntBase = 1.0 // Tri-Karma: Int x множитель всем связанным
         real NahidaW_TriggerIntStep = 0.15
-        real NahidaW_TriggerCd = 1.0 // не чаще раза в секунду
+        real NahidaW_TriggerCd = 2.0 // 04.12: не чаще раза в 2 с (было 1)
         integer NahidaW_ReplicateLevel = 35 // с этого уровня героя элементы копируются на связанных
+        integer NahidaW_Lv35Level = 35 // 01.12: с этого уровня героя линия W длиннее
+        real NahidaW_Lv35Range = 200.0 // + к длине линии (из cast range A18D), модель scale = длина/1200
         real NahidaW_ShrineDamageCut = 35.0 // пока W крутится и Нахида внутри своего храма T — получаемый урон −35%
 
         // ==================== E: Akasha Link ====================
         real NahidaE_DurationBase = 6.0 // 6/7/8/9/10 с
         real NahidaE_DurationStep = 1.0
-        constant real NahidaE_DendroThreshold = 100.0
+        // 06.12: каждую секунду связи союзник получает заряд на 1 с; его следующий удар
+        // снимает заряд и вешает Dendro на цель (6/7/8/9/10 зарядов за связь).
+        real NahidaE_ChargeInterval = 1.0
         constant real NahidaE_LifestealBase = 10.0
         constant real NahidaE_LifestealStep = 4.0
+        real NahidaE_RegenBase = 5.0 // 30.11: +HP/сек обоим на время связи: 5/10/15/20/25
+        real NahidaE_RegenStep = 5.0
         // Spell lifesteal is resolved outside native damage dispatch.
         private constant integer NAHIDA_E_QUEUE_MAX = 200
         private boolean NahidaE_Resolving = false
@@ -115,16 +126,17 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         real NahidaR_DurationBase = 4.0 // сон 4/5/6/7/8 с (бафф A190 в объекте 8 с, раньше снимается кодом)
         real NahidaR_DurationStep = 1.0
         integer NahidaR_ShrineLevel = 35 // с 35 ур. героя R, сотворённая внутри своего храма T, —
-        real NahidaR_ShrineCdMult = 0.60
+        real NahidaR_ShrineAoe = 450.0 // 01.12: сон всем врагам в 450 вокруг цели (раньше: КД x0.6)
 
         // ==================== T: Shrine of Maya ====================
-        real NahidaT_Aoe = 1350.0
+        real NahidaT_Aoe = 1500.0 // 30.11: 1350 -> 1500 (модель масштабируется: NahidaT_Aoe/NahidaT_ShrineRadius)
         real NahidaT_Duration = 15.0 // 17.11: 10 -> 15
+        real NahidaT_PulsePeriod = 2.0 // 06.12: 1 -> 2 с. 30.11: раз в N с Dendro всем врагам внутри + элементы предметов (Ryujin/Nejibana/Gonryomaru) без урона
         real NahidaT_Decor = 50.0 // урон декору в храме при касте
         real NahidaQ_Decor = 20.0
         integer NahidaT_MainStat = 40 // + к главному стату союзным героям внутри
         real NahidaT_ManaPct = 2.0 // % макс. маны в секунду
-        real NahidaT_ReactionMult = 1.75 // reaction damage inside the shrine
+        real NahidaT_ReactionMult = 1.5 // 04.12: reaction damage inside the shrine (was 1.75)
         private constant integer NAHIDA_T_BUFF_SPELL = 'A192' // Ainf-даммик, 12 с
         constant integer NahidaT_Buff_ID = 'B086' // Shrine of Maya: висит на всех внутри храма
         real NahidaT_BuffRetry = 1.0 // не вешается (иммунитет) — повтор не чаще раза в 1 с
@@ -237,14 +249,15 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         group buffed // союзники с бонусом Shrine
         unit eAlly // союзник Akasha Link
         real eBuffGraceUntil
+        real eChargeNext // время следующего заряда Dendro союзнику (NahidaE_ChargeInterval)
         effect eCasterAura
         effect eAllyAura
         effect eCasterOverhead
         effect eAllyOverhead
         real eLifesteal // доля урона заклинания, которую получает каждый участник
+        real eRegen // HP/сек обоим участникам связи (NahidaE_RegenBase + Step*(lvl-1))
         unit gAlly // союзник под G (снять эффект по истечении)
-        unit rTarget // враг под R
-        effect rGround // знак Tri-Karma под ногами врага под R (wos_NahidaR_Ground.mdx)
+        group rTargets // враги под R (знак wos_NahidaR_Ground.mdx у каждого — KEY_SAMSARA_FX)
         boolean shrine
         real shrineX
         real shrineY
@@ -255,6 +268,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         boolean triKarmaFiring
         unit compassionSource
         real manaClock // секунды до следующей маны Shrine
+        real pulseClock // секунды до следующего Dendro-импульса храма (NahidaT_PulsePeriod)
         integer clock // тики до обслуживания
 
         private method Unlink takes NahidaWMark mark, NahidaWMark previous returns nothing
@@ -371,6 +385,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
                     call RemoveSavedReal(NahidaTable, h, NAHIDA_KEY_AKASHA_END)
                     call UnitRemoveAbility(eAlly, NahidaE_Buff_ID)
                 endif
+                call UnitRemoveAbility(eAlly, NahidaE_ChargeBuff_ID)
                 call UnitRemoveAbility(c, NahidaE_Buff_ID)
                 call DestroyEffect(eCasterAura)
                 call DestroyEffect(eAllyAura)
@@ -390,6 +405,10 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             if not NahidaAkashaHasPartners(this, now) then
                 call EndAkasha()
                 return
+            endif
+            if now >= eChargeNext then
+                set eChargeNext = now + NahidaE_ChargeInterval
+                call BuffUnit01(eAlly, eAlly, NAHIDA_E_CHARGE_SPELL, "innerfire", 1)
             endif
             set casterHasBuff = GetUnitAbilityLevel(c, NahidaE_Buff_ID) > 0
             set allyHasBuff = GetUnitAbilityLevel(eAlly, NahidaE_Buff_ID) > 0
@@ -438,6 +457,49 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
                 call DestroyEffect(shrineFx2)
                 set shrineFx2 = null
             endif
+        endmethod
+
+        // 30.11: импульс храма — Dendro всем врагам внутри, затем элементы предметов Нахиды,
+        // которые накладываются от 200 урона (Ryujin Jakka = Pyro, Nejibana = Hydro, Gonryomaru = Electro,
+        // базовые и Evolved) — без урона и без КД предметов. Реакции с Dendro идут как обычно (x1.75 в храме).
+        method ShrinePulse takes nothing returns nothing
+            local group tmp
+            local unit u
+            local boolean pyro
+            local boolean hydro
+            local boolean electro
+            if not shrine or not NahidaAlive(c) then
+                return
+            endif
+            // + слаймы: Piro Slime I03E, Hydro Slime I03F, Electro Slime I02T
+            set pyro = HasCachedItem(c, 'I01Q') > 0 or HasCachedItem(c, RyujinJakkaEvolved_ID) > 0 or HasCachedItem(c, 'I03E') > 0
+            set hydro = HasCachedItem(c, 'I01X') > 0 or HasCachedItem(c, NejibanaEvolved_ID) > 0 or HasCachedItem(c, 'I03F') > 0
+            set electro = HasCachedItem(c, 'I01Y') > 0 or HasCachedItem(c, GonryomaruEvolved_ID) > 0 or HasCachedItem(c, 'I02T') > 0
+            set tmp = CreateGroup()
+            call GroupEnumUnitsInRange(tmp, shrineX, shrineY, NahidaT_Aoe, NoDecor_Cond) // 1350
+            loop
+                set u = FirstOfGroup(tmp)
+                exitwhen u == null
+                call GroupRemoveUnit(tmp, u)
+                if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and NahidaInShrine(this, u) then
+                    call DamageSource(NahidaT_ID)
+                    call ErzaApplyElement(c, u, 12, false) // Dendro
+                    if pyro and NahidaAlive(u) then
+                        call DamageSource(NahidaT_ID)
+                        call ErzaApplyElement(c, u, 1, false)
+                    endif
+                    if hydro and NahidaAlive(u) then
+                        call DamageSource(NahidaT_ID)
+                        call ErzaApplyElement(c, u, 2, false)
+                    endif
+                    if electro and NahidaAlive(u) then
+                        call DamageSource(NahidaT_ID)
+                        call ErzaApplyElement(c, u, 3, false)
+                    endif
+                endif
+            endloop
+            call DestroyGroup(tmp)
+            set tmp = null
         endmethod
 
         // Shrine: бафф B086 на всех юнитах внутри (сбили — вешаем снова), бонусы только под баффом:
@@ -498,34 +560,56 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             endif
             call DestroyGroup(tmp)
             set tmp = null
+            set pulseClock = pulseClock - dt
+            if pulseClock <= 0.0 then
+                set pulseClock = pulseClock + NahidaT_PulsePeriod // 1
+                call ShrinePulse()
+            endif
         endmethod
 
-        method ClearSamsara takes nothing returns nothing
-            local integer targetId
-            if rTarget == null then
-                return
-            endif
-            set targetId = GetHandleId(rTarget)
+        // 01.12: R may hold several targets (Lv. 35 in her Shrine: every enemy in NahidaR_ShrineAoe).
+        // Each target keeps its own ground mark in NahidaTable (KEY_SAMSARA_FX).
+        method ClearSamsaraUnit takes unit u returns nothing
+            local integer targetId = GetHandleId(u)
             if LoadInteger(NahidaTable, targetId, KEY_SAMSARA_OWNER) == this then
                 call RemoveSavedInteger(NahidaTable, targetId, KEY_SAMSARA_OWNER)
                 call RemoveSavedReal(NahidaTable, targetId, KEY_SAMSARA_END)
                 call RemoveSavedReal(NahidaTable, targetId, KEY_SAMSARA_CUT)
-                call UnitRemoveAbility(rTarget, NahidaR_Debuff_ID)
+                call UnitRemoveAbility(u, NahidaR_Debuff_ID)
             endif
-            call DestroyEffect(rGround)
-            set rGround = null
-            set rTarget = null
+            if IsUnitInGroup(u, rTargets) then
+                call DestroyEffect(LoadEffectHandle(NahidaTable, targetId, KEY_SAMSARA_FX))
+                call RemoveSavedHandle(NahidaTable, targetId, KEY_SAMSARA_FX)
+                call GroupRemoveUnit(rTargets, u)
+            endif
+        endmethod
+
+        method ClearSamsara takes nothing returns nothing
+            local unit u
+            loop
+                set u = FirstOfGroup(rTargets)
+                exitwhen u == null
+                call ClearSamsaraUnit(u)
+            endloop
         endmethod
 
         private method UpdateSamsara takes real now returns nothing
+            local unit u
             local integer targetId
-            if rTarget == null then
+            if FirstOfGroup(rTargets) == null then
                 return
             endif
-            set targetId = GetHandleId(rTarget)
-            if LoadInteger(NahidaTable, targetId, KEY_SAMSARA_OWNER) != this or LoadReal(NahidaTable, targetId, KEY_SAMSARA_END) <= now or not NahidaAlive(rTarget) or GetUnitAbilityLevel(rTarget, NahidaR_Debuff_ID) == 0 then
-                call ClearSamsara()
-            endif
+            call GroupClear(NahidaR_Scan)
+            call GroupAddGroup(rTargets, NahidaR_Scan)
+            loop
+                set u = FirstOfGroup(NahidaR_Scan)
+                exitwhen u == null
+                call GroupRemoveUnit(NahidaR_Scan, u)
+                set targetId = GetHandleId(u)
+                if LoadInteger(NahidaTable, targetId, KEY_SAMSARA_OWNER) != this or LoadReal(NahidaTable, targetId, KEY_SAMSARA_END) <= now or not NahidaAlive(u) or GetUnitAbilityLevel(u, NahidaR_Debuff_ID) == 0 then
+                    call ClearSamsaraUnit(u)
+                endif
+            endloop
         endmethod
 
         private method UpdatePreservedConsciousness takes real now, real dt returns nothing
@@ -556,6 +640,15 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             call UpdatePreservedConsciousness(now, dt)
             call UpdateSamsara(now)
             call ShrineStep(dt)
+            // 30.11: E — реген HP обоим участникам связи.
+            if eAlly != null and eRegen > 0.0 then
+                if NahidaAlive(c) then
+                    call SetHpCurrent2Quiet(c, c, eRegen*dt)
+                endif
+                if eAlly != c and NahidaAlive(eAlly) then
+                    call SetHpCurrent2Quiet(c, eAlly, eRegen*dt)
+                endif
+            endif
         endmethod
 
         static method NahidaHero_Loop takes nothing returns nothing
@@ -592,8 +685,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             set buffed = CreateGroup()
             set eAlly = null
             set gAlly = null
-            set rTarget = null
-            set rGround = null
+            set rTargets = CreateGroup()
             set shrine = false
             set clock = 3
             set manaClock = 0.0
@@ -1087,6 +1179,9 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             set cooldown = BlzGetUnitAbilityCooldown(c, NahidaW_ID, lvl - 1)
             set dmg = NahidaW_MarkDamageFlat + GetHeroInt(c, true)*(NahidaW_MarkDamageIntBase + NahidaW_MarkDamageIntStep*(lvl - 1))
             set fullLength = BlzGetAbilityRealLevelField(BlzGetUnitAbility(c, NahidaW_ID), ABILITY_RLF_CAST_RANGE, lvl - 1)
+            if GetHeroLevel(c) >= NahidaW_Lv35Level then
+                set fullLength = fullLength + NahidaW_Lv35Range // 01.12: +200; модель/ширина масштабируются ниже
+            endif
             set length = 0.0
             set scale = fullLength/NAHIDA_W_MODEL_LENGTH
             set halfWidth = NAHIDA_W_HALF_WIDTH*scale
@@ -1221,14 +1316,18 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         endif
     endfunction
 
-    // E: связь с союзным героем или иллюзией (не с собой).
+    // E: связь с союзным героем или иллюзией; 01.12 — можно и на себя (связь сама с собой:
+    // бафф/эффекты один раз, реген и лайфстил не удваиваются).
     function NahidaE_Start takes unit hero, unit ally returns boolean
         local NahidaHero h
         local integer lvl
         local integer a
         local NahidaHero previous
         local real now
-        if not NahidaAlive(hero) or not NahidaAlive(ally) or ally == hero or (not IsUnitType(ally, UNIT_TYPE_HERO) and not IsUnitIllusion(ally)) or not IsUnitAlly(ally, GetOwningPlayer(hero)) then
+        if ally == null then
+            set ally = hero
+        endif
+        if not NahidaAlive(hero) or not NahidaAlive(ally) or (ally != hero and not IsUnitType(ally, UNIT_TYPE_HERO) and not IsUnitIllusion(ally)) or not IsUnitAlly(ally, GetOwningPlayer(hero)) then
             return false
         endif
         call Nahida_Register(hero)
@@ -1252,72 +1351,94 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         set now = NahidaNow()
         set h.eAlly = ally
         set h.eBuffGraceUntil = now + 0.12
+        set h.eChargeNext = now // первый заряд сразу
             call MakeSound("war3mapImported\\Hero_Nahida_E1")
             call SetAnimIndex(hero,0.03,5)
         set h.eLifesteal = (NahidaE_LifestealBase + NahidaE_LifestealStep*(lvl - 1))/200.0
+        set h.eRegen = NahidaE_RegenBase + NahidaE_RegenStep*(lvl - 1) // 5/10/15/20/25 HP/сек
         call SaveInteger(NahidaTable, a, NAHIDA_KEY_AKASHA_HERO, h)
         call SaveReal(NahidaTable, a, NAHIDA_KEY_AKASHA_END, now + NahidaE_DurationBase + NahidaE_DurationStep*(lvl - 1)) // 6..10 с
         call BuffUnit01(hero, hero, NAHIDA_E_BUFF_SPELL, "innerfire", 1)
-        call BuffUnit01(ally, ally, NAHIDA_E_BUFF_SPELL, "innerfire", 1)
         set h.eCasterAura = AddSpecialEffectTarget("war3mapImported\\wos_Nahida_LeafAura.mdx", hero, "origin")
-        set h.eAllyAura = AddSpecialEffectTarget("war3mapImported\\wos_Nahida_LeafAura.mdx", ally, "origin")
         set h.eCasterOverhead = AddSpecialEffectTarget("war3mapImported\\wos_NahidaE_Akasha.mdx", hero, "overhead")
-        set h.eAllyOverhead = AddSpecialEffectTarget("war3mapImported\\wos_NahidaE_Akasha.mdx", ally, "overhead")
-        call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Nahida_HealSurge.mdx", ally, "origin"))
         call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Nahida_HealSurge.mdx", hero, "origin"))
+        if ally != hero then
+            call BuffUnit01(ally, ally, NAHIDA_E_BUFF_SPELL, "innerfire", 1)
+            set h.eAllyAura = AddSpecialEffectTarget("war3mapImported\\wos_Nahida_LeafAura.mdx", ally, "origin")
+            set h.eAllyOverhead = AddSpecialEffectTarget("war3mapImported\\wos_NahidaE_Akasha.mdx", ally, "overhead")
+            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Nahida_HealSurge.mdx", ally, "origin"))
+        endif
         call SetUnitAnimationByIndex(hero, 12) // Spell 4-1
         call MakeSound("war3mapImported\\Hero_Nahida_E_Eff")
         return true
     endfunction
 
-    // R: враг во сне — его урон меньше на NahidaR_CutBase + NahidaR_CutStep за уровень.
-    function NahidaR_Start takes unit hero, unit target returns boolean
-        local integer t
-        local integer lvl
-        local NahidaHero h
+    // R: один враг во сне — его урон меньше на NahidaR_CutBase + NahidaR_CutStep за уровень.
+    private function NahidaR_Apply takes unit hero, NahidaHero h, unit target, integer lvl returns nothing
+        local integer t = GetHandleId(target)
         local NahidaHero previous
-        local real duration
-        if target == null or not SpellBool(target) or not IsUnitEnemy(target, GetOwningPlayer(hero)) then
-            return false
-        endif
-        call Nahida_Register(hero)
-        set duration = BuffUnit01(hero, target, NAHIDA_R_DEBUFF_SPELL, "curse", 1)
+        local real duration = BuffUnit01(hero, target, NAHIDA_R_DEBUFF_SPELL, "curse", 1)
         if duration > 0.0 then
-            set t = GetHandleId(target)
-            set lvl = NahidaLevel(hero, NahidaR_ID)
-            set h = NahidaHeroOf(hero)
             set previous = LoadInteger(NahidaTable, t, KEY_SAMSARA_OWNER)
-            if h.rTarget != target then
-                call h.ClearSamsara()
+            if previous != 0 and previous != h then
+                call previous.ClearSamsaraUnit(target)
             endif
             call SaveInteger(NahidaTable, t, KEY_SAMSARA_OWNER, h)
-            if previous != 0 and previous != h then
-                call previous.ClearSamsara()
-            endif
             set duration = RMinBJ(duration, NahidaR_DurationBase + NahidaR_DurationStep*(lvl - 1))
             call SaveReal(NahidaTable, t, KEY_SAMSARA_END, NahidaNow() + duration)
             call SaveReal(NahidaTable, t, KEY_SAMSARA_CUT, NahidaR_CutBase + NahidaR_CutStep*(lvl - 1))
-            call DestroyEffect(h.rGround)
-            set h.rTarget = target
-            set h.rGround = AddSpecialEffectTarget("war3mapImported\\wos_NahidaR_Ground.mdx", target, "origin")
+            if not IsUnitInGroup(target, h.rTargets) then
+                call GroupAddUnit(h.rTargets, target)
+                call SaveEffectHandle(NahidaTable, t, KEY_SAMSARA_FX, AddSpecialEffectTarget("war3mapImported\\wos_NahidaR_Ground.mdx", target, "origin"))
+            endif
         endif
         if NahidaAlive(target) then
             call NahidaDendro(hero, target, NahidaR_ID) // 17.11: R вешает Dendro
         endif
-        call SetAnimIndex(hero,0.03,6)
         call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Nahida_HealSurge.mdx", target, "origin"))
+    endfunction
+
+    // 01.12: с 35 ур. героя R, сотворённая внутри своего храма T, усыпляет всех врагов в NahidaR_ShrineAoe
+    // вокруг цели (вместо прежнего КД x0.6). Новый каст снимает сон прошлых целей этой Нахиды.
+    function NahidaR_Start takes unit hero, unit target returns boolean
+        local integer lvl
+        local NahidaHero h
+        local unit u
+        local real tx
+        local real ty
+        // 02.12: also on invulnerable enemies (Avul) — SpellBool would skip them; objects A18F/A190 allow them.
+        if target == null or not NahidaAlive(target) or not IsUnitEnemy(target, GetOwningPlayer(hero)) then
+            return false
+        endif
+        call Nahida_Register(hero)
+        set lvl = NahidaLevel(hero, NahidaR_ID)
+        set h = NahidaHeroOf(hero)
+        call h.ClearSamsara()
+        set tx = GetUnitX(target)
+        set ty = GetUnitY(target)
+        call NahidaR_Apply(hero, h, target, lvl)
+        if GetHeroLevel(hero) >= NahidaR_ShrineLevel and NahidaInShrine(h, hero) then // 35
+            call DestroyEffect(AddSpecialEffect("war3mapImported\\wos_Nahida_HealSurge.mdx", tx, ty))
+            call GroupEnumUnitsInRange(NahidaR_Scan, tx, ty, NahidaR_ShrineAoe, NoDecor_Cond)
+            loop
+                set u = FirstOfGroup(NahidaR_Scan)
+                exitwhen u == null
+                call GroupRemoveUnit(NahidaR_Scan, u)
+                if u != target and NahidaAlive(u) and IsUnitEnemy(u, GetOwningPlayer(hero)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+                    call NahidaR_Apply(hero, h, u, lvl)
+                endif
+            endloop
+        endif
+        set u = null
+        call SetAnimIndex(hero,0.03,6)
         call SetUnitAnimationByIndex(hero, 9) // Spell 3-1
         call MakeSound("war3mapImported\\Hero_Nahida_R_Eff")
         call MakeSound("war3mapImported\\Hero_Nahida_R1")
         return true
     endfunction
 
-    // CastCheck: множитель множитель КД R действует с 35 ур. внутри своего храма T.
+    // CastCheck: 01.12 — множителя КД у R больше нет (35 ур. в храме теперь даёт АОЕ 450).
     function NahidaR_CooldownMult takes unit hero returns real
-        local NahidaHero h = NahidaHeroOf(hero)
-        if h != 0 and GetHeroLevel(hero) >= NahidaR_ShrineLevel and NahidaInShrine(h, hero) then // 35
-            return NahidaR_ShrineCdMult
-        endif
         return 1.0
     endfunction
 
@@ -1338,26 +1459,14 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         integer phase // 0 храм проявляется, 1 Spell 3-2, 2 Spell 3-3
 
         // Срабатывание храма: Dendro всем врагам внутри (без копирования 35 ур. — и так всем).
+        // 30.11: тот же импульс, что и раз в секунду (ShrinePulse), отсчёт следующего — с этого момента.
         private static method NahidaT_DendroAll takes unit hero returns nothing
             local NahidaHero h = NahidaHeroOf(hero)
-            local group tmp
-            local unit u
-            if h == 0 or not h.shrine or not NahidaAlive(hero) then
+            if h == 0 then
                 return
             endif
-            set tmp = CreateGroup()
-            call GroupEnumUnitsInRange(tmp, h.shrineX, h.shrineY, NahidaT_Aoe, NoDecor_Cond) // 1350
-            loop
-                set u = FirstOfGroup(tmp)
-                exitwhen u == null
-                call GroupRemoveUnit(tmp, u)
-                if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(hero)) and NahidaInShrine(h, u) then
-                    call DamageSource(NahidaT_ID)
-                    call ErzaApplyElement(hero, u, 12, false)
-                endif
-            endloop
-            call DestroyGroup(tmp)
-            set tmp = null
+            set h.pulseClock = NahidaT_PulsePeriod // 1
+            call h.ShrinePulse()
         endmethod
 
         static method NahidaT_Loop takes nothing returns nothing
@@ -1417,6 +1526,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             set h.shrineY = y
             set h.shrineEnd = NahidaNow() + NahidaT_Duration // 10
             set h.manaClock = 0.0
+            set h.pulseClock = NahidaT_CastTime + NahidaT_PulsePeriod // первый импульс — при проявлении (NahidaT_DendroAll)
             set h.shrineFx = EffectSpawn("war3mapImported\\wos_Nahida_LeafShield.mdx", x, y, 0.0, 1.0/NahidaT_CastTime, NahidaT_Aoe/NahidaT_ShrineRadius, 0.0) // Birth 1 с -> 0.75
             call BlzSetSpecialEffectAlpha(h.shrineFx, 0)
             call VisionTimed(GetOwningPlayer(hero), x, y, NahidaT_Aoe + Nahida_VisionExtra, NahidaT_Duration) // 1350 + 400
@@ -1510,7 +1620,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
                 if NahidaAlive(NahidaE_QDst[i]) then
                     call SetHpCurrent2Quiet(NahidaE_QSrc[i], NahidaE_QDst[i], NahidaE_QAmt[i])
                 endif
-                if NahidaAlive(NahidaE_QHealPartner[i]) then
+                if NahidaE_QHealPartner[i] != NahidaE_QDst[i] and NahidaAlive(NahidaE_QHealPartner[i]) then
                     call SetHpCurrent2Quiet(NahidaE_QSrc[i], NahidaE_QHealPartner[i], NahidaE_QAmt[i])
                 endif
             endif
@@ -1585,7 +1695,9 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
         if spellHit then
             call NahidaE_QueueHeal(source, link.c, link.eAlly, RMinBJ(applied, GetWidgetLife(target))*link.eLifesteal)
         endif
-        if source == link.eAlly and applied > NahidaE_DendroThreshold then
+        // 06.12: удар союзника тратит заряд (бафф 1 с) и вешает Dendro
+        if source == link.eAlly and GetUnitAbilityLevel(source, NahidaE_ChargeBuff_ID) > 0 and IsUnitEnemy(target, GetOwningPlayer(link.c)) then
+            call UnitRemoveAbility(source, NahidaE_ChargeBuff_ID)
             call NahidaDendro(link.c, target, NahidaE_ID)
         endif
     endfunction

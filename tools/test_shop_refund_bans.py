@@ -53,6 +53,7 @@ class RefundWindow(unittest.TestCase):
                      self.gold[p] + (amount if credit else -amount)))
         # The shared UI fixture suppresses purchase marks; these tests execute the real one.
         g['ShopMarkFullRefund'] = lambda *args: self.vm.run('ShopMarkFullRefund', args)
+        __import__('test_dummy_fixture').install(g)
 
     def mark(self, kind=1, paid=1000):
         self.vm.run('ShopMarkFullRefund', (self.hero, kind, paid))

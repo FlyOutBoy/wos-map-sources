@@ -1,324 +1,962 @@
 {
  "imports": [
   {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_E.blp",
-   "bytes": 2914,
-   "sha256": "7ced6c90a5c7518ed71b9e2ed11fd6adea55e79027bdd68d5bd0b941f4242191"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_F.blp",
-   "bytes": 2275,
-   "sha256": "3bbd05fa3ff4ef54620839f0863b1b981fb0c892e9f17377e163d1f106b6d319"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_G.blp",
-   "bytes": 6300,
-   "sha256": "a080b9bc9a32b5d5c387d4b76e958463011414c894891034dd1b4a85eb9c97cd"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_Icon.blp",
-   "bytes": 10514,
-   "sha256": "4ad7257ae9dc4d7598e1b4a432dd83cc6308956188862b77427bca2c398efcba"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_Q.blp",
-   "bytes": 3088,
-   "sha256": "81054f692928b02542659312f8af2f6aa0accbf11e19b3cdf8105d28a71f2909"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_R.blp",
-   "bytes": 3074,
-   "sha256": "e91f35258bb9d8d7dff20cb753cd060e96b1a0063de597464f460814897c7866"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_T.blp",
-   "bytes": 3250,
-   "sha256": "62f67e8ba6259c878b358bc5ecd5bbf7cb602e7f792612a3f37a3678d52e6aec"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_TT.blp",
-   "bytes": 3245,
-   "sha256": "9d67925ddc9b95f04dfd1a490d002800975867325592ce99733439a9a618bcc0"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_W.blp",
-   "bytes": 2795,
-   "sha256": "32bc4a3a5c95041336f4ba411ebafd1e43dfc880efe6e3f88c1dbffd4551d21a"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNRicardo_Bleed.blp",
-   "bytes": 5325,
-   "sha256": "59dd1f9fa089dd510a5e40d002aacdf41a580ee18bd91aab09d224a6b045fe83"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNRicardo_Tattoo.blp",
-   "bytes": 7457,
-   "sha256": "0a8eb9ffab42dc3a688b01a5e9beaebb79d39461b1584cdaeb8237a6213c9eb9"
-  },
-  {
-   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNRicardo_Vendetta.blp",
-   "bytes": 6633,
-   "sha256": "f2123a05f6a529de2053c89a84a77939d57ac15ff8c6847781a359ff0e143365"
-  },
-  {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_E.blp",
    "bytes": 5466,
-   "sha256": "afb720fe51c26cebe0be6df6c93bd54ff3070815e0a99fbfd6775619488a3035"
+   "sha256": "afb720fe51c26cebe0be6df6c93bd54ff3070815e0a99fbfd6775619488a3035",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_F.blp",
    "bytes": 4280,
-   "sha256": "f3dba61758bdb5491af5e70edde89737dc4a8632fd727042c3e2ab6eda9c33c3"
+   "sha256": "f3dba61758bdb5491af5e70edde89737dc4a8632fd727042c3e2ab6eda9c33c3",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_G.blp",
    "bytes": 4332,
-   "sha256": "8efe5fe0f83506738af0bde6befc89652ad8342bcc36c295d4009f42fbd4f96c"
+   "sha256": "8efe5fe0f83506738af0bde6befc89652ad8342bcc36c295d4009f42fbd4f96c",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Icon.blp",
-   "bytes": 114690,
-   "sha256": "43bb5a6fa33bb43f8fe49f87af4feffcd8f33bda325dad1c5c7435e3b779e570"
+   "bytes": 77790,
+   "sha256": "da6bc7002d97cb884ac44ce91c40c1061f85c0d0f46cc6424921e2f54d39b15a",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Q.blp",
    "bytes": 5737,
-   "sha256": "8d9eb5038d0332cb1e9da4a98582493ee6fc9dad56e713ba20842026db62ac1f"
+   "sha256": "8d9eb5038d0332cb1e9da4a98582493ee6fc9dad56e713ba20842026db62ac1f",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_R.blp",
    "bytes": 5612,
-   "sha256": "be04ebbbc1ffc7eed34ee339835d7812a4596dd1dd19b242063df1a73eedd0f5"
+   "sha256": "be04ebbbc1ffc7eed34ee339835d7812a4596dd1dd19b242063df1a73eedd0f5",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_T.blp",
    "bytes": 5768,
-   "sha256": "b01f1aff54177c87455a7fb872f6f302dbb32d709db14ec3dcb0e75d5e8cf244"
+   "sha256": "b01f1aff54177c87455a7fb872f6f302dbb32d709db14ec3dcb0e75d5e8cf244",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_TT.blp",
    "bytes": 5942,
-   "sha256": "fcf732624d23acccef4c9e4c387d672ef55a1f818592a4b133149ec578d7d703"
+   "sha256": "fcf732624d23acccef4c9e4c387d672ef55a1f818592a4b133149ec578d7d703",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_W.blp",
    "bytes": 5278,
-   "sha256": "392e02b31e8e78b9a76fa54c37ee536790444fcfbc52adf131f1fe63ec796432"
+   "sha256": "392e02b31e8e78b9a76fa54c37ee536790444fcfbc52adf131f1fe63ec796432",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Bleed.blp",
-   "bytes": 6146,
-   "sha256": "c69dbf7995863b01eb609a46216bace50c7442eafad4d4d3360f5e5c1ed7a8d1"
+   "bytes": 4736,
+   "sha256": "3ecd4991986f8d7ab3dbef80ed5d921fbc70e53a136cd7987f4f558c815edbbf",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Tattoo.blp",
-   "bytes": 8911,
-   "sha256": "3b90a386c501eecd79fd4a2515b260950154b05d1b4d5ce8304ec587a3e95d2c"
+   "bytes": 6677,
+   "sha256": "1ce04b633c7a3a180b8b2ceaa741ab78a84108fa1b154a88ea48be4335b43144",
+   "optimized": 1
   },
   {
    "path": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta.blp",
-   "bytes": 8114,
-   "sha256": "db1d43d4b8b4dc566a560a1d69cea5a40ee9bf0739c8d81facddf177efc3d469"
+   "bytes": 6079,
+   "sha256": "66dedeec5b8ccc70f49df9ce36b38a4c3e6bb8ace39ce37e265741eaa070d644",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_E.blp",
+   "bytes": 2914,
+   "sha256": "7ced6c90a5c7518ed71b9e2ed11fd6adea55e79027bdd68d5bd0b941f4242191",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_F.blp",
+   "bytes": 2275,
+   "sha256": "3bbd05fa3ff4ef54620839f0863b1b981fb0c892e9f17377e163d1f106b6d319",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_G.blp",
+   "bytes": 6300,
+   "sha256": "a080b9bc9a32b5d5c387d4b76e958463011414c894891034dd1b4a85eb9c97cd",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_Icon.blp",
+   "bytes": 7701,
+   "sha256": "c4b00cc4cf3d0ce9eac907d00e8e72b4a281b68783effbbfb1f09cdb55017d85",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_Q.blp",
+   "bytes": 3088,
+   "sha256": "81054f692928b02542659312f8af2f6aa0accbf11e19b3cdf8105d28a71f2909",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_R.blp",
+   "bytes": 3074,
+   "sha256": "e91f35258bb9d8d7dff20cb753cd060e96b1a0063de597464f460814897c7866",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_T.blp",
+   "bytes": 3250,
+   "sha256": "62f67e8ba6259c878b358bc5ecd5bbf7cb602e7f792612a3f37a3678d52e6aec",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_TT.blp",
+   "bytes": 3245,
+   "sha256": "9d67925ddc9b95f04dfd1a490d002800975867325592ce99733439a9a618bcc0",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Ricardo_W.blp",
+   "bytes": 2795,
+   "sha256": "32bc4a3a5c95041336f4ba411ebafd1e43dfc880efe6e3f88c1dbffd4551d21a",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNRicardo_Bleed.blp",
+   "bytes": 4128,
+   "sha256": "2daf02025b345131a702663d88d368d5be193fa8be18f57db71cc6265bc6a46a",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNRicardo_Tattoo.blp",
+   "bytes": 5478,
+   "sha256": "b372a3202017e0399b66a2c9677fb89f3860c5a82a1398e22202dda68df15370",
+   "optimized": 1
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNRicardo_Vendetta.blp",
+   "bytes": 4906,
+   "sha256": "66820d4f64c735fcba3e4501722b55b0580be556026f6636e6adf7c3186d0080",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Death.mp3",
    "bytes": 42674,
-   "sha256": "6a21ee7bf46aa0e666d6e1cb9dc64610a53a1ceee306a42938abe8816ab399be"
+   "sha256": "d833ac344e9d5fb9d3ba61c1ffdb9d1cd6cfc56534936bf5bcf148d92e948dd0",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_E1.mp3",
    "bytes": 19687,
-   "sha256": "21968be0bad250a3c5bcc8ffc61068c883a8df28e2703a89cdd8a4558206bd4a"
+   "sha256": "43d72d25a243e3f0e0ac9c496cb3fb9c44c81bd380df1af9ed1179e1648c57d2",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_E2.mp3",
    "bytes": 15925,
-   "sha256": "08ff0a71677392692684b612c48a74d6949caa0f8f74db9d398002da454e2868"
+   "sha256": "9ac9a813d778ec3906e46e888bbdca5632e3ae71a14a61ac01df71c110279c68",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_E3.mp3",
    "bytes": 23448,
-   "sha256": "b2178fb4ca8e38fa67227960ef7b09063cebd779ee0b70575cce9ac06f363d8b"
+   "sha256": "8977f0361ea9c8833b9cf95f5d9214f45ded401d9147bcc6066beb9dc742a371",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_E4.mp3",
    "bytes": 19269,
-   "sha256": "4964726f05a55d4a32b570e7f1579889482b1f5f52604f8c5cde7b001d8ed281"
+   "sha256": "61741500b63be64aaac2f60091576557a42f47a63d732240c6c8d7f18db11f32",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_E5.mp3",
    "bytes": 29718,
-   "sha256": "c5533d1198592d5b9638c49bc8f869183f6c7e10b4626c68acee155bbbf51ba0"
+   "sha256": "7d3de31ac4a25356181cfa11717fa6db3a68fd7a0804a25c9f8fa27e6d3be71e",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\Hero_Ricardo_F1.mp3",
+   "bytes": 8820,
+   "sha256": "af6f35fd67641a19d25aae054c7257ecb10031148609cfaf01fe72e2fa9470a9",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_G1.mp3",
    "bytes": 31390,
-   "sha256": "c2db1e8337387ae75322bfdf857d2eba9908640fdd191b47aa03100cc601d859"
+   "sha256": "0caae6f018e21e6ee7f1962d40cfe35a35151ef3d1e42de71ff293bdfff64a3b",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_G2.mp3",
    "bytes": 24702,
-   "sha256": "43046ec1fa3b98cd19ad29cd24024375b1b2379806084287d100b2e2e962c106"
+   "sha256": "5d3ff585edeb73385ef69a1f4c6812fdb187e5b1b0d8f147da22d44b54e4bd6b",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_G3.mp3",
    "bytes": 33061,
-   "sha256": "60ee47bbaa03a7127e78b9c522a3639a4ed9c14d89faa471cd41f3a42f34dad3"
+   "sha256": "af3a17a0e398b20eac7cdee83808f262f5f861b2ab748a86b5063ffb75518001",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\Hero_Ricardo_G4.mp3",
+   "bytes": 38495,
+   "sha256": "805786a873d05ec985bc944b6ad2037e9d7ec3fa106f928354559fa43a84fad1",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Music1.mp3",
-   "bytes": 854770,
-   "sha256": "618dd81aa7bc55e635047fb6149a8db89f602242aed9fe39b55c45a8c74f3607"
+   "bytes": 601382,
+   "sha256": "011a9828478720aae06db24d422867e811a62f39e565d3d04fd5a79765a8263d",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Pick1.mp3",
-   "bytes": 144238,
-   "sha256": "fe0674f00d71508855fab822ff502495b99cf2547d122b237f67d44173971940"
+   "bytes": 32643,
+   "sha256": "02cf42783759230edb195fdf494a5e5f99ef81e740d8462d400593f22f871765",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Pick2.mp3",
-   "bytes": 113727,
-   "sha256": "0eb2ae4788bffc23ff61de8085d14c3bee913026a19c6c9a248bb401d985cd6d"
+   "bytes": 30554,
+   "sha256": "6eee1f60a4880c1fe899bc5b0f47438ad69e2de79ad1061d1063be67e824782e",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Pick3.mp3",
-   "bytes": 43928,
-   "sha256": "feda8c2be13a195934744e00dd82a0c1515205ce19b6679f0231b1df5a32dee9"
+   "bytes": 25956,
+   "sha256": "d45f3c9e73509bb5398b1bae596764255aa485c9b3059c9b59e3e59a3981376c",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Pick4.mp3",
-   "bytes": 64826,
-   "sha256": "0fd0df17e3956ad6fedb2634c63e5ff59b55cb8e7dbdcbd456bcfb935d44d155"
+   "bytes": 23448,
+   "sha256": "cf9a38e7dc6ec9f9e5df68ca2e5ce0795c291380c70a63fbb8c657bbd992258a",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Pick5.mp3",
-   "bytes": 56049,
-   "sha256": "617f3796d0b451523ba5b59f7366cec4bbee415450ee2f610c4c2f81804f079c"
+   "bytes": 20523,
+   "sha256": "95d54b5db51bcfa7a422127ed079da3656c241038bdad967cc51871029140cd5",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Q1.mp3",
    "bytes": 25120,
-   "sha256": "ac09497c076f0131fd59f197b7989c606458d22a8c72f2489659fa3c2f8b37a9"
+   "sha256": "dbcf64eae7609121a5f3cb13aaa671f918e3beaf6273c308294333177f5a03d2",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Q2.mp3",
    "bytes": 15925,
-   "sha256": "b93895f598490606f6486efcd999489a40bcfc75e55be85250aecfb4c63ea341"
+   "sha256": "6197b667dda72c1801db08c4fac4c93a6947f21a7957bbf06c5ef1b25ea4bf90",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Q3.mp3",
    "bytes": 18015,
-   "sha256": "efd87255ed9d02d981670f269e82831e0fc3dfcfe0a945a36778970871e9dae5"
+   "sha256": "a8878deb25aee7441aa53c4b616ab06d245128b87584680e304975e08e58c0d4",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_Q4.mp3",
    "bytes": 28046,
-   "sha256": "c56f0086d294be813b2480cbd1e0f960e6f5330a5ae6bf52925fee74d3fbd5bc"
+   "sha256": "e2f9b40d50d4019e4b1966d06d2d18b336b4e23cdacce14fdab1a8a0863fdbc5",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_R1.mp3",
-   "bytes": 55631,
-   "sha256": "9abdff10da1e9d2f1301a1488ea21fe73344c25303aacdfae5ca62db7e842c86"
+   "bytes": 15507,
+   "sha256": "a5819eb374bda5c9192f2ee8579da4eca2fa225af40b0e8498963492470295b2",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_R2.mp3",
    "bytes": 27210,
-   "sha256": "0c8e6e499b4fee5701193a136c1e61b4296162f4388262fc19a406cea2a0f9c5"
+   "sha256": "df56b540b2922fdba9f7e965fa7b6f3fad105bb8e0d3503b0f69a4bd97bf6087",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_R3.mp3",
    "bytes": 25120,
-   "sha256": "18b75f516faa40d9731c32030af1f6f254fab5bff0f2fed6ea52e50b28531213"
+   "sha256": "6fb420b09816a42754bb25b9e9813894eeff1773d6d78686c4f3bfd07d465d4a",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_R4.mp3",
    "bytes": 32225,
-   "sha256": "412744da80c0452a13fd21e327d5b4a7b557ce9333775049de5ecd739683e7a1"
+   "sha256": "ac6c33305fd211f0dfd26e25d376739ba6d5ff552e8665941c89ea9e9650c48c",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\Hero_Ricardo_R5.mp3",
+   "bytes": 14671,
+   "sha256": "4849d89580e89b60b7141a2c08f1d6f19e498ed5b609262beea5d7e43aebbb36",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\Hero_Ricardo_R6.mp3",
+   "bytes": 15507,
+   "sha256": "971743919da8d0ba9c565fd86952c970ba466679d892fdcd7729baa589c3bda6",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_T1.mp3",
    "bytes": 18015,
-   "sha256": "f2379391834164421dce376e5e89b0ea789d19592d5c7674a719cc1c321cad5d"
+   "sha256": "f99a41435f1936e6318d7c146a602ce4287e1c262eadb4ba4d8ad73a1dd935da",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_T2.mp3",
    "bytes": 31807,
-   "sha256": "e3900d949623b9fd92af37573858795ff54b463e93b33749ffa49885904ffd90"
+   "sha256": "89eada2c755ce620c47a7229fd1a2ca6c0602e05e009e065952aef5eb6f57e36",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_T3.mp3",
-   "bytes": 29300,
-   "sha256": "8110ffa5b1fc529d3f892e1df1c43d62aadd6207a021365aec373c6e16f4a883"
+   "path": "war3mapImported\\Hero_Ricardo_T2_1.mp3",
+   "bytes": 11327,
+   "sha256": "e952bcc1dbba2de41c923ae1e7045488f1bd52d30ee92926256f3c9de0305e29",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT1.mp3",
-   "bytes": 42674,
-   "sha256": "6a21ee7bf46aa0e666d6e1cb9dc64610a53a1ceee306a42938abe8816ab399be"
+   "path": "war3mapImported\\Hero_Ricardo_T2_10.mp3",
+   "bytes": 18433,
+   "sha256": "aef9324aff226c19996ba39bf717b60888f30fc66cb9ab3d95e1e4185b26aa57",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT2.mp3",
-   "bytes": 31807,
-   "sha256": "ebd55168fc90f1a4110a79e2f9138cafdb644773424f7a344d874e82f31456a9"
+   "path": "war3mapImported\\Hero_Ricardo_T2_2.mp3",
+   "bytes": 11745,
+   "sha256": "f9c2b44dd4656d97cbc502394636c35cffe72c2b4f97a919e4931f96097fb1d8",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT3.mp3",
-   "bytes": 24702,
-   "sha256": "0730c63f7653a0c0400ebadfde87681b676737dc833ec5613c0ddaa2f56dac90"
+   "path": "war3mapImported\\Hero_Ricardo_T2_3.mp3",
+   "bytes": 25120,
+   "sha256": "386d543eb1383c080bdf9b8916e3f04323e8263e281c39bfb39ca7eae901fa62",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT4.mp3",
+   "path": "war3mapImported\\Hero_Ricardo_T2_4.mp3",
    "bytes": 43510,
-   "sha256": "150e5289ead19494d3aedd0a9a9aac0ed918dc725b8e255ef443f9deb55d0283"
+   "sha256": "1f3aaa12b418a8cc4dbf6d385adf608d77e1fa3b307aace3b2b8c374036e8633",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT5.mp3",
+   "path": "war3mapImported\\Hero_Ricardo_T2_5.mp3",
    "bytes": 24284,
-   "sha256": "0bd0150dd379cb881bc9d8170cadfbcd958d6403d58b824e0ee1bc706a769be7"
+   "sha256": "558ac9bddb1d2a36fa0690c030c3b276fe981101ebb2265cb70210eec70711fe",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT6.mp3",
-   "bytes": 33897,
-   "sha256": "e0f69049fd34111e9e595055420d38681146756328422c02bf09a9bf679e93dc"
+   "path": "war3mapImported\\Hero_Ricardo_T2_6.mp3",
+   "bytes": 35569,
+   "sha256": "94211185ec1b31954e7c2a7a167c189e5b10af8c023f8d56e472fa3b2adfcf44",
+   "optimized": 1
   },
   {
-   "path": "war3mapImported\\Hero_Ricardo_TT7.mp3",
+   "path": "war3mapImported\\Hero_Ricardo_T2_7.mp3",
    "bytes": 47272,
-   "sha256": "e04f9931d8b17be1dcca4493e58ad0b7b3c373af90691f2ee950e2db253bd5d3"
+   "sha256": "9847260c42d935407aa529facdad0e4953c1b151899701c25240e7163a0c1492",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\Hero_Ricardo_T2_9.mp3",
+   "bytes": 27628,
+   "sha256": "ffa2dbef6e1ad0662b4b7d2e57fff42e2374b4219719cbf7a2664fa6786606d5",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_W1.mp3",
    "bytes": 24702,
-   "sha256": "42a3fb5e55669ce9f20f7e77e1ac2db484b3b0f74024537db2b3cbfa8b115c6f"
+   "sha256": "a23b2811473b5105e1334afaff6f5da5df9ec4cec87a28bcc9f98bbe864e0df3",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_W2.mp3",
    "bytes": 19269,
-   "sha256": "23359a21ba15c61da1ac6df05e69165c3ec6e98bed668ec89e45c3cfab0437d8"
+   "sha256": "092f99933079803b66d9f227ae47c6627321f74889e1d029e3ab21034cca52a3",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_W3.mp3",
    "bytes": 15507,
-   "sha256": "c89d1996843c05cc886ad7af28d57c02b6c3d2387ba3beda8700719f376cb8dd"
+   "sha256": "cd0d6da13b2c4ede1e8029061b6d08d6857558e5e4e458755c6e436ff9bbd26d",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\Hero_Ricardo_W4.mp3",
    "bytes": 29718,
-   "sha256": "31d14d83798a117f0b4fc85e693abde3a82fa99f977a1d5171c26782589e6c95"
+   "sha256": "8baad5c9cfd1d5d63d29774b3ae1a1877790e3e850fb27aa9ac51788d375c764",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_0718.mdx",
+   "bytes": 11575,
+   "sha256": "60631ad2a9ce24d802c0ef9fa83c9a2940d5165a93e9c1b9c2b286ff8c6695a5",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_1baise_4p1.mdx",
+   "bytes": 2847,
+   "sha256": "0dd8fb3ddaf9296c6aa3f4380de5f49f3c84f7ac70d2f34f0b6e915bebddeb21",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_1baozha_92.mdx",
+   "bytes": 10604,
+   "sha256": "ce350529e53a226e19e890c3448939760ecea75d8c207680bf403735f6ba2ff4",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Currency_Naruto_1.blp",
+   "bytes": 51379,
+   "sha256": "7f1de7e648b70bb684cae53578cddd09072ad47d8fb3e94854323fb34bbf6b66",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Currency_Smoke_3.blp",
+   "bytes": 32090,
+   "sha256": "a5d7b7483037e63c57f4ac5637721eaa3c497cb81f8301124703bb4ccd0f93c8",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Frame_Glow_5.blp",
+   "bytes": 41303,
+   "sha256": "c7916ac96f7f49c8b0fad6d43d353b59bea91c6b192f5d9ddacd8d36b5912c6d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Frame_Ring_11.blp",
+   "bytes": 76250,
+   "sha256": "dfcb1090e3d5e71caa90229a3a4dd3c04321b18d25e0e0719f7513cb00f1c715",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Frame_Ring_6_2.blp",
+   "bytes": 34988,
+   "sha256": "900a80e4c4cf3e8f3937769b1f2eb3a2b25e3c6dbb9dcefe3b5466c64ce2a95c",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Frame_Ring_7_2.blp",
+   "bytes": 19080,
+   "sha256": "ba4dd32c1b3f3d38659bfc218ffe70057f8bb4c0a52d52dfb3bf91247b7af997",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_black_and_purple_energy_impact_BY_Wood_Effect_Texture_Sequence_Fire_9_8x8.blp",
+   "bytes": 29624,
+   "sha256": "e0c04ef2440e0880aa4aba9901bb8bdb232fce7958afcbe0777e387bf5142b23",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_KOF_Sequence_Hit_1_4x4.blp",
+   "bytes": 137571,
+   "sha256": "f6878baff4232f4801a76d7e1f40459a5e4c76b906bd5cb3761f00e7ec87de90",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_KOF_Sequence_Hit_2_4x4.blp",
+   "bytes": 114491,
+   "sha256": "8c6977c72b3b534fc5185e73ee8d888d48a69652aea69cbe65161d4ccdb51c55",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_KOF_Sequence_Hit_3_4x4.blp",
+   "bytes": 48508,
+   "sha256": "aa9329aafef8f640847cfc622cde66879da09b1e1cca44553f8db6d9b0ee33a7",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Frame_Glow_7.blp",
+   "bytes": 60343,
+   "sha256": "c63b1cef94f12f13aea0013221dce33f3d11219d835d9f512829ae06150c5b24",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Integration_Lightning_2.blp",
+   "bytes": 62813,
+   "sha256": "ed863685a4847bb01b063771f957ab12ea6d2af3dbd637850e4d6c37987e9bc5",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Sequence_Fire_10_4x4_2.blp",
+   "bytes": 69453,
+   "sha256": "50df4f4ed1291eb4dc1ee18343aee3cbda685e8157dff09c9b183f133828284f",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Sequence_Fire_4_4x4_2.blp",
+   "bytes": 68110,
+   "sha256": "5e18e5ed848e6d7e015cb556efa91b6c9865afd2c2ccb63d678f46e275bb42b0",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Sequence_Fire_5_4x4_2.blp",
+   "bytes": 54112,
+   "sha256": "bf92e3c9bf28fa3d83039f36b29572f7636a88ada480e40317aea1c1dcd4747c",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Sequence_Fire_6_8x4.blp",
+   "bytes": 148891,
+   "sha256": "59c95c3911d2c1272f23ce112c94d6e82b5e0211034fb5613f3965d1801a1c9c",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Sequence_Fire_8_4x4_2.blp",
+   "bytes": 73736,
+   "sha256": "54c8e44f84897df1998c1594047c0e21ddf1fcdae8149e3bfd6be3c5bb92fd63",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Unusual_Amtas_2_4x2.blp",
+   "bytes": 34348,
+   "sha256": "38eded0fdcd36260b1c90ef8c88c069a35c4d01566f6e32fb46877c3239effb2",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Unusual_Kof_Integration_Glow_1.blp",
+   "bytes": 69714,
+   "sha256": "1802de6cf927c8f7c0aa0faf51259876b9f13e1e388598b9ba84b3916da6f7ed",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Unusual_Kof_Sequence_Fire_1_4x4_2.blp",
+   "bytes": 83798,
+   "sha256": "314078f9c28906e54f3579b882e2c4483f93310ec635c5dec7add19f4f896d2d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_BY_Wood_Effect_Texture_Unusual_Kof_Sequence_Fire_2_4x4_2.blp",
+   "bytes": 63657,
+   "sha256": "28f08382a651d4ac2a4f7783e68bbb8f293271a7496547646c24de53abb0cb10",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_EnergyBurstb.mdx",
+   "bytes": 7982,
+   "sha256": "42f78d6646fbdac21583f58fab372f16abf03745460acea218fe741309d7e870",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_FateT8.mdx",
+   "bytes": 111856,
+   "sha256": "dd559fbe05d14a3227bafa89da0434d4e6fcd2b991938f9905965f534895cca2",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_FBT-dilie2big_2.mdx",
+   "bytes": 6207,
+   "sha256": "18838b0134e9adb1bcb440d6cd805fc313f58de0ae99ad4c9ffbb5a1434b12be",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_File00001666.mdx",
+   "bytes": 16144,
+   "sha256": "3aa5d4f2ac9e7d2bd17fb25918019c1a903797b3fc1183fb750b7af52fcce421",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Flare1_tail.blp",
+   "bytes": 24264,
+   "sha256": "7fae3b14569dff6add375de7637921e8e4d4f33b685f7e652d0c09810f65fecf",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_kamni_lite.mdx",
+   "bytes": 182337,
+   "sha256": "fed990f251105944346548d180ab64bbe9ba14acb9b23465a7276262b45a4fc7",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH-1371373923.blp",
+   "bytes": 31844,
+   "sha256": "e2cb0d4d7ad9a330f5d70cf5eb74a6b8af11a6982483fdbfd6810adb2c44b546",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH-17096934.blp",
+   "bytes": 22182,
+   "sha256": "8b8a0d1bb2094d06b38a6a2be0e12fb5be85157c72373b0ae86dfd293c39a6c3",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH-2121607617.blp",
+   "bytes": 49973,
+   "sha256": "78f41330e56563403302dec9daab43dc9760adbf0cc8cd56633abcf90fadfae8",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH-505637794.blp",
+   "bytes": 10254,
+   "sha256": "fc2e4b6f93c5ac04caf5d5486588e613a7a76dab5391de7e18ec05492e797c58",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH1228766602.blp",
+   "bytes": 21395,
+   "sha256": "8eec4685f170a7c6eb97e166be3816cf0dfc21abc5bf024c8a56b3cde5bad38e",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH138541674.blp",
+   "bytes": 7595,
+   "sha256": "039b3aacd9b3bf372baf3dfeba1c6987dda6ca24aa857228ae358e306028d3b9",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH1706660461.blp",
+   "bytes": 18315,
+   "sha256": "866aa844c76265768d5426998eaebd93003f5dd099a303318d149a34bd4b3c8e",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH1833233992.blp",
+   "bytes": 11210,
+   "sha256": "4b00c4e5d3ca0a61e7fa93ce3c1a2acbebee510cf877610c4f3ce1628fefec0a",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH2104780701.blp",
+   "bytes": 15192,
+   "sha256": "8af66771d03d7819619ac02e1faef4ccc5128f9aebf65f07385b5a2849e6b60d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH376656971.blp",
+   "bytes": 23169,
+   "sha256": "3c3e02b8b1cdf5d6f18de99d5b4cd76e814c1a2787ccb6aa5ffffa2107d8f2e7",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_MH919839888.blp",
+   "bytes": 13350,
+   "sha256": "7c20f32f7d3c7716dc2b890e50df3bd60ba6a2183bc2fb1991fb84add5e47503",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_mirrorzi_effect_ansekuosanbo.mdx",
+   "bytes": 14978,
+   "sha256": "3e07188e987127b2100e71c6cb8226209aa7638fc096486999c2e1437cb47135",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_mirrorzi_effect_ansekuosanbo01.blp",
+   "bytes": 27638,
+   "sha256": "1282cbed0f45c79cd92e4fc5ec607a93832ae978f8d30670e9c70a61aa784d6d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_mirrorzi_effect_ansekuosanbo02.blp",
+   "bytes": 38111,
+   "sha256": "53c111d2d3c0b280bee1408781d13e142063340e32c5a8d10389dc53c6175854",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_mirrorzi_effect_ansekuosanbo03.blp",
+   "bytes": 86837,
+   "sha256": "cb1958a33b39fe023d17ae38f52d2c0c0b379eeb3ce1554514424069bdc277ca",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_mirrorzi_effect_ansekuosanbo04.blp",
+   "bytes": 22552,
+   "sha256": "5f092644e81c8df32e7fadd26a4bcbcca3bbbb28018e832af849f1c6791670ae",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\wos_Ricardo.mdx",
-   "bytes": 2431477,
-   "sha256": "157b024d24cd4d349da31d641bd976aa1b833199c88343502da5ecb55e17c981"
+   "bytes": 1803810,
+   "sha256": "37f8e72333d90ed43b561873962b36e6a4406b8ecbb60651fd5ba354ac8b79c8",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Ricardo_Charge.mdx",
+   "bytes": 236557,
+   "sha256": "f6ce38ad3cc74ca84b1702b0145f2aae9e890ac76fef12cbf91c845678a775db",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Ricardo_Charge60.mdx",
+   "bytes": 236557,
+   "sha256": "9cd2b98d06f680690cf8239a89a3f0665a3dd23e5ea59d147d04eaa0ad559b42",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\wos_Ricardo_Detail.blp",
    "bytes": 428155,
-   "sha256": "f38ccfb7ce6510c458839f64f273e68d0b5b07e1d3487c638f1384950e57c2f1"
+   "sha256": "f38ccfb7ce6510c458839f64f273e68d0b5b07e1d3487c638f1384950e57c2f1",
+   "optimized": 1
   },
   {
    "path": "war3mapImported\\wos_Ricardo_Gear.blp",
    "bytes": 436509,
-   "sha256": "9d5ccd1dfd92aa2b503c74438932ad331fe8406d69d9ea27fd31e7f5d3034aa6"
+   "sha256": "9d5ccd1dfd92aa2b503c74438932ad331fe8406d69d9ea27fd31e7f5d3034aa6",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Ricardo_port.blp",
+   "bytes": 347186,
+   "sha256": "bee037e1c638726ad53b5f2fe1c360a3603d5684ff0061ceb13fe6ef84997e41",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Ricardo_Portrait.mdx",
+   "bytes": 1284,
+   "sha256": "1db2cd80c5a5cae9af594a7e853330daa9c3d0907b7019d458794e6787ebde21",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Ricardo_T1.mdx",
+   "bytes": 186637,
+   "sha256": "c2d73b7b61314ac478c09bbfbea13362b10d24b886117a4ad4a4c5f01c24230d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_Ricardo_T1_Lite.blp",
+   "bytes": 6641,
+   "sha256": "0db967df792c4c4cdf66a29f79279fd872c4a5f841920b5c767a11fcb236c5ad",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_BackDash.mdx",
+   "bytes": 9770,
+   "sha256": "13baee361704a9880ebde35412bcb42f4c66983e39ecf4170b8d84cd457b0077",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_CrystalBurst.mdx",
+   "bytes": 89368,
+   "sha256": "9d3f9f51b5be3efbfd1bf4a7728201d4d6efaa9df396e0332438ac2bde1aa241",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_DivePillars.mdx",
+   "bytes": 58582,
+   "sha256": "155cdebcd20a589d842269076d650fa49cae5eb2e7ebc7b68e9b8e5f13b849c5",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_Fracture.blp",
+   "bytes": 23801,
+   "sha256": "e7e1605982fd60db7ac25a636266900f057486df6cde2b5600dc60221bcd2611",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_Glow.blp",
+   "bytes": 9676,
+   "sha256": "70917b1259f1f5ea67aa7f4335af4ae748a6f0ffd19663e42e2a4c4bc74792d4",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_Gold.blp",
+   "bytes": 7235,
+   "sha256": "d4910247e27205d2a2e11edc0682e861736d416f1cfb21c283af8dda71ee5cb0",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_GoldGlow.blp",
+   "bytes": 11642,
+   "sha256": "399f67a2efb128faf1ecd5dab3a5fe4b37d68d7d1b7ba69545b22c80020597c0",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_GoldImpact.mdx",
+   "bytes": 41382,
+   "sha256": "2a47ee52d5dc85c8319cd25c67be90dca709d1a86e4b108b79389b8c3e8a3ecb",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_GroundFlash.mdx",
+   "bytes": 49768,
+   "sha256": "35f7109ffe0d7fb1dd28d5564a5776eaeafb64dc0c2b8c70e97a5f591bfc2ae3",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_GroundSlam.mdx",
+   "bytes": 19844,
+   "sha256": "b6c63679f2566adc4552fa9ede2d9f46350b6677728e56df1acb6a6a11fd612d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_HairCharge.mdx",
+   "bytes": 17231,
+   "sha256": "c45ccbcf1fec53dbc42190938f8f0d7013c5eb4458ba6670e2946e70623d9e08",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_LightningRadial.mdx",
+   "bytes": 76344,
+   "sha256": "54805cfe0d052f6f62c30de5c182ef814590d17628a0656061a60247723ac9c8",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_PunchSweep.mdx",
+   "bytes": 24198,
+   "sha256": "f26ba0142e82f878a60235434064d655df248110d29e98f306bccb57c4c7f53d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_SkyBolt.mdx",
+   "bytes": 28282,
+   "sha256": "7de140f22da7d16ea253a1ac00fe5989fc1ceeea06fea7558d08662cf3a97e06",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_Smoke.blp",
+   "bytes": 9214,
+   "sha256": "95064ce9dc646e6c0e61834397d52832cbdf16edd845a199da70a74d41d9fe28",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_Stone.blp",
+   "bytes": 5536,
+   "sha256": "2d963d76d091b054469a31a646c27377cae2e4ded7c39967c1fc7d207481f725",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_ThrowArc.mdx",
+   "bytes": 17412,
+   "sha256": "7804d251a64dd9748d53bb63ab1dacbc814c32a8a2f5b9bb939218b7641e616f",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_VendettaMark.blp",
+   "bytes": 21387,
+   "sha256": "de17884b84ccbc86aadaa7e6e888aa18e37629375587547176ddc4e3f1d51f12",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_VendettaMark.mdx",
+   "bytes": 4540,
+   "sha256": "599efa0b18e575a68577eeef77dabe090ff70f1bb34eb235b4ef4aa1d9f6afb9",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoVFX_Violet.blp",
+   "bytes": 7169,
+   "sha256": "04762575c800286bcf41c88ed60b5be56ab93d580de60ca08a6b61b153191749",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoWindwalk.mdx",
+   "bytes": 8831,
+   "sha256": "2968fef14c25c308219b8225f5461279a637fdd801cae9f1479a3c73bded910f",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoWW_BloodSplash.blp",
+   "bytes": 18124,
+   "sha256": "fcb0928ab28a2352c6b325060acb74af141238a30e2992d2fb0507dd5635a03b",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoWW_BloodWhiteSmall.blp",
+   "bytes": 6209,
+   "sha256": "000e7a95f340e9099efcc9d8c18559dd5236fb8e97c7e39cd801bc76cb95f785",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoWW_Dust3.blp",
+   "bytes": 4959,
+   "sha256": "d0f7ded70e79fee88c3bbd6beccbcb7f801472d74b1a281589ea0986b91868da",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoWW_Flare.blp",
+   "bytes": 4929,
+   "sha256": "f23f11bc2e8658d4cf33db10e07b32b1084519293f037a0619c33b3d7d20d80f",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_RicardoWW_Shockwave1White.blp",
+   "bytes": 12712,
+   "sha256": "6d86f06fef7641eadfb8d318072347c50ebad986e5291cb4f49066ad1ecda7d5",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_senji-wind-impact-2.mdx",
+   "bytes": 94436,
+   "sha256": "336b19738de2a6cafc2d7edee77e8bf3f85d21f46b8471123a28598f5d9d2349",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_senji-wind-impact-2_0.blp",
+   "bytes": 46681,
+   "sha256": "b85669304aaea7927aced383293ae36db8a176fe41048f9fa52344d27304b614",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_senji-wind-impact-2_1.blp",
+   "bytes": 68594,
+   "sha256": "7c62ede6ba11a54f4f5dbfb296b537d56db22012ed2111623abae5188fb30c7a",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_senji-wind-impact-2_2.blp",
+   "bytes": 3411,
+   "sha256": "d163934c6c458ab689551d77d1ba86eb3355945d7c3bdb42de38d5ab0ac1fef1",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_senji-wind-impact-2_3.blp",
+   "bytes": 17423,
+   "sha256": "ed3e5971e93ca2884a3f4d36767e1d7eeea69192ed32a8bdca2f9f7fa25dd237",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_slam-chushou_by_wood_huozhu_black7.mdx",
+   "bytes": 21006,
+   "sha256": "ea28f5468248798a69ebacf9b123a5d1def6d32fad7e7c4df7748506a73d1826",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_VFX_DarkSlash.mdx",
+   "bytes": 13620,
+   "sha256": "7dfed1e1f22e68cc7ee06f6feec58b4e1267d803dcfe473d32736d2258bd962f",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_105.blp",
+   "bytes": 30224,
+   "sha256": "0aebb607ac3d57acc1960f40438d91eb50ca222beb3ed5aa558d489610db84bd",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_106.blp",
+   "bytes": 9103,
+   "sha256": "464fa6a8ebcbb4e745c4fcc2cd81c8d394c33123196525342a3d755b71e6cff9",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_airflow_97_1.BLP",
+   "bytes": 23581,
+   "sha256": "84f2c8f160baacd99a912ad28e18ce4839655c5382d31e6bd37a4cd120698ebb",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_ZK_light_12_gai.blp",
+   "bytes": 51508,
+   "sha256": "182f092de491f221d227f5e80898d8187437395daf9ef9850913f3d1da7b949d",
+   "optimized": 1
+  },
+  {
+   "path": "war3mapImported\\wos_mh_tx-ba-symh-hit11Purple_3.mdx",
+   "bytes": 9726,
+   "sha256": "0de1154143d4e23d3157251857bacfcca5cfb18c005cccda74f113e64f948170"
+  },
+  {
+   "path": "war3mapImported\\wos_mh_tx-ba-symh-hit11Purple_2.mdx",
+   "bytes": 9726,
+   "sha256": "75dece66d77d06abb503e6b7cea6ae9bdf69c8173c440bf5afab92c3dc45a55f"
   }
  ]
 }

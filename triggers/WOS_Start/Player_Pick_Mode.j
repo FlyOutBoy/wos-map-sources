@@ -334,11 +334,11 @@ function UpdatePickText takes nothing returns nothing
     if PickOrderCap[CurrentPickTurn] == 0 then
         call BlzFrameSetVisible(Frame_Cap2_9[11], true)
         call BlzFrameSetVisible(Frame_Cap2_9[12], false)
-        call BlzFrameSetText(Frame_Cap2_6, "|c00FFFF00Captain1 pick: " + I2S(TimeToPickPlayer - FrameCap_Time) + "|r")
+        call WUI_ThemeText(Frame_Cap2_6, "|cfff4f8fcCaptain1 pick: " + I2S(TimeToPickPlayer - FrameCap_Time) + "|r")
     else
         call BlzFrameSetVisible(Frame_Cap2_9[11], false)
         call BlzFrameSetVisible(Frame_Cap2_9[12], true)
-        call BlzFrameSetText(Frame_Cap2_6, "|c00FFFF00Captain2 pick: " + I2S(TimeToPickPlayer - FrameCap_Time) + "|r")
+        call WUI_ThemeText(Frame_Cap2_6, "|cfff4f8fcCaptain2 pick: " + I2S(TimeToPickPlayer - FrameCap_Time) + "|r")
     endif
 endfunction
 
@@ -368,8 +368,8 @@ function AddPlayerToTeam takes integer playerIdx returns nothing
         set Team2Pick[Team2Count] = playerIdx
         set Team2Count = Team2Count + 1
     endif
-    call BlzFrameSetText(Frame_Cap2_5[slotIdx], SplitName(GetPlayerName(Player(playerIdx))))
-    call BlzFrameSetTexture(Frame_Cap2_4[slotIdx], BlzGetAbilityIcon(GetUnitTypeId(Hero[playerIdx])), 0, false)
+    call WUI_ThemeText(Frame_Cap2_5[slotIdx], SplitName(GetPlayerName(Player(playerIdx))))
+    call WUI_ThemeTexture(Frame_Cap2_4[slotIdx], BlzGetAbilityIcon(GetUnitTypeId(Hero[playerIdx])), 0, false)
 endfunction
 
 function RandomPickRemaining takes nothing returns nothing
@@ -411,7 +411,7 @@ function CapPickPlayerTime takes nothing returns nothing
         set PicksDoneThisTurn = 0
         set FrameCap_Time = 0
         if CurrentPickTurn >= 8 then
-            call BlzFrameSetText(Frame_Cap2_6, "|c00FFFF00Teams are ready!|r")
+            call WUI_ThemeText(Frame_Cap2_6, "|cfff4f8fcTeams are ready!|r")
             call SetTeamAlliances()
         else
         
@@ -430,7 +430,7 @@ function NextPickTurn takes nothing returns nothing
     set FrameCap_Time = 0
     call PauseTimer(FrameCapTimer)
     if CurrentPickTurn >= 8 then
-        call BlzFrameSetText(Frame_Cap2_6, "|c00FFFF00Teams are ready!|r")
+        call WUI_ThemeText(Frame_Cap2_6, "|cfff4f8fcTeams are ready!|r")
         // Р РЋРІР‚С™Р РЋРЎвЂњР РЋРІР‚С™ Р В Р вЂ Р РЋРІР‚в„–Р В Р’В·Р В РЎвЂўР В Р вЂ  Р В РўвЂР В Р’В°Р В Р’В»Р РЋР Р‰Р В Р вЂ¦Р В Р’ВµР В РІвЂћвЂ“Р РЋРІвЂљВ¬Р В Р’ВµР В РІвЂћвЂ“ Р В Р’В»Р В РЎвЂўР В РЎвЂ“Р В РЎвЂР В РЎвЂќР В РЎвЂ
         call SetTeamAlliances()
         return
@@ -494,7 +494,7 @@ function PlayerUpdateIcon takes nothing returns nothing
             if Frame_Cap2_4[i] != null and Hero[i] != null then
                 set icon = BlzGetAbilityIcon(GetUnitTypeId(Hero[i]))
                 if icon != "" then
-                    call BlzFrameSetTexture(Frame_Cap2_4[i], icon, 0, false)
+                    call WUI_ThemeTexture(Frame_Cap2_4[i], icon, 0, false)
                 endif
             endif
         endif
@@ -505,7 +505,7 @@ function PlayerUpdateIcon takes nothing returns nothing
     if CaptainPid1 >= 0 and CaptainPid1 < 10 and Frame_Cap2_4[11] != null and Hero[CaptainPid1] != null then
         set icon = BlzGetAbilityIcon(GetUnitTypeId(Hero[CaptainPid1]))
         if icon != "" then
-            call BlzFrameSetTexture(Frame_Cap2_4[11], icon, 0, false)
+            call WUI_ThemeTexture(Frame_Cap2_4[11], icon, 0, false)
         endif
     endif
 
@@ -513,7 +513,7 @@ function PlayerUpdateIcon takes nothing returns nothing
     if CaptainPid2 >= 0 and CaptainPid2 < 10 and Frame_Cap2_4[12] != null and Hero[CaptainPid2] != null then
         set icon = BlzGetAbilityIcon(GetUnitTypeId(Hero[CaptainPid2]))
         if icon != "" then
-            call BlzFrameSetTexture(Frame_Cap2_4[12], icon, 0, false)
+            call WUI_ThemeTexture(Frame_Cap2_4[12], icon, 0, false)
         endif
     endif
 
@@ -537,7 +537,7 @@ function PlayerUpdateIcon takes nothing returns nothing
             if playerPid >= 0 and Hero[playerPid] != null then
                 set icon = BlzGetAbilityIcon(GetUnitTypeId(Hero[playerPid]))
                 if icon != "" then
-                    call BlzFrameSetTexture(Frame_Cap2_4[i], icon, 0, false)
+                    call WUI_ThemeTexture(Frame_Cap2_4[i], icon, 0, false)
                 endif
             endif
         endif
@@ -586,14 +586,14 @@ function WOS_CaptainCaption takes framehandle text, real x, real y, real width, 
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetEnable(text, false)
     if value != "" then
-        call BlzFrameSetText(text, value)
+        call WUI_ThemeText(text, value)
     endif
 endfunction
 
 function WOS_CaptainCrown takes framehandle parent, real x, real y returns nothing
     local framehandle crown = BlzCreateFrameByType("BACKDROP", "WOSCaptainCrown", parent, "", 0)
     call WUI_Place(crown, x, y, 0.010, 0.010)
-    call BlzFrameSetTexture(crown, "UI\\WOS\\glyph-crown.blp", 0, true)
+    call WUI_ThemeTexture(crown, "UI\\WOS\\glyph-crown.blp", 0, true)
     call BlzFrameSetEnable(crown, false)
     call BlzFrameSetLevel(crown, 6)
     set crown = null
@@ -668,8 +668,8 @@ function WOS_LayoutCaptainVote takes boolean teamSelection returns nothing
         set part = WUI_Divider("WOSCaptainVoteDivider", Frame_Cap1_MAIN, 0.400, 0.3035, 0.300, false)
         // Checkpoint 26: captain icons lower, crown centred above each icon
         // (clear of the CAPTAIN caption), guaranteed-ban note between them.
-        call WOS_CaptainCaption(Frame_Cap1_10, 0.345, 0.2945, 0.080, 0.66, "|cffd5b876CAPTAIN 1|r")
-        call WOS_CaptainCaption(Frame_Cap1_11, 0.455, 0.2945, 0.080, 0.66, "|cffd5b876CAPTAIN 2|r")
+        call WOS_CaptainCaption(Frame_Cap1_10, 0.345, 0.2945, 0.080, 0.66, "|cfff4f8fcCAPTAIN 1|r")
+        call WOS_CaptainCaption(Frame_Cap1_11, 0.455, 0.2945, 0.080, 0.66, "|cfff4f8fcCAPTAIN 2|r")
         call WOS_CaptainSlot(Frame_Cap1_3[11], Frame_Cap1_13, 0.345, 0.2595, 0.026)
         call WOS_CaptainSlot(Frame_Cap1_3[12], Frame_Cap1_14, 0.455, 0.2595, 0.026)
         call WOS_CaptainCrown(Frame_Cap1_MAIN, 0.345, 0.2785)
@@ -679,7 +679,7 @@ function WOS_LayoutCaptainVote takes boolean teamSelection returns nothing
         call BlzFrameSetSize(part, 0.064 / 0.56, 0.030 / 0.56)
         call BlzFrameSetScale(part, 0.56)
         call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetText(part, "|cff9aa0a8Each captain gets a|r|n|cffd5b876guaranteed ban|r")
+        call WUI_ThemeText(part, "|cff9aa0a8Each captain gets a|r|n|cfff4f8fcguaranteed ban|r")
         call BlzFrameSetEnable(part, false)
         call WOS_CaptainVoteBadge(Frame_Cap1_7[11], Frame_Cap1_3[11])
         call WOS_CaptainVoteBadge(Frame_Cap1_7[12], Frame_Cap1_3[12])
@@ -779,13 +779,13 @@ set PicksPerTurn[7] = 1
             set Frame_Cap2_3[i] = BlzCreateFrameByType("BUTTON", "rrr", Frame_Cap2_MAIN, "WOSIconButtonTemplate", 0)
             call BlzFrameSetSize(Frame_Cap2_3[i], 0.035, 0.035)
             call BlzTriggerRegisterFrameEvent(FrameCapClick2, Frame_Cap2_3[i], FRAMEEVENT_CONTROL_CLICK)
-            call BlzFrameSetTexture(Frame_Cap2_3[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(Frame_Cap2_3[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
             set Frame_Cap2_4[i] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap2_3[i], "", 0)
             call BlzFrameSetSize(Frame_Cap2_4[i], 0.035, 0.035)
             call BlzFrameSetAllPoints(Frame_Cap2_4[i], Frame_Cap2_3[i])
             // Декоративный слой не должен перехватывать мышь у кнопки.
             call BlzFrameSetEnable(Frame_Cap2_4[i], false)
-            call BlzFrameSetTexture(Frame_Cap2_4[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[i])), 0, false)
+            call WUI_ThemeTexture(Frame_Cap2_4[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[i])), 0, false)
         //call BlzFrameSetLevel(Frame_Cap2_3[i], 3)
             set Frame_Cap2_9[i] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap2_MAIN, "WarCraftIIILogo", 0)
             call BlzFrameSetPoint(Frame_Cap2_9[i], FRAMEPOINT_CENTER, Frame_Cap2_3[i], FRAMEPOINT_CENTER, 0, 0)
@@ -797,8 +797,8 @@ set PicksPerTurn[7] = 1
       // set Frame_Cap2_7[i] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap2_3[i], "", 0)
       //  call BlzFrameSetSize(Frame_Cap2_7[i], 0.025, 0.025)
       // call BlzFrameSetPoint(Frame_Cap2_7[i],FRAMEPOINT_CENTER,Frame_Cap2_3[i],FRAMEPOINT_CENTER,0,0)
-      //  call BlzFrameSetTexture(Frame_Cap2_7[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
-      //  call BlzFrameSetTexture(FRAME_StatusHeroBack2[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[i]), 0, false)
+      //  call WUI_ThemeTexture(Frame_Cap2_7[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+      //  call WUI_ThemeTexture(FRAME_StatusHeroBack2[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[i]), 0, false)
        // call BlzFrameSetLevel(Frame_Cap2_7[i], 3)
        // call BlzFrameSetLevel(Frame_Cap2_4[i], 2)
             call BlzFrameSetPoint(Frame_Cap2_3[i], FRAMEPOINT_LEFT, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, x, y )// - 0.03 * i)
@@ -818,7 +818,7 @@ set PicksPerTurn[7] = 1
             endif
             call BlzFrameSetTextAlignment(Frame_Cap2_5[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
             call BlzFrameSetSize(Frame_Cap2_5[i], 0.0, 0.0)
-            call BlzFrameSetText(Frame_Cap2_5[i], SplitName(GetPlayerName(Player(i))))
+            call WUI_ThemeText(Frame_Cap2_5[i], SplitName(GetPlayerName(Player(i))))
         endif
         set i = i + 1
         set i2 = i2 + 1
@@ -835,15 +835,15 @@ set PicksPerTurn[7] = 1
     call BlzFrameSetSize(Frame_Cap2_3[11], 0.035, 0.035)
     call BlzFrameSetEnable(Frame_Cap2_3[11], false)
     call BlzFrameSetPoint(Frame_Cap2_3[11], FRAMEPOINT_LEFT, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3 + x, 0.05 + y )// - 0.03 * i)
-    call BlzFrameSetTexture(Frame_Cap2_3[11], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+    call WUI_ThemeTexture(Frame_Cap2_3[11], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
     set Frame_Cap2_4[11] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap2_3[11], "", 0)
     call BlzFrameSetSize(Frame_Cap2_4[11], 0.035, 0.035)
     call BlzFrameSetAllPoints(Frame_Cap2_4[11], Frame_Cap2_3[11])
     call BlzFrameSetEnable(Frame_Cap2_4[11], false)
     if CaptainPid1 >= 0 and CaptainPid1 < 10 and Hero[CaptainPid1] != null then
-        call BlzFrameSetTexture(Frame_Cap2_4[11], BlzGetAbilityIcon(GetUnitTypeId(Hero[CaptainPid1])), 0, false)
+        call WUI_ThemeTexture(Frame_Cap2_4[11], BlzGetAbilityIcon(GetUnitTypeId(Hero[CaptainPid1])), 0, false)
     else
-        call BlzFrameSetTexture(Frame_Cap2_4[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        call WUI_ThemeTexture(Frame_Cap2_4[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
     endif
         //call BlzFrameSetLevel(Frame_Cap2_3[i], 3)
     set Frame_Cap2_9[11] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap2_MAIN, "WarCraftIIILogo", 0)
@@ -858,15 +858,15 @@ set PicksPerTurn[7] = 1
     call BlzFrameSetEnable(Frame_Cap2_7[11], false)
     call BlzFrameSetVisible(Frame_Cap2_7[11], false)
     call BlzFrameSetPoint(Frame_Cap2_7[11], FRAMEPOINT_CENTER, Frame_Cap2_3[11], FRAMEPOINT_CENTER, 0, 0)
-    call BlzFrameSetTexture(Frame_Cap2_7[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+    call WUI_ThemeTexture(Frame_Cap2_7[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
     set Frame_Cap2_10 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap2_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap2_10, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3525 + x + 0.045 - 0.035 - 0.0, 0.0625 + y - 0.035 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap2_10, "|c00FFFF00Cap1|r")
+    call WUI_ThemeText(Frame_Cap2_10, "|cfff4f8fcCap1|r")
     call BlzFrameSetSize(Frame_Cap2_10, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap2_10, 1.2)
     set Frame_Cap2_13 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap2_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap2_13, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3425 + x, 0.015 + y )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap2_13, "")
+    call WUI_ThemeText(Frame_Cap2_13, "")
     call BlzFrameSetSize(Frame_Cap2_13, 0.2, 0.1)
     call BlzFrameSetScale(Frame_Cap2_13, 1)
         
@@ -874,15 +874,15 @@ set PicksPerTurn[7] = 1
     call BlzFrameSetSize(Frame_Cap2_3[12], 0.035, 0.035)
     call BlzFrameSetEnable(Frame_Cap2_3[12], false)
     call BlzFrameSetPoint(Frame_Cap2_3[12], FRAMEPOINT_LEFT, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3 + x, 0.05 + y - 0.07 )// - 0.03 * i)
-    call BlzFrameSetTexture(Frame_Cap2_3[12], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+    call WUI_ThemeTexture(Frame_Cap2_3[12], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
     set Frame_Cap2_4[12] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap2_3[12], "", 0)
     call BlzFrameSetSize(Frame_Cap2_4[12], 0.035, 0.035)
     call BlzFrameSetAllPoints(Frame_Cap2_4[12], Frame_Cap2_3[12])
     call BlzFrameSetEnable(Frame_Cap2_4[12], false)
     if CaptainPid2 >= 0 and CaptainPid2 < 10 and Hero[CaptainPid2] != null then
-        call BlzFrameSetTexture(Frame_Cap2_4[12], BlzGetAbilityIcon(GetUnitTypeId(Hero[CaptainPid2])), 0, false)
+        call WUI_ThemeTexture(Frame_Cap2_4[12], BlzGetAbilityIcon(GetUnitTypeId(Hero[CaptainPid2])), 0, false)
     else
-        call BlzFrameSetTexture(Frame_Cap2_4[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        call WUI_ThemeTexture(Frame_Cap2_4[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
     endif
         //call BlzFrameSetLevel(Frame_Cap2_3[i], 3)
     set Frame_Cap2_9[12] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap2_MAIN, "WarCraftIIILogo", 0)
@@ -896,16 +896,16 @@ set PicksPerTurn[7] = 1
     call BlzFrameSetSize(Frame_Cap2_7[12], 0.025, 0.025)
     call BlzFrameSetEnable(Frame_Cap2_7[12], false)
     call BlzFrameSetPoint(Frame_Cap2_7[12], FRAMEPOINT_CENTER, Frame_Cap2_3[12], FRAMEPOINT_CENTER, 0, 0)
-    call BlzFrameSetTexture(Frame_Cap2_7[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+    call WUI_ThemeTexture(Frame_Cap2_7[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
     set Frame_Cap2_11 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap2_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap2_11, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3525 + x + 0.045 - 0.035 - 0.0, 0.0625 + y - 0.0925 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap2_11, "|c00FFFF00Cap2|r")
+    call WUI_ThemeText(Frame_Cap2_11, "|cfff4f8fcCap2|r")
     call BlzFrameSetSize(Frame_Cap2_11, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap2_11, 1.2)
     call BlzFrameSetVisible(Frame_Cap2_7[12], false)
     set Frame_Cap2_14 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap2_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap2_14, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3425 + x, 0.01 + y - 0.07 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap2_14, "")
+    call WUI_ThemeText(Frame_Cap2_14, "")
     call BlzFrameSetSize(Frame_Cap2_14, 0.2, 0.1)
     call BlzFrameSetScale(Frame_Cap2_14, 1)
     if SplitNameCheck(GetPlayerName(Player(CaptainPid1))) then
@@ -913,14 +913,14 @@ set PicksPerTurn[7] = 1
     else
         call BlzFrameSetPoint(Frame_Cap2_13, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.1575, 0.01 + 0.02 - 0.01 - 0.005)
     endif
-    call BlzFrameSetText(Frame_Cap2_13, SplitName(GetPlayerName(Player(CaptainPid1))) )
+    call WUI_ThemeText(Frame_Cap2_13, SplitName(GetPlayerName(Player(CaptainPid1))) )
         
     if SplitNameCheck(GetPlayerName(Player(CaptainPid2))) then
         call BlzFrameSetPoint(Frame_Cap2_14, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.155, 0.01 + 0.02 - 0.085)
     else
         call BlzFrameSetPoint(Frame_Cap2_14, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.155, 0.01 + 0.02 - 0.085)
     endif
-    call BlzFrameSetText(Frame_Cap2_14, SplitName(GetPlayerName(Player(CaptainPid2))) )
+    call WUI_ThemeText(Frame_Cap2_14, SplitName(GetPlayerName(Player(CaptainPid2))) )
 
     call BlzFrameSetVisible(Frame_Cap1_9[11], false)
     // Р В РІР‚ВР В Р’В»Р В РЎвЂўР В РЎвЂќР В РЎвЂР РЋР вЂљР РЋРЎвЂњР В Р’ВµР В РЎВ Р В РЎвЂќР В Р вЂ¦Р В РЎвЂўР В РЎвЂ”Р В РЎвЂќР РЋРЎвЂњ Р В Р вЂ Р РЋРІР‚в„–Р В Р’В±Р РЋР вЂљР В Р’В°Р В Р вЂ¦Р В Р вЂ¦Р В РЎвЂўР В РЎвЂ“Р В РЎвЂў Р В РЎвЂќР В Р’В°Р В РЎвЂ”Р В РЎвЂР РЋРІР‚С™Р В Р’В°Р В Р вЂ¦Р В Р’В° 1
@@ -933,12 +933,12 @@ set PicksPerTurn[7] = 1
         
     set Frame_Cap2_6 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap2_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap2_6, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.35 - 0.01, 0.07 + 0.13 + 0.06 - 0.015 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap2_6, "|c00FFFF00Captain1 pick: " + I2S(TimeToPickPlayer) + "|r")
+    call WUI_ThemeText(Frame_Cap2_6, "|cfff4f8fcCaptain1 pick: " + I2S(TimeToPickPlayer) + "|r")
     call BlzFrameSetSize(Frame_Cap2_6, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap2_6, 1.25)
     set Frame_Cap2_8 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap2_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap2_8, FRAMEPOINT_BOTTOM, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.36, 0.06 + 0.13 + 0.06 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap2_8, "Click on button to vote|r")  
+    call WUI_ThemeText(Frame_Cap2_8, "Click on button to vote|r")  
     call BlzFrameSetSize(Frame_Cap2_8, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap2_8, 1.1)
     set y = 0.14
@@ -954,12 +954,12 @@ set PicksPerTurn[7] = 1
             // Слоты 20..27 только показывают уже выбранных игроков.
             call BlzFrameSetEnable(Frame_Cap2_3[i], false)
             call BlzTriggerRegisterFrameEvent(FrameCapClick2, Frame_Cap2_3[i], FRAMEEVENT_CONTROL_CLICK)
-            call BlzFrameSetTexture(Frame_Cap2_3[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(Frame_Cap2_3[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
             set Frame_Cap2_4[i] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap2_3[i], "", 0)
             call BlzFrameSetSize(Frame_Cap2_4[i], 0.035, 0.035)
             call BlzFrameSetAllPoints(Frame_Cap2_4[i], Frame_Cap2_3[i])
             call BlzFrameSetEnable(Frame_Cap2_4[i], false)
-            call BlzFrameSetTexture(Frame_Cap2_4[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+            call WUI_ThemeTexture(Frame_Cap2_4[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         //call BlzFrameSetLevel(Frame_Cap2_3[i], 3)
             set Frame_Cap2_9[i] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap2_MAIN, "WarCraftIIILogo", 0)
             call BlzFrameSetPoint(Frame_Cap2_9[i], FRAMEPOINT_CENTER, Frame_Cap2_3[i], FRAMEPOINT_CENTER, 0, 0)
@@ -971,7 +971,7 @@ set PicksPerTurn[7] = 1
        //set Frame_Cap2_7[i] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap2_3[i], "", 0)
        // call BlzFrameSetSize(Frame_Cap2_7[i], 0.025, 0.025)
        // call BlzFrameSetPoint(Frame_Cap2_7[i],FRAMEPOINT_CENTER,Frame_Cap2_3[i],FRAMEPOINT_CENTER,0,0)
-       // call BlzFrameSetTexture(Frame_Cap2_7[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+       // call WUI_ThemeTexture(Frame_Cap2_7[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
        // call BlzFrameSetLevel(Frame_Cap2_7[i], 3)
        // call BlzFrameSetLevel(Frame_Cap2_4[i], 2)
             call BlzFrameSetPoint(Frame_Cap2_3[i], FRAMEPOINT_LEFT, Frame_Cap2_MAIN, FRAMEPOINT_BOTTOMLEFT, x, y )// - 0.03 * i)
@@ -982,8 +982,8 @@ set PicksPerTurn[7] = 1
         
             call BlzFrameSetTextAlignment(Frame_Cap2_5[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
             call BlzFrameSetSize(Frame_Cap2_5[i], 0.0, 0.0)
-            call BlzFrameSetText(Frame_Cap2_5[i], "")
-        //call BlzFrameSetText(Frame_Cap2_5[i], SplitName(GetPlayerName(Player(i-20))))
+            call WUI_ThemeText(Frame_Cap2_5[i], "")
+        //call WUI_ThemeText(Frame_Cap2_5[i], SplitName(GetPlayerName(Player(i-20))))
         endif
         set i = i + 1
         set i2 = i2 + 1
@@ -1021,27 +1021,27 @@ endfunction
 
 function SetVoteStackTexture takes framehandle frame, integer votes returns nothing
     if votes <= 0 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
     elseif votes == 1 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack1", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack1", 0, false)
     elseif votes == 2 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack2", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack2", 0, false)
     elseif votes == 3 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack3", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack3", 0, false)
     elseif votes == 4 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack4", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack4", 0, false)
     elseif votes == 5 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack5", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack5", 0, false)
     elseif votes == 6 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack6", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack6", 0, false)
     elseif votes == 7 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack7", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack7", 0, false)
     elseif votes == 8 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack8", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack8", 0, false)
     elseif votes == 9 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack9", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack9", 0, false)
     elseif votes == 10 then
-        call BlzFrameSetTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack10", 0, false)
+        call WUI_ThemeTexture(frame, "ReplaceableTextures\\CommandButtons\\BTNHero_Stack10", 0, false)
     endif
     call BlzFrameSetVisible(frame, true)
 endfunction
@@ -1052,7 +1052,7 @@ function ResetCapVotes takes nothing returns nothing
         exitwhen k == 10
         set PlayerScoreVote[k] = -1
         set PlayerScoreOwn[k] = 0
-        call BlzFrameSetTexture(Frame_Cap1_7[k], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+        call WUI_ThemeTexture(Frame_Cap1_7[k], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
         set k = k + 1
     endloop
 endfunction
@@ -1060,14 +1060,14 @@ endfunction
 function PrepareNormalPick takes nothing returns nothing
     local timer t = GetExpiredTimer()
     set FrameCap_Time = FrameCap_Time + 1
-    call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Prepare to Hero Pick: " + I2S(TimeToPrepareHeroPick - FrameCap_Time) + "|r")
+    call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcPrepare to Hero Pick: " + I2S(TimeToPrepareHeroPick - FrameCap_Time) + "|r")
     if FrameCap_Time == TimeToPrepareHeroPick then
         call PauseTimer(t)
         call BlzFrameSetEnable(Frame_Cap1_MAIN, false)
         call BlzFrameSetVisible(Frame_Cap1_MAIN, false)
         set CapPickPhase = 2
         call ExecuteFunc("CreateUI")
-//call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time left|r")
+//call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime left|r")
     endif
     set t = null
 endfunction
@@ -1146,7 +1146,7 @@ endif
     // Name position is fixed by WOS_LayoutCaptainVote (no second anchor).
     call MakeSound("war3mapimported\\Hero_Kyoraku_T16_1")
     call BlzFrameSetVisible(Frame_Cap1_9[12], false)
-    call BlzFrameSetText(Frame_Cap1_14, SplitName(GetPlayerName(Player(chosen))) )
+    call WUI_ThemeText(Frame_Cap1_14, SplitName(GetPlayerName(Player(chosen))) )
     call BlzFrameSetEnable(Frame_Cap1_3[chosen], false)
     call BlzFrameSetVisible(Frame_Cap1_3[chosen], false)
     call BlzFrameSetVisible(Frame_Cap1_4[chosen], false)
@@ -1155,7 +1155,7 @@ endif
 // Р В Р Р‹Р РЋРІР‚С™Р В Р’В°Р В Р вЂ Р В РЎвЂР В РЎВ Р В РЎвЂР В РЎвЂќР В РЎвЂўР В Р вЂ¦Р В РЎвЂќР В Р’Вµ Р В РЎвЂќР В Р’В°Р В РЎвЂ”Р В РЎвЂР РЋРІР‚С™Р В Р’В°Р В Р вЂ¦Р В Р’В° 2 Р РЋРІР‚С™Р В Р’ВµР В РЎвЂќР РЋР С“Р РЋРІР‚С™Р РЋРЎвЂњР РЋР вЂљР РЋРЎвЂњ Р РЋР С“ Р В Р’ВµР В РЎвЂ“Р В РЎвЂў Р В РЎвЂР РЋРІР‚С™Р В РЎвЂўР В РЎвЂ“Р В РЎвЂўР В Р вЂ Р РЋРІР‚в„–Р В РЎВ Р РЋРІР‚РЋР В РЎвЂР РЋР С“Р В Р’В»Р В РЎвЂўР В РЎВ Р В РЎвЂ“Р В РЎвЂўР В Р’В»Р В РЎвЂўР РЋР С“Р В РЎвЂўР В Р вЂ 
     call SetVoteStackTexture(Frame_Cap1_7[12], PlayerScoreOwn[chosen])
     set FrameCap_Time = 0
-    call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Prepare to Hero Pick: " + I2S(TimeToPrepareHeroPick - FrameCap_Time) + "|r")
+    call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcPrepare to Hero Pick: " + I2S(TimeToPrepareHeroPick - FrameCap_Time) + "|r")
     call PauseTimer(FrameCapTimer)
     call TimerStart(FrameCapTimer, 1.00, true, function PrepareNormalPick)
 
@@ -1165,14 +1165,14 @@ function CapPickTime2 takes nothing returns nothing
     local timer t = GetExpiredTimer()
     set FrameCap_Time = FrameCap_Time + 1
     if CapPickPhase == 0 then
-        call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time to pick Captain1: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
+        call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime to pick Captain1: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
     else
-        call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time to pick Captain2: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
+        call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime to pick Captain2: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
     endif
     if FrameCap_Time == TimeToPickCaptain then
         call PauseTimer(t)
         call DetermineCaptain2()
-//call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time left|r")
+//call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime left|r")
     endif
     set t = null
 endfunction
@@ -1222,7 +1222,7 @@ function DetermineCaptain takes nothing returns nothing
         // === Р В РІР‚вЂќР В Р’В°Р В Р вЂ Р В Р’ВµР РЋР вЂљР РЋРІвЂљВ¬Р В РЎвЂР В Р’В»Р В РЎвЂ Р В Р вЂ Р РЋРІР‚в„–Р В Р’В±Р В РЎвЂўР РЋР вЂљ Р В РЎвЂќР В Р’В°Р В РЎвЂ”Р В РЎвЂР РЋРІР‚С™Р В Р’В°Р В Р вЂ¦Р В Р’В° 1 ===
     set CaptainPid1 = chosen
     // Name position is fixed by WOS_LayoutCaptainVote (no second anchor).
-    call BlzFrameSetText(Frame_Cap1_13, SplitName(GetPlayerName(Player(chosen))) )
+    call WUI_ThemeText(Frame_Cap1_13, SplitName(GetPlayerName(Player(chosen))) )
 
     // Р В Р Р‹Р РЋРІР‚С™Р В Р’В°Р В Р вЂ Р В РЎвЂР В РЎВ Р В РЎвЂР В РЎвЂќР В РЎвЂўР В Р вЂ¦Р В РЎвЂќР В Р’Вµ Р В РЎвЂќР В Р’В°Р В РЎвЂ”Р В РЎвЂР РЋРІР‚С™Р В Р’В°Р В Р вЂ¦Р В Р’В° 1 Р РЋРІР‚С™Р В Р’ВµР В РЎвЂќР РЋР С“Р РЋРІР‚С™Р РЋРЎвЂњР РЋР вЂљР РЋРЎвЂњ Р РЋР С“ Р В Р’ВµР В РЎвЂ“Р В РЎвЂў Р В РЎвЂР РЋРІР‚С™Р В РЎвЂўР В РЎвЂ“Р В РЎвЂўР В Р вЂ Р РЋРІР‚в„–Р В РЎВ Р РЋРІР‚РЋР В РЎвЂР РЋР С“Р В Р’В»Р В РЎвЂўР В РЎВ Р В РЎвЂ“Р В РЎвЂўР В Р’В»Р В РЎвЂўР РЋР С“Р В РЎвЂўР В Р вЂ 
     call SetVoteStackTexture(Frame_Cap1_7[11], PlayerScoreOwn[chosen])
@@ -1239,7 +1239,7 @@ function DetermineCaptain takes nothing returns nothing
     set CapPickPhase = 1
     set FrameCap_Time = 0
     call MakeSound("war3mapimported\\Hero_Kyoraku_T16_1")
-    call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time to pick Captain2: " + I2S(TimeToPickCaptain) + "|r")
+    call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime to pick Captain2: " + I2S(TimeToPickCaptain) + "|r")
     call TimerStart(FrameCapTimer, 1, true, function CapPickTime2)
 endfunction
 
@@ -1247,15 +1247,15 @@ function CapPickTime takes nothing returns nothing
     local timer t = GetExpiredTimer()
     set FrameCap_Time = FrameCap_Time + 1
     if CapPickPhase == 0 then
-        call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time to pick Captain1: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
+        call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime to pick Captain1: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
     else
-        call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time to pick Captain2: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
+        call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime to pick Captain2: " + I2S(TimeToPickCaptain - FrameCap_Time) + "|r")
     endif
     if FrameCap_Time == TimeToPickCaptain then
         call PauseTimer(t)
         call DetermineCaptain()
        // call BlzFrameSetVisible(Frame_Cap1_9[11], false) 
-//call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time left|r")
+//call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime left|r")
     endif
     set t = null
 endfunction
@@ -1339,13 +1339,13 @@ function CreateCaptainUI takes nothing returns nothing
         set Frame_Cap1_3[i] = BlzCreateFrameByType("BUTTON", "rrr", Frame_Cap1_MAIN, "WOSIconButtonTemplate", 0)
         call BlzFrameSetSize(Frame_Cap1_3[i], 0.035, 0.035)
         call BlzTriggerRegisterFrameEvent(FrameCapClick, Frame_Cap1_3[i], FRAMEEVENT_CONTROL_CLICK)
-        call BlzFrameSetTexture(Frame_Cap1_3[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+        call WUI_ThemeTexture(Frame_Cap1_3[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
         set Frame_Cap1_4[i] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap1_3[i], "", 0)
         call BlzFrameSetSize(Frame_Cap1_4[i], 0.035, 0.035)
         call BlzFrameSetAllPoints(Frame_Cap1_4[i], Frame_Cap1_3[i])
         // Визуальные слои не участвуют в обработке мыши.
         call BlzFrameSetEnable(Frame_Cap1_4[i], false)
-        call BlzFrameSetTexture(Frame_Cap1_4[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        call WUI_ThemeTexture(Frame_Cap1_4[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         //call BlzFrameSetLevel(Frame_Cap1_3[i], 3)
         set Frame_Cap1_9[i] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap1_MAIN, "WarCraftIIILogo", 0)
         call BlzFrameSetPoint(Frame_Cap1_9[i], FRAMEPOINT_CENTER, Frame_Cap1_3[i], FRAMEPOINT_CENTER, 0, 0)
@@ -1358,7 +1358,7 @@ function CreateCaptainUI takes nothing returns nothing
         call BlzFrameSetSize(Frame_Cap1_7[i], 0.025, 0.025)
         call BlzFrameSetEnable(Frame_Cap1_7[i], false)
         call BlzFrameSetPoint(Frame_Cap1_7[i], FRAMEPOINT_CENTER, Frame_Cap1_3[i], FRAMEPOINT_CENTER, 0, 0)
-        call BlzFrameSetTexture(Frame_Cap1_7[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+        call WUI_ThemeTexture(Frame_Cap1_7[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
        // call BlzFrameSetLevel(Frame_Cap1_7[i], 3)
        // call BlzFrameSetLevel(Frame_Cap1_4[i], 2)
         call BlzFrameSetPoint(Frame_Cap1_3[i], FRAMEPOINT_LEFT, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, x, y )// - 0.03 * i)
@@ -1378,7 +1378,7 @@ function CreateCaptainUI takes nothing returns nothing
         endif
         call BlzFrameSetTextAlignment(Frame_Cap1_5[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetSize(Frame_Cap1_5[i], 0.0, 0.0)
-        call BlzFrameSetText(Frame_Cap1_5[i], SplitName(GetPlayerName(Player(i))))
+        call WUI_ThemeText(Frame_Cap1_5[i], SplitName(GetPlayerName(Player(i))))
         set i = i + 1
         set i2 = i2 + 1
         set x = x + 0.05
@@ -1393,12 +1393,12 @@ function CreateCaptainUI takes nothing returns nothing
     call BlzFrameSetSize(Frame_Cap1_3[11], 0.035, 0.035)
     call BlzFrameSetEnable(Frame_Cap1_3[11], false)
     call BlzFrameSetPoint(Frame_Cap1_3[11], FRAMEPOINT_LEFT, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3, 0.05 + y )// - 0.03 * i)
-    call BlzFrameSetTexture(Frame_Cap1_3[11], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+    call WUI_ThemeTexture(Frame_Cap1_3[11], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
     set Frame_Cap1_4[11] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap1_3[11], "", 0)
     call BlzFrameSetSize(Frame_Cap1_4[11], 0.035, 0.035)
     call BlzFrameSetAllPoints(Frame_Cap1_4[11], Frame_Cap1_3[11])
     call BlzFrameSetEnable(Frame_Cap1_4[11], false)
-    call BlzFrameSetTexture(Frame_Cap1_4[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+    call WUI_ThemeTexture(Frame_Cap1_4[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         //call BlzFrameSetLevel(Frame_Cap1_3[i], 3)
     set Frame_Cap1_9[11] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap1_MAIN, "WarCraftIIILogo", 0)
     call BlzFrameSetPoint(Frame_Cap1_9[11], FRAMEPOINT_LEFT, Frame_Cap1_3[11], FRAMEPOINT_LEFT, 0.0000, 0.48 )
@@ -1412,15 +1412,15 @@ function CreateCaptainUI takes nothing returns nothing
     call BlzFrameSetEnable(Frame_Cap1_7[11], false)
     call BlzFrameSetVisible(Frame_Cap1_7[11], false)
     call BlzFrameSetPoint(Frame_Cap1_7[11], FRAMEPOINT_CENTER, Frame_Cap1_3[11], FRAMEPOINT_CENTER, 0, 0)
-    call BlzFrameSetTexture(Frame_Cap1_7[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+    call WUI_ThemeTexture(Frame_Cap1_7[11], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
     set Frame_Cap1_10 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap1_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap1_10, FRAMEPOINT_BOTTOM, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3525, 0.0625 + y )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap1_10, "|c00FFFF00Cap1|r")
+    call WUI_ThemeText(Frame_Cap1_10, "|cfff4f8fcCap1|r")
     call BlzFrameSetSize(Frame_Cap1_10, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap1_10, 1.2)
     set Frame_Cap1_13 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap1_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap1_13, FRAMEPOINT_BOTTOM, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3425, 0.01 + y )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap1_13, "") 
+    call WUI_ThemeText(Frame_Cap1_13, "") 
     call BlzFrameSetSize(Frame_Cap1_13, 0.2, 0.1)
     call BlzFrameSetScale(Frame_Cap1_13, 1.2)
         
@@ -1428,12 +1428,12 @@ function CreateCaptainUI takes nothing returns nothing
     call BlzFrameSetSize(Frame_Cap1_3[12], 0.035, 0.035)
     call BlzFrameSetEnable(Frame_Cap1_3[12], false)
     call BlzFrameSetPoint(Frame_Cap1_3[12], FRAMEPOINT_LEFT, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3 + 0.06, 0.05 + y )// - 0.03 * i)
-    call BlzFrameSetTexture(Frame_Cap1_3[12], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+    call WUI_ThemeTexture(Frame_Cap1_3[12], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
     set Frame_Cap1_4[12] = BlzCreateFrameByType("BACKDROP", "MyPickTeamButton", Frame_Cap1_3[12], "", 0)
     call BlzFrameSetSize(Frame_Cap1_4[12], 0.035, 0.035)
     call BlzFrameSetAllPoints(Frame_Cap1_4[12], Frame_Cap1_3[12])
     call BlzFrameSetEnable(Frame_Cap1_4[12], false)
-    call BlzFrameSetTexture(Frame_Cap1_4[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+    call WUI_ThemeTexture(Frame_Cap1_4[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         //call BlzFrameSetLevel(Frame_Cap1_3[i], 3)
     set Frame_Cap1_9[12] = BlzCreateFrameByType("SPRITE", "justAName", Frame_Cap1_MAIN, "WarCraftIIILogo", 0)
     call BlzFrameSetPoint(Frame_Cap1_9[12], FRAMEPOINT_LEFT, Frame_Cap1_3[12], FRAMEPOINT_LEFT, 0.0000, 0.48 )
@@ -1446,27 +1446,27 @@ function CreateCaptainUI takes nothing returns nothing
     call BlzFrameSetSize(Frame_Cap1_7[12], 0.025, 0.025)
     call BlzFrameSetEnable(Frame_Cap1_7[12], false)
     call BlzFrameSetPoint(Frame_Cap1_7[12], FRAMEPOINT_CENTER, Frame_Cap1_3[12], FRAMEPOINT_CENTER, 0, 0)
-    call BlzFrameSetTexture(Frame_Cap1_7[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
+    call WUI_ThemeTexture(Frame_Cap1_7[12], "ReplaceableTextures\\CommandButtons\\BTNHero_Stack0", 0, false)
     set Frame_Cap1_11 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap1_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap1_11, FRAMEPOINT_BOTTOM, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3525 + 0.05, 0.0625 + y )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap1_11, "|c00FFFF00Cap2|r")
+    call WUI_ThemeText(Frame_Cap1_11, "|cfff4f8fcCap2|r")
     call BlzFrameSetSize(Frame_Cap1_11, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap1_11, 1.2)
     call BlzFrameSetVisible(Frame_Cap1_7[12], false)
     set Frame_Cap1_14 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap1_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap1_14, FRAMEPOINT_BOTTOM, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.3425 + 0.05, 0.01 + y )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap1_14, "")
+    call WUI_ThemeText(Frame_Cap1_14, "")
     call BlzFrameSetSize(Frame_Cap1_14, 0.2, 0.1)
     call BlzFrameSetScale(Frame_Cap1_14, 1.2)
         
     set Frame_Cap1_6 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap1_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap1_6, FRAMEPOINT_BOTTOM, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.33, 0.07 + 0.07 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap1_6, "|c00FFFF00Time to pick Captain1: " + I2S(TimeToPickCaptain) + "|r")  
+    call WUI_ThemeText(Frame_Cap1_6, "|cfff4f8fcTime to pick Captain1: " + I2S(TimeToPickCaptain) + "|r")  
     call BlzFrameSetSize(Frame_Cap1_6, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap1_6, 1.2)
     set Frame_Cap1_8 = BlzCreateFrameByType("TEXT", "TextT", Frame_Cap1_MAIN, "", 0)
     call BlzFrameSetPoint(Frame_Cap1_8, FRAMEPOINT_BOTTOM, Frame_Cap1_MAIN, FRAMEPOINT_BOTTOMLEFT, 0.36, 0.06 + 0.07 )// - 0.03 * i)
-    call BlzFrameSetText(Frame_Cap1_8, "Click on button to vote|r")  
+    call WUI_ThemeText(Frame_Cap1_8, "Click on button to vote|r")  
     call BlzFrameSetSize(Frame_Cap1_8, 0.2, 0.005)
     call BlzFrameSetScale(Frame_Cap1_8, 1.1)
     call WOS_LayoutCaptainVote(false)

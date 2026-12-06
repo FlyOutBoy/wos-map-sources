@@ -171,6 +171,7 @@ class Performance(unittest.TestCase):
     def test_slot_forwarding_cannot_recursively_force_the_same_key(self):
         vm=JassState(functions('WOS_Start/WOSUI.j','WUI_UseSlot'));calls=[]
         vm.g.update(WUI_ForwardingSlot=False,WUI_SlotDefaultKey=lambda s:'Q',WUI_Item={},
+            WUI_Command=defaultdict(lambda:None),WUI_CommandSlot=lambda s:s,  # 05.12: no command frame -> ForceUIKey fallback
             ForceUIKey=lambda k:(calls.append(k),vm.run('WUI_UseSlot',(0,))))
         vm.run('WUI_UseSlot',(0,));self.assertEqual(['Q'],calls);self.assertFalse(vm.g['WUI_ForwardingSlot'])
 

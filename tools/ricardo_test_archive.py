@@ -46,17 +46,77 @@ def keep_text():
     for name in OLD_IDS:
         data = json.loads((ROOT/'object-data'/name).read_text(encoding='utf-8-sig'))
         old_ids |= {v for v in data.values() if isinstance(v, str)}
-    for name in ('abilities', 'units', 'buffs', 'items', 'upgrades'):
-        data = json.loads((base.PROFILE/'object-data'/f'{name}.json').read_text(encoding='utf-8-sig'))
+    for name in ('abilities', 'units', 'buffs', 'items', 'upgrades', 'destructables', 'doodads'):
+        path = base.PROFILE/'object-data'/f'{name}.json'
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
         for identity, obj in data.items():
             text = json.dumps(obj, ensure_ascii=False)
             if identity in old_ids or any(h in text.casefold() for h in base.OLD_HEROES) or identity in ('h00G', 'h02N'):
                 continue
             parts.append(text)
+    parts += ARCHIVE_TEXT
     return '\n'.join(parts).replace('\\\\', '\\').casefold()
 
 
+# 02.12: text files of the archive itself (built war3map.j with InitSounds / preplaced objects, war3map.w3s sounds,
+# war3map.w3i loading screen, Splats\LightningData.slk, war3mapSkin/Misc.txt) also count as references.
+ARCHIVE_TEXT = []
+
+
+def archive_text(files):
+    ARCHIVE_TEXT.clear()
+    for name, path in files.items():
+        low = name.casefold()
+        if low.endswith(('.slk', '.txt', '.w3s', '.w3i', '.j')):
+            ARCHIVE_TEXT.append(path.read_bytes().decode('utf-8', 'replace'))
+
+
+def referenced(name, text, prefixes):
+    """base.referenced, but the dynamic pick-screen name "war3mapimported\\wos_" + hero + "_port" keeps only
+    wos_*_port textures (before 02.12 the bare prefix wos_ kept every wos_* model and texture)."""
+    stem = Path(name.replace(BS, '/')).stem.casefold()
+    if stem and stem in text:
+        return True
+    for p in prefixes:
+        if p == 'wos_':
+            if stem.startswith('wos_') and stem.endswith('_port'):
+                return True
+        elif stem.startswith(p):
+            return True
+    return False
+
+
 base.keep_text = keep_text
+base.referenced = referenced
+
+# 02.12: textures outside war3mapImported that base.plan never looks at (archive root, Textures\): removed when no
+# remaining model (archive minus removals, plus the RicardoTest packet) names them and no TEST source / object does.
+ROOT_TEXTURE_DIRS = ('', 'textures')
+RENAMED_OLD = {'war3mapimported\\ricardo_t1.mdx', 'war3mapimported\\ricardo_t1_lite.blp',
+               *(f'mirrorzi_effect_ansekuosanbo0{i}.blp' for i in range(1, 5))}
+
+
+def root_unused(names, read, remove, packet):
+    removed = {base.key(n) for n in remove}
+    models = [read(n).lower() for n in names
+              if n.casefold().endswith(('.mdx', '.mdl')) and base.key(n) not in removed]
+    models += [p.read_bytes().lower() for p in packet.values() if p.suffix.casefold() in ('.mdx', '.mdl')]
+    text = keep_text()
+    extra = []
+    for name in names:
+        k = base.key(name)
+        folder = k.rsplit(BS, 1)[0] if BS in k else ''
+        if folder not in ROOT_TEXTURE_DIRS or not k.endswith(('.blp', '.tga', '.dds')) or k in removed:
+            continue
+        if k.startswith('war3map') or Path(k).stem in text:  # war3mapMap.blp (minimap) etc.; names used by code
+            continue
+        probe = k.encode('latin1', 'replace')
+        if any(probe in m for m in models):
+            continue
+        extra.append(name)
+    return extra
 
 
 def install(dry_run):
@@ -81,7 +141,17 @@ def install(dry_run):
         (stage/'full.json').write_text(json.dumps(names, ensure_ascii=False), encoding='utf8')
         base.run_archive('Extract', archive, full, stage/'full.json', library, lenient=True)
         files = {n: full/n.replace(BS, '/') for n in names if (full/n.replace(BS, '/')).is_file()}
+        archive_text(files)
         remove, packet, add_main = base.plan(list(files), lambda n: files[n].read_bytes(), main_dir)
+        extra = root_unused(list(files), lambda n: files[n].read_bytes(), remove, packet)
+        # 02.12: old names replaced by build_ricardo_release_assets.py (wos_ prefix, TGA -> BLP); the stem test
+        # would keep them (e.g. "ricardo_t1" is inside "wos_ricardo_t1")
+        packet_keys = {base.key(n) for n in packet}
+        extra += [n for n in files if base.key(n) not in packet_keys and (
+            base.key(n) in RENAMED_OLD or (base.key(n).startswith('war3mapimported' + BS + 'wos_ricardovfx_')
+                                           and base.key(n).endswith('.tga')))]
+        print(f'root/Textures textures unused: {len(extra)}')
+        remove = sorted(set(remove) | set(extra))
         size = lambda ps: sum(p.stat().st_size for p in ps) / 1048576
         print(f'archive {len(files)} files; remove {len(remove)} ({size([files[n] for n in remove]):.1f} MB); '
               f'add RicardoTest {len(packet)} ({size(packet.values()):.1f} MB); add from MAIN {len(add_main)} '

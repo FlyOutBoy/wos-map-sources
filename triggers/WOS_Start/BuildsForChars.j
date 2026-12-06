@@ -78,6 +78,19 @@ set MaxHeroes = MaxHeroes + 1
     call UnitAddAbility(Hero_ID0_Dummy[n], NahidaT_ID)
     call UnitAddAbility(Hero_ID0_Dummy[n], NahidaF_ID)
     call UnitAddAbility(Hero_ID0_Dummy[n], NahidaG_ID)
+    // HERO TRANSFER: Ricardo / BuildsForChars
+    set n = 5
+    set MaxHeroes = MaxHeroes + 1
+    set Hero_ID0[n] = Ricardo_ID // Ricardo
+    set Hero_ID0_Dummy[n] = CreateUnit(Player(12), Hero_ID0[n], GetRectCenterX(gg_rct_Test), GetRectCenterY(gg_rct_Test), 0)
+    call ShowUnit(Hero_ID0_Dummy[n], false)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoQ_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoW_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoE_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoR_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoT_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoF_ID)
+    call UnitAddAbility(Hero_ID0_Dummy[n], RicardoG_ID)
 //=========Bleach==============
     set n = 0
 set MaxHeroes = MaxHeroes + 1

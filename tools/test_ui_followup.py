@@ -252,7 +252,8 @@ class WindowsAndCapture(unittest.TestCase):
 class SourceContracts(unittest.TestCase):
     def test_every_hero_has_sourced_anime_title_and_generated_app_icon_is_installed(self):
         titles = json.loads((ROOT / 'assets/UI/WOS/hero-anime.json').read_text(encoding='utf-8'))
-        self.assertEqual(36, len(titles))
+        self.assertEqual(37, len(titles))
+        self.assertIn(("Ricardo", "Limbus Company"), {(info["hero"], info["title"]) for info in titles})
         source = (ROOT / 'triggers/WOS_Start/WoS_Pick_Init.j').read_text(encoding='utf-8-sig')
         for info in titles:
             name = info["hero"]

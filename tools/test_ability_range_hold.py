@@ -140,7 +140,7 @@ class RetiredHoldSettings(unittest.TestCase):
 
     def test_retired_channel_six_ignores_legacy_hold_save_record(self):
         # Channel 6 stays unused; Damage Stats took channel 7.
-        self.assertIn('WUI_HOTKEY_DAMAGE = 7',self.source);self.assertIn('WUI_HOTKEY_CHANNELS = 8',self.source)
+        self.assertIn('WUI_HOTKEY_DAMAGE = 7',self.source);self.assertIn('WUI_HOTKEY_CHANNELS = 14',self.source)  # 05.12 v5: +4 Settings-only keys
         self.assertNotIn('WUI_HOTKEY_RANGE',self.source)
         g=self.vm.g
         g.update(GetPlayerId=lambda p:p,WUI_KeyByLabel=lambda s:s)

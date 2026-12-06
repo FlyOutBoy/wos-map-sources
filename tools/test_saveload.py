@@ -50,13 +50,14 @@ def warcraft_hash(text):
 
 
 class CareerRuntime:
-    def __init__(self, disk=None, pid=0):
+    def __init__(self, disk=None, pid=0, extra_source=""):
         self.disk = disk if disk is not None else {}
         self.pid = pid
         self.names = defaultdict(lambda: 'Other#1234', {pid: 'Owner#1234'})
         self.reads = []
         self.writes = []
         self.cached = {}
+        self.winter = False
         self.tooltips = defaultdict(lambda: 'original tooltip')
         # Abilities absent from the game (e.g. most stock 'AIxx'): setters are ignored, getters give "".
         self.missing = set()
@@ -64,14 +65,14 @@ class CareerRuntime:
         self.handles = []
         self.expired = None
         # JassState represents spell rawcodes as strings; file natives need integer ids.
-        vm_source = re.sub(r"'([A-Za-z0-9]{4})'", lambda m: str(int.from_bytes(m[1].encode('ascii'), 'big')), SOURCE.read_text(encoding='utf-8-sig'))
+        vm_source = re.sub(r"'([A-Za-z0-9]{4})'", lambda m: str(int.from_bytes(m[1].encode('ascii'), 'big')), SOURCE.read_text(encoding='utf-8-sig') + extra_source)
         self.vm = JassState(vm_source)
         g = self.vm.g
         source = SOURCE.read_text(encoding='utf-8-sig')
-        for kind, name in re.findall(r'^\s*(\w+) array (\w+)', source, re.M):
+        for kind, name in re.findall(r'^\s*(?:private\s+)?(\w+) array (\w+)', source, re.M):
             default = None if kind == 'string' else False if kind == 'boolean' else 0
             g[name] = defaultdict(lambda v=default: v)
-        for kind, name, value in re.findall(r'^\s*(?:constant\s+)?(integer|boolean|timer|trigger|string)\s+(\w+)\s+=\s+(.+)$', source, re.M):
+        for kind, name, value in re.findall(r'^\s*(?:private\s+)?(?:constant\s+)?(integer|boolean|timer|trigger|string|framehandle)\s+(\w+)\s+=\s+(.+)$', source, re.M):
             value = value.strip()
             if value.startswith("'"):
                 g[name] = int.from_bytes(value[1:-1].encode('ascii'), 'big')
@@ -83,6 +84,12 @@ class CareerRuntime:
                 g[name] = int(value)
         g.update({
             'GetLocalPlayer': lambda: self.pid,
+            'TestMode': False,
+            'WUI_ThemeIsWinter': lambda: self.winter,
+            'WUI_ApplyTheme': lambda winter: setattr(self, 'winter', winter),
+            'BlzFrameSetVisible': lambda frame, value: frame.update(visible=value),
+            'BlzFrameSetEnable': lambda frame, value: frame.update(enabled=value),
+            'BlzFrameSetText': lambda frame, value: frame.update(text=value),
             'GetPlayerId': lambda p: p,
             'Player': lambda p: p,
             'GetPlayerName': lambda p: self.names[p],
@@ -169,6 +176,238 @@ def game_like_abilities(runtime):
     runtime.missing.update(int.from_bytes(code.encode('ascii'), 'big') for code in codes)
 
 
+class UIProfilePersistence(unittest.TestCase):
+    def begin(self, disk=None):
+        game = CareerRuntime(disk)
+        game.start()
+        frames = [{} for _ in range(6)]
+        game.run('SaveSystem_BindUIProfile', *frames)
+        game.run('SaveSystem_LoadUIProfile')
+        return game, frames
+
+    def test_red_badge_stays_cleared_when_reopening(self):
+        game, frames = self.begin()
+        self.assertTrue(frames[0]['visible'])
+        self.assertFalse(frames[3]['enabled'])
+        self.assertFalse(game.run('SaveSystem_ChooseUITheme', True))
+        game.run('SaveSystem_MarkUIOpened')
+        game.run('SaveSystem_MarkUIOpened')
+        profile_path = game.vm.g['ss_UIProfilePath']
+        self.assertEqual(1, game.writes.count(profile_path))
+        self.assertEqual(1, game.writes.count(game.vm.g['WOS_UI_NOTICE_FILE']))
+        self.assertFalse(frames[0]['visible'])
+        reopened, frames = self.begin(game.disk)
+        self.assertFalse(frames[0]['visible'])
+        self.assertFalse(reopened.winter)
+        self.assertEqual([], reopened.writes)
+
+    def test_opening_acknowledges_red_across_nicks_and_gold_after_unlock(self):
+        game, _ = self.begin()
+        game.vm.g['ss_UISeasonGames'] = 50
+        game.run('SaveSystem_RefreshUIProfile')
+        game.run('SaveSystem_MarkUIOpened')
+        self.assertFalse(game.run('SaveSystem_HasNewWinterUI'))
+        self.assertFalse(game.winter)
+        same, frames = self.begin(game.disk)
+        self.assertFalse(frames[1]['visible'])
+        self.assertFalse(frames[2]['visible'])
+        self.assertTrue(frames[3]['enabled'])
+        other = CareerRuntime(game.disk)
+        other.names[0] = 'WorldEdit'
+        other.start()
+        other.run('SaveSystem_LoadUIProfile')
+        self.assertFalse(other.run('SaveSystem_HasNewUI'))
+        self.assertFalse(other.run('SaveSystem_UIWinterUnlocked'))
+
+    def test_test_mode_allows_temporary_themes_without_unlocking_normal_matches(self):
+        game, frames = self.begin()
+        game.vm.g['TestMode'] = True
+        game.run('SaveSystem_RefreshUIProfile')
+        self.assertTrue(frames[3]['enabled'])
+        self.assertTrue(game.run('SaveSystem_ChooseUITheme', True))
+        self.assertTrue(game.winter)
+        self.assertTrue(game.run('SaveSystem_ChooseUITheme', False))
+        self.assertFalse(game.winter)
+        self.assertTrue(game.run('SaveSystem_ChooseUITheme', True))
+        game.run('SaveSystem_MarkUIOpened')
+        self.assertFalse(game.vm.g['ss_UIWinterNoticeSeen'])
+        self.assertEqual(0, game.run('SaveSystem_UIWinterGames'))
+        reopened, frames = self.begin(game.disk)
+        self.assertFalse(reopened.winter)
+        self.assertFalse(frames[3]['enabled'])
+        self.assertFalse(reopened.run('SaveSystem_ChooseUITheme', True))
+
+    def test_greatest_sponsors_get_permanent_access_from_normalized_nickname(self):
+        for name in ('uRisKa#0123', ' ThunderGear ', 'ZeSu[VIP]#999'):
+            with self.subTest(name=name):
+                game = CareerRuntime()
+                game.names[0] = name
+                game.start()
+                self.assertTrue(game.run('SaveSystem_IsGreatestSponsor', 0))
+                self.assertEqual(0, game.run('SaveSystem_UIWinterGames'))
+                self.assertTrue(game.run('SaveSystem_ChooseUITheme', True))
+                reopened = CareerRuntime(game.disk)
+                reopened.names[0] = name
+                reopened.start()
+                reopened.run('SaveSystem_LoadUIProfile')
+                self.assertTrue(reopened.winter)
+        impostor = CareerRuntime()
+        impostor.names[0] = 'ThunderGear2'
+        impostor.start()
+        self.assertFalse(impostor.run('SaveSystem_IsGreatestSponsor', 0))
+        self.assertFalse(impostor.run('SaveSystem_ChooseUITheme', True))
+
+    def test_only_eligible_matches_raise_progress_and_winter_try_clears_gold(self):
+        game, _ = self.begin()
+        game.run('SaveSystem_MarkUIOpened')
+        game.vm.g['ss_LocalGames'] = 75  # An existing career has no winter progress.
+        game.finish()
+        self.assertEqual(0, game.run('SaveSystem_UIWinterGames'))
+        test_game, _ = self.begin(game.disk)
+        test_game.vm.g['TestMode'] = True
+        test_game.finish()
+        self.assertEqual(0, test_game.run('SaveSystem_UIWinterGames'))
+        game.vm.g['ss_UISeasonGames'] = 48
+        game.run('SaveSystem_WriteUIProfile')
+        next_game, frames = self.begin(game.disk)
+        next_game.run('SaveSystem_SetWinterMatchEligible', 0, True)
+        next_game.finish()
+        next_game.run('SaveSystem_WriteOwnCareerAtFinish')
+        self.assertEqual(49, next_game.run('SaveSystem_UIWinterGames'))
+        self.assertFalse(frames[3]['enabled'])
+        last_game, frames = self.begin(game.disk)
+        last_game.run('SaveSystem_SetWinterMatchEligible', 0, True)
+        last_game.finish()
+        self.assertEqual(50, last_game.run('SaveSystem_UIWinterGames'))
+        self.assertTrue(frames[1]['visible'])
+        self.assertTrue(frames[2]['visible'])
+        self.assertTrue(frames[3]['enabled'])
+        self.assertTrue(last_game.run('SaveSystem_ChooseUITheme', True))
+        self.assertFalse(frames[1]['visible'])
+        self.assertFalse(frames[2]['visible'])
+        reopened, frames = self.begin(game.disk)
+        self.assertTrue(reopened.winter)
+        self.assertFalse(frames[1]['visible'])
+        self.assertEqual(50, reopened.run('SaveSystem_UIWinterGames'))
+
+
+    def test_match_finalization_uses_bot_winter_eligibility(self):
+        pick_source = (ROOT / 'triggers/WOS_Start/WoS_Pick_Init.j').read_text(encoding='utf-8-sig')
+        rules = '\n'.join(
+            re.search(rf'^function {name} takes .*?^endfunction', pick_source, re.M | re.S)[0]
+            for name in ('CanSaveBotMatchStats', 'WOS_CareerMatchCounts', 'SaveCareerMatchResult')
+        )
+        for players, test_mode, bot_eligible, expected in (
+            (1, False, False, 0),
+            (1, True, False, 0),
+            (10, True, True, 0),
+            (10, False, False, 0),
+            (10, False, True, 2),
+        ):
+            with self.subTest(players=players, test_mode=test_mode, bot_eligible=bot_eligible):
+                game = CareerRuntime(extra_source=rules)
+                game.names[0] = 'ThunderGear'
+                game.start()
+                exported = []
+                game.vm.g.update({
+                    'TestMode': test_mode,
+                    'BotStatsNineWinCheckDone': bot_eligible,
+                    'BotStatsNineWinEligible': bot_eligible,
+                    'WOS_CareerEnemyAtNine': defaultdict(bool),
+                    'SaveSystem_BotExportAddPlayer': lambda pid, *args: exported.append(pid),
+                    'SaveSystem_RecordHeroRelation': lambda *args: None,
+                    **{stat: defaultdict(int) for stat in (
+                        'PlayerKill', 'PlayerDeath', 'PlayerDamagePhysAll', 'PlayerDamageMagAll',
+                        'PlayerHealAll', 'PlayerDamageTakenPhysAll', 'PlayerDamageTakenMagAll',
+                    )},
+                })
+                for pid in range(10):
+                    game.vm.g['ss_MatchParticipant'][pid] = pid < players
+                    game.vm.g['ss_MatchTeam'][pid] = 1 + pid % 2
+                game.vm.g['ss_MatchHero'][0] = 1211117892
+                game.run('SaveCareerMatchResult', 0, False)
+                self.assertEqual([0], exported)
+                self.assertEqual(players > 1, game.vm.g['ss_LocalResultPending'])
+
+                game.run('SaveSystem_WriteOwnCareerAtFinish')
+                game.run('SaveSystem_WriteOwnCareerAtFinish')
+                self.assertEqual(expected, game.run('SaveSystem_UIWinterGames'))
+                if players == 1:
+                    self.assertEqual([], game.writes)
+                    self.assertEqual(0, game.run('SaveSystem_GetLocalGames'))
+
+                next_game = CareerRuntime(game.disk)
+                next_game.names[0] = 'ThunderGear'
+                next_game.start()
+                next_game.run('SaveSystem_LoadUIProfile')
+                self.assertEqual(expected, next_game.run('SaveSystem_UIWinterGames'))
+
+    def test_winter_profile_rejects_an_edited_counter_and_another_nickname(self):
+        seed = CareerRuntime()
+        seed.names[0] = 'DSPK'
+        seed.start()
+        seed.run('SaveSystem_LoadUIProfile')
+        seed.vm.g['ss_UISeasonGames'] = 42
+        seed.run('SaveSystem_WriteUIProfile')
+        path = seed.vm.g['ss_UIProfilePath']
+        self.assertEqual(r'save\WOS2_ui2_159858110_945446856.txt', path)
+        original = seed.disk[path]
+        edited = re.sub(r'(WOS2UI2\|U,\d+,)(\d+)', lambda m: m[1] + str((int(m[2]) + 8) % 997), original)
+        self.assertNotEqual(original, edited)
+
+        for player, record, expected in (('DSPK', original, 42), ('DSPK', edited, 0), ('Other', original, 0)):
+            with self.subTest(player=player, expected=expected):
+                game = CareerRuntime()
+                game.names[0] = player
+                owner = '_'.join(str(warcraft_hash(f'WOS2:LOCAL4:{part}:{player.lower()}')) for part in ('A', 'B'))
+                game.disk[rf'save\WOS2_ui2_{owner}.txt'] = record
+                game.start()
+                game.run('SaveSystem_LoadUIProfile')
+                self.assertEqual(expected, game.run('SaveSystem_UIWinterGames'))
+
+        legacy = CareerRuntime({path.replace('ui2_', 'ui037_'): 'call BlzSetAbilityTooltip(\'Amls\',"WOS2UI1|U,1,50,1,2",0)'})
+        legacy.names[0] = 'DSPK'
+        legacy.start()
+        legacy.run('SaveSystem_LoadUIProfile')
+        self.assertEqual(0, legacy.run('SaveSystem_UIWinterGames'))
+        self.assertFalse(legacy.run('SaveSystem_HasPermanentWinterUI'))
+        self.assertFalse(legacy.run('SaveSystem_HasNewUI'))
+
+        mask = seed.run('SaveSystem_UIProfileMask', '13_29')
+        self.assertEqual('WOS2UI2|U,1,261,0,1,1592002285',
+                         seed.run('SaveSystem_UIProfileRecord', '13_29', 1, (42 + mask) % 997, 0, 1))
+
+    def test_vip_winter_progress_survives_a_corrupt_career_and_new_lobby_slot(self):
+        seed = CareerRuntime()
+        seed.names[0] = 'DSPK#1234'
+        seed.start()
+        seed.finish()
+        career_path = seed.run('SaveSystem_LocalFilePath', 0)
+        corrupt = re.sub(r'E,\d+,\d+\|', '', seed.disk[career_path])
+        self.assertNotEqual(seed.disk[career_path], corrupt)
+        seed.disk[career_path] = corrupt
+
+        game = CareerRuntime(seed.disk)
+        game.names[0] = 'DSPK#1234'
+        game.start()
+        game.run('SaveSystem_SetWinterMatchEligible', 0, True)
+        game.finish()
+        game.run('SaveSystem_WriteOwnCareerAtFinish')
+
+        self.assertTrue(game.run('SaveSystem_IsLocalLoadFailed'))
+        self.assertEqual(corrupt, game.disk[career_path])
+        profile_path = game.vm.g['ss_UIProfilePath']
+        self.assertEqual(2, game.run('SaveSystem_UIWinterGames'))
+        self.assertEqual([profile_path], game.writes)
+
+        next_game = CareerRuntime(game.disk, pid=7)
+        next_game.names[7] = 'DSPK#1234'
+        next_game.start()
+        next_game.run('SaveSystem_LoadUIProfile')
+        self.assertEqual(profile_path, next_game.vm.g['ss_UIProfilePath'])
+        self.assertEqual(2, next_game.run('SaveSystem_UIWinterGames'))
+
+
 class CareerPersistence(unittest.TestCase):
     def test_long_career_survives_when_most_stock_carriers_are_missing(self):
         disk = {}
@@ -231,15 +470,15 @@ class CareerPersistence(unittest.TestCase):
             reads = list(runtime.reads)
             runtime.run('SaveSystem_LoadLocalPlayer', 0)
             runtime.finish(win=game != 2)
-            self.assertEqual(reads, runtime.reads)
+            self.assertEqual(reads, [path for path in runtime.reads if "WOS2_ui037_" not in path])
             self.assertEqual(game, runtime.run('SaveSystem_GetGamesPlayed', 0))
-            paths.extend(runtime.writes)
+            paths.extend(path for path in runtime.writes if "WOS2_ui037_" not in path)
             # Duplicate end events cannot count the same match twice.
             runtime.finish()
             self.assertEqual(game, runtime.run('SaveSystem_GetGamesPlayed', 0))
         # One profile file; an empty "_p1" part only terminates the part sequence.
         self.assertEqual(1, len({path for path in paths if '_p' not in path}))
-        self.assertEqual(1, len([path for path in disk if '_p' not in path]))
+        self.assertEqual(1, len([path for path in disk if 'WOS2_local4_' in path and '_p' not in path]))
         self.assertEqual(2, runtime.run('SaveSystem_GetGamesWon', 0))
         self.assertEqual(3, runtime.run('SaveSystem_GetHeroGames', 0, 1211117892))
 

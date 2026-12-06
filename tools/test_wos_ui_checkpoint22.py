@@ -147,7 +147,7 @@ class HUD(unittest.TestCase):
             self.assertIn('name == "%s"' % reserved, conflict)
         self.assertIn('is already used by', conflict)
         capture = body(wui, 'WUI_OnSlotCapture')
-        self.assertIn('DisplayTimedTextToPlayer(p, 0, 0, 1.00, WUI_GOLD + "Hotkey changed: "', capture)
+        self.assertIn('WUI_Notice(p, 1.00, WUI_GOLD + "Hotkey changed: "', capture)
         self.assertIn('call WUI_OnReady(function WUI_CreateHotkeyEditor)', wui)
 
     def test_items_scale_by_the_stock_icon(self):

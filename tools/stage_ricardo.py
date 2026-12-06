@@ -1,7 +1,7 @@
 """Stage Ricardo (Limbus Company, The Middle) objects in the TEST profile only (2026-11-23).
 
 MAIN object data is only read. Written: test_map/profiles/Ricardo (raw + views), ids in object-data/ricardo-ids.json.
-  * hero H02O = clone of the profile's Altair H004 (melee after the 10.11 rework), STR, model wos_Ricardo.mdx;
+  * hero H02O = fresh Paladin Hpal with explicit melee hero fields, STR, model wos_Ricardo.mdx;
   * Q W E R T T2 G = Channel (ANcl) like Altair/Nahida, F = passive clone of Neuvillette F (A07W, Agyb);
   * dummy buffs (cast by BuffUnit01): A1A6 Bleed (Acri, no effect) -> B08A, A1A7 Vendetta Mark (Acri) -> B08B,
     A1A8 Payback guard (Ablo, no bonus) -> B08C, A1A9 Vengeance (T passive window, Ablo) -> B08D.
@@ -65,14 +65,14 @@ DESCRIPTIONS = {
                     'Strength physical damage in total. The last punch applies 1 stack of Bleed.|n' + BLEED),
     'W': lambda l: (f'A series of 3 kicks against the target enemy: {g(lv(0.8, 0.6, l))} x Strength physical damage in total. '
                     'The final kick pushes the enemy 300 away, slows it by 30% for 2 sec and applies 1 stack of Bleed.'),
-    'E': lambda l: (f'Ricardo grabs the target enemy, smashes it into the ground (stun 0.5 sec) and kicks it: '
+    'E': lambda l: (f'Ricardo grabs the target enemy, smashes it into the ground (stun 1.2 sec) and kicks it: '
                     f'{g(lv(1.5, 0.75, l))} x Strength physical damage in total. With the last attack he dashes behind '
                     'the enemy. Applies 1 stack of Bleed.'),
     'R': lambda l: (f'Ricardo dashes to the target enemy (700), grabs it, slams it into the ground and kicks it into the ground: '
                     f'{g(lv(2, 1, l))} x Strength physical damage; the last attack also deals {g(lv(1, 0.5, l))} x Strength '
-                    'around the target (radius 250). Stuns for 1 sec and applies 2 stacks of Bleed. Ricardo is shielded '
+                    'to other enemies around the target (radius 250). Stuns for 1 sec and applies 2 stacks of Bleed. Ricardo is shielded '
                     'during the attack.'),
-    'T': lambda l: ('After a 1 sec windup (invulnerable) Ricardo leaps and slams the ground (radius 450): 5 x Strength physical '
+    'T': lambda l: ('After a 1.65 sec windup (invulnerable) Ricardo leaps and slams the ground (radius 450): 5 x Strength physical '
                     'damage, enemies are pushed away slightly and receive 3 stacks of Bleed.|n'
                     '|cffffcc00Passive:|r when an enemy reaches 10 Vendetta Marks, T cooldown is reduced by 20 sec and T is '
                     'replaced by COMPLETE AND TOTAL EXTERMINATION!!! for 12 sec, a special soundtrack plays (cooldown 90 sec).'),
@@ -117,11 +117,19 @@ def stage():
     # ---- hero ----
     hero = {}
     for d, o in parts(test, 'units', 'H004'):
-        hero[d['source_file'].startswith('war3mapSkin')] = clone_object(o, ids['hero'], {}, test_strings)
-    for field, value, kind in [('uhab', '', 'string'), ('uabi', 'AInv', 'string'), ('upra', 'STR', 'string'),
+        skin = d['source_file'].startswith('war3mapSkin')
+        hero[skin] = clone_object(o, ids['hero'], {}, test_strings)
+        hero[skin]['old_id'] = raw.rawcode_to_json(b'Hpal')
+        hero[skin]['modifications'] = []
+    for field, value, kind in [('uhab', ','.join(IDS[s] for s in ('Q', 'W', 'E', 'R', 'T')), 'string'), ('uabi', 'AInv', 'string'), ('upra', 'STR', 'string'),
                                ('ufil', r'war3mapImported\wos_Ricardo.mdx', 'string'),
                                ('ua1r', 125, 'int'), ('ua2r', 125, 'int'), ('umh1', 1, 'int'), ('ua1c', 1.5, 'unreal'),
-                               ('uacq', 600., 'unreal'), ('umvs', 320, 'int'), ('ustr', 26, 'int'), ('uagi', 16, 'int'),
+                               ('uhpm', 250, 'int'), ('umpm', 6000, 'int'), ('umpi', 6000, 'int'),
+                               ('umpr', 1., 'unreal'),
+                               ('ua1b', 20, 'int'), ('ua1w', 'normal', 'string'), ('ucs1', 'WoodMediumBash', 'string'),
+                               ('udp1', 0.3, 'unreal'), ('ubs1', 0.3, 'unreal'),
+                               ('ucpt', 0., 'unreal'), ('ucbs', 0., 'unreal'),
+                               ('umvr', 1., 'unreal'), ('uacq', 600., 'unreal'), ('umvs', 320, 'int'), ('ustr', 26, 'int'), ('uagi', 16, 'int'),
                                ('uint', 14, 'int'), ('ustp', 2.4, 'unreal'), ('uagp', 1.5, 'unreal'), ('uinp', 1.2, 'unreal')]:
         set_field(hero[False], field, value, kind, leveled=False)
     for field, value, kind in [('umdl', r'war3mapImported\wos_Ricardo.mdx', 'string'), ('uico', ICON.format('Icon'), 'string'),
@@ -129,7 +137,7 @@ def stage():
                                ('upro', 'Big Brother of the Middle', 'string'), ('utip', 'Ricardo', 'string'),
                                ('utub', 'Limbus Company | Strength. Melee bruiser of the Middle: Bleed on every hit, '
                                         'Vendetta Marks on everyone who hurts his family.', 'string'),
-                               ('ussc', 3.0, 'unreal')]:  # как у всех героев MAIN: другой масштаб = плашка уровня гуляет
+                               ('usnd', '', 'string'), ('ussc', 3.0, 'unreal')]:  # как у всех героев MAIN: другой масштаб = плашка уровня гуляет
         set_field(hero[True], field, value, kind, leveled=False)
     for skin, obj in hero.items():
         put(test, 'units', skin, obj)

@@ -113,16 +113,17 @@ class ItemUIResistance(unittest.TestCase):
         self.assertEqual(block.replace('\r\n', '\n'), text[text.index(BEGIN):text.index(END)+len(END)])
         self.assertIn("HeroSkill_SetLevelInfo('A083', 5, 1, 4)", block)
 
-    def test_shop_description_keeps_slider_gutter_and_eight_lines_inside_expanded_panel(self):
+    def test_shop_description_keeps_slider_gutter_and_seven_lines_inside_expanded_panel(self):
+        # 03.12: the description moved down under the Buy button (bottom of the tree).
         text = source('WOS_Start/WoS_Shop_Init.j')
-        self.assertIn('SHOP_DESC_LINES = 8', text)
+        self.assertIn('SHOP_DESC_LINES = 7', text)
         self.assertIn('SHOP_DESC_WIDTH = 2040', text)
-        self.assertIn('Shop_Place(FRAME_ShopItemDescription, SHOP_TREE_X, 0.170, 0.252, 0.132)', text)
-        self.assertIn('Shop_Place(FRAME_ShopItemDescriptionName2, SHOP_TREE_X - 0.003, 0.158, 0.218, 0.094)', text)
+        self.assertIn('Shop_Place(FRAME_ShopItemDescription, SHOP_TREE_X, 0.160, 0.252, 0.112)', text)
+        self.assertIn('Shop_Place(FRAME_ShopItemDescriptionName2, SHOP_TREE_X - 0.003, 0.1535, 0.218, 0.085)', text)
         self.assertLess(-.003 + .218/2, .117 - .009/2)
-        self.assertGreater(.158-.094/2, .170-.132/2)
-        self.assertLess(.158+.094/2, .223-.016/2)
-        self.assertLessEqual(8*.0095*1.2, .094)
+        self.assertGreater(.1535-.085/2, .160-.112/2)
+        self.assertLess(.1535+.085/2, .205-.016/2)
+        self.assertLessEqual(7*.0095*1.2, .085)
         self.assertIn('FRAME_ShopItemDescriptionName2, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT', text)
 
     def test_shop_wraps_whole_words_and_carries_the_colour_at_the_break(self):
@@ -164,11 +165,15 @@ class ItemUIResistance(unittest.TestCase):
 
     def test_silence_unit_issues_correct_rank_order_to_invulnerable_target(self):
         code = function(source('Systems/Systems1.j'), 'SilenceUnit')
+        code += '\n' + function(source('Systems/DebuffBars.j'), 'DBar_Issue')
         code = re.sub(r'(?m)^(\s*set [^=\n]+?)\s*=\s*', r'\1 = ', code)
         vm = JassState(code)
         c, target = vm.unit(owner=0), vm.unit(owner=1)
         vm.add_ability(target, 'Avul')
         orders = []
+        notes = []
+        accepted = [True]
+        hero = [True]
         vm.g.update(DummyPlayer=defaultdict(lambda: None), hs={},
                     GetPlayerId=lambda p: p, Player=lambda p: p,
                     GetRectCenterX=lambda _: 0., GetRectCenterY=lambda _: 0., gg_rct_Caster=None,
@@ -176,7 +181,11 @@ class ItemUIResistance(unittest.TestCase):
                     DebuffImmune_Start=lambda u, rank: rank, ShunShunRikka_Buff_ID='rikka',
                     SH_ERZA_G2_ACTIVE='erza', SH_ERZA_G2_TYPE='type', SH_NAOFUMI_SHIELD='shield',
                     GAngle=lambda *_: 0., SetUnitFacing=lambda *_: None,
-                    IssueTargetOrder=lambda d, order, u: orders.append((d, order, u)),
+                    UNIT_TYPE_HERO='hero', IsUnitType=lambda u, kind: hero[0] and kind == 'hero',
+                    DBAR_SILENCE=1, ABILITY_RLF_DURATION_HERO='hero', ABILITY_RLF_DURATION_NORMAL='normal',
+                    BlzGetAbilityRealLevelField=lambda ability, field, level: {'hero': 1.75, 'normal': 2.5}[field] if level == 3 else 0.0,
+                    IssueTargetOrder=lambda d, order, u: orders.append((d, order, u)) or accepted[0],
+                    DBar_Note=lambda *args: notes.append(args),
                     SetUnitAbilityLevel=lambda u, aid, rank: u.abilities[aid].update(level=rank))
         vm.run('SilenceUnit', (c, target, 2.))
         self.assertEqual(1, len(orders))
@@ -184,6 +193,13 @@ class ItemUIResistance(unittest.TestCase):
         self.assertIs(target, u); self.assertEqual('drunkenhaze', order)
         self.assertEqual(4, dummy.abilities['A01V']['level'])
         self.assertEqual(target.owner, dummy.owner)
+        self.assertEqual([(target, 1, 1.75)], notes)
+        hero[0] = False
+        vm.run('SilenceUnit', (c, target, 2.))
+        self.assertEqual((target, 1, 2.5), notes[-1])
+        accepted[0] = False
+        vm.run('SilenceUnit', (c, target, 2.))
+        self.assertEqual(2, len(notes))
         seal = function(source('Items/Items.j'), 'SealStart')
         self.assertIn('SpellBoolCaster(td)', seal)
         self.assertNotIn('not SpellBool(td)', seal)

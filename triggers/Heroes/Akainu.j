@@ -67,12 +67,12 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
 //---------------T ability (Ryusei Kazan - Meteor Volcano)---------------------
         integer AkainuT_ID = 'A06Z'
-        integer AkainuT_Fists = 32 // was 36
-        integer AkainuT_AimedFists = 5
+        integer AkainuT_Fists = 40
+        integer AkainuT_AimedFists = 4
         real AkainuT_FistPeriod = 0.12 // was 0.15 (-20%)
         real AkainuT_DamageAgiBase = 1.4
         real AkainuT_DamageAoe = 2000.00
-        real AkainuT_DamageAoePunch = 500.00
+        real AkainuT_DamageAoePunch = 590.00
         integer AkainuT_Slow = 40
         integer AkainuT_Duration = 1
         real AkainuT_MaxDuration = 25.00

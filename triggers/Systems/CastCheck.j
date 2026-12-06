@@ -211,6 +211,11 @@ if id == CrocodileE_ID then
 set b = false
 endif
 endif
+static if LIBRARY_RicardoSpells then
+if id == RicardoW_ID then // 03.12: рывок W нельзя нажать в руте
+set b = false
+endif
+endif
 
 
  endif
@@ -373,7 +378,7 @@ if b then // non-heroes already left above
     else
     call ItemsCast(c,td,x,y,id)
     endif
-    // Ricardo Bleed: a bleeding enemy takes damage on every spell / item use and loses a stack.
+    // Ricardo Bleed (02.12): враг с кровотоком кастует способность/предмет — срабатывание сразу; без кастов — само раз в 2 с.
     static if LIBRARY_RicardoSpells then
     if not failedCast then
     call Ricardo_OnCast(c)

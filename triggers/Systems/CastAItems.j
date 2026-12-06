@@ -58,6 +58,13 @@ call SaveInteger(hs,h,1,n)
 // again (images spawned) the owner always keeps only the hero selected (not tied to AUTO SELECT HERO).
 if not LoadBoolean(hs,h,2) and c != null and ((n >= 5 and not IsUnitHidden(c)) or n >= 43) then
 call SaveBoolean(hs,h,2,true)
+// 01.12: the round ended while the caster was hidden. Round end moved it to the pick zone, but the
+// native Mirror Image puts it back next to the arena cast point: return it and drop its images.
+static if LIBRARY_KillmeProgress then // TEST-карты собираются без Killme.j
+if LoadInteger(hs,h,3) != CurrentRound and not IsUnitType(c, UNIT_TYPE_DEAD) then
+call KM_Unstick(c)
+endif
+endif
 if GetLocalPlayer() == p and not IsUnitType(c, UNIT_TYPE_DEAD) then
 call ClearSelection()
 call SelectUnit(c, true)
@@ -153,6 +160,13 @@ local boolean hiraishinQuick
 local real r1 = 0
 local integer i = GetPlayerId(GetOwningPlayer(c))
 local real a = GAngle2(c,x,y)
+// 04.12: Snowball (arena pickup) - no damage, no item procs/stacks: handled entirely in SnowballItem.
+static if LIBRARY_SnowballItem then
+    if id == Snowball_AbilID then
+        call Snowball_Throw(c, td, x, y)
+        return
+    endif
+endif
 // Native instant buttons have zero area; give item actives explicit cast vision.
 if BlzGetAbilityBooleanField(GetSpellAbility(), ABILITY_BF_ITEM_ABILITY) then
     call ItemActiveVision(c, td, x, y, GetSpellAbility())
@@ -209,6 +223,7 @@ set clonetimer[i] = CreateTimer()
 endif
 call FlushChildHashtable(hs,GetHandleId(clonetimer[i]))
 call SaveUnitHandle(hs,GetHandleId(clonetimer[i]),0,c)
+call SaveInteger(hs,GetHandleId(clonetimer[i]),3,CurrentRound)
 call TimerStart(clonetimer[i],0.03,true, function FixCloneModel)
 endif
 if id == 'A0AL' then 
@@ -292,7 +307,9 @@ set hiraishinEnemy = IsUnitEnemy(td, GetOwningPlayer(c))
 set hiraishinQuick = not hiraishinEnemy or GetUnitAbilityLevel(td, 'B02R') > 0
 if id == HiraishinEvolved_Abi_ID then
     set cd = HiraishinEvolved_Recharge
-    if hiraishinQuick then
+    if not hiraishinEnemy then
+        set cd = RMinBJ(cd, Hiraishin_AllyCooldown)
+    elseif hiraishinQuick then
         set cd = cd * 0.5
     endif
     if not HiraishinEvolved_Spend(c, cd) then
@@ -314,7 +331,8 @@ if hiraishinEnemy then
     else
         call DamageSource('I01N')
     endif
-    call dmgatk(c, td, Hiraishin_DamageBase + Hiraishin_Damage * GetMainStatValue(c, true))
+    // 26.11: physical ability damage, not an attack (no on-attack procs such as Barragan G).
+    call dmgphys(c, td, Hiraishin_DamageBase + Hiraishin_Damage * GetMainStatValue(c, true))
     call BuffUnit01(c, td, 'A0GC', "curse", 1)
 else
     call SetMpCurrent(td, 200)
@@ -322,7 +340,9 @@ else
 endif
 if id == Hiraishin_ID and (hiraishinQuick or SacredGearBooster_Proc) then
     set cd = BlzGetUnitAbilityCooldown(c, id, GetUnitAbilityLevel(c, id) - 1)
-    if hiraishinQuick then
+    if not hiraishinEnemy then
+        set cd = RMinBJ(cd, Hiraishin_AllyCooldown)
+    elseif hiraishinQuick then
         set cd = cd * 0.5
     endif
     if SacredGearBooster_Proc then

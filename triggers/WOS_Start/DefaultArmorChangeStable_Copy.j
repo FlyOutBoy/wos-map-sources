@@ -86,8 +86,21 @@ globals
     private constant real UNITSTAT_MS_PER_AGI = 0.72
 endglobals
 
+// Local: while the own hero is in the selection it is the active unit (WC3
+// subgroup priority). The engine fires the select events of a group hero first,
+// so "last selected" was a summon and the hero's command card got shuffled
+// after the group panel re-selected the whole group.
+private function UNITSTAT_PreferHero takes integer pid, unit u returns unit
+    local unit h = Hero[pid]
+    if h != null and u != h and u != null and GetOwningPlayer(u) == Player(pid) and IsUnitSelected(h, Player(pid)) and not IsUnitHidden(h) and GetWidgetLife(h) > 0.405 then
+        set u = h
+    endif
+    set h = null
+    return u
+endfunction
+
 private function UNITSTAT_ResolvePicked takes integer pid returns unit
-    set UNITSTAT_Picked[pid] = GearSelectionFirst(pid)
+    set UNITSTAT_Picked[pid] = UNITSTAT_PreferHero(pid, GearSelectionFirst(pid))
     return UNITSTAT_Picked[pid]
 endfunction
 
@@ -100,6 +113,9 @@ private function UNITSTAT_OnSelectVoice takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
     local unit u = GetTriggerUnit()
     set UNITSTAT_VoiceUnit[pid] = u
+    if GetLocalPlayer() == Player(pid) then
+        set u = UNITSTAT_PreferHero(pid, u)
+    endif
     if GetLocalPlayer() == Player(pid) and UNITSTAT_Picked[pid] != u then
         set UNITSTAT_Picked[pid] = u
         set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
@@ -115,7 +131,7 @@ private function UNITSTAT_OnDeselectVoice takes nothing returns nothing
         set UNITSTAT_VoiceUnit[pid] = null
     endif
     if GetLocalPlayer() == Player(pid) and UNITSTAT_Picked[pid] == u then
-        set UNITSTAT_Picked[pid] = GearSelectionHeadUnit(pid)
+        set UNITSTAT_Picked[pid] = UNITSTAT_PreferHero(pid, GearSelectionHeadUnit(pid))
         set WUI_ShopRenderSerial = WUI_ShopRenderSerial + 1
         call WUI_PinNativePortrait()
     endif
@@ -135,7 +151,7 @@ private function UNITSTAT_CreateToolbar takes nothing returns nothing
     call WUI_PlaceToolbar(UNITSTAT_Shop, 0, 0)
     set icon = BlzCreateFrameByType("BACKDROP", "WOSShopToolbarIcon", UNITSTAT_Shop, "", 0)
     call BlzFrameSetAllPoints(icon, UNITSTAT_Shop)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\toolbar-shop.blp", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\toolbar-shop.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
     call WUI_Tooltip(UNITSTAT_Shop, "SHOP|nOpen or close your current shop tab.|nClick the key badge to rebind.")
     call WOS_CreateDiscordUI()
@@ -147,7 +163,7 @@ private function UNITSTAT_CreateToolbar takes nothing returns nothing
     call WUI_PlaceToolbar(UNITSTAT_Emotes, 2, 0)
     set icon = BlzCreateFrameByType("BACKDROP", "WOSEmotesToolbarIcon", UNITSTAT_Emotes, "", 0)
     call BlzFrameSetAllPoints(icon, UNITSTAT_Emotes)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\toolbar-emotes.blp", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\toolbar-emotes.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
     // The key badge (rebindable) is drawn by WOSUI over the corner.
     call Emoji_AttachHotkeyBadge(UNITSTAT_Emotes)
@@ -186,7 +202,7 @@ private function UNITSTAT_WidgetCreate takes integer index, string texture, real
     set icon = BlzCreateFrameByType("BACKDROP", "WOSStatIcon", UNITSTAT_Widget[index], "", index)
     call BlzFrameSetPoint(icon, FRAMEPOINT_LEFT, UNITSTAT_Widget[index], FRAMEPOINT_LEFT, 0.001, 0.00)
     call BlzFrameSetSize(icon, 0.0105, 0.0105)
-    call BlzFrameSetTexture(icon, texture, 0, true)
+    call WUI_ThemeTexture(icon, texture, 0, true)
     call BlzFrameSetEnable(icon, false)
     set UNITSTAT_Value[index] = BlzCreateFrameByType("TEXT", "WOSStatValue", UNITSTAT_Widget[index], "", index)
     call BlzFrameSetPoint(UNITSTAT_Value[index], FRAMEPOINT_LEFT, UNITSTAT_Widget[index], FRAMEPOINT_LEFT, valueInset, 0.00)
@@ -238,12 +254,17 @@ endfunction
 
 // Armor has diminishing returns; the marginal resistance gain is not a
 // constant percentage. Match DamageBlock's nonnegative armor/effectiveness.
+// 05.12: same as DamageBlock — item resistance is added on top and the sum is
+// capped by WOS_RES_SUM_CAP, so at the cap Agility gives +0%.
 private function UNITSTAT_ArmorResistancePerAgi takes unit hero returns real
-    local real armor = BlzGetUnitArmor(hero)
+    local real itemRes = RMinBJ(GetItemPhysResPoints(hero), WOS_ITEM_PHYS_RES_CAP)
+    local real armor = BlzGetUnitArmor(hero) - GetItemPhysResPoints(hero) + I2R(GetHeroAgi(hero, true)) * (WOS_PHYS_RES_PER_AGI - WOS_ARMOR_PER_AGI)
     local real effectiveness = RMaxBJ(0.0, ARMOR_EFFECTIVENESS_PERCENT) / 100.0
     local real current = RMaxBJ(0.0, armor) * effectiveness
     local real increased = RMaxBJ(0.0, armor + WOS_PHYS_RES_PER_AGI) * effectiveness
-    return 100.0 * (increased / (100.0 + increased) - current / (100.0 + current))
+    set current = RMinBJ(100.0 * current / (100.0 + current) + itemRes, WOS_RES_SUM_CAP)
+    set increased = RMinBJ(100.0 * increased / (100.0 + increased) + itemRes, WOS_RES_SUM_CAP)
+    return increased - current
 endfunction
 
 private function UNITSTAT_AttributeHelp takes unit hero, integer index returns string
@@ -260,12 +281,12 @@ private function UNITSTAT_AttributeHelp takes unit hero, integer index returns s
         set total = GetHeroAgi(hero, true)
         set base = GetHeroAgi(hero, false)
         set title = "|cff7cd67cAGILITY|r"
-        set benefit = "|nPer 1 Agility:|nAttack speed: +" + R2SW(100.0 * agi_as, 0, 2) + "%|nMove speed: +" + R2SW(UNITSTAT_MS_PER_AGI, 0, 2) + "|nArmor: +" + R2SW(WOS_ARMOR_PER_AGI, 0, 2) + "|nPhysical resistance from armor:|n+" + R2SW(UNITSTAT_ArmorResistancePerAgi(hero), 0, 3) + "%|n(at current armor)"
+        set benefit = "|nPer 1 Agility:|nAttack speed: +" + R2SW(100.0 * agi_as, 0, 2) + "%|nMove speed: +" + R2SW(UNITSTAT_MS_PER_AGI, 0, 2) + "|nArmor: +" + R2SW(WOS_ARMOR_PER_AGI, 0, 2) + "|nPhysical resistance from armor:|n+" + R2SW(UNITSTAT_ArmorResistancePerAgi(hero), 0, 3) + "%|n(at current armor)|nPhysical resistance max: " + R2SW(WOS_RES_SUM_CAP, 0, 0) + "%"
     else
         set total = GetHeroInt(hero, true)
         set base = GetHeroInt(hero, false)
         set title = "|cff7caefaINTELLIGENCE|r"
-        set benefit = "|nPer 1 Intelligence:|nMana: +" + R2SW(UNITSTAT_MP_PER_INT, 0, 0) + "|nMana regen: +" + R2SW(int_mpregen, 0, 2) + "/s|nMagic resistance: like " + R2SW(WOS_MAG_RES_PER_INT, 0, 2) + " armor"
+        set benefit = "|nPer 1 Intelligence:|nMana: +" + R2SW(UNITSTAT_MP_PER_INT, 0, 0) + "|nMana regen: +" + R2SW(int_mpregen, 0, 2) + "/s|nMagic resistance: like " + R2SW(WOS_MAG_RES_PER_INT, 0, 2) + " armor|nMagic resistance max: " + R2SW(WOS_RES_SUM_CAP, 0, 0) + "%"
     endif
     return title + "|nTotal: " + I2S(total) + "|nBase (level): " + I2S(base) + "|nBonus (items/effects): " + I2S(total - base) + benefit
 endfunction
@@ -316,8 +337,8 @@ private function UNITSTAT_UpdateGold takes integer pid returns nothing
     local integer reward = GetPlayerState(viewer, PLAYER_STATE_RESOURCE_LUMBER)
     local integer debt = IMinBJ(reward, GT_DebtTotal(pid))
     local integer repaid = GT_ReceivableTotal(pid)
-    call WUI_SetText(UNITSTAT_Gold, "|cffd5b876" + I2S(current) + "|r |cff00ff00+" + I2S(reward - debt + repaid) + "|r")
-    set UNITSTAT_Help[7] = "|cffd5b876GOLD|r|nCurrent: " + I2S(current) + "|nNext round reward: |cff00ff00+" + I2S(reward) + "|r"
+    call WUI_SetText(UNITSTAT_Gold, "|cfff4f8fc" + I2S(current) + "|r |cff00ff00+" + I2S(reward - debt + repaid) + "|r")
+    set UNITSTAT_Help[7] = "|cfff4f8fcGOLD|r|nCurrent: " + I2S(current) + "|nNext round reward: |cff00ff00+" + I2S(reward) + "|r"
     if debt > 0 then
         set UNITSTAT_Help[7] = UNITSTAT_Help[7] + "|nDebt repayment: |cffff7777-" + I2S(debt) + "|r"
     endif
@@ -457,35 +478,43 @@ private function UNITSTAT_OnModeClick takes nothing returns nothing
     call WUI_ResetClickedButtonFocus()
 endfunction
 
-// What the unit pierces right now: passive item penetration only; on-hit
-// debuff items are listed in the tooltip (nothing is pierced before a hit).
+// The numeric columns show fixed resistance points. Relative item penetration is target-dependent.
 private function UNITSTAT_UpdateColumnC takes unit u returns nothing
-    local real phys = 0.00
-    local real mag = 0.00
+    local real personal = Inori_GetResistancePenetration(u)
+    local real phys = personal
+    local real mag = personal
     local string physHelp = ""
     local string magHelp = ""
     local real hp = 0.00
-    if HasCachedItem(u, 'I00J') > 0 then
-        set phys = KanshoandBakuya_Decrease
-        set physHelp = physHelp + "|nKansho & Bakuya: ignores " + R2SW(KanshoandBakuya_Decrease, 0, 0) + "% of the target's physical resistance."
-    endif
     if HasCachedItem(u, 'I01M') > 0 then
-        set physHelp = physHelp + "|nNichirin Sword Whip: on hit, -" + R2SW(Nichirin_Decrease, 0, 0) + "% physical resistance (debuff)."
-    endif
-    if HasCachedItem(u, 'I00R') > 0 then
-        set mag = KazekageHat_Decrease
-        set magHelp = magHelp + "|nKazekage Hat: ignores " + R2SW(KazekageHat_Decrease, 0, 0) + "% of the target's magical resistance."
+        set phys = phys + Nichirin_Decrease
     endif
     if HasCachedItem(u, 'I01L') > 0 then
-        set magHelp = magHelp + "|nTrue Zangetsu: on hit, -" + R2SW(TrueZangetsu_Decrease, 0, 0) + "% magical resistance (debuff)."
+        set mag = mag + TrueZangetsu_Decrease
+    endif
+    if personal > 0.00 then
+        set physHelp = "|nInori: +" + R2SW(personal, 0, 0) + " fixed penetration."
+        set magHelp = physHelp
     endif
     call WUI_SetText(UNITSTAT_Value[13], "|cffff8a83" + UNITSTAT_Pct(phys) + "|r")
     if UNITSTAT_Hover == 13 then
-        set UNITSTAT_Help[13] = "|cffff8a83PHYSICAL PENETRATION|r|nNow: " + R2SW(phys, 0, 0) + "%" + physHelp
+        if HasCachedItem(u, 'I00J') > 0 then
+            set physHelp = physHelp + "|nKansho & Bakuya: +" + R2SW(KanshoandBakuya_Decrease, 0, 0) + "% of the target's physical resistance as penetration."
+        endif
+        if phys > personal then
+            set physHelp = physHelp + "|nIncludes the item debuff on affected targets."
+        endif
+        set UNITSTAT_Help[13] = "|cffff8a83PHYSICAL PENETRATION|r|nFixed: " + R2SW(phys, 0, 0) + " points" + physHelp
     endif
     call WUI_SetText(UNITSTAT_Value[14], "|cff7caefa" + UNITSTAT_Pct(mag) + "|r")
     if UNITSTAT_Hover == 14 then
-        set UNITSTAT_Help[14] = "|cff7caefaMAGICAL PENETRATION|r|nNow: " + R2SW(mag, 0, 0) + "%" + magHelp
+        if HasCachedItem(u, 'I00R') > 0 then
+            set magHelp = magHelp + "|nKazekage Hat: +" + R2SW(KazekageHat_Decrease, 0, 0) + "% of the target's magical resistance as penetration."
+        endif
+        if mag > personal then
+            set magHelp = magHelp + "|nIncludes the item debuff on affected targets."
+        endif
+        set UNITSTAT_Help[14] = "|cff7caefaMAGICAL PENETRATION|r|nFixed: " + R2SW(mag, 0, 0) + " points" + magHelp
     endif
     // Preview: no minimum damage, no item charge / cooldown use, partial counts.
     set phys = GetShieldPiercePreview(u)
@@ -500,8 +529,8 @@ private function UNITSTAT_UpdateColumnC takes unit u returns nothing
         set UNITSTAT_Help[16] = "|cff7cd67cHP HEAL AMPLIFICATION|r|n" + R2SW(hp, 1, 1) + "% to healing and HP regeneration|nAinz F, Shun Shun Rikka raise it; Hell Blaze, Dark Holy Grail, Inori T, Kirito T, Rimuru Q and other heal-reduction debuffs lower it."
     endif
     set mag = 1.00 + GetManaAmp(u)
-    if GetUnitAbilityLevel(u, 'B00K') > 0 then // Inori T virus
-        set mag = mag * 0.75
+    if GetUnitAbilityLevel(u, 'B00K') > 0 then // Inori T virus (-60%)
+        set mag = mag * 0.40
     endif
     set mag = 100.00 * (mag - 1.00)
     call WUI_SetText(UNITSTAT_Value[17], UNITSTAT_Signed(mag))
@@ -612,6 +641,27 @@ private function UNITSTAT_OnCamFollow takes nothing returns nothing
     call WUI_ResetClickedButtonFocus()
 endfunction
 
+// 05.12 v5: Settings switch + Camera Follow hotkey (synced).
+function UNITSTAT_CamFollowOf takes integer pid returns boolean
+    return UNITSTAT_CamFollow[pid]
+endfunction
+
+function UNITSTAT_SetCamFollowFor takes integer pid, boolean on returns nothing
+    call UNITSTAT_SetCamFollow(pid, on)
+endfunction
+
+private function UNITSTAT_OnCamFollowKey takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer pid = GetPlayerId(p)
+    call UNITSTAT_SetCamFollow(pid, not UNITSTAT_CamFollow[pid])
+    if UNITSTAT_CamFollow[pid] then
+        call WUI_Notice(p, 2.00, WUI_GOLD + "Camera follow: ON|r")
+    else
+        call WUI_Notice(p, 2.00, WUI_GOLD + "Camera follow: OFF|r")
+    endif
+    set p = null
+endfunction
+
 // Round end (WoS_Pick_Init): players on game slots drop the camera follow; observers keep it.
 function UNITSTAT_CamFollowRoundEnd takes nothing returns nothing
     local integer pid = 0
@@ -654,6 +704,40 @@ function UNITSTAT_ApplySaved takes nothing returns nothing
     endif
 endfunction
 
+// Synced setters for the Hotkeys menu (same state as the HUD toggles).
+function UNITSTAT_SetVoiceFor takes integer pid, boolean on returns nothing
+    set UNITSTAT_VoiceOn[pid] = on
+    set WUI_VoiceOff[pid] = not on
+    if UNITSTAT_VoiceToggle != null and GetLocalPlayer() == Player(pid) then
+        call WUI_SetToggleState(UNITSTAT_VoiceToggle, on)
+    endif
+endfunction
+
+function UNITSTAT_SetAutoSelectFor takes integer pid, boolean on returns nothing
+    if pid < 0 or pid >= 10 then
+        return
+    endif
+    set WUI_AutoSelectHero[pid] = on
+    call UNITSTAT_SetAutoSelect(pid, on)
+endfunction
+
+function UNITSTAT_SetHudModeFor takes integer pid, integer mode returns nothing
+    if mode < 1 or mode > 3 then
+        return
+    endif
+    set WUI_HudModeOf[pid] = mode
+    set WUI_ModeTouched[pid] = true
+    if GetLocalPlayer() == Player(pid) and UNITSTAT_ModeButton != null then
+        set WUI_HudMode = mode
+        call UNITSTAT_ApplyMode()
+        call UNITSTAT_LayoutGold()
+    endif
+endfunction
+
+function UNITSTAT_VoiceOnOf takes integer pid returns boolean
+    return UNITSTAT_VoiceOn[pid]
+endfunction
+
 private function UNITSTAT_OnVoiceToggle takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
     set UNITSTAT_VoiceOn[pid] = not UNITSTAT_VoiceOn[pid]
@@ -691,7 +775,8 @@ private function UNITSTAT_PollHover takes nothing returns nothing
     endif
 endfunction
 
-// Local presentation only: slow stat numbers1s, selection/mode/hover changes immediate.
+// Local presentation only: stat numbers every 2nd 0.125 s tick = 0.25 s (05.12, was 1 s);
+// selection/mode/hover changes immediate.
 private function UNITSTAT_ShouldRefreshStats takes unit u, integer unitType, integer mode, integer hover returns boolean
     local boolean forcedRefresh = u != UNITSTAT_StatsUnit or unitType != UNITSTAT_StatsType or mode != UNITSTAT_StatsMode or hover != UNITSTAT_StatsHover
     set UNITSTAT_StatsHover = hover
@@ -700,13 +785,13 @@ private function UNITSTAT_ShouldRefreshStats takes unit u, integer unitType, int
         set UNITSTAT_StatsUnit = u
         set UNITSTAT_StatsType = unitType
         set UNITSTAT_StatsMode = mode
-        set UNITSTAT_StatsTicks = 5
+        set UNITSTAT_StatsTicks = 2
         return true
     endif
     return false
 endfunction
 
-// Tooltip texts (UNITSTAT_Help) of the 0.20 s render are built only for the row
+// Tooltip texts (UNITSTAT_Help) of the 0.125 s render are built only for the row
 // under the cursor (UNITSTAT_PollHover runs first); the other rows only set values.
 // Scan ability handles on the shared HUD clock, two roster slots per tick.
 private function UNITSTAT_SampleAttackSpeed takes nothing returns nothing
@@ -808,9 +893,9 @@ private function UNITSTAT_Render takes unit selected, integer pid returns nothin
     endif
     set UNITSTAT_Compact = hero
     if UNITSTAT_VoiceOn[pid] then
-        set UNITSTAT_Help[6] = "|cffd5b876Click: camera + voice|r"
+        set UNITSTAT_Help[6] = "|cfff4f8fcClick: camera + voice|r"
     else
-        set UNITSTAT_Help[6] = "|cffd5b876Click: camera|r"
+        set UNITSTAT_Help[6] = "|cfff4f8fcClick: camera|r"
     endif
     // Engine-drawn tooltip (no hover events: those made the cursor stutter).
     call WUI_SetText(UNITSTAT_PortraitTipText, UNITSTAT_Help[6])
@@ -846,7 +931,7 @@ private function UNITSTAT_Render takes unit selected, integer pid returns nothin
         else
             set color = "|cffff8a73Physical|r"
         endif
-        set UNITSTAT_Help[0] = "|cffd5b876ATTACK|r|nDamage: " + WUI_AttackDamageText(selected, damage) + "|nAttack damage type: " + color + "|nEach point of the primary attribute|ngrants +1 Attack Damage."
+        set UNITSTAT_Help[0] = "|cfff4f8fcATTACK|r|nDamage: " + WUI_AttackDamageText(selected, damage) + "|nAttack damage type: " + color + "|nEach point of the primary attribute|ngrants +1 Attack Damage."
     endif
     set blocked = GetUnitAbilityLevel(selected, 'Avul') > 0 and not CheckCoordsInRect(gg_rct_Base, GetUnitX(selected), GetUnitY(selected))
     set physRes = GetPhysRes(selected)
@@ -858,8 +943,9 @@ private function UNITSTAT_Render takes unit selected, integer pid returns nothin
         call WUI_SetText(UNITSTAT_Value[1], "|cffff8a83" + UNITSTAT_Pct(physRes) + "|r")
         call WUI_SetText(UNITSTAT_Value[2], "|cff7caefa" + UNITSTAT_Pct(magRes) + "|r")
     endif
-    set UNITSTAT_Help[1] = "|cffff8a83PHYSICAL RESISTANCE|r|n" + R2SW(physRes, 0, 2) + "%"
-    set UNITSTAT_Help[2] = "|cff7caefaMAGICAL RESISTANCE|r|n" + R2SW(magRes, 0, 2) + "%"
+    // Cap text follows WOS_RES_SUM_CAP (Systems1.j), the same constant DamageBlock uses.
+    set UNITSTAT_Help[1] = "|cffff8a83PHYSICAL RESISTANCE|r|n" + R2SW(physRes, 0, 2) + "%|nArmor + item resistance add up.|nMax: " + R2SW(WOS_RES_SUM_CAP, 0, 0) + "%"
+    set UNITSTAT_Help[2] = "|cff7caefaMAGICAL RESISTANCE|r|n" + R2SW(magRes, 0, 2) + "%|nIntelligence + item resistance add up.|nMax: " + R2SW(WOS_RES_SUM_CAP, 0, 0) + "%"
     // Attack speed / move speed / range rows (heroes and units alike).
     set value = UNITSTAT_ReadAttackSpeed(selected)
     call WUI_SetText(UNITSTAT_Value[10], "|cffe1e5eb" + R2SW(value, 0, 2) + "s|r")
@@ -973,13 +1059,14 @@ private function UNITSTAT_DelayedInit takes nothing returns nothing
     set UNITSTAT_EngineDamage = BlzGetFrameByName("InfoPanelIconValue", 0)
     call WUI_LayoutCommands(false)
     set UNITSTAT_UpdateTimer = CreateTimer()
-    call TimerStart(UNITSTAT_UpdateTimer, 0.20, true, function UNITSTAT_Update)
+    call TimerStart(UNITSTAT_UpdateTimer, 0.125, true, function UNITSTAT_Update)  // 05.12: was 0.20
     set initTimer = null
 endfunction
 
 private function UNITSTAT_CreateUI takes nothing returns nothing
     local trigger events = CreateTrigger()
     local trigger voiceClick = null
+    local trigger camKey = null
     local framehandle back
     local integer i = 0
     local real y
@@ -1013,12 +1100,12 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     // Lock + chains over the portrait while the unit is paused.
     set UNITSTAT_Lock = BlzCreateFrameByType("BACKDROP", "WOSSelectedUnitLock", UNITSTAT_Widget[6], "", 0)
     call BlzFrameSetAllPoints(UNITSTAT_Lock, UNITSTAT_Widget[6])
-    call BlzFrameSetTexture(UNITSTAT_Lock, "UI\\WOS\\portrait-lock.blp", 0, true)
+    call WUI_ThemeTexture(UNITSTAT_Lock, "UI\\WOS\\portrait-lock.blp", 0, true)
     // The native portrait is reparented into Widget[6]: a level-0 lock drew under it.
     call BlzFrameSetLevel(UNITSTAT_Lock, 21)
     call BlzFrameSetEnable(UNITSTAT_Lock, false)
     call BlzFrameSetVisible(UNITSTAT_Lock, false)
-    call BlzFrameSetTexture(UNITSTAT_LevelBadge, "UI\\WOS\\badge.blp", 0, true)
+    call WUI_ThemeTexture(UNITSTAT_LevelBadge, "UI\\WOS\\badge.blp", 0, true)
     call BlzFrameSetEnable(UNITSTAT_LevelBadge, false)
     set UNITSTAT_Level = BlzCreateFrameByType("TEXT", "WOSSelectedUnitLevel", UNITSTAT_LevelBadge, "", 0)
     call BlzFrameSetAllPoints(UNITSTAT_Level, UNITSTAT_LevelBadge)
@@ -1064,7 +1151,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
         call BlzFrameSetPoint(UNITSTAT_PrimaryMark[i], FRAMEPOINT_LEFT, UNITSTAT_Widget[3 + i], FRAMEPOINT_LEFT, 0.0120, -0.0060)
         call BlzFrameSetSize(UNITSTAT_PrimaryMark[i], 0.026, 0.0058)
         call BlzFrameSetLevel(UNITSTAT_PrimaryMark[i], 6)
-        call BlzFrameSetTexture(UNITSTAT_PrimaryMark[i], "UI\\WOS\\stat-underline.blp", 0, true)
+        call WUI_ThemeTexture(UNITSTAT_PrimaryMark[i], "UI\\WOS\\stat-underline.blp", 0, true)
         call BlzFrameSetEnable(UNITSTAT_PrimaryMark[i], false)
         call BlzFrameSetVisible(UNITSTAT_PrimaryMark[i], false)
         set i = i + 1
@@ -1111,7 +1198,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set UNITSTAT_ModeButton = WUI_ToggleButton("WOSStatsMode", 0.20125, 0.0870, 0.012, "UI\\WOS\\glyph-cols2.blp")
     call WUI_RegisterHelpTarget(2, UNITSTAT_ModeButton)
     call WUI_PlaceShiftLeft(UNITSTAT_ModeButton, 0.20125, 0.0870, 0.012, 0.012)
-    call WUI_TooltipSized(UNITSTAT_ModeButton, "|cffd5b876STATS COLUMNS|r|nClick: 1 column / 2 columns / 3 columns.|nThe third column shows penetration and regeneration; the rest of the HUD moves with it.", 0.190, 0.070, 0.007, 0.007, 0.018)
+    call WUI_TooltipSized(UNITSTAT_ModeButton, "|cfff4f8fcSTATS COLUMNS|r|nClick: 1 column / 2 columns / 3 columns.|nThe third column shows penetration and regeneration; the rest of the HUD moves with it.", 0.190, 0.070, 0.007, 0.007, 0.018)
     set voiceClick = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_ModeButton, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(voiceClick, function UNITSTAT_OnModeClick)
@@ -1120,7 +1207,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     static if LIBRARY_WOSTestMinimalRuntime then
         call BlzFrameSetVisible(UNITSTAT_AutoSelectToggle, false)
     endif
-    call WUI_Tooltip(UNITSTAT_AutoSelectToggle, "|cffd5b876AUTO SELECT HERO|r|nWhen enabled, selects your living hero every 0.25 sec. Click again to turn off.")
+    call WUI_Tooltip(UNITSTAT_AutoSelectToggle, "|cfff4f8fcAUTO SELECT HERO|r|nWhen enabled, selects your living hero every 0.25 sec. Click again to turn off.")
     call WUI_SetToggleState(UNITSTAT_AutoSelectToggle, UNITSTAT_AutoSelect[GetPlayerId(GetLocalPlayer())])
     set voiceClick = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_AutoSelectToggle, FRAMEEVENT_CONTROL_CLICK)
@@ -1131,11 +1218,16 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     static if LIBRARY_WOSTestMinimalRuntime then
         call BlzFrameSetVisible(UNITSTAT_CamFollowToggle, false)
     endif
-    call WUI_Tooltip(UNITSTAT_CamFollowToggle, "|cffd5b876CAMERA FOLLOW|r|nWhen enabled, the camera always follows your selected unit. Turns off by itself at the end of a round (players only). Click again to turn off.")
+    call WUI_Tooltip(UNITSTAT_CamFollowToggle, "|cfff4f8fcCAMERA FOLLOW|r|nWhen enabled, the camera always follows your selected unit. Turns off by itself at the end of a round (players only). Click again to turn off.")
     call WUI_SetToggleState(UNITSTAT_CamFollowToggle, UNITSTAT_CamFollow[GetPlayerId(GetLocalPlayer())])
     set voiceClick = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_CamFollowToggle, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(voiceClick, function UNITSTAT_OnCamFollow)
+    // 05.12 v5: Camera Follow hotkey (default Y), rebound in Settings only.
+    set camKey = CreateTrigger()
+    call TriggerAddAction(camKey, function UNITSTAT_OnCamFollowKey)
+    call WUI_RegisterHotkeyEx(WUI_HOTKEY_CAMFOLLOW, camKey, OSKEY_Y, "Y", false, WUI_HiddenHotkeyParent(), WUI_HiddenHotkeyParent(), false)
+    set camKey = null
     call UNITSTAT_ApplyMode()
     set voiceClick = null
     // Vitals: two equal bars over the ability row (15.11b: .349-.615; .337-.348 = stock pause + camera toggles).
@@ -1144,7 +1236,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
         set y = 0.0835 - I2R(i) * 0.0138
         set back = BlzCreateFrameByType("BACKDROP", "WOSVitalsBack", UNITSTAT_Root, "", i)
         call WUI_PlaceShift(back, 0.482, y, 0.266, 0.011)
-        call BlzFrameSetTexture(back, "UI\\WOS\\bar-back.blp", 0, true)
+        call WUI_ThemeTexture(back, "UI\\WOS\\bar-back.blp", 0, true)
         call BlzFrameSetEnable(back, false)
         if i == 0 then
             set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsHp", UNITSTAT_Root, 0.264, 0.009, 100.00, "UI\\WOS\\hp-dark.blp")
@@ -1176,7 +1268,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set UNITSTAT_GoldIcon = back
     call BlzFrameSetPoint(back, FRAMEPOINT_LEFT, UNITSTAT_Widget[7], FRAMEPOINT_LEFT, 0.00175, 0.00)
     call BlzFrameSetSize(back, 0.010, 0.010)
-    call BlzFrameSetTexture(back, "ReplaceableTextures\\WOSGold\\coin-256.blp", 0, true)
+    call WUI_ThemeTexture(back, "ReplaceableTextures\\WOSGold\\coin-256.blp", 0, true)
     call BlzFrameSetEnable(back, false)
     set UNITSTAT_Gold = UNITSTAT_Text("WOSGold", UNITSTAT_Widget[7], 0.7850, 0.0795, 0.070)
     call BlzFrameClearAllPoints(UNITSTAT_Gold)
@@ -1189,7 +1281,7 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set back = WUI_TooltipBox(UNITSTAT_Tooltip, 0.225, 0.104)
     call BlzFrameSetAllPoints(back, UNITSTAT_Tooltip)
     call BlzFrameSetVisible(back, true)
-    call BlzFrameSetTexture(UNITSTAT_Tooltip, WUI_EMPTY_TEXTURE, 0, true)
+    call WUI_ThemeTexture(UNITSTAT_Tooltip, WUI_EMPTY_TEXTURE, 0, true)
     set UNITSTAT_TooltipText = UNITSTAT_Text("WOSStatTooltipText", UNITSTAT_Tooltip, 0.246, 0.179, 0.208)
     call BlzFrameSetSize(UNITSTAT_TooltipText, 0.208, 0.090)
     call BlzFrameSetTextAlignment(UNITSTAT_TooltipText, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)

@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3b",
-  "source_sha256": "7bc5f02a3dd6d7f29bf5c87ac6c865c5464e2534115e75f95976e95326eb20bd",
+  "source_sha256": "b1e8ed5333c5e5395486591cc6b62a2603b1621d1b08368c9a78595202b356e2",
   "kind": "destructables",
   "record_mode": "simple",
   "format_version": 3,
@@ -49,9 +49,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 3.5,
-            "_original_value": 3.5,
-            "_raw_hex": "00006040"
+            "value": 2.5,
+            "_original_value": 2.5,
+            "_raw_hex": "00002040"
           },
           "sanity_check": {
             "text": "",
@@ -66,9 +66,9 @@
           "field_name": "",
           "type": "unreal",
           "data": {
-            "value": 2.5,
-            "_original_value": 2.5,
-            "_raw_hex": "00002040"
+            "value": 1.5,
+            "_original_value": 1.5,
+            "_raw_hex": "0000C03F"
           },
           "sanity_check": {
             "text": "",
@@ -83,10 +83,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "land_wos\\000_Trees1.mdl",
-            "_original_value": "land_wos\\000_Trees1.mdl",
+            "value": "land_wos\\wos_pine_168.mdl",
+            "_original_value": "land_wos\\wos_pine_168.mdl",
             "_encoding": "utf-8",
-            "_raw_base64": "bGFuZF93b3NcMDAwX1RyZWVzMS5tZGw="
+            "_raw_base64": "bGFuZF93b3Ncd29zX3BpbmVfMTY4Lm1kbA=="
           },
           "sanity_check": {
             "text": "",
@@ -1320,10 +1320,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "land_wos\\000_Trees2.mdl",
-            "_original_value": "land_wos\\000_Trees2.mdl",
+            "value": "land_wos\\wos_snowplant_xuedi2.mdl",
+            "_original_value": "land_wos\\wos_snowplant_xuedi2.mdl",
             "_encoding": "utf-8",
-            "_raw_base64": "bGFuZF93b3NcMDAwX1RyZWVzMi5tZGw="
+            "_raw_base64": "bGFuZF93b3Ncd29zX3Nub3dwbGFudF94dWVkaTIubWRs"
           },
           "sanity_check": {
             "text": "",
@@ -1759,10 +1759,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "land_wos\\000_Trees3.mdl",
-            "_original_value": "land_wos\\000_Trees3.mdl",
+            "value": "land_wos\\wos_snowplant_xuedi3.mdl",
+            "_original_value": "land_wos\\wos_snowplant_xuedi3.mdl",
             "_encoding": "utf-8",
-            "_raw_base64": "bGFuZF93b3NcMDAwX1RyZWVzMy5tZGw="
+            "_raw_base64": "bGFuZF93b3Ncd29zX3Nub3dwbGFudF94dWVkaTMubWRs"
           },
           "sanity_check": {
             "text": "",
@@ -3163,10 +3163,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "land_wos\\000_Trees0.mdl",
-            "_original_value": "land_wos\\000_Trees0.mdl",
+            "value": "land_wos\\000_Trees1.mdl",
+            "_original_value": "land_wos\\000_Trees1.mdl",
             "_encoding": "utf-8",
-            "_raw_base64": "bGFuZF93b3NcMDAwX1RyZWVzMC5tZGw="
+            "_raw_base64": "bGFuZF93b3NcMDAwX1RyZWVzMS5tZGw="
           },
           "sanity_check": {
             "text": "",

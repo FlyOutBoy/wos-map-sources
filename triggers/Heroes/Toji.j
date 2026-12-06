@@ -1503,7 +1503,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
                             set damageClock = RoundReal(damageClock - TojiR_DamageInterval, 3)
                             set damage = damagePerSecond * TojiR_DamageInterval + leapBonus
                             set hit = false
-                            call DecorRemove(c, centerX, centerY, TojiR_Aoe, TojiR_DecorDamage)
+                            // 06.12: R mosquitoes no longer damage decorations
                             call GroupClear(damageGroup)
                             call GroupEnumUnitsInRange(damageGroup, centerX, centerY, TojiR_Aoe, NoDecor_Cond)
                             loop

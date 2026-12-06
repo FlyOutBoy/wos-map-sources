@@ -120,8 +120,11 @@ globals
     private integer array AHUI_PartState
     private integer array AHUI_IconAlphaSet
     private integer array AHUI_FillAlphaSet
-    // Ally row: blue "not enough mana" tint (0 unknown, 1 off, 2 on) and its slow recheck counter.
+    // Ally row: "not enough mana" badge (0 unknown, 1 off, cost + 2 shown) and its slow recheck counter.
+    // 26.11: a dark corner badge with the blue mana cost instead of the old blue icon tint.
     private integer array AHUI_ManaTintSet
+    private framehandle array AHUI_ManaBox
+    private framehandle array AHUI_ManaText
     private integer array AHUI_ManaTicks
     // abilityId -> hero level of its techtree requirement dummy (areq h00T/h029/h002/h00C/h011).
     private hashtable AHUI_ReqLevel = InitHashtable()
@@ -234,7 +237,8 @@ private function AHUI_RequirementLocked takes unit hero, integer abilityId retur
         return Raiden_F_Dummy == null or GetOwningPlayer(Raiden_F_Dummy) != GetOwningPlayer(hero)
     endif
     if abilityId == TakeshiG_ID then
-        return LoadReal(hs, GetHandleId(hero), SH_TAKESHI_DMG) < TakeshiG_TakenDamageToEnter
+        // Cambio: the damage gauge exists from hero level 35 only (TakeshiGAdd_Start).
+        return GetHeroLevel(hero) < 35 or LoadReal(hs, GetHandleId(hero), SH_TAKESHI_DMG) < TakeshiG_TakenDamageToEnter
     endif
     return false
 endfunction
@@ -312,24 +316,31 @@ private function AHUI_InitReqLevels takes nothing returns nothing
     call SaveInteger(AHUI_ReqLevel, 'A0H8', 0, 12)
     call SaveInteger(AHUI_ReqLevel, 'A0HO', 0, 12)
     call SaveInteger(AHUI_ReqLevel, 'A11B', 0, 12)
+    // 26.11: F/G with no techtree requirement, gated by hero level in code only.
+    call SaveInteger(AHUI_ReqLevel, 'A0DB', 0, 25) // Kirito G: KiritoPas from 25 (LvlUpCheck)
+    call SaveInteger(AHUI_ReqLevel, 'A0EY', 0, 25) // Laxus F: LaxusFCheck_Start needs 25
+    call SaveInteger(AHUI_ReqLevel, 'A0CN', 0, 25) // Mahoraga G: Loop_MahoragaG works from 25
+    call SaveInteger(AHUI_ReqLevel, 'A18I', 0, 35) // Nahida G: NahidaG_Level
+    static if LIBRARY_RicardoSpells then
+        call SaveInteger(AHUI_ReqLevel, RicardoG_ID, 0, RicardoG_Level)
+    endif
+    call SaveInteger(AHUI_ReqLevel, 'A089', 0, 12) // Tsuna F: TsunaF_Start from 12 (LvlUpCheck)
+    call SaveInteger(AHUI_ReqLevel, 'A0ID', 0, 12) // Crocodile F: CrocodileF_MinHeroLevel
+    call SaveInteger(AHUI_ReqLevel, 'A00L', 0, 12) // Natsu F: NatsuF_LvlCheck
 endfunction
 
-private function AHUI_SetManaTint takes integer index, boolean on returns nothing
+// cost > 0: the hero lacks mana for it - show the cost on a dark bottom-left badge.
+private function AHUI_SetManaTint takes integer index, integer cost returns nothing
     local integer state = 1
-    if on then
-        set state = 2
+    if cost > 0 then
+        set state = cost + 2
     endif
     if AHUI_ManaTintSet[index] != state then
         set AHUI_ManaTintSet[index] = state
-        if on then
-            call BlzFrameSetVertexColor(AHUI_Icon[index], BlzConvertColor(255, 80, 100, 255))
-        else
-            call BlzFrameSetVertexColor(AHUI_Icon[index], BlzConvertColor(255, 255, 255, 255))
+        if cost > 0 then
+            call WUI_ThemeText(AHUI_ManaText[index], "|cff5fb8ff" + I2S(cost) + "|r")
         endif
-        // Vertex color carries alpha too: re-apply the cached icon alpha.
-        if AHUI_IconAlphaSet[index] > 0 then
-            call BlzFrameSetAlpha(AHUI_Icon[index], AHUI_IconAlphaSet[index] - 1)
-        endif
+        call BlzFrameSetVisible(AHUI_ManaBox[index], cost > 0)
     endif
 endfunction
 
@@ -577,6 +588,17 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, NahidaT_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, NahidaF_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, NahidaG_ID)
+    elseif heroId == 'H02O' then
+        static if LIBRARY_RicardoSpells then
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, RicardoQ_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, RicardoW_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_E, RicardoE_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, RicardoR_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, RicardoT_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, RicardoT2_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, RicardoF_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, RicardoG_ID)
+        endif
     elseif heroId == Frostnova_ID then
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, FrostnovaQ_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, FrostnovaW_ID)
@@ -1118,7 +1140,7 @@ private function AHUI_TryLearn takes unit hero, integer slot returns nothing
     set AHUI_AllowCooldownRead = false
     call AHUI_ConfigureHeroAbilities(hero)
     set abilityId = AHUI_BaseAbility[slot]
-    if AHUI_CurrentAbility[slot] != abilityId and GetUnitTypeId(hero) != Rimuru_ID and not (GetUnitTypeId(hero) == Inori_ID and slot == AHUI_SLOT_E) then
+    if AHUI_CurrentAbility[slot] != abilityId and GetUnitTypeId(hero) != Rimuru_ID and GetUnitTypeId(hero) != Inori_ID then
         return
     endif
     if AHUI_CanLearn(hero, abilityId) then
@@ -1211,7 +1233,7 @@ private function AHUI_RefreshLearning takes integer pid returns nothing
             set abilityId = AHUI_CurrentAbility[slot]
         elseif AHUI_CurrentAbility[slot] != 0 and AHUI_CurrentAbility[slot] != abilityId then
             // A temporary replacement occupies the slot: no learning until it returns.
-            set replaced = not (GetUnitTypeId(hero) == Inori_ID and slot == AHUI_SLOT_E)
+            set replaced = GetUnitTypeId(hero) != Inori_ID
         endif
         set level = 0
         set maximum = 0
@@ -1253,7 +1275,7 @@ private function AHUI_RefreshLearning takes integer pid returns nothing
                         call BlzFrameSetAbsPoint(AHUI_Pip[index], FRAMEPOINT_CENTER, WUI_AbilityX(slot) + (I2R(k) - I2R(maximum - 1) * 0.50) * AHUI_PIP_STEP, WUI_PIP_Y)
                         call WUI_Show(AHUI_Pip[index], true)
                     endif
-                    call BlzFrameSetTexture(AHUI_Pip[index], texture, 0, true)
+                    call WUI_ThemeTexture(AHUI_Pip[index], texture, 0, true)
                     set AHUI_PipTexture[index] = texture
                 endif
             elseif AHUI_PipTexture[index] != null then
@@ -1335,7 +1357,7 @@ private function AHUI_ShowSlotKeyLabel takes integer index, integer slot, string
             call BlzFrameSetSize(AHUI_KeyBox[index], RMinBJ(AHUI_ICON_SIZE - 0.003, 0.0092 + 0.0038 * I2R(IMaxBJ(0, length - 1))), 0.0092)
             call BlzFrameSetScale(AHUI_KeyText[index], RMinBJ(0.72, 6.0 / I2R(IMaxBJ(1, length))))
         endif
-        call BlzFrameSetText(AHUI_KeyText[index], text)
+        call WUI_ThemeText(AHUI_KeyText[index], text)
     endif
 endfunction
 
@@ -1385,6 +1407,11 @@ private function AHUI_HideSlot takes integer pid, integer slot returns nothing
         set AHUI_ToggleGlowShown[index] = false
         call BlzFrameSetVisible(AHUI_ToggleGlow[index], false)
     endif
+    if AHUI_ManaTintSet[index] != 1 and AHUI_ManaBox[index] != null then
+        set AHUI_ManaTintSet[index] = 1
+        call BlzFrameSetVisible(AHUI_ManaBox[index], false)
+    endif
+    set AHUI_ManaTicks[index] = 0
     if changed then
         call BlzFrameSetVisible(AHUI_Icon[index], false)
         call BlzFrameSetVisible(AHUI_CooldownFill[index], false)
@@ -1449,7 +1476,7 @@ endfunction
 private function AHUI_DrawStockPauseBlack takes integer pid, integer slot, integer index returns nothing
     if AHUI_RenderedAbility[index] != -3 or not AHUI_SlotVisible[index] then
         call AHUI_HideSlot(pid, slot)
-        call BlzFrameSetTexture(AHUI_Icon[index], "UI\\WOS\\ability-pause-black.blp", 0, true)
+        call WUI_ThemeTexture(AHUI_Icon[index], "UI\\WOS\\ability-pause-black.blp", 0, true)
         set AHUI_RenderedAbility[index] = -3
     endif
     set AHUI_SlotVisible[index] = true
@@ -1461,17 +1488,6 @@ private function AHUI_DrawStockPauseBlack takes integer pid, integer slot, integ
     endif
 endfunction
 
-// The allied overlay shows F/G once the hero owns the visible ability and meets its requirements.
-private function AHUI_ShouldHideAllyPassive takes unit hero, integer viewerId, integer slot, integer abilityId returns boolean
-    local player owner = GetOwningPlayer(hero)
-    local boolean hide = false
-    if slot >= AHUI_SLOT_F and owner != Player(viewerId) and IsPlayerAlly(Player(viewerId), owner) then
-        set hide = not AHUI_IsVisibleSlotCandidate(hero, owner, abilityId) or AHUI_PassiveLocked(hero, slot, abilityId) or AHUI_LevelReqLocked(hero, abilityId)
-    endif
-    set owner = null
-    return hide
-endfunction
-
 private function AHUI_RefreshSlot takes integer pid, integer slot returns nothing
     local integer index = AHUI_FrameIndex(pid, slot)
     local integer abilityId = AHUI_CurrentAbility[slot]
@@ -1480,6 +1496,7 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
     local real progress = 0.00
     local string iconPath = null
     local string charge = ""
+    local integer manaCost = 0
     local boolean ownHero = GetOwningPlayer(AHUI_SelectedHero[pid]) == Player(pid)
     local boolean silenced = WUI_UnitSilenced(AHUI_SelectedHero[pid])
 
@@ -1496,7 +1513,8 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         if abilityId != 0 then
             set level = GetUnitAbilityLevel(AHUI_SelectedHero[pid], abilityId)
         endif
-        if level > 0 and (AHUI_PassiveLocked(AHUI_SelectedHero[pid], slot, abilityId) or AHUI_RequirementLocked(AHUI_SelectedHero[pid], abilityId)) then
+        // 26.11: code-gated F/G (no techtree areq) looked usable on the stock button: draw them dimmed.
+        if level > 0 and (AHUI_PassiveLocked(AHUI_SelectedHero[pid], slot, abilityId) or AHUI_RequirementLocked(AHUI_SelectedHero[pid], abilityId) or AHUI_LevelReqLocked(AHUI_SelectedHero[pid], abilityId)) then
             set level = 0
         endif
         // Checkpoint 22: while the stock command card is hidden (hero pick /
@@ -1552,10 +1570,8 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         endif
     endif
 
-    if AHUI_ShouldHideAllyPassive(AHUI_SelectedHero[pid], pid, slot, abilityId) then
-        call AHUI_HideSlot(pid, slot)
-        return
-    endif
+    // 26.11: allied F/G are no longer hidden while locked/unlearned - they fall
+    // through to the dimmed DISBTN preview below, exactly like R/T.
 
     if AHUI_StockPauseBlack(pid) then
         call AHUI_DrawStockPauseBlack(pid, slot, index)
@@ -1567,7 +1583,7 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         // clears the slot and sets the texture.
         if AHUI_RenderedAbility[index] != -1 or not AHUI_SlotVisible[index] then
             call AHUI_HideSlot(pid, slot)
-            call BlzFrameSetTexture(AHUI_Icon[index], "UI\\WOS\\disabled.blp", 0, true)
+            call WUI_ThemeTexture(AHUI_Icon[index], "UI\\WOS\\disabled.blp", 0, true)
             set AHUI_RenderedAbility[index] = -1
         endif
         call AHUI_SetIconAlpha(index, 255)
@@ -1599,8 +1615,8 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
         set AHUI_CooldownPeak[index] = 0.00
         set AHUI_LastRemaining[index] = 0.00
         set AHUI_ManaTicks[index] = 0
-        call BlzFrameSetTexture(AHUI_Icon[index], iconPath, 0, true)
-        call BlzFrameSetTexture(AHUI_CooldownFill[index], ConvertBTNtoDISBTN(iconPath), 0, true)
+        call WUI_ThemeTexture(AHUI_Icon[index], iconPath, 0, true)
+        call WUI_ThemeTexture(AHUI_CooldownFill[index], ConvertBTNtoDISBTN(iconPath), 0, true)
     endif
 
     set AHUI_SlotVisible[index] = true
@@ -1630,10 +1646,14 @@ private function AHUI_RefreshSlot takes integer pid, integer slot returns nothin
     // DISBTN, но без выдуманного таймера.
     // Not enough mana right now: blue tint like the stock card. Rechecked every 4th refresh.
     if level <= 0 or not AHUI_CanReadCooldown(AHUI_SelectedHero[pid], pid) then
-        call AHUI_SetManaTint(index, false)
+        call AHUI_SetManaTint(index, 0)
     elseif AHUI_ManaTicks[index] <= 0 then
         set AHUI_ManaTicks[index] = 4
-        call AHUI_SetManaTint(index, GetUnitState(AHUI_SelectedHero[pid], UNIT_STATE_MANA) < BlzGetUnitAbilityManaCost(AHUI_SelectedHero[pid], abilityId, level - 1))
+        set manaCost = BlzGetUnitAbilityManaCost(AHUI_SelectedHero[pid], abilityId, level - 1)
+        if GetUnitState(AHUI_SelectedHero[pid], UNIT_STATE_MANA) >= manaCost then
+            set manaCost = 0
+        endif
+        call AHUI_SetManaTint(index, manaCost)
     else
         set AHUI_ManaTicks[index] = AHUI_ManaTicks[index] - 1
     endif
@@ -1803,7 +1823,7 @@ if slot < AHUI_LEARN_SLOTS and AHUI_IsLearnableSkill(AHUI_BaseAbility[slot]) the
         set description = AHUI_LevelSchedule(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot])
         // Checkpoint 26: say plainly that the strip itself is the upgrade button.
         if AHUI_SelectedHero[pid] == Hero[pid] then
-            if AHUI_CurrentAbility[slot] != AHUI_BaseAbility[slot] and GetUnitTypeId(AHUI_SelectedHero[pid]) != Rimuru_ID and not (GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID and slot == AHUI_SLOT_E) then
+            if AHUI_CurrentAbility[slot] != AHUI_BaseAbility[slot] and GetUnitTypeId(AHUI_SelectedHero[pid]) != Rimuru_ID and GetUnitTypeId(AHUI_SelectedHero[pid]) != Inori_ID then
                 // Replacement shown: learning waits for the base skill.
             elseif AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) then
                 set description = description + "|n|cff7ee870Click the level strip below the ability to upgrade|r |cff9aa0a8(skill points: " + I2S(skillPoints) + ")|r"
@@ -1814,7 +1834,7 @@ if slot < AHUI_LEARN_SLOTS and AHUI_IsLearnableSkill(AHUI_BaseAbility[slot]) the
         set manaCost = 0
     else
         set description = description + "|n|n" + AHUI_LevelSchedule(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot])
-        if AHUI_SelectedHero[pid] == Hero[pid] and AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) and (AHUI_CurrentAbility[slot] == AHUI_BaseAbility[slot] or GetUnitTypeId(AHUI_SelectedHero[pid]) == Rimuru_ID or (GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID and slot == AHUI_SLOT_E)) then
+        if AHUI_SelectedHero[pid] == Hero[pid] and AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) and (AHUI_CurrentAbility[slot] == AHUI_BaseAbility[slot] or GetUnitTypeId(AHUI_SelectedHero[pid]) == Rimuru_ID or GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID) then
             set description = description + "|n|cff7ee870To upgrade, click the level strip below the ability.|r"
         endif
     endif
@@ -1871,9 +1891,9 @@ endif
 call BlzFrameClearAllPoints(AHUI_TooltipTitle[pid])
 call BlzFrameSetPoint(AHUI_TooltipTitle[pid], FRAMEPOINT_TOPLEFT, AHUI_TooltipRoot[pid], FRAMEPOINT_TOPLEFT, 0.006, -0.005)
 call BlzFrameSetSize(AHUI_TooltipTitle[pid], width - 0.012, 0.0)
-call BlzFrameSetText(AHUI_TooltipTitle[pid], title)
+call WUI_ThemeText(AHUI_TooltipTitle[pid], title)
 set titleHeight = RMaxBJ(0.015, BlzFrameGetHeight(AHUI_TooltipTitle[pid]))
-call BlzFrameSetText(AHUI_TooltipText[pid], description)
+call WUI_ThemeText(AHUI_TooltipText[pid], description)
 call BlzFrameSetSize(AHUI_TooltipText[pid], width - 0.012, 0.0)
 set hasMana = manaCost > 0
 call BlzFrameSetVisible(AHUI_TooltipManaIcon[pid], hasMana)
@@ -1885,7 +1905,7 @@ call BlzFrameClearAllPoints(AHUI_TooltipText[pid])
 if hasMana then
     call BlzFrameClearAllPoints(AHUI_TooltipManaIcon[pid])
     call BlzFrameSetPoint(AHUI_TooltipManaIcon[pid], FRAMEPOINT_TOPLEFT, AHUI_TooltipRoot[pid], FRAMEPOINT_TOPLEFT, 0.006, -titleHeight - 0.007)
-    call BlzFrameSetText(AHUI_TooltipManaText[pid], "|cffffcc00" + I2S(manaCost) + "|r")
+    call WUI_ThemeText(AHUI_TooltipManaText[pid], "|cffffcc00" + I2S(manaCost) + "|r")
     call BlzFrameSetPoint(AHUI_TooltipSeparator[pid], FRAMEPOINT_TOPLEFT, AHUI_TooltipRoot[pid], FRAMEPOINT_TOPLEFT, 0.006, -titleHeight - 0.022)
     call BlzFrameSetPoint(AHUI_TooltipText[pid], FRAMEPOINT_TOPLEFT, AHUI_TooltipRoot[pid], FRAMEPOINT_TOPLEFT, 0.006, -titleHeight - 0.029)
     set boxHeight = titleHeight + 0.035
@@ -1925,7 +1945,7 @@ private function AHUI_IsEligibleHero takes unit whichHero, integer viewerId retu
     // В TestMode оба управляемых тестовых героя разрешены независимо от
     // владельца: TestUnit остаётся юнитом тестового игрока 6 даже после
     // передачи управления текущему игроку.
-    if TestMode and (whichHero == TestUnit or whichHero == TestAllyUnit) then
+    if TestUnit_IsDummy(whichHero) then
         return true
     endif
 
@@ -2444,7 +2464,7 @@ private function AHUI_CreateSlotFrames takes nothing returns nothing
             // Paused: two thin chains crossing the icon (like the ban cross).
             set AHUI_PausedText[index] = BlzCreateFrameByType("BACKDROP", "AHUIPausedChains", AHUI_Root[index], "", index)
             call BlzFrameSetAllPoints(AHUI_PausedText[index], AHUI_Root[index])
-            call BlzFrameSetTexture(AHUI_PausedText[index], "UI\\WOS\\skill-chains.blp", 0, true)
+            call WUI_ThemeTexture(AHUI_PausedText[index], "UI\\WOS\\skill-chains.blp", 0, true)
             call BlzFrameSetLevel(AHUI_PausedText[index], 112)
             call BlzFrameSetEnable(AHUI_PausedText[index], false)
             call BlzFrameSetVisible(AHUI_PausedText[index], false)
@@ -2464,7 +2484,7 @@ private function AHUI_CreateSlotFrames takes nothing returns nothing
             set AHUI_KeyBox[index] = BlzCreateFrameByType("BACKDROP", "AHUIKeyBox", AHUI_Root[index], "", index)
             call BlzFrameSetPoint(AHUI_KeyBox[index], FRAMEPOINT_TOPLEFT, AHUI_Root[index], FRAMEPOINT_TOPLEFT, 0.0015, -0.0015)
             call BlzFrameSetSize(AHUI_KeyBox[index], 0.0092, 0.0092)
-            call BlzFrameSetTexture(AHUI_KeyBox[index], AHUI_KEY_BOX_TEXTURE, 0, true)
+            call WUI_ThemeTexture(AHUI_KeyBox[index], AHUI_KEY_BOX_TEXTURE, 0, true)
             call BlzFrameSetAlpha(AHUI_KeyBox[index], 215)
             call BlzFrameSetLevel(AHUI_KeyBox[index], 110)
             call BlzFrameSetEnable(AHUI_KeyBox[index], false)
@@ -2479,11 +2499,28 @@ private function AHUI_CreateSlotFrames takes nothing returns nothing
             call BlzFrameSetAllPoints(AHUI_KeyText[index], AHUI_KeyBox[index])
             call BlzFrameSetTextAlignment(AHUI_KeyText[index], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
             call BlzFrameSetScale(AHUI_KeyText[index], 0.72)
-            call BlzFrameSetText(AHUI_KeyText[index], "|cffffffff" + AHUI_GetKeyText(slot) + "|r")
+            call WUI_ThemeText(AHUI_KeyText[index], "|cffffffff" + AHUI_GetKeyText(slot) + "|r")
             call BlzFrameSetAlpha(AHUI_KeyText[index], 255)
             call BlzFrameSetLevel(AHUI_KeyText[index], 111)
             call BlzFrameSetEnable(AHUI_KeyText[index], false)
             call AHUI_ShowKey(index, false)
+
+            // Not enough mana: dark bottom-left badge with the blue mana cost.
+            set AHUI_ManaBox[index] = BlzCreateFrameByType("BACKDROP", "AHUIManaBox", AHUI_Root[index], "", index)
+            call BlzFrameSetPoint(AHUI_ManaBox[index], FRAMEPOINT_BOTTOMLEFT, AHUI_Root[index], FRAMEPOINT_BOTTOMLEFT, 0.0010, 0.0010)
+            call BlzFrameSetSize(AHUI_ManaBox[index], 0.0150, 0.0080)
+            call WUI_ThemeTexture(AHUI_ManaBox[index], AHUI_KEY_BOX_TEXTURE, 0, true)
+            call BlzFrameSetAlpha(AHUI_ManaBox[index], 225)
+            call BlzFrameSetLevel(AHUI_ManaBox[index], 115)
+            call BlzFrameSetEnable(AHUI_ManaBox[index], false)
+            set AHUI_ManaText[index] = BlzCreateFrameByType("TEXT", "AHUIManaText", AHUI_ManaBox[index], "", index)
+            call BlzFrameSetAllPoints(AHUI_ManaText[index], AHUI_ManaBox[index])
+            call BlzFrameSetTextAlignment(AHUI_ManaText[index], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+            call BlzFrameSetScale(AHUI_ManaText[index], 0.70)
+            call BlzFrameSetLevel(AHUI_ManaText[index], 116)
+            call BlzFrameSetEnable(AHUI_ManaText[index], false)
+            call BlzFrameSetVisible(AHUI_ManaBox[index], false)
+            set AHUI_ManaTintSet[index] = 1
 
             set slot = slot + 1
         endloop
@@ -2526,7 +2563,7 @@ private function AHUI_CreateTooltipFrames takes nothing returns nothing
         set AHUI_TooltipManaIcon[pid] = BlzCreateFrameByType("BACKDROP", "AHUITooltipManaIcon", AHUI_TooltipRoot[pid], "", pid)
 call BlzFrameSetSize(AHUI_TooltipManaIcon[pid], 0.010, 0.010)
 call BlzFrameSetPoint(AHUI_TooltipManaIcon[pid], FRAMEPOINT_TOPLEFT, AHUI_TooltipRoot[pid], FRAMEPOINT_TOPLEFT, 0.006, -0.022)
-call BlzFrameSetTexture(AHUI_TooltipManaIcon[pid], "UI\\Widgets\\ToolTips\\Human\\ToolTipManaIcon.blp", 0, false)
+call WUI_ThemeTexture(AHUI_TooltipManaIcon[pid], "UI\\Widgets\\ToolTips\\Human\\ToolTipManaIcon.blp", 0, false)
         call BlzFrameSetLevel(AHUI_TooltipManaIcon[pid], 1002)
         call BlzFrameSetEnable(AHUI_TooltipManaIcon[pid], false)
         call BlzFrameSetVisible(AHUI_TooltipManaIcon[pid], false)
@@ -2544,7 +2581,7 @@ call BlzFrameSetTexture(AHUI_TooltipManaIcon[pid], "UI\\Widgets\\ToolTips\\Human
 set AHUI_TooltipSeparator[pid] = BlzCreateFrameByType("BACKDROP", "AHUITooltipSeparator", AHUI_TooltipRoot[pid], "", pid)
 call BlzFrameSetSize(AHUI_TooltipSeparator[pid], AHUI_TOOLTIP_WIDTH - 0.022, 0.0012)
 call BlzFrameSetPoint(AHUI_TooltipSeparator[pid], FRAMEPOINT_TOPLEFT, AHUI_TooltipRoot[pid], FRAMEPOINT_TOPLEFT, 0.011, -0.047)
-call BlzFrameSetTexture(AHUI_TooltipSeparator[pid], "UI\\Widgets\\ToolTips\\Human\\HorizontalSeparator.blp", 0, false)
+call WUI_ThemeTexture(AHUI_TooltipSeparator[pid], "UI\\Widgets\\ToolTips\\Human\\HorizontalSeparator.blp", 0, false)
 call BlzFrameSetLevel(AHUI_TooltipSeparator[pid], 1002)
 call BlzFrameSetEnable(AHUI_TooltipSeparator[pid], false)
 call BlzFrameSetVisible(AHUI_TooltipSeparator[pid], false)
@@ -2581,7 +2618,7 @@ private function AHUI_CreateLearnFrames takes nothing returns nothing
             set index = slot * AHUI_MAX_PIPS + k
             set AHUI_Pip[index] = BlzCreateFrameByType("BACKDROP", "AHUIPip", root, "", index)
             call WUI_Place(AHUI_Pip[index], WUI_AbilityX(slot), WUI_PIP_Y, AHUI_PIP_SIZE, AHUI_PIP_SIZE)
-            call BlzFrameSetTexture(AHUI_Pip[index], "UI\\WOS\\pip-empty.blp", 0, true)
+            call WUI_ThemeTexture(AHUI_Pip[index], "UI\\WOS\\pip-empty.blp", 0, true)
             call BlzFrameSetLevel(AHUI_Pip[index], 125)
             call BlzFrameSetEnable(AHUI_Pip[index], false)
             call BlzFrameSetVisible(AHUI_Pip[index], false)
@@ -2603,7 +2640,7 @@ private function AHUI_CreateLearnFrames takes nothing returns nothing
         call BlzFrameSetLevel(AHUI_LearnButton[slot], 120)
         set AHUI_LearnGlow[slot] = BlzCreateFrameByType("BACKDROP", "AHUILearnGlow", AHUI_LearnButton[slot], "", slot)
         call BlzFrameSetAllPoints(AHUI_LearnGlow[slot], AHUI_LearnButton[slot])
-        call BlzFrameSetTexture(AHUI_LearnGlow[slot], "UI\\WOS\\learn-glow.blp", 0, true)
+        call WUI_ThemeTexture(AHUI_LearnGlow[slot], "UI\\WOS\\learn-glow.blp", 0, true)
         call BlzFrameSetEnable(AHUI_LearnGlow[slot], false)
         call BlzFrameSetVisible(AHUI_LearnGlow[slot], false)
         call BlzTriggerRegisterFrameEvent(AHUI_LearnTrigger, AHUI_LearnButton[slot], FRAMEEVENT_CONTROL_CLICK)

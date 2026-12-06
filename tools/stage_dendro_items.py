@@ -36,7 +36,7 @@ ITEMS = {
     ),
     "IrminsulBranch": (
         "Irminsul Branch", 5000, "A071,A00X",
-        "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy.",
+        "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy.",
     ),
     "AkashaTerminal": (
         "Akasha Terminal", 5000, "A00M,{TerminalMana}",

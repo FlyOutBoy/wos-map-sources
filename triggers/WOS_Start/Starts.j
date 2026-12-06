@@ -27,6 +27,8 @@ globals
     group MeraMeraEnumGroup = null
     timer CamSetupTimer = null
     integer array WOS_CameraArea
+    integer array WOS_CameraWipeTarget
+    timer array WOS_CameraTravelTimer
     framehandle main_frame 
     timer RegenTimer = null
     timer FullShieldEffectTimer = null
@@ -138,6 +140,12 @@ function HasFullShieldVisual takes unit u returns boolean
     endif
     static if LIBRARY_FrostnovaSpells then
         if GetUnitAbilityLevel(u, FrostnovaT_ShieldBuffID) > 0 then
+            return true
+        endif
+    endif
+    // Ricardo G: стойка контратаки (бафф B08C) — удар врага в неё полностью блокируется и отражается.
+    static if LIBRARY_RicardoSpells then
+        if GetUnitAbilityLevel(u, RicardoGuardBuff_ID) > 0 then
             return true
         endif
     endif
@@ -329,6 +337,7 @@ function WOS_SelectMode takes integer mode returns nothing
     endif
     set PickedMode = mode
     set TestMode = mode == 2
+    call SaveSystem_RefreshUIProfile()
     set CaptainMode = mode == 3
     set CaptainDraftMode = mode == 4
     set CaptainDraftPreRoundUnlimitedSwap = CaptainDraftMode
@@ -588,12 +597,39 @@ function WOS_MinimapSummon takes nothing returns nothing
     set u = null
 endfunction
 
+function WOS_CameraRect takes integer area returns rect
+    if area == 1 then
+        return gg_rct_Base
+    elseif area == 2 then
+        return gg_rct_Arena
+    elseif area == 3 then
+        return gg_rct_Cage
+    endif
+    return null
+endfunction
+
+function WOS_FinishCameraTravel takes nothing returns nothing
+    local timer expired = GetExpiredTimer()
+    local integer pid = 0
+    loop
+        exitwhen pid >= 10
+        if WOS_CameraTravelTimer[pid] == expired then
+            call WOS_MiniSetArea(pid, WOS_CameraWipeTarget[pid], WOS_CameraRect(WOS_CameraWipeTarget[pid]))
+            set WOS_CameraWipeTarget[pid] = 0
+            exitwhen true
+        endif
+        set pid = pid + 1
+    endloop
+    set expired = null
+endfunction
+
 function WOS_UpdateArenaCamera takes integer pid returns nothing
     local unit u = Hero[pid]
     local integer area = 0
     local rect r = null
     local real x = 0.00
     local real y = 0.00
+    local boolean travel
     // Slots 1-10 with a hero: camera bounds + zoomed minimap follow where the hero is
     // (2026-11-12). Dead -> arena; base -> base; Kenjaku Prison Realm (gg_rct_Cage) -> cage;
     // arena -> arena. Anywhere else (pick, test/train areas) and observers: whole map, no lock.
@@ -610,26 +646,35 @@ function WOS_UpdateArenaCamera takes integer pid returns nothing
             set area = 2
         endif
     endif
+    if WOS_CameraWipeTarget[pid] != 0 and WOS_CameraWipeTarget[pid] != area then
+        call PauseTimer(WOS_CameraTravelTimer[pid])
+        set WOS_CameraWipeTarget[pid] = 0
+        call WUI_CancelAreaWipe(pid)
+    endif
     if WOS_CameraArea[pid] != area then
+        set travel = area > 0 and area <= 2 and WOS_CameraArea[pid] > 0 and WOS_CameraArea[pid] <= 2 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405
         set WOS_CameraArea[pid] = area
-        if area == 1 then
-            set r = gg_rct_Base
-        elseif area == 2 then
-            set r = gg_rct_Arena
-        elseif area == 3 then
-            set r = gg_rct_Cage
+        set r = WOS_CameraRect(area)
+        if r != null and not CheckCoordsInRect(r, x, y) then
+            set x = GetRectCenterX(r)
+            set y = GetRectCenterY(r)
         endif
-        // Camera bounds (view minus margins) + minimap picture: WOS_MiniSetArea.
-        call WOS_MiniSetArea(pid, area, r)
-        if r == null then
+        if travel then
+            call WUI_PlayAreaWipe(pid)
+            if WOS_CameraTravelTimer[pid] == null then
+                set WOS_CameraTravelTimer[pid] = CreateTimer()
+            endif
+            set WOS_CameraWipeTarget[pid] = area
+            // The old area bounds would clamp the pan before it reaches the new zone.
+            if GetLocalPlayer() == Player(pid) then
+                call SetCameraBoundsToRect(bj_mapInitialCameraBounds)
+            endif
+            call PanCameraToTimedForPlayer(Player(pid), x, y, WUI_AREA_TRANSITION_TIME)
+            call TimerStart(WOS_CameraTravelTimer[pid], WUI_AREA_TRANSITION_TIME, false, function WOS_FinishCameraTravel)
+        else
+            call WOS_MiniSetArea(pid, area, r)
             if u != null and GetUnitTypeId(u) != 0 then
                 call PanCameraToTimedForPlayer(Player(pid), x, y, 0.0)
-            endif
-        else
-            if CheckCoordsInRect(r, x, y) then
-                call PanCameraToTimedForPlayer(Player(pid), x, y, 0.0)
-            else
-                call PanCameraToTimedForPlayer(Player(pid), GetRectCenterX(r), GetRectCenterY(r), 0.0)
             endif
         endif
     endif
@@ -686,6 +731,7 @@ function CamSetup takes nothing returns nothing
     endloop
     if WOS_InitialCameraSync and FRAME_CamSlider != null then
         set WOS_InitialCameraSync = false
+        call TimerStart(WOS_CamEchoGuard, 1.50, false, null)
         call WUI_FrameSetValue(FRAME_CamSlider, CameraSetup[GetPlayerId(GetLocalPlayer())])
     endif
     call WOS_UpdateHeroMinimap()

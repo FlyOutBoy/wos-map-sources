@@ -58,17 +58,22 @@ class DendroShopItems(unittest.TestCase):
                     NextDmg=lambda c, u, amount, kind, delay: damage.append((amount, kind)),
                     ErzaPassive=lambda c, u, element: elements.append(element))
         for amount in (199, 200):
-            vm.run("DendroItems_OnDamage", (owner, target, amount, 0))
+            vm.run("DendroItems_OnDamage", (owner, target, amount, 0, False))
         self.assertEqual([(240, 1)], damage)
         self.assertEqual([12], elements)
         ready[0] = False
-        vm.run("DendroItems_OnDamage", (owner, target, 500, 0))
+        vm.run("DendroItems_OnDamage", (owner, target, 500, 0, False))
         self.assertEqual([12], elements)
         inventory.clear()
         inventory.add(rawcode("I07E"))
-        vm.run("DendroItems_OnDamage", (owner, target, 500, 0))
-        vm.run("DendroItems_OnDamage", (owner, target, 500, rawcode("I07E")))
+        vm.run("DendroItems_OnDamage", (owner, target, 500, 0, False))
+        vm.run("DendroItems_OnDamage", (owner, target, 500, rawcode("I07E"), False))
         self.assertEqual([12, 12], elements)
+        # 26.11: a used item (Phoenix Seal) counts; passive item procs do not.
+        vm.run("DendroItems_OnDamage", (owner, target, 500, rawcode("I069"), False))
+        self.assertEqual([12, 12], elements)
+        vm.run("DendroItems_OnDamage", (owner, target, 500, rawcode("I069"), True))
+        self.assertEqual([12, 12, 12], elements)
         self.assertEqual([(240, 1)], damage)
 
     def test_seed_uses_final_damage_strict_thresholds_and_cooldown_on_consumption(self):
@@ -171,28 +176,37 @@ class DendroShopItems(unittest.TestCase):
                     IRMINSUL_BRANCH_END=10, IRMINSUL_BRANCH_ELEMENT=20, IRMINSUL_BRANCH_READY=30,
                     DendroItemVisual=SimpleNamespace(Clear=lambda *_: None, Show=lambda *_: None),
                     DamageSource=lambda *_: None, GetMainStatValue=lambda unit, _: 100. if unit is owner else 999.,
-                    NextDmg=lambda c, u, amount, *_: hits.append((c, u, amount)))
+                    # 02.12: the total goes out over 2 sec in 8 magic ticks.
+                    DmgPTime=lambda c, u, amount, duration, period, kind: hits.append((c, u, amount, duration, period, kind)))
         for time, applier in ((1., owner), (7., ally)):
             vm.elapsed = time
             vm.run("DendroItems_OnElement", (owner, enemy, 1, 1))
             vm.run("DendroItems_OnElement", (applier, enemy, 1, 1))
             vm.run("DendroItems_OnElement", (applier, enemy, 2, 2))
-        self.assertEqual([(owner, enemy, 150.), (owner, enemy, 300.)], hits)
+        self.assertEqual([(owner, enemy, 150., 2., .25, 1), (owner, enemy, 300., 2., .25, 1)], hits)
 
     def test_quicken_boosts_every_physical_or_magic_hit_without_a_budget(self):
         source_text = source("Systems/Systems1.j")
         start = source_text.index("    // Catalyze amplifies")
         end = source_text.index("    // Neuvillette F", start)
-        vm = JassState("function Catalyze takes unit c, unit td, real dmg returns real\n" +
-                       source_text[start:end] + "    return dmg\nendfunction")
+        # 05.12: damage bonuses add up into amp (percent) and apply once.
+        vm = JassState("function Catalyze takes unit c, unit td, real dmg returns real\n    local real amp = 0.0\n" +
+                       source_text[start:end] + "    return dmg * (1.0 + amp / 100.0)\nendfunction")
         c, u = vm.unit(owner=0), vm.unit(owner=5)
+        owned = set()
         vm.g.update(ErzaQuicken_ID=1, ErzaQuicken_DamageAmp=10., GetUnitAbilityLevel=lambda *_: 1,
-                    IsUnitType=lambda *_: True, DAMAGE_TYPE_UNIVERSAL="universal")
+                    IsUnitType=lambda *_: True, DAMAGE_TYPE_UNIVERSAL="universal",
+                    Senbonzakura_ID=-30, Senbonzakura_AmpMult=3.,
+                    HasCachedItem=lambda unit, item: 1 if (id(unit), item) in owned else 0)
         for damage_type in ("normal", "fire", "universal"):
             vm.g["BlzGetEventDamageType"] = lambda: damage_type
             for _ in range(10):
                 expected = 1800. if damage_type == "universal" else 1980.
                 self.assertAlmostEqual(expected, vm.run("Catalyze", (c, u, 1800.)))
+        # 01.12 Senbonzakura: the owner's hits are amplified by 30% instead of 10%.
+        owned.add((id(c), -30))
+        vm.g["BlzGetEventDamageType"] = lambda: "normal"
+        self.assertAlmostEqual(2340., vm.run("Catalyze", (c, u, 1800.)))
 
     def test_nahida_passive_and_native_ranges(self):
         abilities = json.loads((ROOT / "object-data/abilities.json").read_text(encoding="utf-8-sig"))
@@ -440,12 +454,15 @@ class DendroShopItems(unittest.TestCase):
     def test_samsara_ends_when_dispelled_at_any_level_and_expires_on_time(self):
         nahida = source("Heroes/Nahida.j")
         methods = [re.search(r"method " + name + r" takes .*?endmethod", nahida, re.S)[0]
-                   for name in ("ClearSamsara", "UpdateSamsara")]
-        parts = [function(nahida, name) for name in ("NahidaR_Start", "Nahida_DamageHook")]
+                   for name in ("ClearSamsaraUnit", "ClearSamsara", "UpdateSamsara")]
+        parts = [function(nahida, name) for name in ("NahidaR_Apply", "NahidaR_Start", "Nahida_DamageHook")]
         vm = JassState(numeric("\n".join(parts + methods)))
         caster, target, victim = vm.unit(owner=0), vm.unit(owner=5), vm.unit(owner=0)
-        spells = SimpleNamespace(rTarget=None, rGround=None)
+        near, far = vm.unit(x=300, owner=5), vm.unit(x=600, owner=5)
+        spells = SimpleNamespace(rTargets=[])
         spells.ClearSamsara = lambda: vm.run("ClearSamsara", obj=spells)
+        spells.ClearSamsaraUnit = lambda u: vm.run("ClearSamsaraUnit", (u,), obj=spells)
+        in_shrine = [False]
         time = [20.]
         curse, debuff = 190, 84
 
@@ -459,7 +476,13 @@ class DendroShopItems(unittest.TestCase):
             NahidaNow=lambda: time[0], NahidaAlive=lambda u: u.life > .405,
             Nahida_Register=lambda *_: None, NahidaHeroOf=lambda u: spells if u is caster else 0,
             NahidaDendro=lambda *_: None, NahidaTable={},
-            KEY_SAMSARA_END=20, KEY_SAMSARA_CUT=21, KEY_SAMSARA_OWNER=22,
+            KEY_SAMSARA_END=20, KEY_SAMSARA_CUT=21, KEY_SAMSARA_OWNER=22, KEY_SAMSARA_FX=23,
+            NahidaR_Scan=[], NahidaR_ShrineLevel=35, NahidaR_ShrineAoe=450.,
+            NahidaInShrine=lambda h, u: in_shrine[0], AddSpecialEffect=vm.effect,
+            GroupAddGroup=lambda src, dst: dst.extend(u for u in src if not any(m is u for m in dst)),
+            SaveEffectHandle=lambda t, h, k, v: t.update({(h, k): v}),
+            LoadEffectHandle=lambda t, h, k: t.get((h, k)),
+            RemoveSavedHandle=lambda t, h, k: t.pop((h, k), None),
             NahidaR_Debuff_ID=debuff, NAHIDA_R_DEBUFF_SPELL=curse, NahidaR_ID=18,
             NahidaR_CutBase=40., NahidaR_CutStep=5., NahidaR_DurationBase=4.,
             NahidaR_DurationStep=1., NahidaLevel=lambda *_: 1,
@@ -483,7 +506,21 @@ class DendroShopItems(unittest.TestCase):
                 self.assertEqual(100., outgoing())
                 vm.run("UpdateSamsara", (time[0],), obj=spells)
                 self.assertNotIn(debuff, target.abilities)
-                self.assertIsNone(spells.rTarget)
+                self.assertEqual([], spells.rTargets)
+                # Outside her Shrine (or below Lv. 35) R stays single-target.
+                self.assertNotIn(debuff, near.abilities)
+
+        # 01.12: Lv. 35 inside her Shrine — every enemy within 450 of the target sleeps too.
+        caster.hero_level = 35
+        in_shrine[0] = True
+        self.assertTrue(vm.run("NahidaR_Start", (caster, target)))
+        self.assertIn(debuff, near.abilities)
+        self.assertNotIn(debuff, far.abilities)
+        self.assertEqual(2, len(spells.rTargets))
+        spells.ClearSamsara()
+        self.assertEqual([], spells.rTargets)
+        self.assertNotIn(debuff, near.abilities)
+        in_shrine[0] = False
 
         for rank, expected in enumerate((60., 55., 50., 45., 40.), 1):
             vm.g["NahidaLevel"] = lambda *_: rank
@@ -497,7 +534,7 @@ class DendroShopItems(unittest.TestCase):
         self.assertEqual(100., outgoing())
         vm.run("UpdateSamsara", (24.,), obj=spells)
         self.assertNotIn(debuff, target.abilities)
-        self.assertIsNone(spells.rTarget)
+        self.assertEqual([], spells.rTargets)
 
     def test_akasha_ends_on_both_units_when_either_buff_is_dispelled(self):
         nahida = source("Heroes/Nahida.j")

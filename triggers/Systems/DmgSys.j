@@ -1,6 +1,7 @@
 globals
     // Hashed once at map load (was StringHash(...) on every call).
         integer SH_DmgSys_ALUCARD_PAS = StringHash("Alucard pas")
+        integer SH_INORI_SPELL_VAMP_DMG = StringHash("Inori Spell Vamp") // 03.12c Inori E lifesteal %, InoriForm_Sync
         integer SH_DmgSys_ALUCARD_PAS_VISION = StringHash("Alucard pas vision")
         integer SH_DmgSys_ATK_COUNT = StringHash("atk count")
         integer SH_DmgSys_BANKAI_1_ST_ACTIVATED = StringHash("bankai 1-st activated")
@@ -132,10 +133,16 @@ endif
         call DamageSource(TakeshiG_ID)
         call ErzaPassive(c, td, 2)
     endif
-    if sourceId == Barragan_ID and LoadInteger(hs, sourceOwnerHid, SH_DmgSys_MORPH_E) > 0 then 
-     call BarraganPassiveBurn(c, td)
+    // 26.11: item extra hits dealt as attacks (Dark Repulser / Lostvayne, Hiraishin, ...)
+    // also land here (typedmg 0) and each stacked one more 3 s burn - only real hits burn.
+    if sourceId == Barragan_ID and LoadInteger(hs, sourceOwnerHid, SH_DmgSys_MORPH_E) > 0 and not (GearDamageActiveSource >= 'I000' and GearDamageActiveSource <= 'Izzz') then
+    // 26.11: E attack = +1 G stack, E + T attack = +2 stacks (one burn, not two).
     if LoadInteger(hs, sourceHid, SH_DmgSys_BARRAGAN_T) > 0 then
+        call BarraganPassiveBurnStacks(c, td, 2)
+    else
         call BarraganPassiveBurn(c, td)
+    endif
+    if LoadInteger(hs, sourceHid, SH_DmgSys_BARRAGAN_T) > 0 then
         call DamageSource('A0B5')
         call NextDmg(c,td,BarraganT_AtkDmg*GetHeroInt(c,true),0,0.1)
         call DestroyEffect(AddSpecialEffectTarget("war3mapimported\\wos_Ldeff (262)", td, "chest"))
@@ -210,6 +217,9 @@ endif
         // Inori shoots Alucard's bullets (same hit flash); crystal shots shatter on their own.
         if sourceId == Inori_ID and not InoriCrystalMode(c) then
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_qqqqq.mdl", GetUnitX(td), GetUnitY(td), 0, 1, 1, 100))
+        endif
+        if sourceId == Inori_ID or sourceId == Inori2_ID then
+            call InoriF_AttackStun(c, td) // 04.12: Lv. 25 F buff
         endif
     endif
     if LoadInteger(hs, sourceHid, SH_DmgSys_RAIDEN_T) > 0 then
@@ -287,8 +297,11 @@ function DmgSys_AttackCheckBridge takes nothing returns boolean
     set td = null
     return false
 endfunction
+// Mirror of Yata: dmg is the damage the owner actually took from this hit (after all
+// mitigation). The reflected hit is pure: Trig_DmgSys_Actions sends it to
+// DmgSys_YataReflectHit, which skips every damage/buff modifier and on-hit proc.
 function I02HReflect takes unit source, unit target, real dmg, integer typedmg returns nothing
-if I02H_ReflectActive or source == null or target == null or source == target or dmg <= 1.0 or GetWidgetLife(source) <= 0.405 or GetUnitAbilityLevel(source, 'B005') > 0 or LoadInteger(hs, GetHandleId(source), SH_DmgSys_NAOFUMI_SHIELD) == 1 then
+if I02H_ReflectActive or source == null or target == null or source == target or dmg <= 1.0 or GetWidgetLife(source) <= 0.405 or GetUnitAbilityLevel(source, 'B005') > 0 or LoadInteger(hs, GetHandleId(source), SH_DmgSys_NAOFUMI_SHIELD) == 1 or LoadInteger(hs, GetHandleId(source), KEY_INVUL) == 1 then
 return
 endif
 set I02H_ReflectActive = true
@@ -348,6 +361,51 @@ function DmgSys_AutoSelectHero takes integer pid, unit hero returns nothing
         endif
     endif
 endfunction
+// Mirror of Yata reflected hit: the amount computed in I02HReflect lands as is.
+// No DamageCheck/AttackCheck, resistances, shields, item procs or hero hooks; only
+// Damage Stats, damage counters and the damage text are kept.
+function DmgSys_YataReflectHit takes unit c, unit td, real dmg, integer typedmg, integer damageSourceId returns nothing
+    local integer id = GetPlayerId(GetOwningPlayer(c))
+    local integer id2 = GetPlayerId(GetOwningPlayer(td))
+    local integer applied = R2I(dmg)
+    local boolean countable = IsUnitType(td, UNIT_TYPE_HERO) and not IsUnitIllusion(td)
+    if dmg != GetEventDamage() then
+        call BlzSetEventDamage(dmg)
+    endif
+    static if LIBRARY_DamageStats then
+        static if DAMAGE_STATS_ENABLED then
+            if DamageStatsActive and dmg > 0 and IsUnitEnemy(td, GetOwningPlayer(c)) and countable then
+                if typedmg == 1 then
+                    set DamageStatsHitKind = 1
+                else
+                    set DamageStatsHitKind = 2
+                endif
+                call DamageStatsRecordHitFrom(c, id, id2, damageSourceId, dmg, 0.0)
+                set DamageStatsHitKind = 0
+            endif
+        endif
+    endif
+    if applied > 0 and countable then
+        if typedmg == 1 then
+            set PlayerDamageMag[id] = PlayerDamageMag[id] + applied
+            set PlayerDamageTakenMag[id2] = PlayerDamageTakenMag[id2] + applied
+            set PlayerDamageMagAll[id] = PlayerDamageMagAll[id] + applied
+            set PlayerDamageTakenMagAll[id2] = PlayerDamageTakenMagAll[id2] + applied
+        else
+            set PlayerDamagePhys[id] = PlayerDamagePhys[id] + applied
+            set PlayerDamageTakenPhys[id2] = PlayerDamageTakenPhys[id2] + applied
+            set PlayerDamagePhysAll[id] = PlayerDamagePhysAll[id] + applied
+            set PlayerDamageTakenPhysAll[id2] = PlayerDamageTakenPhysAll[id2] + applied
+        endif
+    endif
+    if ShowDmgTestText and applied > 0 then
+        if typedmg == 1 then
+            call DmgTextAdd(c, td, id, id2, 1, applied)
+        else
+            call DmgTextAdd(c, td, id, id2, 0, applied)
+        endif
+    endif
+endfunction
 function Trig_DmgSys_Actions takes nothing returns nothing
     local unit c = GetEventDamageSource()
     local unit td = GetTriggerUnit()
@@ -366,7 +424,6 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     local boolean eventIsAttack = BlzGetEventIsAttack()
     local integer appliedInteger
     local real dmg_base = dmg
-    local real yataRaw = 0 // damage before the target's resistances/shields (Yata Mirror reflect)
     local real quincyShare = 0.0
     local real stoneHealFactor = 1.0
     local real hpblock1
@@ -399,6 +456,16 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     local boolean targetIsHero = IsUnitType(td, UNIT_TYPE_HERO)
     local boolean targetIsIllusion = IsUnitIllusion(td)
     local boolean shieldPen = HasShieldPen(c, td)
+    local integer ricardoGuard // Ricardo: стойка G (struct), метки Vendetta
+    local integer ricardoOld
+    local integer ricardoMarks
+    local integer ricardoI
+    local integer ricardoJ
+    local real ricardoShield
+    local real ricardoShare = 0.0 // доля урона от G-пассива Рикардо (+2% за метку) — отдельная строка Damage Stats
+    local real ricardoBonus
+    local unit ricardoR
+    local unit ricardoRR
     static if LIBRARY_DamageStats then
         static if DAMAGE_STATS_ENABLED then
             if damageSourceId == 0 then
@@ -413,7 +480,16 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     elseif BlzGetEventAttackType() == ATTACK_TYPE_HERO or BlzGetEventAttackType() == ATTACK_TYPE_MELEE then
         set typedmg = 0
     endif
-        
+    // Mirror of Yata reflection: pure damage, no modifiers or procs (see DmgSys_YataReflectHit).
+    if I02H_ReflectActive and DamageSourceBase(damageSourceId) == 'I02H' then
+        call DmgSys_YataReflectHit(c, td, dmg, typedmg, damageSourceId)
+        set c = null
+        set td = null
+        set sourceOwner = null
+        set targetOwner = null
+        return
+    endif
+
     // Dendro Core: cancel the hit and let elemental effects resolve before the normal burst.
     if targetId == ErzaCore_UnitID then
         call BlzSetEventDamage(0.0)
@@ -485,7 +561,85 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     endif
     // Ricardo: G-пассив (+2% за метку), стойка/щит G, метки Vendetta (F).
     static if LIBRARY_RicardoSpells then
-        set dmg = Ricardo_DamageHook(c, td, dmg, isEnemy)
+        if isEnemy and dmg > 0.0 then
+            if sourceId == Ricardo_ID then
+                call Ricardo_Register(c)
+                set ricardoMarks = LoadInteger(RicardoTable, targetHid, 2)
+                if ricardoMarks > 0 then
+                    set ricardoShare = RicardoG_MarkBonus*ricardoMarks // +2% за метку цели
+                    set dmg = dmg*(1.0 + ricardoShare)
+                    set ricardoShare = ricardoShare/(1.0 + ricardoShare)
+                endif
+            endif
+            if targetId == Ricardo_ID then
+                call Ricardo_Register(td)
+                set ricardoGuard = LoadInteger(RicardoTable, targetHid, 6)
+                if ricardoGuard != 0 and sourceIsHero and RicardoG(ricardoGuard).phase == 0 and RicardoG(ricardoGuard).r < RicardoG_Guard then // 0.99
+                    // G: удар в стойке -> контратака (рывок к обидчику в RicardoG_Loop), Рикардо неуязвим на рывке.
+                    set RicardoG(ricardoGuard).phase = 1
+                    set RicardoG(ricardoGuard).phaseR = 0.0
+                    set RicardoG(ricardoGuard).td = c
+                    call SaveInteger(hs, targetHid, KEY_INVUL, 1)
+                    call UnitRemoveAbility(td, RicardoGuardBuff_ID)
+                    call BlinkEff(td)
+                    call MakeSound("war3mapImported\\Hero_Ricardo_G1")
+                    call MakeSound("war3mapImported\\Hero_Ricardo_G4") // parry-win-limbus: контратака сработала
+                endif
+                // Щит G: уменьшение входящего урона.
+                set ricardoShield = LoadReal(RicardoTable, targetHid, 4)
+                if ricardoShield > 0.0 then
+                    call SaveReal(RicardoTable, targetHid, 4, RMaxBJ(0.0, ricardoShield - dmg))
+                    set dmg = RMaxBJ(0.0, dmg - ricardoShield)
+                endif
+            endif
+            // F: враг-герой бьёт Рикардо или союзного героя в 900 от него -> урон копится (RicardoTable 3),
+            //    каждые 500 -> +1 метка Vendetta и счётчик в 0 (03.12, было: метка раз в 1 с с любого урона).
+            if sourceIsHero and BlzGroupGetSize(RicardoHeroes) > 0 then
+                set ricardoI = BlzGroupGetSize(RicardoHeroes) - 1
+                loop
+                    exitwhen ricardoI < 0
+                    set ricardoR = BlzGroupUnitAt(RicardoHeroes, ricardoI)
+                    if GetUnitTypeId(ricardoR) != 0 and not IsUnitType(ricardoR, UNIT_TYPE_DEAD) and GetWidgetLife(ricardoR) > 0.405 and GetUnitAbilityLevel(ricardoR, RicardoF_ID) > 0 and IsUnitEnemy(c, GetOwningPlayer(ricardoR)) and (td == ricardoR or (targetIsHero and IsUnitAlly(td, GetOwningPlayer(ricardoR)) and SR2(ricardoR, td) <= RicardoF_Radius)) then // 900
+                        set ricardoShield = LoadReal(RicardoTable, sourceHid, 3) + dmg // накопленный урон к метке
+                        if IsUnitIllusion(c) then
+                            set ricardoOld = -1 // иллюзии урон не копят
+                        elseif ricardoShield < RicardoF_MarkDamage then // 500
+                            call SaveReal(RicardoTable, sourceHid, 3, ricardoShield)
+                            set ricardoOld = -1 // порог не набран: меток не трогаем
+                        else
+                            call SaveReal(RicardoTable, sourceHid, 3, 0.0)
+                            set ricardoOld = LoadInteger(RicardoTable, sourceHid, 2)
+                        endif
+                        set ricardoMarks = IMinBJ(RicardoF_MaxMarks, ricardoOld + 1) // 10
+                        if ricardoOld < 0 or IsUnitIllusion(c) then
+                            // меньше 500 урона с прошлой метки / иллюзия — ничего
+                        elseif ricardoOld >= RicardoF_MaxMarks then
+                            // Повторные 500 урона на 10 стаках обновляют метку без повторения эффектов её наложения.
+                            call RicardoF_OnMark(ricardoR)
+                            call RicardoVengeance.RicardoVengeance_Start(ricardoR)
+                        elseif ricardoMarks != ricardoOld then
+                            call RicardoVendetta_Set(c, ricardoMarks) // знак над головой, иконка, монета
+                            call RicardoF_OnMark(ricardoR)
+                            if ricardoMarks >= RicardoF_MaxMarks and ricardoOld < RicardoF_MaxMarks then // 10
+                                set ricardoJ = BlzGroupGetSize(RicardoHeroes) - 1
+                                loop
+                                    exitwhen ricardoJ < 0
+                                    set ricardoRR = BlzGroupUnitAt(RicardoHeroes, ricardoJ)
+                                    if IsUnitEnemy(c, GetOwningPlayer(ricardoRR)) then
+                                        call RicardoVengeance.RicardoVengeance_Start(ricardoRR)
+                                    endif
+                                    set ricardoJ = ricardoJ - 1
+                                endloop
+                            endif
+                        endif
+                        set ricardoI = -1
+                    endif
+                    set ricardoI = ricardoI - 1
+                endloop
+                set ricardoR = null
+                set ricardoRR = null
+            endif
+        endif
     endif
     set dmg = GearDamageRun(c, td, dmg, typedmg, 2)
     // Предварительный урон со всеми усилениями атакующего, но ещё без резистов цели.
@@ -655,7 +809,6 @@ endif
     // Обычные резисты применяются к части урона, прошедшей ранние щиты.
     // Полные щиты внутри DamageBlock вызывают LustSin непосредственно.
     set DamageShieldPierceTriggerDamage = penetrationTrigger
-    set yataRaw = dmg
     set dmg = DamageBlock(c, td, dmg, typedmg, false)
     static if LIBRARY_FrostnovaSpells then
         if GetUnitAbilityLevel(td, FrostnovaE_ResistBuffID) > 0 and not InvertedSpear_IsActive(td) then
@@ -690,6 +843,14 @@ endif
     else
     call SetHpCurrent2Quiet(c,c,stoneHealFactor*dmg*PhilosopherStone_Lifesteal/100.0)
     endif
+    endif
+    // 03.12c: Inori Offensive Form / T2 E - spell lifesteal (not attacks)
+    static if LIBRARY_InoriSpells then
+        if sourceId == Inori_ID and isEnemy and dmg > 1 and typedmg != 0 then
+            if LoadReal(hs, GetHandleId(c), SH_INORI_SPELL_VAMP_DMG) > 0 then
+                call SetHpCurrent2Quiet(c, c, dmg * LoadReal(hs, GetHandleId(c), SH_INORI_SPELL_VAMP_DMG) / 100.0)
+            endif
+        endif
     endif
     // Takeshi: Cambio gauge and Cambio extension use the final damage of his own abilities.
     if sourceId == Takeshi_ID and isEnemy and dmg > 1 and damageSourceId >= 'A000' and damageSourceId <= 'Azzz' then
@@ -863,14 +1024,7 @@ endif
     if dmg > 1 and GetUnitAbilityLevel(td, 'B018') > 0 and targetIsHero and not targetIsIllusion then
         call HarribelG2_Start(td, dmg)
     endif
-    if InoriE_AuraResistance(td, false) > 0.0 and targetIsHero and not targetIsIllusion and LoadInteger(hs, targetHid, SH_DmgSys_MODE_T) == 0 then
-        if dmg > InoriE_DmgCap then
-            call InoriEPas_Start(td)
-        endif
-    endif
-    if dmg > InoriE_DmgCap and targetIsHero  and not targetIsIllusion  and InoriE_AuraResistance(td, false) > 0.0  and LoadInteger(hs, targetHid, SH_DmgSys_MODE_T) == 0 then
-    call InoriEPas_Start(td)
-endif
+    // 03.12: Inori E is a pure passive aura now (no Instability stacks from allied damage).
     if dmg > 1 and GetUnitAbilityLevel(td,'A0F9')>0  then
     call BlzStartUnitAbilityCooldown(td,'A0F9',ElixirOfLife_CD)
     endif
@@ -1025,7 +1179,8 @@ endif
         if isEnemy then
             call DendroItems_SkandhaDamage(c, td, dmg, damageSourceId)
             if sourceIsHero then
-                call DendroItems_OnDamage(c, td, dmg, damageSourceId)
+                // Item ids are checked only for big hits from items (cheap on the hot path).
+                call DendroItems_OnDamage(c, td, dmg, damageSourceId, dmg >= 200.00 and DamageSourceBase(damageSourceId) >= 'I000' and DamageSourceBase(damageSourceId) <= 'Izzz' and ItemsSpells_IsActiveDamageSource(DamageSourceBase(damageSourceId)))
             endif
         endif
     endif
@@ -1047,6 +1202,9 @@ endif
         call SetHpCurrent2Quiet(c, c, RMinBJ(dmg, GetWidgetLife(td)))
     endif
     call CrocodileG_AppliedSpellHit(c,td,dmg,typedmg,eventIsAttack)
+    if dmg > 0.0 and not eventIsAttack and damageSourceId != 'A0BJ' and (typedmg == 1 or typedmg == 2) and HasCachedItem(td, 'I013') > 0 then
+        call BlackClover_AddDamage(td, dmg)
+    endif
     if dmg != dmg_base then
         call BlzSetEventDamage(dmg)
     endif
@@ -1056,8 +1214,8 @@ endif
     if damageSourceId == RimuruR3_ID and dmg > 0 and isEnemy and not IsUnitIllusion(c) then // rimuru R3 lifesteal
         call SetHpCurrent(c, dmg * (RimuruR3_Lifesteal / 100))
     endif
-    if not I02H_ReflectActive and yataRaw > 1.0 and c != null and c != td and ((HasCachedItem(td,'I02H') > 0 and SR2(c,td) < YataMirror_Range) or HasCachedItem(td,YataMirrorEvolved_ID) > 0) then
-call I02HReflect(c,td,yataRaw,typedmg)
+    if not I02H_ReflectActive and dmg > 1.0 and c != null and c != td and ((HasCachedItem(td,'I02H') > 0 and SR2(c,td) < YataMirror_Range) or HasCachedItem(td,YataMirrorEvolved_ID) > 0) then
+call I02HReflect(c,td,dmg,typedmg) // share of the damage actually taken
 endif
     static if LIBRARY_DamageStats then
         static if DAMAGE_STATS_ENABLED then
@@ -1067,7 +1225,17 @@ endif
                 else
                     set DamageStatsHitKind = 2
                 endif
-                call DamageStatsRecordHitFrom(c,id,id2,damageSourceId,dmg,quincyShare)
+                set ricardoBonus = 0.0
+                static if LIBRARY_RicardoSpells then
+                    // Ricardo G-пассив: прибавка за метки — своей строкой «Payback [Tattoos: <скилл>]» (целые, как вся статистика).
+                    if ricardoShare > 0.0 then
+                        set ricardoBonus = I2R(R2I(I2R(R2I(dmg))*ricardoShare))
+                        if ricardoBonus > 0.0 then
+                            call DamageStatsRecordHitFrom(c,id,id2,Ricardo_TattooSource(damageSourceId),ricardoBonus,0.0)
+                        endif
+                    endif
+                endif
+                call DamageStatsRecordHitFrom(c,id,id2,damageSourceId,dmg - ricardoBonus,quincyShare)
                 set DamageStatsHitKind = 0
             endif
         endif

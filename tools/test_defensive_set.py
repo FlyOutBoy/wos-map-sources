@@ -26,7 +26,10 @@ class DefensiveSetTests(unittest.TestCase):
         self.hero = self.vm.unit(owner=0)
         self.inventory = [None] * 6
         self.sold = []
+        items = (ROOT / "triggers/Items/Items.j").read_text(encoding="utf-8-sig")
         self.vm.g.update(
+            **{name: float(value) for name, value in
+               re.findall(r"real (BlueEmperor_PhysRes|Susanoo_PhysRes) = ([\d.]+)", items)},
             SHOP_DEFENSIVE_SET_MAX=2,
             UnitItemInSlot=lambda _, slot: self.inventory[slot],
             GetItemTypeId=lambda item: item or 0,
@@ -51,7 +54,7 @@ class DefensiveSetTests(unittest.TestCase):
 
     def test_item_physical_resistance_points(self):
         self.inventory[:3] = ["I00X", "I02N", "I045"]
-        self.assertEqual(35.0, self.vm.run("GetItemPhysResPoints", (self.hero,)))
+        self.assertEqual(37.0, self.vm.run("GetItemPhysResPoints", (self.hero,)))
 
 
 if __name__ == "__main__":

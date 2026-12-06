@@ -56,21 +56,40 @@ class RoundPurchases(unittest.TestCase):
         self.assertEqual(2650, self.fixture.gold[0])
 
     def test_buy_and_fast_buy_buttons_follow_round_gate(self):
+        # 03.12: AutoBuyPeriodic gates Fast buy and refreshes the trade buttons;
+        # ShopRefreshTrade shows/enables the wide Buy and Sell only outside the arena.
         vm=JassState(function(source('WOS_Start/WoS_Shop_Init.j'),'AutoBuyPeriodic'))
-        enabled, visible = {}, {}
-        vm.g.update(GetLocalPlayer=lambda:0,GetPlayerId=lambda p:p,
-            FRAME_ShopItemInventorySlot={6:'buy'}, FRAME_FastBuyToggle='fast',
+        enabled, visible, refreshed = {}, {}, []
+        vm.g.update(GetLocalPlayer=lambda:0,GetPlayerId=lambda p:p,Player=lambda i:i,
+            FRAME_FastBuyToggle='fast',Shop_Active=defaultdict(bool,{0:True}),
+            ShopRefreshTrade=lambda p,price:refreshed.append(p),
             BlzFrameSetEnable=lambda f,v:enabled.update({f:v}),
             BlzFrameSetVisible=lambda f,v:visible.update({f:v}),
             PlayerInventoryPeriodic=lambda:None,ShopRefreshGoldLabel=lambda *_:None,
             QB_ApplyHeroRequests=lambda:None,QB_RunDeferredFirst=lambda:None,
             IsActivePlayerSlot=lambda _:False,QB_RenderLocal=lambda:None)
+        trade=JassState(function(source('WOS_Start/WoS_Shop_Init.j'),'ShopRefreshTrade'))
+        trade.g.update(GetLocalPlayer=lambda:0,GetPlayerId=lambda p:p,GetSelectedHeroForPlayer=lambda p:'hero',
+            Shop_Active=defaultdict(bool,{0:True}),IsObserverSlot=lambda _:False,
+            ItemsCurrentItem_ID=defaultdict(int),ItemsCurrentItemBag_ID=defaultdict(int),
+            ShopBuyNote='buy-note',ShopSellNote='sell-note',ShopSellGlow='glow',ShopBuyLeft='bl',ShopBuyRight='br',ShopSellLeft='sl',ShopSellRight='sr',
+            FRAME_ShopItemInventorySlot={6:'buy',7:'sell'},WUI_TEXT='',WUI_GOLD='',
+            BlzFrameSetEnable=lambda f,v:enabled.update({f:v}),BlzFrameSetVisible=lambda f,v:visible.update({f:v}),
+            BlzFrameSetText=lambda *_:None,WUI_SetButtonCaption=lambda *_:None,WUI_SetButtonFill=lambda *_:None,
+            **{name:defaultdict(str) for name in ('ShopTradeBuyLabel','ShopTradeBuyNote','ShopTradeSellLabel','ShopTradeSellNote','ShopTradeBuySide','ShopTradeSellSide')},
+            **{name:defaultdict(bool) for name in ('ShopTradeBuyReady','ShopTradeSellReady','ShopTradeGlow')})
         for arena,test_mode,allowed in ((1,False,False),(0,False,True),(1,True,True)):
-            vm.g.update(CondArena=arena,TestMode=test_mode)
+            for state in (vm, trade):state.g.update(CondArena=arena,TestMode=test_mode)
             vm.run('AutoBuyPeriodic')
-            self.assertEqual(allowed,enabled['buy'])
             self.assertEqual(allowed,enabled['fast'])
-            if not allowed:self.assertFalse(visible['buy'])
+            self.assertEqual(0,refreshed[-1])
+            trade.run('ShopRefreshTrade',(0,False))
+            self.assertEqual(allowed,visible['buy'])
+            self.assertEqual(allowed,visible['sell'])
+            # Nothing selected: both stay grey (disabled) even when shown.
+            self.assertFalse(enabled['buy'])
+            self.assertFalse(enabled['sell'])
+            self.assertFalse(visible['glow'])
 
     def test_live_one_hp_hero_can_purchase_in_prep_but_corpse_cannot(self):
         self.u['life'] = 1.
@@ -156,7 +175,8 @@ class PatriotExpiry(unittest.TestCase):
             killed=[];messages=[];cleared=[];released=[]
             vm.g.update(SpellBoolCaster=lambda u:u.life>.405,
                 IsUnitType=lambda u,_:u.life<=.405,
-                PlayersMsg=lambda *a:messages.append(a), KillUnit=lambda u:killed.append(u),
+                # 04.12: the kill is announced in the kill feed (KillFeed.j), the chat line is commented out.
+                LIBRARY_WOSKillFeed=True, KillFeed_Add=lambda *a:messages.append(a), KillUnit=lambda u:killed.append(u),
                 Player=lambda i:i, GetPlayerName=lambda i:str(i), GetPlayerVisualColorString=lambda _:'',
                 WUI_HeroProgress=lambda *_:None, Patriot_SetStance=lambda *a:cleared.append(a),
                 hs={}, PatriotE_ID=1, SH_PATRIOT_EE='patriot ee', PatriotTimer03Release=lambda:released.append(True))

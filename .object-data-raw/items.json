@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3t",
-  "source_sha256": "425a1a57eb4451cfab42fc0666dd94f13bbe7a87c636b0956cd24f6e83a1a951",
+  "source_sha256": "8eebcd3e625fafa9901ca3be01081c4bb8506893a3d2232fba71d47489a78180",
   "kind": "items",
   "record_mode": "simple",
   "format_version": 3,
@@ -811,10 +811,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A04S",
-            "_original_value": "A04S",
+            "value": "A1B8",
+            "_original_value": "A1B8",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0Uw=="
+            "_raw_base64": "QTFCOA=="
           },
           "sanity_check": {
             "text": "",
@@ -1595,10 +1595,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A01D,A04R,A04S",
-            "_original_value": "A01D,A04R,A04S",
+            "value": "A01D,A04R,A1BB",
+            "_original_value": "A01D,A04R,A1BB",
             "_encoding": "utf-8",
-            "_raw_base64": "QTAxRCxBMDRSLEEwNFM="
+            "_raw_base64": "QTAxRCxBMDRSLEExQkI="
           },
           "sanity_check": {
             "text": "",
@@ -2678,10 +2678,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A04Q,A0I6,A09R,A04R",
-            "_original_value": "A04Q,A0I6,A09R,A04R",
+            "value": "A04Q,A0I6,A1B7,A04R",
+            "_original_value": "A04Q,A0I6,A1B7,A04R",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0USxBMEk2LEEwOVIsQTA0Ug=="
+            "_raw_base64": "QTA0USxBMEk2LEExQjcsQTA0Ug=="
           },
           "sanity_check": {
             "text": "",
@@ -3215,10 +3215,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A04S",
-            "_original_value": "A04S",
+            "value": "A1B7",
+            "_original_value": "A1B7",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA0Uw=="
+            "_raw_base64": "QTFCNw=="
           },
           "sanity_check": {
             "text": "",
@@ -5927,10 +5927,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A09U,A04S,A020",
-            "_original_value": "A09U,A04S,A020",
+            "value": "A09U,A04S,A1B6",
+            "_original_value": "A09U,A04S,A1B6",
             "_encoding": "utf-8",
-            "_raw_base64": "QTA5VSxBMDRTLEEwMjA="
+            "_raw_base64": "QTA5VSxBMDRTLEExQjY="
           },
           "sanity_check": {
             "text": "",
@@ -7026,7 +7026,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A1A0,A00M,A16E"
+            "value": "A1A0,A00M,A16E",
+            "_original_value": "A1A0,A00M,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTFBMCxBMDBNLEExNkU="
           },
           "sanity_check": {
             "text": "",
@@ -7056,7 +7059,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A1A0"
+            "value": "A1A0",
+            "_original_value": "A1A0",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTFBMA=="
           },
           "sanity_check": {
             "text": "",
@@ -7831,10 +7837,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A0F7,A020,A04S,A016",
-            "_original_value": "A0F7,A020,A04S,A016",
+            "value": "A0F7,A1B6,A04S,A1B9",
+            "_original_value": "A0F7,A1B6,A04S,A1B9",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBGNyxBMDIwLEEwNFMsQTAxNg=="
+            "_raw_base64": "QTBGNyxBMUI2LEEwNFMsQTFCOQ=="
           },
           "sanity_check": {
             "text": "",
@@ -11688,7 +11694,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A0HW,A00W,A16F,A19R"
+            "value": "A0HW,A00W,A16F,A19R",
+            "_original_value": "A0HW,A00W,A16F,A19R",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTBIVyxBMDBXLEExNkYsQTE5Ug=="
           },
           "sanity_check": {
             "text": "",
@@ -18276,7 +18285,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A19D,A19P,A17C,A16F,A19Q"
+            "value": "A19D,A19P,A17C,A16F,A19Q",
+            "_original_value": "A19D,A19P,A17C,A16F,A19Q",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTE5RCxBMTlQLEExN0MsQTE2RixBMTlR"
           },
           "sanity_check": {
             "text": "",
@@ -18536,6 +18548,255 @@
         }
       ],
       "display_name": "Sword of Dracule Mihawk Evolved"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I08C",
+        "hex": "49303843"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A00M,A16E",
+            "_original_value": "A00M,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTAwTSxBMTZF"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 6000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "I08C",
+            "_original_value": "I08C",
+            "_encoding": "utf-8",
+            "_raw_base64": "STA4Qw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Haineko"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I08D",
+        "hex": "49303844"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A00M,A16E",
+            "_original_value": "A00M,A16E",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTAwTSxBMTZF"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 6000
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "I08D",
+            "_original_value": "I08D",
+            "_encoding": "utf-8",
+            "_raw_base64": "STA4RA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Senbonzakura"
+    },
+    {
+      "old_id": {
+        "text": "rde1",
+        "hex": "72646531"
+      },
+      "new_id": {
+        "text": "I08E",
+        "hex": "49303845"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "iabi",
+            "hex": "69616269"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A1C5",
+            "_original_value": "A1C5",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTFDNQ=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "igol",
+            "hex": "69676F6C"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "icla",
+            "hex": "69636C61"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "Charged",
+            "_original_value": "Charged",
+            "_encoding": "utf-8",
+            "_raw_base64": "Q2hhcmdlZA=="
+          },
+          "sanity_check": {
+            "text": "I08E",
+            "hex": "49303845"
+          }
+        },
+        {
+          "field": {
+            "text": "icid",
+            "hex": "69636964"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "A1C5",
+            "_original_value": "A1C5",
+            "_encoding": "utf-8",
+            "_raw_base64": "QTFDNQ=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "iusa",
+            "hex": "69757361"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 1
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ipaw",
+            "hex": "69706177"
+          },
+          "field_name": "",
+          "type": "int",
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "I08E",
+            "hex": "49303845"
+          }
+        }
+      ],
+      "display_name": "Snowball"
     }
   ]
 }

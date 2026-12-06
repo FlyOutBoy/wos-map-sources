@@ -64,6 +64,10 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         framehandle FRAME_TopCheckbox
         framehandle FRAME_TopCheckboxString
         framehandle FRAME_CamSlider
+        // 01.12: code sets of the camera slider echo back as synced SLIDER_VALUE_CHANGED; a late echo
+        // (default / clamped min) overwrote the camera loaded from settings. SliderCheck ignores events
+        // while this guard runs (started on every code set, all clients).
+        timer WOS_CamEchoGuard = CreateTimer()
         framehandle FRAME_CamSliderString
         framehandle FRAME_CamSliderStringBack
         string array FRAME_StatusHeroStringIcon
@@ -192,9 +196,9 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         endif
 
         if FRAME_GameTimerHour > 0 then
-            return "|cffffff00" + I2S(FRAME_GameTimerHour) + ":" + minutes + ":" + seconds + "|r"
+            return "|cfff4f8fc" + I2S(FRAME_GameTimerHour) + ":" + minutes + ":" + seconds + "|r"
         endif
-        return "|cffffff00" + minutes + ":" + seconds + "|r"
+        return "|cfff4f8fc" + minutes + ":" + seconds + "|r"
     endfunction
        
     private function UpdateStatusHeroSlotOptimized takes integer i returns nothing
@@ -227,7 +231,7 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         if StatusLeaveCover[i] == null and FRAME_StatusHeroBack[i] != null then
             set StatusLeaveCover[i] = BlzCreateFrameByType("BACKDROP", "WOSStatusLeaveCover", FRAME_StatusHeroBack[i], "", i)
             call BlzFrameSetAllPoints(StatusLeaveCover[i], FRAME_StatusHeroBack[i])
-            call BlzFrameSetTexture(StatusLeaveCover[i], "UI\\WOS\\ban-cover.blp", 0, true)
+            call WUI_ThemeTexture(StatusLeaveCover[i], "UI\\WOS\\ban-cover.blp", 0, true)
             call BlzFrameSetEnable(StatusLeaveCover[i], false)
             call BlzFrameSetVisible(StatusLeaveCover[i], false)
         endif
@@ -241,10 +245,10 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
                 set heroType = GetUnitTypeId(u)
                 set icon = BlzGetAbilityIcon(heroType)
                 set FRAME_StatusHeroStringIcon[i] = icon
-                call BlzFrameSetTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
+                call WUI_ThemeTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
                 call BlzFrameSetVisible(StatusLeaveCover[i], true)
-                call BlzFrameSetText(FRAME_StatusHeroStringPlayerName[i], SplitName(FramePlayerFirstNameBase[i]))
-                call BlzFrameSetText(FRAME_StatusHeroTooltipText[i], "|cffb7c0ca" + FramePlayerFirstNameBase[i] + "|r")
+                call WUI_ThemeText(FRAME_StatusHeroStringPlayerName[i], SplitName(FramePlayerFirstNameBase[i]))
+                call WUI_ThemeText(FRAME_StatusHeroTooltipText[i], "|cffb7c0ca" + FramePlayerFirstNameBase[i] + "|r")
                 call BlzFrameSetEnable(FRAME_StatusHero[i], false)
                 set StatusLastLeave[i] = Leave[i]
                 set StatusLastHeroType[i] = heroType
@@ -273,9 +277,9 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         if StatusSlotInitialized[i] and StatusLastDead[i] != dead then
             set icon = FRAME_StatusHeroStringIcon[i]
             if dead then
-                call BlzFrameSetTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
+                call WUI_ThemeTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
             else
-                call BlzFrameSetTexture(FRAME_StatusHeroBack[i], icon, 0, false)
+                call WUI_ThemeTexture(FRAME_StatusHeroBack[i], icon, 0, false)
             endif
             set StatusLastDead[i] = dead
         endif
@@ -321,7 +325,7 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         if typeChanged then
             set icon = BlzGetAbilityIcon(heroType)
             set FRAME_StatusHeroStringIcon[i] = icon
-            call BlzFrameSetTexture(FRAME_StatusHeroBack2[i], icon, 0, false)
+            call WUI_ThemeTexture(FRAME_StatusHeroBack2[i], icon, 0, false)
         else
             set icon = FRAME_StatusHeroStringIcon[i]
         endif
@@ -330,22 +334,22 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
             // Leaver: its own hero greyed out with the ban cross on top.
             call BlzFrameSetVisible(StatusLeaveCover[i], leaveState != 0)
             if leaveState != 0 then
-                call BlzFrameSetTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
+                call WUI_ThemeTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
             elseif dead then
-                call BlzFrameSetTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
+                call WUI_ThemeTexture(FRAME_StatusHeroBack[i], ConvertBTNtoDISBTN(icon), 0, false)
             else
-                call BlzFrameSetTexture(FRAME_StatusHeroBack[i], icon, 0, false)
+                call WUI_ThemeTexture(FRAME_StatusHeroBack[i], icon, 0, false)
             endif
         endif
 
         if not StatusSlotInitialized[i] or StatusLastLeave[i] != leaveState then
             if leaveState == 0 then
-                call BlzFrameSetText(FRAME_StatusHeroStringPlayerName[i], SplitName(GetPlayerName(Player(i))))
-                call BlzFrameSetText(FRAME_StatusHeroTooltipText[i], "|cffffffff" + GetPlayerName(Player(i)) + "|r")
+                call WUI_ThemeText(FRAME_StatusHeroStringPlayerName[i], SplitName(GetPlayerName(Player(i))))
+                call WUI_ThemeText(FRAME_StatusHeroTooltipText[i], "|cffffffff" + GetPlayerName(Player(i)) + "|r")
                 call BlzFrameSetEnable(FRAME_StatusHero[i], true)
             else
-                call BlzFrameSetText(FRAME_StatusHeroStringPlayerName[i], SplitName(FramePlayerFirstNameBase[i]))
-                call BlzFrameSetText(FRAME_StatusHeroTooltipText[i], "|cffb7c0ca" + FramePlayerFirstNameBase[i] + "|r")
+                call WUI_ThemeText(FRAME_StatusHeroStringPlayerName[i], SplitName(FramePlayerFirstNameBase[i]))
+                call WUI_ThemeText(FRAME_StatusHeroTooltipText[i], "|cffb7c0ca" + FramePlayerFirstNameBase[i] + "|r")
                 call BlzFrameSetEnable(FRAME_StatusHero[i], false)
             endif
         endif
@@ -444,8 +448,8 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
                 exitwhen row >= WOS_SWAP_ROWS
                 call BlzFrameSetVisible(WOS_SwapMenuRow[row], open and names[row] != "")
                 if names[row] != "" then
-                    call BlzFrameSetTexture(WOS_SwapMenuIcon[row], icons[row], 0, true)
-                    call BlzFrameSetText(WOS_SwapMenuName[row], WUI_TEXT + names[row] + "|r")
+                    call WUI_ThemeTexture(WOS_SwapMenuIcon[row], icons[row], 0, true)
+                    call WUI_ThemeText(WOS_SwapMenuName[row], WUI_TEXT + names[row] + "|r")
                 endif
                 set row = row + 1
             endloop
@@ -506,9 +510,9 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
             set theirs = BlzGetAbilityIcon(GetUnitTypeId(Hero[from]))
         endif
         if GetLocalPlayer() == Player(target) then
-            call BlzFrameSetText(WOS_SwapOfferText, text)
-            call BlzFrameSetTexture(WOS_SwapOfferMine, mine, 0, true)
-            call BlzFrameSetTexture(WOS_SwapOfferTheirs, theirs, 0, true)
+            call WUI_ThemeText(WOS_SwapOfferText, text)
+            call WUI_ThemeTexture(WOS_SwapOfferMine, mine, 0, true)
+            call WUI_ThemeTexture(WOS_SwapOfferTheirs, theirs, 0, true)
             call BlzFrameSetVisible(WOS_SwapOffer, true)
         endif
         set text = null
@@ -546,7 +550,7 @@ local integer countB = 0
     local integer slot = 0
     if Round1Started == 0 then 
     if Hero[pid2] == null then
-        call DisplayTimedTextToPlayer(p, 0, 0, 5, "|cffFFCC00This player has not picked a hero yet!|r")
+        call DisplayTimedTextToPlayer(p, 0, 0, 5, "|cfff4f8fcThis player has not picked a hero yet!|r")
         return
     endif
     if SwapRequests[pid2] == pid then
@@ -613,8 +617,8 @@ endloop
         endif
         set WUI_ShopHeroRequest[pid] = qbHeroB
         set WUI_ShopHeroRequest[pid2] = qbHeroA
-        call BlzFrameSetTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(typeB), 0, false)
-        call BlzFrameSetTexture(FRAME_PlayerPickBack[pid2], BlzGetAbilityIcon(typeA), 0, false)
+        call WUI_ThemeTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(typeB), 0, false)
+        call WUI_ThemeTexture(FRAME_PlayerPickBack[pid2], BlzGetAbilityIcon(typeA), 0, false)
         if GetLocalPlayer() == p then
             call ClearSelection()
             call SelectUnit(heroB, true)
@@ -744,9 +748,9 @@ endfunction
             set WOS_SwapTestReal[pid] = not WOS_SwapTestReal[pid]
             if GetLocalPlayer() == p then
                 if WOS_SwapTestReal[pid] then
-                    call WUI_SetButtonCaption(WOS_SwapTestToggle, "Test: request")
+                    call WUI_SetButtonCaption(WOS_SwapTestToggle, "Request")
                 else
-                    call WUI_SetButtonCaption(WOS_SwapTestToggle, "Test: replace")
+                    call WUI_SetButtonCaption(WOS_SwapTestToggle, "Replace")
                 endif
             endif
         endif
@@ -797,12 +801,12 @@ endfunction
         call BlzFrameSetLevel(plate, 40)
         set part = BlzCreateFrameByType("BACKDROP", name + "Fill", plate, "", 0)
         call BlzFrameSetAllPoints(part, plate)
-        call BlzFrameSetTexture(part, "UI\\WOS\\fill-disabled.blp", 0, true)
+        call WUI_ThemeTexture(part, "UI\\WOS\\fill-disabled.blp", 0, true)
         call BlzFrameSetEnable(part, false)
         set part = BlzCreateFrameByType("BACKDROP", name + "Glyph", plate, "", 0)
         call BlzFrameSetPoint(part, FRAMEPOINT_TOPLEFT, plate, FRAMEPOINT_TOPLEFT, 0.003, -0.003)
         call BlzFrameSetPoint(part, FRAMEPOINT_BOTTOMRIGHT, plate, FRAMEPOINT_BOTTOMRIGHT, -0.003, 0.003)
-        call BlzFrameSetTexture(part, glyph, 0, true)
+        call WUI_ThemeTexture(part, glyph, 0, true)
         call BlzFrameSetEnable(part, false)
         set part = WUI_Border(name + "Edge", plate)
         call BlzFrameSetVisible(plate, false)
@@ -824,7 +828,7 @@ endfunction
         endloop
         // Request menu: opens right under the SWAP button.
         set WOS_SwapMenu = BlzCreateFrameByType("BACKDROP", "WOSSwapMenu", root, "", 0)
-        call BlzFrameSetTexture(WOS_SwapMenu, "UI\\WOS\\panel-soft.blp", 0, true)
+        call WUI_ThemeTexture(WOS_SwapMenu, "UI\\WOS\\panel-soft.blp", 0, true)
         call BlzFrameClearAllPoints(WOS_SwapMenu)
         call BlzFrameSetAbsPoint(WOS_SwapMenu, FRAMEPOINT_TOPLEFT, WOS_REPICK_X - 0.012, WOS_SWAP_Y - 0.016)
         call BlzFrameSetSize(WOS_SwapMenu, 0.150, 0.059)
@@ -835,21 +839,21 @@ endfunction
         call BlzFrameSetSize(part, 0.110, 0.012)
         call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
         call BlzFrameSetScale(part, 0.80)
-        call BlzFrameSetText(part, WUI_GOLD + "SWAP HERO WITH|r")
+        call WUI_ThemeText(part, WUI_GOLD + "SWAP HERO WITH|r")
         call BlzFrameSetEnable(part, false)
         set WOS_SwapMenuClose = BlzCreateFrameByType("BUTTON", "WOSSwapMenuClose", WOS_SwapMenu, "WOSIconButtonTemplate", 0)
         call BlzFrameSetPoint(WOS_SwapMenuClose, FRAMEPOINT_TOPRIGHT, WOS_SwapMenu, FRAMEPOINT_TOPRIGHT, -0.005, -0.005)
         call BlzFrameSetSize(WOS_SwapMenuClose, 0.013, 0.013)
         set part = BlzCreateFrameByType("BACKDROP", "WOSSwapMenuCloseGlyph", WOS_SwapMenuClose, "", 0)
         call BlzFrameSetAllPoints(part, WOS_SwapMenuClose)
-        call BlzFrameSetTexture(part, "UI\\WOS\\glyph-close.blp", 0, true)
+        call WUI_ThemeTexture(part, "UI\\WOS\\glyph-close.blp", 0, true)
         call BlzFrameSetEnable(part, false)
         call BlzTriggerRegisterFrameEvent(WOS_SwapUIClick, WOS_SwapMenuClose, FRAMEEVENT_CONTROL_CLICK)
         set WOS_SwapMenuEmpty = BlzCreateFrameByType("TEXT", "WOSSwapMenuEmpty", WOS_SwapMenu, "", 0)
         call BlzFrameSetPoint(WOS_SwapMenuEmpty, FRAMEPOINT_TOPLEFT, WOS_SwapMenu, FRAMEPOINT_TOPLEFT, 0.008, -0.022)
         call BlzFrameSetSize(WOS_SwapMenuEmpty, 0.134, 0.020)
         call BlzFrameSetScale(WOS_SwapMenuEmpty, 0.78)
-        call BlzFrameSetText(WOS_SwapMenuEmpty, "|cff9aa0a8No ally has picked a hero yet.|r")
+        call WUI_ThemeText(WOS_SwapMenuEmpty, "|cff9aa0a8No ally has picked a hero yet.|r")
         call BlzFrameSetEnable(WOS_SwapMenuEmpty, false)
         set row = 0
         loop
@@ -875,18 +879,18 @@ endfunction
         // Offer popup for the requested player, under the team strip.
         set WOS_SwapOffer = BlzCreateFrameByType("BACKDROP", "WOSSwapOffer", root, "", 0)
         call WUI_Place(WOS_SwapOffer, 0.400, 0.470, 0.236, 0.090)
-        call BlzFrameSetTexture(WOS_SwapOffer, "UI\\WOS\\panel-soft.blp", 0, true)
+        call WUI_ThemeTexture(WOS_SwapOffer, "UI\\WOS\\panel-soft.blp", 0, true)
         call BlzFrameSetLevel(WOS_SwapOffer, 80)
         set WOS_SwapOfferGlow = BlzCreateFrameByType("BACKDROP", "WOSSwapOfferGlow", WOS_SwapOffer, "", 0)
         call BlzFrameSetPoint(WOS_SwapOfferGlow, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_CENTER, 0.000, 0.000)
         call BlzFrameSetSize(WOS_SwapOfferGlow, 0.250, 0.104)
-        call BlzFrameSetTexture(WOS_SwapOfferGlow, "UI\\WOS\\glow-gold.blp", 0, true)
+        call WUI_ThemeTexture(WOS_SwapOfferGlow, "UI\\WOS\\glow-gold.blp", 0, true)
         call BlzFrameSetEnable(WOS_SwapOfferGlow, false)
         set part = WUI_OrnateBorder("WOSSwapOfferMetal", WOS_SwapOffer, 0.016)
         set WOS_SwapOfferShine = BlzCreateFrameByType("BACKDROP", "WOSSwapOfferShine", WOS_SwapOffer, "", 0)
         call BlzFrameSetSize(WOS_SwapOfferShine, 0.040, 0.010)
         call BlzFrameSetPoint(WOS_SwapOfferShine, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_TOP, 0.000, 0.000)
-        call BlzFrameSetTexture(WOS_SwapOfferShine, "UI\\WOS\\shine.blp", 0, true)
+        call WUI_ThemeTexture(WOS_SwapOfferShine, "UI\\WOS\\shine.blp", 0, true)
         call BlzFrameSetEnable(WOS_SwapOfferShine, false)
         set WOS_SwapOfferText = BlzCreateFrameByType("TEXT", "WOSSwapOfferText", WOS_SwapOffer, "", 0)
         call BlzFrameSetPoint(WOS_SwapOfferText, FRAMEPOINT_TOP, WOS_SwapOffer, FRAMEPOINT_TOP, 0.000, -0.009)
@@ -901,7 +905,7 @@ endfunction
         set part = BlzCreateFrameByType("BACKDROP", "WOSSwapOfferArrow", WOS_SwapOffer, "", 0)
         call BlzFrameSetPoint(part, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_CENTER, 0.000, -0.004)
         call BlzFrameSetSize(part, 0.020, 0.020)
-        call BlzFrameSetTexture(part, "UI\\WOS\\glyph-swap.blp", 0, true)
+        call WUI_ThemeTexture(part, "UI\\WOS\\glyph-swap.blp", 0, true)
         call BlzFrameSetEnable(part, false)
         set WOS_SwapOfferTheirs = BlzCreateFrameByType("BACKDROP", "WOSSwapOfferTheirs", WOS_SwapOffer, "", 0)
         call BlzFrameSetPoint(WOS_SwapOfferTheirs, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_CENTER, 0.030, -0.004)
@@ -923,11 +927,13 @@ endfunction
         call WUI_TooltipBelow(WOS_SwapGhost, "|cff9aa0a8SWAP|r|nAvailable before the first round with an ally who has a hero.")
         call WUI_TooltipBelow(WOS_RepickGhost, "|cff9aa0a8REPICK|r|nAvailable before the first round.")
         // TestMode switch next to SWAP: instant replace (old) or the real flow.
-        set WOS_SwapTestToggle = WUI_TextButton("WOSSwapTestToggle", root, "Test: replace", 0.060, 0.013)
-        call WUI_Place(WOS_SwapTestToggle, 0.137, 0.560, 0.060, 0.013)
-        call WUI_SetButtonTextScale(WOS_SwapTestToggle, 0.62)
+        set WOS_SwapTestToggle = WUI_TextButton("WOSSwapTestToggle", root, "Replace", 0.044, 0.010)
+        // 05.12: under Kick / FF (x .067-.111), bottom level with the DAMAGE
+        // STATS toggle (.555), top under the Share / Kick / FF captions.
+        call WUI_Place(WOS_SwapTestToggle, 0.089, 0.5601, 0.044, 0.010)
+        call WUI_SetButtonTextScale(WOS_SwapTestToggle, 0.56)
         call BlzTriggerRegisterFrameEvent(WOS_SwapUIClick, WOS_SwapTestToggle, FRAMEEVENT_CONTROL_CLICK)
-        call WUI_TooltipBelow(WOS_SwapTestToggle, "|cffd5b876TEST MODE|r|nreplace: SWAP returns you to the hero pick (old test behaviour).|nrequest: SWAP opens the real ally request flow.")
+        call WUI_TooltipBelow(WOS_SwapTestToggle, "|cfff4f8fcTEST MODE|r|nreplace: SWAP returns you to the hero pick (old test behaviour).|nrequest: SWAP opens the real ally request flow.")
         call BlzFrameSetVisible(WOS_SwapTestToggle, false)
         set WOS_SwapUITimer = CreateTimer()
         call TimerStart(WOS_SwapUITimer, 0.10, true, function WOS_SwapUITick)
@@ -1087,15 +1093,15 @@ endfunction
             // Нижняя строка всегда показывает статистику локального игрока.
             // После конца матча используем те же накопительные массивы, что и скорборд.
             if END1 == 1 then
-                call BlzFrameSetText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|c00FFFF00Dmg taken:|r |c004675FF" + FormatK(R2I(PlayerDamageTakenMagAll[pid])) + " Mag|r/|cffff0000" + FormatK(R2I(PlayerDamageTakenPhysAll[pid])) + " Phys|r")
+                call WUI_ThemeText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|cfff4f8fcDmg taken:|r |c004675FF" + FormatK(R2I(PlayerDamageTakenMagAll[pid])) + " Mag|r/|cffff0000" + FormatK(R2I(PlayerDamageTakenPhysAll[pid])) + " Phys|r")
             else
-                call BlzFrameSetText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|c00FFFF00Dmg taken:|r |c004675FF" + FormatK(R2I(PlayerDamageTakenMag[pid])) + " Mag|r/|cffff0000" + FormatK(R2I(PlayerDamageTakenPhys[pid])) + " Phys|r")
+                call WUI_ThemeText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|cfff4f8fcDmg taken:|r |c004675FF" + FormatK(R2I(PlayerDamageTakenMag[pid])) + " Mag|r/|cffff0000" + FormatK(R2I(PlayerDamageTakenPhys[pid])) + " Phys|r")
             endif
 
         else
             set takenMag = GetPlayerTakenMag(Player(pid))
             set takenPhys = GetPlayerTakenPhys(Player(pid))
-            call BlzFrameSetText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|c00FFFF00Dmg taken:|r |c004675FF" + R2SW(takenMag, 0, 1) + "%Mag|r/|cffff0000" + R2SW(takenPhys, 0, 1) + "%Phys|r")
+            call WUI_ThemeText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|cfff4f8fcDmg taken:|r |c004675FF" + R2SW(takenMag, 0, 1) + "%Mag|r/|cffff0000" + R2SW(takenPhys, 0, 1) + "%Phys|r")
         endif
     endfunction
 
@@ -1131,7 +1137,7 @@ endfunction
         call StatusSetDamageDetailsVisible(WUI_DamageDetailsShown())
 
         if StatusLastTrainKill != TrainKill then
-            call BlzFrameSetText(FRAME_StatusHeroStringPlayerKill[10], "|cffd5b876Train kills: " + I2S(TrainKill) + "|r")
+            call WUI_ThemeText(FRAME_StatusHeroStringPlayerKill[10], "|cfff4f8fcTrain kills: " + I2S(TrainKill) + "|r")
             set StatusLastTrainKill = TrainKill
         endif
 
@@ -1139,11 +1145,11 @@ endfunction
        
 
         if StatusLastTeam1Round != Team1Round or StatusLastMaxRounds != MaxRounds then
-            call BlzFrameSetText(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r")
+            call WUI_ThemeText(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r")
             set StatusLastTeam1Round = Team1Round
         endif
         if StatusLastTeam2Round != Team2Round or StatusLastMaxRounds != MaxRounds then
-            call BlzFrameSetText(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r")
+            call WUI_ThemeText(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r")
             set StatusLastTeam2Round = Team2Round
         endif
         set StatusLastMaxRounds = MaxRounds
@@ -1151,16 +1157,16 @@ endfunction
         if RoundJustStarted == 1 then
             set RoundJustStarted = 0
             if (Time_RoundEnd - (Time_RoundEnd / 60) * 60) < 10 then
-                call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(Time_RoundEnd / 60) + ":0" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(Time_RoundEnd / 60) + ":0" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
             else
-                call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(Time_RoundEnd / 60) + ":" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(Time_RoundEnd / 60) + ":" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
             endif
         elseif PrepJustStarted == 1 then
             set PrepJustStarted = 0
             if (TimeRound - (TimeRound / 60) * 60) < 10 then
-                call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(TimeRound / 60) + ":0" + I2S(TimeRound - (TimeRound / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(TimeRound / 60) + ":0" + I2S(TimeRound - (TimeRound / 60) * 60))
             else
-                call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(TimeRound / 60) + ":" + I2S(TimeRound - (TimeRound / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(TimeRound / 60) + ":" + I2S(TimeRound - (TimeRound / 60) * 60))
             endif
         elseif CondArena == 1 then
             set remaining = Time_RoundEnd - R2I(TimeMove)
@@ -1168,11 +1174,11 @@ endfunction
                 set remaining = 0
             endif
             if TimeMove == Time_RoundEnd - 1 then
-                call BlzFrameSetText(FRAME_RoundTimer, "|c00FF0303ENDS NOW")
+                call WUI_ThemeText(FRAME_RoundTimer, "|c00FF0303ENDS NOW")
             elseif (remaining - (remaining / 60) * 60) < 10 then
-                call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(remaining / 60) + ":0" + I2S(remaining - (remaining / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(remaining / 60) + ":0" + I2S(remaining - (remaining / 60) * 60))
             else
-                call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(remaining / 60) + ":" + I2S(remaining - (remaining / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(remaining / 60) + ":" + I2S(remaining - (remaining / 60) * 60))
             endif
         else
             set remainingStart = TimeRound - R2I(TimeMove)
@@ -1181,16 +1187,16 @@ endfunction
             endif
             if remainingStart == TimeRound and TimeMove == 0 then
                 if (Time_RoundEnd - (Time_RoundEnd / 60) * 60) < 10 then
-                    call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(Time_RoundEnd / 60) + ":0" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
+                    call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(Time_RoundEnd / 60) + ":0" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
                 else
-                    call BlzFrameSetText(FRAME_RoundTimer, "ENDS|n|c00FFFF00" + I2S(Time_RoundEnd / 60) + ":" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
+                    call WUI_ThemeText(FRAME_RoundTimer, "ENDS|n|cfff4f8fc" + I2S(Time_RoundEnd / 60) + ":" + I2S(Time_RoundEnd - (Time_RoundEnd / 60) * 60))
                 endif
             elseif TimeMove == TimeRound - 1 then
-                call BlzFrameSetText(FRAME_RoundTimer, "|c00FFFF00STARTS NOW")
+                call WUI_ThemeText(FRAME_RoundTimer, "|cfff4f8fcSTARTS NOW")
             elseif (remainingStart - (remainingStart / 60) * 60) < 10 then
-                call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(remainingStart / 60) + ":0" + I2S(remainingStart - (remainingStart / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(remainingStart / 60) + ":0" + I2S(remainingStart - (remainingStart / 60) * 60))
             else
-                call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(remainingStart / 60) + ":" + I2S(remainingStart - (remainingStart / 60) * 60))
+                call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(remainingStart / 60) + ":" + I2S(remainingStart - (remainingStart / 60) * 60))
             endif
         endif
 
@@ -1233,7 +1239,7 @@ endfunction
             set firsttimecleardummy = 1
         endif
 
-        call BlzFrameSetText(FRAME_GameTimer, GetCompactGameTimerText())
+        call WUI_ThemeText(FRAME_GameTimer, GetCompactGameTimerText())
     endfunction
 
     // Labels use zero offsets against their OWN boxes. Font scale never changes
@@ -1242,7 +1248,7 @@ endfunction
         local framehandle border
         set FRAME_RoundCount = BlzCreateFrameByType("TEXT", "MyPlayerName", FRAME_StatusHeroMain, "", 0)
         call BlzFrameSetPoint(FRAME_RoundCount, FRAMEPOINT_CENTER, FRAME_StatusHeroMain, FRAMEPOINT_CENTER, 0.000, 0.000)
-        call BlzFrameSetText(FRAME_RoundCount, "Round: |c00FFFF00" + I2S(CurrentRound) + "|r")
+        call WUI_ThemeText(FRAME_RoundCount, "Round: |cfff4f8fc" + I2S(CurrentRound) + "|r")
         call BlzFrameSetScale(FRAME_RoundCount, 0.75)
         call BlzFrameSetAlpha(FRAME_RoundCount, 255)
         call BlzFrameSetEnable(FRAME_RoundCount,false)
@@ -1251,7 +1257,7 @@ endfunction
         call WUI_Place(StatusRoundClockBox, 0.400, 0.583, 0.050, 0.028)
         set FRAME_RoundTimer = BlzCreateFrameByType("TEXT", "MyPlayerName", StatusRoundClockBox, "", 0)
         call BlzFrameSetPoint(FRAME_RoundTimer, FRAMEPOINT_CENTER, StatusRoundClockBox, FRAMEPOINT_CENTER, 0.000, 0.000)
-        call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(TimeRound / 60) + ":00|r")
+        call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(TimeRound / 60) + ":00|r")
         call BlzFrameSetSize(FRAME_RoundTimer, 0.050, 0.028)
         call BlzFrameSetTextAlignment(FRAME_RoundTimer, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetScale(FRAME_RoundTimer, 0.73)
@@ -1268,7 +1274,7 @@ endfunction
         call BlzFrameSetParent(FRAME_GameTimer, StatusGameTimeBox)
         call BlzFrameSetPoint(FRAME_GameTimer, FRAMEPOINT_CENTER, StatusGameTimeBox, FRAMEPOINT_CENTER, 0.000, 0.000)
         call BlzFrameSetTextAlignment(FRAME_GameTimer, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetText(FRAME_GameTimer, GetCompactGameTimerText())
+        call WUI_ThemeText(FRAME_GameTimer, GetCompactGameTimerText())
         call BlzFrameSetAlpha(FRAME_GameTimer, 255)
         call BlzFrameSetScale(FRAME_GameTimer, 0.66)
         call BlzFrameSetEnable(FRAME_GameTimer,false)
@@ -1280,7 +1286,7 @@ endfunction
         call BlzFrameSetPoint(FRAME_Team1Rounds, FRAMEPOINT_CENTER, StatusTeam1Box, FRAMEPOINT_CENTER, 0.000, 0.000)
         call BlzFrameSetSize(FRAME_Team1Rounds, 0.015, 0.015)
         call BlzFrameSetTextAlignment(FRAME_Team1Rounds, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetText(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r")
+        call WUI_ThemeText(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r")
         call BlzFrameSetScale(FRAME_Team1Rounds, 1.80)
         call BlzFrameSetAlpha(FRAME_Team1Rounds, 255)
         call BlzFrameSetLevel(FRAME_Team1Rounds, 50)
@@ -1294,7 +1300,7 @@ endfunction
         call BlzFrameSetPoint(FRAME_Team2Rounds, FRAMEPOINT_CENTER, StatusTeam2Box, FRAMEPOINT_CENTER, 0.000, 0.000)
         call BlzFrameSetSize(FRAME_Team2Rounds, 0.015, 0.015)
         call BlzFrameSetTextAlignment(FRAME_Team2Rounds, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetText(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r")
+        call WUI_ThemeText(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r")
         call BlzFrameSetScale(FRAME_Team2Rounds, 1.80)
         call BlzFrameSetAlpha(FRAME_Team2Rounds, 255)
         call BlzFrameSetLevel(FRAME_Team2Rounds, 50)
@@ -1307,7 +1313,7 @@ endfunction
         call BlzFrameSetSize(border, 0.060 / 0.52, 0.008 / 0.52)
         call BlzFrameSetScale(border, 0.52)
         call BlzFrameSetTextAlignment(border, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetText(border, "|cff9aa0a8FIRST TO|r |cffd5b876" + I2S(MaxRounds) + "|r |cff9aa0a8WINS|r")
+        call WUI_ThemeText(border, "|cff9aa0a8FIRST TO|r |cfff4f8fc" + I2S(MaxRounds) + "|r |cff9aa0a8WINS|r")
         call BlzFrameSetEnable(border, false)
         set border = null
     endfunction
@@ -1353,13 +1359,26 @@ endfunction
     // stores the same value again in SliderCheck.
     function WOS_SyncCamSlider takes nothing returns nothing
         if FRAME_CamSlider != null then
+            call TimerStart(WOS_CamEchoGuard, 1.50, false, null)
             call WUI_FrameSetValue(FRAME_CamSlider, CameraSetup[GetPlayerId(GetLocalPlayer())])
         endif
+    endfunction
+
+    // Synced (Hotkeys menu): camera distance of player pid, clamped to MinCam..MaxCam;
+    // every client then moves its own HUD slider to its own value.
+    function WOS_SetCameraFor takes integer pid, real value returns nothing
+        set value = RMaxBJ(MinCam, RMinBJ(MaxCam, value))
+        set CameraSetup[pid] = value
+        call SetCameraFieldForPlayer(Player(pid), CAMERA_FIELD_TARGET_DISTANCE, value, 0)
+        call WOS_SyncCamSlider()
     endfunction
 
     function SliderCheck takes nothing returns nothing
         local real value = BlzGetTriggerFrameValue()
         local integer i = GetPlayerId(GetTriggerPlayer())
+        if TimerGetRemaining(WOS_CamEchoGuard) > 0.0 then
+            return // echo of a code set, not the player's drag
+        endif
         set CameraSetup[i] = value
         call SetCameraFieldForPlayer(Player(i), CAMERA_FIELD_TARGET_DISTANCE, CameraSetup[i], 0)
     endfunction
@@ -1367,20 +1386,20 @@ endfunction
         set Test_int = Test_int - 1
         call WUI_FrameSetValue(FRAME_TEST2, Test_int)
         set Test_real = Test_real - 0.1
-        call BlzFrameSetText(FRAME_TEST6, "|c00FFFF00" + R2SW(Test_real, 0, 2) + "|r")
+        call WUI_ThemeText(FRAME_TEST6, "|cfff4f8fc" + R2SW(Test_real, 0, 2) + "|r")
     endfunction
 private function OnEditBoxFocus takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() then
-        call BlzFrameSetText(FRAME_LINK, "")
-        call BlzFrameSetText(FRAME_LINK, WOS_DISCORD_INVITE)
+        call WUI_ThemeText(FRAME_LINK, "")
+        call WUI_ThemeText(FRAME_LINK, WOS_DISCORD_INVITE)
     endif
 endfunction
 
 private function OnClickFrameLink takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() then
         if BlzGetTriggerFrame() == FRAME_LINK2 then
-            call BlzFrameSetText(FRAME_LINK, "")
-            call BlzFrameSetText(FRAME_LINK, WOS_DISCORD_INVITE)
+            call WUI_ThemeText(FRAME_LINK, "")
+            call WUI_ThemeText(FRAME_LINK, WOS_DISCORD_INVITE)
             call WUI_SetLinkPopupOpen(WUI_LINK_DISCORD, true)
         else
             call WUI_SetLinkPopupOpen(WUI_LINK_DISCORD, false)
@@ -1407,25 +1426,25 @@ function WOS_CreateDiscordUI takes nothing returns nothing
     call WUI_PlaceToolbar(FRAME_LINK2, 1, 0)
     set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordOpenIcon", FRAME_LINK2, "", 0)
     call BlzFrameSetAllPoints(icon, FRAME_LINK2)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\toolbar-community.blp", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\toolbar-community.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
     set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordLogo", FRAME_LINK2, "", 0)
     call BlzFrameSetPoint(icon, FRAMEPOINT_CENTER, FRAME_LINK2, FRAMEPOINT_CENTER, 0.0, 0.0)
     call BlzFrameSetSize(icon, 0.023, 0.023)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\discord.blp", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\discord.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
-    call WUI_Tooltip(FRAME_LINK2, "|cffd5b876DISCORD|r|nClick to show the invite and QR code.")
+    call WUI_Tooltip(FRAME_LINK2, "|cfff4f8fcDISCORD|r|nClick to show the invite and QR code.")
 
     set FRAME_LINK4 = BlzCreateFrameByType("BUTTON", "WOSDiscordClose", parent, "", 0)
     call WUI_PlaceToolbar(FRAME_LINK4, 1, 0)
     set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordCloseIcon", FRAME_LINK4, "", 0)
     call BlzFrameSetAllPoints(icon, FRAME_LINK4)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\glyph-close.blp", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\glyph-close.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
 
-    set FRAME_LINK = BlzCreateFrame("WOSEditBox", popup, 0, 9162)
+    set FRAME_LINK = WUI_ThemeCreate("WOSEditBox", popup, 0, 9162)
     if FRAME_LINK == null then
-        set FRAME_LINK = BlzCreateFrame("LMPLinkEditTemplate", popup, 0, 9162)
+        set FRAME_LINK = WUI_ThemeCreate("LMPLinkEditTemplate", popup, 0, 9162)
     endif
     call BlzFrameSetPoint(popup, FRAMEPOINT_BOTTOMRIGHT, FRAME_LINK2, FRAMEPOINT_TOPRIGHT, 0.030, 0.050)
     call BlzFrameSetSize(popup, width, width + fieldHeight + gap)
@@ -1434,12 +1453,12 @@ function WOS_CreateDiscordUI takes nothing returns nothing
     call BlzFrameSetPoint(FRAME_LINK, FRAMEPOINT_BOTTOMLEFT, popup, FRAMEPOINT_BOTTOMLEFT, 0.0, 0.0)
     call BlzFrameSetSize(FRAME_LINK, width, fieldHeight)
     set border = WUI_GoldFrame("WOSDiscordFieldEdge", FRAME_LINK, 0.0030, 0.0060)
-    call BlzFrameSetText(FRAME_LINK, WOS_DISCORD_INVITE)
+    call WUI_ThemeText(FRAME_LINK, WOS_DISCORD_INVITE)
 
     set icon = BlzCreateFrameByType("BACKDROP", "WOSDiscordQR", popup, "", 0)
     call BlzFrameSetPoint(icon, FRAMEPOINT_BOTTOMLEFT, FRAME_LINK, FRAMEPOINT_TOPLEFT, 0.0, gap)
     call BlzFrameSetSize(icon, width, width)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\discord-qr.tga", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\discord-qr.tga", 0, true)
     call BlzFrameSetEnable(icon, false)
     set border = WUI_GoldFrame("WOSDiscordQREdge", icon, 0.0030, 0.0060)
 
@@ -1506,7 +1525,7 @@ endfunction
         // rectangle; the flush rails sit exactly on its edge.
         set border = BlzCreateFrameByType("BACKDROP", "WOSTeamFill", FRAME_StatusHeroMain, "", 0)
         call BlzFrameSetAllPoints(border, FRAME_StatusHeroMain)
-        call BlzFrameSetTexture(border, "UI\\WOS\\panel-soft.blp", 0, true)
+        call WUI_ThemeTexture(border, "UI\\WOS\\panel-soft.blp", 0, true)
         call BlzFrameSetEnable(border, false)
         call WUI_RegisterTopControl(border)
         set StatusTeamChrome = WUI_OrnateBorder("WOSTeamMetal", FRAME_StatusHeroMain, 0.016)
@@ -1537,7 +1556,7 @@ endfunction
         // if the bundled definition could not be loaded.
         set FRAME_CamSlider = null
         if WUI_HasFrameDefinitions() then
-            set FRAME_CamSlider = BlzCreateFrame("WOSVerticalSlider", FRAME_StatusHeroMain4, 0, 0)
+            set FRAME_CamSlider = WUI_ThemeCreate("WOSVerticalSlider", FRAME_StatusHeroMain4, 0, 0)
         endif
         if FRAME_CamSlider == null then
             set FRAME_CamSlider = BlzCreateFrameByType("SLIDER", "CamSlider", FRAME_StatusHeroMain4, "QuestMainListScrollBar", 0)
@@ -1545,6 +1564,7 @@ endfunction
         call BlzFrameClearAllPoints(FRAME_CamSlider)
         call BlzFrameSetPoint(FRAME_CamSlider, FRAMEPOINT_CENTER, BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), FRAMEPOINT_CENTER, -0.21, -0.25)// - 0.205, -0.2225
         call BlzFrameSetSize(FRAME_CamSlider, 0.0145, 0.1 )
+        call TimerStart(WOS_CamEchoGuard, 1.50, false, null)
         call WUI_FrameSetMinMaxValue(FRAME_CamSlider, MinCam, MaxCam)
         call BlzFrameSetStepSize(FRAME_CamSlider, 50)
         call BlzFrameSetAlpha(FRAME_CamSlider, 255)
@@ -1555,14 +1575,14 @@ endfunction
         set FRAME_CamSliderStringBack = BlzCreateFrameByType("BACKDROP", "MyStatusButtonIcon", FRAME_StatusHeroMain4, "", 0)
         call BlzFrameSetPoint(FRAME_CamSliderStringBack, FRAMEPOINT_CENTER, FRAME_StatusHeroMain4, FRAMEPOINT_CENTER, 0.0675, 0.0325 )// - 0.03 * i)        call BlzFrameSetAlpha(FRAME_CamSliderStringBack, 225)
         call BlzFrameSetSize(FRAME_CamSliderStringBack, 0.0165, 0.0165)
-        call BlzFrameSetTexture(FRAME_CamSliderStringBack, "UI\\WOS\\glyph-camera.blp", 0, true)
+        call WUI_ThemeTexture(FRAME_CamSliderStringBack, "UI\\WOS\\glyph-camera.blp", 0, true)
         call BlzFrameSetAlpha(FRAME_CamSliderStringBack, 255)
         call BlzFrameSetEnable(FRAME_CamSliderStringBack, false)
         // Inside the minimap block's right strip (.140-.160).
         // .056-.119: the three smaller minimap buttons (ally colour, terrain, hero markers) sit below it (12.11b).
         call WUI_PlaceShiftLeft(FRAME_CamSlider, 0.150, 0.0875, 0.012, 0.063)
         call WUI_PlaceShiftLeft(FRAME_CamSliderStringBack, 0.150, 0.130, 0.0135, 0.0135)
-        call WUI_Tooltip(FRAME_CamSlider, "|cffd5b876CAMERA DISTANCE|r|nDrag to zoom the camera in or out.")
+        call WUI_Tooltip(FRAME_CamSlider, "|cfff4f8fcCAMERA DISTANCE|r|nDrag to zoom the camera in or out.")
         set i = 0
         set r = STATUS_HERO_STEP
        
@@ -1579,7 +1599,7 @@ endfunction
             call BlzFrameSetAlpha(FRAME_StatusHero[i], 255)
             call BlzFrameSetAlpha(FRAME_StatusHeroBack[i], 255)
             call BlzTriggerRegisterFrameEvent(FrameClickHeroMain, FRAME_StatusHero[i], FRAMEEVENT_CONTROL_CLICK)
-            call BlzFrameSetTexture(FRAME_StatusHeroBack[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
+            call WUI_ThemeTexture(FRAME_StatusHeroBack[i], "ReplaceableTextures\\CommandButtons\\BTNSelectHeroOn", 0, false)
             set StatusHpBar[i] = WUI_CreateFill("WOSHeroHp", FRAME_StatusHero[i], STATUS_HERO_SIZE, 0.002, 100.00, "UI\\WOS\\hp.blp")
             call BlzFrameSetPoint(StatusHpBar[i], FRAMEPOINT_TOPLEFT, FRAME_StatusHero[i], FRAMEPOINT_BOTTOMLEFT, 0.00, -0.001)
             set StatusMpBar[i] = WUI_CreateFill("WOSHeroMp", FRAME_StatusHero[i], STATUS_HERO_SIZE, 0.002, 100.00, "UI\\WOS\\mp.blp")
@@ -1594,7 +1614,7 @@ endfunction
             call BlzFrameSetPoint(FRAME_StatusHeroBack2[i], FRAMEPOINT_CENTER, FRAME_StatusHero[i], FRAMEPOINT_CENTER, 0.000, -0.025)
             set FRAME_StatusHeroStringPlayerName[i] = BlzCreateFrameByType("TEXT", "MyPlayerName", FRAME_StatusHero[i], "", 0)
             call BlzFrameSetPoint(FRAME_StatusHeroStringPlayerName[i], FRAMEPOINT_CENTER, FRAME_StatusHero[i], FRAMEPOINT_BOTTOM, 0.000, -0.006)
-            call BlzFrameSetText(FRAME_StatusHeroStringPlayerName[i], "|c00FFFF00" + "" + "|r")
+            call WUI_ThemeText(FRAME_StatusHeroStringPlayerName[i], "|cfff4f8fc" + "" + "|r")
             call BlzFrameSetVisible(FRAME_StatusHeroStringPlayerName[i], false)
 
             // Простой ручной tooltip без системного обработчика, вызывавшего зависание клиента.
@@ -1607,7 +1627,7 @@ endfunction
             call BlzFrameSetAllPoints(FRAME_StatusHeroTooltipText[i], FRAME_StatusHeroTooltip[i])
             call BlzFrameSetTextAlignment(FRAME_StatusHeroTooltipText[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
             call BlzFrameSetScale(FRAME_StatusHeroTooltipText[i], 0.70)
-            call BlzFrameSetText(FRAME_StatusHeroTooltipText[i], "|cffffffff" + GetPlayerName(Player(i)) + "|r")
+            call WUI_ThemeText(FRAME_StatusHeroTooltipText[i], "|cffffffff" + GetPlayerName(Player(i)) + "|r")
             call BlzFrameSetLevel(FRAME_StatusHeroTooltipText[i], 61)
             call BlzFrameSetVisible(FRAME_StatusHeroTooltip[i], false)
             // Warcraft сам показывает и скрывает подсказку без ENTER/LEAVE.
@@ -1652,11 +1672,11 @@ endfunction
             call BlzFrameSetLevel(FRAME_StatusHeroBack[10], 10)
             call BlzFrameSetAlpha(FRAME_StatusHero[10], 255)
             call BlzFrameSetAlpha(FRAME_StatusHeroBack[10], 255)
-            call BlzFrameSetTexture(FRAME_StatusHeroBack[10], WUI_EMPTY_TEXTURE, 0, true)
+            call WUI_ThemeTexture(FRAME_StatusHeroBack[10], WUI_EMPTY_TEXTURE, 0, true)
             set FRAME_StatusHeroStringPlayerKill[10] = BlzCreateFrameByType("TEXT", "MyPlayerName", FRAME_StatusHero[10], "", 0)
             call BlzFrameSetPoint(FRAME_StatusHeroStringPlayerKill[10], FRAMEPOINT_CENTER, StatusTrainBox, FRAMEPOINT_CENTER, 0.000, 0.000)
             call BlzFrameSetTextAlignment(FRAME_StatusHeroStringPlayerKill[10], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-            call BlzFrameSetText(FRAME_StatusHeroStringPlayerKill[10], "|cffd5b876Train kills: " + I2S(TrainKill) + "|r")
+            call WUI_ThemeText(FRAME_StatusHeroStringPlayerKill[10], "|cfff4f8fcTrain kills: " + I2S(TrainKill) + "|r")
             call BlzFrameSetScale(FRAME_StatusHeroStringPlayerKill[10], 0.58)
             
     call BlzFrameSetEnable(FRAME_StatusHero[10],false)
@@ -1665,7 +1685,7 @@ endfunction
         set k = 5
         set FRAME_StatusHeroStringPlayerTakenDamageMag = BlzCreateFrameByType("TEXT", "MyPlayerName1", FRAME_StatusHeroMain2, "", 0)
         call BlzFrameSetAllPoints(FRAME_StatusHeroStringPlayerTakenDamageMag, FRAME_StatusHeroMain2)
-        call BlzFrameSetText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|c00FFFF00Dmg taken:|r |c004675FF" + I2S(0) + "%Mag|r/|cffff0000" + I2S(0) + "%Phys|r")
+        call WUI_ThemeText(FRAME_StatusHeroStringPlayerTakenDamageMag, "|cfff4f8fcDmg taken:|r |c004675FF" + I2S(0) + "%Mag|r/|cffff0000" + I2S(0) + "%Phys|r")
         call BlzFrameSetScale(FRAME_StatusHeroStringPlayerTakenDamageMag, 0.72)
         call BlzFrameSetTextAlignment(FRAME_StatusHeroStringPlayerTakenDamageMag, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetAlpha(FRAME_StatusHeroStringPlayerTakenDamageMag, 255)
@@ -1702,42 +1722,42 @@ endfunction
         /*set FRAME_Chat0 = BlzCreateFrameByType("BACKDROP", "MyIconButton", WUI_GetRoot(), "", 0)
         call BlzFrameSetAbsPoint(FRAME_Chat0,FRAMEPOINT_CENTER, 0.37,0.31 )// - 0.03 * i)
         call BlzFrameSetSize(FRAME_Chat0, 0.3, 0.15)
-        call BlzFrameSetTexture(FRAME_Chat0,"war3mapimported\\border1.blp",0,true)
+        call WUI_ThemeTexture(FRAME_Chat0,"war3mapimported\\border1.blp",0,true)
         call BlzFrameSetAlpha(FRAME_Chat0,145)
         set FRAME_Chat1 = BlzCreateFrameByType("GLUETEXTBUTTON", "MyHeroNameButton", FRAME_Chat0, "ScriptDialogButton", 0)
     call BlzFrameSetSize(FRAME_Chat1, r3, r2)
-    call BlzFrameSetText(FRAME_Chat1, "Nah i'd win")
+    call WUI_ThemeText(FRAME_Chat1, "Nah i'd win")
     call BlzFrameSetPoint(FRAME_Chat1,FRAMEPOINT_BOTTOMLEFT,FRAME_Chat0,FRAMEPOINT_CENTER, x, y)
     call BlzFrameSetAlpha(FRAME_Chat1,k)
         set y = y - 0.04
         set FRAME_Chat2 = BlzCreateFrameByType("GLUETEXTBUTTON", "MyHeroNameButton", FRAME_Chat0, "ScriptDialogButton", 0)
     call BlzFrameSetSize(FRAME_Chat2, r3, r2)
-    call BlzFrameSetText(FRAME_Chat2, "Angry")
+    call WUI_ThemeText(FRAME_Chat2, "Angry")
     call BlzFrameSetAlpha(FRAME_Chat2,k)
     call BlzFrameSetPoint(FRAME_Chat2,FRAMEPOINT_BOTTOMLEFT,FRAME_Chat0,FRAMEPOINT_CENTER, x, y)
     set y = y - 0.04
         set FRAME_Chat3 = BlzCreateFrameByType("GLUETEXTBUTTON", "MyHeroNameButton", FRAME_Chat0, "ScriptDialogButton", 0)
     call BlzFrameSetSize(FRAME_Chat3, r3, r2)
-    call BlzFrameSetText(FRAME_Chat3, "Question")
+    call WUI_ThemeText(FRAME_Chat3, "Question")
     call BlzFrameSetAlpha(FRAME_Chat3,k)
     call BlzFrameSetPoint(FRAME_Chat3,FRAMEPOINT_BOTTOMLEFT,FRAME_Chat0,FRAMEPOINT_CENTER, x, y)
         set y = r1
         set x = x+ 0.1275
         set FRAME_Chat4 = BlzCreateFrameByType("GLUETEXTBUTTON", "MyHeroNameButton", FRAME_Chat0, "ScriptDialogButton", 0)
     call BlzFrameSetSize(FRAME_Chat4, r3, r2)
-    call BlzFrameSetText(FRAME_Chat4, "Help")
+    call WUI_ThemeText(FRAME_Chat4, "Help")
     call BlzFrameSetAlpha(FRAME_Chat4,k)
     call BlzFrameSetPoint(FRAME_Chat4,FRAMEPOINT_BOTTOMLEFT,FRAME_Chat0,FRAMEPOINT_CENTER, x, y)
     set y = y - 0.04
     set FRAME_Chat5 = BlzCreateFrameByType("GLUETEXTBUTTON", "MyHeroNameButton", FRAME_Chat0, "ScriptDialogButton", 0)
     call BlzFrameSetSize(FRAME_Chat5, r3, r2)
-    call BlzFrameSetText(FRAME_Chat5, "Cry")
+    call WUI_ThemeText(FRAME_Chat5, "Cry")
     call BlzFrameSetAlpha(FRAME_Chat5,k)
     call BlzFrameSetPoint(FRAME_Chat5,FRAMEPOINT_BOTTOMLEFT,FRAME_Chat0,FRAMEPOINT_CENTER, x, y)
     set y = y - 0.04
     set FRAME_Chat6 = BlzCreateFrameByType("GLUETEXTBUTTON", "MyHeroNameButton", FRAME_Chat0, "ScriptDialogButton", 0)
     call BlzFrameSetSize(FRAME_Chat6, r3, r2)
-    call BlzFrameSetText(FRAME_Chat6, "Heh")
+    call WUI_ThemeText(FRAME_Chat6, "Heh")
     call BlzFrameSetAlpha(FRAME_Chat6,k)
     call BlzFrameSetPoint(FRAME_Chat6,FRAMEPOINT_BOTTOMLEFT,FRAME_Chat0,FRAMEPOINT_CENTER, x, y)
     
@@ -1748,7 +1768,7 @@ endfunction
         call BlzTriggerRegisterFrameEvent(FrameLinkMain2, FRAME_Chat5, FRAMEEVENT_CONTROL_CLICK)        
         call BlzTriggerRegisterFrameEvent(FrameLinkMain2, FRAME_Chat6, FRAMEEVENT_CONTROL_CLICK)
     call BlzFrameSetVisible(FRAME_Chat0,false)   */
-        //call BlzFrameSetTexture(FRAME_StatsMain, "UI\\Console\\ConsoleBackground.blp", 0, true)
+        //call WUI_ThemeTexture(FRAME_StatsMain, "UI\\Console\\ConsoleBackground.blp", 0, true)
          /* set FRAME_TEST = BlzCreateFrame("EscMenuControlBackdropTemplate", FRAME_TEST4, 0, 0)
         call BlzFrameSetAbsPoint(FRAME_TEST, FRAMEPOINT_CENTER, 0.07, 0.185)
         call BlzFrameSetSize(FRAME_TEST, 0.1, 0.019)
@@ -1766,14 +1786,14 @@ endfunction
         set FRAME_TEST3 = BlzCreateFrameByType("BACKDROP", "SS", FRAME_TEST4, "", 0)
         call BlzFrameSetAbsPoint(FRAME_TEST3, FRAMEPOINT_CENTER, 0.005, 0.18)
         call BlzFrameSetSize(FRAME_TEST3, 0.03, 0.03)
-        call BlzFrameSetTexture(FRAME_TEST3, "ReplaceableTextures\\CommandButtons\\BTNHero_Tomioka_G", 0, false)
+        call WUI_ThemeTexture(FRAME_TEST3, "ReplaceableTextures\\CommandButtons\\BTNHero_Tomioka_G", 0, false)
         set FRAME_TEST5 = BlzCreateFrameByType("TEXT", "MyPlayerName", FRAME_TEST4, "", 0)
         call BlzFrameSetAbsPoint(FRAME_TEST5, FRAMEPOINT_CENTER, 0.07, 0.185)
-        call BlzFrameSetText(FRAME_TEST5, "|c00FFFF00" + "1 Stack" + "|r")
+        call WUI_ThemeText(FRAME_TEST5, "|cfff4f8fc" + "1 Stack" + "|r")
         call BlzFrameSetScale(FRAME_TEST5, 0.9)
         set FRAME_TEST6 = BlzCreateFrameByType("TEXT", "MyPlayerName", FRAME_TEST4, "", 0)
         call BlzFrameSetAbsPoint(FRAME_TEST6, FRAMEPOINT_CENTER, 0.07, 0.17)
-        call BlzFrameSetText(FRAME_TEST6, "|c00FFFF00" + R2SW(Test_real, 0, 2) + "|r")
+        call WUI_ThemeText(FRAME_TEST6, "|cfff4f8fc" + R2SW(Test_real, 0, 2) + "|r")
         call BlzFrameSetScale(FRAME_TEST6, 0.9) */ 
         set StatusHeroUpdateTimer = CreateTimer()
         call TimerStart(StatusHeroUpdateTimer, 1.00, true, function PlayerStatusHeroPeriodic)

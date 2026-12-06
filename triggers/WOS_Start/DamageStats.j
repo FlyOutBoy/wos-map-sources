@@ -3,7 +3,7 @@ library DamageStats initializer DS_Init requires WOSUI, GearSystems, heroicon
 globals
     // MAIN SWITCH: false = damage stats window and per-hit recording are off in every mode
     // including TestMode. true restores the whole feature after rebuilding the map.
-    constant boolean DAMAGE_STATS_ENABLED = false
+    constant boolean DAMAGE_STATS_ENABLED = true
     // Runtime recording state; it cannot override the master switch.
     boolean DamageStatsActive = DAMAGE_STATS_ENABLED
     // Pages 0..3 dealt, 4..7 taken: Round / Game (F3/F4 counter) / real game totals (hidden) / Previous.
@@ -106,6 +106,15 @@ globals
     private string array DS_RowBackTex
     private integer DS_LastVersion = -1
     private real DS_ScreenRight = -1.0
+    // Top toolbar: gold coin left edge minus a gap, and the row bottom (0.585 - 0.013) minus a gap.
+    private constant real DS_COIN_LEFT = 0.029
+    private constant real DS_ROW_BOTTOM = 0.568
+    // Details window follows the game window width (0.360 at 16:9 and narrower).
+    private real DS_LargeRight = -1.0
+    private real DS_LargeWidth = 0.360
+    private real DS_RowWidth = 0.336
+    private real DS_RowPitch = 0.0254
+    private framehandle DS_Close = null
     private integer array DS_LastHero
     private boolean array DS_LastActive
     private integer DS_HoverSlot = -1
@@ -611,7 +620,7 @@ private function DS_LevelCaption takes integer sourceId, integer pid returns str
     if level <= 0 then
         return ""
     endif
-    return " |cffffcc00[Level "+I2S(level)+"]|r"
+    return " |cfff4f8fc[Level "+I2S(level)+"]|r"
 endfunction
 
 // Fixed object artwork, populated once on shared startup. Never resolve strings on a hit.
@@ -1336,10 +1345,10 @@ private function DS_SetRowLines takes integer r, integer lines returns nothing
         set size = 0.0108
         set font = 0.0052
     endif
-    call BlzFrameSetSize(DS_Row[r],0.336,0.010+I2R(lines)*cell)
+    call BlzFrameSetSize(DS_Row[r],DS_RowWidth,0.010+I2R(lines)*cell)
     loop
         exitwhen j >= DS_CELLS
-        call DS_PlaceCell(r*DS_CELLS+j,DS_Row[r],0.0312+I2R(ModuloInteger(j,DS_LINE))*DS_PITCH,-0.010-I2R(j/DS_LINE)*cell,DS_PITCH,cell,size,font)
+        call DS_PlaceCell(r*DS_CELLS+j,DS_Row[r],0.0312+I2R(ModuloInteger(j,DS_LINE))*DS_RowPitch,-0.010-I2R(j/DS_LINE)*cell,DS_RowPitch,cell,size,font)
         set j = j+1
     endloop
 endfunction
@@ -1454,7 +1463,7 @@ private function DS_UpdateTooltip takes nothing returns nothing
         endif
     endif
     // Only text changes on ticks. The hover poll anchors the box ONCE.
-    call BlzFrameSetText(DS_TooltipText,"|cffd5b876"+DS_SourceName(sourceId)+"|r"+DS_LevelCaption(sourceId,levelPid)+"|n"+DS_ModeName(DS_Page)+": "+R2SW(amount,1,1)+" damage "+direction+"|n"+R2SW(amount/RMaxBJ(0.0001,DS_Total[bucket])*100.0,1,1)+"% of player damage"+owner)
+    call WUI_ThemeText(DS_TooltipText,"|cfff4f8fc"+DS_SourceName(sourceId)+"|r"+DS_LevelCaption(sourceId,levelPid)+"|n"+DS_ModeName(DS_Page)+": "+R2SW(amount,1,1)+" damage "+direction+"|n"+R2SW(amount/RMaxBJ(0.0001,DS_Total[bucket])*100.0,1,1)+"% of player damage"+owner)
 endfunction
 
 private function DS_OwnerCaption takes integer sourceId returns string
@@ -1471,7 +1480,7 @@ endfunction
 
 private function DS_FitLarge takes real height returns nothing
     if DS_LargeHeight != height then
-        call BlzFrameSetSize(DS_Large,0.360,height)
+        call BlzFrameSetSize(DS_Large,DS_LargeWidth,height)
         set DS_LargeHeight = height
     endif
 endfunction
@@ -1561,11 +1570,11 @@ private function DS_RenderView takes integer view, integer count returns nothing
                 set label = "UI\\WOS\\bar-back.blp"
             endif
             if DS_RowBackTex[r] != label then
-                call BlzFrameSetTexture(DS_BarBack[r],label,0,true)
+                call WUI_ThemeTexture(DS_BarBack[r],label,0,true)
                 set DS_RowBackTex[r] = label
             endif
             if rowChanged or DS_RowFillTex[r] != texture then
-                call BlzFrameSetTexture(DS_Fill[r],texture,0,true)
+                call WUI_ThemeTexture(DS_Fill[r],texture,0,true)
                 set DS_RowFillTex[r] = texture
             endif
             call WUI_Show(DS_Portrait[r],(not detail and cells) or (detail and row == 0))
@@ -1574,7 +1583,7 @@ private function DS_RenderView takes integer view, integer count returns nothing
             if detail and row == 0 then
                 call DS_SetRowLines(r,1)
                 set amount = DS_Mag[bucket]+DS_Phys[bucket]
-                set label = "|cfff3ead4"+GetPlayerName(Player(pid))+"|r  |cffd5b876"+DS_ModeName(DS_Page)+"|r"
+                set label = "|cfff3ead4"+GetPlayerName(Player(pid))+"|r  |cfff4f8fc"+DS_ModeName(DS_Page)+"|r"
                 call WUI_SetValue(DS_Fill[r],DS_Phys[bucket]/RMaxBJ(0.0001,amount)*100.0)
                 call WUI_SetText(DS_Value[r],"|cffffdc85"+DS_AmountLabel(DS_Total[bucket])+"|r")
                 call WUI_SetText(DS_SubLabel[r],"|cffff6b6bPhysical "+R2SW(DS_Phys[bucket]/RMaxBJ(0.0001,amount)*100.0,1,1)+"%|r  |  |cff6bb0ffMagical "+R2SW(DS_Mag[bucket]/RMaxBJ(0.0001,amount)*100.0,1,1)+"%|r")
@@ -1586,7 +1595,7 @@ private function DS_RenderView takes integer view, integer count returns nothing
                     set texture = "UI\\WOS\\slot-empty.blp"
                 endif
                 if DS_RowPortrait[r] != texture then
-                    call BlzFrameSetTexture(DS_Portrait[r],texture,0,false)
+                    call WUI_ThemeTexture(DS_Portrait[r],texture,0,false)
                     set DS_RowPortrait[r] = texture
                 endif
                 set DS_RowSource[r] = 0
@@ -1597,7 +1606,7 @@ private function DS_RenderView takes integer view, integer count returns nothing
                 set label = "|cfff3ead4"+DS_SourceName(sourceId)+"|r"
                 call WUI_SetValue(DS_Fill[r],amount/RMaxBJ(0.0001,DS_Total[bucket])*100.0)
                 if DS_RowSource[r] != sourceId then
-                    call BlzFrameSetTexture(DS_SourceRowArt[r],DS_SourceIcon(sourceId),0,sourceId == -1)
+                    call WUI_ThemeTexture(DS_SourceRowArt[r],DS_SourceIcon(sourceId),0,sourceId == -1)
                     set DS_RowSource[r] = sourceId
                 endif
                 call WUI_SetText(DS_Value[r],DS_KindColor(sourceId)+DS_AmountLabel(amount)+"|r")
@@ -1621,7 +1630,7 @@ private function DS_RenderView takes integer view, integer count returns nothing
                         set texture = "UI\\WOS\\slot-empty.blp"
                     endif
                     if DS_RowPortrait[r] != texture then
-                        call BlzFrameSetTexture(DS_Portrait[r],texture,0,false)
+                        call WUI_ThemeTexture(DS_Portrait[r],texture,0,false)
                         set DS_RowPortrait[r] = texture
                     endif
                 endif
@@ -1650,7 +1659,7 @@ private function DS_RenderView takes integer view, integer count returns nothing
                 endif
                 if shown then
                     if DS_SlotSource[slot] != sourceId then
-                        call BlzFrameSetTexture(DS_Art[slot],DS_SourceIcon(sourceId),0,sourceId == -1)
+                        call WUI_ThemeTexture(DS_Art[slot],DS_SourceIcon(sourceId),0,sourceId == -1)
                     endif
                     // Colour through the frame, text is only the short label: no "|cff..1.2k|r"
                     // variants piling up in the string table every redraw.
@@ -1679,14 +1688,14 @@ private function DS_RenderView takes integer view, integer count returns nothing
         endif
         call DS_FitLarge(0.090+height)
         if detail then
-            call WUI_SetText(DS_Heading,"|cffd5b876SOURCE|r")
+            call WUI_SetText(DS_Heading,"|cfff4f8fcSOURCE|r")
             call WUI_SetText(DS_HeadingRecent,"|cff8bc5e8DAMAGE SHARE|r")
             call WUI_SetText(DS_Footer,GetPlayerName(Player(DS_Selected))+"   Sources: "+I2S(DS_SourcePage+1)+" / "+I2S(IMaxBJ(1,(sourceCount+DS_SOURCES_PER_PAGE-1)/DS_SOURCES_PER_PAGE)))
         else
-            call WUI_SetText(DS_Heading,"|cffd5b876PLAYER|r")
+            call WUI_SetText(DS_Heading,"|cfff4f8fcPLAYER|r")
             call WUI_SetText(DS_HeadingRecent,"|cff8bc5e8TOP SOURCES|r")
             if DS_Page == 1 then
-                call WUI_SetText(DS_Footer,"Game: |cffffcc00"+WUI_GetHotkeyName(WUI_HOTKEY_CLEAR,GetPlayerId(GetLocalPlayer()))+"|r resets your counter, |cffffcc00"+WUI_GetHotkeyName(WUI_HOTKEY_LOAD,GetPlayerId(GetLocalPlayer()))+"|r restores game totals.")
+                call WUI_SetText(DS_Footer,"Game: |cfff4f8fc"+WUI_GetHotkeyName(WUI_HOTKEY_CLEAR,GetPlayerId(GetLocalPlayer()))+"|r resets your counter, |cfff4f8fc"+WUI_GetHotkeyName(WUI_HOTKEY_LOAD,GetPlayerId(GetLocalPlayer()))+"|r restores game totals.")
             else
                 call WUI_SetText(DS_Footer,"Click a player for sources.   Players: "+I2S(DS_PlayerPage+1)+" / "+I2S(IMaxBJ(1,(count+DS_PLAYERS_PER_PAGE-1)/DS_PLAYERS_PER_PAGE)))
             endif
@@ -1712,24 +1721,103 @@ private function DS_RefreshGameTips takes nothing returns nothing
         return
     endif
     set DS_GameTipKeys = keys
-    set text = "|cffd5b876GAME|r|nYour counter for this game.|n|cffffcc00"+WUI_GetHotkeyName(WUI_HOTKEY_CLEAR,pid)+"|r: reset it to zero.|n|cffffcc00"+WUI_GetHotkeyName(WUI_HOTKEY_LOAD,pid)+"|r: restore the real game totals."
+    set text = "|cfff4f8fcGAME|r|nYour counter for this game.|n|cfff4f8fc"+WUI_GetHotkeyName(WUI_HOTKEY_CLEAR,pid)+"|r: reset it to zero.|n|cfff4f8fc"+WUI_GetHotkeyName(WUI_HOTKEY_LOAD,pid)+"|r: restore the real game totals."
     loop
         exitwhen i >= 7
         if DS_GameTip[i] != null then
-            call BlzFrameSetText(DS_GameTip[i],text)
+            call WUI_ThemeText(DS_GameTip[i],text)
         endif
         set i = i+1
     endloop
 endfunction
 
+// Local presentation: the details window widens with the game window (wider than
+// 16:9 only), rows and their 12 source cells stretch with it, the right-hand
+// buttons and headings stay pinned to the right edge.
+private function DS_LayoutLarge takes real right returns nothing
+    local real w = RMinBJ(0.540,RMaxBJ(0.360,0.360*(2.0*right-0.800)/1.0667))
+    local real bw
+    local integer r = 10
+    local integer lines
+    if DS_LargeRight == right or DS_Close == null then
+        return
+    endif
+    set DS_LargeRight = right
+    if DS_LargeWidth == w and DS_RowLines[10] > 0 then
+        return
+    endif
+    set DS_LargeWidth = w
+    set DS_RowWidth = w-0.024
+    set bw = DS_RowWidth-0.0312
+    set DS_RowPitch = bw/I2R(DS_LINE)
+    call BlzFrameSetSize(DS_Large,w,RMaxBJ(0.120,DS_LargeHeight))
+    call BlzFrameClearAllPoints(DS_Close)
+    call BlzFrameSetPoint(DS_Close,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.014,-0.012)
+    call BlzFrameClearAllPoints(DS_Back)
+    call BlzFrameSetPoint(DS_Back,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.065,-0.012)
+    call BlzFrameClearAllPoints(DS_HeadingDamage)
+    call BlzFrameSetPoint(DS_HeadingDamage,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.051,-0.058)
+    call BlzFrameClearAllPoints(DS_HeadingRecent)
+    call BlzFrameSetPoint(DS_HeadingRecent,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.083,-0.036)
+    loop
+        exitwhen r >= 20
+        if DS_Row[r] != null then
+            call BlzFrameSetSize(DS_BarBack[r],bw,0.010)
+            call WUI_SetFillWidth(DS_Fill[r],bw)
+            call BlzFrameSetSize(DS_Label[r],bw-0.0658,0.010)
+            call BlzFrameClearAllPoints(DS_SubLabel[r])
+            call BlzFrameSetPoint(DS_SubLabel[r],FRAMEPOINT_CENTER,DS_Row[r],FRAMEPOINT_TOPLEFT,0.0312+bw*0.5,-0.018)
+            call BlzFrameSetSize(DS_SubLabel[r],bw-0.006,0.014)
+            // Force DS_SetRowLines to re-place the cells with the new pitch.
+            set lines = IMaxBJ(1,DS_RowLines[r])
+            set DS_RowLines[r] = 0
+            call DS_SetRowLines(r,lines)
+        endif
+        set r = r+1
+    endloop
+    // Redraw fills at the new width on the next render.
+    set DS_LastVersion = -1
+endfunction
+
 private function DS_LayoutViewport takes nothing returns nothing
     local real right = WUI_ScreenRight()
+    local real left = 0.802-right
+    // Free room in the top toolbar row, up to the gold-transfer coin
+    // (WOS_REPICK_X - 0.078, 0.026 wide => left edge 0.033) with a small gap.
+    local real room = DS_COIN_LEFT-left
+    local real toggleW = 0.190
+    local real toggleY = 0.598
+    local boolean panelUnderToolbar = false
+    if DS_Ready then
+        call DS_LayoutLarge(right)
+    endif
     if DS_ScreenRight != right then
         set DS_ScreenRight = right
-        call BlzFrameClearAllPoints(DS_Small)
-        call BlzFrameSetAbsPoint(DS_Small,FRAMEPOINT_TOPLEFT,0.802-right,0.581)
+        if WUI_MENU_ROW then
+            // 03.12: Menu / Allies / Log took the toolbar slot (level with the
+            // coin / Kick / FF icons); DAMAGE STATS and its panel sit under them.
+            set toggleY = WUI_MenuRowBottom()
+            set toggleW = WUI_MenuRowWidth()
+        elseif room < 0.190 then
+            // The 0.190 panel would reach the coin: it starts under the toolbar row.
+            if room >= 0.110 then
+                // Wide enough: a narrower toggle stays in the toolbar row.
+                set toggleW = room
+                set panelUnderToolbar = true
+            else
+                // Narrow screens (4:3, 5:4): toggle under the row, panel under it.
+                set toggleY = DS_ROW_BOTTOM
+            endif
+        endif
+        call BlzFrameSetSize(DS_Toggle,toggleW,0.016)
         call BlzFrameClearAllPoints(DS_Toggle)
-        call BlzFrameSetAbsPoint(DS_Toggle,FRAMEPOINT_TOPLEFT,0.802-right,0.598)
+        call BlzFrameSetAbsPoint(DS_Toggle,FRAMEPOINT_TOPLEFT,left,toggleY)
+        call BlzFrameClearAllPoints(DS_Small)
+        if panelUnderToolbar then
+            call BlzFrameSetAbsPoint(DS_Small,FRAMEPOINT_TOPLEFT,left,DS_ROW_BOTTOM)
+        else
+            call BlzFrameSetPoint(DS_Small,FRAMEPOINT_TOPLEFT,DS_Toggle,FRAMEPOINT_BOTTOMLEFT,0.000,-0.001)
+        endif
     endif
 endfunction
 
@@ -1805,7 +1893,7 @@ private function DS_Tick takes nothing returns nothing
             exitwhen i >= 7
             set mode = DS_TabMode[i]
             if mode == DS_Page then
-                call WUI_SetButtonCaption(DS_Tab[i],"|cffd5b876"+DS_ModeName(mode)+"|r")
+                call WUI_SetButtonCaption(DS_Tab[i],"|cfff4f8fc"+DS_ModeName(mode)+"|r")
             elseif mode >= 0 then
                 call WUI_SetButtonCaption(DS_Tab[i],DS_ModeName(mode))
             endif
@@ -2008,7 +2096,7 @@ endfunction
 private function DS_Edge takes framehandle parent, string texture returns nothing
     local framehandle f = BlzCreateFrameByType("BACKDROP","DamageStatsOutline",parent,"",0)
     call BlzFrameSetAllPoints(f,parent)
-    call BlzFrameSetTexture(f,texture,0,true)
+    call WUI_ThemeTexture(f,texture,0,true)
     call BlzFrameSetLevel(f,12)
     call BlzFrameSetEnable(f,false)
     set f = null
@@ -2045,7 +2133,7 @@ endfunction
 private function DS_Background takes framehandle parent returns nothing
     local framehandle fill = BlzCreateFrameByType("BACKDROP","DamageStatsBackground",parent,"",0)
     call BlzFrameSetAllPoints(fill,parent)
-    call BlzFrameSetTexture(fill,WUI_PANEL_TEXTURE,0,true)
+    call WUI_ThemeTexture(fill,WUI_PANEL_TEXTURE,0,true)
     call BlzFrameSetAlpha(fill,205)
     call BlzFrameSetLevel(fill,0)
     call BlzFrameSetEnable(fill,false)
@@ -2107,7 +2195,7 @@ private function DS_CreateRow takes integer r returns nothing
     set DS_BarBack[r] = BlzCreateFrameByType("BACKDROP","DamageStatsBarBack",DS_Row[r],"",r)
     call BlzFrameSetPoint(DS_BarBack[r],FRAMEPOINT_TOPLEFT,DS_Row[r],FRAMEPOINT_TOPLEFT,bx,0.000)
     call BlzFrameSetSize(DS_BarBack[r],bw,barHeight)
-    call BlzFrameSetTexture(DS_BarBack[r],"UI\\WOS\\bar-back.blp",0,true)
+    call WUI_ThemeTexture(DS_BarBack[r],"UI\\WOS\\bar-back.blp",0,true)
     call BlzFrameSetEnable(DS_BarBack[r],false)
     call BlzFrameSetLevel(DS_BarBack[r],1)
     set DS_Fill[r] = WUI_CreateFill("DamageStatsBarFill",DS_Row[r],bw,barHeight,100.0,"UI\\WOS\\damage-fill-0.blp")
@@ -2264,13 +2352,13 @@ private function DS_Build takes nothing returns nothing
     set DS_Details = DS_Button(DS_Small,"Open details",0.095,-0.093,0.186,0.016,10)
     call BlzFrameClearAllPoints(DS_Details)
     call BlzFrameSetPoint(DS_Details,FRAMEPOINT_CENTER,DS_Small,FRAMEPOINT_BOTTOM,0.000,0.010)
-    set f = DS_Button(DS_Large,"X",0.346,-0.012,0.022,0.020,11)
+    set DS_Close = DS_Button(DS_Large,"X",0.346,-0.012,0.022,0.020,11)
     set DS_Back = DS_Button(DS_Large,"Players",0.295,-0.012,0.072,0.020,12)
     call BlzFrameSetVisible(DS_Back,false)
     set DS_Heading = DS_Text(DS_Large,0.135,-0.058,0.180,0.014,0.009)
     set DS_HeadingDamage = DS_Text(DS_Large,0.309,-0.058,0.070,0.014,0.009)
     set DS_HeadingRecent = DS_Text(DS_Large,0.277,-0.036,0.140,0.014,0.008)
-    call BlzFrameSetText(DS_HeadingDamage,"|cffffdc85DAMAGE|r")
+    call WUI_ThemeText(DS_HeadingDamage,"|cffffdc85DAMAGE|r")
     call BlzFrameSetTextAlignment(DS_HeadingDamage,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
     call BlzFrameSetTextAlignment(DS_HeadingRecent,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
     set DS_Footer = DS_Text(DS_Large,0.180,-0.120,0.300,0.016,0.008)

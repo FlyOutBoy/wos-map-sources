@@ -1787,6 +1787,7 @@ library KenjakuSpells uses GearSystems
         real rmax
         real hpCeiling
         real hpRegenOffset
+        integer round // 01.12: CurrentRound at cast; round end finishes the prison without a return trip
 
     private method SuppressHpRegen takes nothing returns nothing
         // Recompute from the rate before our offset, including changes from gear and buffs.
@@ -1805,7 +1806,7 @@ library KenjakuSpells uses GearSystems
         loop
             exitwhen i > MUI_KenjakuF2
             set this = m_KenjakuF2[i]
-            if SpellBoolCaster(c) and GetWidgetLife(td) > 0.405 and r <= rmax then
+            if SpellBoolCaster(c) and GetWidgetLife(td) > 0.405 and r <= rmax and round == CurrentRound then
                 set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                 set r = RoundReal(r, 3)
                 set x = GetUnitX(td)
@@ -1935,7 +1936,10 @@ library KenjakuSpells uses GearSystems
                     call BlzSetSpecialEffectPosition(e, x, y, 0)
                     call ScaleEffDummy(e, 0.3, 1, 5)
                     call ColorEffDummy3(e, 0, 255, 255, 255, 0.45)
-                    call SetUnitPosition(td, x, y)
+                    // Round end already moved every hero to the pick zone: do not send the prisoner back.
+                    if round == CurrentRound then
+                        call SetUnitPosition(td, x, y)
+                    endif
                 else
                     call DestroyEffect(e)
                 endif
@@ -1979,6 +1983,7 @@ library KenjakuSpells uses GearSystems
         set rmax = 3
         set a = GAngle2(c, x, y) // Angle Between points
         set aoe = KenjakuF2_Aoe
+        set round = CurrentRound
         set e = EffectSpawn("war3mapImported\\wos_prisonrealm.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 3, 1, 120)
         call SetUnitFacing(c, a * bj_RADTODEG)
         call MakeSound("war3mapImported\\Hero_Kenjaku_F2 0")

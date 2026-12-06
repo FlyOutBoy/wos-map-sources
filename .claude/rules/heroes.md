@@ -35,6 +35,15 @@ paths:
 - При необходимости: хуки в `Systems/DmgSys.j`, `Systems/Death.j` через `static if LIBRARY_<Hero>Spells`.
 - Объекты (способности, юнит, баффы) — `object-data/*.json`; модели/звуки импортируются в карту отдельно.
 
+## Замена кнопки (T → T2 и т.п.): только SetPlayerAbilityAvailable
+- Вторую кнопку (T2) добавить герою заранее (`UnitAddAbility` + `UnitMakeAbilityPermanent`) и сразу
+  `SetPlayerAbilityAvailable(owner, T2, false)`.
+- Включить замену: `SetPlayerAbilityAvailable(owner, T, false)` и `SetPlayerAbilityAvailable(owner, T2, true)`.
+- Вернуть: `SetPlayerAbilityAvailable(owner, T2, false)` и `SetPlayerAbilityAvailable(owner, T, true)`.
+- Это флаг, а не счётчик: повторный вызов безопасен. `BlzUnitHideAbility` — счётчик: лишний «показать»
+  (например, на каждом промахе) не гасится одним «скрыть», и кнопка остаётся навсегда (баг T2 Рикардо 06.12).
+  Для замены кнопок `BlzUnitHideAbility` не использовать. Образец — `Heroes/Mahoraga.j` (W/W2).
+
 ## Процесс
 Новый герой разрабатывается в TEST-профиле (`test_map/heroes/<Hero>.j`), затем переносится в MAIN.
 Пошагово — Skill `wos-new-hero`.

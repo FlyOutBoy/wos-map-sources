@@ -503,7 +503,7 @@ private function LMP_ApplyVolume takes player whichPlayer, integer volume return
         // Apply on the timer, not inside FRAMEEVENT_SLIDER_VALUE_CHANGED.
         set lmpPendingMusicVolume[pid] = volume
         set lmpMusicVolumeDirty[pid] = true
-        call BlzFrameSetText(lmpVolumeText, "|cffffffffVOLUME " + I2S(percent) + "%|r")
+        call WUI_ThemeText(lmpVolumeText, "|cffffffffVOLUME " + I2S(percent) + "%|r")
     endif
 endfunction
 
@@ -523,7 +523,7 @@ private function LMP_UpdateList takes player whichPlayer returns nothing
             if trackIndex > 0 and trackIndex <= lmpTrackCount then
                 set lmpRowTrack[row] = trackIndex
                 if trackIndex == lmpCurrent[pid] then
-                    set prefix = "|cffffcc00> "
+                    set prefix = "|cfff4f8fc> "
                 else
                     set prefix = "|cffdddddd  "
                 endif
@@ -547,36 +547,36 @@ private function LMP_UpdateHeader takes player whichPlayer returns nothing
 
     if GetLocalPlayer() == whichPlayer then
         if trackIndex > 0 and trackIndex <= lmpTrackCount then
-            call BlzFrameSetText(lmpNowPlaying, "|cffffcc00" + lmpTitle[trackIndex] + "|r")
+            call WUI_ThemeText(lmpNowPlaying, "|cfff4f8fc" + lmpTitle[trackIndex] + "|r")
             set durationSeconds = (lmpDurationMs[trackIndex] + 500) / 1000
-            call BlzFrameSetText(lmpTimeText, LMP_FormatTime(R2I(lmpElapsed[pid])) + " / " + LMP_FormatTime(durationSeconds))
+            call WUI_ThemeText(lmpTimeText, LMP_FormatTime(R2I(lmpElapsed[pid])) + " / " + LMP_FormatTime(durationSeconds))
         elseif lmpTrackCount > 0 then
-            call BlzFrameSetText(lmpNowPlaying, "|cffaaaaaaChoose a track|r")
-            call BlzFrameSetText(lmpTimeText, "0:00 / 0:00")
+            call WUI_ThemeText(lmpNowPlaying, "|cffaaaaaaChoose a track|r")
+            call WUI_ThemeText(lmpTimeText, "0:00 / 0:00")
         else
-            call BlzFrameSetText(lmpNowPlaying, "|cffaaaaaaNo local tracks found|r")
-            call BlzFrameSetText(lmpTimeText, "0:00 / 0:00")
+            call WUI_ThemeText(lmpNowPlaying, "|cffaaaaaaNo local tracks found|r")
+            call WUI_ThemeText(lmpTimeText, "0:00 / 0:00")
         endif
 
         if lmpLoop[pid] then
-            call BlzFrameSetTexture(lmpLoopIcon, LMP_TEX_LOOP_ON, 0, true)
+            call WUI_ThemeTexture(lmpLoopIcon, LMP_TEX_LOOP_ON, 0, true)
         else
-            call BlzFrameSetTexture(lmpLoopIcon, LMP_TEX_LOOP_OFF, 0, true)
+            call WUI_ThemeTexture(lmpLoopIcon, LMP_TEX_LOOP_OFF, 0, true)
         endif
 
         if lmpShuffle[pid] then
-            call BlzFrameSetTexture(lmpShuffleIcon, LMP_TEX_SHUFFLE_ON, 0, true)
+            call WUI_ThemeTexture(lmpShuffleIcon, LMP_TEX_SHUFFLE_ON, 0, true)
         else
-            call BlzFrameSetTexture(lmpShuffleIcon, LMP_TEX_SHUFFLE_OFF, 0, true)
+            call WUI_ThemeTexture(lmpShuffleIcon, LMP_TEX_SHUFFLE_OFF, 0, true)
         endif
 
         // One transport button: show PAUSE while audio is running and PLAY
         // while it is paused, stopped, or has not started yet.
         if lmpPlaying[pid] then
-            call BlzFrameSetTexture(lmpPlayPauseIcon, LMP_TEX_PAUSE, 0, true)
+            call WUI_ThemeTexture(lmpPlayPauseIcon, LMP_TEX_PAUSE, 0, true)
         else
-            call BlzFrameSetTexture(lmpPlayPauseIcon, LMP_TEX_PLAY, 0, true)
-            call BlzFrameSetText(lmpEqualizer, "|cff666666_____________|r")
+            call WUI_ThemeTexture(lmpPlayPauseIcon, LMP_TEX_PLAY, 0, true)
+            call WUI_ThemeText(lmpEqualizer, "|cff666666_____________|r")
         endif
     endif
 endfunction
@@ -589,9 +589,9 @@ private function LMP_UpdateTimeText takes player whichPlayer returns nothing
     if GetLocalPlayer() == whichPlayer then
         if trackIndex > 0 and trackIndex <= lmpTrackCount then
             set durationSeconds = (lmpDurationMs[trackIndex] + 500) / 1000
-            call BlzFrameSetText(lmpTimeText, LMP_FormatTime(R2I(lmpElapsed[pid])) + " / " + LMP_FormatTime(durationSeconds))
+            call WUI_ThemeText(lmpTimeText, LMP_FormatTime(R2I(lmpElapsed[pid])) + " / " + LMP_FormatTime(durationSeconds))
         else
-            call BlzFrameSetText(lmpTimeText, "0:00 / 0:00")
+            call WUI_ThemeText(lmpTimeText, "0:00 / 0:00")
         endif
     endif
 endfunction
@@ -907,13 +907,13 @@ private function LMP_UpdateEqualizer takes player whichPlayer returns nothing
 
     if GetLocalPlayer() == whichPlayer and lmpPlaying[pid] then
         if phase == 0 then
-            call BlzFrameSetText(lmpEqualizer, "|cff33ccff___/\\____/\\/\\____/\\___|r")
+            call WUI_ThemeText(lmpEqualizer, "|cff33ccff___/\\____/\\/\\____/\\___|r")
         elseif phase == 1 then
-            call BlzFrameSetText(lmpEqualizer, "|cff33ccff_/\\/\\___/\\____/\\/\\____|r")
+            call WUI_ThemeText(lmpEqualizer, "|cff33ccff_/\\/\\___/\\____/\\/\\____|r")
         elseif phase == 2 then
-            call BlzFrameSetText(lmpEqualizer, "|cff33ccff/\\___/\\/\\__/\\___/\\_/\\_|r")
+            call WUI_ThemeText(lmpEqualizer, "|cff33ccff/\\___/\\/\\__/\\___/\\_/\\_|r")
         else
-            call BlzFrameSetText(lmpEqualizer, "|cff33ccff\\____/\\___/\\/\\____/\\__|r")
+            call WUI_ThemeText(lmpEqualizer, "|cff33ccff\\____/\\___/\\/\\____/\\__|r")
         endif
     endif
 endfunction
@@ -943,8 +943,8 @@ private function LMP_OnClick takes nothing returns nothing
         if GetLocalPlayer() == p then
             call WUI_SetLinkPopupOpen(WUI_LINK_APP, true)
             call BlzFrameSetEnable(lmpLinkEdit, true)
-            call BlzFrameSetText(lmpLinkEdit, "")
-            call BlzFrameSetText(lmpLinkEdit, LMP_LINK_URL)
+            call WUI_ThemeText(lmpLinkEdit, "")
+            call WUI_ThemeText(lmpLinkEdit, LMP_LINK_URL)
         endif
     elseif clicked == lmpLinkActiveButton then
         if GetLocalPlayer() == p then
@@ -1002,8 +1002,8 @@ private function LMP_OnLinkEdit takes nothing returns nothing
 
     if GetLocalPlayer() == p then
         call BlzFrameSetFocus(editBox, true)
-        call BlzFrameSetText(editBox, "")
-        call BlzFrameSetText(editBox, LMP_LINK_URL)
+        call WUI_ThemeText(editBox, "")
+        call WUI_ThemeText(editBox, LMP_LINK_URL)
     endif
 
     set editBox = null
@@ -1292,7 +1292,7 @@ private function LMP_CreateIcon takes framehandle iconParent, string texture ret
     local framehandle icon = BlzCreateFrameByType("BACKDROP", "LMPIcon", iconParent, "", 0)
 
     call BlzFrameSetAllPoints(icon, iconParent)
-    call BlzFrameSetTexture(icon, texture, 0, true)
+    call WUI_ThemeTexture(icon, texture, 0, true)
     call BlzFrameSetEnable(icon, false)
 
     return icon
@@ -1304,7 +1304,7 @@ private function LMP_StyleControl takes framehandle control returns nothing
     local framehandle icon = BlzFrameGetChild(control, 0)
     local framehandle plate = BlzCreateFrameByType("BACKDROP", "LMPControlPlate", control, "", 0)
     call BlzFrameSetAllPoints(plate, control)
-    call BlzFrameSetTexture(plate, WUI_FILL_NORMAL, 0, true)
+    call WUI_ThemeTexture(plate, WUI_FILL_NORMAL, 0, true)
     call BlzFrameSetEnable(plate, false)
     call BlzFrameSetLevel(plate, 1)
     set plate = WUI_GoldFrame("LMPControlEdge", plate, 0.0024, 0.0045)
@@ -1327,14 +1327,14 @@ private function LMP_AttachNativeTooltip takes framehandle whichFrame, string wh
 
     call BlzFrameSetAbsPoint(tooltip, FRAMEPOINT_CENTER, LMP_TOOLTIP_X, LMP_TOOLTIP_Y)
     call BlzFrameSetSize(tooltip, LMP_TOOLTIP_WIDTH, LMP_TOOLTIP_HEIGHT)
-    call BlzFrameSetTexture(tooltip, LMP_TEX_BLACK, 0, true)
+    call WUI_ThemeTexture(tooltip, LMP_TEX_BLACK, 0, true)
     call BlzFrameSetAlpha(tooltip, 235)
     call BlzFrameSetLevel(tooltip, 50)
 
     call BlzFrameSetAllPoints(tooltipText, tooltip)
     call BlzFrameSetTextAlignment(tooltipText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(tooltipText, 0.90)
-    call BlzFrameSetText(tooltipText, "|cffffffff" + whichText + "|r")
+    call WUI_ThemeText(tooltipText, "|cffffffff" + whichText + "|r")
 
     // Warcraft owns tooltip visibility. No enter/leave frame events are used.
     call BlzFrameSetVisible(tooltip, false)
@@ -1356,24 +1356,24 @@ private function LMP_CreateFrames takes nothing returns nothing
     // A parser/create failure must never leave a half-built visible panel.
     set lmpLinkEdit = null
     if WUI_HasFrameDefinitions() then
-        set lmpLinkEdit = BlzCreateFrame("WOSEditBox", consoleUI, 0, 9161)
+        set lmpLinkEdit = WUI_ThemeCreate("WOSEditBox", consoleUI, 0, 9161)
     endif
     if lmpLinkEdit == null then
-        set lmpLinkEdit = BlzCreateFrame("LMPLinkEditTemplate", consoleUI, 0, 0)
+        set lmpLinkEdit = WUI_ThemeCreate("LMPLinkEditTemplate", consoleUI, 0, 0)
     endif
-    set lmpSeek = BlzCreateFrame("LMPHorizontalSliderTemplate", gameUI, 0, 0)
-    set lmpVolumeSlider = BlzCreateFrame("LMPHorizontalSliderTemplate", gameUI, 0, 1)
+    set lmpSeek = WUI_ThemeCreate("LMPHorizontalSliderTemplate", gameUI, 0, 0)
+    set lmpVolumeSlider = WUI_ThemeCreate("LMPHorizontalSliderTemplate", gameUI, 0, 1)
     if lmpLinkEdit == null or lmpSeek == null or lmpVolumeSlider == null then
         if lmpLinkEdit != null then
-            call BlzDestroyFrame(lmpLinkEdit)
+            call WUI_ThemeDestroy(lmpLinkEdit)
             set lmpLinkEdit = null
         endif
         if lmpSeek != null then
-            call BlzDestroyFrame(lmpSeek)
+            call WUI_ThemeDestroy(lmpSeek)
             set lmpSeek = null
         endif
         if lmpVolumeSlider != null then
-            call BlzDestroyFrame(lmpVolumeSlider)
+            call WUI_ThemeDestroy(lmpVolumeSlider)
             set lmpVolumeSlider = null
         endif
         call BJDebugMsg("|cffff2020LocalMp3Player: private Music.fdf controls were not created.|r")
@@ -1385,21 +1385,21 @@ private function LMP_CreateFrames takes nothing returns nothing
 
     // Independent external buttons: no ResourceBar/Upkeep lookup, mutation or anchor.
     set lmpOpenButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(4), 0.584, LMP_OPEN_SIZE, 100)
-    call WUI_PlaceRight(lmpOpenButton, .018, 0.584, LMP_OPEN_SIZE, LMP_OPEN_SIZE)
+    call WUI_PlaceRight(lmpOpenButton, WUI_TopActionOffset(4), 0.584, LMP_OPEN_SIZE, LMP_OPEN_SIZE)
     set icon = LMP_CreateIcon(lmpOpenButton, LMP_TEX_OPEN)
     call BlzFrameSetLevel(lmpOpenButton, 100)
     call BlzFrameSetLevel(icon, 101)
     call BlzFrameSetVisible(lmpOpenButton,false)
     set lmpLinkButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(3), 0.584, LMP_LINK_SIZE, 101)
-    call WUI_PlaceRight(lmpLinkButton, .054, 0.584, LMP_LINK_SIZE, LMP_LINK_SIZE)
+    call WUI_PlaceRight(lmpLinkButton, WUI_TopActionOffset(3), 0.584, LMP_LINK_SIZE, LMP_LINK_SIZE)
     set lmpLinkIcon = LMP_CreateIcon(lmpLinkButton, LMP_TEX_LINK)
-    call WUI_TooltipBelowLeft(lmpLinkButton, "|cffd5b876WOS APP|r|nGlobal match statistics and custom in-game music. Click to get the application link.")
+    call WUI_TooltipBelowLeft(lmpLinkButton, "|cfff4f8fcWOS APP|r|nGlobal match statistics and custom in-game music. Click to get the application link.")
     call BlzFrameSetLevel(lmpLinkButton, 100)
     call BlzFrameSetLevel(lmpLinkIcon, 101)    
     call BlzFrameSetVisible(lmpLinkButton, false)
     
     set lmpLinkActiveButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(3), 0.584, LMP_LINK_SIZE, 102)
-    call WUI_PlaceRight(lmpLinkActiveButton, .054, 0.584, LMP_LINK_SIZE, LMP_LINK_SIZE)
+    call WUI_PlaceRight(lmpLinkActiveButton, WUI_TopActionOffset(3), 0.584, LMP_LINK_SIZE, LMP_LINK_SIZE)
     set lmpLinkActiveIcon = LMP_CreateIcon(lmpLinkActiveButton, "UI\\WOS\\glyph-close.blp")
     call BlzFrameSetLevel(lmpLinkActiveButton, 100)
     call BlzFrameSetLevel(lmpLinkActiveIcon, 101)
@@ -1410,7 +1410,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetPoint(lmpLinkEdit, FRAMEPOINT_TOP, lmpLinkButton, FRAMEPOINT_BOTTOM, 0.000, -0.004)
     call BlzFrameSetSize(lmpLinkEdit, LMP_LINK_EDIT_WIDTH, LMP_LINK_EDIT_HEIGHT)
     set icon = WUI_GoldFrame("LMPLinkEditEdge", lmpLinkEdit, 0.0030, 0.0060)
-    call BlzFrameSetText(lmpLinkEdit, LMP_LINK_URL)
+    call WUI_ThemeText(lmpLinkEdit, LMP_LINK_URL)
     call BlzFrameSetEnable(lmpLinkEdit, true)
     call BlzFrameSetLevel(lmpLinkEdit, 20)
     call BlzFrameSetVisible(lmpLinkEdit, false)
@@ -1425,7 +1425,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetVisible(lmpPanel, false)
     call BlzFrameSetAbsPoint(lmpPanel, FRAMEPOINT_CENTER, LMP_PANEL_X, LMP_PANEL_Y)
     call BlzFrameSetSize(lmpPanel, LMP_PANEL_WIDTH, LMP_PANEL_HEIGHT)
-    call BlzFrameSetTexture(lmpPanel, LMP_TEX_BLACK, 0, true)
+    call WUI_ThemeTexture(lmpPanel, LMP_TEX_BLACK, 0, true)
     // Checkpoint 23: opaque fill that reaches flush ornate rails (the old
     // translucent fill spilled past its inner border).
     call BlzFrameSetAlpha(lmpPanel, 255)
@@ -1436,7 +1436,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetSize(title, LMP_TITLE_WIDTH, LMP_TITLE_HEIGHT)
     call BlzFrameSetTextAlignment(title, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(title, 0.82)
-    call BlzFrameSetText(title, "|cffffcc00WOS2 Music|r")
+    call WUI_ThemeText(title, "|cfff4f8fcWOS2 Music|r")
 
     // Close button in the shop style: graphite fill, gold X, gold hairline.
     set lmpCloseButton = LMP_CreateIconButton(lmpPanel, LMP_CLOSE_X, LMP_CLOSE_Y, 0.016, 103)
@@ -1444,7 +1444,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     set icon = BlzCreateFrameByType("BACKDROP", "LMPCloseGlyph", lmpCloseButton, "", 0)
     call BlzFrameSetPoint(icon, FRAMEPOINT_TOPLEFT, lmpCloseButton, FRAMEPOINT_TOPLEFT, 0.003, -0.003)
     call BlzFrameSetPoint(icon, FRAMEPOINT_BOTTOMRIGHT, lmpCloseButton, FRAMEPOINT_BOTTOMRIGHT, -0.003, 0.003)
-    call BlzFrameSetTexture(icon, "UI\\WOS\\glyph-close.blp", 0, true)
+    call WUI_ThemeTexture(icon, "UI\\WOS\\glyph-close.blp", 0, true)
     call BlzFrameSetEnable(icon, false)
     set icon = WUI_GoldFrame("LMPCloseEdge", lmpCloseButton, 0.0026, 0.0000)
 
@@ -1458,7 +1458,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetSize(lmpEqualizer, LMP_EQUALIZER_WIDTH, LMP_EQUALIZER_HEIGHT)
     call BlzFrameSetTextAlignment(lmpEqualizer, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(lmpEqualizer, 0.78)
-    call BlzFrameSetText(lmpEqualizer, "|cff666666_____________|r")
+    call WUI_ThemeText(lmpEqualizer, "|cff666666_____________|r")
 
     set lmpTimeText = BlzCreateFrameByType("TEXT", "LMPTime", lmpPanel, "", 0)
     call BlzFrameSetAbsPoint(lmpTimeText, FRAMEPOINT_CENTER, LMP_TIME_X, LMP_TIME_Y)
@@ -1497,7 +1497,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     set lmpListBox = BlzCreateFrameByType("BACKDROP", "LMPListBox", lmpPanel, "", 0)
     call BlzFrameSetAbsPoint(lmpListBox, FRAMEPOINT_CENTER, LMP_LIST_X, LMP_LIST_Y)
     call BlzFrameSetSize(lmpListBox, LMP_LIST_WIDTH, LMP_LIST_HEIGHT)
-    call BlzFrameSetTexture(lmpListBox, LMP_TEX_BLACK, 0, true)
+    call WUI_ThemeTexture(lmpListBox, LMP_TEX_BLACK, 0, true)
     call BlzFrameSetAlpha(lmpListBox, 210)
     call BlzFrameSetEnable(lmpListBox, true)
     call BlzTriggerRegisterFrameEvent(lmpWheelTrigger, lmpListBox, FRAMEEVENT_MOUSE_WHEEL)
@@ -1513,7 +1513,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     // Same gold slider as the camera (WOSControls.fdf), stock one as fallback.
     set lmpScroll = null
     if WUI_HasFrameDefinitions() then
-        set lmpScroll = BlzCreateFrame("WOSVerticalSlider", lmpPanel, 0, 9160)
+        set lmpScroll = WUI_ThemeCreate("WOSVerticalSlider", lmpPanel, 0, 9160)
     endif
     if lmpScroll == null then
         set lmpScroll = BlzCreateFrameByType("SLIDER", "LMPScroll", lmpPanel, "QuestMainListScrollBar", 0)
@@ -1570,7 +1570,7 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetSize(lmpVolumeText, LMP_VOLUME_TEXT_WIDTH, LMP_VOLUME_TEXT_HEIGHT)
     call BlzFrameSetTextAlignment(lmpVolumeText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(lmpVolumeText, 0.72)
-    call BlzFrameSetText(lmpVolumeText, "|cffffffffVOLUME 100%|r")
+    call WUI_ThemeText(lmpVolumeText, "|cffffffffVOLUME 100%|r")
 
     call BlzFrameClearAllPoints(lmpVolumeSlider)
     call BlzFrameSetAbsPoint(lmpVolumeSlider, FRAMEPOINT_CENTER, LMP_VOLUME_X, LMP_VOLUME_Y)
@@ -1636,7 +1636,7 @@ function LocalMp3Player_CreateUI takes nothing returns nothing
             exitwhen pid >= bj_MAX_PLAYERS
             set p = Player(pid)
             if GetLocalPlayer() == p then
-                call BlzFrameSetText(lmpVolumeText, "|cffffffffVOLUME 100%|r")
+                call WUI_ThemeText(lmpVolumeText, "|cffffffffVOLUME 100%|r")
             endif
             set pid = pid + 1
         endloop

@@ -25,7 +25,7 @@ Frame "SIMPLEFRAME" "WOSNativeEmptyAbility" {
             AlphaMode "BLEND",
         }
         Texture "WOSEmptyAbilityBorder" {
-            File "UI\WOS\border.blp",
+            File "UI\WOS\slot-frame.blp",
             AlphaMode "BLEND",
         }
     }

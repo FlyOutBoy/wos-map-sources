@@ -149,6 +149,8 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         integer CrocodileR_Hits = 5
         real CrocodileR_StunTime = 1.0
         real CrocodileR_PullSpeed = 1800.0
+        real CrocodileR_EscapeTickMove = 25.0 // per 0.03 tick: faster than any walk (522 ms = ~16)
+        real CrocodileR_EscapeDistance = 150.0 // sharp outward movement needed to break free of R
         private constant integer CrocodileR_TargetKey = 5
         real CrocodileR_OrbitSpeed = 400.0
         real CrocodileR_LiftSpeed = 700.0
@@ -1907,6 +1909,10 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real lift
         real hitTime
         integer hits
+        real lastX // where R left the unit last tick
+        real lastY
+        boolean free // moved outward by itself (dash/blink): no more pull
+        real escapeDist // outward distance gained by sharp ticks in a row
     endstruct
 
     // Invulnerability: this spell contains a StartSpellUnit/Avul phase.
@@ -1931,6 +1937,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real radius
         real dmg
         group g
+        group escaped // units that left the tornado: this cast never catches them again
         integer captured
         effect e
         effect e2
@@ -2115,7 +2122,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                         set u = FirstOfGroup(g)
                         exitwhen u == null
                         call GroupRemoveUnit(g,u)
-                        if SpellBool(u) and IsUnitEnemy(u,GetOwningPlayer(c)) and not IsUnitType(u,UNIT_TYPE_STRUCTURE) and not GearCCProtected(u) and LoadInteger(CrocodileTable,GetHandleId(u),CrocodileR_TargetKey) == 0 then
+                        if SpellBool(u) and IsUnitEnemy(u,GetOwningPlayer(c)) and not IsUnitType(u,UNIT_TYPE_STRUCTURE) and not GearCCProtected(u) and LoadInteger(CrocodileTable,GetHandleId(u),CrocodileR_TargetKey) == 0 and not IsUnitInGroup(u,escaped) then
                             set target = CrocodileR_Target.create()
                             set target.u = u
                             set target.owner = this
@@ -2123,6 +2130,10 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                             set target.lift = 0.0
                             set target.hitTime = 0.0
                             set target.hits = 0
+                            set target.lastX = GetUnitX(u)
+                            set target.lastY = GetUnitY(u)
+                            set target.free = false
+                            set target.escapeDist = 0.0
                             set target.previous = 0
                             set target.next = captured
                             if captured != 0 then
@@ -2140,16 +2151,38 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                         exitwhen target == 0 or endNow
                         set next = target.next
                         set u = target.u
-                        if GetUnitTypeId(u) == 0 or not SpellBool(u) or not IsUnitEnemy(u,GetOwningPlayer(c)) or GearCCProtected(u) or SR3(u,x,y) > radius+step then
+                        // 01.12: walking out is impossible (max walk ~16 per tick, pull 54). Only a sharp move
+                        // (> CrocodileR_EscapeTickMove per tick, outward) counts; once such moves add up to
+                        // CrocodileR_EscapeDistance (blink/dash ~200) the unit is not dragged back any more,
+                        // and after leaving the radius this cast never catches it again.
+                        if GetUnitTypeId(u) != 0 and not target.free then
+                            set dx = SR0(target.lastX,target.lastY,GetUnitX(u),GetUnitY(u))
+                            if dx > CrocodileR_EscapeTickMove and SR3(u,x,y) > SR0(target.lastX,target.lastY,x,y)+5.0 then
+                                set target.escapeDist = target.escapeDist+dx
+                                if target.escapeDist + 0.001 >= CrocodileR_EscapeDistance then
+                                    set target.free = true
+                                endif
+                            else
+                                set target.escapeDist = 0.0
+                            endif
+                        endif
+                        if GetUnitTypeId(u) == 0 or not SpellBool(u) or not IsUnitEnemy(u,GetOwningPlayer(c)) or GearCCProtected(u) then
+                            call CrocodileR_Release(u)
+                        elseif SR3(u,x,y) > radius+step or (target.free and SR3(u,x,y) > radius) then
+                            call GroupAddUnit(escaped,u)
                             call CrocodileR_Release(u)
                         else
-                            set angle = target.a+CrocodileR_OrbitSpeed*bj_DEGTORAD*CrocodilePeriod
-                            set target.a = angle
-                            set target.lift = RMinBJ(CrocodileR_Height,target.lift+CrocodileR_LiftSpeed*CrocodilePeriod)
-                            call SetFly(u,target.lift*(0.85+0.15*Sin(angle)))
-                            set targetX = x+radius*CrocodileR_OrbitRadius*Cos(angle)
-                            set targetY = y+radius*CrocodileR_OrbitRadius*Sin(angle)
-                            call MoveUnit(u,RMinBJ(CrocodileR_PullSpeed*CrocodilePeriod,SR3(u,targetX,targetY)),Atan2(targetY-GetUnitY(u),targetX-GetUnitX(u)))
+                            if not target.free then
+                                set angle = target.a+CrocodileR_OrbitSpeed*bj_DEGTORAD*CrocodilePeriod
+                                set target.a = angle
+                                set target.lift = RMinBJ(CrocodileR_Height,target.lift+CrocodileR_LiftSpeed*CrocodilePeriod)
+                                call SetFly(u,target.lift*(0.85+0.15*Sin(angle)))
+                                set targetX = x+radius*CrocodileR_OrbitRadius*Cos(angle)
+                                set targetY = y+radius*CrocodileR_OrbitRadius*Sin(angle)
+                                call MoveUnit(u,RMinBJ(CrocodileR_PullSpeed*CrocodilePeriod,SR3(u,targetX,targetY)),Atan2(targetY-GetUnitY(u),targetX-GetUnitX(u)))
+                                set target.lastX = GetUnitX(u)
+                                set target.lastY = GetUnitY(u)
+                            endif
                             set target.hitTime = target.hitTime + CrocodilePeriod
                             if target.hits < CrocodileR_Hits and target.hitTime + 0.001 >= target.hits * CrocodileR_HitDuration / IMaxBJ(1, CrocodileR_Hits) then
                                 set target.hits = target.hits + 1
@@ -2171,10 +2204,12 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                     call FlushChildHashtable(CrocodileDecorHits,decorKey)
                     call DestroyEffect(e2)
                     call DestroyGroup(g)
+                    call DestroyGroup(escaped)
                     set c = null
                     set e = null
                     set e2 = null
                     set g = null
+                    set escaped = null
                     set m[i] = m[MUI]
                     set MUI = MUI - 1
                     call destroy()
@@ -2225,6 +2260,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             set radius = CrocodileR_StartAoe
             set dmg = GetHeroAgi(c,true)*(CrocodileR_DamageAgi+(CrocodileR_DamageStep*(GetUnitAbilityLevel(c,CrocodileR_ID)-1)))
             set g = CreateGroup()
+            set escaped = CreateGroup()
             set captured = 0
             set castPauseHeld = true
             call StartSpellUnit(c)

@@ -136,7 +136,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         real LaxusT_DamageStrBase = 10.0
         real LaxusT_DamageAoe = 1400.0
         real LaxusT_Silence = 2.00
-        boolean LaxusT_IsInvul = false // shielded (KEY_SHIELD) instead of invulnerable
+        constant boolean LaxusT_IsInvul = true
         real LaxusT_CastTime = 2.10
         real LaxusT_DecorDamage = 100.0
         integer LaxusT_Debuff = 0
@@ -1651,13 +1651,9 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
             loop
                 exitwhen i > MUI_LaxusT
                 set this = m_LaxusT[i]
-                if r <= rmax then
+                if SpellBoolCaster(c) and r < rmax then
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
-                    if LaxusT_IsInvul then
-                        call DebugUnit(c)
-                    else
-                        call DebugUnit2(c)
-                    endif
+                    call DebugUnit(c)
                     if r == 0.39 then
                         set e = AddSpecialEffectTarget("war3mapImported\\wos_ChuShou_BY_Wood_yellow_XuLi.mdl", c, "hand right")
                         set e2 = AddSpecialEffectTarget("war3mapImported\\wos_ChuShou_BY_Wood_yellow_XuLi.mdl", c, "hand left")
@@ -1699,13 +1695,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                     if r < rmax then
                         call StopSound(gg_snd_Hero_Laxus_T, false, false)
                     endif
-                    if LaxusT_IsInvul then
-                        call StopSpellUnit(c)
-                        call UnitRemoveAbility(c, 'Avul')
-                    else
-                        call StopSpellUnit2(c)
-                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
-                    endif
+                    call StopSpellUnit(c)
                     if e != null then
                         call DestroyEffect(e)
                     endif
@@ -1748,13 +1738,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
             set rmax = LaxusT_CastTime
             set g = CreateGroup()
             set dmg = GetHeroStr(c, true) * LaxusT_DamageStrBase
-            if LaxusT_IsInvul then
-                call StartSpellUnit(c)
-                call UnitAddAbility(c, 'Avul')
-            else
-                call StartSpellUnit2(c)
-                call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1)
-            endif
+            call StartSpellUnit(c)
             set aoe = LaxusT_DamageAoe
             call SetUnitAnimationByIndex(c, 8)
             set scale = aoe / 1600.0

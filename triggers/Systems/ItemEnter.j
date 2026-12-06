@@ -236,7 +236,7 @@ call AddHpRegen(c,15,true)
 call AddMpRegen(c, 5, true)
 endif
 if id == 'I020' then
-call AddHpRegen(c,15,true) 
+call AddHpRegen(c,25,true) // Jewel 26.11: was 15
 endif
 if id == 'I021' then
 //call AddMpRegen(c,4,true) 

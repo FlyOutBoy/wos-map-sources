@@ -2,9 +2,36 @@ library WOSUI initializer WUI_Init requires EnvironmentRoundRules
 
 // Normal FRAME root only. Native SIMPLEFRAME commands/items keep their own tree.
 globals
+
+    private hashtable WUI_ThemeAssets = InitHashtable()
+    private hashtable WUI_ThemeSlots = InitHashtable()
+    private integer WUI_ThemeCount = 0
+    private framehandle array WUI_ThemeFrame
+    private framehandle array WUI_ThemeTemplateOwner
+    private framehandle WUI_ThemeBindingOwner = null
+    private string array WUI_ThemeBaseTexture
+    private string array WUI_ThemeWinterTexture
+    private integer array WUI_ThemeTextureFlags
+    private boolean array WUI_ThemeTextureBlend
+    private string array WUI_ThemeLabel
+    private boolean WUI_ThemeWinter = false
+    private timer WUI_ThemeEscTimer = CreateTimer()
     private trigger WUI_PassiveFocusClick = null
     private hashtable WUI_PassiveFocusFrames = InitHashtable()
     private leaderboard WUI_ServiceBoard = null
+    constant real WUI_AREA_TRANSITION_TIME = 0.85
+    private constant real WUI_AreaWipeStep = 0.01
+    private constant real WUI_AreaWipeIn = 0.18
+    private constant real WUI_AreaWipeOut = 0.58
+    private constant integer WUI_AreaWipeTicks = 85
+    private timer WUI_AreaWipeTimer = CreateTimer()
+    private integer array WUI_AreaWipeAge
+    private boolean WUI_AreaWipeRunning = false
+    private boolean WUI_AreaWipeReduced = false
+    private framehandle WUI_AreaWipeVeil = null
+    private framehandle WUI_AreaWipeRim = null
+    private framehandle WUI_AreaWipeLogo = null
+
     private framehandle WUI_Root = null
     private framehandle WUI_SimpleRoot = null
     private boolean WUI_FrameDefinitionsReady = false
@@ -87,8 +114,8 @@ globals
     private string array WUI_TestPage
     private integer WUI_TestPageIndex = 0
     // Checkpoint 27: wheel scrolls lines inside a page; pages change by buttons.
-    private constant integer WUI_TEST_PAGES = 2
-    private constant integer WUI_TEST_ROWS = 15
+    private constant integer WUI_TEST_PAGES = 5
+    private constant integer WUI_TEST_ROWS = 23
     private constant integer WUI_TEST_CHARS = 34
     private string array WUI_TestLine
     private integer array WUI_TestLineCount
@@ -147,6 +174,22 @@ globals
     constant real WUI_MENU_DROP_TOP = 0.540
     constant real WUI_MENU_ROW_STEP = 0.023
     private boolean WUI_MenuOpen = false
+    // 03.12: Menu / Allies / Log as a permanent top-left row in the DAMAGE STATS
+    // style (its old place, level with the coin / Kick / FF icons). The stock
+    // buttons sit under passive FRAME skins, so clicks still reach them. The
+    // top-right Menu button + dropdown are kept in code but hidden (false = old).
+    constant boolean WUI_MENU_ROW = true
+    constant real WUI_MENU_ROW_COIN_LEFT = 0.029
+    constant real WUI_MENU_ROW_TOOLBAR_BOTTOM = 0.568
+    private framehandle array WUI_MenuRowSkin
+    private framehandle array WUI_MenuRowButton
+    private framehandle array WUI_MenuRowText
+    private integer array WUI_MenuRowState
+    private real WUI_MenuRowLeft = 0.0
+    private constant real WUI_MenuRowHeight = 0.0256
+    private real WUI_MenuRowCenterY = 0.5854
+    private real WUI_MenuRowItemW = 0.050
+    private real WUI_MenuRowBottomY = 0.572
     private boolean WUI_OrdersOpen = false
     private boolean WUI_CompactCommands = false
     private framehandle WUI_Console = null
@@ -213,17 +256,30 @@ globals
     // it has no trigger, so such records are ignored and never saved again.
     // Damage Stats compact panel toggle (badge on the DAMAGE STATS bar).
     constant integer WUI_HOTKEY_DAMAGE = 7
-    private constant integer WUI_HOTKEY_CHANNELS = 8
+    // MultiSelectUI: cycle focus through the own group panel (default ~).
+    constant integer WUI_HOTKEY_GROUP = 8
+    // 05.12 v5: Settings-only keys (badge parent hidden): select the whole group,
+    // group move mode, camera follow, stock pause view.
+    constant integer WUI_HOTKEY_SELECTALL = 9
+    constant integer WUI_HOTKEY_MOVEMODE = 10
+    constant integer WUI_HOTKEY_CAMFOLLOW = 11
+    constant integer WUI_HOTKEY_PAUSEVIEW = 12
+    constant integer WUI_HOTKEY_CAREER = 13
+    private constant integer WUI_HOTKEY_CHANNELS = 14
+    private framehandle WUI_HiddenKeyParent = null
     private boolean array WUI_HotkeyOnRelease
     private oskeytype array WUI_HotkeyDefaultKey
     private string array WUI_HotkeyDefaultName
     private oskeytype array WUI_HotkeyKey
+    private integer array WUI_HotkeyMeta
+    private integer array WUI_HotkeyDefaultMeta
     private string array WUI_HotkeyName
     private trigger array WUI_HotkeyTrigger
-    // Checkpoint 27: keys ever bound per channel/player (16 each); a key event
-    // can not be unregistered, so stale ones are filtered by a trigger condition.
-    private oskeytype array WUI_HotkeyUsed
-    private integer array WUI_HotkeyUsedCount
+    // Native key events stay registered after rebinding. Scope by owner trigger,
+    // player and physical key, including when Clear and Load share one trigger.
+    private hashtable WUI_HotkeyRegistered = InitHashtable()
+    private hashtable WUI_HotkeyHeld = InitHashtable()
+    private hashtable WUI_HotkeyDispatch = InitHashtable()
     private boolean array WUI_HotkeyBothEdges
     private framehandle array WUI_HotkeyLabel
     private framehandle array WUI_HotkeyButton
@@ -272,7 +328,12 @@ globals
     constant real WUI_INFO_ROW_STEP = 0.052
     constant real WUI_INFO_HEIGHT = 0.256
     constant real WUI_INFO_ELEMENT_HEIGHT = WUI_INFO_HEIGHT + 2.0 * WUI_INFO_ROW_STEP
-    constant real WUI_INFO_WIDTH = 0.238
+    // 05.12: Game Info is as wide as the TEST COMMANDS column; every page has
+    // the same full height, text wraps and long sections continue on the next
+    // page ("ELEMENTS (1/2)").
+    constant real WUI_INFO_WIDTH = 0.180
+    constant real WUI_INFO_PAGE_HEIGHT = 0.330
+    constant real WUI_TEST_HEIGHT = 0.330
     // Pick / ban feed in the top-left corner (newest on top).
     constant integer WUI_FEED_LINES = 6
     private framehandle array WUI_FeedText
@@ -428,13 +489,13 @@ globals
     // Saved camera distance per player (synced, 0 = none); Starts.j resets the
     // camera to BaseCam at 10 s and re-applies this right after.
     real array WUI_SavedCamera
-    // Top-right row: Game Info | Hide UI | Save Keys | Reset Keys
-    // (centres measured from the right screen edge; same total width as before).
-    constant real WUI_TOP_ROW_W = 0.042025
-    constant real WUI_TOP_ROW_X1 = 0.1582375
-    constant real WUI_TOP_ROW_X2 = 0.1127125
-    constant real WUI_TOP_ROW_X3 = 0.0671875
-    constant real WUI_TOP_ROW_X4 = 0.0216625
+    // Top-right row: Game Info | Hide UI | Hotkeys (05.12: Save Keys + Reset Keys
+    // moved into the Hotkeys menu; the three buttons fill the same total width).
+    // Centres measured from the right screen edge.
+    constant real WUI_TOP_ROW_W = 0.0572
+    constant real WUI_TOP_ROW_X1 = 0.15065
+    constant real WUI_TOP_ROW_X2 = 0.08995
+    constant real WUI_TOP_ROW_X3 = 0.02925
     constant real WUI_TOP_ROW_TEXT = 0.66
     // Saved setting mirror (SaveLoad <-> HeroUnitPanelStats): hero voice muted.
     boolean array WUI_VoiceOff
@@ -461,7 +522,7 @@ globals
     constant real WUI_ORNAMENT_SCALE = 1.00
     constant string WUI_ICON_FRAME = "UI\\WOS\\icon-frame.blp"
     constant string WUI_ICON_FRAME_BAN = "UI\\WOS\\icon-frame-ban.blp"
-    constant string WUI_GOLD = "|cffd5b876"
+    constant string WUI_GOLD = "|cfff4f8fc"
     constant string WUI_TEXT = "|cffe1e5eb"
     // CP44_SHARED_UI: passive state for direct cross-owner UI closing.
     boolean TMP_Open = false
@@ -513,7 +574,525 @@ globals
     real array TMP_TargetAge
     trigger array WUI_ShopRmbTrigger
     // CP44_SHARED_UI_END
+    // Settings window (SettingsMenuUI): synced "open" flag per player; while it is
+    // open hotkey/save notices go to its status line instead of the chat.
+    boolean array WUI_SettingsOpen
+    string array WUI_NoticeText
+    integer array WUI_NoticeSerial
+    // Input clock time of the last Esc that ended a hotkey capture: that Esc
+    // only cancels the capture, it does not also close the windows.
+    real array WUI_EscCaptureAt
 endglobals
+
+private function WUI_ThemeSlot takes framehandle target returns integer
+    local integer id
+    local integer slot
+    if target == null then
+        return 0
+    endif
+    set id = GetHandleId(target)
+    set slot = LoadInteger(WUI_ThemeSlots, id, 0)
+    if slot == 0 and WUI_ThemeCount < 8190 then
+        set WUI_ThemeCount = WUI_ThemeCount + 1
+        set slot = WUI_ThemeCount
+        set WUI_ThemeFrame[slot] = target
+        call SaveInteger(WUI_ThemeSlots, id, 0, slot)
+    endif
+    return slot
+endfunction
+
+private function WUI_ThemeSetRecordTexture takes integer slot returns nothing
+    if WUI_ThemeWinter then
+        call BlzFrameSetTexture(WUI_ThemeFrame[slot], WUI_ThemeWinterTexture[slot], WUI_ThemeTextureFlags[slot], WUI_ThemeTextureBlend[slot])
+    else
+        call BlzFrameSetTexture(WUI_ThemeFrame[slot], WUI_ThemeBaseTexture[slot], WUI_ThemeTextureFlags[slot], WUI_ThemeTextureBlend[slot])
+    endif
+endfunction
+
+function WUI_ThemeTexture takes framehandle target, string path, integer flags, boolean blend returns nothing
+    local integer key
+    local string normal = null
+    local string winter
+    local integer slot
+    if target == null then
+        return
+    endif
+    if path != null and path != "" then
+        set key = StringHash(StringCase(path, false))
+        set normal = LoadStr(WUI_ThemeAssets, key, 0)
+    endif
+    if normal == null or normal == "" then
+        set slot = LoadInteger(WUI_ThemeSlots, GetHandleId(target), 0)
+        if slot > 0 then
+            set WUI_ThemeBaseTexture[slot] = null
+            set WUI_ThemeWinterTexture[slot] = null
+        endif
+        call BlzFrameSetTexture(target, path, flags, blend)
+        return
+    endif
+    set winter = LoadStr(WUI_ThemeAssets, key, 1)
+    set slot = WUI_ThemeSlot(target)
+    if slot == 0 then
+        if WUI_ThemeWinter then
+            call BlzFrameSetTexture(target, winter, flags, blend)
+        else
+            call BlzFrameSetTexture(target, normal, flags, blend)
+        endif
+        return
+    endif
+    if WUI_ThemeBindingOwner != null then
+        set WUI_ThemeTemplateOwner[slot] = WUI_ThemeBindingOwner
+    endif
+    set WUI_ThemeBaseTexture[slot] = normal
+    set WUI_ThemeWinterTexture[slot] = winter
+    set WUI_ThemeTextureFlags[slot] = flags
+    set WUI_ThemeTextureBlend[slot] = blend
+    call WUI_ThemeSetRecordTexture(slot)
+endfunction
+
+private function WUI_ThemeLabelText takes string text returns string
+    if WUI_ThemeWinter then
+        return text
+    endif
+    return "|cffd5b876" + SubString(text, 10, StringLength(text))
+endfunction
+
+// Local presentation state: true while THIS client shows the winter theme.
+// Only for choosing between strings that were built synchronously.
+function WUI_ThemeIsWinter takes nothing returns boolean
+    return WUI_ThemeWinter
+endfunction
+
+function WUI_ThemeText takes framehandle target, string text returns nothing
+    local integer slot
+    if target == null then
+        return
+    endif
+    if SubString(text, 0, 10) == "|cfff4f8fc" then
+        set slot = WUI_ThemeSlot(target)
+        if slot > 0 then
+            set WUI_ThemeLabel[slot] = text
+        endif
+        call BlzFrameSetText(target, WUI_ThemeLabelText(text))
+    else
+        set slot = LoadInteger(WUI_ThemeSlots, GetHandleId(target), 0)
+        if slot > 0 then
+            set WUI_ThemeLabel[slot] = null
+        endif
+        call BlzFrameSetText(target, text)
+    endif
+endfunction
+
+private function WUI_ThemeNamed takes string name, integer context, string path returns nothing
+    local framehandle part = BlzGetFrameByName(name, context)
+    if part != null then
+        call WUI_ThemeTexture(part, path, 0, true)
+    endif
+    set part = null
+endfunction
+private function WUI_ThemeBindTemplate takes string name, framehandle target, integer context returns nothing
+    set WUI_ThemeBindingOwner = target
+    if name == "LMPHorizontalSliderTemplate" then
+        call WUI_ThemeNamed("LMPBar", context, "UI\\WOS\\slider-frost-clean-h.blp")
+        call WUI_ThemeNamed("LMPBarDisabled", context, "UI\\WOS\\slider-frost-clean-h.blp")
+        call WUI_ThemeNamed("LMPThumbBackdrop", context, "UI\\WOS\\slider-frost-thumb.blp")
+        call WUI_ThemeNamed("LMPThumbDisabled", context, "UI\\WOS\\slider-frost-thumb.blp")
+    elseif name == "LMPLinkEditTemplate" then
+        call WUI_ThemeNamed("LMPLinkEditBack", context, "ui\\WOS\\button.blp")
+    elseif name == "TasAbilityChargeBox" then
+        call WUI_ThemeNamed("TasAbilityChargeBoxTexture", context, "ui\\WOS\\button.blp")
+    elseif name == "WOSEditBox" then
+        call WUI_ThemeNamed("WOSEditBoxBack", context, "ui\\WOS\\field.blp")
+    elseif name == "WOSNativeEmptyAbility" then
+        call WUI_ThemeNamed("WOSEmptyAbilityBack", context, "ui\\WOS\\slot-empty.blp")
+        // 04.12: own 4 px edge - the 1 px border.blp line vanished per cell at ~47 px.
+        call WUI_ThemeNamed("WOSEmptyAbilityBorder", context, "ui\\WOS\\slot-frame.blp")
+    elseif name == "WOSNativeHUDSurface" then
+        call WUI_ThemeNamed("WOSNativeHUDTexture", context, "ui\\WOS\\panel.blp")
+    elseif name == "WOSNativeMenuSkin" then
+        call WUI_ThemeNamed("WOSNativeMenuSkinEdge", context, "ui\\WOS\\border.blp")
+        call WUI_ThemeNamed("WOSNativeMenuSkinFill", context, "ui\\WOS\\fill-normal.blp")
+    elseif name == "WOSQBaddTemplate" then
+        call WUI_ThemeNamed("WOSQBaddBack", context, "ui\\WOS\\QuickBuy\\qb-add-normal.blp")
+        call WUI_ThemeNamed("WOSQBaddDisabled", context, "ui\\WOS\\QuickBuy\\qb-add-disabled.blp")
+        call WUI_ThemeNamed("WOSQBaddPushed", context, "ui\\WOS\\QuickBuy\\qb-add-active.blp")
+    elseif name == "WOSQBclearTemplate" then
+        call WUI_ThemeNamed("WOSQBclearBack", context, "ui\\WOS\\QuickBuy\\qb-clear-normal.blp")
+        call WUI_ThemeNamed("WOSQBclearDisabled", context, "ui\\WOS\\QuickBuy\\qb-clear-disabled.blp")
+        call WUI_ThemeNamed("WOSQBclearPushed", context, "ui\\WOS\\QuickBuy\\qb-clear-active.blp")
+    elseif name == "WOSQBhudremoveTemplate" then
+        call WUI_ThemeNamed("WOSQBhudremoveBack", context, "ui\\WOS\\QuickBuy\\qb-hud-remove-normal.blp")
+        call WUI_ThemeNamed("WOSQBhudremoveDisabled", context, "ui\\WOS\\QuickBuy\\qb-hud-remove-disabled.blp")
+        call WUI_ThemeNamed("WOSQBhudremovePushed", context, "ui\\WOS\\QuickBuy\\qb-hud-remove-active.blp")
+    elseif name == "WOSQBnextTemplate" then
+        call WUI_ThemeNamed("WOSQBnextBack", context, "ui\\WOS\\QuickBuy\\qb-next-normal.blp")
+        call WUI_ThemeNamed("WOSQBnextDisabled", context, "ui\\WOS\\QuickBuy\\qb-next-disabled.blp")
+        call WUI_ThemeNamed("WOSQBnextPushed", context, "ui\\WOS\\QuickBuy\\qb-next-active.blp")
+    elseif name == "WOSQBprevTemplate" then
+        call WUI_ThemeNamed("WOSQBprevBack", context, "ui\\WOS\\QuickBuy\\qb-prev-normal.blp")
+        call WUI_ThemeNamed("WOSQBprevDisabled", context, "ui\\WOS\\QuickBuy\\qb-prev-disabled.blp")
+        call WUI_ThemeNamed("WOSQBprevPushed", context, "ui\\WOS\\QuickBuy\\qb-prev-active.blp")
+    elseif name == "WOSQBrec-addTemplate" then
+        call WUI_ThemeNamed("WOSQBrec-addBack", context, "ui\\WOS\\QuickBuy\\qb-rec-add-normal.blp")
+        call WUI_ThemeNamed("WOSQBrec-addDisabled", context, "ui\\WOS\\QuickBuy\\qb-rec-add-disabled.blp")
+        call WUI_ThemeNamed("WOSQBrec-addPushed", context, "ui\\WOS\\QuickBuy\\qb-rec-add-active.blp")
+    elseif name == "WOSQBremoveTemplate" then
+        call WUI_ThemeNamed("WOSQBremoveBack", context, "ui\\WOS\\QuickBuy\\qb-remove-normal.blp")
+        call WUI_ThemeNamed("WOSQBremoveDisabled", context, "ui\\WOS\\QuickBuy\\qb-remove-disabled.blp")
+        call WUI_ThemeNamed("WOSQBremovePushed", context, "ui\\WOS\\QuickBuy\\qb-remove-active.blp")
+    elseif name == "WOSTextButtonTemplate" then
+        call WUI_ThemeNamed("WOSTextButtonBack", context, "ui\\WOS\\fill-normal.blp")
+        call WUI_ThemeNamed("WOSTextButtonDisabled", context, "ui\\WOS\\fill-disabled.blp")
+        call WUI_ThemeNamed("WOSTextButtonPushed", context, "ui\\WOS\\fill-pressed.blp")
+    elseif name == "WOSVerticalSlider" then
+        call WUI_ThemeNamed("WOSVerticalSliderThumbBack", context, "UI\\WOS\\slider-frost-thumb.blp")
+        call WUI_ThemeNamed("WOSVerticalSliderTrack", context, "UI\\WOS\\slider-frost-clean-v.blp")
+    elseif name == "WOSTooltipBox" then
+        call WUI_ThemeTexture(target, "UI\\Widgets\\ToolTips\\Human\\human-tooltip-background.blp", 0, true)
+    endif
+    set WUI_ThemeBindingOwner = null
+endfunction
+
+// Release registered children before the engine destroys a native frame tree.
+function WUI_ThemeDestroy takes framehandle target returns nothing
+    local integer slot = 1
+    if target == null then
+        return
+    endif
+    loop
+        exitwhen slot > WUI_ThemeCount
+        if WUI_ThemeFrame[slot] == target or WUI_ThemeTemplateOwner[slot] == target then
+            call RemoveSavedInteger(WUI_ThemeSlots, GetHandleId(WUI_ThemeFrame[slot]), 0)
+            set WUI_ThemeFrame[slot] = null
+            set WUI_ThemeTemplateOwner[slot] = null
+            set WUI_ThemeBaseTexture[slot] = null
+            set WUI_ThemeWinterTexture[slot] = null
+            set WUI_ThemeLabel[slot] = null
+        endif
+        set slot = slot + 1
+    endloop
+    call BlzDestroyFrame(target)
+endfunction
+
+function WUI_ThemeCreate takes string name, framehandle parent, integer level, integer context returns framehandle
+    local framehandle target = BlzCreateFrame(name, parent, level, context)
+    call WUI_ThemeBindTemplate(name, target, context)
+    return target
+endfunction
+
+function WUI_ThemeCreateSimple takes string name, framehandle parent, integer context returns framehandle
+    local framehandle target = BlzCreateSimpleFrame(name, parent, context)
+    call WUI_ThemeBindTemplate(name, target, context)
+    return target
+endfunction
+
+function WUI_ThemeCreateType takes string frameType, string name, framehandle parent, string template, integer context returns framehandle
+    local framehandle target = BlzCreateFrameByType(frameType, name, parent, template, context)
+    call WUI_ThemeBindTemplate(template, target, context)
+    return target
+endfunction
+
+private function WUI_ThemeEscText takes string name, integer color returns nothing
+    local framehandle label = BlzGetFrameByName(name, 0)
+    if label != null then
+        call BlzFrameSetTextColor(label, color)
+    endif
+    set label = null
+endfunction
+
+private function WUI_ThemeEscRefresh takes nothing returns nothing
+    local integer color = BlzConvertColor(255, 252, 211, 18)
+    local string backdrop = "UI\\WOS\\escape-christmas.blp"
+    // These stock backdrops share the EscMenuBackground skin key. The map's
+    // fallback is gold, and the local theme swaps the art when the frames exist.
+    call WUI_ThemeNamed("EscMenuBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("EscMenuOptionsConfirmDialogBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("AllianceBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("ChatBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("LogBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("QuestBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("GameResultBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("GameSaveSplashBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("SuspendBackdrop", 0, backdrop)
+    call WUI_ThemeNamed("UnresponsiveBackdrop", 0, backdrop)
+    if WUI_ThemeWinter then
+        set color = BlzConvertColor(255, 235, 245, 255)
+    endif
+    call WUI_ThemeEscText("ConfirmQuitMessageText", color)
+    call WUI_ThemeEscText("ConfirmQuitQuitButtonText", color)
+    call WUI_ThemeEscText("ConfirmQuitCancelButtonText", color)
+endfunction
+
+private function WUI_ThemeEscKey takes nothing returns nothing
+    call TimerStart(WUI_ThemeEscTimer, 0.06, false, function WUI_ThemeEscRefresh)
+endfunction
+
+// Local frame textures and text only. Profile and unlock policy are in AAINIT.
+function WUI_ApplyTheme takes boolean winter returns nothing
+    local integer slot = 1
+    if WUI_ThemeWinter == winter then
+        return
+    endif
+    set WUI_ThemeWinter = winter
+    loop
+        exitwhen slot > WUI_ThemeCount
+        if WUI_ThemeBaseTexture[slot] != null then
+            call WUI_ThemeSetRecordTexture(slot)
+        endif
+        if WUI_ThemeLabel[slot] != null then
+            call BlzFrameSetText(WUI_ThemeFrame[slot], WUI_ThemeLabelText(WUI_ThemeLabel[slot]))
+        endif
+        set slot = slot + 1
+    endloop
+endfunction
+
+private function WUI_ThemeRule takes string key, string normal, string winter returns nothing
+    local integer hash = StringHash(StringCase(key, false))
+    call SaveStr(WUI_ThemeAssets, hash, 0, normal)
+    call SaveStr(WUI_ThemeAssets, hash, 1, winter)
+endfunction
+
+private function WUI_ThemeInit takes nothing returns nothing
+    local trigger menu = CreateTrigger()
+    local integer i = 0
+    call WUI_ThemeRule("pick\\pickbutton_page_left.blp", "Pick\\PickButton_Page_Left.blp", "UI\\WOS\\Theme\\pick_pickbutton_page_left.blp")
+    call WUI_ThemeRule("pick\\pickbutton_page_right.blp", "Pick\\PickButton_Page_Right.blp", "UI\\WOS\\Theme\\pick_pickbutton_page_right.blp")
+    call WUI_ThemeRule("pick\\pickbutton_pick_manual.blp", "Pick\\PickButton_Pick_Manual.blp", "UI\\WOS\\Theme\\pick_pickbutton_pick_manual.blp")
+    call WUI_ThemeRule("pick\\pickbutton_pick_random.blp", "Pick\\PickButton_Pick_Random.blp", "UI\\WOS\\Theme\\pick_pickbutton_pick_random.blp")
+    call WUI_ThemeRule("pick\\repickbutton.blp", "Pick\\RepickButton.blp", "UI\\WOS\\Theme\\pick_repickbutton.blp")
+    call WUI_ThemeRule("pick\\swapbutton.blp", "Pick\\SwapButton.blp", "UI\\WOS\\Theme\\pick_swapbutton.blp")
+    call WUI_ThemeRule("replaceabletextures\\wosgold\\coin-256.blp", "ReplaceableTextures\\WOSGold\\coin-256.blp", "UI\\WOS\\Theme\\replaceabletextures_wosgold_coin-256.blp")
+    call WUI_ThemeRule("ui\\widgets\\tooltips\\human\\human-tooltip-background.blp", "UI\\Widgets\\ToolTips\\Human\\human-tooltip-background.blp", "UI\\WOS\\Theme\\ui_widgets_tooltips_human_human-tooltip-background.blp")
+    call WUI_ThemeRule("ui\\widgets\\tooltips\\human\\human-tooltip-background.dds", "UI\\Widgets\\ToolTips\\Human\\human-tooltip-background.dds", "UI\\WOS\\Theme\\ui_widgets_tooltips_human_human-tooltip-background.dds")
+    call WUI_ThemeRule("ui\\widgets\\tooltips\\human\\human-tooltip-border.blp", "UI\\Widgets\\ToolTips\\Human\\human-tooltip-border.blp", "UI\\WOS\\Theme\\ui_widgets_tooltips_human_human-tooltip-border.blp")
+    call WUI_ThemeRule("ui\\widgets\\tooltips\\human\\human-tooltip-border.dds", "UI\\Widgets\\ToolTips\\Human\\human-tooltip-border.dds", "UI\\WOS\\Theme\\ui_widgets_tooltips_human_human-tooltip-border.dds")
+    call WUI_ThemeRule("ui\\wos\\attack-melee.blp", "ui\\WOS\\attack-melee.blp", "UI\\WOS\\Theme\\ui_wos_attack-melee.blp")
+    call WUI_ThemeRule("ui\\wos\\attack-ranged.blp", "ui\\WOS\\attack-ranged.blp", "UI\\WOS\\Theme\\ui_wos_attack-ranged.blp")
+    call WUI_ThemeRule("ui\\wos\\autobuy-off.blp", "ui\\WOS\\autobuy-off.blp", "UI\\WOS\\Theme\\ui_wos_autobuy-off.blp")
+    call WUI_ThemeRule("ui\\wos\\autobuy-on.blp", "ui\\WOS\\autobuy-on.blp", "UI\\WOS\\Theme\\ui_wos_autobuy-on.blp")
+    call WUI_ThemeRule("ui\\wos\\badge.blp", "ui\\WOS\\badge.blp", "UI\\WOS\\Theme\\ui_wos_badge.blp")
+    call WUI_ThemeRule("ui\\wos\\bar-back.blp", "ui\\WOS\\bar-back.blp", "UI\\WOS\\Theme\\ui_wos_bar-back.blp")
+    call WUI_ThemeRule("ui\\wos\\border.blp", "ui\\WOS\\border.blp", "UI\\WOS\\Theme\\ui_wos_border.blp")
+    call WUI_ThemeRule("ui\\wos\\btn-buy.blp", "ui\\WOS\\btn-buy.blp", "UI\\WOS\\Theme\\ui_wos_btn-buy.blp")
+    call WUI_ThemeRule("ui\\wos\\btn-sell.blp", "ui\\WOS\\btn-sell.blp", "UI\\WOS\\Theme\\ui_wos_btn-sell.blp")
+    call WUI_ThemeRule("ui\\wos\\button.blp", "ui\\WOS\\button.blp", "UI\\WOS\\Theme\\ui_wos_button.blp")
+    call WUI_ThemeRule("ui\\wos\\checked.blp", "ui\\WOS\\checked.blp", "UI\\WOS\\Theme\\ui_wos_checked.blp")
+    call WUI_ThemeRule("ui\\wos\\damage-icon-edge.blp", "ui\\WOS\\damage-icon-edge.blp", "UI\\WOS\\Theme\\ui_wos_damage-icon-edge.blp")
+    call WUI_ThemeRule("ui\\wos\\damage-row-edge.blp", "ui\\WOS\\damage-row-edge.blp", "UI\\WOS\\Theme\\ui_wos_damage-row-edge.blp")
+    call WUI_ThemeRule("ui\\wos\\damage-window-edge.blp", "ui\\WOS\\damage-window-edge.blp", "UI\\WOS\\Theme\\ui_wos_damage-window-edge.blp")
+    call WUI_ThemeRule("ui\\wos\\disabled.blp", "ui\\WOS\\disabled.blp", "UI\\WOS\\Theme\\ui_wos_disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\discord.blp", "ui\\WOS\\discord.blp", "UI\\WOS\\Theme\\ui_wos_discord.blp")
+    call WUI_ThemeRule("ui\\wos\\divider-h.blp", "ui\\WOS\\divider-h.blp", "UI\\WOS\\Theme\\ui_wos_divider-h.blp")
+    call WUI_ThemeRule("ui\\wos\\divider-v.blp", "ui\\WOS\\divider-v.blp", "UI\\WOS\\Theme\\ui_wos_divider-v.blp")
+    call WUI_ThemeRule("ui\\wos\\drag-arrow-down.blp", "ui\\WOS\\drag-arrow-down.blp", "UI\\WOS\\Theme\\ui_wos_drag-arrow-down.blp")
+    call WUI_ThemeRule("ui\\wos\\drag-arrow-left.blp", "ui\\WOS\\drag-arrow-left.blp", "UI\\WOS\\Theme\\ui_wos_drag-arrow-left.blp")
+    call WUI_ThemeRule("ui\\wos\\drag-arrow-right.blp", "ui\\WOS\\drag-arrow-right.blp", "UI\\WOS\\Theme\\ui_wos_drag-arrow-right.blp")
+    call WUI_ThemeRule("ui\\wos\\drag-arrow-up.blp", "ui\\WOS\\drag-arrow-up.blp", "UI\\WOS\\Theme\\ui_wos_drag-arrow-up.blp")
+    call WUI_ThemeRule("ui\\wos\\esc-hover.blp", "ui\\WOS\\esc-hover.blp", "UI\\WOS\\Theme\\ui_wos_esc-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\escape-christmas.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_escape-christmas.blp")
+    call WUI_ThemeRule("ui\\wos\\fastbuy-off.blp", "ui\\WOS\\fastbuy-off.blp", "UI\\WOS\\Theme\\ui_wos_fastbuy-off.blp")
+    call WUI_ThemeRule("ui\\wos\\fastbuy-on.blp", "ui\\WOS\\fastbuy-on.blp", "UI\\WOS\\Theme\\ui_wos_fastbuy-on.blp")
+    call WUI_ThemeRule("ui\\wos\\fastsell-off.blp", "ui\\WOS\\fastsell-off.blp", "UI\\WOS\\Theme\\ui_wos_fastsell-off.blp")
+    call WUI_ThemeRule("ui\\wos\\fastsell-on.blp", "ui\\WOS\\fastsell-on.blp", "UI\\WOS\\Theme\\ui_wos_fastsell-on.blp")
+    call WUI_ThemeRule("ui\\wos\\field.blp", "ui\\WOS\\field.blp", "UI\\WOS\\Theme\\ui_wos_field.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-disabled.blp", "ui\\WOS\\fill-disabled.blp", "UI\\WOS\\Theme\\ui_wos_fill-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-hover-blue.blp", "ui\\WOS\\fill-hover-blue.blp", "UI\\WOS\\Theme\\ui_wos_fill-hover-blue.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-hover.blp", "ui\\WOS\\fill-hover.blp", "UI\\WOS\\Theme\\ui_wos_fill-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-normal.blp", "ui\\WOS\\fill-normal.blp", "UI\\WOS\\Theme\\ui_wos_fill-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-pressed.blp", "ui\\WOS\\fill-pressed.blp", "UI\\WOS\\Theme\\ui_wos_fill-pressed.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-primary.blp", "ui\\WOS\\fill-primary.blp", "UI\\WOS\\Theme\\ui_wos_fill-primary.blp")
+    call WUI_ThemeRule("ui\\wos\\fill-selected.blp", "ui\\WOS\\fill-selected.blp", "UI\\WOS\\Theme\\ui_wos_fill-selected.blp")
+    call WUI_ThemeRule("ui\\wos\\flourish-l.blp", "ui\\WOS\\flourish-l.blp", "UI\\WOS\\Theme\\ui_wos_flourish-l.blp")
+    call WUI_ThemeRule("ui\\wos\\flourish-r.blp", "ui\\WOS\\flourish-r.blp", "UI\\WOS\\Theme\\ui_wos_flourish-r.blp")
+    call WUI_ThemeRule("ui\\wos\\gem.blp", "ui\\WOS\\gem.blp", "UI\\WOS\\Theme\\ui_wos_gem.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-allycolor-1.blp", "ui\\WOS\\glyph-allycolor-1.blp", "UI\\WOS\\Theme\\ui_wos_glyph-allycolor-1.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-allycolor-2.blp", "ui\\WOS\\glyph-allycolor-2.blp", "UI\\WOS\\Theme\\ui_wos_glyph-allycolor-2.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-allycolor.blp", "ui\\WOS\\glyph-allycolor.blp", "UI\\WOS\\Theme\\ui_wos_glyph-allycolor.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-camera.blp", "ui\\WOS\\glyph-camera.blp", "UI\\WOS\\Theme\\ui_wos_glyph-camera.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-clear.blp", "ui\\WOS\\glyph-clear.blp", "UI\\WOS\\Theme\\ui_wos_glyph-clear.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-close.blp", "ui\\WOS\\glyph-close.blp", "UI\\WOS\\Theme\\ui_wos_glyph-close.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-collapse.blp", "ui\\WOS\\glyph-collapse.blp", "UI\\WOS\\Theme\\ui_wos_glyph-collapse.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-cols1.blp", "ui\\WOS\\glyph-cols1.blp", "UI\\WOS\\Theme\\ui_wos_glyph-cols1.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-cols2.blp", "ui\\WOS\\glyph-cols2.blp", "UI\\WOS\\Theme\\ui_wos_glyph-cols2.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-cols3.blp", "ui\\WOS\\glyph-cols3.blp", "UI\\WOS\\Theme\\ui_wos_glyph-cols3.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-crown.blp", "ui\\WOS\\glyph-crown.blp", "UI\\WOS\\Theme\\ui_wos_glyph-crown.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-expand.blp", "ui\\WOS\\glyph-expand.blp", "UI\\WOS\\Theme\\ui_wos_glyph-expand.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-hero-lock.blp", "ui\\WOS\\glyph-hero-lock.blp", "UI\\WOS\\Theme\\ui_wos_glyph-hero-lock.blp")
+    call WUI_ThemeRule("ui\\wos\\arena-wipe-veil.blp", "UI\\WOS\\arena-wipe-veil.blp", "UI\\WOS\\Theme\\ui_wos_arena-wipe-veil.blp")
+    call WUI_ThemeRule("ui\\wos\\arena-wipe-rim.blp", "UI\\WOS\\arena-wipe-rim.blp", "UI\\WOS\\Theme\\ui_wos_arena-wipe-rim.blp")
+    call WUI_ThemeRule("ui\\wos\\arena-wipe-logo.blp", "UI\\WOS\\arena-wipe-logo.blp", "UI\\WOS\\Theme\\ui_wos_arena-wipe-logo.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-ui.blp", "UI\\WOS\\glyph-ui.blp", "UI\\WOS\\Theme\\ui_wos_glyph-ui.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-keyboard.blp", "ui\\WOS\\glyph-keyboard.blp", "UI\\WOS\\Theme\\ui_wos_glyph-keyboard.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-link.blp", "ui\\WOS\\glyph-link.blp", "UI\\WOS\\Theme\\ui_wos_glyph-link.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-load.blp", "ui\\WOS\\glyph-load.blp", "UI\\WOS\\Theme\\ui_wos_glyph-load.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-menu.blp", "ui\\WOS\\glyph-menu.blp", "UI\\WOS\\Theme\\ui_wos_glyph-menu.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-minimap-dots.blp", "ui\\WOS\\glyph-minimap-dots.blp", "UI\\WOS\\Theme\\ui_wos_glyph-minimap-dots.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-minimap-icons.blp", "ui\\WOS\\glyph-minimap-icons.blp", "UI\\WOS\\Theme\\ui_wos_glyph-minimap-icons.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-music.blp", "ui\\WOS\\glyph-music.blp", "UI\\WOS\\Theme\\ui_wos_glyph-music.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-next.blp", "ui\\WOS\\glyph-next.blp", "UI\\WOS\\Theme\\ui_wos_glyph-next.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-pause-stock-off.blp", "ui\\WOS\\glyph-pause-stock-off.blp", "UI\\WOS\\Theme\\ui_wos_glyph-pause-stock-off.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-pause-stock-on.blp", "ui\\WOS\\glyph-pause-stock-on.blp", "UI\\WOS\\Theme\\ui_wos_glyph-pause-stock-on.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-prev.blp", "ui\\WOS\\glyph-prev.blp", "UI\\WOS\\Theme\\ui_wos_glyph-prev.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-repick-off.blp", "ui\\WOS\\glyph-repick-off.blp", "UI\\WOS\\Theme\\ui_wos_glyph-repick-off.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-repick.blp", "ui\\WOS\\glyph-repick.blp", "UI\\WOS\\Theme\\ui_wos_glyph-repick.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-stats.blp", "ui\\WOS\\glyph-stats.blp", "UI\\WOS\\Theme\\ui_wos_glyph-stats.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-swap-off.blp", "ui\\WOS\\glyph-swap-off.blp", "UI\\WOS\\Theme\\ui_wos_glyph-swap-off.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-swap.blp", "ui\\WOS\\glyph-swap.blp", "UI\\WOS\\Theme\\ui_wos_glyph-swap.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-trash.blp", "ui\\WOS\\glyph-trash.blp", "UI\\WOS\\Theme\\ui_wos_glyph-trash.blp")
+    call WUI_ThemeRule("ui\\wos\\glyph-voice.blp", "ui\\WOS\\glyph-voice.blp", "UI\\WOS\\Theme\\ui_wos_glyph-voice.blp")
+    call WUI_ThemeRule("ui\\wos\\heart.blp", "ui\\WOS\\heart.blp", "UI\\WOS\\Theme\\ui_wos_heart.blp")
+    call WUI_ThemeRule("ui\\wos\\hover-glow.blp", "ui\\WOS\\hover-glow.blp", "UI\\WOS\\Theme\\ui_wos_hover-glow.blp")
+    call WUI_ThemeRule("ui\\wos\\hover.blp", "ui\\WOS\\hover.blp", "UI\\WOS\\Theme\\ui_wos_hover.blp")
+    call WUI_ThemeRule("ui\\wos\\hud-christmas.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_hud-christmas.blp")
+    call WUI_ThemeRule("ui\\wos\\hud-minimap-christmas.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_hud-minimap-christmas.blp")
+    call WUI_ThemeRule("ui\\wos\\hud-side-christmas.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_hud-side-christmas.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-attack.blp", "ui\\WOS\\icon-attack.blp", "UI\\WOS\\Theme\\ui_wos_icon-attack.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-attackspeed.blp", "ui\\WOS\\icon-attackspeed.blp", "UI\\WOS\\Theme\\ui_wos_icon-attackspeed.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-frame.blp", "ui\\WOS\\icon-frame.blp", "UI\\WOS\\Theme\\ui_wos_icon-frame.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-hpregen.blp", "ui\\WOS\\icon-hpregen.blp", "UI\\WOS\\Theme\\ui_wos_icon-hpregen.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-magdmg.blp", "ui\\WOS\\icon-magdmg.blp", "UI\\WOS\\Theme\\ui_wos_icon-magdmg.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-magic.blp", "ui\\WOS\\icon-magic.blp", "UI\\WOS\\Theme\\ui_wos_icon-magic.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-magpen.blp", "ui\\WOS\\icon-magpen.blp", "UI\\WOS\\Theme\\ui_wos_icon-magpen.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-movespeed.blp", "ui\\WOS\\icon-movespeed.blp", "UI\\WOS\\Theme\\ui_wos_icon-movespeed.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-mpregen.blp", "ui\\WOS\\icon-mpregen.blp", "UI\\WOS\\Theme\\ui_wos_icon-mpregen.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-phys.blp", "ui\\WOS\\icon-phys.blp", "UI\\WOS\\Theme\\ui_wos_icon-phys.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-physdmg.blp", "ui\\WOS\\icon-physdmg.blp", "UI\\WOS\\Theme\\ui_wos_icon-physdmg.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-physpen.blp", "ui\\WOS\\icon-physpen.blp", "UI\\WOS\\Theme\\ui_wos_icon-physpen.blp")
+    call WUI_ThemeRule("ui\\wos\\icon-range.blp", "ui\\WOS\\icon-range.blp", "UI\\WOS\\Theme\\ui_wos_icon-range.blp")
+    call WUI_ThemeRule("ui\\wos\\info-panel-hide-off.blp", "ui\\WOS\\info-panel-hide-off.blp", "UI\\WOS\\Theme\\ui_wos_info-panel-hide-off.blp")
+    call WUI_ThemeRule("ui\\wos\\info-panel-hide-on.blp", "ui\\WOS\\info-panel-hide-on.blp", "UI\\WOS\\Theme\\ui_wos_info-panel-hide-on.blp")
+    call WUI_ThemeRule("ui\\wos\\keycap.blp", "ui\\WOS\\keycap.blp", "UI\\WOS\\Theme\\ui_wos_keycap.blp")
+    call WUI_ThemeRule("ui\\wos\\line-h.blp", "ui\\WOS\\line-h.blp", "UI\\WOS\\Theme\\ui_wos_line-h.blp")
+    call WUI_ThemeRule("ui\\wos\\line-v.blp", "ui\\WOS\\line-v.blp", "UI\\WOS\\Theme\\ui_wos_line-v.blp")
+    call WUI_ThemeRule("ui\\wos\\menu-edge-button.blp", "ui\\WOS\\menu-edge-button.blp", "UI\\WOS\\Theme\\ui_wos_menu-edge-button.blp")
+    call WUI_ThemeRule("ui\\wos\\menu-edge.blp", "ui\\WOS\\menu-edge.blp", "UI\\WOS\\Theme\\ui_wos_menu-edge.blp")
+    call WUI_ThemeRule("ui\\wos\\menu-row.blp", "ui\\WOS\\menu-row.blp", "UI\\WOS\\Theme\\ui_wos_menu-row.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-bl.blp", "ui\\WOS\\minimap-frame-bl.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-bl.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-bottom.blp", "ui\\WOS\\minimap-frame-bottom.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-bottom.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-br.blp", "ui\\WOS\\minimap-frame-br.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-br.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-left.blp", "ui\\WOS\\minimap-frame-left.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-left.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-right.blp", "ui\\WOS\\minimap-frame-right.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-right.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-tl.blp", "ui\\WOS\\minimap-frame-tl.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-tl.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-top.blp", "ui\\WOS\\minimap-frame-top.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-top.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-frame-tr.blp", "ui\\WOS\\minimap-frame-tr.blp", "UI\\WOS\\Theme\\ui_wos_minimap-frame-tr.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-hide-off.blp", "ui\\WOS\\minimap-hide-off.blp", "UI\\WOS\\Theme\\ui_wos_minimap-hide-off.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-hide-on.blp", "ui\\WOS\\minimap-hide-on.blp", "UI\\WOS\\Theme\\ui_wos_minimap-hide-on.blp")
+    call WUI_ThemeRule("ui\\wos\\minimap-terrain.blp", "ui\\WOS\\minimap-terrain.blp", "UI\\WOS\\Theme\\ui_wos_minimap-terrain.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-bl.blp", "ui\\WOS\\ornate-bl.blp", "UI\\WOS\\Theme\\ui_wos_ornate-bl.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-bottom.blp", "ui\\WOS\\ornate-bottom.blp", "UI\\WOS\\Theme\\ui_wos_ornate-bottom.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-br.blp", "ui\\WOS\\ornate-br.blp", "UI\\WOS\\Theme\\ui_wos_ornate-br.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-left.blp", "ui\\WOS\\ornate-left.blp", "UI\\WOS\\Theme\\ui_wos_ornate-left.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-right.blp", "ui\\WOS\\ornate-right.blp", "UI\\WOS\\Theme\\ui_wos_ornate-right.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-tl.blp", "ui\\WOS\\ornate-tl.blp", "UI\\WOS\\Theme\\ui_wos_ornate-tl.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-top.blp", "ui\\WOS\\ornate-top.blp", "UI\\WOS\\Theme\\ui_wos_ornate-top.blp")
+    call WUI_ThemeRule("ui\\wos\\ornate-tr.blp", "ui\\WOS\\ornate-tr.blp", "UI\\WOS\\Theme\\ui_wos_ornate-tr.blp")
+    call WUI_ThemeRule("ui\\wos\\panel-soft.blp", "ui\\WOS\\panel-soft.blp", "UI\\WOS\\Theme\\ui_wos_panel-soft.blp")
+    call WUI_ThemeRule("ui\\wos\\panel.blp", "ui\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_panel.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-ban-off.blp", "ui\\WOS\\pick-ban-off.blp", "UI\\WOS\\Theme\\ui_wos_pick-ban-off.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-ban.blp", "ui\\WOS\\pick-ban.blp", "UI\\WOS\\Theme\\ui_wos_pick-ban.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-confirm-off.blp", "ui\\WOS\\pick-confirm-off.blp", "UI\\WOS\\Theme\\ui_wos_pick-confirm-off.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-confirm-wide-off.blp", "ui\\WOS\\pick-confirm-wide-off.blp", "UI\\WOS\\Theme\\ui_wos_pick-confirm-wide-off.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-confirm-wide.blp", "ui\\WOS\\pick-confirm-wide.blp", "UI\\WOS\\Theme\\ui_wos_pick-confirm-wide.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-confirm.blp", "ui\\WOS\\pick-confirm.blp", "UI\\WOS\\Theme\\ui_wos_pick-confirm.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-random-off.blp", "ui\\WOS\\pick-random-off.blp", "UI\\WOS\\Theme\\ui_wos_pick-random-off.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-random-wide-off.blp", "ui\\WOS\\pick-random-wide-off.blp", "UI\\WOS\\Theme\\ui_wos_pick-random-wide-off.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-random-wide.blp", "ui\\WOS\\pick-random-wide.blp", "UI\\WOS\\Theme\\ui_wos_pick-random-wide.blp")
+    call WUI_ThemeRule("ui\\wos\\pick-random.blp", "ui\\WOS\\pick-random.blp", "UI\\WOS\\Theme\\ui_wos_pick-random.blp")
+    call WUI_ThemeRule("ui\\wos\\pressed.blp", "ui\\WOS\\pressed.blp", "UI\\WOS\\Theme\\ui_wos_pressed.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\btnpas.blp", "ui\\WOS\\QuickBuy\\BTNPAS.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_btnpas.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-add-active.blp", "ui\\WOS\\QuickBuy\\qb-add-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-add-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-add-disabled.blp", "ui\\WOS\\QuickBuy\\qb-add-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-add-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-add-hover.blp", "ui\\WOS\\QuickBuy\\qb-add-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-add-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-add-normal.blp", "ui\\WOS\\QuickBuy\\qb-add-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-add-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-bolt.blp", "ui\\WOS\\QuickBuy\\qb-bolt.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-bolt.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-clear-active.blp", "ui\\WOS\\QuickBuy\\qb-clear-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-clear-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-clear-disabled.blp", "ui\\WOS\\QuickBuy\\qb-clear-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-clear-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-clear-hover.blp", "ui\\WOS\\QuickBuy\\qb-clear-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-clear-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-clear-normal.blp", "ui\\WOS\\QuickBuy\\qb-clear-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-clear-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-drag.blp", "ui\\WOS\\QuickBuy\\qb-drag.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-drag.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-drop.blp", "ui\\WOS\\QuickBuy\\qb-drop.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-drop.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-error.blp", "ui\\WOS\\QuickBuy\\qb-error.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-error.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-first.blp", "ui\\WOS\\QuickBuy\\qb-first.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-first.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-gold.blp", "ui\\WOS\\QuickBuy\\qb-gold.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-gold.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-hud-remove-active.blp", "ui\\WOS\\QuickBuy\\qb-hud-remove-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-hud-remove-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-hud-remove-disabled.blp", "ui\\WOS\\QuickBuy\\qb-hud-remove-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-hud-remove-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-hud-remove-hover.blp", "ui\\WOS\\QuickBuy\\qb-hud-remove-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-hud-remove-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-hud-remove-normal.blp", "ui\\WOS\\QuickBuy\\qb-hud-remove-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-hud-remove-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-next-active.blp", "ui\\WOS\\QuickBuy\\qb-next-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-next-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-next-disabled.blp", "ui\\WOS\\QuickBuy\\qb-next-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-next-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-next-hover.blp", "ui\\WOS\\QuickBuy\\qb-next-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-next-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-next-normal.blp", "ui\\WOS\\QuickBuy\\qb-next-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-next-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-prev-active.blp", "ui\\WOS\\QuickBuy\\qb-prev-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-prev-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-prev-disabled.blp", "ui\\WOS\\QuickBuy\\qb-prev-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-prev-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-prev-hover.blp", "ui\\WOS\\QuickBuy\\qb-prev-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-prev-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-prev-normal.blp", "ui\\WOS\\QuickBuy\\qb-prev-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-prev-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-rec-add-active.blp", "ui\\WOS\\QuickBuy\\qb-rec-add-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-rec-add-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-rec-add-disabled.blp", "ui\\WOS\\QuickBuy\\qb-rec-add-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-rec-add-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-rec-add-hover.blp", "ui\\WOS\\QuickBuy\\qb-rec-add-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-rec-add-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-rec-add-normal.blp", "ui\\WOS\\QuickBuy\\qb-rec-add-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-rec-add-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-remove-active.blp", "ui\\WOS\\QuickBuy\\qb-remove-active.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-remove-active.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-remove-disabled.blp", "ui\\WOS\\QuickBuy\\qb-remove-disabled.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-remove-disabled.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-remove-hover.blp", "ui\\WOS\\QuickBuy\\qb-remove-hover.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-remove-hover.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-remove-normal.blp", "ui\\WOS\\QuickBuy\\qb-remove-normal.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-remove-normal.blp")
+    call WUI_ThemeRule("ui\\wos\\quickbuy\\qb-rim.blp", "ui\\WOS\\QuickBuy\\qb-rim.blp", "UI\\WOS\\Theme\\ui_wos_quickbuy_qb-rim.blp")
+    call WUI_ThemeRule("ui\\wos\\selected.blp", "ui\\WOS\\selected.blp", "UI\\WOS\\Theme\\ui_wos_selected.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-catalogue.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_shop-catalogue.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-description.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_shop-description.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-festive.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_shop-festive.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-inventory.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_shop-inventory.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-quickbuy.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_shop-quickbuy.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-recipe.blp", "UI\\WOS\\panel.blp", "UI\\WOS\\Theme\\ui_wos_shop-recipe.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-clean-h.blp", "ui\\WOS\\slider-clean-h.blp", "UI\\WOS\\Theme\\ui_wos_slider-clean-h.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-clean-v.blp", "ui\\WOS\\slider-clean-v.blp", "UI\\WOS\\Theme\\ui_wos_slider-clean-v.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-frost-clean-h.blp", "UI\\WOS\\slider-clean-h.blp", "UI\\WOS\\Theme\\ui_wos_slider-frost-clean-h.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-frost-clean-v.blp", "UI\\WOS\\slider-clean-v.blp", "UI\\WOS\\Theme\\ui_wos_slider-frost-clean-v.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-frost-thumb.blp", "UI\\WOS\\slider-thumb.blp", "UI\\WOS\\Theme\\ui_wos_slider-frost-thumb.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-thumb.blp", "ui\\WOS\\slider-thumb.blp", "UI\\WOS\\Theme\\ui_wos_slider-thumb.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-track-h.blp", "ui\\WOS\\slider-track-h.blp", "UI\\WOS\\Theme\\ui_wos_slider-track-h.blp")
+    call WUI_ThemeRule("ui\\wos\\slider-track.blp", "ui\\WOS\\slider-track.blp", "UI\\WOS\\Theme\\ui_wos_slider-track.blp")
+    call WUI_ThemeRule("ui\\wos\\slot-empty.blp", "ui\\WOS\\slot-empty.blp", "UI\\WOS\\Theme\\ui_wos_slot-empty.blp")
+    // 04.12: tools/build_shop_slot_textures.py
+    call WUI_ThemeRule("ui\\wos\\slot-frame.blp", "UI\\WOS\\slot-frame.blp", "UI\\WOS\\Theme\\ui_wos_slot-frame.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-card.blp", "UI\\WOS\\shop-card.blp", "UI\\WOS\\Theme\\ui_wos_shop-card.blp")
+    call WUI_ThemeRule("ui\\wos\\sell-fill.blp", "UI\\WOS\\sell-fill.blp", "UI\\WOS\\Theme\\ui_wos_sell-fill.blp")
+    call WUI_ThemeRule("ui\\wos\\shop-card-wide.blp", "UI\\WOS\\shop-card-wide.blp", "UI\\WOS\\Theme\\ui_wos_shop-card-wide.blp")
+    call WUI_ThemeRule("ui\\wos\\stat-agi.blp", "ui\\WOS\\stat-agi.blp", "UI\\WOS\\Theme\\ui_wos_stat-agi.blp")
+    call WUI_ThemeRule("ui\\wos\\stat-int.blp", "ui\\WOS\\stat-int.blp", "UI\\WOS\\Theme\\ui_wos_stat-int.blp")
+    call WUI_ThemeRule("ui\\wos\\stat-str.blp", "ui\\WOS\\stat-str.blp", "UI\\WOS\\Theme\\ui_wos_stat-str.blp")
+    call WUI_ThemeRule("ui\\wos\\tab.blp", "ui\\WOS\\tab.blp", "UI\\WOS\\Theme\\ui_wos_tab.blp")
+    call WUI_ThemeRule("ui\\wos\\toggle-off.blp", "ui\\WOS\\toggle-off.blp", "UI\\WOS\\Theme\\ui_wos_toggle-off.blp")
+    call WUI_ThemeRule("ui\\wos\\toggle-on.blp", "ui\\WOS\\toggle-on.blp", "UI\\WOS\\Theme\\ui_wos_toggle-on.blp")
+    call WUI_ThemeRule("ui\\wos\\toolbar-chat.blp", "ui\\WOS\\toolbar-chat.blp", "UI\\WOS\\Theme\\ui_wos_toolbar-chat.blp")
+    call WUI_ThemeRule("ui\\wos\\toolbar-community.blp", "ui\\WOS\\toolbar-community.blp", "UI\\WOS\\Theme\\ui_wos_toolbar-community.blp")
+    call WUI_ThemeRule("ui\\wos\\toolbar-emotes.blp", "ui\\WOS\\toolbar-emotes.blp", "UI\\WOS\\Theme\\ui_wos_toolbar-emotes.blp")
+    call WUI_ThemeRule("ui\\wos\\toolbar-ping-muted.blp", "ui\\WOS\\toolbar-ping-muted.blp", "UI\\WOS\\Theme\\ui_wos_toolbar-ping-muted.blp")
+    call WUI_ThemeRule("ui\\wos\\toolbar-ping.blp", "ui\\WOS\\toolbar-ping.blp", "UI\\WOS\\Theme\\ui_wos_toolbar-ping.blp")
+    call WUI_ThemeRule("ui\\wos\\toolbar-shop.blp", "ui\\WOS\\toolbar-shop.blp", "UI\\WOS\\Theme\\ui_wos_toolbar-shop.blp")
+    call WUI_ThemeRule("ui\\wos\\tooltip-edge.blp", "ui\\WOS\\tooltip-edge.blp", "UI\\WOS\\Theme\\ui_wos_tooltip-edge.blp")
+    call WUI_ThemeRule("ui\\wos\\unchecked.blp", "ui\\WOS\\unchecked.blp", "UI\\WOS\\Theme\\ui_wos_unchecked.blp")
+    call WUI_ThemeRule("ui\\wos\\vote-ff.blp", "ui\\WOS\\vote-ff.blp", "UI\\WOS\\Theme\\ui_wos_vote-ff.blp")
+    call WUI_ThemeRule("ui\\wos\\vote-kick.blp", "ui\\WOS\\vote-kick.blp", "UI\\WOS\\Theme\\ui_wos_vote-kick.blp")
+    call WUI_ThemeRule("ui\\wos\\wheel-base.blp", "ui\\WOS\\wheel-base.blp", "UI\\WOS\\Theme\\ui_wos_wheel-base.blp")
+    call WUI_ThemeRule("ui\\wos\\wheel-ring.blp", "ui\\WOS\\wheel-ring.blp", "UI\\WOS\\Theme\\ui_wos_wheel-ring.blp")
+    call WUI_ThemeRule("ui\\wos\\wos-app-link.blp", "ui\\WOS\\wos-app-link.blp", "UI\\WOS\\Theme\\ui_wos_wos-app-link.blp")
+    call WUI_ThemeRule("wos\\discordicon", "WOS\\DiscordIcon.blp", "UI\\WOS\\Theme\\wos_discordicon.blp")
+    call WUI_ThemeRule("wos\\discordicon.blp", "WOS\\DiscordIcon.blp", "UI\\WOS\\Theme\\wos_discordicon.blp")
+    call WUI_ThemeRule("wos\\discordicon2", "WOS\\DiscordIcon2.blp", "UI\\WOS\\Theme\\wos_discordicon2.blp")
+    call WUI_ThemeRule("wos\\discordicon2.blp", "WOS\\DiscordIcon2.blp", "UI\\WOS\\Theme\\wos_discordicon2.blp")
+    loop
+        exitwhen i >= bj_MAX_PLAYER_SLOTS
+        call BlzTriggerRegisterPlayerKeyEvent(menu, Player(i), OSKEY_F9, 0, true)
+        call BlzTriggerRegisterPlayerKeyEvent(menu, Player(i), OSKEY_F10, 0, true)
+        call BlzTriggerRegisterPlayerKeyEvent(menu, Player(i), OSKEY_F11, 0, true)
+        call BlzTriggerRegisterPlayerKeyEvent(menu, Player(i), OSKEY_F12, 0, true)
+        call BlzTriggerRegisterPlayerKeyEvent(menu, Player(i), OSKEY_ESCAPE, 0, true)
+        set i = i + 1
+    endloop
+    call TriggerAddAction(menu, function WUI_ThemeEscKey)
+    set menu = null
+endfunction
+
+
 
 // Event-only cleanup for a LIVE button: owners must not destroy the triggering
 // button (or its parent) before this call. Never pass cached/deferred handles.
@@ -578,6 +1157,32 @@ function WUI_ReleaseClickFocus takes nothing returns nothing
     endif
     set frame = null
     set ev = null
+endfunction
+
+// Hotkey/settings notice: the Settings window status line while it is open,
+// otherwise the chat. Safe in synced code and inside a GetLocalPlayer block
+// (it only writes per-player paint state and prints to that player).
+function WUI_Notice takes player p, real duration, string message returns nothing
+    local integer pid = GetPlayerId(p)
+    if pid >= 0 and pid < 16 and WUI_SettingsOpen[pid] then
+        set WUI_NoticeText[pid] = message
+        set WUI_NoticeSerial[pid] = WUI_NoticeSerial[pid] + 1
+    else
+        call DisplayTimedTextToPlayer(p, 0, 0, duration, message)
+    endif
+endfunction
+
+// Synced: close the Settings window of p (window part 15 hides at once for p,
+// SettingsMenuUI follows the flag on its next tick).
+function WUI_CloseSettingsFor takes player p returns nothing
+    local integer pid = GetPlayerId(p)
+    if pid < 0 or pid >= 16 or not WUI_SettingsOpen[pid] then
+        return
+    endif
+    set WUI_SettingsOpen[pid] = false
+    if GetLocalPlayer() == p and WUI_WindowPart[15] != null then
+        call BlzFrameSetVisible(WUI_WindowPart[15], false)
+    endif
 endfunction
 
 // FIX12: only the LIVE interactive frame which delivered a real click.
@@ -652,8 +1257,167 @@ function WUI_ScreenRight takes nothing returns real
     return 0.400 + 0.300 * aspect
 endfunction
 
+// Framing uses the actual client width, including the widescreen gutters.
+private function WUI_AreaWipeRect takes framehandle frame, real left, real right returns nothing
+    call BlzFrameSetAbsPoint(frame, FRAMEPOINT_BOTTOMLEFT, left, 0.0)
+    call BlzFrameSetAbsPoint(frame, FRAMEPOINT_TOPRIGHT, right, 0.600)
+endfunction
+
+private function WUI_AreaWipeEase takes real value returns real
+    set value = RMaxBJ(0.0, RMinBJ(1.0, value))
+    return value * value * (3.0 - 2.0 * value)
+endfunction
+
+private function WUI_PaintAreaWipe takes real time returns nothing
+    local real screenRight = WUI_ScreenRight()
+    local real screenLeft = 0.800 - screenRight
+    local real left = screenLeft
+    local real right = screenRight
+    local real reveal = WUI_AreaWipeEase((time - WUI_AreaWipeOut) / (1.0 - WUI_AreaWipeOut))
+    local real cover = WUI_AreaWipeEase(time / WUI_AreaWipeIn)
+    local real logoAlpha = WUI_AreaWipeEase((time - 0.06) / 0.14) * (1.0 - reveal)
+    local real rimX
+    if WUI_AreaWipeReduced then
+        call WUI_AreaWipeRect(WUI_AreaWipeVeil, screenLeft, screenRight)
+        call BlzFrameSetAlpha(WUI_AreaWipeVeil, R2I(255.0 * cover * (1.0 - reveal)))
+        call BlzFrameSetAbsPoint(WUI_AreaWipeLogo, FRAMEPOINT_CENTER, 0.400, 0.310)
+        call BlzFrameSetVisible(WUI_AreaWipeRim, false)
+    else
+        set left = screenLeft + (screenRight - screenLeft) * reveal
+        set right = screenLeft + (screenRight - screenLeft) * cover
+        call WUI_AreaWipeRect(WUI_AreaWipeVeil, left, RMaxBJ(left + 0.0001, right))
+        call BlzFrameSetAlpha(WUI_AreaWipeVeil, 255)
+        set rimX = right
+        if time >= WUI_AreaWipeOut then
+            set rimX = left
+        endif
+        call WUI_AreaWipeRect(WUI_AreaWipeRim, RMaxBJ(screenLeft, rimX - 0.018), RMinBJ(screenRight + 0.0001, rimX + 0.018))
+        call BlzFrameSetAlpha(WUI_AreaWipeRim, R2I(255.0 * (1.0 - reveal)))
+        call BlzFrameSetVisible(WUI_AreaWipeRim, true)
+        call BlzFrameSetAbsPoint(WUI_AreaWipeLogo, FRAMEPOINT_CENTER, 0.400 + 0.300 * reveal, 0.310)
+    endif
+    call BlzFrameSetAlpha(WUI_AreaWipeLogo, R2I(255.0 * logoAlpha))
+endfunction
+
+function WUI_CancelAreaWipe takes integer pid returns nothing
+    set WUI_AreaWipeAge[pid] = 0
+    if GetLocalPlayer() == Player(pid) and WUI_AreaWipeVeil != null then
+        call BlzFrameSetVisible(WUI_AreaWipeVeil, false)
+        call BlzFrameSetVisible(WUI_AreaWipeRim, false)
+        call BlzFrameSetVisible(WUI_AreaWipeLogo, false)
+    endif
+endfunction
+
+private function WUI_TickAreaWipe takes nothing returns nothing
+    local integer pid = 0
+    local integer step
+    local boolean running = false
+    loop
+        exitwhen pid >= 10
+        set step = WUI_AreaWipeAge[pid]
+        if step >= WUI_AreaWipeTicks then
+            call WUI_CancelAreaWipe(pid)
+        elseif step > 0 then
+            set running = true
+            set WUI_AreaWipeAge[pid] = step + 1
+            if GetLocalPlayer() == Player(pid) then
+                call WUI_PaintAreaWipe(I2R(step) / I2R(WUI_AreaWipeTicks))
+            endif
+        endif
+        set pid = pid + 1
+    endloop
+    if not running then
+        call PauseTimer(WUI_AreaWipeTimer)
+        set WUI_AreaWipeRunning = false
+    endif
+endfunction
+
+function WUI_PlayAreaWipe takes integer pid returns boolean
+    if WUI_AreaWipeVeil == null then
+        return false
+    endif
+    if WUI_AreaWipeAge[pid] == 0 then
+        set WUI_AreaWipeAge[pid] = 1
+        if GetLocalPlayer() == Player(pid) then
+            call WUI_PaintAreaWipe(0.0)
+            call BlzFrameSetVisible(WUI_AreaWipeVeil, true)
+            call BlzFrameSetVisible(WUI_AreaWipeLogo, true)
+        endif
+    else
+        // Quick round resets reuse the existing cover and extend its hold.
+        set WUI_AreaWipeAge[pid] = 1 + R2I(WUI_AreaWipeIn * I2R(WUI_AreaWipeTicks) + 0.5)
+    endif
+    if not WUI_AreaWipeRunning then
+        set WUI_AreaWipeRunning = true
+        call TimerStart(WUI_AreaWipeTimer, WUI_AreaWipeStep, true, function WUI_TickAreaWipe)
+    endif
+    return true
+endfunction
+
+private function WUI_AreaWipeMotionCommand takes nothing returns nothing
+    if GetTriggerPlayer() == GetLocalPlayer() then
+        set WUI_AreaWipeReduced = not WUI_AreaWipeReduced
+        if WUI_AreaWipeReduced then
+            call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 3.0, "Area transitions: fade.")
+        else
+            call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 3.0, "Area transitions: sweep.")
+        endif
+    endif
+endfunction
+
+private function WUI_NewAreaWipeLayer takes string name, string texture, integer level returns framehandle
+    local framehandle frame = BlzCreateFrameByType("BACKDROP", name, WUI_Root, "", 0)
+    call WUI_ThemeTexture(frame, texture, 0, true)
+    call BlzFrameSetLevel(frame, level)
+    call BlzFrameSetEnable(frame, false)
+    call BlzFrameSetVisible(frame, false)
+    return frame
+endfunction
+
+private function WUI_CreateAreaWipe takes nothing returns nothing
+    local trigger motion = CreateTrigger()
+    local integer pid = 0
+    set WUI_AreaWipeVeil = WUI_NewAreaWipeLayer("WOSAreaWipeVeil", "UI\\WOS\\arena-wipe-veil.blp", 130)
+    set WUI_AreaWipeRim = WUI_NewAreaWipeLayer("WOSAreaWipeRim", "UI\\WOS\\arena-wipe-rim.blp", 131)
+    set WUI_AreaWipeLogo = WUI_NewAreaWipeLayer("WOSAreaWipeLogo", "UI\\WOS\\arena-wipe-logo.blp", 132)
+    call BlzFrameSetSize(WUI_AreaWipeLogo, 0.338, 0.169)
+    loop
+        exitwhen pid >= bj_MAX_PLAYER_SLOTS
+        call TriggerRegisterPlayerChatEvent(motion, Player(pid), "-uimotion", true)
+        set pid = pid + 1
+    endloop
+    call TriggerAddAction(motion, function WUI_AreaWipeMotionCommand)
+    set motion = null
+endfunction
+
+// 03.12: index 0 was the Menu button; Stats / History / WOS App / Music (1..4)
+// now share the whole 0.180 top-right panel (0.045 per slot).
 function WUI_TopActionX takes integer index returns real
+    if WUI_MENU_ROW then
+        return WUI_ScreenRight() - 0.180 + 0.0225 + I2R(index - 1) * 0.045
+    endif
     return WUI_ScreenRight() - 0.162 + I2R(index) * 0.036
+endfunction
+
+// 03.12: small gold caption under a toolbar icon (Share / Kick / FF). A child of
+// the icon button, so it shows and hides with it; passive (no mouse capture).
+function WUI_IconCaption takes framehandle owner, string caption returns framehandle
+    local framehandle text = BlzCreateFrameByType("TEXT", "WOSIconCaption", owner, "", 0)
+    call BlzFrameSetScale(text, 0.62)
+    call BlzFrameSetPoint(text, FRAMEPOINT_TOP, owner, FRAMEPOINT_BOTTOM, 0.00, 0.00)
+    call BlzFrameSetSize(text, 0.026 / 0.62, 0.009 / 0.62)
+    call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
+    call WUI_ThemeText(text, WUI_GOLD + caption + "|r")
+    call BlzFrameSetEnable(text, false)
+    return text
+endfunction
+
+// Offset from the right screen edge for WUI_PlaceRight (same slot as WUI_TopActionX).
+function WUI_TopActionOffset takes integer index returns real
+    if WUI_MENU_ROW then
+        return 0.180 - 0.0225 - I2R(index - 1) * 0.045
+    endif
+    return 0.162 - I2R(index) * 0.036
 endfunction
 
 function WUI_Place takes framehandle frame, real x, real y, real width, real height returns nothing
@@ -688,10 +1452,10 @@ endfunction
 function WUI_SetToggleState takes framehandle control, boolean on returns nothing
     local integer key = GetHandleId(control)
     if on then
-        call BlzFrameSetTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_SELECTED, 0, true)
+        call WUI_ThemeTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_SELECTED, 0, true)
         call BlzFrameSetAlpha(LoadFrameHandle(WUI_ButtonStyle, key, 1), 255)
     else
-        call BlzFrameSetTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_NORMAL, 0, true)
+        call WUI_ThemeTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_NORMAL, 0, true)
         call BlzFrameSetAlpha(LoadFrameHandle(WUI_ButtonStyle, key, 1), 140)
     endif
 endfunction
@@ -699,7 +1463,7 @@ endfunction
 function WUI_SetToggleGlyph takes framehandle control, string glyph returns nothing
     local framehandle icon = LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 1)
     if icon != null then
-        call BlzFrameSetTexture(icon, glyph, 0, true)
+        call WUI_ThemeTexture(icon, glyph, 0, true)
     endif
     set icon = null
 endfunction
@@ -845,6 +1609,41 @@ private function WUI_OnPanelToggle takes nothing returns nothing
     // All clients apply their own presentation; no listener execution here.
     call WUI_ApplyPanelPreferences()
     call WUI_ResetClickedButtonFocus()
+endfunction
+
+// Synced (Hotkeys menu): 0 minimap hidden, 1 info panel hidden, 2 Common Info
+// hidden, 3 classic dots instead of hero portraits on the minimap.
+function WUI_SetPanelPref takes integer pid, integer kind, boolean on returns nothing
+    if kind == 0 then
+        set WUI_MinimapHiddenOf[pid] = on
+        set WUI_MinimapTouched[pid] = true
+    elseif kind == 1 then
+        set WUI_InfoHiddenOf[pid] = on
+        set WUI_InfoTouched[pid] = true
+    elseif kind == 2 then
+        set WUI_HeroGuideHiddenOf[pid] = on
+    elseif kind == 3 then
+        set WUI_MiniDotsOf[pid] = on
+        set WUI_MiniDotsTouched[pid] = true
+    elseif kind == 4 then
+        // 05.12 v5: stock pause view (Settings switch / hotkey).
+        set WUI_StockPauseOf[pid] = on
+        set WUI_StockPauseTouched[pid] = true
+    endif
+    call WUI_ApplyPanelPreferences()
+endfunction
+
+// 05.12 v5: Pause View hotkey (synced key event).
+private function WUI_OnPauseViewKey takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer pid = GetPlayerId(p)
+    call WUI_SetPanelPref(pid, 4, not WUI_StockPauseOf[pid])
+    if WUI_StockPauseOf[pid] then
+        call WUI_Notice(p, 2.00, WUI_GOLD + "Stock pause view: ON|r")
+    else
+        call WUI_Notice(p, 2.00, WUI_GOLD + "Stock pause view: OFF|r")
+    endif
+    set p = null
 endfunction
 
 function WUI_SettingsUIRecord takes integer pid returns string
@@ -1025,6 +1824,12 @@ private function WUI_LayoutPersistentMenu takes boolean expanded returns nothing
     if WUI_Menu == null then
         return
     endif
+    // 03.12: the top-right Menu button is hidden; Menu / Allies / Log live in
+    // the top-left row (WUI_LayoutMenuRow). Old layout below for WUI_MENU_ROW = false.
+    if WUI_MENU_ROW then
+        call BlzFrameSetVisible(WUI_Menu, false)
+        return
+    endif
     set WUI_MenuHovered = false
     call BlzFrameSetVisible(WUI_Menu, true)
     call BlzFrameClearAllPoints(WUI_MenuLabel)
@@ -1036,16 +1841,16 @@ private function WUI_LayoutPersistentMenu takes boolean expanded returns nothing
     call BlzFrameSetVisible(WUI_MenuActive, expanded and WUI_MenuOpen)
     call SaveBoolean(WUI_ButtonStyle, GetHandleId(WUI_Menu), 2, not expanded)
     if expanded then
-        call BlzFrameSetText(WUI_MenuLabel, WUI_GOLD + "Menu|r")
+        call WUI_ThemeText(WUI_MenuLabel, WUI_GOLD + "Menu|r")
         call BlzFrameSetScale(WUI_MenuLabel, 0.62)
         call WUI_PlaceRight(WUI_Menu, 0.162, 0.579, 0.035, 0.042)
         call BlzFrameSetPoint(WUI_MenuLabel, FRAMEPOINT_CENTER, WUI_Menu, FRAMEPOINT_CENTER, 0.00, -0.0135 / 0.62)
     else
         // Identical text-button style and selected fill to active Hide UI.
-        call BlzFrameSetText(WUI_MenuLabel, WUI_TEXT + "Menu|r")
+        call WUI_ThemeText(WUI_MenuLabel, WUI_TEXT + "Menu|r")
         call BlzFrameSetScale(WUI_MenuLabel, WUI_TOP_ROW_TEXT)
         call BlzFrameSetAllPoints(WUI_MenuLabel, WUI_Menu)
-        call BlzFrameSetTexture(WUI_MenuBack, WUI_FILL_SELECTED, 0, true)
+        call WUI_ThemeTexture(WUI_MenuBack, WUI_FILL_SELECTED, 0, true)
         // Menu, then Hide UI, in the folded top-right row.
         call WUI_PlaceRight(WUI_Menu, 0.094, 0.586, 0.056, 0.015)
     endif
@@ -1114,6 +1919,164 @@ private function WUI_LayoutMenuDrop takes nothing returns nothing
     endif
 endfunction
 
+// 03.12: Menu / Allies / Log row geometry. Wide screens: the toolbar row from
+// the left screen edge to the gold coin; 4:3 / 5:4: a 0.190 row under it.
+private function WUI_MenuRowGeometry takes nothing returns nothing
+    local real left = 0.802 - WUI_ScreenRight()
+    local real room = WUI_MENU_ROW_COIN_LEFT - left
+    local real total = 0.190
+    set WUI_MenuRowLeft = left
+    if room >= 0.100 then
+        set total = RMinBJ(room, 0.190)
+        set WUI_MenuRowCenterY = 0.5854
+    else
+        // Below the Share / Kick / FF captions.
+        set WUI_MenuRowCenterY = WUI_MENU_ROW_TOOLBAR_BOTTOM - 0.0201
+    endif
+    set WUI_MenuRowBottomY = WUI_MenuRowCenterY - WUI_MenuRowHeight * 0.5 - 0.0015
+    set WUI_MenuRowItemW = (total - 0.004) / 3.0
+endfunction
+
+private function WUI_MenuRowX takes integer i returns real
+    return WUI_MenuRowLeft + WUI_MenuRowItemW * (0.5 + I2R(i)) + 0.002 * I2R(i)
+endfunction
+
+// Top of the free area under the Menu row: the DAMAGE STATS toggle starts there.
+function WUI_MenuRowBottom takes nothing returns real
+    if not WUI_MENU_ROW then
+        return 0.598
+    endif
+    call WUI_MenuRowGeometry()
+    return WUI_MenuRowBottomY
+endfunction
+
+// Width the DAMAGE STATS toggle may use under the row (no wider than the row
+// on wide screens, so it stays clear of the Share / Kick / FF captions).
+function WUI_MenuRowWidth takes nothing returns real
+    if not WUI_MENU_ROW then
+        return 0.190
+    endif
+    call WUI_MenuRowGeometry()
+    return WUI_MenuRowItemW * 3.0 + 0.004
+endfunction
+
+private function WUI_MenuRowCaption takes integer i, boolean enabled returns string
+    local string name = "Menu"
+    local string key = "F10"
+    local string color = "|cfff2f5fa"
+    local string keyColor = "|cffe8bd71"
+    if i == 1 then
+        set name = "Allies"
+        set key = "F11"
+    elseif i == 2 then
+        set name = "Log"
+        set key = "F12"
+    endif
+    if not enabled then
+        set color = "|cff6a6e76"
+        set keyColor = "|cffa1947d"
+    endif
+    return color + name + "|r " + keyColor + key + "|r"
+endfunction
+
+private function WUI_MenuRowClick takes nothing returns nothing
+    local integer i = 0
+    if GetLocalPlayer() == GetTriggerPlayer() then
+        loop
+            exitwhen i >= 3
+            if BlzGetTriggerFrame() == WUI_MenuRowButton[i] and WUI_System[i] != null and BlzFrameGetEnable(WUI_System[i]) then
+                call BlzFrameClick(WUI_System[i])
+                exitwhen true
+            endif
+            set i = i + 1
+        endloop
+    endif
+    call WUI_ThemeEscKey()
+    call WUI_ResetClickedButtonFocus()
+endfunction
+
+// The custom hit area covers the whole skin. Stock buttons stay offscreen.
+private function WUI_LayoutMenuRow takes nothing returns nothing
+    local integer i = 0
+    if not WUI_MENU_ROW then
+        return
+    endif
+    call WUI_MenuRowGeometry()
+    loop
+        exitwhen i >= 3
+        call WUI_Place(WUI_MenuRowButton[i], WUI_MenuRowX(i), WUI_MenuRowCenterY, WUI_MenuRowItemW, WUI_MenuRowHeight)
+        if WUI_MenuRowItemW >= 0.048 then
+            call BlzFrameSetScale(WUI_MenuRowText[i], 0.88)
+        else
+            call BlzFrameSetScale(WUI_MenuRowText[i], RMinBJ(0.78, 16.5 * WUI_MenuRowItemW))
+        endif
+        // Captions depend on the slot width: repaint on the next refresh.
+        set WUI_MenuRowState[i] = -1
+        set i = i + 1
+    endloop
+endfunction
+
+// Local (0.10 s dock tick): keep the stock buttons shown (pick hides origin
+// frames) and mirror their enabled state + a local mouse hover on the skins.
+private function WUI_RefreshMenuRow takes nothing returns nothing
+    local integer i = 0
+    local integer state
+    local real mx
+    local real my
+    if not WUI_MENU_ROW or WUI_MenuRowSkin[0] == null then
+        return
+    endif
+    if WUI_SystemBar != null and not BlzFrameIsVisible(WUI_SystemBar) then
+        call BlzFrameSetVisible(WUI_SystemBar, true)
+    endif
+    set mx = BlzPixelToFrameX(BlzGetMouseScreenPosX())
+    set my = BlzPixelToFrameY(BlzGetMouseScreenPosY())
+    loop
+        exitwhen i >= 3
+        if WUI_System[i] != null then
+            if not BlzFrameIsVisible(WUI_System[i]) then
+                call BlzFrameSetVisible(WUI_System[i], true)
+            endif
+            // Stock caption ("Log (F12)") is wider than the slot and showed
+            // around the skin: the skin draws its own caption.
+            if BlzFrameGetText(WUI_System[i]) != "" then
+                call WUI_ThemeText(WUI_System[i], "")
+            endif
+            if not BlzFrameGetEnable(WUI_System[i]) then
+                set state = 2
+            elseif RAbsBJ(mx - WUI_MenuRowX(i)) <= WUI_MenuRowItemW * 0.5 and RAbsBJ(my - WUI_MenuRowCenterY) <= WUI_MenuRowHeight * 0.5 then
+                set state = 1
+            else
+                set state = 0
+            endif
+            if state != WUI_MenuRowState[i] then
+                set WUI_MenuRowState[i] = state
+                call BlzFrameSetEnable(WUI_MenuRowButton[i], state != 2)
+                if state == 2 then
+                    call WUI_ThemeTexture(WUI_MenuRowSkin[i], "UI\\WOS\\fill-disabled.blp", 0, true)
+                elseif state == 1 then
+                    call WUI_ThemeTexture(WUI_MenuRowSkin[i], "UI\\WOS\\fill-hover-blue.blp", 0, true)
+                else
+                    call WUI_ThemeTexture(WUI_MenuRowSkin[i], WUI_FILL_NORMAL, 0, true)
+                endif
+                call WUI_ThemeText(WUI_MenuRowText[i], WUI_MenuRowCaption(i, state != 2))
+            endif
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
+// Startup only: the 0.10 dock tick begins after every OnReady owner ran
+// (seconds). Until then the game could re-show the stock captions around the
+// skins; this one-off timer keeps the row clean and removes itself.
+private function WUI_MenuRowStartupTick takes nothing returns nothing
+    call WUI_RefreshMenuRow()
+    if WUI_ReadyDrainDone then
+        call PauseTimer(GetExpiredTimer())
+        call DestroyTimer(GetExpiredTimer())
+    endif
+endfunction
+
 function WUI_MenuDropBottom takes nothing returns real
     if WUI_MenuOpen then
         return WUI_MenuRowY(2) - 0.0145
@@ -1128,7 +2091,7 @@ function WUI_LayoutRightColumn takes nothing returns nothing
     local real y = top
     local real leftY = top
     local real need
-    local real infoHeight = WUI_INFO_HEIGHT
+    local real infoHeight = WUI_INFO_PAGE_HEIGHT
     local real px
     local real py
     local integer i = 1
@@ -1137,25 +2100,22 @@ function WUI_LayoutRightColumn takes nothing returns nothing
     // The TEST COMMANDS panel keeps its own fixed geometry.
     if WUI_TestToggle != null then
         call WUI_Place(WUI_TestToggle, x, y - 0.009, 0.180, 0.018)
-        call WUI_Place(WUI_TestPanel, x, y - 0.018 - (WUI_INFO_HEIGHT - 0.018) * 0.5, 0.180, WUI_INFO_HEIGHT - 0.018)
-        call WUI_Place(WUI_TestText, x - 0.005, y - 0.018 - (WUI_INFO_HEIGHT - 0.018) * 0.5 + 0.009, 0.156, WUI_INFO_HEIGHT - 0.055)
+        call WUI_Place(WUI_TestPanel, x, y - 0.018 - (WUI_TEST_HEIGHT - 0.018) * 0.5, 0.180, WUI_TEST_HEIGHT - 0.018)
+        call WUI_Place(WUI_TestText, x - 0.005, y - 0.018 - (WUI_TEST_HEIGHT - 0.018) * 0.5 + 0.009, 0.156, WUI_TEST_HEIGHT - 0.055)
         if WUI_TestSlider != null then
-            call WUI_Place(WUI_TestSlider, x + 0.081, y - 0.018 - (WUI_INFO_HEIGHT - 0.018) * 0.5 + 0.009, 0.008, WUI_INFO_HEIGHT - 0.065)
+            call WUI_Place(WUI_TestSlider, x + 0.081, y - 0.018 - (WUI_TEST_HEIGHT - 0.018) * 0.5 + 0.009, 0.008, WUI_TEST_HEIGHT - 0.065)
         endif
-        call WUI_Place(WUI_TestPageLabel, x, y - WUI_INFO_HEIGHT + 0.0115, 0.140 / 0.64, 0.012 / 0.64)
-        call WUI_Place(WUI_TestPrevious, x - 0.080, y - WUI_INFO_HEIGHT + 0.0115, 0.014, 0.014)
-        call WUI_Place(WUI_TestNext, x + 0.080, y - WUI_INFO_HEIGHT + 0.0115, 0.014, 0.014)
+        call WUI_Place(WUI_TestPageLabel, x, y - WUI_TEST_HEIGHT + 0.0115, 0.140 / 0.64, 0.012 / 0.64)
+        call WUI_Place(WUI_TestPrevious, x - 0.080, y - WUI_TEST_HEIGHT + 0.0115, 0.014, 0.014)
+        call WUI_Place(WUI_TestNext, x + 0.080, y - WUI_TEST_HEIGHT + 0.0115, 0.014, 0.014)
         if testShown then
             set y = y - 0.018
             if testOpen then
-                set y = y - (WUI_INFO_HEIGHT - 0.018)
+                set y = y - (WUI_TEST_HEIGHT - 0.018)
             endif
         endif
     endif
     if WUI_InfoPanel != null then
-        if WUI_InfoPage < 2 then
-            set infoHeight = WUI_INFO_ELEMENT_HEIGHT
-        endif
         // The larger help text sits beside open test commands to stay above the HUD.
         if testOpen then
             call WUI_Place(WUI_InfoPanel, leftX - (WUI_INFO_WIDTH - 0.180) * 0.5, leftY - infoHeight * 0.5, WUI_INFO_WIDTH, infoHeight)
@@ -1213,7 +2173,10 @@ function WUI_ShowTopControls takes boolean visible returns nothing
             if WUI_MenuSkin[i] != null then
                 call BlzFrameSetVisible(WUI_MenuSkin[i], false)
             endif
-            call BlzFrameSetVisible(WUI_System[i], false)
+            // The permanent Menu row stays usable with the top UI folded.
+            if not WUI_MENU_ROW then
+                call BlzFrameSetVisible(WUI_System[i], false)
+            endif
             set i = i + 1
         endloop
         if WUI_MenuDrop != null then
@@ -1261,7 +2224,7 @@ endfunction
 // Vertex alpha on a BACKDROP is ignored by some Warcraft builds.
 function WUI_Passive takes string name, framehandle parent returns framehandle
     local framehandle container = BlzCreateFrameByType("BACKDROP", name, parent, "", 0)
-    call BlzFrameSetTexture(container, WUI_EMPTY_TEXTURE, 0, true)
+    call WUI_ThemeTexture(container, WUI_EMPTY_TEXTURE, 0, true)
     return container
 endfunction
 
@@ -1449,7 +2412,7 @@ endfunction
 function WUI_Panel takes string name, framehandle parent, real width, real height returns framehandle
     local framehandle panel = BlzCreateFrameByType("BACKDROP", name, parent, "", 0)
     call BlzFrameSetSize(panel, width, height)
-    call BlzFrameSetTexture(panel, WUI_PANEL_TEXTURE, 0, true)
+    call WUI_ThemeTexture(panel, WUI_PANEL_TEXTURE, 0, true)
     return panel
 endfunction
 
@@ -1458,7 +2421,7 @@ endfunction
 function WUI_CreateFill takes string name, framehandle parent, real width, real height, real maximum, string texture returns framehandle
     local framehandle fill = BlzCreateFrameByType("BACKDROP", name, parent, "", 0)
     local integer key = GetHandleId(fill)
-    call BlzFrameSetTexture(fill, texture, 0, true)
+    call WUI_ThemeTexture(fill, texture, 0, true)
     call BlzFrameSetSize(fill, width, height)
     call BlzFrameSetEnable(fill, false)
     call SaveReal(WUI_Fills, key, 0, maximum)
@@ -1473,14 +2436,14 @@ function WUI_Border takes string name, framehandle owner returns framehandle
     call BlzFrameSetAllPoints(edge, owner)
     // Checkpoint 25: the 1px border texture stretched over big windows became
     // a blurry yellow band; windows keep only their fill + ornate rails.
-    call BlzFrameSetTexture(edge, WUI_EMPTY_TEXTURE, 0, true)
+    call WUI_ThemeTexture(edge, WUI_EMPTY_TEXTURE, 0, true)
     call BlzFrameSetEnable(edge, false)
     return edge
 endfunction
 
 private function WUI_Piece takes string name, framehandle parent, string texture returns framehandle
     local framehandle piece = BlzCreateFrameByType("BACKDROP", name, parent, "", 0)
-    call BlzFrameSetTexture(piece, texture, 0, true)
+    call WUI_ThemeTexture(piece, texture, 0, true)
     call BlzFrameSetEnable(piece, false)
     return piece
 endfunction
@@ -1596,7 +2559,7 @@ endfunction
 function WUI_IconFrame takes framehandle owner, string texture returns framehandle
     local framehandle edge = BlzCreateFrameByType("BACKDROP", "WOSIconFrame", owner, "", 0)
     call BlzFrameSetAllPoints(edge, owner)
-    call BlzFrameSetTexture(edge, texture, 0, true)
+    call WUI_ThemeTexture(edge, texture, 0, true)
     call BlzFrameSetEnable(edge, false)
     return edge
 endfunction
@@ -1617,7 +2580,7 @@ endfunction
 function WUI_Window takes string name, framehandle parent, integer layer, integer context returns framehandle
     local framehandle panel = BlzCreateFrameByType("BACKDROP", name, parent, "", context)
     local framehandle edge = WUI_Border(name + "Edge", panel)
-    call BlzFrameSetTexture(panel, WUI_PANEL_TEXTURE, 0, true)
+    call WUI_ThemeTexture(panel, WUI_PANEL_TEXTURE, 0, true)
     call BlzFrameSetLevel(panel, layer)
     set edge = null
     return panel
@@ -1633,9 +2596,9 @@ function WUI_GlassWindow takes string name, framehandle parent, integer layer, i
     local framehandle panel = BlzCreateFrameByType("BACKDROP", name, parent, "", context)
     local framehandle fill = BlzCreateFrameByType("BACKDROP", name + "Glass", panel, "", context)
     local framehandle edge
-    call BlzFrameSetTexture(panel, "UI\\WOS\\empty.tga", 0, true)
+    call WUI_ThemeTexture(panel, "UI\\WOS\\empty.tga", 0, true)
     call BlzFrameSetAllPoints(fill, panel)
-    call BlzFrameSetTexture(fill, WUI_PANEL_TEXTURE, 0, true)
+    call WUI_ThemeTexture(fill, WUI_PANEL_TEXTURE, 0, true)
     call BlzFrameSetAlpha(fill, WUI_GLASS_ALPHA)
     call BlzFrameSetEnable(fill, false)
     set edge = WUI_Border(name + "Edge", panel)
@@ -1665,11 +2628,11 @@ function WUI_HeroMeter takes framehandle panel, framehandle back, framehandle ba
         set edge = WUI_GoldFrame("WOSHeroMeterEdge", panel, 0.0032, 0.0070)
         set edge = null
     endif
-    call BlzFrameSetTexture(back, "UI\\WOS\\bar-back.blp", 0, true)
+    call WUI_ThemeTexture(back, "UI\\WOS\\bar-back.blp", 0, true)
     call WUI_Pin(back, panel, 0.012, -0.004, 0.104, 0.007)
     call BlzFrameSetScale(bar, 1.00)
     // Checkpoint 24: purple fill (meter.tga is a thin rail and looked empty).
-    call BlzFrameSetTexture(bar, "UI\\WOS\\meter-fill.blp", 0, true)
+    call WUI_ThemeTexture(bar, "UI\\WOS\\meter-fill.blp", 0, true)
     call BlzFrameSetLevel(back, 1)
     call BlzFrameSetLevel(bar, 2)
     call BlzFrameSetLevel(title, 3)
@@ -1681,7 +2644,7 @@ function WUI_HeroMeter takes framehandle panel, framehandle back, framehandle ba
         call WUI_Pin(bar, panel, 0.012, -0.004, 0.104, 0.007)
         if not HaveSavedHandle(WUI_BarInfo, GetHandleId(bar), 2) then
             set edge = BlzCreateFrameByType("BACKDROP", "WOSMeterFill", panel, "", 0)
-            call BlzFrameSetTexture(edge, "UI\\WOS\\meter-fill.blp", 0, true)
+            call WUI_ThemeTexture(edge, "UI\\WOS\\meter-fill.blp", 0, true)
             call BlzFrameSetPoint(edge, FRAMEPOINT_LEFT, panel, FRAMEPOINT_CENTER, -0.040, -0.004)
             call BlzFrameSetEnable(edge, false)
             call BlzFrameSetLevel(edge, 2)
@@ -1839,7 +2802,7 @@ endfunction
 function WUI_SimpleBorder takes framehandle owner returns nothing
     local framehandle edge = BlzCreateFrameByType("SIMPLESTATUSBAR", "WOSBuffBorder", owner, "", 0)
     call BlzFrameSetAllPoints(edge, owner)
-    call BlzFrameSetTexture(edge, WUI_BORDER_TEXTURE, 0, true)
+    call WUI_ThemeTexture(edge, WUI_BORDER_TEXTURE, 0, true)
     call WUI_FrameSetMinMaxValue(edge, 0.00, 100.00)
     call WUI_FrameSetValue(edge, 100.00)
     call BlzFrameSetEnable(edge, false)
@@ -1930,7 +2893,7 @@ private function WUI_RenderHeroProgress takes unit hero, integer abilityId, stri
         set WUI_ProgressBar[index] = BlzCreateFrameByType("STATUSBAR", "WOSProgressBar", WUI_ProgressPanel[index], "", 0)
         set icon = BlzCreateFrameByType("BACKDROP", "WOSProgressIcon", WUI_ProgressPanel[index], "", 0)
         set WUI_ProgressIcon[index] = icon
-        call BlzFrameSetTexture(icon, BlzGetAbilityIcon(abilityId), 0, true)
+        call WUI_ThemeTexture(icon, BlzGetAbilityIcon(abilityId), 0, true)
         set caption = BlzCreateFrameByType("TEXT", "WOSProgressCaption", WUI_ProgressPanel[index], "", 0)
         set WUI_ProgressCaption[index] = caption
         set WUI_ProgressPublic[index] = publicMeter
@@ -1971,7 +2934,7 @@ private function WUI_RenderHeroProgress takes unit hero, integer abilityId, stri
                     // A new phase shows its own label at once.
                     set WUI_ProgressNextText[index] = 0.00
                     set WUI_ProgressTitle[index] = WUI_StripLevel(title)
-                    call BlzFrameSetText(WUI_ProgressCaption[index], "|cffffd36b" + WUI_ProgressTitle[index] + "|r")
+                    call WUI_ThemeText(WUI_ProgressCaption[index], "|cffffd36b" + WUI_ProgressTitle[index] + "|r")
                     set captionScale = RMinBJ(0.70, 20.00 / I2R(IMaxBJ(1, StringLength(WUI_ProgressTitle[index]))))
                     call SaveReal(WUI_MeterEdges, GetHandleId(WUI_ProgressPanel[index]), 6, captionScale)
                     call BlzFrameSetScale(WUI_ProgressCaption[index], captionScale)
@@ -1999,17 +2962,17 @@ private function WUI_RenderHeroProgress takes unit hero, integer abilityId, stri
                         set WUI_ProgressNextText[index] = TimerGetElapsed(WUI_InputClock) + 0.10
                         set WUI_ProgressTextKey[index] = -1
                         set WUI_ProgressLastText[index] = valueText
-                        call BlzFrameSetText(WUI_ProgressValue[index], "|cffffff00" + valueText + "|r")
+                        call WUI_ThemeText(WUI_ProgressValue[index], "|cfff4f8fc" + valueText + "|r")
                     endif
                 elseif seconds then
                     // 0.2 s text steps: five text writes per second at most.
                     if WUI_ProgressTextKey[index] != R2I(remaining * 5.0 + 0.5) then
                         set WUI_ProgressTextKey[index] = R2I(remaining * 5.0 + 0.5)
-                        call BlzFrameSetText(WUI_ProgressValue[index], "|cffffff00" + R2SW(I2R(WUI_ProgressTextKey[index]) / 5.0, 0, 1) + "s|r")
+                        call WUI_ThemeText(WUI_ProgressValue[index], "|cfff4f8fc" + R2SW(I2R(WUI_ProgressTextKey[index]) / 5.0, 0, 1) + "s|r")
                     endif
                 elseif WUI_ProgressTextKey[index] != R2I(remaining) * 65536 + R2I(total) then
                     set WUI_ProgressTextKey[index] = R2I(remaining) * 65536 + R2I(total)
-                    call BlzFrameSetText(WUI_ProgressValue[index], "|cffffff00" + I2S(R2I(remaining)) + " / " + I2S(R2I(total)) + "|r")
+                    call WUI_ThemeText(WUI_ProgressValue[index], "|cfff4f8fc" + I2S(R2I(remaining)) + " / " + I2S(R2I(total)) + "|r")
                 endif
                 if BlzFrameIsVisible(WUI_ProgressPanel[index]) == WUI_OriginHidden then
                     call BlzFrameSetVisible(WUI_ProgressPanel[index], not WUI_OriginHidden)
@@ -2037,7 +3000,7 @@ function WUI_HeroProgressIcon takes unit hero, integer abilityId, string texture
     local integer pid = GetPlayerId(GetOwningPlayer(hero))
     local integer index = LoadInteger(WUI_ProgressKeys, pid, abilityId)
     if index > 0 and (WUI_ProgressPublic[index] or GetLocalPlayer() == Player(pid)) then
-        call BlzFrameSetTexture(WUI_ProgressIcon[index], texture, 0, true)
+        call WUI_ThemeTexture(WUI_ProgressIcon[index], texture, 0, true)
     endif
 endfunction
 
@@ -2055,10 +3018,10 @@ function WUI_HeroProgressCharge takes unit hero, integer abilityId, string title
             set texture = "UI\\WOS\\meter-fill-red.blp"
             set scale = 0.92
         endif
-        call BlzFrameSetTexture(WUI_ProgressBar[index], texture, 0, true)
+        call WUI_ThemeTexture(WUI_ProgressBar[index], texture, 0, true)
         set fill = LoadFrameHandle(WUI_BarInfo, GetHandleId(WUI_ProgressBar[index]), 2)
         if fill != null then
-            call BlzFrameSetTexture(fill, texture, 0, true)
+            call WUI_ThemeTexture(fill, texture, 0, true)
         endif
         call SaveReal(WUI_MeterEdges, GetHandleId(WUI_ProgressPanel[index]), 8, scale)
         call BlzFrameSetScale(WUI_ProgressValue[index], scale)
@@ -2109,7 +3072,7 @@ function WUI_HeroProgressPublicRoster takes unit hero, integer abilityId, string
                 endif
                 if WUI_ProgressRosterType[key] != unitType then
                     set WUI_ProgressRosterType[key] = unitType
-                    call BlzFrameSetTexture(WUI_ProgressRosterIcon[key], BlzGetAbilityIcon(unitType), 0, true)
+                    call WUI_ThemeTexture(WUI_ProgressRosterIcon[key], BlzGetAbilityIcon(unitType), 0, true)
                 endif
                 if count >= previousCount then
                     call BlzFrameSetVisible(WUI_ProgressRosterIcon[key], true)
@@ -2219,7 +3182,7 @@ private function WUI_HeroDualRow takes unit hero, integer abilityId, real amount
     endif
     if GetLocalPlayer() == GetOwningPlayer(hero) then
         call BlzFrameSetSize(fill, 0.104 * RMaxBJ(0.0001, RMinBJ(1.00, amount / RMaxBJ(1.00, maximum))), 0.008)
-        call BlzFrameSetText(label, "|cffffefca" + valueText + "|r")
+        call WUI_ThemeText(label, "|cffffefca" + valueText + "|r")
     endif
     set panel = null
     set fill = null
@@ -2376,7 +3339,7 @@ private function WUI_ExpireProgress takes nothing returns nothing
                         call BlzFrameSetVisible(WUI_ProgressPanel[index], not WUI_OriginHidden)
                     endif
                     call WUI_FrameSetValue(WUI_ProgressBar[index], WUI_ProgressTime[index])
-                    call BlzFrameSetText(WUI_ProgressValue[index], "|cffffff00" + R2SW(WUI_ProgressTime[index], 0, 1) + "s|r")
+                    call WUI_ThemeText(WUI_ProgressValue[index], "|cfff4f8fc" + R2SW(WUI_ProgressTime[index], 0, 1) + "s|r")
                     set WUI_ProgressLastValue[index] = WUI_ProgressTime[index]
                     set WUI_ProgressTextKey[index] = -2147483647
                 else
@@ -2468,7 +3431,7 @@ endfunction
 
 function WUI_SetText takes framehandle frame, string value returns nothing
     if BlzFrameGetText(frame) != value then
-        call BlzFrameSetText(frame, value)
+        call WUI_ThemeText(frame, value)
     endif
 endfunction
 
@@ -2482,7 +3445,7 @@ function WUI_TooltipBox takes framehandle parent, real width, real height return
     call BlzFrameSetVisible(box, false)
     if WUI_FrameDefinitionsReady then
         set WUI_TooltipCount = WUI_TooltipCount + 1
-        set surface = BlzCreateFrame("WOSTooltipBox", box, 0, 6000 + WUI_TooltipCount)
+        set surface = WUI_ThemeCreate("WOSTooltipBox", box, 0, 6000 + WUI_TooltipCount)
     endif
     if surface == null then
         set surface = WUI_Panel("WOSToolbarTooltip", box, width, height)
@@ -2506,7 +3469,7 @@ function WUI_TooltipSized takes framehandle owner, string label, real width, rea
     call BlzFrameSetSize(text, (width - 2.00 * padX) / 0.66, (height - 2.00 * padY) / 0.66)
     call BlzFrameSetScale(text, 0.66)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(text, WUI_TEXT + label + "|r")
+    call WUI_ThemeText(text, WUI_TEXT + label + "|r")
     call BlzFrameSetEnable(text, false)
     call BlzFrameSetLevel(box, 60)
     call BlzFrameSetTooltip(owner, box)
@@ -2526,7 +3489,7 @@ function WUI_TooltipBelowSized takes framehandle owner, string label, real width
     call BlzFrameSetSize(text, (width - 2.00 * padX) / 0.66, (height - 2.00 * padY) / 0.66)
     call BlzFrameSetScale(text, 0.66)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(text, WUI_TEXT + label + "|r")
+    call WUI_ThemeText(text, WUI_TEXT + label + "|r")
     call BlzFrameSetEnable(text, false)
     call BlzFrameSetLevel(box, 60)
     call BlzFrameSetTooltip(owner, box)
@@ -2575,7 +3538,7 @@ function WUI_TooltipBelowEx takes framehandle owner, string label, boolean leftw
     call BlzFrameSetSize(text, (width - 0.012) / 0.66, (height - 0.008) / 0.66)
     call BlzFrameSetScale(text, 0.66)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(text, WUI_TEXT + label + "|r")
+    call WUI_ThemeText(text, WUI_TEXT + label + "|r")
     call BlzFrameSetEnable(text, false)
     call BlzFrameSetLevel(box, 60)
     call BlzFrameSetTooltip(owner, box)
@@ -2593,20 +3556,22 @@ function WUI_TooltipBelowLeft takes framehandle owner, string label returns noth
 endfunction
 
 // ===== Checkpoint 21: rebindable hotkeys =====
+private function WUI_AddKey takes oskeytype key, string label returns nothing
+    set WUI_KeyCount = WUI_KeyCount + 1
+    set WUI_KeyCode[WUI_KeyCount] = key
+    set WUI_KeyLabel[WUI_KeyCount] = label
+endfunction
+
 private function WUI_InitKeyTable takes nothing returns nothing
     local integer keyCode = 65
     local string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     if WUI_KeyCount > 0 then
         return
     endif
-    // Letters except the ability row (Q W E R T F G) and digits 0-9.
+    // Track every base key; stock bindings are checked for the exact chord.
     loop
         exitwhen keyCode > 90
-        if keyCode != 81 and keyCode != 87 and keyCode != 69 and keyCode != 82 and keyCode != 84 and keyCode != 70 and keyCode != 71 then
-            set WUI_KeyCount = WUI_KeyCount + 1
-            set WUI_KeyCode[WUI_KeyCount] = ConvertOsKeyType(keyCode)
-            set WUI_KeyLabel[WUI_KeyCount] = SubString(letters, keyCode - 65, keyCode - 64)
-        endif
+        call WUI_AddKey(ConvertOsKeyType(keyCode), SubString(letters, keyCode - 65, keyCode - 64))
         set keyCode = keyCode + 1
     endloop
     set keyCode = 48
@@ -2617,10 +3582,13 @@ private function WUI_InitKeyTable takes nothing returns nothing
         set WUI_KeyLabel[WUI_KeyCount] = I2S(keyCode - 48)
         set keyCode = keyCode + 1
     endloop
-    // Checkpoint 27b: Tab can be chosen again (the shop default).
-    set WUI_KeyCount = WUI_KeyCount + 1
-    set WUI_KeyCode[WUI_KeyCount] = OSKEY_TAB
-    set WUI_KeyLabel[WUI_KeyCount] = "TAB"
+    call WUI_AddKey(OSKEY_OEM_3, "~")
+    call WUI_AddKey(OSKEY_TAB, "TAB")
+    call WUI_AddKey(OSKEY_CAPSLOCK, "CAPS")
+    call WUI_AddKey(OSKEY_OEM_7, "'")
+    call WUI_AddKey(OSKEY_OEM_1, ";")
+    call WUI_AddKey(OSKEY_OEM_4, "[")
+    call WUI_AddKey(OSKEY_OEM_6, "]")
     // F1..F9 (F10-F12 stay with the game menu).
     set keyCode = 112
     loop
@@ -2630,6 +3598,56 @@ private function WUI_InitKeyTable takes nothing returns nothing
         set WUI_KeyLabel[WUI_KeyCount] = "F" + I2S(keyCode - 111)
         set keyCode = keyCode + 1
     endloop
+endfunction
+
+private function WUI_PanelMeta takes string name returns integer
+    if SubString(name, 0, 10) == "Alt+Shift+" then
+        return 5
+    elseif SubString(name, 0, 4) == "Alt+" then
+        return 4
+    elseif SubString(name, 0, 6) == "Shift+" then
+        return 1
+    endif
+    return 0
+endfunction
+
+private function WUI_PanelBase takes string name, integer meta returns string
+    if meta == 5 then
+        return SubString(name, 10, StringLength(name))
+    elseif meta == 4 then
+        return SubString(name, 4, StringLength(name))
+    elseif meta == 1 then
+        return SubString(name, 6, StringLength(name))
+    endif
+    return name
+endfunction
+
+private function WUI_PanelName takes string base, integer meta returns string
+    if meta == 5 then
+        return "Alt+Shift+" + base
+    elseif meta == 4 then
+        return "Alt+" + base
+    elseif meta == 1 then
+        return "Shift+" + base
+    endif
+    return base
+endfunction
+
+private function WUI_PanelKeyReserved takes oskeytype key, integer meta returns boolean
+    local integer keyCode = GetHandleId(key)
+    if key == OSKEY_OEM_4 or key == OSKEY_OEM_6 then
+        return true
+    endif
+    if meta == 0 then
+        return key == OSKEY_F6 or key == OSKEY_F8 or key == OSKEY_F9 or key == OSKEY_Q or key == OSKEY_W or key == OSKEY_E or key == OSKEY_R or key == OSKEY_T or key == OSKEY_F or key == OSKEY_G
+    endif
+    if key == OSKEY_TAB then
+        return true
+    endif
+    if meta >= 4 and (key == OSKEY_F4 or key == OSKEY_Q or key == OSKEY_A or key == OSKEY_S or key == OSKEY_L or key == OSKEY_F or key == OSKEY_H or key == OSKEY_C or key == OSKEY_G or key == OSKEY_T or key == OSKEY_O) then
+        return true
+    endif
+    return ModuloInteger(meta, 2) == 1 and ((keyCode >= 48 and keyCode <= 57) or key == OSKEY_Q or key == OSKEY_W or key == OSKEY_E or key == OSKEY_R or key == OSKEY_T or key == OSKEY_F or key == OSKEY_G or key == OSKEY_A or key == OSKEY_S or key == OSKEY_H or key == OSKEY_M or key == OSKEY_P)
 endfunction
 
 function WUI_GetHotkey takes integer channel, integer pid returns oskeytype
@@ -2653,6 +3671,10 @@ private function WUI_SizeHotkeyBadge takes integer channel, string name returns 
         return
     endif
 
+    if StringLength(name) >= 5 then
+        call BlzFrameSetSize(WUI_HotkeyButton[channel], 0.006 + 0.0035 * I2R(StringLength(name)), 0.0115)
+        return
+    endif
     if channel == WUI_HOTKEY_STATS then
         if StringLength(name) >= 3 then
             call BlzFrameSetSize(WUI_HotkeyButton[channel], 0.0170, 0.0080)
@@ -2672,17 +3694,9 @@ private function WUI_SizeHotkeyBadge takes integer channel, string name returns 
     endif
 endfunction
 
-private function WUI_KeyWasBound takes integer channel, integer pid, oskeytype key returns boolean
-    local integer slot = channel * 16 + pid
-    local integer i = 0
-    loop
-        exitwhen i >= WUI_HotkeyUsedCount[slot]
-        if WUI_HotkeyUsed[slot * 16 + i] == key then
-            return true
-        endif
-        set i = i + 1
-    endloop
-    return false
+// Key-cap badge of a hotkey channel (null before its WUI_RegisterHotkeyEx), for anchoring.
+function WUI_HotkeyBadgeFrame takes integer channel returns framehandle
+    return WUI_HotkeyButton[channel]
 endfunction
 
 // Shared key-down gate per trigger/player/key. Key-up only clears the latch.
@@ -2707,60 +3721,93 @@ function WUI_AcceptKeyDown takes nothing returns boolean
     return true
 endfunction
 
-// Checkpoint 27: a key that was this channel's hotkey before a rebind no longer
-// fires it. Keys the owner registered itself and frame events pass untouched.
+// Keep the chord from key-down so releasing Alt or Shift before the key
+// still releases the original action. A hold dispatches at most once.
 private function WUI_HotkeyFilter takes nothing returns boolean
     local oskeytype key = BlzGetTriggerPlayerKey()
+    local trigger source = GetTriggeringTrigger()
     local integer pid
+    local integer scope
+    local integer physical
     local integer channel = 0
-    local boolean stale = false
+    local integer held
+    local integer meta
     if key == null or GetTriggerPlayer() == null then
+        set source = null
+        set key = null
         return true
     endif
     set pid = GetPlayerId(GetTriggerPlayer())
-    loop
-        exitwhen channel >= WUI_HOTKEY_CHANNELS
-        if WUI_HotkeyTrigger[channel] == GetTriggeringTrigger() then
-            if key == WUI_HotkeyKey[channel * 16 + pid] then
-                return true
-            endif
-            if WUI_KeyWasBound(channel, pid, key) then
-                set stale = true
-            endif
+    set scope = GetHandleId(source)
+    set physical = pid * 256 + GetHandleId(key)
+    if not LoadBoolean(WUI_HotkeyRegistered, scope, physical) then
+        set source = null
+        set key = null
+        return true
+    endif
+    call RemoveSavedInteger(WUI_HotkeyDispatch, scope, physical)
+    set held = LoadInteger(WUI_HotkeyHeld, scope, physical)
+    if BlzGetTriggerPlayerIsKeyDown() then
+        if held != 0 then
+            set source = null
+            set key = null
+            return false
         endif
-        set channel = channel + 1
-    endloop
-    return not stale
+        set held = -1
+        set meta = BlzGetTriggerPlayerMetaKey()
+        if WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 and not WUI_CoffinCapturing[pid] then
+            loop
+                exitwhen channel >= WUI_HOTKEY_CHANNELS
+                if WUI_HotkeyTrigger[channel] == source and key == WUI_HotkeyKey[channel * 16 + pid] and meta == WUI_HotkeyMeta[channel * 16 + pid] then
+                    set held = channel + 1
+                    exitwhen true
+                endif
+                set channel = channel + 1
+            endloop
+        endif
+        call SaveInteger(WUI_HotkeyHeld, scope, physical, held)
+        if held > 0 and not WUI_HotkeyOnRelease[held - 1] then
+            call SaveInteger(WUI_HotkeyDispatch, scope, physical, held)
+            set source = null
+            set key = null
+            return true
+        endif
+    else
+        call RemoveSavedInteger(WUI_HotkeyHeld, scope, physical)
+        if held > 0 and key == WUI_HotkeyKey[(held - 1) * 16 + pid] and (WUI_HotkeyBothEdges[held - 1] or (WUI_HotkeyOnRelease[held - 1] and WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 and not WUI_CoffinCapturing[pid])) then
+            call SaveInteger(WUI_HotkeyDispatch, scope, physical, held)
+            set source = null
+            set key = null
+            return true
+        endif
+    endif
+    set source = null
+    set key = null
+    return false
+endfunction
+
+function WUI_HotkeyEventIs takes integer channel, integer pid returns boolean
+    return LoadInteger(WUI_HotkeyDispatch, GetHandleId(GetTriggeringTrigger()), pid * 256 + GetHandleId(BlzGetTriggerPlayerKey())) == channel + 1
 endfunction
 
 private function WUI_RegisterKeyFor takes integer channel, player p, oskeytype key returns nothing
+    local integer scope = GetHandleId(WUI_HotkeyTrigger[channel])
+    local integer physical = GetPlayerId(p) * 256 + GetHandleId(key)
     local integer meta = 0
-    local integer slot = channel * 16 + GetPlayerId(p)
-    if WUI_KeyWasBound(channel, GetPlayerId(p), key) then
-        // Already registered once: the filter lets it through again.
+    if LoadBoolean(WUI_HotkeyRegistered, scope, physical) then
         return
     endif
-    if WUI_HotkeyUsedCount[slot] < 16 then
-        set WUI_HotkeyUsed[slot * 16 + WUI_HotkeyUsedCount[slot]] = key
-        set WUI_HotkeyUsedCount[slot] = WUI_HotkeyUsedCount[slot] + 1
-    endif
+    call SaveBoolean(WUI_HotkeyRegistered, scope, physical, true)
     loop
         exitwhen meta > 15
-        if WUI_HotkeyOnRelease[channel] then
-            // Toggles: one event per press (no auto-repeat while held).
-            call BlzTriggerRegisterPlayerKeyEvent(WUI_HotkeyTrigger[channel], p, key, meta, false)
-        else
-            call BlzTriggerRegisterPlayerKeyEvent(WUI_HotkeyTrigger[channel], p, key, meta, true)
-            if WUI_HotkeyBothEdges[channel] then
-                call BlzTriggerRegisterPlayerKeyEvent(WUI_HotkeyTrigger[channel], p, key, meta, false)
-            endif
-        endif
+        call BlzTriggerRegisterPlayerKeyEvent(WUI_HotkeyTrigger[channel], p, key, meta, true)
+        call BlzTriggerRegisterPlayerKeyEvent(WUI_HotkeyTrigger[channel], p, key, meta, false)
         set meta = meta + 1
     endloop
 endfunction
 
 // Synced: a key was pressed while this player was choosing a new hotkey.
-private function WUI_BindingConflict takes integer pid, integer channel, integer slot, oskeytype key, string name returns string
+private function WUI_BindingConflict takes integer pid, integer channel, integer slot, oskeytype key, integer meta, string name returns string
     local integer other = 0
     local string title
     if channel != WUI_CAPTURE_COFFIN and key != null and WUI_CoffinKey[pid] == key then
@@ -2768,7 +3815,7 @@ private function WUI_BindingConflict takes integer pid, integer channel, integer
     endif
     loop
         exitwhen other >= WUI_HOTKEY_CHANNELS
-        if other != channel and WUI_HotkeyKey[other * 16 + pid] == key then
+        if other != channel and WUI_HotkeyKey[other * 16 + pid] == key and (meta < 0 or WUI_HotkeyMeta[other * 16 + pid] == meta) then
             if other == WUI_HOTKEY_SHOP then
                 set title = "Shop"
             elseif other == WUI_HOTKEY_PING then
@@ -2779,6 +3826,18 @@ private function WUI_BindingConflict takes integer pid, integer channel, integer
                 set title = "Stats"
             elseif other == WUI_HOTKEY_DAMAGE then
                 set title = "Damage Stats"
+            elseif other == WUI_HOTKEY_GROUP then
+                set title = "Group Focus"
+            elseif other == WUI_HOTKEY_SELECTALL then
+                set title = "Select Group"
+            elseif other == WUI_HOTKEY_MOVEMODE then
+                set title = "Group Move"
+            elseif other == WUI_HOTKEY_CAMFOLLOW then
+                set title = "Camera Follow"
+            elseif other == WUI_HOTKEY_PAUSEVIEW then
+                set title = "Pause View"
+            elseif other == WUI_HOTKEY_CAREER then
+                set title = "Career"
             else
                 set title = "Stats Clear/Load"
             endif
@@ -2792,7 +3851,7 @@ private function WUI_BindingConflict takes integer pid, integer channel, integer
         if other != slot then
             if WUI_SlotKey[pid * WUI_SLOT_KEYS + other] == key then
                 return name + " is already used by skill/item slot " + I2S(other + 1)
-            elseif other < 7 and name == SubString("QWERTFG", other, other + 1) then
+            elseif other < 7 and meta <= 0 and name == SubString("QWERTFG", other, other + 1) then
                 return name + " is already used by a stock skill"
             endif
         endif
@@ -2806,35 +3865,42 @@ private function WUI_OnCapture takes nothing returns nothing
     local integer pid = GetPlayerId(p)
     local integer channel = WUI_CaptureChannel[pid]
     local oskeytype key = BlzGetTriggerPlayerKey()
+    local integer meta = BlzGetTriggerPlayerMetaKey()
     local integer i = 1
     local string name = ""
     local string conflict = ""
     call DisableTrigger(GetTriggeringTrigger())
     set WUI_CaptureChannel[pid] = -1
-    if channel >= 0 and key != OSKEY_ESCAPE then
+    if key == OSKEY_ESCAPE then
+        set WUI_EscCaptureAt[pid] = TimerGetElapsed(WUI_InputClock)
+    elseif channel >= 0 then
         loop
             exitwhen i > WUI_KeyCount
             if WUI_KeyCode[i] == key then
-                set name = WUI_KeyLabel[i]
+                set name = WUI_PanelName(WUI_KeyLabel[i], meta)
+                exitwhen true
             endif
             set i = i + 1
         endloop
-        if name != "" then
-            set conflict = WUI_BindingConflict(pid, channel, -1, key, name)
-            if conflict == "" then
+        if WUI_PanelKeyReserved(key, meta) then
+            set conflict = name + " is reserved by Warcraft III or Windows"
+        elseif name != "" then
+            set conflict = WUI_BindingConflict(pid, channel, -1, key, meta, name)
+        endif
+        if name != "" and conflict == "" then
             set WUI_HotkeyKey[channel * 16 + pid] = key
+            set WUI_HotkeyMeta[channel * 16 + pid] = meta
             set WUI_HotkeyName[channel * 16 + pid] = name
-            // The new key starts firing the owner's trigger for this player;
-            // old keys are dropped by WUI_HotkeyFilter (checkpoint 27).
             call WUI_RegisterKeyFor(channel, p, key)
-            call DisplayTimedTextToPlayer(p, 0, 0, 3.00, WUI_GOLD + "Hotkey changed to " + name + "|r")
-            else
-                call DisplayTimedTextToPlayer(p, 0, 0, 4.00, "|cffff7a6aKey taken: " + conflict + ". Hotkey unchanged.|r")
-            endif
+            // The assignment keystroke itself must not open or toggle a panel.
+            call SaveInteger(WUI_HotkeyHeld, GetHandleId(WUI_HotkeyTrigger[channel]), pid * 256 + GetHandleId(key), -1)
+            call WUI_Notice(p, 3.00, WUI_GOLD + "Hotkey changed to " + name + "|r")
+        elseif conflict != "" then
+            call WUI_Notice(p, 4.00, "|cffff7a6a" + conflict + ". Hotkey unchanged.|r")
         endif
     endif
     if channel >= 0 and GetLocalPlayer() == p then
-        call BlzFrameSetText(WUI_HotkeyLabel[channel], WUI_GOLD + WUI_HotkeyName[channel * 16 + pid] + "|r")
+        call WUI_ThemeText(WUI_HotkeyLabel[channel], WUI_GOLD + WUI_HotkeyName[channel * 16 + pid] + "|r")
         call WUI_SizeHotkeyBadge(channel, WUI_HotkeyName[channel * 16 + pid])
     endif
     set p = null
@@ -2844,7 +3910,9 @@ endfunction
 // Synced click on a hotkey badge: the next letter/digit becomes the hotkey.
 // Cached local rendering helpers precede capture handlers: direct calls only.
 function WUI_SlotKeyLabel takes integer pid, integer slot returns string
-    if not WUI_ENABLE_HOTKEYS or WUI_SlotKeyName[pid * WUI_SLOT_KEYS + slot] == null then
+    // 05.12: custom slot keys are live again (set in Settings), with or without
+    // the old HUD edit mode (WUI_ENABLE_HOTKEYS).
+    if WUI_SlotKeyName[pid * WUI_SLOT_KEYS + slot] == null then
         return ""
     endif
     return WUI_SlotKeyName[pid * WUI_SLOT_KEYS + slot]
@@ -2875,7 +3943,7 @@ private function WUI_ValidNativeKeyLabel takes string label returns boolean
     local integer length = StringLength(label)
     local integer j
     local string ch
-    local string allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+"
+    local string allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+[];'~`"
     if length < 1 or length > 24 then
         return false
     endif
@@ -2885,10 +3953,10 @@ private function WUI_ValidNativeKeyLabel takes string label returns boolean
         set ch = SubString(label, i, i + 1)
         set j = 0
         loop
-            exitwhen j >= 37 or SubString(allowed, j, j + 1) == ch
+            exitwhen j >= StringLength(allowed) or SubString(allowed, j, j + 1) == ch
             set j = j + 1
         endloop
-        if j == 37 then
+        if j == StringLength(allowed) then
             return false
         endif
         set i = i + 1
@@ -2927,11 +3995,11 @@ private function WUI_RefreshSlotBadges takes nothing returns nothing
             call BlzFrameSetSize(WUI_SlotBadge[slot], 0.019, 0.019)
             call BlzFrameSetScale(WUI_SlotBadgeText[slot], 1.00)
             if capture then
-                call BlzFrameSetText(WUI_SlotBadgeText[slot], "|cff7ee870?|r")
+                call WUI_ThemeText(WUI_SlotBadgeText[slot], "|cff7ee870?|r")
             elseif label != "" then
-                call BlzFrameSetText(WUI_SlotBadgeText[slot], WUI_GOLD + label + "|r")
+                call WUI_ThemeText(WUI_SlotBadgeText[slot], WUI_GOLD + label + "|r")
             else
-                call BlzFrameSetText(WUI_SlotBadgeText[slot], WUI_TEXT + WUI_SlotShownKey(pid, slot) + "|r")
+                call WUI_ThemeText(WUI_SlotBadgeText[slot], WUI_TEXT + WUI_SlotShownKey(pid, slot) + "|r")
             endif
             call BlzFrameSetVisible(WUI_SlotBadge[slot], true)
         else
@@ -2940,7 +4008,7 @@ private function WUI_RefreshSlotBadges takes nothing returns nothing
             call BlzFrameSetPoint(WUI_SlotBadge[slot], FRAMEPOINT_CENTER, WUI_SlotOverlay[slot], FRAMEPOINT_TOPRIGHT, -0.0035, -0.0035)
             call BlzFrameSetSize(WUI_SlotBadge[slot], 0.0115, 0.0115)
             call BlzFrameSetScale(WUI_SlotBadgeText[slot], 0.62)
-            call BlzFrameSetText(WUI_SlotBadgeText[slot], WUI_GOLD + label + "|r")
+            call WUI_ThemeText(WUI_SlotBadgeText[slot], WUI_GOLD + label + "|r")
             call BlzFrameSetVisible(WUI_SlotBadge[slot], slot >= 7 and label != "")
         endif
         call BlzFrameSetVisible(WUI_SlotOverlay[slot], editing or (slot < 7 and WUI_SlotShown[slot] and label != ""))
@@ -2975,25 +4043,18 @@ private function WUI_CancelPendingCapture takes player p returns nothing
     set WUI_CoffinCapturing[pid] = false
     if GetLocalPlayer() == p then
         if channel >= 0 and channel < WUI_HOTKEY_CHANNELS then
-            call BlzFrameSetText(WUI_HotkeyLabel[channel], WUI_GOLD + WUI_HotkeyName[channel * 16 + pid] + "|r")
+            call WUI_ThemeText(WUI_HotkeyLabel[channel], WUI_GOLD + WUI_HotkeyName[channel * 16 + pid] + "|r")
         endif
         call WUI_RefreshSlotBadges()
     endif
 endfunction
 
-private function WUI_OnHotkeyBadge takes nothing returns nothing
-    local player p = GetTriggerPlayer()
+// Synced: the next key press of p becomes the hotkey of `channel` (badge click,
+// or a tile of the Hotkeys menu).
+function WUI_BeginHotkeyCapture takes player p, integer channel returns nothing
     local integer pid = GetPlayerId(p)
-    local integer channel = 0
     local integer i = 1
-    loop
-        exitwhen channel >= WUI_HOTKEY_CHANNELS
-        if BlzGetTriggerFrame() == WUI_HotkeyButton[channel] then
-            exitwhen true
-        endif
-        set channel = channel + 1
-    endloop
-    if channel < WUI_HOTKEY_CHANNELS and pid < 16 then
+    if channel >= 0 and channel < WUI_HOTKEY_CHANNELS and pid >= 0 and pid < 16 then
         call WUI_CancelPendingCapture(p)
         if WUI_CaptureTrigger[pid] != null then
             call DisableTrigger(WUI_CaptureTrigger[pid])
@@ -3003,24 +4064,66 @@ private function WUI_OnHotkeyBadge takes nothing returns nothing
         loop
             exitwhen i > WUI_KeyCount
             call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, WUI_KeyCode[i], 0, true)
+            call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, WUI_KeyCode[i], 1, true)
+            call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, WUI_KeyCode[i], 4, true)
+            call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, WUI_KeyCode[i], 5, true)
             set i = i + 1
         endloop
         call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, OSKEY_ESCAPE, 0, true)
         call TriggerAddAction(WUI_CaptureTrigger[pid], function WUI_OnCapture)
         if GetLocalPlayer() == p then
-            call BlzFrameSetText(WUI_HotkeyLabel[channel], "|cff7ee870?|r")
+            call WUI_ThemeText(WUI_HotkeyLabel[channel], "|cff7ee870?|r")
         endif
-        call DisplayTimedTextToPlayer(p, 0, 0, 4.00, WUI_GOLD + "Press a new hotkey (letter, digit or F1-F9). Esc keeps the current one.|r")
+        call WUI_Notice(p, 4.00, WUI_GOLD + "Press a key or hold Alt / Shift for a combination. Esc keeps the current one.|r")
     endif
+endfunction
+
+private function WUI_OnHotkeyBadge takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer channel = 0
+    loop
+        exitwhen channel >= WUI_HOTKEY_CHANNELS
+        if BlzGetTriggerFrame() == WUI_HotkeyButton[channel] then
+            exitwhen true
+        endif
+        set channel = channel + 1
+    endloop
+    call WUI_BeginHotkeyCapture(p, channel)
     set p = null
     call WUI_ResetClickedButtonFocus()
 
+endfunction
+
+// Read-only accessors for the Hotkeys menu (synced state, safe anywhere).
+function WUI_HotkeyNameOf takes integer pid, integer channel returns string
+    local string name = WUI_HotkeyName[channel * 16 + pid]
+    if name == null then
+        return ""
+    endif
+    return name
+endfunction
+
+function WUI_HotkeyCapturing takes integer pid, integer channel returns boolean
+    return WUI_CaptureChannel[pid] == channel and channel >= 0
 endfunction
 
 // Owner side (synchronous, once): its key trigger, default key, whether key
 // release also fires, and the control whose corner shows the key badge.
 // Ex: the badge is a child of `parent` (it hides with it) and `onRelease`
 // fires once per press on key-up (toggle windows / actions).
+// 05.12 v5: hidden parent for keys that are rebound only in Settings (no badge).
+// Synced creation (called from WUI_OnReady owners).
+function WUI_HiddenHotkeyParent takes nothing returns framehandle
+    if WUI_HiddenKeyParent == null then
+        set WUI_HiddenKeyParent = BlzCreateFrameByType("FRAME", "WOSHiddenKeyParent", WUI_Root, "", 0)
+        call BlzFrameSetSize(WUI_HiddenKeyParent, 0.001, 0.001)
+        call BlzFrameSetAbsPoint(WUI_HiddenKeyParent, FRAMEPOINT_CENTER, 0.400, 0.300)
+        call BlzFrameSetEnable(WUI_HiddenKeyParent, false)
+        call BlzFrameSetVisible(WUI_HiddenKeyParent, false)
+    endif
+    return WUI_HiddenKeyParent
+endfunction
+
 function WUI_RegisterHotkeyEx takes integer channel, trigger keyTrigger, oskeytype defaultKey, string defaultName, boolean bothEdges, framehandle owner, framehandle parent, boolean onRelease returns nothing
     local integer pid = 0
     local framehandle part
@@ -3038,6 +4141,7 @@ function WUI_RegisterHotkeyEx takes integer channel, trigger keyTrigger, oskeyty
     set pid = 0
     set WUI_HotkeyDefaultKey[channel] = defaultKey
     set WUI_HotkeyDefaultName[channel] = defaultName
+    set WUI_HotkeyDefaultMeta[channel] = WUI_PanelMeta(defaultName)
     set WUI_HotkeyTrigger[channel] = keyTrigger
     set WUI_HotkeyBothEdges[channel] = bothEdges
     set WUI_HotkeyOnRelease[channel] = onRelease
@@ -3045,6 +4149,7 @@ function WUI_RegisterHotkeyEx takes integer channel, trigger keyTrigger, oskeyty
         exitwhen pid >= 16
         set WUI_HotkeyKey[channel * 16 + pid] = defaultKey
         set WUI_HotkeyName[channel * 16 + pid] = defaultName
+        set WUI_HotkeyMeta[channel * 16 + pid] = WUI_HotkeyDefaultMeta[channel]
         set WUI_CaptureChannel[pid] = -1
         call WUI_RegisterKeyFor(channel, Player(pid), defaultKey)
         set pid = pid + 1
@@ -3076,24 +4181,27 @@ function WUI_RegisterHotkeyEx takes integer channel, trigger keyTrigger, oskeyty
     call BlzFrameSetLevel(WUI_HotkeyButton[channel], 30)
     set part = BlzCreateFrameByType("BACKDROP", "WOSHotkeyBadgeBack", WUI_HotkeyButton[channel], "", channel)
     call BlzFrameSetAllPoints(part, WUI_HotkeyButton[channel])
-    call BlzFrameSetTexture(part, "UI\\WOS\\keycap.blp", 0, true)
+    call WUI_ThemeTexture(part, "UI\\WOS\\keycap.blp", 0, true)
     call BlzFrameSetEnable(part, false)
     set WUI_HotkeyLabel[channel] = BlzCreateFrameByType("TEXT", "WOSHotkeyBadgeText", WUI_HotkeyButton[channel], "", channel)
     call BlzFrameSetAllPoints(WUI_HotkeyLabel[channel], WUI_HotkeyButton[channel])
     call BlzFrameSetTextAlignment(WUI_HotkeyLabel[channel], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(WUI_HotkeyLabel[channel], 0.62)
 
-    call BlzFrameSetText(WUI_HotkeyLabel[channel], WUI_GOLD + defaultName + "|r")
+    call WUI_ThemeText(WUI_HotkeyLabel[channel], WUI_GOLD + defaultName + "|r")
     call BlzFrameSetEnable(WUI_HotkeyLabel[channel], false)
     call BlzTriggerRegisterFrameEvent(WUI_HotkeyClick, WUI_HotkeyButton[channel], FRAMEEVENT_CONTROL_CLICK)
+    // 05.12: rebinding moved to the Hotkeys menu. The small badge is display
+    // only, so it never swallows a click meant for the control under it.
+    call BlzFrameSetEnable(WUI_HotkeyButton[channel], false)
     // Controls at the very top of the screen open their tooltip downwards.
     if channel == WUI_HOTKEY_DAMAGE then
         // The DAMAGE STATS bar sits at the left screen edge: open to the right.
-        call WUI_TooltipBelow(WUI_HotkeyButton[channel], "|cffd5b876HOTKEY|r|nClick, then press a letter, digit or F1-F9 to rebind.")
+        call WUI_TooltipBelow(WUI_HotkeyButton[channel], "|cfff4f8fcHOTKEY|r|nClick, then press a letter, digit or F1-F9 to rebind.")
     elseif channel == WUI_HOTKEY_STATS then
-        call WUI_TooltipBelowLeft(WUI_HotkeyButton[channel], "|cffd5b876HOTKEY|r|nClick, then press a letter, digit or F1-F9 to rebind.")
+        call WUI_TooltipBelowLeft(WUI_HotkeyButton[channel], "|cfff4f8fcHOTKEY|r|nClick, then press a letter, digit or F1-F9 to rebind.")
     else
-        call WUI_Tooltip(WUI_HotkeyButton[channel], "|cffd5b876HOTKEY|r|nClick, then press a letter, digit or F1-F9 to rebind.")
+        call WUI_Tooltip(WUI_HotkeyButton[channel], "|cfff4f8fcHOTKEY|r|nClick, then press a letter, digit or F1-F9 to rebind.")
     endif
     set part = null
 endfunction
@@ -3108,6 +4216,10 @@ private function WUI_RefreshMenuSkins takes nothing returns nothing
     local boolean enabled
     local framehandle fill
     local framehandle text
+    if WUI_MENU_ROW then
+        call WUI_RefreshMenuRow()
+        return
+    endif
     if not WUI_MenuOpen then
         return
     endif
@@ -3125,19 +4237,19 @@ private function WUI_RefreshMenuSkins takes nothing returns nothing
                 // Checkpoint 25b: local mouse test (no network events) gives
                 // the rows the blue hover of the stock game menu.
                 if RAbsBJ(BlzPixelToFrameX(BlzGetMouseScreenPosX()) - WUI_MenuDropX()) <= WUI_MenuButtonWidth() * 0.5 and RAbsBJ(BlzPixelToFrameY(BlzGetMouseScreenPosY()) - WUI_MenuRowY(i)) <= 0.00925 then
-                    call BlzFrameSetTexture(fill, "UI\\WOS\\fill-hover-blue.blp", 0, true)
+                    call WUI_ThemeTexture(fill, "UI\\WOS\\fill-hover-blue.blp", 0, true)
                 else
-                    call BlzFrameSetTexture(fill, WUI_FILL_NORMAL, 0, true)
+                    call WUI_ThemeTexture(fill, WUI_FILL_NORMAL, 0, true)
                 endif
                 if i == 0 then
-                    call WUI_SetText(text, WUI_TEXT + "Menu  |cffd5b876[F10]|r")
+                    call WUI_SetText(text, WUI_TEXT + "Menu  |cfff4f8fc[F10]|r")
                 elseif i == 1 then
-                    call WUI_SetText(text, WUI_TEXT + "Allies  |cffd5b876[F11]|r")
+                    call WUI_SetText(text, WUI_TEXT + "Allies  |cfff4f8fc[F11]|r")
                 else
-                    call WUI_SetText(text, WUI_TEXT + "Log  |cffd5b876[F12]|r")
+                    call WUI_SetText(text, WUI_TEXT + "Log  |cfff4f8fc[F12]|r")
                 endif
             else
-                call BlzFrameSetTexture(fill, "UI\\WOS\\fill-disabled.blp", 0, true)
+                call WUI_ThemeTexture(fill, "UI\\WOS\\fill-disabled.blp", 0, true)
                 if i == 0 then
                     call WUI_SetText(text, "|cff6a6e76Menu  [F10]|r")
                 elseif i == 1 then
@@ -3193,6 +4305,24 @@ private function WUI_OnColumnToggle takes nothing returns nothing
     call WUI_ResetClickedButtonFocus()
 endfunction
 
+// Synced (Settings window): Common Info shown/hidden exactly like its own header
+// toggle, applied at once (collapse + right column re-layout) for that player.
+function WUI_SetCommonInfoHidden takes integer pid, boolean hidden returns nothing
+    local integer i = 1
+    set WUI_HeroGuideHiddenOf[pid] = hidden
+    if GetLocalPlayer() == Player(pid) then
+        loop
+            exitwhen i > WUI_ColCount
+            if WUI_ColRemember[i] then
+                set WUI_ColOpen[i] = not hidden
+                call WUI_ColumnApply(i)
+            endif
+            set i = i + 1
+        endloop
+        call WUI_LayoutRightColumn()
+    endif
+endfunction
+
 
 private function WUI_RefreshHelpVisibility takes nothing returns nothing
     local integer i = 1
@@ -3228,6 +4358,7 @@ private function WUI_RefreshViewport takes nothing returns nothing
         set i = i + 1
     endloop
     call WUI_LayoutMenuDrop()
+    call WUI_LayoutMenuRow()
     call WUI_LayoutRightColumn()
 endfunction
 
@@ -3409,11 +4540,16 @@ function WUI_SetButtonText takes framehandle control, string value returns nothi
 endfunction
 
 function WUI_SetButtonCaption takes framehandle control, string caption returns nothing
-    call BlzFrameSetText(LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 1), WUI_TEXT + caption + "|r")
+    call WUI_ThemeText(LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 1), WUI_TEXT + caption + "|r")
 endfunction
 
 function WUI_SetButtonTextScale takes framehandle control, real scale returns nothing
     call BlzFrameSetScale(LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 1), scale)
+endfunction
+
+// 03.12: caption frame of a WUI_TextButton (shop filter chips re-anchor it).
+function WUI_ButtonText takes framehandle control returns framehandle
+    return LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 1)
 endfunction
 
 function WUI_SetValue takes framehandle frame, real value returns nothing
@@ -3460,8 +4596,8 @@ struct WOSHeroMeter
         set icon = BlzCreateFrameByType("BACKDROP", "WOSMeterIcon", panel, "", 0)
         set title = BlzCreateFrameByType("TEXT", "WOSMeterTitle", panel, "", 0)
         set value = BlzCreateFrameByType("TEXT", "WOSMeterValue", panel, "", 0)
-        call BlzFrameSetTexture(icon, iconPath, 0, true)
-        call BlzFrameSetText(title, WUI_GOLD + caption + "|r")
+        call WUI_ThemeTexture(icon, iconPath, 0, true)
+        call WUI_ThemeText(title, WUI_GOLD + caption + "|r")
         call WUI_HeroMeter(panel, back, bar, icon, title, value)
         call BlzFrameSetVisible(panel, false)
         call WUI_RegisterMeter(panel, owner, key)
@@ -3492,7 +4628,7 @@ struct WOSHeroMeter
             set index = index + 1
         endloop
         call FlushChildHashtable(WUI_Fills, GetHandleId(bar))
-        call BlzDestroyFrame(panel)
+        call WUI_ThemeDestroy(panel)
         set panel = null
         set back = null
         set bar = null
@@ -3534,14 +4670,14 @@ function WUI_BindNativePortrait takes framehandle parent returns framehandle
     if WUI_InvisBacking == null then
         // A separate dark translucent strip keeps the label pixels crisp.
         set WUI_InvisBacking = BlzCreateFrameByType("BACKDROP", "WOSInvisBacking", parent, "", 0)
-        call BlzFrameSetTexture(WUI_InvisBacking, "UI\\WOS\\bar-back.blp", 0, true)
+        call WUI_ThemeTexture(WUI_InvisBacking, "UI\\WOS\\bar-back.blp", 0, true)
         call WUI_Pin(WUI_InvisBacking, parent, 0.00, -0.0175, 0.049, 0.013)
         call BlzFrameSetVertexColor(WUI_InvisBacking, BlzConvertColor(115, 0, 0, 0))
         call BlzFrameSetLevel(WUI_InvisBacking, 19)
         call BlzFrameSetEnable(WUI_InvisBacking, false)
         call BlzFrameSetVisible(WUI_InvisBacking, false)
         set WUI_InvisLabel = BlzCreateFrameByType("BACKDROP", "WOSInvisLabel", parent, "", 0)
-        call BlzFrameSetTexture(WUI_InvisLabel, "UI\\WOS\\invis-label.blp", 0, true)
+        call WUI_ThemeTexture(WUI_InvisLabel, "UI\\WOS\\invis-label.blp", 0, true)
         call WUI_Pin(WUI_InvisLabel, parent, 0.00, -0.0175, 0.049, 0.013)
         call BlzFrameSetLevel(WUI_InvisLabel, 20)
         call BlzFrameSetEnable(WUI_InvisLabel, false)
@@ -3550,7 +4686,7 @@ function WUI_BindNativePortrait takes framehandle parent returns framehandle
     if WUI_SilenceLabel == null then
         // Transparent lettering is centered over the native portrait; INVIS stays below.
         set WUI_SilenceLabel = BlzCreateFrameByType("BACKDROP", "WOSSilenceLabel", parent, "", 0)
-        call BlzFrameSetTexture(WUI_SilenceLabel, "UI\\WOS\\silence-label.blp", 0, true)
+        call WUI_ThemeTexture(WUI_SilenceLabel, "UI\\WOS\\silence-label.blp", 0, true)
         call WUI_Pin(WUI_SilenceLabel, parent, 0.00, 0.0018, 0.059, 0.016)
         call BlzFrameSetLevel(WUI_SilenceLabel, 20)
         call BlzFrameSetEnable(WUI_SilenceLabel, false)
@@ -3619,10 +4755,10 @@ function WUI_StyleButton takes framehandle control returns nothing
     if BlzFrameGetChildrenCount(control) < 5 then
         return
     endif
-    call BlzFrameSetTexture(BlzFrameGetChild(control, 0), "UI\\WOS\\button.blp", 0, true)
-    call BlzFrameSetTexture(BlzFrameGetChild(control, 1), "UI\\WOS\\pressed.blp", 0, true)
-    call BlzFrameSetTexture(BlzFrameGetChild(control, 2), "UI\\WOS\\disabled.blp", 0, true)
-    call BlzFrameSetTexture(BlzFrameGetChild(control, 3), "UI\\WOS\\disabled.blp", 0, true)
+    call WUI_ThemeTexture(BlzFrameGetChild(control, 0), "UI\\WOS\\button.blp", 0, true)
+    call WUI_ThemeTexture(BlzFrameGetChild(control, 1), "UI\\WOS\\pressed.blp", 0, true)
+    call WUI_ThemeTexture(BlzFrameGetChild(control, 2), "UI\\WOS\\disabled.blp", 0, true)
+    call WUI_ThemeTexture(BlzFrameGetChild(control, 3), "UI\\WOS\\disabled.blp", 0, true)
     call BlzFrameSetAlpha(BlzFrameGetChild(control, 4), 110)
 endfunction
 
@@ -3971,7 +5107,7 @@ function WUI_BlankResourceTexts takes nothing returns nothing
     loop
         exitwhen i >= 4
         if WUI_ResourceText[i] != null and BlzFrameGetText(WUI_ResourceText[i]) != "" then
-            call BlzFrameSetText(WUI_ResourceText[i], "")
+            call WUI_ThemeText(WUI_ResourceText[i], "")
         endif
         set i = i + 1
     endloop
@@ -4081,7 +5217,7 @@ function WUI_InstallNativeLayout takes nothing returns nothing
         call BlzFrameSetAlpha(cover, 0)
     endif
     if label != null then
-        call BlzFrameSetText(label, "")
+        call WUI_ThemeText(label, "")
     endif
     call BlzEnableUIAutoPosition(false)
     if minimap != null then
@@ -4217,16 +5353,16 @@ endfunction
 
 // Solid state fill of a text button (the engine still draws its hover on top).
 function WUI_SetButtonFill takes framehandle control, string texture returns nothing
-    call BlzFrameSetTexture(LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 0), texture, 0, true)
+    call WUI_ThemeTexture(LoadFrameHandle(WUI_ButtonStyle, GetHandleId(control), 0), texture, 0, true)
 endfunction
 
 function WUI_SetButtonSelected takes framehandle control, boolean selected returns nothing
     local integer key = GetHandleId(control)
     call SaveBoolean(WUI_ButtonStyle, key, 2, selected)
     if selected then
-        call BlzFrameSetTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_SELECTED, 0, true)
+        call WUI_ThemeTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_SELECTED, 0, true)
     else
-        call BlzFrameSetTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_NORMAL, 0, true)
+        call WUI_ThemeTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_NORMAL, 0, true)
     endif
 endfunction
 
@@ -4287,9 +5423,9 @@ endfunction
 private function WUI_ButtonHover takes nothing returns nothing
     local framehandle control = BlzGetTriggerFrame()
     local integer key = GetHandleId(control)
-    if GetLocalPlayer() == GetTriggerPlayer() then
+    if GetLocalPlayer() == GetTriggerPlayer() and not LoadBoolean(WUI_ButtonStyle, key, 3) then
         if BlzGetTriggerFrameEvent() == FRAMEEVENT_MOUSE_ENTER then
-            call BlzFrameSetTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_HOVER, 0, true)
+            call WUI_ThemeTexture(LoadFrameHandle(WUI_ButtonStyle, key, 0), WUI_FILL_HOVER, 0, true)
         else
             call WUI_SetButtonSelected(control, LoadBoolean(WUI_ButtonStyle, key, 2))
         endif
@@ -4297,7 +5433,7 @@ private function WUI_ButtonHover takes nothing returns nothing
     set control = null
 endfunction
 
-function WUI_TextButton takes string name, framehandle parent, string caption, real width, real height returns framehandle
+private function WUI_CreateTextButton takes string name, framehandle parent, string caption, real width, real height, string tradeSkin returns framehandle
     local framehandle control = null
     local framehandle back = null
     local framehandle text = null
@@ -4306,7 +5442,7 @@ function WUI_TextButton takes string name, framehandle parent, string caption, r
     // hovering raises no (network-synced) frame events at all.
     if WUI_FrameDefinitionsReady then
         set WUI_TextButtonCount = WUI_TextButtonCount + 1
-        set control = BlzCreateFrame("WOSTextButtonTemplate", parent, 0, 7000 + WUI_TextButtonCount)
+        set control = WUI_ThemeCreate("WOSTextButtonTemplate", parent, 0, 7000 + WUI_TextButtonCount)
         if control != null then
             set back = BlzGetFrameByName("WOSTextButtonBack", 7000 + WUI_TextButtonCount)
         endif
@@ -4316,7 +5452,7 @@ function WUI_TextButton takes string name, framehandle parent, string caption, r
         set control = BlzCreateFrameByType("BUTTON", name, parent, "", 0)
         set back = BlzCreateFrameByType("BACKDROP", name + "Back", control, "", 0)
         call BlzFrameSetAllPoints(back, control)
-        call BlzFrameSetTexture(back, WUI_FILL_NORMAL, 0, true)
+        call WUI_ThemeTexture(back, WUI_FILL_NORMAL, 0, true)
         call BlzFrameSetEnable(back, false)
     endif
     set text = BlzCreateFrameByType("TEXT", name + "Text", control, "", 0)
@@ -4324,10 +5460,19 @@ function WUI_TextButton takes string name, framehandle parent, string caption, r
     call BlzFrameSetAllPoints(text, control)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(text, 0.90)
-    call BlzFrameSetText(text, WUI_TEXT + caption + "|r")
+    call WUI_ThemeText(text, WUI_TEXT + caption + "|r")
     call BlzFrameSetEnable(text, false)
     call SaveFrameHandle(WUI_ButtonStyle, GetHandleId(control), 0, back)
     call SaveFrameHandle(WUI_ButtonStyle, GetHandleId(control), 1, text)
+    if tradeSkin != null then
+        call WUI_SetButtonFill(control, tradeSkin + "-disabled.blp")
+        if engineHover then
+            call WUI_ThemeNamed("WOSTextButtonDisabled", 7000 + WUI_TextButtonCount, tradeSkin + "-disabled.blp")
+            call WUI_ThemeNamed("WOSTextButtonPushed", 7000 + WUI_TextButtonCount, tradeSkin + "-pressed.blp")
+        else
+            call SaveBoolean(WUI_ButtonStyle, GetHandleId(control), 3, true)
+        endif
+    endif
     if not engineHover then
         if WUI_ButtonEvents == null then
             set WUI_ButtonEvents = CreateTrigger()
@@ -4343,6 +5488,14 @@ function WUI_TextButton takes string name, framehandle parent, string caption, r
     set back = null
     set text = null
     return control
+endfunction
+
+function WUI_TextButton takes string name, framehandle parent, string caption, real width, real height returns framehandle
+    return WUI_CreateTextButton(name, parent, caption, width, height, null)
+endfunction
+
+function WUI_TradeButton takes string name, framehandle parent, string caption, real width, real height, string action returns framehandle
+    return WUI_CreateTextButton(name, parent, caption, width, height, "UI\\WOS\\trade-" + action)
 endfunction
 
 // Checkpoint 26: quiet variant for the top-right text buttons (Hide UI, Shop
@@ -4471,11 +5624,11 @@ function WUI_ToggleButton takes string name, real x, real y, real size, string g
     call WUI_Place(control, x, y, size, size)
     call BlzFrameSetLevel(control, 40)
     call BlzFrameSetAllPoints(back, control)
-    call BlzFrameSetTexture(back, WUI_FILL_NORMAL, 0, true)
+    call WUI_ThemeTexture(back, WUI_FILL_NORMAL, 0, true)
     call BlzFrameSetEnable(back, false)
     call BlzFrameSetPoint(icon, FRAMEPOINT_TOPLEFT, control, FRAMEPOINT_TOPLEFT, size * 0.14, -size * 0.14)
     call BlzFrameSetPoint(icon, FRAMEPOINT_BOTTOMRIGHT, control, FRAMEPOINT_BOTTOMRIGHT, -size * 0.14, size * 0.14)
-    call BlzFrameSetTexture(icon, glyph, 0, true)
+    call WUI_ThemeTexture(icon, glyph, 0, true)
     call BlzFrameSetAlpha(icon, 140)
     call BlzFrameSetEnable(icon, false)
     set edge = WUI_GoldFrame(name + "Edge", control, 0.0026, RMinBJ(0.0060, size * 0.32))
@@ -4573,7 +5726,13 @@ private function WUI_UseSlot takes integer slot returns nothing
     endif
     set WUI_ForwardingSlot = true
     if slot < 7 then
-        call ForceUIKey(WUI_SlotDefaultKey(slot))
+        // Click the command button itself: ForceUIKey(Q...) depends on the
+        // player's key layout (grid keys sent it to the wrong button).
+        if WUI_Command[WUI_CommandSlot(slot)] != null then
+            call BlzFrameClick(WUI_Command[WUI_CommandSlot(slot)])
+        else
+            call ForceUIKey(WUI_SlotDefaultKey(slot))
+        endif
     elseif WUI_Item[slot - 7] != null then
         call BlzFrameClick(WUI_Item[slot - 7])
     endif
@@ -4630,7 +5789,7 @@ endfunction
 // Why a key cannot be used ("" = free).
 private function WUI_SlotKeyConflict takes integer pid, integer slot, oskeytype key, string name returns string
     local integer other = 0
-    local string conflict = WUI_BindingConflict(pid, -1, slot, key, name)
+    local string conflict = WUI_BindingConflict(pid, -1, slot, key, -1, name)
     if conflict != "" then
         return conflict
     endif
@@ -4642,10 +5801,6 @@ private function WUI_SlotKeyConflict takes integer pid, integer slot, oskeytype 
         return name + " is a stock order key (A S H M P)"
     elseif name == "B" or name == "I" then
         return name + " opens the shop (B I Tab Space)"
-    elseif key == WUI_GetHotkey(WUI_HOTKEY_PING, pid) then
-        return name + " is the ping wheel key"
-    elseif key == WUI_GetHotkey(WUI_HOTKEY_EMOTE, pid) then
-        return name + " is the emote wheel key"
     endif
     loop
         exitwhen other >= WUI_SLOT_KEYS
@@ -4672,9 +5827,10 @@ private function WUI_OnSlotCapture takes nothing returns nothing
         if key == OSKEY_BACKSPACE then
             set WUI_SlotKey[pid * WUI_SLOT_KEYS + slot] = null
             set WUI_SlotKeyName[pid * WUI_SLOT_KEYS + slot] = ""
-            call DisplayTimedTextToPlayer(p, 0, 0, 1.00, WUI_GOLD + "Custom hotkey of " + WUI_SlotTitle(slot) + " removed.|r")
+            call WUI_Notice(p, 1.00, WUI_GOLD + "Custom hotkey of " + WUI_SlotTitle(slot) + " removed.|r")
         elseif key == OSKEY_ESCAPE then
-            call DisplayTimedTextToPlayer(p, 0, 0, 1.00, WUI_TEXT + "Hotkey unchanged.|r")
+            set WUI_EscCaptureAt[pid] = TimerGetElapsed(WUI_InputClock)
+            call WUI_Notice(p, 1.00, WUI_TEXT + "Hotkey unchanged.|r")
         else
             loop
                 exitwhen i > WUI_KeyCount
@@ -4683,35 +5839,22 @@ private function WUI_OnSlotCapture takes nothing returns nothing
                 endif
                 set i = i + 1
             endloop
-            if key == OSKEY_Q then
-                set name = "Q"
-            elseif key == OSKEY_W then
-                set name = "W"
-            elseif key == OSKEY_E then
-                set name = "E"
-            elseif key == OSKEY_R then
-                set name = "R"
-            elseif key == OSKEY_T then
-                set name = "T"
-            elseif key == OSKEY_F then
-                set name = "F"
-            elseif key == OSKEY_G then
-                set name = "G"
-            endif
             if slot < 7 and name == WUI_SlotDefaultKey(slot) then
                 // Choosing the stock key again simply removes the custom one.
                 set WUI_SlotKey[pid * WUI_SLOT_KEYS + slot] = null
                 set WUI_SlotKeyName[pid * WUI_SLOT_KEYS + slot] = ""
-                call DisplayTimedTextToPlayer(p, 0, 0, 1.00, WUI_GOLD + WUI_SlotTitle(slot) + " uses its stock key again.|r")
+                call WUI_Notice(p, 1.00, WUI_GOLD + WUI_SlotTitle(slot) + " uses its stock key again.|r")
+            elseif WUI_PanelKeyReserved(key, 0) then
+                call WUI_Notice(p, 4.00, "|cffff7a6a" + name + " is reserved. Hotkey unchanged.|r")
             else
                 set conflict = WUI_SlotKeyConflict(pid, slot, key, name)
                 if conflict == "" then
                     set WUI_SlotKey[pid * WUI_SLOT_KEYS + slot] = key
                     set WUI_SlotKeyName[pid * WUI_SLOT_KEYS + slot] = name
                     call WUI_RegisterSlotKey(p, key)
-                    call DisplayTimedTextToPlayer(p, 0, 0, 1.00, WUI_GOLD + "Hotkey changed: " + WUI_SlotTitle(slot) + " -> " + name + "|r")
+                    call WUI_Notice(p, 1.00, WUI_GOLD + "Hotkey changed: " + WUI_SlotTitle(slot) + " -> " + name + "|r")
                 else
-                    call DisplayTimedTextToPlayer(p, 0, 0, 4.00, "|cffff7a6aKey taken: " + conflict + ".|r|n" + WUI_TEXT + "Taken: Q W E R T F G, A S H M P, B I, your ping/emote keys and keys of other slots.|r")
+                    call WUI_Notice(p, 4.00, "|cffff7a6aKey taken: " + conflict + ".|r|n" + WUI_TEXT + "Taken: Q W E R T F G, A S H M P, B I, your ping/emote keys and keys of other slots.|r")
                 endif
             endif
         endif
@@ -4795,7 +5938,7 @@ function WUI_SetCoffinKey takes player p, string label, boolean announce returns
             if conflict != "" then
                 set WUI_CoffinKey[pid] = WUI_KeyByLabel(WUI_CoffinKeyName[pid])
                 if announce then
-                    call DisplayTimedTextToPlayer(p, 0, 0, 4.00, "|cffff7a6aKey taken: " + conflict + ". Ice Coffin hotkey unchanged.|r")
+                    call WUI_Notice(p, 4.00, "|cffff7a6aKey taken: " + conflict + ". Ice Coffin hotkey unchanged.|r")
                 endif
                 set key = null
                 return false
@@ -4807,9 +5950,9 @@ function WUI_SetCoffinKey takes player p, string label, boolean announce returns
     call WUI_RegisterCoffinKey(pid, key)
     if announce then
         if label == "" then
-            call DisplayTimedTextToPlayer(p, 0, 0, 3.00, WUI_GOLD + "Ice Coffin hotkey: the number of the slot it was picked up in.|r " + WUI_TEXT + "Save Keys keeps it.|r")
+            call WUI_Notice(p, 3.00, WUI_GOLD + "Ice Coffin hotkey: the number of the slot it was picked up in.|r " + WUI_TEXT + "Settings > Save keeps it.|r")
         else
-            call DisplayTimedTextToPlayer(p, 0, 0, 3.00, WUI_GOLD + "Ice Coffin hotkey changed to " + label + "|r " + WUI_TEXT + "Save Keys keeps it.|r")
+            call WUI_Notice(p, 3.00, WUI_GOLD + "Ice Coffin hotkey changed to " + label + "|r " + WUI_TEXT + "Settings > Save keeps it.|r")
         endif
     endif
     set key = null
@@ -4835,7 +5978,7 @@ private function WUI_OnCoffinCapture takes nothing returns nothing
         if key == OSKEY_BACKSPACE then
             call WUI_SetCoffinKey(p, "", true)
         elseif key == OSKEY_ESCAPE then
-            call DisplayTimedTextToPlayer(p, 0, 0, 1.00, WUI_TEXT + "Ice Coffin hotkey unchanged.|r")
+            call WUI_Notice(p, 1.00, WUI_TEXT + "Ice Coffin hotkey unchanged.|r")
         else
             loop
                 exitwhen i > WUI_KeyCount
@@ -4844,8 +5987,8 @@ private function WUI_OnCoffinCapture takes nothing returns nothing
                 endif
                 set i = i + 1
             endloop
-            if name == "" then
-                call DisplayTimedTextToPlayer(p, 0, 0, 3.00, "|cffff7a6aOnly letters, digits and F1-F9 can be used. Ice Coffin hotkey unchanged.|r")
+            if name == "" or WUI_PanelKeyReserved(key, 0) then
+                call WUI_Notice(p, 3.00, "|cffff7a6aChoose an available key. Ice Coffin hotkey unchanged.|r")
             else
                 call WUI_SetCoffinKey(p, name, true)
             endif
@@ -4874,22 +6017,24 @@ function WUI_BeginCoffinCapture takes player p returns nothing
     call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, OSKEY_ESCAPE, 0, true)
     call BlzTriggerRegisterPlayerKeyEvent(WUI_CaptureTrigger[pid], p, OSKEY_BACKSPACE, 0, true)
     call TriggerAddAction(WUI_CaptureTrigger[pid], function WUI_OnCoffinCapture)
-    call DisplayTimedTextToPlayer(p, 0, 0, 4.00, WUI_GOLD + "Ice Coffin: press a new hotkey (letter, digit or F1-F9).|r " + WUI_TEXT + "Backspace = slot number, Esc keeps the current one.|r")
+    call WUI_Notice(p, 4.00, WUI_GOLD + "Ice Coffin: press a new hotkey (letter, digit or F1-F9).|r " + WUI_TEXT + "Backspace = slot number, Esc keeps the current one.|r")
 endfunction
 
 // Synced (sync-data handler): restore one saved channel hotkey of p.
 function WUI_ApplySavedHotkey takes player p, integer channel, string label returns nothing
     local integer pid = GetPlayerId(p)
-    local oskeytype key = WUI_KeyByLabel(label)
+    local integer meta = WUI_PanelMeta(label)
+    local oskeytype key = WUI_KeyByLabel(WUI_PanelBase(label, meta))
     if key == null or channel < 0 or channel >= WUI_HOTKEY_CHANNELS or pid >= 16 or WUI_HotkeyTrigger[channel] == null then
         set key = null
         return
     endif
     set WUI_HotkeyKey[channel * 16 + pid] = key
     set WUI_HotkeyName[channel * 16 + pid] = label
+    set WUI_HotkeyMeta[channel * 16 + pid] = meta
     call WUI_RegisterKeyFor(channel, p, key)
     if GetLocalPlayer() == p and WUI_HotkeyLabel[channel] != null then
-        call BlzFrameSetText(WUI_HotkeyLabel[channel], WUI_GOLD + label + "|r")
+        call WUI_ThemeText(WUI_HotkeyLabel[channel], WUI_GOLD + label + "|r")
         call WUI_SizeHotkeyBadge(channel, label)
     endif
     set key = null
@@ -4908,9 +6053,9 @@ function WUI_ApplySavedSlotKey takes player p, integer slot, string label return
         set WUI_HotkeyKey[WUI_HOTKEY_DAMAGE * 16 + pid] = null
         set WUI_HotkeyName[WUI_HOTKEY_DAMAGE * 16 + pid] = ""
         if GetLocalPlayer() == p and WUI_HotkeyLabel[WUI_HOTKEY_DAMAGE] != null then
-            call BlzFrameSetText(WUI_HotkeyLabel[WUI_HOTKEY_DAMAGE], "")
+            call WUI_ThemeText(WUI_HotkeyLabel[WUI_HOTKEY_DAMAGE], "")
         endif
-        call DisplayTimedTextToPlayer(p, 0, 0, 6.00, WUI_GOLD + "Damage Stats hotkey " + label + " is used by your saved key.|r " + WUI_TEXT + "Click the badge on DAMAGE STATS to choose another.|r")
+        call WUI_Notice(p, 6.00, WUI_GOLD + "Damage Stats hotkey " + label + " is used by your saved key.|r " + WUI_TEXT + "Choose another one in Settings.|r")
     endif
     if WUI_SlotKeyConflict(pid, slot, key, label) == "" then
         set WUI_SlotKey[pid * WUI_SLOT_KEYS + slot] = key
@@ -4949,8 +6094,9 @@ function WUI_ResetHotkeys takes player p returns nothing
         if WUI_HotkeyTrigger[channel] != null and WUI_HotkeyDefaultKey[channel] != null then
             set WUI_HotkeyKey[channel * 16 + pid] = WUI_HotkeyDefaultKey[channel]
             set WUI_HotkeyName[channel * 16 + pid] = WUI_HotkeyDefaultName[channel]
+            set WUI_HotkeyMeta[channel * 16 + pid] = WUI_HotkeyDefaultMeta[channel]
             if GetLocalPlayer() == p and WUI_HotkeyLabel[channel] != null then
-                call BlzFrameSetText(WUI_HotkeyLabel[channel], WUI_GOLD + WUI_HotkeyDefaultName[channel] + "|r")
+                call WUI_ThemeText(WUI_HotkeyLabel[channel], WUI_GOLD + WUI_HotkeyDefaultName[channel] + "|r")
                 call WUI_SizeHotkeyBadge(channel, WUI_HotkeyDefaultName[channel])
             endif
         endif
@@ -4966,7 +6112,7 @@ function WUI_ResetHotkeys takes player p returns nothing
         if WUI_HotkeyToggle != null then
             call WUI_RefreshSlotBadges()
         endif
-        call DisplayTimedTextToPlayer(p, 0, 0, 3.00, WUI_GOLD + "Hotkeys restored to defaults.|r " + WUI_TEXT + "Press Save Keys to keep them.|r")
+        call WUI_Notice(p, 3.00, WUI_GOLD + "Hotkeys restored to defaults.|r " + WUI_TEXT + "Press Save in Settings to keep them.|r")
     endif
 endfunction
 
@@ -4980,9 +6126,9 @@ function WUI_ValidateRestoredHotkeys takes player p returns nothing
     loop
         exitwhen channel >= WUI_HOTKEY_CHANNELS
         set key = WUI_HotkeyKey[channel * 16 + pid]
-        if key != null and WUI_BindingConflict(pid, channel, -1, key, WUI_HotkeyName[channel * 16 + pid]) != "" then
+        if key != null and WUI_BindingConflict(pid, channel, -1, key, WUI_HotkeyMeta[channel * 16 + pid], WUI_HotkeyName[channel * 16 + pid]) != "" then
             call WUI_ResetHotkeys(p)
-            call DisplayTimedTextToPlayer(p, 0, 0, 6.00, "|cffff7a6aDuplicate hotkeys in saved settings. Hotkeys reset to defaults; other settings kept.|r")
+            call WUI_Notice(p, 6.00, "|cffff7a6aDuplicate hotkeys in saved settings. Hotkeys reset to defaults; other settings kept.|r")
             set key = null
             return
         endif
@@ -5043,10 +6189,25 @@ private function WUI_StartSlotCapture takes player p, integer slot returns nothi
     call BlzTriggerRegisterPlayerKeyEvent(WUI_SlotCaptureTrigger[pid], p, OSKEY_ESCAPE, 0, true)
     call BlzTriggerRegisterPlayerKeyEvent(WUI_SlotCaptureTrigger[pid], p, OSKEY_BACKSPACE, 0, true)
     call TriggerAddAction(WUI_SlotCaptureTrigger[pid], function WUI_OnSlotCapture)
-    call DisplayTimedTextToPlayer(p, 0, 0, 6.00, WUI_GOLD + "Choose a hotkey for " + WUI_SlotTitle(slot) + ":|r " + WUI_TEXT + "press a letter or digit  (Esc - cancel, Backspace - remove)|r")
+    call WUI_Notice(p, 6.00, WUI_GOLD + "Choose a hotkey for " + WUI_SlotTitle(slot) + ":|r " + WUI_TEXT + "press a letter or digit  (Esc - cancel, Backspace - remove)|r")
     if GetLocalPlayer() == p then
         set WUI_PulsePhase = 0.00
     endif
+endfunction
+
+// Synced (Hotkeys menu): rebind skill/item slot 0..12 without the edit mode.
+function WUI_BeginSlotCapture takes player p, integer slot returns nothing
+    if slot >= 0 and slot < WUI_SLOT_KEYS and GetPlayerId(p) < 16 then
+        call WUI_StartSlotCapture(p, slot)
+    endif
+endfunction
+
+function WUI_SlotCapturing takes integer pid, integer slot returns boolean
+    return WUI_SlotCapture[pid] == slot and slot >= 0
+endfunction
+
+function WUI_CoffinCapturingOf takes integer pid returns boolean
+    return WUI_CoffinCapturing[pid]
 endfunction
 
 // Synced: toggle click, slot click while editing, or a mouse click on a
@@ -5070,9 +6231,9 @@ private function WUI_OnSlotClick takes nothing returns nothing
         endif
         set WUI_SlotCapture[pid] = -1
         if WUI_HotkeyEdit[pid] then
-            call DisplayTimedTextToPlayer(p, 0, 0, 4.00, WUI_GOLD + "Hotkey mode:|r " + WUI_TEXT + "click a skill or an item, then press its new key. Click the keyboard button again when done.|r")
+            call WUI_Notice(p, 4.00, WUI_GOLD + "Hotkey mode:|r " + WUI_TEXT + "click a skill or an item, then press its new key. Click the keyboard button again when done.|r")
         else
-            call DisplayTimedTextToPlayer(p, 0, 0, 1.50, WUI_GOLD + "Hotkey mode closed.|r")
+            call WUI_Notice(p, 1.50, WUI_GOLD + "Hotkey mode closed.|r")
         endif
     else
         loop
@@ -5108,9 +6269,11 @@ private function WUI_CreateHotkeyEditor takes nothing returns nothing
     local real y
     local real size
     call WUI_InitKeyTable()
-    set WUI_SlotKeyTrigger = CreateTrigger()
-    call TriggerAddCondition(WUI_SlotKeyTrigger, Condition(function WUI_AcceptKeyDown))
-    call TriggerAddAction(WUI_SlotKeyTrigger, function WUI_OnSlotKey)
+    if WUI_SlotKeyTrigger == null then
+        set WUI_SlotKeyTrigger = CreateTrigger()
+        call TriggerAddCondition(WUI_SlotKeyTrigger, Condition(function WUI_AcceptKeyDown))
+        call TriggerAddAction(WUI_SlotKeyTrigger, function WUI_OnSlotKey)
+    endif
     set WUI_SlotClick = CreateTrigger()
     call TriggerAddAction(WUI_SlotClick, function WUI_OnSlotClick)
     loop
@@ -5126,7 +6289,7 @@ private function WUI_CreateHotkeyEditor takes nothing returns nothing
         set pid = pid + 1
     endloop
     set WUI_HotkeyToggle = WUI_ToggleButton("WOSHotkeyToggle", WUI_TOGGLE_X, WUI_TOGGLE_HOTKEY_Y, WUI_TOGGLE_SIZE, "UI\\WOS\\glyph-keyboard.blp")
-    call WUI_Tooltip(WUI_HotkeyToggle, "|cffd5b876CHANGE HOTKEYS|r|nClick an ability or item, then press a key.|nEsc cancels, Backspace removes it.|nClick here again to finish.")
+    call WUI_Tooltip(WUI_HotkeyToggle, "|cfff4f8fcCHANGE HOTKEYS|r|nClick an ability or item, then press a key.|nEsc cancels, Backspace removes it.|nClick here again to finish.")
     call BlzTriggerRegisterFrameEvent(WUI_SlotClick, WUI_HotkeyToggle, FRAMEEVENT_CONTROL_CLICK)
     set slot = 0
     loop
@@ -5142,7 +6305,7 @@ private function WUI_CreateHotkeyEditor takes nothing returns nothing
         set WUI_SlotOverlayEdge[slot] = BlzCreateFrameByType("BACKDROP", "WOSHotkeySlotEdge", WUI_SlotOverlay[slot], "", slot)
         call BlzFrameSetPoint(WUI_SlotOverlayEdge[slot], FRAMEPOINT_TOPLEFT, WUI_SlotOverlay[slot], FRAMEPOINT_TOPLEFT, -0.0025, 0.0025)
         call BlzFrameSetPoint(WUI_SlotOverlayEdge[slot], FRAMEPOINT_BOTTOMRIGHT, WUI_SlotOverlay[slot], FRAMEPOINT_BOTTOMRIGHT, 0.0025, -0.0025)
-        call BlzFrameSetTexture(WUI_SlotOverlayEdge[slot], "UI\\WOS\\learn-glow.blp", 0, true)
+        call WUI_ThemeTexture(WUI_SlotOverlayEdge[slot], "UI\\WOS\\learn-glow.blp", 0, true)
         call BlzFrameSetEnable(WUI_SlotOverlayEdge[slot], false)
         call BlzTriggerRegisterFrameEvent(WUI_SlotClick, WUI_SlotOverlay[slot], FRAMEEVENT_CONTROL_CLICK)
         call BlzFrameSetVisible(WUI_SlotOverlay[slot], false)
@@ -5151,7 +6314,7 @@ private function WUI_CreateHotkeyEditor takes nothing returns nothing
         set WUI_SlotBadge[slot] = BlzCreateFrameByType("BACKDROP", "WOSHotkeySlotBadge", WUI_Root, "", slot)
         call BlzFrameSetPoint(WUI_SlotBadge[slot], FRAMEPOINT_CENTER, WUI_SlotOverlay[slot], FRAMEPOINT_TOPRIGHT, -0.0035, -0.0035)
         call BlzFrameSetSize(WUI_SlotBadge[slot], 0.0115, 0.0115)
-        call BlzFrameSetTexture(WUI_SlotBadge[slot], "UI\\WOS\\keycap.blp", 0, true)
+        call WUI_ThemeTexture(WUI_SlotBadge[slot], "UI\\WOS\\keycap.blp", 0, true)
         call BlzFrameSetLevel(WUI_SlotBadge[slot], 46)
         call BlzFrameSetEnable(WUI_SlotBadge[slot], false)
         set WUI_SlotBadgeText[slot] = BlzCreateFrameByType("TEXT", "WOSHotkeySlotBadgeText", WUI_SlotBadge[slot], "", slot)
@@ -5165,14 +6328,14 @@ private function WUI_CreateHotkeyEditor takes nothing returns nothing
     // Hint plate above the ability row while editing.
     set WUI_HotkeyHint = WUI_Panel("WOSHotkeyHint", WUI_Root, 0.330, 0.022)
     call WUI_PlaceShift(WUI_HotkeyHint, 0.511, 0.1095, 0.330, 0.022)
-    call BlzFrameSetTexture(WUI_HotkeyHint, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(WUI_HotkeyHint, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetEnable(WUI_HotkeyHint, false)
     set part = WUI_GoldFrame("WOSHotkeyHintEdge", WUI_HotkeyHint, 0.0030, 0.0070)
     set part = BlzCreateFrameByType("TEXT", "WOSHotkeyHintText", WUI_HotkeyHint, "", 0)
     call BlzFrameSetAllPoints(part, WUI_HotkeyHint)
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(part, 0.74)
-    call BlzFrameSetText(part, WUI_GOLD + "HOTKEY MODE|r  " + WUI_TEXT + "click a skill or item, press a key  |  Esc cancel  |  Backspace remove  |  keyboard button = done|r")
+    call WUI_ThemeText(part, WUI_GOLD + "HOTKEY MODE|r  " + WUI_TEXT + "click a skill or item, press a key  |  Esc cancel  |  Backspace remove  |  keyboard button = done|r")
     call BlzFrameSetEnable(part, false)
     call BlzFrameSetVisible(WUI_HotkeyHint, false)
     set part = null
@@ -5181,14 +6344,22 @@ endfunction
 // One opaque native-family graphite surface (below native buttons), placed by
 // its two corners. Context ids are fixed so every client allocates the same.
 private function WUI_NativeSurface takes integer context, real left, real bottom, real right, real top returns framehandle
-    local framehandle surface = BlzCreateSimpleFrame("WOSNativeHUDSurface", WUI_SimpleRoot, context)
+    local framehandle surface = WUI_ThemeCreateSimple("WOSNativeHUDSurface", WUI_SimpleRoot, context)
     local framehandle texture = BlzGetFrameByName("WOSNativeHUDTexture", context)
+    local string background = WUI_PANEL_TEXTURE
+    if context == 9050 then
+        set background = "UI\\WOS\\hud-christmas.blp"
+    elseif context == 9056 then
+        set background = "UI\\WOS\\hud-side-christmas.blp"
+    elseif context == 9051 then
+        set background = "UI\\WOS\\hud-minimap-christmas.blp"
+    endif
     call BlzFrameClearAllPoints(surface)
     call BlzFrameSetAbsPoint(surface, FRAMEPOINT_BOTTOMLEFT, left, bottom)
     call BlzFrameSetAbsPoint(surface, FRAMEPOINT_TOPRIGHT, right, top)
     call BlzFrameSetLevel(surface, 1)
     if texture != null then
-        call BlzFrameSetTexture(texture, WUI_PANEL_TEXTURE, 0, true)
+        call WUI_ThemeTexture(texture, background, 0, true)
     endif
     call BlzFrameSetVisible(surface, true)
     set texture = null
@@ -5196,7 +6367,7 @@ private function WUI_NativeSurface takes integer context, real left, real bottom
 endfunction
 
 private function WUI_NativeSlot takes integer context, real x, real y, real size returns framehandle
-    local framehandle slot = BlzCreateSimpleFrame("WOSNativeEmptyAbility", WUI_SimpleRoot, context)
+    local framehandle slot = WUI_ThemeCreateSimple("WOSNativeEmptyAbility", WUI_SimpleRoot, context)
     call WUI_PlaceShift(slot, x - WUI_HudShift, y, size, size)
     call BlzFrameSetLevel(slot, 1)
     return slot
@@ -5208,25 +6379,31 @@ endfunction
 
 private function WUI_CreatePanelToggles takes nothing returns nothing
     local trigger events = CreateTrigger()
+    local trigger pauseKey = null
     set WUI_MinimapToggle = WUI_ToggleButton("WOSHideMinimap", 0.17325, 0.0870, 0.012, "UI\\WOS\\minimap-hide-off.blp")
     call WUI_PlaceShiftLeft(WUI_MinimapToggle, 0.17325, 0.0870, 0.012, 0.012)
-    call WUI_TooltipSized(WUI_MinimapToggle, "|cffd5b876HIDE MINIMAP|r|nHide or show the minimap and its controls.", 0.170, 0.047, 0.007, 0.007, 0.018)
+    call WUI_TooltipSized(WUI_MinimapToggle, "|cfff4f8fcHIDE MINIMAP|r|nHide or show the minimap and its controls.", 0.170, 0.047, 0.007, 0.007, 0.018)
     set WUI_InfoToggle = WUI_ToggleButton("WOSHideInfoPanel", 0.8290, 0.0055, 0.010, "UI\\WOS\\info-panel-hide-off.blp")
     call WUI_PlaceShift(WUI_InfoToggle, 0.8290, 0.0055, 0.010, 0.010)
-    call WUI_TooltipSized(WUI_InfoToggle, "|cffd5b876HIDE INFO PANEL|r|nFold the utility panel. Gold moves to the inventory header. Click again to restore it.", 0.190, 0.070, 0.007, 0.007, 0.090)
+    call WUI_TooltipSized(WUI_InfoToggle, "|cfff4f8fcHIDE INFO PANEL|r|nFold the utility panel. Gold moves to the inventory header. Click again to restore it.", 0.190, 0.070, 0.007, 0.007, 0.090)
     // 12.11: hero markers toggle (round icons / colour dots) above the terrain button, next to ally colours.
     set WUI_MiniDotsToggle = WUI_ToggleButton("WOSMinimapDots", WUI_ALLY_COLOR_X, WUI_MINI_DOTS_Y, WUI_ALLY_COLOR_SIZE, "UI\\WOS\\glyph-minimap-icons.blp")
     call WUI_PlaceShiftLeft(WUI_MiniDotsToggle, WUI_ALLY_COLOR_X, WUI_MINI_DOTS_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
-    call WUI_TooltipSized(WUI_MiniDotsToggle, "|cffd5b876HERO MARKERS|r|nSwitch heroes on the minimap between round hero icons and classic colour dots. Your choice is saved with your settings.", 0.190, 0.060, 0.007, 0.007, 0.018)
+    call WUI_TooltipSized(WUI_MiniDotsToggle, "|cfff4f8fcHERO MARKERS|r|nSwitch heroes on the minimap between round hero icons and classic colour dots. Your choice is saved with your settings.", 0.190, 0.060, 0.007, 0.007, 0.018)
     call BlzTriggerRegisterFrameEvent(events, WUI_MinimapToggle, FRAMEEVENT_CONTROL_CLICK)
     call BlzTriggerRegisterFrameEvent(events, WUI_InfoToggle, FRAMEEVENT_CONTROL_CLICK)
     call BlzTriggerRegisterFrameEvent(events, WUI_MiniDotsToggle, FRAMEEVENT_CONTROL_CLICK)
     // 15.11: stock pause view, top-left corner of the ability block (left of the HP/MP bars).
     set WUI_StockPauseToggle = WUI_ToggleButton("WOSStockPause", WUI_STOCK_PAUSE_X, WUI_STOCK_PAUSE_Y, WUI_STOCK_PAUSE_SIZE, "UI\\WOS\\glyph-pause-stock-off.blp")
     call WUI_PlaceShift(WUI_StockPauseToggle, WUI_STOCK_PAUSE_X, WUI_STOCK_PAUSE_Y, WUI_STOCK_PAUSE_SIZE, WUI_STOCK_PAUSE_SIZE)
-    call WUI_TooltipSized(WUI_StockPauseToggle, "|cffd5b876STOCK PAUSE VIEW|r|nWhile your hero is paused, every ability slot (Q W E R T F G) becomes a black cell like in stock Warcraft: no cooldown timers and no chains. Click again to restore the normal view. Saved with your settings.", 0.200, 0.072, 0.007, 0.007, 0.018)
+    call WUI_TooltipSized(WUI_StockPauseToggle, "|cfff4f8fcSTOCK PAUSE VIEW|r|nWhile your hero is paused, every ability slot (Q W E R T F G) becomes a black cell like in stock Warcraft: no cooldown timers and no chains. Click again to restore the normal view. Saved with your settings.", 0.200, 0.072, 0.007, 0.007, 0.018)
     call BlzTriggerRegisterFrameEvent(events, WUI_StockPauseToggle, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(events, function WUI_OnPanelToggle)
+    // 05.12 v5: Pause View hotkey (default U), rebound in Settings only.
+    set pauseKey = CreateTrigger()
+    call TriggerAddAction(pauseKey, function WUI_OnPauseViewKey)
+    call WUI_RegisterHotkeyEx(WUI_HOTKEY_PAUSEVIEW, pauseKey, OSKEY_U, "U", false, WUI_HiddenHotkeyParent(), WUI_HiddenHotkeyParent(), false)
+    set pauseKey = null
     set events = null
 endfunction
 
@@ -5241,7 +6418,7 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
         set WUI_InfoBack = WUI_NativeSurface(9056, 0.7290 + WUI_HudShift, 0.000, WUI_CHASSIS_RIGHT + WUI_HudShift, WUI_CHASSIS_TOP)
         call WUI_RegisterInfoPart(WUI_InfoBack)
         set edge = WUI_NativeSurface(9055, 0.000, 0.000, WUI_MINIMAP_RIGHT, WUI_MINIMAP_TOP)
-        call BlzFrameSetTexture(BlzGetFrameByName("WOSNativeHUDTexture", 9055), "UI\\WOS\\minimap-background-black.blp", 0, true)
+        call WUI_ThemeTexture(BlzGetFrameByName("WOSNativeHUDTexture", 9055), "UI\\WOS\\minimap-background-black.blp", 0, true)
         call BlzFrameSetLevel(edge, 0)
         call WUI_RectShiftLeft(edge, 0.000, 0.000, WUI_MINIMAP_RIGHT, WUI_MINIMAP_TOP)
         call WUI_RegisterMinimapPart(edge)
@@ -5293,8 +6470,6 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     set edge = WUI_Divider("WOSHUDDivider", panel, 0.3355, 0.047, 0.078, true)
     call WUI_PlaceShift(edge, 0.3355, 0.047, 0.004, 0.078)
     // Inventory dividers reach down past the lowered bottom item row.
-    set edge = WUI_Divider("WOSHUDDivider", panel, 0.6230, 0.0435, 0.085, true)
-    call WUI_PlaceShift(edge, 0.6230, 0.0435, 0.004, 0.085)
     set edge = WUI_Divider("WOSHUDDivider", panel, 0.7290, 0.0435, 0.085, true)
     call WUI_PlaceShift(edge, 0.7290, 0.0435, 0.004, 0.085)
     set edge = WUI_Divider("WOSHUDDivider", WUI_InfoChrome, 0.7790, 0.0655, 0.084, false)
@@ -5307,7 +6482,7 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     call WUI_PlaceShift(edge, WUI_ITEM_X + 0.0215, 0.0835, 0.052 / 0.58, 0.011 / 0.58)
     call BlzFrameSetScale(edge, 0.58)
     call BlzFrameSetTextAlignment(edge, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(edge, "|cffe9cf8fINVENTORY|r")
+    call WUI_ThemeText(edge, "|cffe9cf8fINVENTORY|r")
     call BlzFrameSetEnable(edge, false)
     set panel = WUI_Passive("WOSMinimapSurface", WUI_MinimapOwner)
     call WUI_RectShiftLeft(panel, 0.000, 0.000, WUI_MINIMAP_RIGHT, WUI_MINIMAP_TOP)
@@ -5316,7 +6491,7 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     set edge = WUI_OrnateBorderPathEx("WOSMinimapMetal", panel, 0.024, 7, "UI\\WOS\\minimap-frame-")
     set WUI_MinimapStub = BlzCreateFrameByType("BACKDROP", "WOSMinimapStub", panel, "", 0)
     call WUI_RectShiftLeft(WUI_MinimapStub, 0.004, 0.004, 0.004 + WUI_MINIMAP_SIZE, 0.004 + WUI_MINIMAP_SIZE)
-    call BlzFrameSetTexture(WUI_MinimapStub, "war3mapImported\\war3mapMapTrue.blp", 0, true)
+    call WUI_ThemeTexture(WUI_MinimapStub, "war3mapImported\\war3mapMapTrue.blp", 0, true)
     call BlzFrameSetEnable(WUI_MinimapStub, false)
     call BlzFrameSetVisible(WUI_MinimapStub, WUI_OriginHidden)
     // Ally-colour button skin: passive backdrops only, so clicks and the
@@ -5338,7 +6513,7 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     call WUI_Place(edge, WUI_ALLY_COLOR_X, WUI_TERRAIN_Y, WUI_ALLY_COLOR_SIZE, WUI_ALLY_COLOR_SIZE)
     set edge = WUI_GoldFrame("WOSTerrainEdge", edge, 0.0026, 0.0050)
     if WUI_Terrain != null then
-        call WUI_Tooltip(WUI_Terrain, "|cffd5b876MINIMAP TERRAIN|r|nToggle terrain background on the minimap.")
+        call WUI_Tooltip(WUI_Terrain, "|cfff4f8fcMINIMAP TERRAIN|r|nToggle terrain background on the minimap.")
     endif
     call WUI_CreatePanelToggles()
     call WUI_ApplyPanelPreferences()
@@ -5462,7 +6637,7 @@ private function WUI_CreateControls takes nothing returns nothing
     // A native SimpleFontString cannot safely receive visibility/alpha calls.
     set label = BlzGetOriginFrame(ORIGIN_FRAME_UNIT_PANEL_BUFF_BAR_LABEL, 0)
     if label != null then
-        call BlzFrameSetText(label, "")
+        call WUI_ThemeText(label, "")
     endif
     if WUI_SimpleRoot != null then
         if BlzFrameGetChildrenCount(WUI_SimpleRoot) > 5 then
@@ -5503,13 +6678,13 @@ private function WUI_CreateControls takes nothing returns nothing
     call BlzFrameSetPoint(text, FRAMEPOINT_CENTER, WUI_Menu, FRAMEPOINT_CENTER, 0.00, -0.0135 / 0.62)
     call BlzFrameSetSize(text, 0.035 / 0.62, 0.010 / 0.62)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(text, WUI_GOLD + "Menu|r")
+    call WUI_ThemeText(text, WUI_GOLD + "Menu|r")
     call BlzFrameSetScale(text, 0.62)
     call BlzFrameSetEnable(text, false)
     // Active (open) look: warm gold plate behind the glyph + label.
     set WUI_MenuActive = BlzCreateFrameByType("BACKDROP", "WOSMenuActive", WUI_Menu, "", 0)
     call BlzFrameSetAllPoints(WUI_MenuActive, WUI_Menu)
-    call BlzFrameSetTexture(WUI_MenuActive, "UI\\WOS\\learn-glow.blp", 0, true)
+    call WUI_ThemeTexture(WUI_MenuActive, "UI\\WOS\\learn-glow.blp", 0, true)
     call BlzFrameSetEnable(WUI_MenuActive, false)
     call BlzFrameSetVisible(WUI_MenuActive, false)
     // Checkpoint 22: gold glyph like Stats / Link / Music next to it.
@@ -5517,50 +6692,53 @@ private function WUI_CreateControls takes nothing returns nothing
     set WUI_MenuIcon = back
     call BlzFrameSetPoint(back, FRAMEPOINT_CENTER, WUI_Menu, FRAMEPOINT_CENTER, 0.00, 0.006)
     call BlzFrameSetSize(back, 0.024, 0.024)
-    call BlzFrameSetTexture(back, "UI\\WOS\\glyph-menu.blp", 0, true)
+    call WUI_ThemeTexture(back, "UI\\WOS\\glyph-menu.blp", 0, true)
     call BlzFrameSetEnable(back, false)
     set i = 0
     loop
         exitwhen i >= 4
         set text = BlzCreateFrameByType("TEXT", "WOSTopActionLabel", WUI_Root, "", i)
         call WUI_RegisterTopControl(text)
-        call WUI_PlaceRight(text, 0.162 - I2R(i + 1) * 0.036, 0.5645, 0.034 / 0.62, 0.010 / 0.62)
+        call WUI_PlaceRight(text, WUI_TopActionOffset(i + 1), 0.5645, 0.034 / 0.62, 0.010 / 0.62)
         call BlzFrameSetScale(text, 0.62)
         call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetEnable(text, false)
         if i == 0 then
             // Help points at the visible word, below the icon/button hit box.
             call WUI_RegisterHelpTarget(1, text)
-            call BlzFrameSetText(text, WUI_GOLD + "Stats|r")
+            call WUI_ThemeText(text, WUI_GOLD + "Stats|r")
         elseif i == 1 then
-            call BlzFrameSetText(text, WUI_GOLD + "History|r")
+            call WUI_ThemeText(text, WUI_GOLD + "UI|r")
         elseif i == 2 then
             call WUI_RegisterHelpTarget(4, text)
-            call BlzFrameSetText(text, WUI_GOLD + "WOS App|r")
+            call WUI_ThemeText(text, WUI_GOLD + "WOS App|r")
         else
-            call BlzFrameSetText(text, WUI_GOLD + "Music|r")
+            call WUI_ThemeText(text, WUI_GOLD + "Music|r")
         endif
         set i = i + 1
     endloop
     // Stats = the F2 statistics window (Scoreboard registers the click).
     set WUI_StatsButton = BlzCreateFrameByType("BUTTON", "WOSTopStatsButton", WUI_Root, "WOSIconButtonTemplate", 0)
     call WUI_RegisterTopControl(WUI_StatsButton)
-    call WUI_PlaceRight(WUI_StatsButton, 0.126, 0.584, 0.020, 0.017)
+    call WUI_PlaceRight(WUI_StatsButton, WUI_TopActionOffset(1), 0.584, 0.020, 0.017)
     set back = BlzCreateFrameByType("BACKDROP", "WOSTopStatsIcon", WUI_StatsButton, "", 0)
     call BlzFrameSetAllPoints(back, WUI_StatsButton)
-    call BlzFrameSetTexture(back, "UI\\WOS\\glyph-stats.blp", 0, true)
+    call WUI_ThemeTexture(back, "UI\\WOS\\glyph-stats.blp", 0, true)
     call BlzFrameSetEnable(back, false)
     // The F2 badge is the rebindable hotkey badge (Scoreboard registers it).
-    call WUI_TooltipBelowLeft(WUI_StatsButton, "|cffd5b876STATISTICS|r|nDamage, healing and items of every player.")
+    call WUI_TooltipBelowLeft(WUI_StatsButton, "|cfff4f8fcSTATISTICS|r|nDamage, healing and items of every player.")
     // Drawer handle: a small styled tab sitting on the chassis top rail.
     set WUI_Orders = WUI_TextButton("WOSOrderDrawer", WUI_Root, "Orders", 0.056, 0.014)
     call WUI_PlaceShift(WUI_Orders, 0.588, 0.1015, 0.056, 0.014)
     call WUI_SetButtonTextScale(WUI_Orders, 0.72)
     call WUI_SetButtonCaption(WUI_Orders, WUI_GOLD + "Orders")
     call BlzFrameSetVisible(WUI_Orders, WUI_SHOW_ORDERS)
-    call BlzTriggerRegisterFrameEvent(events, WUI_Menu, FRAMEEVENT_CONTROL_CLICK)
-    call BlzTriggerRegisterFrameEvent(events, WUI_Menu, FRAMEEVENT_MOUSE_ENTER)
-    call BlzTriggerRegisterFrameEvent(events, WUI_Menu, FRAMEEVENT_MOUSE_LEAVE)
+    // 03.12: top-right Menu button hidden (WUI_MENU_ROW); its events stay off.
+    if not WUI_MENU_ROW then
+        call BlzTriggerRegisterFrameEvent(events, WUI_Menu, FRAMEEVENT_CONTROL_CLICK)
+        call BlzTriggerRegisterFrameEvent(events, WUI_Menu, FRAMEEVENT_MOUSE_ENTER)
+        call BlzTriggerRegisterFrameEvent(events, WUI_Menu, FRAMEEVENT_MOUSE_LEAVE)
+    endif
     call BlzTriggerRegisterFrameEvent(events, WUI_Orders, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(events, function WUI_ControlClick)
     set i = 0
@@ -5576,34 +6754,34 @@ private function WUI_CreateControls takes nothing returns nothing
         exitwhen i >= 3
         set WUI_MenuSkin[i] = null
         if WUI_SimpleRoot != null and WUI_FrameDefinitionsReady then
-            set WUI_MenuSkin[i] = BlzCreateSimpleFrame("WOSNativeMenuSkin", WUI_SimpleRoot, 9080 + i)
+            set WUI_MenuSkin[i] = WUI_ThemeCreateSimple("WOSNativeMenuSkin", WUI_SimpleRoot, 9080 + i)
         endif
         if WUI_MenuSkin[i] != null then
             call WUI_Place(WUI_MenuSkin[i], WUI_ScreenRight() - 0.090, WUI_MenuRowY(i), 0.160, 0.0200)
             call BlzFrameSetLevel(WUI_MenuSkin[i], 8)
             // Each row is a separate bevelled button (8:1 art, no stretching).
-            call BlzFrameSetTexture(BlzGetFrameByName("WOSNativeMenuSkinEdge", 9080 + i), "UI\\WOS\\menu-row.blp", 0, true)
+            call WUI_ThemeTexture(BlzGetFrameByName("WOSNativeMenuSkinEdge", 9080 + i), "UI\\WOS\\menu-row.blp", 0, true)
             set WUI_MenuSkinFill[i] = BlzGetFrameByName("WOSNativeMenuSkinFill", 9080 + i)
             set WUI_MenuSkinText[i] = BlzGetFrameByName("WOSNativeMenuSkinText", 9080 + i)
             set text = WUI_MenuSkinText[i]
             if i == 0 then
-                call BlzFrameSetText(text, "Menu  |cffd5b876[F10]|r")
+                call WUI_ThemeText(text, "Menu  |cfff4f8fc[F10]|r")
             elseif i == 1 then
-                call BlzFrameSetText(text, "Allies  |cffd5b876[F11]|r")
+                call WUI_ThemeText(text, "Allies  |cfff4f8fc[F11]|r")
             else
-                call BlzFrameSetText(text, "Log  |cffd5b876[F12]|r")
+                call WUI_ThemeText(text, "Log  |cfff4f8fc[F12]|r")
             endif
             call BlzFrameSetVisible(WUI_MenuSkin[i], false)
         endif
         // FRAME twin (passive: clicks still reach the stock button below).
         set WUI_MenuSkinF[i] = BlzCreateFrameByType("BACKDROP", "WOSMenuSkinFrame", WUI_Root, "", i)
         call WUI_Place(WUI_MenuSkinF[i], WUI_ScreenRight() - 0.090, WUI_MenuRowY(i), 0.160, 0.0200)
-        call BlzFrameSetTexture(WUI_MenuSkinF[i], WUI_FILL_NORMAL, 0, true)
+        call WUI_ThemeTexture(WUI_MenuSkinF[i], WUI_FILL_NORMAL, 0, true)
         call BlzFrameSetLevel(WUI_MenuSkinF[i], 45)
         call BlzFrameSetEnable(WUI_MenuSkinF[i], false)
         set label = BlzCreateFrameByType("BACKDROP", "WOSMenuSkinFrameEdge", WUI_MenuSkinF[i], "", i)
         call BlzFrameSetAllPoints(label, WUI_MenuSkinF[i])
-        call BlzFrameSetTexture(label, "UI\\WOS\\menu-row.blp", 0, true)
+        call WUI_ThemeTexture(label, "UI\\WOS\\menu-row.blp", 0, true)
         call BlzFrameSetEnable(label, false)
         set label = BlzCreateFrameByType("TEXT", "WOSMenuSkinFrameText", WUI_MenuSkinF[i], "", i)
         call BlzFrameSetAllPoints(label, WUI_MenuSkinF[i])
@@ -5611,15 +6789,49 @@ private function WUI_CreateControls takes nothing returns nothing
         call BlzFrameSetScale(label, 0.95)
         call BlzFrameSetEnable(label, false)
         if i == 0 then
-            call BlzFrameSetText(label, WUI_TEXT + "Menu  |cffd5b876[F10]|r")
+            call WUI_ThemeText(label, WUI_TEXT + "Menu  |cfff4f8fc[F10]|r")
         elseif i == 1 then
-            call BlzFrameSetText(label, WUI_TEXT + "Allies  |cffd5b876[F11]|r")
+            call WUI_ThemeText(label, WUI_TEXT + "Allies  |cfff4f8fc[F11]|r")
         else
-            call BlzFrameSetText(label, WUI_TEXT + "Log  |cffd5b876[F12]|r")
+            call WUI_ThemeText(label, WUI_TEXT + "Log  |cfff4f8fc[F12]|r")
         endif
         call BlzFrameSetVisible(WUI_MenuSkinF[i], false)
         set i = i + 1
     endloop
+    // 03.12: permanent Menu / Allies / Log row in the DAMAGE STATS style
+    // (fill + minimal edge). Forward clicks to the real system controls.
+    if WUI_MENU_ROW then
+        set events = CreateTrigger()
+        call TriggerAddAction(events, function WUI_MenuRowClick)
+        set i = 0
+        loop
+            exitwhen i >= 3
+            set WUI_MenuRowState[i] = -1
+            set WUI_MenuRowButton[i] = BlzCreateFrameByType("BUTTON", "WOSMenuRowButton", WUI_Root, "", i)
+            call BlzFrameSetLevel(WUI_MenuRowButton[i], 45)
+            call BlzTriggerRegisterFrameEvent(events, WUI_MenuRowButton[i], FRAMEEVENT_CONTROL_CLICK)
+            set WUI_MenuRowSkin[i] = BlzCreateFrameByType("BACKDROP", "WOSMenuRowSkin", WUI_MenuRowButton[i], "", i)
+            call BlzFrameSetAllPoints(WUI_MenuRowSkin[i], WUI_MenuRowButton[i])
+            call WUI_ThemeTexture(WUI_MenuRowSkin[i], WUI_FILL_NORMAL, 0, true)
+            call BlzFrameSetLevel(WUI_MenuRowSkin[i], 45)
+            call BlzFrameSetEnable(WUI_MenuRowSkin[i], false)
+            call WUI_MinimalEdge(WUI_MenuRowSkin[i])
+            set label = BlzCreateFrameByType("TEXT", "WOSMenuRowText", WUI_MenuRowSkin[i], "", i)
+            set WUI_MenuRowText[i] = label
+            call BlzFrameSetAllPoints(label, WUI_MenuRowSkin[i])
+            call BlzFrameSetTextAlignment(label, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+            call BlzFrameSetEnable(label, false)
+            if WUI_System[i] != null then
+                call BlzFrameSetVisible(WUI_System[i], true)
+                // Stock caption ("Log [F12]") spilled around the skin at start.
+                call WUI_ThemeText(WUI_System[i], "")
+            endif
+            set i = i + 1
+        endloop
+        call WUI_LayoutMenuRow()
+        call WUI_RefreshMenuRow()
+        call TimerStart(CreateTimer(), 0.10, true, function WUI_MenuRowStartupTick)
+    endif
     // One native-family surface under the three rows (native buttons draw
     // above it), flush ornate rails outside and thin dividers between rows.
     if WUI_SimpleRoot != null and WUI_FrameDefinitionsReady then
@@ -5681,12 +6893,13 @@ private function WUI_CreateRestart takes nothing returns nothing
     if not WUI_RestartAllowed() then
         return
     endif
-    set WUI_Restart = WUI_TextButton("WOSRestartButton", WUI_Root, "Restart", 0.042, 0.013)
-    // Same lower row as Test: replace (x.137), with a .004 gap.
-    call WUI_Place(WUI_Restart, 0.082, 0.560, 0.042, 0.013)
-    call WUI_SetButtonTextScale(WUI_Restart, 0.64)
+    set WUI_Restart = WUI_TextButton("WOSRestartButton", WUI_Root, "Restart", 0.030, 0.010)
+    // 05.12: under Share (x .033-.063), same row as the TEST Replace switch;
+    // bottom level with the DAMAGE STATS toggle (.555), top under the captions.
+    call WUI_Place(WUI_Restart, 0.048, 0.5601, 0.030, 0.010)
+    call WUI_SetButtonTextScale(WUI_Restart, 0.56)
     call WUI_SetButtonCaption(WUI_Restart, WUI_GOLD + "Restart")
-    call WUI_TooltipBelow(WUI_Restart, "|cffd5b876RESTART|r|nRestart map.|nRestart works only in single-player mode.")
+    call WUI_TooltipBelow(WUI_Restart, "|cfff4f8fcRESTART|r|nRestart map.|nRestart works only in single-player mode.")
     // Solo Restart remains available when the top UI is folded.
     set click = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(click, WUI_Restart, FRAMEEVENT_CONTROL_CLICK)
@@ -5695,6 +6908,7 @@ private function WUI_CreateRestart takes nothing returns nothing
 endfunction
 
 private function WUI_TestClick takes nothing returns nothing
+    call WUI_CloseSettingsFor(GetTriggerPlayer())
     if GetLocalPlayer() == GetTriggerPlayer() then
         set WUI_TestOpen = not WUI_TestOpen
         call BlzFrameSetVisible(WUI_TestPanel, WUI_TestOpen)
@@ -5835,8 +7049,14 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     local framehandle back
     local trigger events = CreateTrigger()
     local trigger scroll = CreateTrigger()
-    set WUI_TestPage[0] = "|cffd5b876UNITS, RECOVERY & WINDOWS|r|n|n|cffd5b876Arrow Left|r |cffe1e5ebCreate an enemy on the left.|r|n|cffd5b876Arrow Right|r |cffe1e5ebCreate a wounded ally.|r|n|cffd5b876Arrow Down|r |cffe1e5ebRoot yourself for 2 seconds.|r|n|cffd5b876Arrow Up|r |cffe1e5ebStun yourself for 2 seconds.|r|n|n|cffd5b876Esc|r |cffe1e5ebRestore HP, MP and cooldowns.|r|n|cffd5b876Hold Esc (0.15s+)|r |cffe1e5ebMaximum level.|r|n|n|cffd5b876-help|r |cffe1e5ebOpen the beginner guide.|r|n|n|cffd5b876Tab|r |cffe1e5ebShop; try Autobuy if you are new.|r|n|cffd5b876F2|r |cffe1e5ebOpen or close statistics.|r|n|cffd5b876F3 / F4|r |cffe1e5ebClear / load damage statistics.|r|n|cffd5b876Z|r |cffe1e5ebClick an order, then click the map to ping.|r|n|cffd5b876K|r |cffe1e5ebOpen the emote palette.|r"
-    set WUI_TestPage[1] = "|cffd5b876SELECTED UNIT & TEST EFFECTS|r|n|n|cffd5b876-lvl X|r |cffe1e5ebSet level, e.g. -lvl 35.|r|n|cffd5b876-pr X|r |cffe1e5ebSet physical resistance %.|r|n|cffd5b876-mr X|r |cffe1e5ebSet magical resistance %.|r|n|cffd5b876-hp X / -mp X|r |cffe1e5ebSet current HP / MP.|r|n|cffd5b876-X|r |cffe1e5ebPlay animation X, e.g. -0.|r|n|n|cffd5b876-slow|r |cffe1e5ebSlow yourself by 50% for 4s.|r|n|cffd5b876-silence|r |cffe1e5ebSilence yourself for 3s.|r|n|cffd5b876-sukuna|r |cffe1e5ebSummon the round ender.|r|n|cffd5b876-train|r |cffe1e5ebLaunch the trains right now (as at round end).|r|n|cffd5b876-killme|r |cffe1e5ebKill your hero after a delay.|r|n|cffd5b876-s1 / -s2|r |cffe1e5ebRimuru: skip to the next form (-s1 first, then -s2).|r|n|n|cffe1e5ebSelect your hero or an enemy before a unit command. You can also buy shop items for a selected enemy.|r"
+    local integer i
+    // 04.12: one command per entry - command line (gold) + description line (grey).
+    // 05.12: taller panel, related sections merged (5 pages instead of 7).
+    set WUI_TestPage[0] = "|cfff4f8fcUNITS & DUMMIES|r|n|cffffcc00Arrow Left|r|n|cffb8c0ccCreate an enemy on the left.|r|n|n|cffffcc00Arrow Right|r|n|cffb8c0ccCreate a wounded ally.|r|n|n|cffffcc00-remove|r|n|cffb8c0ccRemove the selected enemy or allied test dummy.|r|n|n|cffffcc00Arrow Down|r|n|cffb8c0ccRoot yourself for 2 seconds.|r|n|n|cffffcc00Arrow Up|r|n|cffb8c0ccStun yourself for 2 seconds.|r|n|n|cffb8c0ccEach pick adds one more dummy on a free player slot; when none is free, the selected dummy is replaced.|r"
+    set WUI_TestPage[1] = "|cfff4f8fcRECOVERY & LEVEL|r|n|cffffcc00Esc|r|n|cffb8c0ccRestore HP, MP and cooldowns.|r|n|n|cffffcc00Hold Esc (0.15s+)|r|n|cffb8c0ccMaximum level.|r|n|n|cffffcc00-lvl X|r|n|cffb8c0ccSet level of the selected unit, e.g. -lvl 35.|r|n|n|cffffcc00-killme|r|n|cffb8c0ccKill your hero after a delay.|r|n|n|cfff4f8fcSELF EFFECTS|r|n|cffffcc00-slow|r|n|cffb8c0ccSlow yourself by 50% for 4s.|r|n|n|cffffcc00-silence|r|n|cffb8c0ccSilence yourself for 3s.|r|n|n|cffffcc00-s1 / -s2|r|n|cffb8c0ccRimuru: skip to the next form (-s1 first, then -s2).|r"
+    set WUI_TestPage[2] = "|cfff4f8fcSELECTED UNIT STATS|r|n|cffffcc00-pr X|r|n|cffb8c0ccSet physical resistance %.|r|n|n|cffffcc00-mr X|r|n|cffb8c0ccSet magical resistance %.|r|n|n|cffffcc00-hp X / -mp X|r|n|cffb8c0ccSet current HP / MP.|r|n|n|cffffcc00-set hp X / -set mp X|r|n|cffb8c0ccSet MAX HP / MP (e.g. a test dummy).|r|n|n|cffffcc00-X|r|n|cffb8c0ccPlay animation X, e.g. -0.|r|n|n|cffb8c0ccSelect your hero or an enemy before a unit command.|r"
+    set WUI_TestPage[3] = "|cfff4f8fcINTERFACE|r|n|cffffcc00-help|r|n|cffb8c0ccOpen the beginner guide.|r|n|n|cffffcc00Tab|r|n|cffb8c0ccShop; try Autobuy if you are new.|r|n|n|cffffcc00F2|r|n|cffb8c0ccOpen or close statistics.|r|n|n|cffffcc00F3 / F4|r|n|cffb8c0ccClear / load damage statistics.|r|n|n|cfff4f8fcROUND EVENTS & SHOP|r|n|cffffcc00-sukuna|r|n|cffb8c0ccSummon the round ender.|r|n|n|cffffcc00-train|r|n|cffb8c0ccLaunch the trains right now (as at round end).|r|n|n|cffb8c0ccYou can also buy shop items for a selected enemy.|r"
+    set WUI_TestPage[4] = "|cfff4f8fcPINGS, EMOTES & MUSIC|r|n|cffffcc00Z|r|n|cffb8c0ccClick an order, then click the map to ping.|r|n|n|cffffcc00Hold Z + 1-5|r|n|cffb8c0ccQuick order, then click the map.|r|n|n|cffffcc00K|r|n|cffb8c0ccOpen the emote palette.|r|n|n|cffffcc00-stopmusic|r|n|cffb8c0ccMute hero ability music (e.g. Ricardo T2 soundtrack) for you; type again to turn it back on.|r"
     // Ordinary text needs no lazy-loaded stock FDF template.
     // Checkpoint 20: the block starts BELOW the Menu drawer (lowest drawer row
     // bottom is .4485), so opening Menu in Test Mode is never covered.
@@ -5845,7 +7065,7 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     call WUI_Place(WUI_TestPanel, WUI_ScreenRight() - 0.100, 0.3245, 0.188, 0.205)
     set back = WUI_Panel("WOSTestHelpBack", WUI_TestPanel, 0.188, 0.205)
     call BlzFrameSetAllPoints(back, WUI_TestPanel)
-    call BlzFrameSetTexture(back, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(back, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetEnable(back, false)
     // Checkpoint 26b: quiet divider edge like the top actions block.
     call WUI_MinimalEdge(WUI_TestPanel)
@@ -5853,14 +7073,14 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     call WUI_Place(WUI_TestText, WUI_ScreenRight() - 0.100, 0.3355, 0.172, 0.170)
     call BlzFrameSetTextAlignment(WUI_TestText, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT)
     call BlzFrameSetScale(WUI_TestText, 0.80)
-    call BlzFrameSetText(WUI_TestText, WUI_TestPage[0])
+    call WUI_ThemeText(WUI_TestText, WUI_TestPage[0])
     call BlzFrameSetEnable(WUI_TestText, false)
     set WUI_TestPageLabel = BlzCreateFrameByType("TEXT", "WOSTestPageLabel", WUI_TestPanel, "", 0)
     // Size in scaled units (scale 0.64), otherwise the hint was cut off.
     call WUI_Place(WUI_TestPageLabel, WUI_ScreenRight() - 0.100, 0.2335, 0.140 / 0.64, 0.012 / 0.64)
     call BlzFrameSetTextAlignment(WUI_TestPageLabel, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(WUI_TestPageLabel, 0.64)
-    call BlzFrameSetText(WUI_TestPageLabel, "1 / 2  -  mouse wheel: scroll")
+    call WUI_ThemeText(WUI_TestPageLabel, "1 / 5  -  mouse wheel: scroll")
     call BlzFrameSetEnable(WUI_TestPageLabel, false)
     set WUI_TestPrevious = WUI_TextButton("WOSTestPrevious", WUI_TestPanel, "<", 0.014, 0.014)
     call WUI_SetButtonMinimal(WUI_TestPrevious)
@@ -5879,7 +7099,7 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     call BlzTriggerRegisterFrameEvent(scroll, WUI_TestNext, FRAMEEVENT_CONTROL_CLICK)
     // Checkpoint 27: styled vertical slider for long pages.
     if WUI_FrameDefinitionsReady then
-        set WUI_TestSlider = BlzCreateFrame("WOSVerticalSlider", WUI_TestPanel, 0, 9153)
+        set WUI_TestSlider = WUI_ThemeCreate("WOSVerticalSlider", WUI_TestPanel, 0, 9153)
     endif
     if WUI_TestSlider != null then
         call BlzFrameSetStepSize(WUI_TestSlider, 1.00)
@@ -5889,8 +7109,12 @@ private function WUI_CreateTestHelp takes nothing returns nothing
         call BlzTriggerRegisterFrameEvent(scroll, WUI_TestSlider, FRAMEEVENT_SLIDER_VALUE_CHANGED)
     endif
     call TriggerAddAction(scroll, function WUI_TestScroll)
-    call WUI_TestSplit(0)
-    call WUI_TestSplit(1)
+    set i = 0
+    loop
+        exitwhen i >= WUI_TEST_PAGES
+        call WUI_TestSplit(i)
+        set i = i + 1
+    endloop
     call WUI_TestRender()
     call WUI_ShowTestHelp(false)
     set back = null
@@ -5957,24 +7181,58 @@ endfunction
 // Stock escape-menu art is installed through CustomSkin at build time.
 // No lazy stock-frame lookups or conditional frame creation after startup.
 
+globals
+    private constant real WUI_INFO_TEXT_W = 0.142
+    private constant integer WUI_INFO_CHARS = 25
+    private constant real WUI_INFO_LINE = 0.0118
+    private constant real WUI_INFO_TOP = 0.030
+    private constant real WUI_INFO_BOTTOM = 0.026
+    private string array WUI_InfoBufIcon
+    private string array WUI_InfoBufText
+    private real array WUI_InfoBufHeight
+    private integer WUI_InfoBufCount = 0
+    private string WUI_InfoSecTitle = ""
+    private integer array WUI_InfoPartStart
+    private integer WUI_InfoViewCount = WUI_INFO_PAGES
+endglobals
+
+// Buffers one entry of the section being filled (WUI_InfoFillSection).
 private function WUI_InfoRow takes integer row, string icon, string name, string text returns nothing
-    if row >= WUI_INFO_ROWS then
-        return
-    endif
-    if icon == "" then
-        call BlzFrameSetVisible(WUI_InfoIcon[row], false)
-        call BlzFrameSetVisible(WUI_InfoText[row], false)
+    if row >= WUI_INFO_ROWS or icon == "" then
         return
     endif
     // Checkpoint 25: full texture paths (the map's own BTN icons).
-    call BlzFrameSetTexture(WUI_InfoIcon[row], icon, 0, true)
-    call BlzFrameSetText(WUI_InfoText[row], WUI_GOLD + name + "|r|n" + WUI_TEXT + text + "|r")
-    call BlzFrameSetVisible(WUI_InfoIcon[row], true)
-    call BlzFrameSetVisible(WUI_InfoText[row], true)
+    set WUI_InfoBufIcon[row] = icon
+    set WUI_InfoBufText[row] = WUI_GOLD + name + "|r|n" + WUI_TEXT + text + "|r"
+    set WUI_InfoBufCount = IMaxBJ(WUI_InfoBufCount, row + 1)
+endfunction
+
+// Wrapped lines of a text in the info column (colour codes skipped, |n breaks).
+private function WUI_InfoLines takes string text returns integer
+    local integer i = 0
+    local integer length = StringLength(text)
+    local integer visible = 0
+    local integer lines = 0
+    loop
+        exitwhen i > length
+        if i == length or SubString(text, i, i + 2) == "|n" then
+            set lines = lines + IMaxBJ(1, (visible + WUI_INFO_CHARS - 1) / WUI_INFO_CHARS)
+            set visible = 0
+            set i = i + 2
+        elseif SubString(text, i, i + 2) == "|c" then
+            set i = i + 10
+        elseif SubString(text, i, i + 2) == "|r" then
+            set i = i + 2
+        else
+            set visible = visible + 1
+            set i = i + 1
+        endif
+    endloop
+    return lines
 endfunction
 
 private function WUI_InfoCurrentDamage takes integer base, integer step returns string
-    return "|n|cffd5b876(Current damage: " + I2S(base + IMaxBJ(0, WUI_InfoRoundSnapshot - 1) * step) + ")|r"
+    return "|n|cfff4f8fc(Current damage: " + I2S(base + IMaxBJ(0, WUI_InfoRoundSnapshot - 1) * step) + ")|r"
 endfunction
 
 // Local.
@@ -6016,49 +7274,128 @@ function WUI_InfoSourceIcon takes integer sourceId returns string
     return ""
 endfunction
 
-private function WUI_InfoShowPage takes nothing returns nothing
-    local integer i = 0
-    loop
-        exitwhen i >= WUI_INFO_ROWS
-        call WUI_InfoRow(i, "", "", "")
-        set i = i + 1
-    endloop
-    if WUI_InfoPage == 0 then
-        call BlzFrameSetText(WUI_InfoTitle, WUI_GOLD + "ELEMENTS|r")
+private function WUI_InfoFillSection takes integer section returns nothing
+    set WUI_InfoBufCount = 0
+    if section == 0 then
+        set WUI_InfoSecTitle = WUI_GOLD + "ELEMENTS|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-101), "Fire  |cff7caefa[MAGIC]|r", I2S(R2I(ErzaFire_DamageBase)) + " magic damage per second for " + R2SW(ErzaFire_Duration, 0, 0) + " s.")
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-102), "Water  |cff7caefa[MAGIC]|r", I2S(R2I(ErzaWater_DamageBase)) + " magic damage on hit, " + I2S(ErzaWater_Slow1) + "% slow for 2 s; lasts " + R2SW(ErzaWater_Duration, 0, 0) + " s.")
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-103), "Lightning", "no damage: after 4 s a " + R2SW(ErzaLightning_Stun, 0, 1) + " s stun and " + I2S(R2I(ErzaLightning_ManaBurnBase)) + " mana burned.")
         call WUI_InfoRow(3, WUI_InfoSourceIcon(-112), "Dendro", "-" + R2SW(ErzaDendro_RegenCut, 0, 0) + "% HP and MP regeneration and restoration for " + R2SW(ErzaDendro_Duration, 0, 0) + " sec.")
         call WUI_InfoRow(4, "UI\\WOS\\toolbar-chat.blp", "Debuff refresh", "Items: one refresh per debuff. Abilities and Fire: unlimited.")
         call WUI_InfoRow(5, "ReplaceableTextures\\CommandButtons\\BTNElem_Fire.blp", "Item effects", "Debuffs/poison cannot chain items. Exceptions: Quincy bonus and Core Drill stacks; Koko Lightning triggers Tachikaze. No self-procs.")
-    elseif WUI_InfoPage == 1 then
-        call BlzFrameSetText(WUI_InfoTitle, WUI_GOLD + "ELEMENT COMBOS|r")
+    elseif section == 1 then
+        set WUI_InfoSecTitle = WUI_GOLD + "ELEMENT COMBOS|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-104), "Vape (Water + Fire)  |cff7caefa[MAGIC]|r", R2SW(ErzaWape_Damage, 0, 1) + " x main stat magic damage, +" + R2SW(ErzaWape_IncreaseDmg, 0, 0) + "% physical damage taken for 4 s.")
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-105), "Overload (Lightning + Fire)  |cff7caefa[MAGIC]|r", R2SW(ErzaOverload_Damage, 0, 1) + " x main stat magic damage, " + R2SW(ErzaOverload_Stun, 0, 1) + " s stun (4 s lockout).")
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-106), "Electrized (Lightning + Water)  |cff7caefa[MAGIC]|r", R2SW(ErzaElectrized_Damage, 0, 1) + " x main stat magic damage per second for " + R2SW(ErzaElectrized_Duration, 0, 0) + " s (Erza W also slows).")
         call WUI_InfoRow(3, WUI_InfoSourceIcon(-113), "Burning (Dendro + Fire)", R2SW(ErzaBurning_Damage, 0, 2) + " x main stat magic damage every " + R2SW(ErzaBurning_Tick, 0, 1) + " sec for " + R2SW(ErzaBurning_Duration, 0, 0) + " sec.")
         call WUI_InfoRow(4, WUI_InfoSourceIcon(-114), "Bloom (Dendro + Water)", "Spawns a Dendro Core at most once per target every 2 sec. Bloom does not block new elements.")
         call WUI_InfoRow(5, WUI_InfoSourceIcon(-115), "Quicken (Dendro + Lightning)", "Catalyze for " + R2SW(ErzaQuicken_Duration, 0, 0) + " sec: +" + R2SW(ErzaQuicken_DamageAmp, 0, 0) + "% physical and magic damage from heroes. Hits slow by 80% for 1 sec, once every 2 sec.")
-    elseif WUI_InfoPage == 2 then
-        call BlzFrameSetText(WUI_InfoTitle, WUI_GOLD + "DENDRO CORES|r")
+    elseif section == 2 then
+        set WUI_InfoSecTitle = WUI_GOLD + "DENDRO CORES|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-114), "Dendro Core", "A hit starts a 0.2 sec fuse for reactions. Unhit cores burst after 6 sec. Deals 1x the creator's main stat as magic damage within 275.")
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-113), "Burgeon (Fire + core)", "Bursts immediately for " + R2SW(ErzaBurgeon_DamageMult, 0, 2) + "x core damage. Explosion radius is increased by 15%.")
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-106), "Hyperbloom (Lightning + core)", "The creator's team fires a projectile at a random nearby enemy within 1000 for 1.25x core damage.")
         call WUI_InfoRow(3, WUI_InfoSourceIcon(-114), "Core limit", "Each player can have up to 3 cores. Creating another bursts the oldest. The victim's team cannot pop the core.")
-    elseif WUI_InfoPage == 3 then
-        call BlzFrameSetText(WUI_InfoTitle, WUI_GOLD + "DESTRUCTIBLE DECOR|r")
+    elseif section == 3 then
+        set WUI_InfoSecTitle = WUI_GOLD + "DESTRUCTIBLE DECOR|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-11), "Red barrel  |cff7caefa[MAGIC]|r", "100 base magic damage in 350 range; +25 each next round. Sets the ground on fire." + WUI_InfoCurrentDamage(100, 25))
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-16), "Vending machine  |cff7caefa[MAGIC]|r", "100 base magic damage in 400 range; +25 each next round. Applies Lightning." + WUI_InfoCurrentDamage(100, 25))
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-15), "Car  |cff7caefa[MAGIC]|r", "200 base magic damage in 500 range; +25 each next round. Burns." + WUI_InfoCurrentDamage(200, 25))
         call WUI_InfoRow(3, WUI_InfoSourceIcon(-17), "Hydrant", "0 base magic damage; +25 each next round. Knockback in 350 range; applies Water." + WUI_InfoCurrentDamage(0, 25))
     else
-        call BlzFrameSetText(WUI_InfoTitle, WUI_GOLD + "ROUND END|r")
+        set WUI_InfoSecTitle = WUI_GOLD + "ROUND END|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-12), "Train  |cffd58cff[PURE]|r", I2S(TRAIN_PUSH_BASE_DAMAGE) + " base pure push damage; +" + I2S(TRAIN_DAMAGE_PER_ROUND) + " each next round. Every 60s; 30s during round end." + WUI_InfoCurrentDamage(TRAIN_PUSH_BASE_DAMAGE, TRAIN_DAMAGE_PER_ROUND))
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-12), "Train wreck  |cffd58cff[PURE]|r", I2S(TRAIN_EXPLOSION_BASE_DAMAGE) + " base pure explosion damage in 650 range; +" + I2S(TRAIN_DAMAGE_PER_ROUND) + " each next round." + WUI_InfoCurrentDamage(TRAIN_EXPLOSION_BASE_DAMAGE, TRAIN_DAMAGE_PER_ROUND))
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-14), "Time limit  |cffd58cff[PURE]|r", "Outside the circle: 1% target max HP per second; +0.5% each second, up to 15%.")
-        call WUI_InfoRow(3, "UI\\WOS\\vote-ff.blp", "-ff  |cffd5b876SURRENDER|r", "Type -ff in chat: YES to your team's surrender vote, or start one (same as the white flag).")
+        call WUI_InfoRow(3, "UI\\WOS\\vote-ff.blp", "-ff  |cfff4f8fcSURRENDER|r", "Type -ff in chat: YES to your team's surrender vote, or start one (same as the white flag).")
+        call WUI_InfoRow(4, "Music\\Music_Pause.blp", "-stopmusic  |cfff4f8fcMUSIC OFF|r", "Mutes hero ability music (e.g. Ricardo T2 soundtrack) for you only; type again to turn it back on.")
     endif
-    call BlzFrameSetText(WUI_InfoPageLabel, WUI_GOLD + I2S(WUI_InfoPage + 1) + " / " + I2S(WUI_INFO_PAGES) + "|r")
+endfunction
+
+// Local: lay out the rows from..to-1 of the filled section on the page.
+private function WUI_InfoPlaceRows takes integer from, integer to returns nothing
+    local integer k = 0
+    local real y = WUI_INFO_TOP
+    loop
+        exitwhen k >= WUI_INFO_ROWS
+        if from + k < to then
+            call WUI_ThemeTexture(WUI_InfoIcon[k], WUI_InfoBufIcon[from + k], 0, true)
+            call BlzFrameClearAllPoints(WUI_InfoIcon[k])
+            call BlzFrameSetPoint(WUI_InfoIcon[k], FRAMEPOINT_TOPLEFT, WUI_InfoPanel, FRAMEPOINT_TOPLEFT, 0.007, -y - 0.001)
+            call BlzFrameClearAllPoints(WUI_InfoText[k])
+            call BlzFrameSetPoint(WUI_InfoText[k], FRAMEPOINT_TOPLEFT, WUI_InfoPanel, FRAMEPOINT_TOPLEFT, 0.033, -y)
+            call BlzFrameSetSize(WUI_InfoText[k], WUI_INFO_TEXT_W, WUI_InfoBufHeight[from + k])
+            call WUI_ThemeText(WUI_InfoText[k], WUI_InfoBufText[from + k])
+            call BlzFrameSetVisible(WUI_InfoIcon[k], true)
+            call BlzFrameSetVisible(WUI_InfoText[k], true)
+            set y = y + WUI_InfoBufHeight[from + k] + 0.005
+        else
+            call BlzFrameSetVisible(WUI_InfoIcon[k], false)
+            call BlzFrameSetVisible(WUI_InfoText[k], false)
+        endif
+        set k = k + 1
+    endloop
+endfunction
+
+// Local: page WUI_InfoPage of the paginated sections; false if it does not exist.
+private function WUI_InfoRenderPage takes nothing returns boolean
+    local integer section = 0
+    local integer view = 0
+    local integer parts
+    local integer part
+    local integer i
+    local real used
+    local real room = WUI_INFO_PAGE_HEIGHT - WUI_INFO_TOP - WUI_INFO_BOTTOM
+    local boolean found = false
+    loop
+        exitwhen section >= WUI_INFO_PAGES
+        call WUI_InfoFillSection(section)
+        set i = 0
+        set used = 0.00
+        set parts = 1
+        set WUI_InfoPartStart[0] = 0
+        loop
+            exitwhen i >= WUI_InfoBufCount
+            set WUI_InfoBufHeight[i] = RMaxBJ(0.024, I2R(WUI_InfoLines(WUI_InfoBufText[i])) * WUI_INFO_LINE + 0.002)
+            if used > 0.00 and used + WUI_InfoBufHeight[i] > room then
+                set WUI_InfoPartStart[parts] = i
+                set parts = parts + 1
+                set used = 0.00
+            endif
+            set used = used + WUI_InfoBufHeight[i] + 0.005
+            set i = i + 1
+        endloop
+        set WUI_InfoPartStart[parts] = WUI_InfoBufCount
+        set part = 0
+        loop
+            exitwhen part >= parts
+            if view == WUI_InfoPage then
+                if parts > 1 then
+                    call WUI_ThemeText(WUI_InfoTitle, WUI_InfoSecTitle + WUI_GOLD + "  (" + I2S(part + 1) + "/" + I2S(parts) + ")|r")
+                else
+                    call WUI_ThemeText(WUI_InfoTitle, WUI_InfoSecTitle)
+                endif
+                call WUI_InfoPlaceRows(WUI_InfoPartStart[part], WUI_InfoPartStart[part + 1])
+                set found = true
+            endif
+            set view = view + 1
+            set part = part + 1
+        endloop
+        set section = section + 1
+    endloop
+    set WUI_InfoViewCount = IMaxBJ(1, view)
+    return found
+endfunction
+
+// Local.
+private function WUI_InfoShowPage takes nothing returns nothing
+    if not WUI_InfoRenderPage() then
+        set WUI_InfoPage = 0
+        call WUI_InfoRenderPage()
+    endif
+    call WUI_ThemeText(WUI_InfoPageLabel, WUI_GOLD + I2S(WUI_InfoPage + 1) + " / " + I2S(WUI_InfoViewCount) + "|r")
 endfunction
 
 // Shared round-start caller. No per-tick damage calculation or extra timer.
@@ -6068,20 +7405,23 @@ function WUI_GameInfoRoundStart takes nothing returns nothing
         return
     endif
     set WUI_InfoRoundSnapshot = roundNumber
-    if WUI_InfoPanel != null and WUI_InfoOpen and (WUI_InfoPage == 3 or WUI_InfoPage == 4) then
+    if WUI_InfoPanel != null and WUI_InfoOpen then  // 05.12: pages are paginated views now
         call WUI_InfoShowPage()
     endif
 endfunction
 
 private function WUI_InfoClick takes nothing returns nothing
+    if BlzGetTriggerFrame() == WUI_InfoButton then
+        call WUI_CloseSettingsFor(GetTriggerPlayer())
+    endif
     if GetLocalPlayer() == GetTriggerPlayer() then
         if BlzGetTriggerFrame() == WUI_InfoButton then
             set WUI_InfoOpen = not WUI_InfoOpen
             call WUI_SetButtonSelected(WUI_InfoButton, WUI_InfoOpen)
         elseif BlzGetTriggerFrame() == WUI_InfoNext then
-            set WUI_InfoPage = ModuloInteger(WUI_InfoPage + 1, WUI_INFO_PAGES)
+            set WUI_InfoPage = ModuloInteger(WUI_InfoPage + 1, WUI_InfoViewCount)
         else
-            set WUI_InfoPage = ModuloInteger(WUI_InfoPage + WUI_INFO_PAGES - 1, WUI_INFO_PAGES)
+            set WUI_InfoPage = ModuloInteger(WUI_InfoPage + WUI_InfoViewCount - 1, WUI_InfoViewCount)
         endif
         call WUI_InfoShowPage()
         call WUI_LayoutRightColumn()
@@ -6144,16 +7484,32 @@ function WUI_Feed takes string message, real seconds returns nothing
         exitwhen i <= 0
         set WUI_FeedAge[i] = WUI_FeedAge[i - 1]
         set WUI_FeedMsg[i] = WUI_FeedMsg[i - 1]
-        call BlzFrameSetText(WUI_FeedText[i], WUI_FeedMsg[i])
+        call WUI_ThemeText(WUI_FeedText[i], WUI_FeedMsg[i])
         call BlzFrameSetVisible(WUI_FeedText[i], WUI_FeedAge[i] > 0.00)
         call BlzFrameSetAlpha(WUI_FeedText[i], 255)
         set i = i - 1
     endloop
     set WUI_FeedAge[0] = RMaxBJ(8.00, seconds)
     set WUI_FeedMsg[0] = message
-    call BlzFrameSetText(WUI_FeedText[0], message)
+    call WUI_ThemeText(WUI_FeedText[0], message)
     call BlzFrameSetAlpha(WUI_FeedText[0], 255)
     call BlzFrameSetVisible(WUI_FeedText[0], true)
+endfunction
+
+// 04.12: kill feed (KillFeed.j) sits right under the visible feed lines. Newest line is on top and
+// older ones expire first, so the shown lines are always 0..n-1. Local value (some notices are per team).
+function WUI_FeedLinesShown takes nothing returns integer
+    local integer n = 0
+    loop
+        exitwhen n >= WUI_FEED_LINES or WUI_FeedText[n] == null or WUI_FeedAge[n] <= 0.00
+        set n = n + 1
+    endloop
+    return n
+endfunction
+
+// Left edge of the feed column (KillFeed.j aligns to it).
+function WUI_FeedLeft takes nothing returns real
+    return RMinBJ(0.442, WUI_ScreenRight() - 0.250)
 endfunction
 
 private function WUI_CreateFeed takes nothing returns nothing
@@ -6186,14 +7542,14 @@ private function WUI_CreateGameInfo takes nothing returns nothing
     call WUI_SetButtonTextScale(WUI_InfoButton, WUI_TOP_ROW_TEXT)
     call WUI_SetButtonMinimal(WUI_InfoButton)
     call WUI_RegisterTopControl(WUI_InfoButton)
-    call WUI_TooltipBelowLeft(WUI_InfoButton, "|cffd5b876GAME INFO|r|nElements, destructible decor and round end.")
+    call WUI_TooltipBelowLeft(WUI_InfoButton, "|cfff4f8fcGAME INFO|r|nElements, destructible decor and round end.")
     set WUI_InfoPanel = BlzCreateFrameByType("BUTTON", "WOSGameInfoPanel", WUI_Root, "", 0)
     call WUI_RegisterPassiveFocus(WUI_InfoPanel)
-    call WUI_Place(WUI_InfoPanel, x - (WUI_INFO_WIDTH - 0.180) * 0.5, 0.410, WUI_INFO_WIDTH, WUI_INFO_ELEMENT_HEIGHT)
+    call WUI_Place(WUI_InfoPanel, x - (WUI_INFO_WIDTH - 0.180) * 0.5, 0.410, WUI_INFO_WIDTH, WUI_INFO_PAGE_HEIGHT)
     call BlzFrameSetLevel(WUI_InfoPanel, 20)
     set part = BlzCreateFrameByType("BACKDROP", "WOSGameInfoBack", WUI_InfoPanel, "", 0)
     call BlzFrameSetAllPoints(part, WUI_InfoPanel)
-    call BlzFrameSetTexture(part, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(part, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetEnable(part, false)
     call WUI_MinimalEdge(WUI_InfoPanel)
     set WUI_InfoTitle = BlzCreateFrameByType("TEXT", "WOSGameInfoTitle", WUI_InfoPanel, "", 0)
@@ -6205,16 +7561,16 @@ private function WUI_CreateGameInfo takes nothing returns nothing
     loop
         exitwhen i >= WUI_INFO_ROWS
         set WUI_InfoIcon[i] = BlzCreateFrameByType("BACKDROP", "WOSGameInfoIcon", WUI_InfoPanel, "", i)
-        call BlzFrameSetPoint(WUI_InfoIcon[i], FRAMEPOINT_LEFT, WUI_InfoPanel, FRAMEPOINT_TOPLEFT, 0.008, -0.048 - I2R(i) * WUI_INFO_ROW_STEP)
-        call BlzFrameSetSize(WUI_InfoIcon[i], 0.024, 0.024)
+        call BlzFrameSetPoint(WUI_InfoIcon[i], FRAMEPOINT_TOPLEFT, WUI_InfoPanel, FRAMEPOINT_TOPLEFT, 0.007, -0.030 - I2R(i) * 0.040)
+        call BlzFrameSetSize(WUI_InfoIcon[i], 0.022, 0.022)
         call BlzFrameSetEnable(WUI_InfoIcon[i], false)
         // Text block centred on its icon: name on the first line, the
         // description below (up to two more lines).
         set WUI_InfoText[i] = BlzCreateFrameByType("TEXT", "WOSGameInfoText", WUI_InfoPanel, "", i)
-        call BlzFrameSetPoint(WUI_InfoText[i], FRAMEPOINT_LEFT, WUI_InfoIcon[i], FRAMEPOINT_RIGHT, 0.005, 0.0)
-        call BlzFrameSetSize(WUI_InfoText[i], WUI_INFO_WIDTH - 0.043, 0.049)
-        call BlzFrameSetFont(WUI_InfoText[i], "Fonts\\FRIZQT__.TTF", 0.009, 0)
-        call BlzFrameSetTextAlignment(WUI_InfoText[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
+        call BlzFrameSetPoint(WUI_InfoText[i], FRAMEPOINT_TOPLEFT, WUI_InfoIcon[i], FRAMEPOINT_TOPRIGHT, 0.004, 0.001)
+        call BlzFrameSetSize(WUI_InfoText[i], WUI_INFO_TEXT_W, 0.040)
+        call BlzFrameSetFont(WUI_InfoText[i], "Fonts\\FRIZQT__.TTF", 0.0088, 0)
+        call BlzFrameSetTextAlignment(WUI_InfoText[i], TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT)
         call BlzFrameSetEnable(WUI_InfoText[i], false)
         set i = i + 1
     endloop
@@ -6247,7 +7603,7 @@ endfunction
 private function WUI_GhostIcon takes string name, string texture, real x, real y, real size returns framehandle
     local framehandle icon = BlzCreateFrameByType("BACKDROP", name, WUI_Root, "", 0)
     call WUI_PlaceRight(icon, WUI_ScreenRight() - x, y, size, size)
-    call BlzFrameSetTexture(icon, texture, 0, true)
+    call WUI_ThemeTexture(icon, texture, 0, true)
     call BlzFrameSetEnable(icon, false)
     return icon
 endfunction
@@ -6256,12 +7612,12 @@ private function WUI_GhostText takes string name, string caption, real offset re
     local framehandle back = BlzCreateFrameByType("BACKDROP", name, WUI_Root, "", 0)
     local framehandle text = BlzCreateFrameByType("TEXT", name + "Text", back, "", 0)
     call WUI_PlaceRight(back, offset, 0.5495, WUI_TOP_ROW_W, 0.015)
-    call BlzFrameSetTexture(back, WUI_FILL_NORMAL, 0, true)
+    call WUI_ThemeTexture(back, WUI_FILL_NORMAL, 0, true)
     call BlzFrameSetEnable(back, false)
     call BlzFrameSetAllPoints(text, back)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(text, 0.90 * 0.74)
-    call BlzFrameSetText(text, WUI_TEXT + caption + "|r")
+    call WUI_ThemeText(text, WUI_TEXT + caption + "|r")
     call BlzFrameSetEnable(text, false)
     call WUI_MinimalEdge(back)
     set text = null
@@ -6347,13 +7703,13 @@ private function WUI_CreateGhostControls takes nothing returns nothing
     set WUI_Ghost[1] = WUI_GhostIcon("WOSGhostMusic", "UI\\WOS\\glyph-music.blp", WUI_TopActionX(4), 0.584, 0.022)
     set WUI_Ghost[2] = BlzCreateFrameByType("BACKDROP", "WOSGhostDiscord", WUI_InfoOwner, "", 0)
     call WUI_PlaceToolbar(WUI_Ghost[2], 1, 0)
-    call BlzFrameSetTexture(WUI_Ghost[2], "UI\\WOS\\toolbar-community.blp", 0, true)
+    call WUI_ThemeTexture(WUI_Ghost[2], "UI\\WOS\\toolbar-community.blp", 0, true)
     call BlzFrameSetEnable(WUI_Ghost[2], false)
     // Inherit panel preferences without re-showing an already released ghost.
     call BlzFrameSetParent(WUI_Ghost[2], WUI_InfoOwner)
     set part = BlzCreateFrameByType("BACKDROP", "WOSGhostDiscordIcon", WUI_Ghost[2], "", 0)
     call BlzFrameSetAllPoints(part, WUI_Ghost[2])
-    call BlzFrameSetTexture(part, "UI\\WOS\\discord.blp", 0, true)
+    call WUI_ThemeTexture(part, "UI\\WOS\\discord.blp", 0, true)
     call BlzFrameSetEnable(part, false)
     set WUI_Ghost[3] = WUI_GhostText("WOSGhostHideUI", "Hide UI", WUI_TOP_ROW_X2)
     set part = null
@@ -6380,11 +7736,11 @@ private function WUI_WatchAllyColor takes nothing returns nothing
     endif
     set WUI_AllyColorState = state
     if state == 1 then
-        call BlzFrameSetTexture(WUI_AllyColorGlyph, "UI\\WOS\\glyph-allycolor-1.blp", 0, true)
+        call WUI_ThemeTexture(WUI_AllyColorGlyph, "UI\\WOS\\glyph-allycolor-1.blp", 0, true)
     elseif state == 2 then
-        call BlzFrameSetTexture(WUI_AllyColorGlyph, "UI\\WOS\\glyph-allycolor-2.blp", 0, true)
+        call WUI_ThemeTexture(WUI_AllyColorGlyph, "UI\\WOS\\glyph-allycolor-2.blp", 0, true)
     else
-        call BlzFrameSetTexture(WUI_AllyColorGlyph, "UI\\WOS\\glyph-allycolor.blp", 0, true)
+        call WUI_ThemeTexture(WUI_AllyColorGlyph, "UI\\WOS\\glyph-allycolor.blp", 0, true)
     endif
 endfunction
 
@@ -6440,7 +7796,7 @@ private function WUI_Bootstrap takes nothing returns nothing
         endif
         set part = BlzGetFrameByName("LeaderboardTitle", 0)
         if part != null then
-            call BlzFrameSetText(part, "")
+            call WUI_ThemeText(part, "")
         endif
     endif
     set WUI_Root = WUI_Passive("WOSIndependentRoot", board)
@@ -6464,6 +7820,7 @@ private function WUI_Bootstrap takes nothing returns nothing
     call WUI_LayoutRightColumn()
     set WUI_Ready = true
     call WUI_OnReady(function WUI_CreateHUDChrome)
+    call WUI_OnReady(function WUI_CreateAreaWipe)
     if WUI_ENABLE_HOTKEYS then
         call WUI_OnReady(function WUI_CreateHotkeyEditor)
     endif
@@ -6518,14 +7875,17 @@ function WUI_EnterWheel takes integer kind returns nothing
     endif
 endfunction
 
-// Direct agreed transitions. 0=shop, 1=statistics, 2=music, 3=guide.
+// Direct agreed transitions. 0=shop, 1=statistics, 2=music, 3=guide, 4=settings.
 // Called only from agreed key/frame/unit/sync events, never inside a local branch.
 // Every owner closes shared state for the same explicit viewer before drawing locally.
 function WUI_EnterExclusiveWindow takes integer kind, player viewer returns nothing
     local integer pid = GetPlayerId(viewer)
     local boolean hadStats
-    if viewer == null or kind < -1 or kind > 3 then
+    if viewer == null or kind < -1 or kind > 4 then
         return
+    endif
+    if kind != 4 then
+        call WUI_CloseSettingsFor(viewer)
     endif
     call WUI_StopPingTarget(viewer)
     set hadStats = WOS_STATS_IsOpen[pid]
@@ -6593,7 +7953,7 @@ endfunction
 
 private function WUI_OnWindowEscape takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
-    if GetLocalPlayer() == GetTriggerPlayer() and not WUI_HotkeyEdit[pid] and WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 then
+    if GetLocalPlayer() == GetTriggerPlayer() and not WUI_HotkeyEdit[pid] and WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 and (WUI_EscCaptureAt[pid] <= 0.0 or TimerGetElapsed(WUI_InputClock) - WUI_EscCaptureAt[pid] > 0.35) then
         // Presentation closes immediately; the existing sync still closes shared modal state.
         if WUI_WindowPart[12] != null then
             call BlzFrameSetVisible(WUI_WindowPart[12], false)
@@ -6642,10 +8002,18 @@ private function WUI_Init takes nothing returns nothing
         set WUI_SlotCapture[i] = -1
         set i = i + 1
     endloop
+    // Custom skill/item keys (Settings window) fire through this trigger; keys are
+    // registered per player when bound or restored from the saved settings.
+    if WUI_SlotKeyTrigger == null then
+        set WUI_SlotKeyTrigger = CreateTrigger()
+        call TriggerAddCondition(WUI_SlotKeyTrigger, Condition(function WUI_AcceptKeyDown))
+        call TriggerAddAction(WUI_SlotKeyTrigger, function WUI_OnSlotKey)
+    endif
     // TEST keeps stock Warcraft frames; retain input defaults and gameplay APIs.
     static if LIBRARY_WOSTestNativeUI then
         return
     endif
+    call WUI_ThemeInit()
     call WUI_OnReady(function WUI_InitWindowEscape)
     call TimerStart(WUI_BootTimer, 0.10, false, function WUI_Bootstrap)
 endfunction

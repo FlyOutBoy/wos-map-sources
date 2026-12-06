@@ -1,0 +1,498 @@
+[
+  {
+    "x": 4200,
+    "y": 8232,
+    "scale": 1.09,
+    "yaw": 2.915,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 456,
+    "y": 8712,
+    "scale": 0.955,
+    "yaw": 1.449,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 2088,
+    "y": 7656,
+    "scale": 0.672,
+    "yaw": -0.279,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -2904,
+    "y": 9864,
+    "scale": 0.95,
+    "yaw": 4.712,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -408,
+    "y": 8520,
+    "scale": 1.013,
+    "yaw": 0.157,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 3048,
+    "y": 8616,
+    "scale": 0.777,
+    "yaw": 2.915,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 5064,
+    "y": 8520,
+    "scale": 0.879,
+    "yaw": 0.279,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 3720,
+    "y": 15720,
+    "scale": 0.73,
+    "yaw": 0.0,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -120,
+    "y": 8904,
+    "scale": 0.949,
+    "yaw": 0.157,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 6312,
+    "y": 14664,
+    "scale": 1.104,
+    "yaw": 1.449,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 6600,
+    "y": 15240,
+    "scale": 0.896,
+    "yaw": -0.122,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -1656,
+    "y": 8904,
+    "scale": 0.708,
+    "yaw": 4.608,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -792,
+    "y": 7752,
+    "scale": 1.035,
+    "yaw": -0.279,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 4008,
+    "y": 9960,
+    "scale": 0.905,
+    "yaw": 1.449,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 5160,
+    "y": 15336,
+    "scale": 0.747,
+    "yaw": 3.264,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 4776,
+    "y": 9960,
+    "scale": 0.755,
+    "yaw": 0.157,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 3720,
+    "y": 8616,
+    "scale": 0.821,
+    "yaw": 1.449,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 648,
+    "y": 8040,
+    "scale": 0.876,
+    "yaw": 3.264,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -1080,
+    "y": 8136,
+    "scale": 0.963,
+    "yaw": -0.122,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 4584,
+    "y": 16104,
+    "scale": 1.031,
+    "yaw": 1.449,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 6120,
+    "y": 14280,
+    "scale": 0.724,
+    "yaw": 4.712,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": -2136,
+    "y": 9864,
+    "scale": 0.727,
+    "yaw": 3.264,
+    "role": "road",
+    "region": "Arena"
+  },
+  {
+    "x": 5832,
+    "y": 8136,
+    "scale": 0.996,
+    "yaw": 1.518,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -312,
+    "y": 16200,
+    "scale": 1.063,
+    "yaw": 1.169,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 648,
+    "y": 7176,
+    "scale": 0.654,
+    "yaw": 0.942,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -1080,
+    "y": 14184,
+    "scale": 0.919,
+    "yaw": 3.316,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -2616,
+    "y": 7272,
+    "scale": 0.818,
+    "yaw": 4.852,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 2088,
+    "y": 12840,
+    "scale": 0.8,
+    "yaw": 2.67,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -2424,
+    "y": 9384,
+    "scale": 0.736,
+    "yaw": 0.96,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -2616,
+    "y": 8136,
+    "scale": 0.724,
+    "yaw": 1.03,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 360,
+    "y": 15240,
+    "scale": 0.734,
+    "yaw": 3.368,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -1752,
+    "y": 13704,
+    "scale": 1.108,
+    "yaw": 2.95,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -504,
+    "y": 13512,
+    "scale": 0.916,
+    "yaw": 4.835,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -24,
+    "y": 12168,
+    "scale": 0.885,
+    "yaw": 2.705,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 2760,
+    "y": 8136,
+    "scale": 0.733,
+    "yaw": 5.777,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -3768,
+    "y": 12072,
+    "scale": 0.984,
+    "yaw": 1.449,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 2664,
+    "y": 13608,
+    "scale": 1.05,
+    "yaw": 4.136,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 4296,
+    "y": 14952,
+    "scale": 0.911,
+    "yaw": 1.361,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 1512,
+    "y": 9672,
+    "scale": 1.1,
+    "yaw": 4.765,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 5448,
+    "y": 13704,
+    "scale": 0.645,
+    "yaw": 1.449,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 6696,
+    "y": 12072,
+    "scale": 0.784,
+    "yaw": 0.995,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 168,
+    "y": 7656,
+    "scale": 0.724,
+    "yaw": 5.585,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 2088,
+    "y": 13896,
+    "scale": 1.043,
+    "yaw": 4.032,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 1128,
+    "y": 7464,
+    "scale": 1.008,
+    "yaw": 6.248,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -312,
+    "y": 9576,
+    "scale": 0.829,
+    "yaw": 4.067,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 3912,
+    "y": 9096,
+    "scale": 0.988,
+    "yaw": 2.042,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 4872,
+    "y": 11496,
+    "scale": 0.911,
+    "yaw": 5.236,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -504,
+    "y": 12168,
+    "scale": 0.968,
+    "yaw": 6.021,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -3672,
+    "y": 7368,
+    "scale": 0.787,
+    "yaw": 0.192,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 3528,
+    "y": 13512,
+    "scale": 0.694,
+    "yaw": 4.294,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": -600,
+    "y": 14856,
+    "scale": 1.037,
+    "yaw": 1.222,
+    "role": "drift",
+    "region": "Arena"
+  },
+  {
+    "x": 15464,
+    "y": 16072,
+    "scale": 0.664,
+    "yaw": 0.873,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 15752,
+    "y": 15208,
+    "scale": 1.073,
+    "yaw": 4.154,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 15368,
+    "y": 15208,
+    "scale": 0.953,
+    "yaw": 2.164,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 14984,
+    "y": 14728,
+    "scale": 0.653,
+    "yaw": 4.485,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 14504,
+    "y": 14632,
+    "scale": 0.722,
+    "yaw": 1.763,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 15560,
+    "y": 14632,
+    "scale": 0.996,
+    "yaw": 2.025,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 16136,
+    "y": 15112,
+    "scale": 0.727,
+    "yaw": 2.862,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": 15848,
+    "y": 15592,
+    "scale": 0.737,
+    "yaw": 1.972,
+    "role": "drift",
+    "region": "Base"
+  },
+  {
+    "x": -4088,
+    "y": -4088,
+    "scale": 0.766,
+    "yaw": 3.56,
+    "role": "drift",
+    "region": "Cage"
+  },
+  {
+    "x": -4760,
+    "y": -5432,
+    "scale": 0.666,
+    "yaw": 1.641,
+    "role": "drift",
+    "region": "Cage"
+  },
+  {
+    "x": -4088,
+    "y": -5336,
+    "scale": 1.004,
+    "yaw": 0.157,
+    "role": "drift",
+    "region": "Cage"
+  }
+]

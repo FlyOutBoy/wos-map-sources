@@ -55,6 +55,26 @@ def _sh_keys():
 SH_KEYS = _sh_keys()
 
 
+class _ThemeAliasGlobals(dict):
+    """04.12 winter UI: WUI_ThemeTexture/Text/Create wrap the frame natives. Unless a
+    fixture mocks the wrapper itself, it resolves to the same native mock the fixture set."""
+    ALIASES = {
+        "WUI_ThemeTexture": "BlzFrameSetTexture",
+        "WUI_ThemeText": "BlzFrameSetText",
+        "WUI_ThemeCreate": "BlzCreateFrame",
+        "WUI_ThemeCreateType": "BlzCreateFrameByType",
+        "WUI_ThemeCreateSimple": "BlzCreateSimpleFrame",
+    }
+
+    def __missing__(self, name):
+        native = self.ALIASES.get(name)
+        if native is not None and native in self:
+            return self[native]
+        if name == "WOS_ProbeNote":
+            return lambda *_: None
+        raise KeyError(name)
+
+
 class JassState:
     def __init__(self, text=None):
         self.text = text if text is not None else SOURCE.read_text(encoding="utf-8")
@@ -91,7 +111,7 @@ class JassState:
         self.spell_pause_history = []
         self.ability_history = []
         self.range_history = []
-        self.g = {
+        self.g = _ThemeAliasGlobals({
             # Lazy 0.03 listener registration (Crocodile_InitializeHero).
             "Crocodile_ListenerOn": True, "GearTimer03Listeners": "listeners",
             "TriggerAddCondition": lambda *args: None, "Condition": lambda f: f,
@@ -238,7 +258,7 @@ class JassState:
             "InitHashtable": dict, "Rect": lambda a,b,c,d: [a,b,c,d],
             "SetRect": lambda r,a,b,c,d: r.__setitem__(slice(None),[a,b,c,d]) if isinstance(r,list) else self.g.update(CrocodileSand_ScanRect=[a,b,c,d]),
             "GroupEnumUnitsInRect": self.enum_rect,
-        }
+        })
         for name in re.findall(r"\b(?:UNIT_WEAPON_\w+|ABILITY_[RI]LF_\w+|ABILITY_IF_\w+|UNIT_TYPE_\w+|PATHING_TYPE_\w+)\b",self.text):
             self.g[name] = name
         # Constants and rawcodes are read from the implementation, not copied.
@@ -417,7 +437,7 @@ class JassState:
         signature = re.search(r"method "+name+r" takes (.*?) returns",self.text)[1]
         structure = self.method_classes.get(name)
         def environment():
-            result = dict(self.g)
+            result = _ThemeAliasGlobals(self.g)
             if structure is not None:
                 result.update(structure.statics)
                 result["thistype"] = structure
@@ -462,13 +482,16 @@ class JassState:
                 elif line.startswith("return"): raise Return(expr(line[7:]) if line!="return" else None)
                 elif line.startswith("exitwhen "):
                     if expr(line[9:]): raise Break()
-                elif line.startswith("if "):
-                    branches = [(line[3:-5],i+1)]
+                elif line.startswith("if ") or line.startswith("static if "):
+                    # static if LIBRARY_X: true only when the fixture sets g["LIBRARY_X"] (04.12, KillFeed).
+                    head = line[7:] if line.startswith("static ") else line
+                    head = re.sub(r"\bLIBRARY_\w+",lambda m:"true" if self.g.get(m[0]) else "false",head)
+                    branches = [(head[3:-5],i+1)]
                     depth = 1
                     j = i+1
                     while depth:
                         token = lines[j]
-                        if token.startswith("if "): depth += 1
+                        if token.startswith("if ") or token.startswith("static if "): depth += 1
                         if token=="endif": depth -= 1
                         if depth==1 and (token.startswith("elseif ") or token=="else"):
                             branches.append((token[7:-5] if token!="else" else "True",j+1))

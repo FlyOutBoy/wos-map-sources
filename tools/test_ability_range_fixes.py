@@ -67,13 +67,13 @@ class BindingConflicts(unittest.TestCase):
         s=(ROOT/'triggers/WOS_Start/WOSUI.j').read_text(encoding='utf-8-sig')
         if 'function WUI_BindingConflict' not in s:s=bindings(s)
         self.vm=JassState(s);self.g=self.vm.g
-        self.g.update(WUI_HOTKEY_CHANNELS=6,WUI_SLOT_KEYS=13,WUI_HotkeyKey=defaultdict(lambda:None),WUI_CAPTURE_COFFIN=15,WUI_CoffinKey=defaultdict(lambda:None),
+        self.g.update(WUI_SettingsOpen=defaultdict(bool),WUI_NoticeText={},WUI_NoticeSerial=defaultdict(int),WUI_HOTKEY_CHANNELS=6,WUI_SLOT_KEYS=13,WUI_HotkeyKey=defaultdict(lambda:None),WUI_HotkeyMeta=defaultdict(int),WUI_CAPTURE_COFFIN=15,WUI_CoffinKey=defaultdict(lambda:None),
             WUI_SlotKey=defaultdict(lambda:None),WUI_SlotKeyName=defaultdict(lambda:''),
             WUI_HOTKEY_SHOP=0,WUI_HOTKEY_PING=4,WUI_HOTKEY_EMOTE=1,WUI_HOTKEY_STATS=2,
             SubString=lambda s,a,b:s[a:b],I2S=str)
 
     def conflict(self,key,channel=-1,slot=-1,pid=0):
-        return self.vm.run('WUI_BindingConflict',(pid,channel,slot,key,key))
+        return self.vm.run('WUI_BindingConflict',(pid,channel,slot,key,-1 if channel < 0 else 0,key))
 
     def test_ui_channels_cannot_share_a_key_and_same_binding_is_allowed(self):
         self.g['WUI_HotkeyKey'][4*16]='Z'
@@ -97,13 +97,13 @@ class BindingConflicts(unittest.TestCase):
         self.g['WUI_HotkeyKey'][4*16]='N';self.g['WUI_HotkeyKey'][2*16]='V'
         self.g.update(WUI_CaptureChannel={0:2},WUI_KeyCount=1,WUI_KeyCode={1:'N'},WUI_KeyLabel={1:'N'},
             GetTriggerPlayer=lambda:0,GetPlayerId=lambda p:p,GetLocalPlayer=lambda:1,
-            BlzGetTriggerPlayerKey=lambda:'N',OSKEY_ESCAPE='ESC',DisableTrigger=lambda *a:None,
+            BlzGetTriggerPlayerKey=lambda:'N',BlzGetTriggerPlayerMetaKey=lambda:0,WUI_PanelKeyReserved=lambda *_:False,OSKEY_ESCAPE='ESC',DisableTrigger=lambda *a:None,
             GetTriggeringTrigger=lambda:'capture',WUI_HotkeyName={},
             WUI_RegisterKeyFor=lambda *a:registered.append(a),DisplayTimedTextToPlayer=lambda *a:messages.append(a[-1]))
         self.vm.run('WUI_OnCapture')
         self.assertEqual(self.g['WUI_HotkeyKey'][2*16],'V')
         self.assertFalse(registered)
-        self.assertIn('Key taken:',messages[0]);self.assertIn('unchanged',messages[0])
+        self.assertIn('already used',messages[0]);self.assertIn('unchanged',messages[0])
 
     def test_legacy_saved_duplicate_is_rejected(self):
         resets=[]

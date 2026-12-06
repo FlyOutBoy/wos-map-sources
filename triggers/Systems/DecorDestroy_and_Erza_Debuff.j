@@ -7,6 +7,8 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         private constant integer SKANDHA_END = 30
         private constant integer SKANDHA_READY = 40
         private constant integer DEEPWOOD_VISUAL = 50
+        real FlowerOfParadiseLost_ReactionMult = 1.0 // 06.12: back to 1.0 (04.12 was 0.75), x main stat on reactions
+        real FlowerOfParadiseLost_Cooldown = 2.0 // 06.12: 1 -> 2 sec
         private constant integer WISDOM_VISUAL = 51
         private constant integer WISDOM_BUFF_SPELL = 'A19A'
         private constant integer WISDOM_BUFF = 'B087'
@@ -19,7 +21,6 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         private constant integer ITEM_VISUAL_OFFSET = 60
         private integer SH_BLOOM_READY = StringHash("dendro core spawn ready")
         private integer SH_MEMORY_END = StringHash("irminsul memory end")
-        private integer SH_MEMORY_CD = StringHash("irminsul memory cd")
         private integer SH_ELEMENT_SIGN = StringHash("element sign last")
         private integer SH_ELEMENT_SIGN_END = StringHash("element sign end")
         private integer SH_FLOATING_DREAMS_CD = StringHash("floating dreams cd")
@@ -74,7 +75,7 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         // Burning (Dendro + Fire): ErzaBurning_Damage x main stat of the reacting hero, magic, every ErzaBurning_Tick.
         real ErzaBurning_Duration = 5.0 // sec; A03T level 13
         real ErzaBurning_Tick = 0.5
-        real ErzaBurning_Damage = 0.25 // x main stat per tick
+        real ErzaBurning_Damage = 0.2 // x main stat per tick
         // Bloom (Dendro + Water): a Dendro Core unit (struct ErzaCore).
         integer ErzaCore_UnitID = 'h0DC' // Dendro Core, owned by the TARGET's owner (17.11), vulnerable, never dies by damage (DmgSys)
         integer ErzaCore_Max = 3 // cores per player; a new one over the limit explodes the oldest
@@ -666,7 +667,8 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
                         if owner == source then
                             set branchMult = 1.50
                         endif
-                        call NextDmg(owner, target, branchMult * GetMainStatValue(owner, true), 1, 0.05)
+                        // 02.12: the same total magic damage over 2 sec, 8 ticks (0.25 sec each).
+                        call DmgPTime(owner, target, branchMult * GetMainStatValue(owner, true), 2.00, 0.25, 1)
                     elseif owner == source and now >= LoadReal(DendroItemMarks, hid, IRMINSUL_BRANCH_READY + pid) then
                         call SaveReal(DendroItemMarks, hid, IRMINSUL_BRANCH_END + pid, now + 6.00)
                         call DendroItemVisual.Show(target, IRMINSUL_BRANCH_END + pid, "war3mapImported\\wos_mark_IrminsulBranch.mdx", now + 6.00)
@@ -693,8 +695,8 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         if not DendroItems_ActiveHero(source) then
             return 0.00
         endif
-        if target != null and IsUnitEnemy(target, GetOwningPlayer(source)) and HasCachedItem(source, FlowerOfParadiseLost_ID) > 0 and IntegerCdKey(source, SH_FLOWER_CD, 1.00) then
-            set bonus = GetMainStatValue(source, true)
+        if target != null and IsUnitEnemy(target, GetOwningPlayer(source)) and HasCachedItem(source, FlowerOfParadiseLost_ID) > 0 and IntegerCdKey(source, SH_FLOWER_CD, FlowerOfParadiseLost_Cooldown) then
+            set bonus = GetMainStatValue(source, true) * FlowerOfParadiseLost_ReactionMult
             if not bloom then
                 call DamageSource(FlowerOfParadiseLost_ID)
                 call NextDmg(source, target, bonus, 1, 0.05)
@@ -1638,6 +1640,9 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
             // Burning: ErzaBurning_Damage x main stat every ErzaBurning_Tick (Shrine x2); green Dendro fire, not the Pyro ground fire.
             set id = ErzaBurning_ID
             set dmg = ErzaBurning_Damage * GetMainStatValue(c, true) * ErzaReactionMult(c, td) // 0.25 x main stat
+            if HasCachedItem(c, Haineko_ID) > 0 then
+                set dmg = dmg * Haineko_DamageMult // 01.12: +200%
+            endif
             set e = AddSpecialEffectTarget("war3mapImported\\wos_Nahida_Flames.mdx", td, "origin")
             set e2 = AddSpecialEffectTarget("Abilities\\Spells\\Other\\ImmolationRed\\ImmolationRedTarget.mdl", td, "chest")
         elseif NewId == 15 then
@@ -2098,11 +2103,12 @@ endfunction
         endfunction
     endif
 
-    function DendroItems_OnDamage takes unit source, unit target, real damage, integer sourceId returns nothing
+    // activeItem: the hit comes from a used item (Phoenix Seal etc.) - item sources count only then.
+    function DendroItems_OnDamage takes unit source, unit target, real damage, integer sourceId, boolean activeItem returns nothing
         local integer baseId = DamageSourceBase(sourceId)
         local integer lamp = ThousandFloatingDreams_ID
         local boolean ready
-        if damage < 200.00 or not DendroItems_ActiveHero(source) or baseId < 0 or not ItemDamageCanProc(baseId) or (baseId >= 'I000' and baseId <= 'Izzz') then
+        if damage < 200.00 or not DendroItems_ActiveHero(source) or baseId < 0 or not ItemDamageCanProc(baseId) or (baseId >= 'I000' and baseId <= 'Izzz' and not activeItem) then
             return
         endif
         if HasCachedItem(source, ThousandFloatingDreamsEvolved_ID) > 0 then
@@ -2181,7 +2187,8 @@ endfunction
         set hid = GetHandleId(target)
         set now = TimerGetElapsed(HealRegenClock)
         // The hit that crosses the threshold can also be the lethal hit.
-        if now >= LoadReal(hs, hid, SH_MEMORY_END) and life - damage < maxLife * 0.20 and (life >= maxLife * 0.20 or damage >= life - 0.405) and IntegerCdKey(target, SH_MEMORY_CD, 60.00) then
+        if now >= LoadReal(hs, hid, SH_MEMORY_END) and life - damage < maxLife * 0.20 and (life >= maxLife * 0.20 or damage >= life - 0.405) and BlzGetUnitAbilityCooldownRemaining(target, IrminsulMemory_CD_ID) <= 0.00 then
+            // 06.12: CD is the item's own A198 cooldown (a cooldown reset re-arms it), not a hashtable key
             call BlzStartUnitAbilityCooldown(target, IrminsulMemory_CD_ID, 60.00)
             call SaveReal(hs, hid, SH_MEMORY_END, now + 3.00)
             if damage < life - 0.405 then
@@ -2192,9 +2199,9 @@ endfunction
             call RemoveSavedReal(hs, hid, SH_MEMORY_END)
             call DendroItemVisual.Clear(target, MEMORY_VISUAL)
             call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_mark_IrminsulMemory.mdx", target, "overhead"), 0.60)
-            call SetWidgetLife(target, RMinBJ(maxLife, life + maxLife * 0.15))
+            call SetWidgetLife(target, RMinBJ(maxLife, life + maxLife * 0.22)) // 06.12: 15% -> 22%
             set mana = GetUnitState(target, UNIT_STATE_MANA)
-            call SetUnitState(target, UNIT_STATE_MANA, RMinBJ(GetUnitState(target, UNIT_STATE_MAX_MANA), mana + GetUnitState(target, UNIT_STATE_MAX_MANA) * 0.15))
+            call SetUnitState(target, UNIT_STATE_MANA, RMinBJ(GetUnitState(target, UNIT_STATE_MAX_MANA), mana + GetUnitState(target, UNIT_STATE_MAX_MANA) * 0.22))
             call GearManaScriptChange(target, mana)
             return 0.00
         endif

@@ -38,11 +38,11 @@ class CommonPerformance(unittest.TestCase):
         vm.g['TestUnitController']=1;vm.run('Trig_TestUnit_Actions')
         self.assertEqual(['alliance'],calls)
 
-    def test_slow_hud_stats_once_per_second_and_selection_hover_force_immediate(self):
+    def test_slow_hud_stats_every_quarter_second_and_selection_hover_force_immediate(self):
         vm=JassState(functions('triggers/WOS_Start/DefaultArmorChangeStable_Copy.j','UNITSTAT_ShouldRefreshStats'))
         vm.g.update(UNITSTAT_StatsUnit=None,UNITSTAT_StatsType=0,UNITSTAT_StatsMode=-1,
                     UNITSTAT_StatsHover=-1,UNITSTAT_StatsTicks=0)
-        self.assertEqual([0,5,10],[tick for tick in range(11) if vm.run('UNITSTAT_ShouldRefreshStats',('hero',1,2,-1))])
+        self.assertEqual([0,2,4,6,8,10],[tick for tick in range(11) if vm.run('UNITSTAT_ShouldRefreshStats',('hero',1,2,-1))])
         for args in [('other',1,2,-1),('other',2,2,-1),('other',2,3,-1),('other',2,3,0)]:
             self.assertTrue(vm.run('UNITSTAT_ShouldRefreshStats',args))
             self.assertFalse(vm.run('UNITSTAT_ShouldRefreshStats',args))

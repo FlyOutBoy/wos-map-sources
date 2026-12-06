@@ -24,7 +24,7 @@ class LayoutFixture:
         self.fillinfo={};self.texture_flags={};self.timer=[];self.column_open=False;self.columns=[];self.hotkeys=[]
         self.g.update(DS_Keys={},DS_BuildRow=0,DS_Timer='timer',DS_PollTimer='poll',DS_Ready=False,
             DS_ClickTrigger=None,DS_KeyTrigger=None,DS_Minimized=True,WUI_PANEL_TEXTURE='panel',
-            WUI_HOTKEY_DAMAGE=7,OSKEY_L='L',WUI_RegisterHotkeyEx=lambda *a:self.hotkeys.append(a),
+            WUI_MENU_ROW=False,WUI_HOTKEY_DAMAGE=7,OSKEY_L='L',WUI_RegisterHotkeyEx=lambda *a:self.hotkeys.append(a),
             WUI_SetFillWidth=self.fill_width,
             BlzCreateFrameByType=self.create,CreateTrigger=lambda:object(),
             TriggerAddAction=lambda *_:None,BlzTriggerRegisterFrameEvent=lambda *a:self.events.append(a),
@@ -174,14 +174,16 @@ class DamageLayout(unittest.TestCase):
     def test_compact_is_narrow_at_screen_top_and_closed_until_toggle(self):
         self.assertFalse(self.fx.visible(self.g['DS_Small']))
         toggle=self.fx.rect(self.g['DS_Toggle'])
-        self.assertAlmostEqual(.598,toggle[3]);self.assertAlmostEqual(.190,toggle[2]-toggle[0])
+        # 16:9: the toggle stays in the toolbar row but ends before the gold coin (x .033).
+        self.assertAlmostEqual(.598,toggle[3]);self.assertAlmostEqual(.029,toggle[2])
         self.assertAlmostEqual(-.131333,toggle[0]);self.assertFalse(self.fx.columns)
         self.fx.event_frame=self.g['DS_Toggle'];self.vm.run('DS_Click')
         self.assertTrue(self.fx.visible(self.g['DS_Small']))
         self.vm.run('DS_Click');self.assertFalse(self.fx.visible(self.g['DS_Small']))
         channel,trigger,key,name,both,owner,parent,release=self.fx.hotkeys[0]
         self.assertEqual((7,'L','L',False,True),(channel,key,name,both,release));self.assertEqual(self.g['DS_Toggle'],owner)
-        small=self.fx.rect(self.g['DS_Small']);self.assertLessEqual(toggle[1]-small[3],.0015)
+        # The 0.190 panel would reach the coin, so it starts under the toolbar row.
+        small=self.fx.rect(self.g['DS_Small']);self.assertAlmostEqual(.568,small[3])
 
     def test_minimize_expand_toggles_caption_portraits_sources_and_bar_width(self):
         self.populate();self.fx.render(0,10);tab=self.g['DS_Tab'][2]
@@ -369,7 +371,7 @@ class DamageLayout(unittest.TestCase):
         vm.g.update(self.g)
         vm.g.update(WUI_AcceptKeyDown=lambda:True,WUI_WindowPart=parts,WUI_HotkeyEdit=defaultdict(bool),WUI_CaptureChannel=defaultdict(lambda:-1),
             WUI_SlotCapture=defaultdict(lambda:-1),BlzSendSyncData=lambda *a:sent.append(a),WUI_CloseMenuDrop=lambda:None,
-            WUI_LINK_DISCORD=0,WUI_LINK_APP=1,WUI_SetLinkPopupOpen=lambda *_:None)
+            WUI_LINK_DISCORD=0,WUI_LINK_APP=1,WUI_SetLinkPopupOpen=lambda *_:None,WUI_EscCaptureAt=defaultdict(float))
         for f in parts.values():self.fx.set(f,'visible',True)
         vm.run('WUI_OnWindowEscape');self.assertFalse(self.fx.visible(parts[12]) or self.fx.visible(parts[14]))
         self.assertTrue(self.fx.visible(parts[13]))
@@ -401,7 +403,10 @@ class DamageLayout(unittest.TestCase):
         self.fx.calls.clear();self.vm.run('DS_Tick')
         for name in ['DS_Toggle','DS_Small']:
             self.assertAlmostEqual(.002,self.fx.rect(self.g[name])[0])
-        self.assertAlmostEqual(.598,self.fx.rect(self.g['DS_Toggle'])[3])
+        # 4:3: no room left of the gold coin - toggle and panel go under the toolbar row.
+        self.assertAlmostEqual(.568,self.fx.rect(self.g['DS_Toggle'])[3])
+        self.assertAlmostEqual(.190,self.fx.rect(self.g['DS_Toggle'])[2]-self.fx.rect(self.g['DS_Toggle'])[0])
+        self.assertAlmostEqual(.551,self.fx.rect(self.g['DS_Small'])[3])
         self.assertFalse(self.fx.visible(self.g['DS_Small']))
         self.fx.calls.clear()
         for _ in range(10):self.vm.run('DS_Tick')
@@ -409,6 +414,30 @@ class DamageLayout(unittest.TestCase):
         self.g['WUI_ScreenRight']=lambda:1.200;self.vm.run('DS_Tick')
         self.assertAlmostEqual(-.398,self.fx.rect(self.g['DS_Toggle'])[0])
         self.assertAlmostEqual(-.398,self.fx.rect(self.g['DS_Small'])[0])
+
+    def test_menu_row_toggle_and_compact_panel_move_together(self):
+        source = (ROOT / 'triggers/WOS_Start/WOSUI.j').read_text(encoding='utf-8-sig')
+        names = ('WUI_MenuRowGeometry', 'WUI_MenuRowBottom', 'WUI_MenuRowWidth')
+        geometry = '\n'.join(re.search(r'(?:private )?function ' + name + r' takes.*?endfunction', source, re.S)[0]
+                             for name in names)
+        menu = damage_data.JassState(geometry)
+        menu.g.update(WUI_MENU_ROW=True, WUI_MENU_ROW_COIN_LEFT=.029, WUI_MENU_ROW_TOOLBAR_BOTTOM=.568,
+                      RMinBJ=min, WUI_ScreenRight=lambda: self.g['WUI_ScreenRight'](),
+                      WUI_MenuRowLeft=0., WUI_MenuRowCenterY=0., WUI_MenuRowBottomY=0., WUI_MenuRowItemW=0.)
+        menu.g['WUI_MenuRowGeometry'] = lambda: menu.run('WUI_MenuRowGeometry')
+        self.g.update(WUI_MENU_ROW=True, WUI_MenuRowBottom=lambda: menu.run('WUI_MenuRowBottom'),
+                      WUI_MenuRowWidth=lambda: menu.run('WUI_MenuRowWidth'))
+        toggle, compact, details = (self.g[name] for name in ('DS_Toggle', 'DS_Small', 'DS_Large'))
+        for right, toggle_top in ((.933333, .572), (.800, .539), (1.200, .572)):
+            with self.subTest(right=right):
+                self.g.update(WUI_ScreenRight=lambda: right, DS_ScreenRight=-1.0)
+                self.vm.run('DS_LayoutViewport')
+                toggle_rect, panel_rect = self.fx.rect(toggle), self.fx.rect(compact)
+                self.assertAlmostEqual(toggle_top, toggle_rect[3])
+                self.assertAlmostEqual(toggle_rect[0], panel_rect[0])
+                self.assertAlmostEqual(toggle_rect[1] - .001, panel_rect[3])
+                self.assertAlmostEqual(.550, self.fx.rect(details)[3])
+                self.assertEqual([('top-left', toggle, 'bottom-left', 0., -.001)], self.fx.frames[compact]['points'])
 
     def test_actual_feed_reflows_right_of_clocks_and_only_on_viewport_change(self):
         text=(ROOT/'triggers/WOS_Start/WOSUI.j').read_text(encoding='utf-8-sig')

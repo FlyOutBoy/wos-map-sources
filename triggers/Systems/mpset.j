@@ -17,7 +17,7 @@ function InitTrig_mpset takes nothing returns nothing
     local trigger mpset = CreateTrigger()
     local integer i = 0
     loop
-        exitwhen i == 9
+        exitwhen i == 10
         call TriggerRegisterPlayerChatEvent(mpset, Player(i), "-mp", false)
         set i = i + 1
     endloop

@@ -252,7 +252,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
 
         // ==================== T: Fate Reconstruction (Holopsicon) ====================
         integer AltairT_ID = 'A122'
-        real AltairT_Aoe = 525.0 // радиус, из которого портал затягивает при открытии (16.11: было 425, = AoE объекта A122)
+        real AltairT_Aoe = 575.0 // радиус, из которого портал затягивает при открытии (16.11: было 425; 06.12: 525 -> 575, = AoE объекта A122)
         real AltairT_Decor = 50.0 // урон по декору в секунду вокруг открытого портала
         real AltairT_EnterRadius = 150.0 // 15.11: не используется — ручной вход убран, только втягивание
         integer AltairT_MaxMembers = 4
@@ -267,7 +267,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairT_EscapeGrace = 1.5 // вырвавшегося столько секунд не втягивает снова
         real AltairT_AllyWalkAway = 3.0 // 16.11: не используется с 24.11 (союзники больше не втягиваются)
         real AltairT_NearRadius = 250.0 // 24.11: вход — стоит впритык к порталу (ближе этого) ...
-        real AltairT_NearTime = 0.75 // ... столько секунд подряд — сразу в реалме (союзник с B07F; враг под салом/замедлением)
+        real AltairT_NearTime = 0.5 // ... столько секунд подряд — сразу в реалме (03.12: было 0.75; без баффа — и союзник, и враг)
         real AltairT_EnemyDragStep = 4.0 // 24.11: врага в AltairT_Aoe медленно тянет к порталу (~133/с) — пешком можно уйти
         real AltairT_PulsePeriod = 0.15 // открытый портал каждые 0.15 с перенакладывает сало + замедление (1 с) врагам в AltairT_Aoe без сала
         real AltairT_EscapeRadius = 550.0 // 16.11: было 450. Втягивает юнитов под салом/замедлением в этом радиусе; ушёл дальше — телепорт отменён, дебаффы сняты
@@ -351,8 +351,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairGW_Stun = 0.3 // стан от каждого меча
         real AltairGW_Aoe = 190.0 // касание врага в полёте: меч останавливается и взрывается
         real AltairGW_Aoe2 = 450.0 // взрыв: урон, стан и Stampede на задетых
-        real AltairGW_RangeBase = 1000.0
+        real AltairGW_RangeBase = 1250.0 // 06.12: +250 (было 1000)
         real AltairGW_RangeStep = 100.0
+        real AltairGW_ShieldExtra = 0.15 // 06.12: щит (KEY_SHIELD) на касте GW и ещё 0.15 с после залпа; полоска «Shield» над героем
         real AltairGW_Move = 125.0 // шаг меча за тик 0.03 (одинаковый — залп летит ровным строем)
         real AltairGW_BladeTime = 2.9
         real AltairGW_Decor = 20.0
@@ -366,15 +367,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairSE_ID = 'A127'
         integer AltairSE_Cost = 2 // 2, then 3 and 4 on recast
         integer AltairSE_CostStep = 1
-        integer AltairSE_CostMax = 4
+        integer AltairSE_CostMax = 3 // 06.12: было 4 — стаки от продления улетали слишком быстро (2 -> 3 -> 3...)
         integer AltairSE_MaxStacks = 6 // стаки = число нажатий, на кнопке «1/6», «2/6»...
-        real AltairSE_Duration = 6.0 // кольцо живёт 6 с (было 4); пересоздание сбрасывает отсчёт в 0
+        real AltairSE_Duration = 7.0 // кольцо живёт 7 с (06.12: было 6); пересоздание сбрасывает отсчёт в 0
         real AltairSE_Period = 0.75 // урон каждые 0.75/0.65/0.55/0.45/0.35 с по уровню на 1 стаке (15.11; было 0.25)
         real AltairSE_PeriodStep = -0.1
         real AltairSE_PeriodCut = 0.08 // интервал короче на 8% базового за дополнительный стак
-        real AltairSE_Aoe = 300.0
+        real AltairSE_Aoe = 340.0 // 06.12: +13% (было 300)
         real AltairSE_Decor = 30.0
-        real AltairSE_Radius = 260.0 // радиус кольца мечей (модель jundaoluopan_02: 857 при scale 1)
+        real AltairSE_Radius = 295.0 // 06.12: +13% (было 260), модели колец крупнее; радиус кольца мечей (модель jundaoluopan_02: 857 при scale 1)
         private constant real AltairSE_SpinSpeed = 0.6
         private constant real AltairSE_ExtraRingScale = 0.85 // кольца 3-го и 5-го стака на 15% меньше основы
         private constant real AltairSE_RingYawStep = 17.0
@@ -3209,12 +3210,14 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 call GroupRemoveUnit(AltairGroup, u)
                 set ok = false
                 if memberCount < AltairT_MaxMembers and CanEnter(u) then
+                    // 03.12: вход впритык (AltairT_NearRadius) без баффа — и союзник, и враг (враг не в EscapeGrace)
                     if u == c or IsUnitAlly(u, GetOwningPlayer(c)) then
-                        set ok = GetUnitAbilityLevel(u, AltairT_AllyPull_ID) > 0
-                    elseif IsUnitEnemy(u, GetOwningPlayer(c)) and not EscapeGrace(u) and (GetUnitAbilityLevel(u, 'BNsi') > 0 or GetUnitAbilityLevel(u, 'Bslo') > 0) then
+                        set ok = true
+                    elseif IsUnitEnemy(u, GetOwningPlayer(c)) and not EscapeGrace(u) then
                         set ok = true
                         set d = SR3(u, x, y)
-                        if d > AltairT_PullStop then
+                        // медленно тянет к порталу только врага под салом/замедлением портала
+                        if d > AltairT_PullStop and (GetUnitAbilityLevel(u, 'BNsi') > 0 or GetUnitAbilityLevel(u, 'Bslo') > 0) then
                             call MoveUnit(u, RMinBJ(AltairT_EnemyDragStep, d - AltairT_PullStop), Atan2(y - GetUnitY(u), x - GetUnitX(u)))
                         endif
                     endif
@@ -4123,45 +4126,64 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real r // время каста
         real dmg // урон одного меча
         integer k // номер вспышки заряда
+        real shieldEnd // 06.12: щит KEY_SHIELD до этого r (каст + AltairGW_ShieldExtra)
+        effect shieldFx
+        boolean casting // каст GW ещё идёт (до залпа)
 
         static method AltairGW_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
             local integer n
-            local boolean released
             loop
                 exitwhen i > MUI_AltairGW
                 set this = m_AltairGW[i]
                 set r = RoundReal(r + 0.03, 2)
-                set released = false
-                if AltairAlive(c) then
-                    if AltairGW_IsInvul then
-                        call DebugUnit(c)
+                // 06.12: ЩИТ (KEY_SHIELD) до shieldEnd = каст + AltairGW_ShieldExtra; смерть / пропажа — снят сразу.
+                if shieldEnd > 0.0 then
+                    if r >= shieldEnd or not AltairAlive(c) then
+                        set shieldEnd = 0.0
+                        if GetUnitTypeId(c) != 0 then
+                            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
+                            call WUI_HeroProgress(c, AltairSW_ID, "Shield", 0.0, 0.0, true)
+                        endif
+                        call DestroyEffect(shieldFx)
+                        set shieldFx = null
                     else
-                        call DebugUnit2(c)
-                    endif
-                    // ПОЯВЛЕНИЕ: AltairGW_Swords мечей веером через AltairGW_Spread градусов; висят до AltairGW_CastTime.
-                    if r == AltairGW_AppearTime then // 0.21
-                        set n = 0
-                        loop
-                            exitwhen n == AltairGW_Swords // 7
-                            call AltairGW_Blade.AltairGW_Blade_Start(c, a + (n - (AltairGW_Swords - 1)*0.5)*AltairGW_Spread*bj_DEGTORAD, dmg, AltairGW_CastTime - AltairGW_AppearTime) // AltairGW_Spread = 9.5, висят 0.45
-                            set n = n + 1
-                        endloop
-                    endif
-                    // ЗАЛП: на AltairGW_CastTime мечи сами вылетают все разом, каст окончен.
-                    if r >= AltairGW_CastTime then // 0.66
-                        set released = true
+                        call WUI_HeroProgress(c, AltairSW_ID, "Shield", shieldEnd - r, shieldEnd, true)
                     endif
                 endif
-                if released or not AltairAlive(c) then
-                    // КОНЕЦ каста: мечи вылетели (дальше живут сами) или Altair умерла (мечи гаснут сами).
-                    call SetUnitTimeScale(c, 1.0)
-                    if AltairGW_IsInvul then
-                        call StopSpellUnit(c)
-                    else
-                        call StopSpellUnit2(c)
+                if casting then
+                    if AltairAlive(c) then
+                        if AltairGW_IsInvul then
+                            call DebugUnit(c)
+                        else
+                            call DebugUnit2(c)
+                        endif
+                        // ПОЯВЛЕНИЕ: AltairGW_Swords мечей веером через AltairGW_Spread градусов; висят до AltairGW_CastTime.
+                        if r == AltairGW_AppearTime then // 0.21
+                            set n = 0
+                            loop
+                                exitwhen n == AltairGW_Swords // 7
+                                call AltairGW_Blade.AltairGW_Blade_Start(c, a + (n - (AltairGW_Swords - 1)*0.5)*AltairGW_Spread*bj_DEGTORAD, dmg, AltairGW_CastTime - AltairGW_AppearTime) // AltairGW_Spread = 9.5, висят 0.45
+                                set n = n + 1
+                            endloop
+                        endif
                     endif
+                    // ЗАЛП: на AltairGW_CastTime мечи сами вылетают все разом, каст окончен (или Altair умерла — мечи гаснут сами).
+                    if r >= AltairGW_CastTime or not AltairAlive(c) then // 0.45
+                        set casting = false
+                        if GetUnitTypeId(c) != 0 then
+                            call SetUnitTimeScale(c, 1.0)
+                            if AltairGW_IsInvul then
+                                call StopSpellUnit(c)
+                            else
+                                call StopSpellUnit2(c)
+                            endif
+                        endif
+                    endif
+                endif
+                if not casting and shieldEnd <= 0.0 then
+                    // КОНЕЦ: каст закончен и щит снят.
                     set c = null
                     set m_AltairGW[i] = m_AltairGW[MUI_AltairGW]
                     set MUI_AltairGW = MUI_AltairGW - 1
@@ -4190,6 +4212,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set c = NewC
             set r = 0.0
             set k = -1
+            set casting = true
             set a = GAngle2(c, NewX, NewY)
             set lvl = GetUnitAbilityLevel(c, AltairSW_ID)
             set dmg = GetHeroInt(c, true)*(AltairGW_DamageIntBase + AltairGW_DamageIntStep*(lvl - 1)) + AltairGW_DamageStatic // за меч: Int x (0.35 + 0.15/ур.) + 25
@@ -4198,6 +4221,11 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             else
                 call StartSpellUnit2(c)
             endif
+            // 06.12: щит на коротком касте (гасит урон, пробивается как Laxus T / Ricardo T), видно полоской.
+            set shieldEnd = AltairGW_CastTime + AltairGW_ShieldExtra
+            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1)
+            call WUI_HeroProgress(c, AltairSW_ID, "Shield", shieldEnd, shieldEnd, true)
+            set shieldFx = AddSpecialEffectTarget("Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl", c, "origin")
             call SetUnitFacing(c, a*bj_RADTODEG)
             if GetRandomInt(1, 2) == 1 then
                 call SetUnitAnimationByIndex(c, 6)

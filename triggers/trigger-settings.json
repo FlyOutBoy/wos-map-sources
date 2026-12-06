@@ -33,6 +33,9 @@
     "WOS_Start/MatchVotes.j": true,
     "WOS_Start/DamageStats.j": true,
     "WOS_Start/GoldTransfer.j": true,
+    "WOS_Start/KillFeed.j": true,
+    "WOS_Start/MultiSelectUI.j": true,
+    "WOS_Start/SettingsMenuUI.j": true,
     "Round_End/RoundEnd.j": true,
     "Systems/CastAItems.j": true,
     "Systems/TasBox.j": true,
@@ -75,9 +78,11 @@
     "Systems/ItemCupOfTea.j": true,
     "Systems/ItemEnter.j": true,
     "Systems/ItemLeave.j": true,
+    "Systems/DebuffBars.j": true,
     "Items/Items.j": true,
     "Items/ItemsAnime.j": false,
     "Items/ItemsElements.j": false,
+    "Items/SnowballItem.j": true,
     "Heroes/Toji.j": true,
     "Heroes/Raiden.j": true,
     "Heroes/Frieren.j": true,
@@ -120,6 +125,7 @@
     "Heroes/Crocodile.j": true,
     "Heroes/Frostnova.j": true,
     "Heroes/Altair.j": true,
-    "Heroes/Nahida.j": true
+    "Heroes/Nahida.j": true,
+    "Heroes/Ricardo.j": true
   }
 }

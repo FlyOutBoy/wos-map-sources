@@ -109,5 +109,79 @@ def build():
     print('Sukuna.blp, SukunaZone.blp')
 
 
+# ----------------------------------------------------------------------------- winter (04.12)
+# Winter set goes to assets/WinterTerrain (installed instead of the base files when
+# assets/terrain_season.txt = winter, see install_project_assets.py). Sources: assets/minimap_src_winter/<name>.png
+# (user's winter screenshots, cropped to the same frame as minimap_src); a missing one is recoloured
+# from the summer source. war3mapMapTrue.blp (area 0, whole map) is recoloured from assets/SummerTerrain.
+WINTER_SRC = ROOT / 'assets/minimap_src_winter'
+WINTER_OUT = ROOT / 'assets/WinterTerrain/ReplaceableTextures/WOSMinimap'
+SUMMER_TRUE = ROOT / 'assets/SummerTerrain/war3mapImported/war3mapMapTrue.blp'
+WINTER_TRUE = ROOT / 'assets/WinterTerrain/war3mapImported/war3mapMapTrue.blp'
+
+
+def winterize_picture(img, stone_frost=True):
+    """Grass -> snow, olive dirt -> packed blue-grey snow, dark grass -> ice, stone -> frosted with snowy joints."""
+    import numpy as np
+    a = np.asarray(img.convert('RGB'), float) / 255.0
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lum = r * 0.299 + g * 0.587 + b * 0.114
+    sat = a.max(-1) - a.min(-1)
+
+    def sm(e0, e1, x):
+        t = np.clip((x - e0) / (e1 - e0), 0, 1)
+        return t * t * (3 - 2 * t)
+    greenish = sm(0.02, 0.08, g - (r + b) / 2) * sm(0.06, 0.14, sat)
+    olive = greenish * sm(0.05, 0.0, g - r - 0.06)          # yellow-green dirt
+    dark = greenish * sm(0.32, 0.22, lum) * (1 - olive)
+    grass = np.clip(greenish - olive - dark, 0, 1)
+    n = lum / (lum.max() + 1e-6)
+    snow = np.dstack([0.88 + 0.1 * n, 0.91 + 0.08 * n, 0.97 + 0.03 * n])
+    packed = np.dstack([0.70 + 0.15 * n, 0.76 + 0.14 * n, 0.88 + 0.1 * n])
+    ice = np.dstack([0.45 + 0.3 * n, 0.66 + 0.25 * n, 0.80 + 0.18 * n])
+    grey = np.dstack([lum, lum, lum]) * np.array([0.95, 0.99, 1.07])
+    from PIL import ImageFilter
+    blur = np.asarray(Image.fromarray((lum * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3)), float) / 255
+    joints = sm(-0.02, -0.08, lum - blur) * (1 - greenish) * sm(0.10, 0.03, sat)
+    out = a * (1 - greenish)[..., None] + grass[..., None] * snow + olive[..., None] * packed + dark[..., None] * ice
+    stone = (1 - greenish) * sm(0.10, 0.03, sat) * stone_frost
+    joints = joints * stone_frost
+    out = out * (1 - stone * 0.5)[..., None] + (grey * 1.12 * (stone * 0.5)[..., None])
+    out = out + (joints[..., None] * (np.array([0.93, 0.96, 1.0]) - out)) * 0.85
+    return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype('uint8'))
+
+
+def build_winter():
+    import shutil
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_winter_terrain import blp_decode, blp_encode as blp_encode_alpha
+    global SRC
+    WINTER_OUT.mkdir(parents=True, exist_ok=True)
+    live = map_rects()
+    summer_src = SRC
+    tmp = ROOT / 'assets/minimap_src_winter/_recoloured'
+    tmp.mkdir(parents=True, exist_ok=True)
+    for name in AREAS:
+        if not (WINTER_SRC / (name + '.png')).exists():
+            winterize_picture(Image.open(summer_src / (name + '.png'))).save(tmp / (name + '.png'))
+    for name, rect in AREAS.items():
+        rect = live.get(name, rect)
+        SRC = WINTER_SRC if (WINTER_SRC / (name + '.png')).exists() else tmp
+        (WINTER_OUT / ('Area_%s.blp' % name)).write_bytes(blp_encode(area_texture(name, rect), quality=90))
+        print('winter %-6s from %s' % (name, SRC.relative_to(ROOT)))
+    SRC = summer_src
+    true = blp_decode(SUMMER_TRUE)
+    pic = winterize_picture(Image.fromarray(true[..., :3]), stone_frost=False)
+    import numpy as np
+    rgba = np.dstack([np.asarray(pic), true[..., 3]])
+    WINTER_TRUE.parent.mkdir(parents=True, exist_ok=True)
+    WINTER_TRUE.write_bytes(blp_encode_alpha(rgba, quality=90))
+    pic.resize((512, 512), Image.NEAREST).save(WINTER_SRC / '_preview_war3mapMapTrue.png')
+    print('winter war3mapMapTrue.blp')
+
+
 if __name__ == '__main__':
-    build()
+    if '--season' in sys.argv and sys.argv[sys.argv.index('--season') + 1] == 'winter':
+        build_winter()
+    else:
+        build()

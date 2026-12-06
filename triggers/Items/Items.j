@@ -1,5 +1,8 @@
 library ItemsSpells initializer ItemsAnime_Init uses GearSystems
     globals
+        constant integer Snowball_ItemID = 'I08E'
+        constant integer Snowball_AbilID = 'A1C5'
+        constant real Snowball_Range = 1600.0
         // One hero tick replaces the per-ability 0.03 timers (runs only while any is active).
         private location AnchorGround = Location(0.0, 0.0)
         private timer ItemsTick_Timer = CreateTimer()
@@ -78,10 +81,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real Murasame_Duration = 5 // ticks, one per second
 //----------------------ItachiSet----------------------------------------------
         integer ItachiSet_ID = 'I01B'        
-        real ItachiSet_Bonus = 17.5
+        real ItachiSet_Bonus = 15 // 26.11: was 17.5
 //----------------------RaikageHat----------------------------------------------
         integer RaikageHat_ID = 'I00T'        
-        real RaikageHat_Bonus = 17.5
+        real RaikageHat_Bonus = 15 // 26.11: was 17.5
 //----------------------DemonDwellerSword----------------------------------------------
         integer DemonDwellerSword_ID = 'I041'
         constant integer DemonDwellerSword_Atk_ID = 'A19R'
@@ -107,8 +110,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real RedCup_GrowTime = 0.35 // wave grows from tiny to full scale (frozen animation) before moving
 //----------------------MeraMera no mi----------------------------------------------
         real MeraMera_Aoe = 850       
-        real MeraMera_Damage = 40
-        real MeraMera_MaxDamage = 250
+        real MeraMera_Damage = 50 // static; Evolved = this + MeraMeraEvolved_DamageBonus (05.12: was 40)
+        real MeraMera_MaxDamage = 260 // 05.12: was 250, +10 so the new static is not eaten by the cap
         real MeraMera_MaxHpDamage = 1.10 // % of max owner hp
         unit array MeraMeraDummy
         // Evolved (objects: tools/stage_mera_mera_evolved.py): +15 str, +15 allstats
@@ -164,7 +167,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         constant integer SamehadaEvolved_Abi_ID = 'A19D'
         constant integer SamehadaEvolved_BuffAbi_ID = 'A19E'
         constant integer SamehadaEvolved_Buff_ID = 'B088'
-        constant real SetEvolved_Bonus = 25.0
+        constant real SetEvolved_Bonus = 20.0 // 26.11: was 25 (Itachi/Raikage Evolved)
         constant real SetEvolved_Threshold = 200.0
         constant real SetEvolved_Cooldown = 5.0
         constant real SetEvolved_MaxHpDamage = 0.03
@@ -181,9 +184,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         boolean SacredGearBooster_Proc = false // proc during an item cast; CastCheck shortens that item's CD
 //----------------------Susanoo Shield----------------------------------------------
         integer SusanooShield_Item_ID = 'I02N'
-        integer SusanooShield_TresholdDamage = 2000// how much damage dealt x mainstat added to active dmg items
-        real SusanooShield_CD = 10// how much damage dealt x mainstat added to active dmg items
-        real SusanooShield_Manacost = 105// how much damage dealt x mainstat added to active dmg items
+        integer SusanooShield_TresholdDamage = 1800 // damage taken that triggers the shield (01.12: was 1500, 26.11: was 2000)
+        real SusanooShield_CD = 10
+        real SusanooShield_Manacost = 100 // 26.11: was 105; shield lasts 2.5 sec (A0F6 level 1, was 2)
 //----------------------Funny_Barrel----------------------------------------------
         integer Rhitta_ID = 'A0F5'
         real Rhitta_Damage = 5// how much damage dealt x mainstat
@@ -199,7 +202,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer TurboNekoEvolved_Abi_ID = 'A175' // cast range 1600, CD 30 (object)
         integer TurboNekoEvolved_BuffAbi_ID = 'A176' // Ainf, 3 sec, visual buff on the steered ally
         integer TurboNekoEvolved_Buff_ID = 'B07A'
-        real TurboNekoEvolved_Time = 3.0
+        real TurboNekoEvolved_Time = 2.5 // 06.12: 3 -> 2.5 (A176 buff too)
         real TurboNekoEvolved_SteerSpeed = 500 // per sec, towards the last click of the ally
         // Bunshin Scroll Evolved: 2 illusions (200% taken / 100% dealt, object A177), CD 23; caster invisible.
         integer BunshinScrollEvolved_ID = 'I078'
@@ -217,7 +220,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer IncursioEvolved_Abi_ID = 'A179'
         real IncursioEvolved_PushSpeed = 500
         real IncursioEvolved_PushTime = 2
-        real IncursioEvolved_PushMax = 500
+        real IncursioEvolved_PushMax = 625
         real Incursio_OrderAhead = 600
         real IncursioEvolved_OrderAhead = 1500
         real IncursioEvolved_HpRegen = 10
@@ -234,7 +237,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer HiraishinEvolved_MsLevels = 10
 //----------------------Hokage_Hat----------------------------------------------
         integer HokageHat_ID = 'A06S'
-        real HokageHat_RootTime = 1.75
+        real HokageHat_RootTime = 2.0 // 26.11: 1.75 -> 2
         real HokageHat_Manaburn = 100// how long root
 //----------------------Hokage_Hat_Evolved----------------------------------------------
         integer HokageHatEvolved_ID = 'A0GX'
@@ -313,14 +316,28 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real ShikiKnifeEvolved_Aoe = 190
 //----------------------Defensive passives----------------------------------------------
         real PhilosopherStone_Lifesteal = 18 // % of final damage dealt restored as HP
-        real BlackClover_BaseResist = 7.5 // % physical and magical damage reduction
-        real BlackClover_StackReduce = 1.5 // % damage reduction per resist stack (max 6)
+        // 26.11 defensive set buff (max 2 per hero): see tools/stage_defensive_items_2026_11_26.py for HP / armor.
+        // 01.12 defensive nerf: tools/stage_defensive_items_2026_12_01.py (HP / armor objects).
+        constant real BlackClover_BaseResist = 8.0 // 01.12: was 10
+        constant real BlackClover_StackReduce = 4.0 // 01.12: was 6 (max 8 + 6 x 4 = 32%, was 46%)
+        constant real BlackClover_StackDamage = 150.0 // 01.12: was 100
+        constant integer BlackClover_MaxStacks = 6
+        integer SH_BLACKCLOVER_DMG = StringHash("black clover dmg")
         real Incursio_HpRegen = 5
         real Incursio_MpRegen = 2.5
-        real WitchSin_MagicReduce = 21 // % magic damage reduction for 5 sec after the stun proc
-        real BlueEmperor_PhysReduce = 27 // % physical damage reduction of Emperor's Patience
+        real WitchSin_MagicReduce = 25 // % magic damage reduction for 5 sec after the stun proc (01.12: was 30)
+        real WitchSin_MagRes = 20 // % item magic resistance (01.12: was 25)
+        real BlueEmperor_PhysReduce = 30 // % physical damage reduction of Emperor's Patience (01.12: was 35)
+        real BlueEmperor_CD = 15 // Emperor's Patience cooldown (was 20)
+        real BlueEmperor_PhysRes = 20 // % item physical resistance, = Idef of A0I6 (01.12: was 25)
         real Jewel_HpRestore = 500 // static heal of the root/silence proc
         real Jewel_HpRestorePercent = 3 // + % of the holder's max HP
+        real Jewel_MagRes = 22 // % item magic resistance (01.12: was 28)
+        real DefItem_ImmuneTime = 2.0 // Witch Sin / Jewel debuff immunity after the proc (was 1.5)
+        real Oken_PhysReduce = 12 // % physical damage reduction (01.12: was 15)
+        real Oken_MagRes = 12 // % item magic resistance (01.12: was 15)
+        real Oken_HealPercent = 15 // % of incoming damage restored over 5 sec (01.12: was 20)
+        real Susanoo_PhysRes = 12 // % item physical resistance, = Idef of its own armor ability A1B9 (01.12: was 15)
 //----------------------Hungry Sin----------------------------------------------
         real HungrySin_hp = 25
         real HungrySin_mp = 10
@@ -389,6 +406,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Hiraishin----------------------------------------------
         integer Hiraishin_ID = 'A076'
         real Hiraishin_Damage = 1.25 // x mainstat
+        real Hiraishin_AllyCooldown = 10 // 26.11: CD/recharge after blinking to an ally (was 50% = 7.5); marked enemy stays 50%
         real Hiraishin_DamageBase = 100 // static          
 //----------------------Funny_Present----------------------------------------------
         integer FunnyPresent_ID = 'A02G'
@@ -402,9 +420,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer NaofumiShield_ID = 'A02T'
         real NaofumiShield_Duration = 5   
 //----------------------Nichirin----------------------------------------------
-        real Nichirin_Decrease = 18   
+        real Nichirin_Decrease = 24 // 01.12: 24 again (26.11 was 18)
 //----------------------TrueZangetsu----------------------------------------------
-        real TrueZangetsu_Decrease = 18  
+        real TrueZangetsu_Decrease = 24 // 01.12: 24 again (26.11 was 18)
 //----------------------DeathNote----------------------------------------------
         integer DeathNote_ID = 'I044'
         integer DeathNote_CD_ID = 'A0I1'
@@ -523,8 +541,14 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer ArmamentHaki_BuffAbi_ID = 'A130'
         integer ArmamentHaki_Buff_ID = 'B057'
         real ArmamentHaki_CD = 10
-        real ArmamentHaki_ImmuneTime = 3 // Evolved only
+        // 06.12: both items give buff B057 for 4 sec: debuff immunity + DebuffClear every tick.
+        // The buff cannot be dispelled (re-applied on the next tick) and its time stands still
+        // while the hero is paused (IsUnitPaused), so pauses extend it.
+        real ArmamentHaki_ImmuneTime = 4
         integer SH_ARMAMENT_HAKI_IMMUNE = StringHash("armament haki immune")
+        integer SH_ARMAMENT_HAKI_REBUFF = StringHash("armament haki rebuff") // ICD: dispelled B057 is put back
+        real ArmamentHaki_CleanseTick = 0.03 // as Naofumi Shield: DebuffClear every tick while active
+        integer SH_ARMAMENT_HAKI_CLEANSE = StringHash("armament haki cleanse")
 
         integer NaofumiShieldEvolved_ID = 'I051'
         real NaofumiShieldEvolved_Block = 30 // flat damage blocked from every hit
@@ -581,7 +605,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer Kairoseki_Abi_ID = 'A13A'
         integer Kairoseki_Curse_ID = 'A13B'
         integer Kairoseki_Buff_ID = 'B05C'
-        real Kairoseki_DamageTaken = 25 // % more damage taken by the target
+        real Kairoseki_DamageTaken = 18 // % more damage taken by the target (26.11: was 25)
         // 12.11 Evolved (tools/stage_items_2026_11_12.py): cast range 1600, +15 allstats; the debuff cannot be
         // dispelled (reapplied each 0.1 sec tick) and positive buffs are stripped for the first StripTime sec.
         integer KairosekiEvolved_ID = 'I07C'
@@ -593,7 +617,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer IceCoffin_Abi_ID = 'A13C'
         integer IceCoffin_BuffAbi_ID = 'A13D'
         integer IceCoffin_Buff_ID = 'B05D'
-        real IceCoffin_Duration = 2
+        real IceCoffin_Duration = 2.75 // 06.12: 2 -> 2.75 (A13D buff too)
         real IceCoffin_HealMaxHp = 8 // 12.11: % max HP restored on use (heal cuts apply)
 
         integer ReturnByDeath_ID = 'I059'
@@ -698,20 +722,20 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real Emberbreaker_Burn = 3 // total over 4 sec
         real Emberbreaker_Knock = 200 // pushed back over 0.25 sec
         real Emberbreaker_Retaliate = 1.5
-        real LeviathanGrasp_Impact = 3.25
-        real LeviathanGrasp_Squeeze = 1.75 // when the 0.5 sec drag ends
+        real LeviathanGrasp_Impact = 4.5 // 26.11: 3.25 -> 4.5
+        real LeviathanGrasp_Squeeze = 2.5 // 26.11: 1.75 -> 2.5; when the 0.5 sec drag ends
         real LeviathanGrasp_Pull = 450
-        real LeviathanGrasp_Heal = 40 // % of damage actually dealt; no cap
+        real LeviathanGrasp_Heal = 60 // 26.11: 40 -> 60; % of damage actually dealt; no cap
         real LeviathanAnchor_Damage = 6.75 // 3 waves
         real LeviathanAnchor_Aoe = 500
         real LeviathanAnchor_PullSpeed = 300 // per sec towards the centre, 1.5 sec
-        real ThunderVerdict_Damage = 4.5 // 3 strikes
-        real ThunderVerdict_Leash = 500
+        real ThunderVerdict_Damage = 6.5 // 26.11: 4.5 -> 6.5; 3 strikes
+        real ThunderVerdict_Leash = 300 // 26.11: 500 -> 300 (easier to trigger)
         real ThunderVerdict_Bonus = 4
-        real ThunderBastion_Damage = 5 // 4 pulses
+        real ThunderBastion_Damage = 6.5 // 26.11: 5 -> 6.5; 4 pulses
         real ThunderBastion_Aoe = 475
-        real ThunderBastion_Counter = 1
-        real CinderFang_Impact = 4
+        real ThunderBastion_Counter = 1.5 // 26.11: 1 -> 1.5
+        real CinderFang_Impact = 4.5 // 26.11: 4 -> 4.5
         real CinderFang_Ricochet = 2.5
         real CinderFang_Bonus = 2.5
         real AshenCrossfire_Damage = 4.5
@@ -728,7 +752,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real AshenCrossfire_TrailHeight = 160
         constant string ConstellationCoil_ProjectileModel = "war3mapImported\\wos_tx28.mdx"
         real ConstellationCoil_ProjectileScale = 1.0
-        real MirrorTide_Damage = 4
+        real MirrorTide_Damage = 6 // 26.11: 4 -> 6
         real MirrorTide_Aoe = 600
         real MirrorTide_WaveAoe = 350
         real MirrorTide_Range = 1600
@@ -740,7 +764,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real VoltThread_TargetDamage = 0.65
         real VoltThread_Duration = 5
         real VoltThread_LineRadius = 300
-        real PhoenixSeal_Impact = 3.25
+        real PhoenixSeal_Impact = 4.75 // 26.11: 3.25 -> 4.75
         real PhoenixSeal_Burn = 1.25 // over 2 sec
         real PhoenixSeal_Bonus = 2.5
         real CrimsonScripture_Prepare = 0.6
@@ -748,7 +772,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real CrimsonScripture_Ground = 4 // six pulses over 1.2 sec
         real CrimsonScripture_Aoe = 450
         real CrimsonScripture_Burning = 0.25
-        real SirenTear_Damage = 5
+        real SirenTear_Damage = 6.5 // 26.11: 5 -> 6.5
         real SirenTear_IntCap = 3
         real SirenTear_MaxMpCap = 20 // % of the target's max mana
         real SirenTear_Return = 100 // % of the drained mana
@@ -783,6 +807,11 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real Tobiume_Stun = 0.4
         integer Suzumebachi_ID = 'I072'
         real Suzumebachi_DamageMult = 3.0 // +200% Electrized damage
+        // 01.12: Dendro reaction zanpakuto (tools/stage_dendro_reaction_items.py).
+        integer Haineko_ID = 'I08C'
+        real Haineko_DamageMult = 3.0 // +200% Burning (Dendro + Fire) damage of the owner
+        integer Senbonzakura_ID = 'I08D'
+        real Senbonzakura_AmpMult = 3.0 // owner's hits on Quicken targets: ErzaQuicken_DamageAmp x3 (10% -> 30%)
         integer InvertedSpear_ID = 'I074'
         integer InvertedSpear_Abi_ID = 'A161'
         integer InvertedSpear_Curse_ID = 'A162'
@@ -796,6 +825,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
     // CD-only Channel abilities often contain a dummy range of 900: never infer from them.
     // Returned native ability is cached synchronously by AbilityRangePreview, not on hover.
     public function GetPreviewAbility takes integer itemId returns integer
+        if itemId == Snowball_ItemID then
+            return Snowball_AbilID
+        endif
         // 2026-10-28b elemental actives (ItemsElements.j).
         if itemId == Emberbreaker_ID then
             return Emberbreaker_Abi_ID
@@ -920,6 +952,18 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         return 0
     endfunction
 
+    // 26.11: damage credited to a used item (active), not a passive on-hit proc.
+    // Lets A Thousand Floating Dreams apply Dendro from item actives.
+    public function IsActiveDamageSource takes integer itemId returns boolean
+        if itemId == Snowball_ItemID then
+            return false
+        endif
+        if itemId == Kusanagi_ID or itemId == KusanagiFire_ID or itemId == KusanagiWater_ID or itemId == KusanagiElectro_ID then
+            return true
+        endif
+        return GetPreviewAbility(itemId) != 0
+    endfunction
+
     // Pure presentation read. Script reach wins; native instances supply live cast/aura fields.
     // Exported fallback keeps passive item auras available if a native ability is absent.
     // Outer (grey) ring of an item preview: cast range + area for point-target dashes; 0 = none.
@@ -969,6 +1013,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
     endfunction
 
     public function GetItemPreviewRadius takes integer itemId, ability nativeAbility returns real
+        if itemId == Snowball_ItemID then
+            return Snowball_Range
+        endif
         if itemId == Emberbreaker_ID or itemId == LeviathanGrasp_ID or itemId == LeviathanAnchor_ID or itemId == ThunderVerdict_ID or itemId == ThunderBastion_ID or itemId == CinderFang_ID or itemId == AshenCrossfire_ID or itemId == MirrorTide_ID or itemId == VoltThread_ID or itemId == PhoenixSeal_ID or itemId == CrimsonScripture_ID or itemId == SirenTear_ID or itemId == ConstellationCoil_ID then
             if nativeAbility != null then
                 return BlzGetAbilityRealLevelField(nativeAbility, ABILITY_RLF_CAST_RANGE, 0)
@@ -4586,6 +4633,7 @@ endfunction
         // 15.11: the lock seal (silence on cast / on removal) was removed; only the mana seal and HP loss remain.
         set fx.armed = false
         call ItemsAnime_Curse(c, td, FiveElementsSeal_Curse_ID)
+        call SilenceUnit(c, td, FiveElementsSeal_Silence) // 04.12: silence 2 sec right on application
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\ManaFlare\\ManaFlareBoltImpact.mdl", td, "chest"))
     endfunction
 
@@ -4984,7 +5032,7 @@ endfunction
             call BlzFrameSetScale(text, 0.55)
             call BlzFrameSetText(text, "|cffe8e8e8CHANGE|r")
             call BlzFrameSetEnable(text, false)
-            call WUI_Tooltip(ItemsAnime_CoffinChange[slot], "|cffd5b876ICE COFFIN HOTKEY|r|nClick, then press a letter, digit or F1-F9.|nBackspace: number of its slot, Esc: keep.|nChat: -coffin <key> / -coffin default.|nWorks while stunned or paused; Save Keys keeps it.")
+            call WUI_Tooltip(ItemsAnime_CoffinChange[slot], "|cffd5b876ICE COFFIN HOTKEY|r|nClick, then press a letter, digit or F1-F9.|nBackspace: number of its slot, Esc: keep.|nChat: -coffin <key> / -coffin default.|nWorks while stunned or paused; Settings > Save keeps it.")
             // The face only draws: input goes to the SIMPLEBUTTON below it.
             call BlzFrameSetEnable(ItemsAnime_CoffinChange[slot], false)
             call BlzFrameSetVisible(ItemsAnime_CoffinChange[slot], false)

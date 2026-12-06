@@ -52,7 +52,7 @@ class GuideSync(unittest.TestCase):
 class Preview(unittest.TestCase):
     def setUp(self):
         self.vm=ui.load_source('WoS_Pick_Init.j');g=self.vm.g
-        heroes=['Rimuru','Takeshi','Tsuna','Ainz','Kenjaku','Kyoraku','Toji','Inori','Frieren','Gojo','Natsu','Starrk']
+        heroes=['Rimuru','Takeshi','Tsuna','Ainz','Kenjaku','Kyoraku','Toji','Inori','Frieren','Gojo','Natsu','Starrk','Altair','Ricardo']
         paths=[ROOT/f'triggers/Heroes/{h}.j' for h in heroes]+list((ROOT/'triggers/Heroes/Erza').glob('*.j'))
         for p in paths:
             for name,value in re.findall(r"(?m)^\s*(?:private )?(?:constant )?integer (\w+)\s*=\s*'(.{4})'",p.read_text(encoding='utf-8-sig')):g[name]=value
@@ -78,10 +78,14 @@ class Preview(unittest.TestCase):
             BlzGetAbilityExtendedTooltip=lambda a,_:self.objects[a].get('extended_tooltip level 1',''))
         for i in range(7):
             for name in ['FRAME_AbiText','FRAME_ICON5','FRAME_ICON6','FRAME_AbilityTooltipText']:g[name][i]=name+str(i)
+        # The test VM evaluates runtime branches, so enable this compile-time library branch.
+        g['LIBRARY_RicardoSpells'] = True
+        self.vm.methods['WOS_PreviewInit'] = self.vm.methods['WOS_PreviewInit'].replace(
+            'static if LIBRARY_RicardoSpells then', 'if LIBRARY_RicardoSpells then')
         self.vm.run('WOS_PreviewInit')
     def test_all_requested_kits_have_existing_abilities_and_portraits(self):
         g=self.vm.g;total=0
-        expected={'Rimuru':3,'Erza':8,'Takeshi':3,'Tsuna':2,'Ainz':2,'Kenjaku':3,'Kyoraku':2,'Toji':2,'Inori':3,'Frieren':2,'Gojo':2,'Natsu':2,'Starrk':2}
+        expected={'Rimuru':3,'Erza':8,'Takeshi':3,'Tsuna':2,'Ainz':2,'Kenjaku':3,'Kyoraku':2,'Toji':2,'Inori':3,'Frieren':2,'Gojo':2,'Natsu':2,'Starrk':2,'Altair':2,'Ricardo':2}
         main=Path(json.loads((ROOT/'.vscode/wos-build.json').read_text(encoding='utf-8-sig'))['mainMap'])
         count=len(self.created)
         for hero,n in expected.items():
@@ -100,7 +104,28 @@ class Preview(unittest.TestCase):
                         else:
                             self.assertEqual(self.objects[aid].get('icon',''),self.textures['FRAME_ICON6'+str(i)])
                         self.assertTrue(self.texts['FRAME_AbilityTooltipText'+str(i)])
-        self.assertEqual(36,total);self.assertEqual(count,len(self.created))
+        self.assertEqual(40,total);self.assertEqual(count,len(self.created))
+    def test_altair_kit_buttons_switch_all_seven_icons_and_descriptions(self):
+        g = self.vm.g
+        self.vm.run('WOS_PreviewSelect', (g['Altair_ID'],))
+        g.update(GetLocalPlayer=lambda: 0, GetTriggerPlayer=lambda: 0,
+                 WUI_ReleaseClickFocus=lambda: None)
+        for index in (1, 0):
+            button = g['WOS_PreviewButton'][index]
+            self.assertTrue(self.visible[button])
+            self.assertEqual(f'Kit{index + 1}', self.texts[button])
+            g['BlzGetTriggerFrame'] = lambda: button
+            self.vm.run('WOS_PreviewClick')
+            self.assertEqual(index, g['WOS_PreviewForm'])
+            for slot, key in enumerate('QWERTFG'):
+                ability = self.objects[g[f"Altair{'S' if index else ''}{key}_ID"]]
+                self.assertEqual(key, self.texts[f'FRAME_AbiText{slot}'])
+                self.assertEqual(ability['icon'], self.textures[f'FRAME_ICON6{slot}'])
+                details = ability['research_extended_tooltip']
+                self.assertTrue(details.strip())
+                self.assertEqual(ability['research_tooltip'] + '|n|n' + details,
+                                 self.texts[f'FRAME_AbilityTooltipText{slot}'])
+
     def test_starrk_form_description_reads_alt_record_without_allocating_or_mutating(self):
         from types import SimpleNamespace
         from test_crocodile import JassState
@@ -139,6 +164,7 @@ class CompactVotes(unittest.TestCase):
         def frame(*args):handles.append(args);return len(handles)
         g.update(CreateTrigger=lambda:{},TriggerAddAction=lambda *_:None,WUI_GetRoot=lambda:'root',
             BlzCreateFrameByType=frame,WUI_TextButton=frame,WUI_Window=frame,WUI_GoldFrame=frame,
+            WUI_IconCaption=lambda *_:None,
             WUI_Place=lambda *_:None,WUI_Pin=lambda f,p,x,y,w,h:pos.update({f:(x,y,w,h)}),
             WUI_SetText=lambda f,s:text.update({f:s}),BlzFrameSetText=lambda f,s:text.update({f:s}),
             BlzFrameSetVisible=lambda f,v:visible.update({f:v}),BlzFrameIsVisible=lambda f:visible.get(f,False),

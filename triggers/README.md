@@ -17,7 +17,7 @@ Regenerate with `python tools/extract_war3_triggers.py` from the project root.
 | 007 | WOS Start | UI CAREER | [WOS_Start/UI_CAREER.j](WOS_Start/UI_CAREER.j) | WosCareerStats | AAINIT, heroicon, WOSUI |
 | 008 | WOS Start | DefaultArmorChangeStable Copy | [WOS_Start/DefaultArmorChangeStable_Copy.j](WOS_Start/DefaultArmorChangeStable_Copy.j) | HeroUnitPanelStats | WOSPickBans, heroicon, WOSUI, TasAbilityChargeBox, EmojiStandalone |
 | 009 | WOS Start | Save2 | [WOS_Start/Save2.j](WOS_Start/Save2.j) | WOS2BotCodec | — |
-| 010 | WOS Start | SaveLoad | [WOS_Start/SaveLoad.j](WOS_Start/SaveLoad.j) | AAINIT | WOS2BotCodec, WOSUI, LocalMp3Player |
+| 010 | WOS Start | SaveLoad | [WOS_Start/SaveLoad.j](WOS_Start/SaveLoad.j) | AAINIT | WOS2BotCodec, WOSUI, LocalMp3Player, MultiSelectUI |
 | 011 | WOS Start | MusicPlayer | [WOS_Start/MusicPlayer.j](WOS_Start/MusicPlayer.j) | LocalMp3Player | WOSUI |
 | 012 | WOS Start | Scoreboard | [WOS_Start/Scoreboard.j](WOS_Start/Scoreboard.j) | WosScoreboard | heroicon, WOSUI, WOSTeamMembership |
 | 013 | WOS Start | ChatCommand | [WOS_Start/ChatCommand.j](WOS_Start/ChatCommand.j) | CustomImageChat | GearSystems, WOSUI |
@@ -39,91 +39,97 @@ Regenerate with `python tools/extract_war3_triggers.py` from the project root.
 | 029 | WOS Start | MatchVotes | [WOS_Start/MatchVotes.j](WOS_Start/MatchVotes.j) | WOSMatchVotes | heroicon, AAINIT, WOSUI, WOSPlayerLeave, WOSTeamMembership |
 | 030 | WOS Start | DamageStats | [WOS_Start/DamageStats.j](WOS_Start/DamageStats.j) | DamageStats | WOSUI, GearSystems, heroicon |
 | 031 | WOS Start | GoldTransfer | [WOS_Start/GoldTransfer.j](WOS_Start/GoldTransfer.j) | WOSGoldTransfer | heroicon, AAINIT, WOSUI, WOSPlayerLeave, WOSTeamMembership |
-| 032 | Round End | RoundEnd | [Round_End/RoundEnd.j](Round_End/RoundEnd.j) | RoundSpells | GearSystems, EnvironmentRoundRules, AAADest, optional DamageStats |
-| 033 | Systems | CastAItems | [Systems/CastAItems.j](Systems/CastAItems.j) | — | — |
-| 034 | Systems | TasBox | [Systems/TasBox.j](Systems/TasBox.j) | TasAbilityChargeBox | WOSUI, optional FrameLoader |
-| 035 | Systems | CastCheck | [Systems/CastCheck.j](Systems/CastCheck.j) | — | — |
-| 036 | Systems | CastingCheck | [Systems/CastingCheck.j](Systems/CastingCheck.j) | — | — |
-| 037 | Systems | ClickEvent | [Systems/ClickEvent.j](Systems/ClickEvent.j) | — | — |
-| 038 | Systems | DecorDestroy and Erza Debuff | [Systems/DecorDestroy_and_Erza_Debuff.j](Systems/DecorDestroy_and_Erza_Debuff.j) | AAADest | GearSystems, EnvironmentRoundRules |
-| 039 | Systems | Systems1 | [Systems/Systems1.j](Systems/Systems1.j) | GearSystems | GearSystems2 |
-| 040 | Systems | Systems2 | [Systems/Systems2.j](Systems/Systems2.j) | GearSystems2 | TasAbilityChargeBox, WOSUI |
-| 041 | Systems | DmgSys | [Systems/DmgSys.j](Systems/DmgSys.j) | — | — |
-| 042 | Systems | AtkCancel | [Systems/AtkCancel.j](Systems/AtkCancel.j) | — | — |
-| 043 | Systems | MouseMove | [Systems/MouseMove.j](Systems/MouseMove.j) | — | — |
-| 044 | Systems | Death | [Systems/Death.j](Systems/Death.j) | — | — |
-| 045 | Systems | silence | [Systems/silence.j](Systems/silence.j) | — | — |
-| 046 | Systems | LvlUpCheck | [Systems/LvlUpCheck.j](Systems/LvlUpCheck.j) | — | — |
-| 047 | Systems | LvlSelf | [Systems/LvlSelf.j](Systems/LvlSelf.j) | — | — |
-| 048 | Systems | MagRes | [Systems/MagRes.j](Systems/MagRes.j) | — | — |
-| 049 | Systems | PhysRes | [Systems/PhysRes.j](Systems/PhysRes.j) | — | — |
-| 050 | Systems | slow | [Systems/slow.j](Systems/slow.j) | — | — |
-| 051 | Systems | NeviSound | [Systems/NeviSound.j](Systems/NeviSound.j) | — | — |
-| 052 | Systems | Evol1 | [Systems/Evol1.j](Systems/Evol1.j) | — | — |
-| 053 | Systems | Evol2 | [Systems/Evol2.j](Systems/Evol2.j) | — | — |
-| 054 | Systems | sukuna spawn | [Systems/sukuna_spawn.j](Systems/sukuna_spawn.j) | — | — |
-| 055 | Systems | ESC | [Systems/ESC.j](Systems/ESC.j) | — | — |
-| 056 | Systems | Killme | [Systems/Killme.j](Systems/Killme.j) | KillmeProgress | GearSystems, WOSUI |
-| 057 | Systems | AnimCheck | [Systems/AnimCheck.j](Systems/AnimCheck.j) | — | — |
-| 058 | Systems | hpset | [Systems/hpset.j](Systems/hpset.j) | — | — |
-| 059 | Systems | mpset | [Systems/mpset.j](Systems/mpset.j) | — | — |
-| 060 | Systems | ArrowLeft | [Systems/ArrowLeft.j](Systems/ArrowLeft.j) | — | — |
-| 061 | Systems | ArrowUp | [Systems/ArrowUp.j](Systems/ArrowUp.j) | — | — |
-| 062 | Systems | ArrowDown | [Systems/ArrowDown.j](Systems/ArrowDown.j) | — | — |
-| 063 | Systems | ArrowRight | [Systems/ArrowRight.j](Systems/ArrowRight.j) | — | — |
-| 064 | Systems | ButtonPressed | [Systems/ButtonPressed.j](Systems/ButtonPressed.j) | — | — |
-| 065 | Systems | ButtonPressed ESC | [Systems/ButtonPressed_ESC.j](Systems/ButtonPressed_ESC.j) | — | — |
-| 066 | Systems | ButtonUnPressed_ESC | [Systems/ButtonUnPressed_ESC.j](Systems/ButtonUnPressed_ESC.j) | — | — |
-| 067 | Systems | EnterBase | [Systems/EnterBase.j](Systems/EnterBase.j) | — | — |
-| 068 | Systems | EnterRegion | [Systems/EnterRegion.j](Systems/EnterRegion.j) | — | — |
-| 069 | Systems | LeavesBase | [Systems/LeavesBase.j](Systems/LeavesBase.j) | — | — |
-| 070 | Systems | LeavesRegion | [Systems/LeavesRegion.j](Systems/LeavesRegion.j) | — | — |
-| 071 | Systems | ItemCupOfTea | [Systems/ItemCupOfTea.j](Systems/ItemCupOfTea.j) | — | — |
-| 072 | Systems | ItemEnter | [Systems/ItemEnter.j](Systems/ItemEnter.j) | — | — |
-| 073 | Systems | ItemLeave | [Systems/ItemLeave.j](Systems/ItemLeave.j) | — | — |
-| 074 | Items | Items | [Items/Items.j](Items/Items.j) | ItemsSpells | GearSystems |
-| 075 | Items | ItemsAnime | [Items/ItemsAnime.j](Items/ItemsAnime.j) | — | — |
-| 076 | Items | ItemsElements | [Items/ItemsElements.j](Items/ItemsElements.j) | — | — |
-| 077 | Heroes | Toji | [Heroes/Toji.j](Heroes/Toji.j) | TojiSpells | GearSystems |
-| 078 | Heroes | Raiden | [Heroes/Raiden.j](Heroes/Raiden.j) | RaidenSpells | GearSystems |
-| 079 | Heroes | Frieren | [Heroes/Frieren.j](Heroes/Frieren.j) | FrierenSpells | GearSystems |
-| 080 | Heroes | Ainz | [Heroes/Ainz.j](Heroes/Ainz.j) | AinzSpells | GearSystems |
-| 081 | Heroes | Laxus | [Heroes/Laxus.j](Heroes/Laxus.j) | LaxusSpells | GearSystems, NatsuSpells |
-| 082 | Heroes | Brandish | [Heroes/Brandish.j](Heroes/Brandish.j) | BrandishSpells | GearSystems |
-| 083 | Heroes | Patriot | [Heroes/Patriot.j](Heroes/Patriot.j) | PatriotSpells | GearSystems |
-| 084 | Heroes | Asta | [Heroes/Asta.j](Heroes/Asta.j) | AstaSpells | GearSystems |
-| 085 | Heroes | Gojo | [Heroes/Gojo.j](Heroes/Gojo.j) | GojoSpells | GearSystems |
-| 086 | Heroes | Bambietta | [Heroes/Bambietta.j](Heroes/Bambietta.j) | BambiettaSpells | GearSystems |
-| 087 | Heroes | Kirito | [Heroes/Kirito.j](Heroes/Kirito.j) | KiritoSpells | GearSystems |
-| 088 | Heroes | Alucard | [Heroes/Alucard.j](Heroes/Alucard.j) | AlucardSpells | GearSystems |
-| 089 | Heroes | Starrk | [Heroes/Starrk.j](Heroes/Starrk.j) | StarrkSpells | GearSystems |
-| 090 | Heroes | Takeshi | [Heroes/Takeshi.j](Heroes/Takeshi.j) | TakeshiSpells | GearSystems |
-| 091 | Heroes | Barragan | [Heroes/Barragan.j](Heroes/Barragan.j) | BarraganSpells | GearSystems |
-| 092 | Heroes | Mahoraga | [Heroes/Mahoraga.j](Heroes/Mahoraga.j) | MahoragaSpells | GearSystems |
-| 093 | Heroes | Harribel | [Heroes/Harribel.j](Heroes/Harribel.j) | HarribelSpells | GearSystems |
-| 094 | Heroes | Tsuna | [Heroes/Tsuna.j](Heroes/Tsuna.j) | TsunaSpells | GearSystems |
-| 095 | Heroes | Rimuru | [Heroes/Rimuru.j](Heroes/Rimuru.j) | RimuruSpells | GearSystems |
-| 096 | Heroes | DarkShiki | [Heroes/DarkShiki.j](Heroes/DarkShiki.j) | DarkShikiSpells | GearSystems |
-| 097 | Heroes | BazzB | [Heroes/BazzB.j](Heroes/BazzB.j) | BazzBSpells | GearSystems |
-| 098 | Heroes | Neuvillette | [Heroes/Neuvillette.j](Heroes/Neuvillette.j) | NeuvilletteSpells | GearSystems |
-| 099 | Heroes | Okarun | [Heroes/Okarun.j](Heroes/Okarun.j) | OkarunSpells | GearSystems |
-| 100 | Heroes | Akainu | [Heroes/Akainu.j](Heroes/Akainu.j) | AkainuSpells | GearSystems |
-| 101 | Heroes | Inori | [Heroes/Inori.j](Heroes/Inori.j) | InoriSpells | GearSystems |
-| 102 | Heroes | Kenjaku | [Heroes/Kenjaku.j](Heroes/Kenjaku.j) | KenjakuSpells | GearSystems |
-| 103 | Heroes | AlterSaber | [Heroes/AlterSaber.j](Heroes/AlterSaber.j) | AlterSaberSpells | GearSystems |
-| 104 | Heroes | Natsu | [Heroes/Natsu.j](Heroes/Natsu.j) | NatsuSpells | GearSystems |
-| 105 | Heroes | Kyoraku | [Heroes/Kyoraku.j](Heroes/Kyoraku.j) | KyorakuSpells | GearSystems |
-| 106 | Heroes | Tomioka | [Heroes/Tomioka.j](Heroes/Tomioka.j) | TomiokaSpells | GearSystems |
-| 107 | Erza | ErzaQ | [Heroes/Erza/ErzaQ.j](Heroes/Erza/ErzaQ.j) | ErzaQSpells | GearSystems, ErzaTSpells |
-| 108 | Erza | ErzaW | [Heroes/Erza/ErzaW.j](Heroes/Erza/ErzaW.j) | ErzaWSpells | GearSystems, ErzaTSpells |
-| 109 | Erza | ErzaE | [Heroes/Erza/ErzaE.j](Heroes/Erza/ErzaE.j) | ErzaESpells | GearSystems, ErzaTSpells |
-| 110 | Erza | ErzaR | [Heroes/Erza/ErzaR.j](Heroes/Erza/ErzaR.j) | ErzaRSpells | GearSystems |
-| 111 | Erza | ErzaT | [Heroes/Erza/ErzaT.j](Heroes/Erza/ErzaT.j) | ErzaTSpells | GearSystems |
-| 112 | Erza | ErzaG2 Nakagami | [Heroes/Erza/ErzaG2_Nakagami.j](Heroes/Erza/ErzaG2_Nakagami.j) | ErzaG1Spells | GearSystems |
-| 113 | Erza | ErzaG2 Fairy | [Heroes/Erza/ErzaG2_Fairy.j](Heroes/Erza/ErzaG2_Fairy.j) | ErzaG2Spells | GearSystems |
-| 114 | Erza | ErzaBase | [Heroes/Erza/ErzaBase.j](Heroes/Erza/ErzaBase.j) | ErzaBase | GearSystems, ErzaQSpells |
-| 115 | Heroes | Milim | [Heroes/Milim.j](Heroes/Milim.j) | MilimSpells | GearSystems, WOSUI |
-| 116 | Heroes | Crocodile | [Heroes/Crocodile.j](Heroes/Crocodile.j) | CrocodileSpells | GearSystems, GearSystems2, AAADest, TasAbilityChargeBox |
-| 117 | Heroes | Frostnova | [Heroes/Frostnova.j](Heroes/Frostnova.j) | FrostnovaSpells | GearSystems, AAADest |
-| 118 | Heroes | Altair | [Heroes/Altair.j](Heroes/Altair.j) | AltairSpells | GearSystems, AAADest |
-| 119 | Heroes | Nahida | [Heroes/Nahida.j](Heroes/Nahida.j) | NahidaSpells | GearSystems, AAADest |
+| 032 | WOS Start | KillFeed | [WOS_Start/KillFeed.j](WOS_Start/KillFeed.j) | WOSKillFeed | GearSystems, WOSUI |
+| 033 | WOS Start | MultiSelectUI | [WOS_Start/MultiSelectUI.j](WOS_Start/MultiSelectUI.j) | MultiSelectUI | WOSUI |
+| 034 | WOS Start | SettingsMenuUI | [WOS_Start/SettingsMenuUI.j](WOS_Start/SettingsMenuUI.j) | WOSSettingsMenu | WOSUI, AAINIT, heroicon, HeroUnitPanelStats, MultiSelectUI |
+| 035 | Round End | RoundEnd | [Round_End/RoundEnd.j](Round_End/RoundEnd.j) | RoundSpells | GearSystems, EnvironmentRoundRules, AAADest, optional DamageStats |
+| 036 | Systems | CastAItems | [Systems/CastAItems.j](Systems/CastAItems.j) | — | — |
+| 037 | Systems | TasBox | [Systems/TasBox.j](Systems/TasBox.j) | TasAbilityChargeBox | WOSUI, optional FrameLoader |
+| 038 | Systems | CastCheck | [Systems/CastCheck.j](Systems/CastCheck.j) | — | — |
+| 039 | Systems | CastingCheck | [Systems/CastingCheck.j](Systems/CastingCheck.j) | — | — |
+| 040 | Systems | ClickEvent | [Systems/ClickEvent.j](Systems/ClickEvent.j) | — | — |
+| 041 | Systems | DecorDestroy and Erza Debuff | [Systems/DecorDestroy_and_Erza_Debuff.j](Systems/DecorDestroy_and_Erza_Debuff.j) | AAADest | GearSystems, EnvironmentRoundRules |
+| 042 | Systems | Systems1 | [Systems/Systems1.j](Systems/Systems1.j) | GearSystems | GearSystems2, DebuffBars |
+| 043 | Systems | Systems2 | [Systems/Systems2.j](Systems/Systems2.j) | GearSystems2 | TasAbilityChargeBox, WOSUI |
+| 044 | Systems | DmgSys | [Systems/DmgSys.j](Systems/DmgSys.j) | — | — |
+| 045 | Systems | AtkCancel | [Systems/AtkCancel.j](Systems/AtkCancel.j) | — | — |
+| 046 | Systems | MouseMove | [Systems/MouseMove.j](Systems/MouseMove.j) | — | — |
+| 047 | Systems | Death | [Systems/Death.j](Systems/Death.j) | — | — |
+| 048 | Systems | silence | [Systems/silence.j](Systems/silence.j) | — | — |
+| 049 | Systems | LvlUpCheck | [Systems/LvlUpCheck.j](Systems/LvlUpCheck.j) | — | — |
+| 050 | Systems | LvlSelf | [Systems/LvlSelf.j](Systems/LvlSelf.j) | — | — |
+| 051 | Systems | MagRes | [Systems/MagRes.j](Systems/MagRes.j) | — | — |
+| 052 | Systems | PhysRes | [Systems/PhysRes.j](Systems/PhysRes.j) | — | — |
+| 053 | Systems | slow | [Systems/slow.j](Systems/slow.j) | — | — |
+| 054 | Systems | NeviSound | [Systems/NeviSound.j](Systems/NeviSound.j) | — | — |
+| 055 | Systems | Evol1 | [Systems/Evol1.j](Systems/Evol1.j) | — | — |
+| 056 | Systems | Evol2 | [Systems/Evol2.j](Systems/Evol2.j) | — | — |
+| 057 | Systems | sukuna spawn | [Systems/sukuna_spawn.j](Systems/sukuna_spawn.j) | — | — |
+| 058 | Systems | ESC | [Systems/ESC.j](Systems/ESC.j) | — | — |
+| 059 | Systems | Killme | [Systems/Killme.j](Systems/Killme.j) | KillmeProgress | GearSystems, WOSUI |
+| 060 | Systems | AnimCheck | [Systems/AnimCheck.j](Systems/AnimCheck.j) | — | — |
+| 061 | Systems | hpset | [Systems/hpset.j](Systems/hpset.j) | — | — |
+| 062 | Systems | mpset | [Systems/mpset.j](Systems/mpset.j) | — | — |
+| 063 | Systems | ArrowLeft | [Systems/ArrowLeft.j](Systems/ArrowLeft.j) | — | — |
+| 064 | Systems | ArrowUp | [Systems/ArrowUp.j](Systems/ArrowUp.j) | — | — |
+| 065 | Systems | ArrowDown | [Systems/ArrowDown.j](Systems/ArrowDown.j) | — | — |
+| 066 | Systems | ArrowRight | [Systems/ArrowRight.j](Systems/ArrowRight.j) | — | — |
+| 067 | Systems | ButtonPressed | [Systems/ButtonPressed.j](Systems/ButtonPressed.j) | — | — |
+| 068 | Systems | ButtonPressed ESC | [Systems/ButtonPressed_ESC.j](Systems/ButtonPressed_ESC.j) | — | — |
+| 069 | Systems | ButtonUnPressed_ESC | [Systems/ButtonUnPressed_ESC.j](Systems/ButtonUnPressed_ESC.j) | — | — |
+| 070 | Systems | EnterBase | [Systems/EnterBase.j](Systems/EnterBase.j) | — | — |
+| 071 | Systems | EnterRegion | [Systems/EnterRegion.j](Systems/EnterRegion.j) | — | — |
+| 072 | Systems | LeavesBase | [Systems/LeavesBase.j](Systems/LeavesBase.j) | — | — |
+| 073 | Systems | LeavesRegion | [Systems/LeavesRegion.j](Systems/LeavesRegion.j) | — | — |
+| 074 | Systems | ItemCupOfTea | [Systems/ItemCupOfTea.j](Systems/ItemCupOfTea.j) | — | — |
+| 075 | Systems | ItemEnter | [Systems/ItemEnter.j](Systems/ItemEnter.j) | — | — |
+| 076 | Systems | ItemLeave | [Systems/ItemLeave.j](Systems/ItemLeave.j) | — | — |
+| 077 | Systems | DebuffBars | [Systems/DebuffBars.j](Systems/DebuffBars.j) | DebuffBars | — |
+| 078 | Items | Items | [Items/Items.j](Items/Items.j) | ItemsSpells | GearSystems |
+| 079 | Items | ItemsAnime | [Items/ItemsAnime.j](Items/ItemsAnime.j) | — | — |
+| 080 | Items | ItemsElements | [Items/ItemsElements.j](Items/ItemsElements.j) | — | — |
+| 081 | Items | SnowballItem | [Items/SnowballItem.j](Items/SnowballItem.j) | SnowballItem | GearSystems, GearSystems2, FrostnovaSpells, ItemsSpells |
+| 082 | Heroes | Toji | [Heroes/Toji.j](Heroes/Toji.j) | TojiSpells | GearSystems |
+| 083 | Heroes | Raiden | [Heroes/Raiden.j](Heroes/Raiden.j) | RaidenSpells | GearSystems |
+| 084 | Heroes | Frieren | [Heroes/Frieren.j](Heroes/Frieren.j) | FrierenSpells | GearSystems |
+| 085 | Heroes | Ainz | [Heroes/Ainz.j](Heroes/Ainz.j) | AinzSpells | GearSystems |
+| 086 | Heroes | Laxus | [Heroes/Laxus.j](Heroes/Laxus.j) | LaxusSpells | GearSystems, NatsuSpells |
+| 087 | Heroes | Brandish | [Heroes/Brandish.j](Heroes/Brandish.j) | BrandishSpells | GearSystems |
+| 088 | Heroes | Patriot | [Heroes/Patriot.j](Heroes/Patriot.j) | PatriotSpells | GearSystems, optional WOSKillFeed |
+| 089 | Heroes | Asta | [Heroes/Asta.j](Heroes/Asta.j) | AstaSpells | GearSystems |
+| 090 | Heroes | Gojo | [Heroes/Gojo.j](Heroes/Gojo.j) | GojoSpells | GearSystems |
+| 091 | Heroes | Bambietta | [Heroes/Bambietta.j](Heroes/Bambietta.j) | BambiettaSpells | GearSystems |
+| 092 | Heroes | Kirito | [Heroes/Kirito.j](Heroes/Kirito.j) | KiritoSpells | GearSystems |
+| 093 | Heroes | Alucard | [Heroes/Alucard.j](Heroes/Alucard.j) | AlucardSpells | GearSystems |
+| 094 | Heroes | Starrk | [Heroes/Starrk.j](Heroes/Starrk.j) | StarrkSpells | GearSystems |
+| 095 | Heroes | Takeshi | [Heroes/Takeshi.j](Heroes/Takeshi.j) | TakeshiSpells | GearSystems |
+| 096 | Heroes | Barragan | [Heroes/Barragan.j](Heroes/Barragan.j) | BarraganSpells | GearSystems |
+| 097 | Heroes | Mahoraga | [Heroes/Mahoraga.j](Heroes/Mahoraga.j) | MahoragaSpells | GearSystems |
+| 098 | Heroes | Harribel | [Heroes/Harribel.j](Heroes/Harribel.j) | HarribelSpells | GearSystems |
+| 099 | Heroes | Tsuna | [Heroes/Tsuna.j](Heroes/Tsuna.j) | TsunaSpells | GearSystems |
+| 100 | Heroes | Rimuru | [Heroes/Rimuru.j](Heroes/Rimuru.j) | RimuruSpells | GearSystems |
+| 101 | Heroes | DarkShiki | [Heroes/DarkShiki.j](Heroes/DarkShiki.j) | DarkShikiSpells | GearSystems |
+| 102 | Heroes | BazzB | [Heroes/BazzB.j](Heroes/BazzB.j) | BazzBSpells | GearSystems |
+| 103 | Heroes | Neuvillette | [Heroes/Neuvillette.j](Heroes/Neuvillette.j) | NeuvilletteSpells | GearSystems |
+| 104 | Heroes | Okarun | [Heroes/Okarun.j](Heroes/Okarun.j) | OkarunSpells | GearSystems |
+| 105 | Heroes | Akainu | [Heroes/Akainu.j](Heroes/Akainu.j) | AkainuSpells | GearSystems |
+| 106 | Heroes | Inori | [Heroes/Inori.j](Heroes/Inori.j) | InoriSpells | GearSystems |
+| 107 | Heroes | Kenjaku | [Heroes/Kenjaku.j](Heroes/Kenjaku.j) | KenjakuSpells | GearSystems |
+| 108 | Heroes | AlterSaber | [Heroes/AlterSaber.j](Heroes/AlterSaber.j) | AlterSaberSpells | GearSystems |
+| 109 | Heroes | Natsu | [Heroes/Natsu.j](Heroes/Natsu.j) | NatsuSpells | GearSystems |
+| 110 | Heroes | Kyoraku | [Heroes/Kyoraku.j](Heroes/Kyoraku.j) | KyorakuSpells | GearSystems |
+| 111 | Heroes | Tomioka | [Heroes/Tomioka.j](Heroes/Tomioka.j) | TomiokaSpells | GearSystems |
+| 112 | Erza | ErzaQ | [Heroes/Erza/ErzaQ.j](Heroes/Erza/ErzaQ.j) | ErzaQSpells | GearSystems, ErzaTSpells |
+| 113 | Erza | ErzaW | [Heroes/Erza/ErzaW.j](Heroes/Erza/ErzaW.j) | ErzaWSpells | GearSystems, ErzaTSpells |
+| 114 | Erza | ErzaE | [Heroes/Erza/ErzaE.j](Heroes/Erza/ErzaE.j) | ErzaESpells | GearSystems, ErzaTSpells |
+| 115 | Erza | ErzaR | [Heroes/Erza/ErzaR.j](Heroes/Erza/ErzaR.j) | ErzaRSpells | GearSystems |
+| 116 | Erza | ErzaT | [Heroes/Erza/ErzaT.j](Heroes/Erza/ErzaT.j) | ErzaTSpells | GearSystems |
+| 117 | Erza | ErzaG2 Nakagami | [Heroes/Erza/ErzaG2_Nakagami.j](Heroes/Erza/ErzaG2_Nakagami.j) | ErzaG1Spells | GearSystems |
+| 118 | Erza | ErzaG2 Fairy | [Heroes/Erza/ErzaG2_Fairy.j](Heroes/Erza/ErzaG2_Fairy.j) | ErzaG2Spells | GearSystems |
+| 119 | Erza | ErzaBase | [Heroes/Erza/ErzaBase.j](Heroes/Erza/ErzaBase.j) | ErzaBase | GearSystems, ErzaQSpells |
+| 120 | Heroes | Milim | [Heroes/Milim.j](Heroes/Milim.j) | MilimSpells | GearSystems, WOSUI |
+| 121 | Heroes | Crocodile | [Heroes/Crocodile.j](Heroes/Crocodile.j) | CrocodileSpells | GearSystems, GearSystems2, AAADest, TasAbilityChargeBox |
+| 122 | Heroes | Frostnova | [Heroes/Frostnova.j](Heroes/Frostnova.j) | FrostnovaSpells | GearSystems, AAADest |
+| 123 | Heroes | Altair | [Heroes/Altair.j](Heroes/Altair.j) | AltairSpells | GearSystems, AAADest |
+| 124 | Heroes | Nahida | [Heroes/Nahida.j](Heroes/Nahida.j) | NahidaSpells | GearSystems, AAADest |
+| 125 | Heroes | Ricardo | [Heroes/Ricardo.j](Heroes/Ricardo.j) | RicardoSpells | GearSystems, AAADest |

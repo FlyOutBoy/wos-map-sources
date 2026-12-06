@@ -58,7 +58,7 @@ class TeamMapPings(unittest.TestCase):
                      'ORIGIN_FRAME_GAME_UI','ORIGIN_FRAME_MINIMAP','FRAMEPOINT_BOTTOM','FRAMEPOINT_BOTTOMLEFT','UNIT_TYPE_HERO','FRAMEEVENT_CONTROL_CLICK','FRAMEEVENT_MOUSE_ENTER','FRAMEEVENT_MOUSE_LEAVE',
                      'EVENT_PLAYER_MOUSE_DOWN','EVENT_PLAYER_MOUSE_MOVE','PLAYER_SLOT_STATE_PLAYING','MAP_CONTROL_USER']
         g.update({name:name for name in constants})
-        g.update(OSKEY_Z='Z', OSKEY_ESCAPE='esc', MOUSE_BUTTON_TYPE_LEFT='left', MOUSE_BUTTON_TYPE_RIGHT='right',
+        g.update(OSKEY_Z='Z', OSKEY_ESCAPE='esc', OSKEY_1='1', OSKEY_2='2', OSKEY_3='3', OSKEY_4='4', OSKEY_5='5', MOUSE_BUTTON_TYPE_LEFT='left', MOUSE_BUTTON_TYPE_RIGHT='right',
                  FRAMEEVENT_CONTROL_CLICK='click', FRAMEEVENT_MOUSE_ENTER='enter', FRAMEEVENT_MOUSE_LEAVE='leave')
         g.update({
             'BlzIsMouseButtonPressed':lambda k:self.mousePressed and k==self.mouse,

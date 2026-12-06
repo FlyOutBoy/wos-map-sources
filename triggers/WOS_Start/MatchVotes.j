@@ -320,12 +320,12 @@ private function MV_Render takes nothing returns nothing
             call WUI_SetText(MV_RowText[i], MV_Name(i))
             call BlzFrameSetVisible(MV_RowMark[i], (MV_Active[slot] or MV_ResultLeft[slot] > 0.00) and MV_Eligible[index] and MV_Choice[index] != 0)
             if MV_Choice[index] == 1 then
-                call BlzFrameSetTexture(MV_RowMark[i], "UI\\WOS\\checked.blp", 0, true)
+                call WUI_ThemeTexture(MV_RowMark[i], "UI\\WOS\\checked.blp", 0, true)
             else
-                call BlzFrameSetTexture(MV_RowMark[i], "UI\\WOS\\glyph-close.blp", 0, true)
+                call WUI_ThemeTexture(MV_RowMark[i], "UI\\WOS\\glyph-close.blp", 0, true)
             endif
             if Hero[i] != null then
-                call BlzFrameSetTexture(MV_RowIcon[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[i])), 0, true)
+                call WUI_ThemeTexture(MV_RowIcon[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[i])), 0, true)
             endif
         endif
         set i = i + 1
@@ -485,11 +485,13 @@ private function MV_Build takes nothing returns nothing
         call WUI_Pin(part, MV_Button[i], 0.00, 0.00, 0.024, 0.024)
         call BlzFrameSetEnable(part, false)
         if i == 0 then
-            call BlzFrameSetTexture(part, "UI\\WOS\\vote-kick.blp", 0, true)
+            call WUI_ThemeTexture(part, "UI\\WOS\\vote-kick.blp", 0, true)
             call WUI_Tooltip(MV_Button[i], "Vote kick|nOpen a pending vote or choose a player to remove.")
+            set part = WUI_IconCaption(MV_Button[i], "Kick")
         else
-            call BlzFrameSetTexture(part, "UI\\WOS\\vote-ff.blp", 0, true)
+            call WUI_ThemeTexture(part, "UI\\WOS\\vote-ff.blp", 0, true)
             call WUI_Tooltip(MV_Button[i], "Surrender|nOpen a pending team vote or propose surrender.")
+            set part = WUI_IconCaption(MV_Button[i], "FF")
         endif
         call BlzTriggerRegisterFrameEvent(click, MV_Button[i], FRAMEEVENT_CONTROL_CLICK)
         call BlzFrameSetVisible(MV_Button[i], false)
@@ -502,7 +504,7 @@ private function MV_Build takes nothing returns nothing
     call WUI_Pin(MV_Title, MV_Panel, -0.010, 0.146, 0.280, 0.020)
     call BlzFrameSetTextAlignment(MV_Title, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     set MV_Empty = BlzCreateFrameByType("TEXT", "WOSVoteEmpty", MV_Panel, "", 0)
-    call BlzFrameSetText(MV_Empty, "|cffaaa9a3No other players available. At least 2 YES are needed.|r")
+    call WUI_ThemeText(MV_Empty, "|cffaaa9a3No other players available. At least 2 YES are needed.|r")
     call BlzFrameSetTextAlignment(MV_Empty, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(MV_Empty, 0.75)
     call BlzFrameSetEnable(MV_Empty, false)

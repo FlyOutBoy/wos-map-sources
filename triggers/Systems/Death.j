@@ -22,7 +22,12 @@ function Trig_Death_Actions takes nothing returns nothing
     local integer td_id = GetUnitTypeId(td)
     local integer k = 0
     local integer k2 = 0
-    local boolean death = true 
+    local boolean death = true
+    local integer ricardoI // Ricardo F: убийце союзника 10 меток Vendetta
+    local integer ricardoJ
+    local unit ricardoR
+    local unit ricardoRR
+    local unit ricardoK // 03.12: убийца-герой (AoE/даммик -> герой владельца)
     static if LIBRARY_ItemsSpells then
         call DendroItems_OnDeath(td)
     endif
@@ -38,8 +43,46 @@ function Trig_Death_Actions takes nothing returns nothing
     static if LIBRARY_AltairSpells then
         call Altair_Death(td)
     endif
+    // Ricardo F: убит союзный герой Рикардо — убийце-герою 10 меток Vendetta (раз в 20 с на Рикардо).
     static if LIBRARY_RicardoSpells then
-        call Ricardo_Death(td, c) // F: убийца союзника Рикардо получает 10 меток Vendetta
+    // 03.12: смерть Рикардо — его метки Vendetta снимаются со всех.
+    call Ricardo_Death(td)
+    // 03.12: AoE / даммики / иллюзии / призывы — метки получает герой владельца убийцы.
+    set ricardoK = c
+    if c != null and (not IsUnitType(c, UNIT_TYPE_HERO) or IsUnitIllusion(c)) and id >= 0 and id < 10 then
+        set ricardoK = Hero[id]
+    endif
+    if ricardoK != null and IsUnitType(td, UNIT_TYPE_HERO) and not IsUnitIllusion(td) and IsUnitType(ricardoK, UNIT_TYPE_HERO) and not IsUnitIllusion(ricardoK) then
+        set ricardoI = BlzGroupGetSize(RicardoHeroes) - 1
+        loop
+            exitwhen ricardoI < 0
+            set ricardoR = BlzGroupUnitAt(RicardoHeroes, ricardoI)
+            // Мёртвый Рикардо (в т.ч. сам td) не в счёт: 10 меток без окна T2 «съедались».
+            if ricardoR != td and not IsUnitType(ricardoR, UNIT_TYPE_DEAD) and GetUnitAbilityLevel(ricardoR, RicardoF_ID) > 0 and IsUnitAlly(td, GetOwningPlayer(ricardoR)) and IsUnitEnemy(ricardoK, GetOwningPlayer(ricardoR)) and LoadReal(RicardoTable, GetHandleId(ricardoR), 8) <= TimerGetElapsed(RicardoClock) then
+                call SaveReal(RicardoTable, GetHandleId(ricardoR), 8, TimerGetElapsed(RicardoClock) + RicardoF_KillCooldown) // 20
+                if not IsUnitIllusion(ricardoK) then // 03.12c: уже 10 меток — обновление тоже открывает вход в T2 / музыку
+                    if LoadInteger(RicardoTable, GetHandleId(ricardoK), 2) != RicardoF_MaxMarks then // 10
+                        call RicardoVendetta_Set(ricardoK, RicardoF_MaxMarks) // сразу 10: знак красный
+                    endif
+                    call RicardoF_OnMark(ricardoR)
+                    set ricardoJ = BlzGroupGetSize(RicardoHeroes) - 1
+                    loop
+                        exitwhen ricardoJ < 0
+                        set ricardoRR = BlzGroupUnitAt(RicardoHeroes, ricardoJ)
+                        if IsUnitEnemy(ricardoK, GetOwningPlayer(ricardoRR)) then
+                            call RicardoVengeance.RicardoVengeance_Start(ricardoRR)
+                        endif
+                        set ricardoJ = ricardoJ - 1
+                    endloop
+                endif
+                set ricardoI = -1
+            endif
+            set ricardoI = ricardoI - 1
+        endloop
+        set ricardoR = null
+        set ricardoRR = null
+    endif
+    set ricardoK = null
     endif
     if IsUnitType(td, UNIT_TYPE_HERO) == true  and IsUnitIllusion(td)== false then
     
@@ -129,7 +172,7 @@ endloop
     elseif td_id == Nahida_ID then
     call MakeSound("war3mapimported\\Hero_Nahida_Death")
     else
-    // Ricardo (TEST): static if, чтобы MAIN без RicardoSpells компилировался; Hero Transfer добавит обычную ветку выше.
+    // Ricardo death voice is shared with TEST.
     static if LIBRARY_RicardoSpells then
     if td_id == Ricardo_ID then
     call MakeSound("war3mapimported\\Hero_Ricardo_Death")
@@ -144,7 +187,11 @@ endloop
     call MakeSound("war3mapimported\\Hero_Toji_GojoKill")
     endif
     if c != null and c!= td then
-    call PlayersMsg(GetPlayerVisualColorString(Player(id))+GetPlayerName(Player(id))+"|r killed "+GetPlayerVisualColorString(Player(id2))+GetPlayerName(Player(id2))+"|r",2)
+    // 04.12: лента убийств с иконками (KillFeed.j) вместо строки в чате.
+    // call PlayersMsg(GetPlayerVisualColorString(Player(id))+GetPlayerName(Player(id))+"|r killed "+GetPlayerVisualColorString(Player(id2))+GetPlayerName(Player(id2))+"|r",2)
+    static if LIBRARY_WOSKillFeed then
+    call KillFeed_Add(c, td)
+    endif
     endif
     endif
     

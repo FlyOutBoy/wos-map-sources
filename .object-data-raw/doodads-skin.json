@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3d",
-  "source_sha256": "fecd7b75227224d9e79913d3103b4bfabbdfb88914fdc358fa2aa4985b22ed2a",
+  "source_sha256": "697be3ec95baf998cde732a0c12fa930c58506ef6e5b75478d2d3fdff54ea902",
   "kind": "doodads",
   "record_mode": "variation",
   "format_version": 3,
@@ -863,6 +863,66 @@
       ],
       "modifications": [],
       "display_name": "WOS2 Billboard - Top Donators"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00P",
+        "hex": "44303050"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Snow_1"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00Q",
+        "hex": "44303051"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Snow_2"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D010",
+        "hex": "44303130"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Snow_3"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D011",
+        "hex": "44303131"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Snow_1_1"
     }
   ]
 }

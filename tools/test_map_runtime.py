@@ -91,8 +91,10 @@ def minimal_ui(workspace: Path, destination: Path) -> None:
             blocks.append(f"function {name} takes {match[1]} returns nothing\nendfunction\n")
     blocks.append("endlibrary\n")
     # WoS_Shop_Init is not in TEST; shared ItemEnter (22.11 shop limits) calls these: no shop, no limits.
+    # SHOP_RECOMMENDED_COUNT: Systems1 recommendations queue (30.11 autobuy), same value as WoS_Shop_Init.
     blocks.append("library WOSTestShopStubs\n"
-                  "globals\n    constant integer SHOP_DEFENSIVE_SET_MAX = 6\nendglobals\n"
+                  "globals\n    constant integer SHOP_DEFENSIVE_SET_MAX = 6\n"
+                  "    constant integer SHOP_RECOMMENDED_COUNT = 28\nendglobals\n"
                   "function ShopInventoryConflictClass takes integer id returns integer\n    return 0\nendfunction\n"
                   "function ShopIsDefensiveSetItem takes integer id returns boolean\n    return false\nendfunction\n"
                   "endlibrary\n")

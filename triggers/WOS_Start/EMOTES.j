@@ -325,17 +325,17 @@ private function ApplyPaletteForPlayer takes player p returns nothing
     call BlzFrameSetVisible(EmojiPrev, EmojiPageCount > 1)
     call BlzFrameSetVisible(EmojiNext, EmojiPageCount > 1)
     call BlzFrameSetVisible(EmojiPageText, EmojiPageCount > 1)
-    call BlzFrameSetText(EmojiPageText, WUI_GOLD + I2S(EmojiPage + 1) + " / " + I2S(EmojiPageCount) + "|r")
+    call WUI_ThemeText(EmojiPageText, WUI_GOLD + I2S(EmojiPage + 1) + " / " + I2S(EmojiPageCount) + "|r")
 endfunction
 
 private function UpdateCooldownText takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
     if EmojiPlayerCooldown[pid] > 0.05 then
-        call BlzFrameSetText(EmojiCooldownText, "|cffffcc00" + R2SW(EmojiPlayerCooldown[pid], 0, 1) + "s|r")
+        call WUI_ThemeText(EmojiCooldownText, "|cffffcc00" + R2SW(EmojiPlayerCooldown[pid], 0, 1) + "s|r")
     elseif EmojiHover > 0 then
-        call BlzFrameSetText(EmojiCooldownText, WUI_GOLD + "Send|r")
+        call WUI_ThemeText(EmojiCooldownText, WUI_GOLD + "Send|r")
     else
-        call BlzFrameSetText(EmojiCooldownText, WUI_GOLD + "Emote|r")
+        call WUI_ThemeText(EmojiCooldownText, WUI_GOLD + "Emote|r")
     endif
 endfunction
 
@@ -479,9 +479,6 @@ private function OnEmojiKey takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer pid = GetPlayerId(p)
     local oskeytype key = BlzGetTriggerPlayerKey()
-    local integer metaKey = BlzGetTriggerPlayerMetaKey()
-    local integer i = 1
-
     if key == OSKEY_ESCAPE or (key == WUI_GetHotkey(WUI_HOTKEY_EMOTE, pid) and BlzGetTriggerPlayerIsKeyDown()) then
         call WUI_StopPingTarget(p)
     endif
@@ -509,20 +506,24 @@ private function OnEmojiKey takes nothing returns nothing
         endif
     elseif key == OSKEY_ESCAPE then
         call Emoji_ShowMenu(p, false)
-    elseif BlzGetTriggerPlayerIsKeyDown() == false then
-        loop
-            exitwhen i > EmojiCount
-            if key == EmojiHotkey[i] and metaKey == EmojiHotkeyMeta[i] then
-                call Emoji_Send(p, i)
-                set i = EmojiCount + 1
-            else
-                set i = i + 1
-            endif
-        endloop
     endif
-
     set key = null
     set p = null
+endfunction
+
+private function Emoji_OnShortcut takes nothing returns nothing
+    local oskeytype key = BlzGetTriggerPlayerKey()
+    local integer meta = BlzGetTriggerPlayerMetaKey()
+    local integer i = 1
+    loop
+        exitwhen i > EmojiCount
+        if key == EmojiHotkey[i] and meta == EmojiHotkeyMeta[i] then
+            call Emoji_Send(GetTriggerPlayer(), i)
+            exitwhen true
+        endif
+        set i = i + 1
+    endloop
+    set key = null
 endfunction
 
 // Owner-local and inactive while the palette is closed; no world click events.
@@ -620,7 +621,7 @@ private function CreatePanel takes nothing returns nothing
     call WUI_RegisterRangeCover(EmojiPanel)
     call BlzFrameSetSize(EmojiPanel, EMOJI_WHEEL_SIZE, EMOJI_WHEEL_SIZE)
     call BlzFrameSetAbsPoint(EmojiPanel, FRAMEPOINT_CENTER, EMOJI_PANEL_CENTER_X, EMOJI_PANEL_CENTER_Y)
-    call BlzFrameSetTexture(EmojiPanel, "UI\\WOS\\wheel-ring.blp", 0, true)
+    call WUI_ThemeTexture(EmojiPanel, "UI\\WOS\\wheel-ring.blp", 0, true)
     call BlzFrameSetLevel(EmojiPanel, 1)
     call BlzFrameSetEnable(EmojiPanel, false)
 
@@ -634,7 +635,7 @@ private function CreatePanel takes nothing returns nothing
 
     set EmojiCloseIcon = BlzCreateFrameByType("BACKDROP", "WosEmojiCloseIcon", EmojiCloseButton, "", 0)
     call BlzFrameSetAllPoints(EmojiCloseIcon, EmojiCloseButton)
-    call BlzFrameSetTexture(EmojiCloseIcon, "UI\\WOS\\glyph-close.blp", 0, true)
+    call WUI_ThemeTexture(EmojiCloseIcon, "UI\\WOS\\glyph-close.blp", 0, true)
     call BlzFrameSetEnable(EmojiCloseIcon, false)
 
     // Local status line inside the header: green when ready, countdown otherwise.
@@ -645,7 +646,7 @@ private function CreatePanel takes nothing returns nothing
     call BlzFrameSetScale(EmojiCooldownText, 0.85)
     call BlzFrameSetLevel(EmojiCooldownText, 3)
     call BlzFrameSetEnable(EmojiCooldownText, false)
-    call BlzFrameSetText(EmojiCooldownText, WUI_GOLD + "Emote|r")
+    call WUI_ThemeText(EmojiCooldownText, WUI_GOLD + "Emote|r")
 
     loop
         exitwhen i > EmojiCount
@@ -665,7 +666,7 @@ private function CreatePanel takes nothing returns nothing
 
         set EmojiButtonIcon[i] = BlzCreateFrameByType("BACKDROP", "WosEmojiButtonIcon", EmojiButton[i], "", 0)
         call BlzFrameSetAllPoints(EmojiButtonIcon[i], EmojiButton[i])
-        call BlzFrameSetTexture(EmojiButtonIcon[i], EmojiTexture[i], 0, true)
+        call WUI_ThemeTexture(EmojiButtonIcon[i], EmojiTexture[i], 0, true)
         call BlzFrameSetAlpha(EmojiButtonIcon[i], 255)
         call BlzFrameSetEnable(EmojiButtonIcon[i], false)
         call BlzTriggerRegisterFrameEvent(EmojiFrameTrigger, EmojiButton[i], FRAMEEVENT_CONTROL_CLICK)
@@ -674,7 +675,7 @@ private function CreatePanel takes nothing returns nothing
 
     // Hover ring + page arrows (bottom of the wheel), created once.
     set EmojiHoverGlow = BlzCreateFrameByType("BACKDROP", "WosEmojiHoverGlow", WUI_GetRoot(), "", 0)
-    call BlzFrameSetTexture(EmojiHoverGlow, "UI\\WOS\\learn-glow.blp", 0, true)
+    call WUI_ThemeTexture(EmojiHoverGlow, "UI\\WOS\\learn-glow.blp", 0, true)
     call BlzFrameSetLevel(EmojiHoverGlow, 4)
     call BlzFrameSetEnable(EmojiHoverGlow, false)
     set EmojiPrev = WUI_TextButton("WosEmojiPrev", WUI_GetRoot(), "<", 0.016, 0.016)
@@ -705,7 +706,8 @@ endfunction
 private function RegisterKeys takes nothing returns nothing
     local integer pid = 0
     local integer i
-
+    local trigger shortcut = CreateTrigger()
+    call TriggerAddAction(shortcut, function Emoji_OnShortcut)
     loop
         exitwhen pid >= bj_MAX_PLAYERS
         call BlzTriggerRegisterPlayerKeyEvent(EmojiKeyTrigger, Player(pid), OSKEY_ESCAPE, 0, true)
@@ -714,12 +716,13 @@ private function RegisterKeys takes nothing returns nothing
         loop
             exitwhen i > EmojiCount
             if EmojiHotkey[i] != null then
-                call BlzTriggerRegisterPlayerKeyEvent(EmojiKeyTrigger, Player(pid), EmojiHotkey[i], EmojiHotkeyMeta[i], false)
+                call BlzTriggerRegisterPlayerKeyEvent(shortcut, Player(pid), EmojiHotkey[i], EmojiHotkeyMeta[i], false)
             endif
             set i = i + 1
         endloop
         set pid = pid + 1
     endloop
+    set shortcut = null
 endfunction
 
 // Call this once from your Map Start trigger:

@@ -1,8 +1,9 @@
-library GearSystems initializer Init uses GearSystems2
+library GearSystems initializer Init uses GearSystems2, DebuffBars
     function interface GearDebuffClearHook takes unit target returns nothing
     globals
         GearDebuffClearHook GearElementDebuffClear = 0
         GearDebuffClearHook GearNahidaDebuffClear = 0
+        GearDebuffClearHook GearBarraganDebuffClear = 0
         // Hashed once at map load (was StringHash(...) on every call).
         private integer SH_ASTA_E = StringHash("asta e")
         private integer SH_DEBUFF_IMMUNE = StringHash("debuff immune")
@@ -13,6 +14,9 @@ library GearSystems initializer Init uses GearSystems2
         private integer SH_INORI_E_ACTIVE = StringHash("Inori E Active")
         private integer SH_INORI_AURA_DISABLED = StringHash("Inori aura disabled")
         private integer SH_INORI_AURA_MODE_T = StringHash("mode t")
+        boolean array WOS_HeroMusicOff // 03.12b: "-stopmusic" - hero ability music (Ricardo T2 soundtrack) muted for this player
+        private integer SH_INORI_HEAL_AMP = StringHash("Inori Heal Amp") // % (Systems2 GetHealAmp / SetHpCurrent2WithSource)
+        private integer SH_INORI_SPELL_VAMP = StringHash("Inori Spell Vamp") // % (DmgSys)
         private integer SH_INORI_AURA_CURRENT_T = StringHash("current t")
         private integer SH_KIT_TYPE = StringHash("kit type")
         private integer SH_MODE_G = StringHash("mode g")
@@ -84,6 +88,7 @@ globals
     // Area 0 = whole map, 1 = gg_rct_Base, 2 = gg_rct_Arena, 3 = gg_rct_Cage (Kenjaku Prison Realm).
     constant real WOS_MINI_MIN_SIDE = 1280.00
     integer array WOS_MiniArea
+    integer WOS_MiniTexLocal = -1 // local client only: area whose minimap picture is loaded (skip reloads)
     real array WOS_MiniViewMinX
     real array WOS_MiniViewMinY
     real array WOS_MiniViewMaxX
@@ -113,6 +118,7 @@ endglobals
     globals
         unit array DummyPlayer2
         unit array DummyPlayer3
+        private unit array BlackClover_Dummy
         unit array DummyDebuff1
         boolean ShowDmgTestText = true
         rect dummyrect 
@@ -159,6 +165,10 @@ endglobals
         real WOS_MAG_RES_PER_INT = 0.15
         real WOS_ITEM_MAG_RES_CAP = 70.0 // max sum of item magic resistance, straight %
         real WOS_ITEM_PHYS_RES_CAP = 70.0 // max sum of item physical resistance, straight %
+        // RESIST CAP: change only here. Max of armor/Int resistance + item resistance
+        // (they add up), %. Used by DamageBlock (damage + UI resist values) and by the
+        // resist / Agility / Intelligence / shop DEFENSIVE tooltips.
+        real WOS_RES_SUM_CAP = 80.0
 
         integer LetterCheck = 7
         rect REC     
@@ -183,7 +193,24 @@ endglobals
     integer TestAllyUnitPlayerId = 1
     integer TestUnitPickEnemy = 1
     integer TestUnitPickAlly = 2
+    // Every test dummy, indexed by its owner slot (Hero[slot] == dummy):
+    // 0 none, TestUnitPickEnemy / TestUnitPickAlly. TestUnit / TestAllyUnit are the
+    // dummies in the reserved slots 6 / 1; extra dummies take free empty slots.
+    integer array TestDummyMode
+    player array TestDummyController
 endglobals
+// TestMode: any enemy/ally test dummy (reserved slot or an extra one).
+function TestUnit_IsDummy takes unit u returns boolean
+    local integer owner
+    if u == null or not TestMode then
+        return false
+    endif
+    if u == TestUnit or u == TestAllyUnit then
+        return true
+    endif
+    set owner = GetPlayerId(GetOwningPlayer(u))
+    return owner >= 0 and owner < 10 and TestDummyMode[owner] != 0 and Hero[owner] == u
+endfunction
 // Возвращает героя, с которым сейчас должны работать магазин и тестовые клавиши.
 // В обычном режиме всегда возвращает Hero[pid].
 // Чужие обычные герои и не-герои игнорируются.
@@ -192,7 +219,7 @@ function GetSelectedHeroForPlayer takes player p returns unit
     local unit selected = HeroChosen[pid]
 
     if TestMode and selected != null and IsUnitType(selected, UNIT_TYPE_HERO) then
-        if selected == Hero[pid] or selected == TestUnit or selected == TestAllyUnit then
+        if selected == Hero[pid] or TestUnit_IsDummy(selected) then
             return selected
         endif
     endif
@@ -442,6 +469,8 @@ function InitHeroShopRegistry takes nothing returns nothing
     call RegisterShopHero(Altair_ID, 6, 14)  // shop 33
     // HERO TRANSFER: Nahida / InitHeroShopRegistry
     call RegisterShopHero(Nahida_ID, 1, 4)  // shop 34
+    // HERO TRANSFER: Ricardo / InitHeroShopRegistry
+    call RegisterShopHero(Ricardo_ID, 1, 5)  // shop 35
 endfunction
 
 function SetHeroId takes integer page, integer slot, integer heroId returns nothing
@@ -640,6 +669,9 @@ function WOS_MinimapIcons_Init takes nothing returns nothing
     set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Rimuru3_Icon.blp"
     set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Rimuru3_Icon.blp"
     set n = n + 1
+    set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Ricardo_Icon.blp"
+    set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Ricardo_Icon.blp"
+    set n = n + 1
     set WOS_MiniFrom[n] = "ReplaceableTextures\\CommandButtons\\BTNHero_Rimuru_Icon.blp"
     set WOS_MiniTo[n] = "ReplaceableTextures\\WOSMinimap\\BTNHero_Rimuru_Icon.blp"
     set n = n + 1
@@ -697,12 +729,27 @@ function WOS_MiniAreaTexture takes integer area returns string
     return "war3mapImported\\war3mapMapTrue.blp"
 endfunction
 
+// Desync probe event note (2026-11-27). SYNC CODE ONLY (never inside a GetLocalPlayer block):
+// one ring line "<sec>n <text>" between the 1 s beats, so the crashed player's file shows what
+// happened right before the drop.
+function WOS_ProbeNote takes string text returns nothing
+    if not WOS_DESYNC_PROBE_ENABLED or WOS_ProbeClock == null then
+        return
+    endif
+    set WOS_ProbeLine[ModuloInteger(WOS_ProbeTotal, WOS_PROBE_RING)] = I2S(R2I(TimerGetElapsed(WOS_ProbeClock))) + "n " + text
+    set WOS_ProbeTotal = WOS_ProbeTotal + 1
+endfunction
+
 // Synchronous: store the player's view, then (local) lock the camera to view minus margins and
 // swap the minimap picture. Area 0: the initial camera bounds and the full map picture.
 function WOS_MiniSetArea takes integer pid, integer area, rect r returns nothing
     local real cx
     local real cy
     local real side
+    local real bx1
+    local real by1
+    local real bx2
+    local real by2
     if area == 0 or r == null then
         set area = 0
         set WOS_MiniViewMinX[pid] = GetRectMinX(bj_mapInitialPlayableArea)
@@ -719,13 +766,32 @@ function WOS_MiniSetArea takes integer pid, integer area, rect r returns nothing
         set WOS_MiniViewMaxY[pid] = cy + side * 0.50
     endif
     set WOS_MiniArea[pid] = area
+    call WOS_ProbeNote("cam p" + I2S(pid) + " a" + I2S(area))
     if GetLocalPlayer() == Player(pid) then
         if area == 0 then
             call SetCameraBoundsToRect(bj_mapInitialCameraBounds)
         else
-            call SetCameraBounds(WOS_MiniViewMinX[pid] + GetCameraMargin(CAMERA_MARGIN_LEFT), WOS_MiniViewMinY[pid] + GetCameraMargin(CAMERA_MARGIN_BOTTOM), WOS_MiniViewMinX[pid] + GetCameraMargin(CAMERA_MARGIN_LEFT), WOS_MiniViewMaxY[pid] - GetCameraMargin(CAMERA_MARGIN_TOP), WOS_MiniViewMaxX[pid] - GetCameraMargin(CAMERA_MARGIN_RIGHT), WOS_MiniViewMaxY[pid] - GetCameraMargin(CAMERA_MARGIN_TOP), WOS_MiniViewMaxX[pid] - GetCameraMargin(CAMERA_MARGIN_RIGHT), WOS_MiniViewMinY[pid] + GetCameraMargin(CAMERA_MARGIN_BOTTOM))
+            // 2026-11-27: margins grow with the camera distance; never pass inverted bounds
+            // (min > max) - collapse to the view centre instead (round-start crash suspect).
+            set bx1 = WOS_MiniViewMinX[pid] + GetCameraMargin(CAMERA_MARGIN_LEFT)
+            set bx2 = WOS_MiniViewMaxX[pid] - GetCameraMargin(CAMERA_MARGIN_RIGHT)
+            set by1 = WOS_MiniViewMinY[pid] + GetCameraMargin(CAMERA_MARGIN_BOTTOM)
+            set by2 = WOS_MiniViewMaxY[pid] - GetCameraMargin(CAMERA_MARGIN_TOP)
+            if bx1 > bx2 then
+                set bx1 = (WOS_MiniViewMinX[pid] + WOS_MiniViewMaxX[pid]) * 0.50
+                set bx2 = bx1
+            endif
+            if by1 > by2 then
+                set by1 = (WOS_MiniViewMinY[pid] + WOS_MiniViewMaxY[pid]) * 0.50
+                set by2 = by1
+            endif
+            call SetCameraBounds(bx1, by1, bx1, by2, bx2, by2, bx2, by1)
         endif
-        call BlzChangeMinimapTerrainTex(WOS_MiniAreaTexture(area))
+        // Load the minimap picture only when it actually changes.
+        if WOS_MiniTexLocal != area then
+            set WOS_MiniTexLocal = area
+            call BlzChangeMinimapTerrainTex(WOS_MiniAreaTexture(area))
+        endif
     endif
 endfunction
 
@@ -1178,7 +1244,7 @@ endfunction
 // Only the 1 s timer calls it (CP54: never from LearnHeroSpells). WOS_DESYNC_PROBE_ENABLED = false for releases.
 globals
     constant boolean WOS_DESYNC_PROBE_ENABLED = true
-    constant integer WOS_PROBE_RING = 60 // lines = seconds kept in the file (last minute is enough)
+    constant integer WOS_PROBE_RING = 90 // lines kept in the file: ~1 min of beats + event notes
     constant integer WOS_PROBE_MAX_SNAPSHOTS = 6 // leave files per game
     string array WOS_ProbeLine
     integer WOS_ProbeTotal = 0
@@ -1203,10 +1269,17 @@ function WOS_ProbeMark takes string label returns nothing
     local integer unitCount = 0
     local integer unitPos = 0
     local integer unitLife = 0
+    local integer handles = 0
     local unit u = null
+    local location l = null
     if not WOS_DESYNC_PROBE_ENABLED then
         return
     endif
+    // Handle counter (2026-11-27): the newest free handle id; steady growth over the match = leak.
+    set l = Location(0.00, 0.00)
+    set handles = GetHandleId(l) - 0x100000
+    call RemoveLocation(l)
+    set l = null
     loop
         exitwhen i >= 10
         set gold = gold + GetPlayerState(Player(i), PLAYER_STATE_RESOURCE_GOLD)
@@ -1237,7 +1310,7 @@ function WOS_ProbeMark takes string label returns nothing
     set WOS_ProbeDecorCount = 0
     set WOS_ProbeDecorLife = 0
     call EnumDestructablesInRect(gg_rct_Arena, null, function WOS_ProbeDecorEnum)
-    set WOS_ProbeLine[ModuloInteger(WOS_ProbeTotal, WOS_PROBE_RING)] = I2S(R2I(TimerGetElapsed(WOS_ProbeClock))) + label + " g" + I2S(gold) + " u" + I2S(unitCount) + "/" + I2S(unitPos) + "/" + I2S(unitLife) + " d" + I2S(WOS_ProbeDecorCount) + "/" + I2S(WOS_ProbeDecorLife) + " h" + I2S(heroHash)
+    set WOS_ProbeLine[ModuloInteger(WOS_ProbeTotal, WOS_PROBE_RING)] = I2S(R2I(TimerGetElapsed(WOS_ProbeClock))) + label + " g" + I2S(gold) + " u" + I2S(unitCount) + "/" + I2S(unitPos) + "/" + I2S(unitLife) + " d" + I2S(WOS_ProbeDecorCount) + "/" + I2S(WOS_ProbeDecorLife) + " h" + I2S(heroHash) + " k" + I2S(handles)
     set WOS_ProbeTotal = WOS_ProbeTotal + 1
     set u = null
 endfunction
@@ -1250,7 +1323,7 @@ function WOS_ProbeWrite takes string path returns nothing
     set i = IMaxBJ(0, WOS_ProbeTotal - WOS_PROBE_RING)
     call PreloadGenClear()
     call PreloadGenStart()
-    call Preload("WOS2 desync probe: sec+label g=gold u=units count/x+y/life d=arena decor count/life h=hero slots hash")
+    call Preload("WOS2 desync probe: sec+label g=gold u=units count/x+y/life d=arena decor count/life h=hero slots hash k=handle counter; n=event note")
     loop
         exitwhen i >= WOS_ProbeTotal
         call Preload(WOS_ProbeLine[ModuloInteger(i, WOS_PROBE_RING)]) // stored string, no new concatenation
@@ -1306,13 +1379,14 @@ function WOS_ProbeStart takes nothing returns nothing
     set t = null
 endfunction
 
+    // 03.12: Support Form aura = InoriE_ResistPerRank x rank physical AND magic resistance (2/4/6/8/10%).
     function InoriE_AuraResistance takes unit u, boolean magic returns real
         local integer rank = 0
         if u == null then
             return 0.0
         endif
         if GetUnitAbilityLevel(u, InoriE_AuraRank6_ID) > 0 then
-            return 10.0
+            set rank = 5
         elseif GetUnitAbilityLevel(u, InoriE_Aura_ID) > 0 then
             set rank = 5
         elseif GetUnitAbilityLevel(u, InoriE_AuraRank4_ID) > 0 then
@@ -1324,10 +1398,7 @@ endfunction
         elseif GetUnitAbilityLevel(u, InoriE_AuraRank1_ID) > 0 then
             set rank = 1
         endif
-        if magic and rank > 0 then
-            return InoriE_DmgMagResistFromPas
-        endif
-        return I2R(rank)
+        return InoriE_ResistPerRank * I2R(rank)
     endfunction
 
     function InoriE_ApplyAuraResistance takes unit u, real amount, integer damageType returns real
@@ -1338,22 +1409,44 @@ endfunction
         return amount
     endfunction
 
-    // Flat percentage-point shred after Ainz; it cannot turn resistance negative.
-    function InoriT2_ApplyResistDown takes unit u, real amount, real baseAmount returns real
-        if amount < baseAmount and GetUnitAbilityLevel(u, InoriT2_AuraBuff_ID) > 0 then
-            return RMinBJ(baseAmount, amount + baseAmount * InoriT2_AuraResistDown / 100.0)
+    function Inori_GetResistancePenetration takes unit c returns real
+        local integer sourceId
+        local integer hid
+        if c == null then
+            return 0.00
         endif
-        return amount
+        set sourceId = GetUnitTypeId(c)
+        if (sourceId != Inori_ID and sourceId != Inori2_ID) or IsUnitIllusion(c) then
+            return 0.00
+        endif
+        set hid = GetHandleId(c)
+        if LoadInteger(hs, hid, SH_INORI_AURA_MODE_T) == 1 then
+            return InoriT2_ResistPenetration
+        elseif LoadInteger(hs, hid, SH_INORI_E_ACTIVE) == 1 then
+            return InoriE_PenetrationPerRank * I2R(IMinBJ(5, GetUnitAbilityLevel(c, InoriE_ID)))
+        endif
+        return 0.00
     endfunction
 
+    // Personal penetration subtracts flat resistance points without creating negative resistance.
+    function Inori_ApplyResistancePenetration takes unit c, unit target, real amount, real baseAmount returns real
+        local real penetration
+        if amount >= baseAmount then
+            return amount
+        endif
+        set penetration = Inori_GetResistancePenetration(c)
+        if penetration <= 0.00 or not IsUnitEnemy(target, GetOwningPlayer(c)) then
+            return amount
+        endif
+        return RMinBJ(baseAmount, amount + baseAmount * penetration / 100.0)
+    endfunction
+
+    // Allied aura only in Support Form (SH_INORI_E_ACTIVE = Offensive Form) and outside T2.
     function InoriE_UpdateAura takes unit c returns nothing
         local integer rank = IMinBJ(5, GetUnitAbilityLevel(c, InoriE_ID))
         local integer hid = GetHandleId(c)
-        local boolean disabled = LoadInteger(hs, hid, SH_INORI_AURA_MODE_T) == 1 or rank == 0
+        local boolean disabled = LoadInteger(hs, hid, SH_INORI_AURA_MODE_T) == 1 or rank == 0 or LoadInteger(hs, hid, SH_INORI_E_ACTIVE) == 1
         if rank > 0 then
-            if not disabled and rank == 5 and GetHeroLevel(c) >= 25 and LoadInteger(hs, hid, SH_INORI_AURA_CURRENT_T) != InoriT2_ID then
-                set rank = 6
-            endif
             if GetUnitAbilityLevel(c, InoriEAlt2_ID) != rank then
                 call SetUnitAbilityLevel(c, InoriEAlt2_ID, rank)
             endif
@@ -1365,6 +1458,125 @@ endfunction
             endif
             call SaveBoolean(hs, hid, SH_INORI_AURA_DISABLED, disabled)
         endif
+    endfunction
+
+    globals
+        private unit array InoriForm_AuraPending
+        private timer InoriForm_AuraTimer = CreateTimer()
+    endglobals
+
+    private function InoriForm_AuraHide takes nothing returns nothing
+        local integer i = 0
+        loop
+            exitwhen i >= bj_MAX_PLAYERS
+            if InoriForm_AuraPending[i] != null then
+                if GetUnitAbilityLevel(InoriForm_AuraPending[i], InoriT2_Aura_ID) > 0 then
+                    call BlzUnitHideAbility(InoriForm_AuraPending[i], InoriT2_Aura_ID, true)
+                endif
+                set InoriForm_AuraPending[i] = null
+            endif
+            set i = i + 1
+        endloop
+    endfunction
+
+    private function InoriForm_SyncPair takes unit c, integer baseId, integer altId, boolean offensive, boolean setAvail returns nothing
+        local integer lvl = GetUnitAbilityLevel(c, baseId)
+        if lvl <= 0 then
+            return
+        endif
+        if GetUnitAbilityLevel(c, altId) == 0 then
+            call UnitAddAbility(c, altId)
+            call UnitMakeAbilityPermanent(c, true, altId)
+        endif
+        if GetUnitAbilityLevel(c, altId) != lvl then
+            call SetUnitAbilityLevel(c, altId, lvl)
+        endif
+        if setAvail then
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), baseId, not offensive)
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), altId, offensive)
+        endif
+    endfunction
+
+    private function InoriForm_SyncLevel takes unit c, integer baseId, integer altId returns nothing
+        if GetUnitAbilityLevel(c, altId) > 0 and GetUnitAbilityLevel(c, baseId) > 0 and GetUnitAbilityLevel(c, altId) != GetUnitAbilityLevel(c, baseId) then
+            call SetUnitAbilityLevel(c, altId, GetUnitAbilityLevel(c, baseId))
+        endif
+    endfunction
+
+    // 03.12 Inori forms (G). SH_INORI_E_ACTIVE = 1 -> Offensive Form: Q/W/R are EQ/EW/ER, T is Mana Ascension (T2),
+    // E is an enemy aura. Support Form: base Q/W/R, T1, allied E aura.
+    // Called on spawn, level up, skill learn and form switch (adds missing alt abilities, syncs their levels).
+    function InoriForm_Sync takes unit c returns nothing
+        local integer hid = GetHandleId(c)
+        local boolean offensive = LoadInteger(hs, hid, SH_INORI_E_ACTIVE) == 1
+        local boolean modeT = LoadInteger(hs, hid, SH_INORI_AURA_MODE_T) == 1
+        local boolean setAvail = not modeT // Mana Ascension owns the slots while active
+        local boolean enemyAura
+        local integer i
+        local real aoe
+        if c == null or GetUnitTypeId(c) != Inori_ID or IsUnitIllusion(c) then
+            return
+        endif
+        if GetUnitAbilityLevel(c, InoriG_ID) == 0 then
+            call UnitAddAbility(c, InoriG_ID)
+            call UnitMakeAbilityPermanent(c, true, InoriG_ID)
+        endif
+        call InoriForm_SyncPair(c, InoriQ_ID, InoriQ2_ID, offensive, setAvail)
+        call InoriForm_SyncPair(c, InoriW_ID, InoriW2_ID, offensive, setAvail)
+        call InoriForm_SyncPair(c, InoriR_ID, InoriER_ID, offensive, setAvail)
+        call InoriForm_SyncPair(c, InoriT_ID, InoriT2_ID, offensive, setAvail)
+        // T2 form abilities learned meanwhile
+        call InoriForm_SyncLevel(c, InoriQ_ID, InoriQ3_ID)
+        call InoriForm_SyncLevel(c, InoriW_ID, InoriW3_ID)
+        call InoriForm_SyncLevel(c, InoriE_ID, InoriE2_ID)
+        call InoriForm_SyncLevel(c, InoriR_ID, InoriR2_ID)
+        // R: the AoE marker follows the Lv. 35 radius
+        if GetUnitAbilityLevel(c, InoriR_ID) > 0 then
+            set aoe = InoriR_HealAoe
+            if GetHeroLevel(c) >= 35 then
+                set aoe = aoe + InoriR_HealAoeAdd
+            endif
+            set i = 0
+            loop
+                exitwhen i >= 5
+                call BlzSetAbilityRealLevelField(BlzGetUnitAbility(c, InoriR_ID), ABILITY_RLF_AREA_OF_EFFECT, i, aoe)
+                set i = i + 1
+            endloop
+        endif
+        call InoriE_UpdateAura(c)
+        // Keep the native zero-range ability in the form. Resistance penetration is handled by the damage source.
+        set enemyAura = modeT or (offensive and GetUnitAbilityLevel(c, InoriE_ID) > 0)
+        if enemyAura and GetUnitAbilityLevel(c, InoriT2_Aura_ID) == 0 then
+            call UnitAddAbility(c, InoriT2_Aura_ID)
+            call UnitMakeAbilityPermanent(c, true, InoriT2_Aura_ID)
+            // hidden on the next frame: Sync also runs from frame clicks (pick, G window) - no hooked natives there
+            set InoriForm_AuraPending[GetPlayerId(GetOwningPlayer(c))] = c
+            call TimerStart(InoriForm_AuraTimer, 0.0, false, function InoriForm_AuraHide)
+        elseif not enemyAura and GetUnitAbilityLevel(c, InoriT2_Aura_ID) > 0 then
+            call UnitRemoveAbility(c, InoriT2_Aura_ID)
+        endif
+        // 03.12c E passives: Support Form heal amp, Offensive Form / T2 spell lifesteal
+        set i = IMinBJ(5, GetUnitAbilityLevel(c, InoriE_ID))
+        if i > 0 and not offensive and not modeT then
+            call SaveReal(hs, hid, SH_INORI_HEAL_AMP, InoriE_HealAmpBase + InoriE_HealAmpStep * (i - 1))
+        else
+            call SaveReal(hs, hid, SH_INORI_HEAL_AMP, 0.0)
+        endif
+        set aoe = 0.0
+        if i > 0 and (offensive or modeT) then
+            if i == 1 then
+                set aoe = InoriE_SpellVamp1
+            elseif i == 2 then
+                set aoe = InoriE_SpellVamp2
+            elseif i == 3 then
+                set aoe = InoriE_SpellVamp3
+            elseif i == 4 then
+                set aoe = InoriE_SpellVamp4
+            else
+                set aoe = InoriE_SpellVamp5
+            endif
+        endif
+        call SaveReal(hs, hid, SH_INORI_SPELL_VAMP, aoe)
     endfunction
 
 // ===== Hero skills without object-editor hero ability lists (15.11) =====
@@ -1422,6 +1634,14 @@ function HeroSkill_InitLevelTable takes nothing returns nothing
     call HeroSkill_SetLevelInfo('A18G', 1, 25, 3)
     call HeroSkill_SetLevelInfo('A18H', 1, 1, 0)
     call HeroSkill_SetLevelInfo('A18I', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A19U', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A19V', 5, 1, 4)
+    call HeroSkill_SetLevelInfo('A19W', 5, 6, 4)
+    call HeroSkill_SetLevelInfo('A19X', 5, 10, 4)
+    call HeroSkill_SetLevelInfo('A19Y', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A19Z', 1, 25, 0)
+    call HeroSkill_SetLevelInfo('A1A4', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A1A5', 3, 12, 0)
     call HeroSkill_SetLevelInfo('A116', 5, 1, 4)
     call HeroSkill_SetLevelInfo('A117', 5, 1, 4)
     call HeroSkill_SetLevelInfo('A118', 5, 6, 4)
@@ -1665,6 +1885,8 @@ function HeroSkill_InitLevelTable takes nothing returns nothing
     call HeroSkill_SetLevelInfo('A02C', 1, 1, 0)
     call HeroSkill_SetLevelInfo('A115', 1, 1, 0)
     call HeroSkill_SetLevelInfo('A02F', 3, 12, 0)
+    call HeroSkill_SetLevelInfo('A19S', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A19T', 1, 1, 0)
     call HeroSkill_SetLevelInfo('A05Z', 5, 1, 4)
     call HeroSkill_SetLevelInfo('A067', 5, 1, 4)
     call HeroSkill_SetLevelInfo('A068', 1, 1, 4)
@@ -1682,7 +1904,7 @@ function HeroSkill_InitLevelTable takes nothing returns nothing
     call HeroSkill_SetLevelInfo('A063', 1, 25, 0)
     call HeroSkill_SetLevelInfo('A064', 1, 25, 0)
     call HeroSkill_SetLevelInfo('A06E', 1, 6, 3)
-    call HeroSkill_SetLevelInfo('A065', 1, 1, 0)
+    call HeroSkill_SetLevelInfo('A065', 1, 12, 0)
     call HeroSkill_SetLevelInfo('A066', 1, 1, 0)
     call HeroSkill_SetLevelInfo('A077', 5, 1, 4)
     call HeroSkill_SetLevelInfo('A078', 5, 1, 4)
@@ -1989,6 +2211,11 @@ function HeroSkill_LearnQuiet takes unit hero, integer abilityId returns boolean
     else
         call SetUnitAbilityLevel(hero, abilityId, level + 1)
     endif
+    static if LIBRARY_InoriSpells then
+        if GetUnitTypeId(hero) == Inori_ID then
+            call InoriForm_Sync(hero) // form alt abilities (EQ/EW/ER, T2) follow the learned levels
+        endif
+    endif
     return true
 endfunction
 
@@ -2103,6 +2330,38 @@ function HeroSkill_ClampToLevel takes unit hero returns nothing
         call HeroSkill_NotifyChange(hero)
     endif
 endfunction
+
+static if LIBRARY_RicardoSpells then
+    function Ricardo_UpdateAbilities takes unit hero returns nothing
+        local integer heroLevel = GetHeroLevel(hero)
+        local integer currentRank = GetUnitAbilityLevel(hero, RicardoG_ID)
+        local integer rank = 1
+        local real remaining
+        if GetUnitAbilityLevel(hero, RicardoF_ID) == 0 then
+            call UnitAddAbility(hero, RicardoF_ID)
+            call UnitMakeAbilityPermanent(hero, true, RicardoF_ID)
+        endif
+        if heroLevel < RicardoG_Level then
+            return
+        endif
+        if heroLevel >= RicardoG_Level3 then
+            set rank = 3
+        elseif heroLevel >= RicardoG_Level2 then
+            set rank = 2
+        endif
+        if currentRank == 0 then
+            call UnitAddAbility(hero, RicardoG_ID)
+            call UnitMakeAbilityPermanent(hero, true, RicardoG_ID)
+        endif
+        if rank > 1 and rank != currentRank then
+            set remaining = BlzGetUnitAbilityCooldownRemaining(hero, RicardoG_ID)
+            call SetUnitAbilityLevel(hero, RicardoG_ID, rank)
+            if remaining > 0.0 and BlzGetUnitAbilityCooldownRemaining(hero, RicardoG_ID) != remaining then
+                call BlzStartUnitAbilityCooldown(hero, RicardoG_ID, remaining)
+            endif
+        endif
+    endfunction
+endif
 
 function LearnHeroSpells takes unit c returns nothing
 local integer id = GetUnitTypeId(c)
@@ -2348,6 +2607,13 @@ set w = NahidaW_ID
 set e = NahidaE_ID
 set r = NahidaR_ID
 set t = NahidaT_ID
+// HERO TRANSFER: Ricardo / LearnHeroSpells
+elseif id == Ricardo_ID then
+set q = RicardoQ_ID
+set w = RicardoW_ID
+set e = RicardoE_ID
+set r = RicardoR_ID
+set t = RicardoT_ID
 endif
 // Навыки выдаются кодом (у юнитов героев нет hero_abilities): уровни по расписанию
 // объекта (arlv/alsk) и очкам = уровень героя - изученные уровни. Скрытые
@@ -2355,6 +2621,16 @@ endif
 call HeroSkill_Register(c, q, w, e, r, t)
 call HeroSkill_ClearNativePoints(c)
 call HeroSkill_AutoLearn(c)
+static if LIBRARY_RicardoSpells then
+    if id == Ricardo_ID then
+        call Ricardo_UpdateAbilities(c)
+    endif
+endif
+static if LIBRARY_InoriSpells then
+    if id == Inori_ID then
+        call InoriForm_Sync(c) // 03.12: G (Support/Offensive Form) from level 1
+    endif
+endif
 if id == Kenjaku_ID then
 set q = KenjakuQ_ID
 set w = KenjakuW_ID
@@ -2409,8 +2685,8 @@ call UnitAddAbility(c,PatriotT2_ID)
 endif
 endif
 endif
-if id == Inori_ID then 
-    call InoriE_UpdateAura(c)
+if id == Inori_ID then
+    call InoriForm_Sync(c)
 endif
 if HasCachedItem(c, 'I00Q') > 0 and GetItemCharges(UnitItemInSlot(c, IsItemInInventory3(c, 'I00Q'))) > 0 then
         call SetItemCharges(UnitItemInSlot(c, IsItemInInventory3(c, 'I00Q')), 0)
@@ -2498,14 +2774,14 @@ function GetGold takes player p returns integer
 return GetPlayerState(p,PLAYER_STATE_RESOURCE_GOLD)
 endfunction 
 function VIPCheckTournamentLosers takes string s returns boolean 
-return s=="ThunderGear" or s=="jafar2700" or s=="Alphamale" or s=="Vhixas" or s=="Noone" or s=="noharder" or s=="komelko" or s=="kimimaru" or s=="N1rvanaFlame" or s=="Sekai" or s=="ForeverEasy" or s=="Wuru" or s=="SuperVegeta" or s=="soldiersPL" /*
-*/  or s=="Blacklight85" or s=="Tenbris"
+return false /*s=="ThunderGear" or s=="jafar2700" or s=="Alphamale" or s=="Vhixas" or s=="Noone" or s=="noharder" or s=="komelko" or s=="kimimaru" or s=="N1rvanaFlame" or s=="Sekai" or s=="ForeverEasy" or s=="Wuru" or s=="SuperVegeta" or s=="soldiersPL" /*
+*/  or s=="Blacklight85" or s=="Tenbris"*/
 endfunction
 function VIPCheckTournamentTop1 takes string s returns boolean 
-return s=="ThunderGear" or s=="C130" or s=="Cruia" or s=="voteee" or s=="Kn0x0x1" or s=="DemetriusBR" 
+return s=="ThunderGear" //or s=="C130" or s=="Cruia" or s=="voteee" or s=="Kn0x0x1" or s=="DemetriusBR" 
 endfunction
 function VIPCheckTournamentTop2 takes string s returns boolean 
-return s=="ThunderGear" or s=="LavaShark" or s=="XaocAndTerin" or s=="Head" or s=="Sia" or s=="snyperlux" 
+return s=="ThunderGear" //or s=="LavaShark" or s=="XaocAndTerin" or s=="Head" or s=="Sia" or s=="snyperlux" 
 endfunction
 function VIPCheckLvl1 takes string s returns boolean 
 return s == "ThunderGear" or VIPCheckTournamentLosers(s)
@@ -2514,7 +2790,7 @@ function VIPCheckLvl2 takes string s returns boolean
 return s == "ThunderGear" 
 endfunction
 function VIPCheckLvl3 takes string s returns boolean 
-return s == "ThunderGear" or s == "Zesu" or s == "Alphamalle" or s == "LuXun"  or s == "MaSeTeR" or s == "Uriska" or s == "DSPK" or s == "Bunny"  or s == "Knox0x1" or s == "Tiny" or s == "Hansel"  or s == "Soul" or VIPCheckTournamentTop1(s)  or VIPCheckTournamentTop2(s)
+return s == "ThunderGear" or s == "Zesu"  or s == "MaSeTeR" or s == "Uriska" or s == "DSPK" or s == "Hansel" or s == "Soul" or VIPCheckTournamentTop1(s)  or VIPCheckTournamentTop2(s)
 endfunction
 function MouseOn takes player p returns nothing
 local integer i = GetPlayerId(p)
@@ -2578,6 +2854,9 @@ function DebuffClear takes unit c returns nothing
     endif
     if GearNahidaDebuffClear != 0 then
         call GearNahidaDebuffClear.evaluate(c)
+    endif
+    if GearBarraganDebuffClear != 0 then
+        call GearBarraganDebuffClear.evaluate(c)
     endif
     static if LIBRARY_AltairSpells then
         call UnitRemoveAbility(c, AltairW_Pierce_ID)
@@ -3452,13 +3731,14 @@ local integer id = GetUnitTypeId(Hero[i])
     endif
    
 
-// Clear the old hero's queue before writing the six new recommendations.
-set ItemsPage0_ID[i2+0] = 0
-set ItemsPage0_ID[i2+1] = 0
-set ItemsPage0_ID[i2+2] = 0
-set ItemsPage0_ID[i2+3] = 0
-set ItemsPage0_ID[i2+4] = 0
-set ItemsPage0_ID[i2+5] = 0
+// Clear the old hero's whole queue (up to SHOP_RECOMMENDED_COUNT) before writing the new recommendations.
+// 30.11: REC_InitHero appends the Evolved version of every listed item at the end.
+loop
+    exitwhen i2 >= GetPlayerId(p)*35 + SHOP_RECOMMENDED_COUNT
+    set ItemsPage0_ID[i2] = 0
+    set i2 = i2 + 1
+endloop
+set i2 = GetPlayerId(p)*35
 
 if id == Toji_ID then
     set ItemsPage0_ID[i2+0] = 'I00E' // Incursio
@@ -3509,14 +3789,13 @@ if id == Asta_ID then
     set ItemsPage0_ID[i2+4] = 'I01Q' // Ryujin Jakka
     set ItemsPage0_ID[i2+5] = 'I03T' // Hogyoku
 endif
-if id == Mahoraga_ID then
-    
-    set ItemsPage0_ID[i2+0] = 'I00O' // urahara set    
-    set ItemsPage0_ID[i2+1] = 'I00T' // raikage set
-    set ItemsPage0_ID[i2+2] = 'I043' // Cup of Tea Evolved
-    set ItemsPage0_ID[i2+3] = 'I00B' // Oken
-    set ItemsPage0_ID[i2+4] = 'I00Y' // ryujin jakka
-    set ItemsPage0_ID[i2+5] = 'I03T' // hogyoku
+if id == Mahoraga_ID then // 26.11: STR hero, same build as Laxus
+    set ItemsPage0_ID[i2+0] = 'I01K' // Frozen Heart
+    set ItemsPage0_ID[i2+1] = 'I00O' // Urahara Set
+    set ItemsPage0_ID[i2+2] = 'I02J' // Guts Armor
+    set ItemsPage0_ID[i2+3] = 'I02L' // Rhitta
+    set ItemsPage0_ID[i2+4] = 'I043' // Cup of Tea Evolved
+    set ItemsPage0_ID[i2+5] = 'I03T' // Hogyoku
 endif
 if id == DarkShiki_ID then
     
@@ -3738,20 +4017,34 @@ if id == Frostnova_ID then
 endif
 // HERO TRANSFER: Altair / RecommenedItems
 if id == Altair_ID then
+    // 30.11: no True Zangetsu; Evolved versions are appended by REC_InitHero.
     set ItemsPage0_ID[i2+0] = 'I00O' // Urahara Set
-    set ItemsPage0_ID[i2+1] = 'I00H' // Black Heart
-    set ItemsPage0_ID[i2+2] = 'I01B' // Itachi Set
+    set ItemsPage0_ID[i2+1] = 'I03Y' // Murasame
+    set ItemsPage0_ID[i2+2] = 'I00H' // Black Heart
     set ItemsPage0_ID[i2+3] = 'I011' // Okarun Egg
-    set ItemsPage0_ID[i2+4] = 'I01L' // True Zangetsu
-    set ItemsPage0_ID[i2+5] = 'I03T' // Hogyoku
+    set ItemsPage0_ID[i2+4] = 'I00T' // Raikage Hat (+% physical damage)
+    set ItemsPage0_ID[i2+5] = 'I023' // Quincy Cross
 endif
 // HERO TRANSFER: Nahida / RecommenedItems
 if id == Nahida_ID then
+    // 30.11: evolved items replace their base in the same slot (base + Pakkun +5).
     set ItemsPage0_ID[i2+0] = 'I00O' // Urahara Set
-    set ItemsPage0_ID[i2+1] = 'I00H' // Black Heart
-    set ItemsPage0_ID[i2+2] = 'I011' // Okarun Egg
-    set ItemsPage0_ID[i2+3] = 'I01L' // True Zangetsu
-    set ItemsPage0_ID[i2+4] = 'I00Y' // Angel's Blessing
+    set ItemsPage0_ID[i2+1] = 'I01Q' // Ryujin Jakka
+    set ItemsPage0_ID[i2+2] = 'I00H' // Black Heart
+    set ItemsPage0_ID[i2+3] = 'I082' // Irminsul Branch
+    set ItemsPage0_ID[i2+4] = 'I05B' // Ryujin Jakka Evolved
+    set ItemsPage0_ID[i2+5] = 'I079' // Urahara Set Evolved
+    set ItemsPage0_ID[i2+6] = 'I07F' // Deepwood Memories
+    set ItemsPage0_ID[i2+7] = 'I087' // Itachi Set Evolved
+    set ItemsPage0_ID[i2+8] = 'I080' // Flower of Paradise Lost (Deepwood Memories upgrade)
+endif
+// HERO TRANSFER: Ricardo / RecommenedItems
+if id == Ricardo_ID then
+    set ItemsPage0_ID[i2+0] = 'I01K' // Frozen Heart
+    set ItemsPage0_ID[i2+1] = 'I00O' // Urahara Set
+    set ItemsPage0_ID[i2+2] = 'I02J' // Guts Armor
+    set ItemsPage0_ID[i2+3] = 'I02L' // Rhitta
+    set ItemsPage0_ID[i2+4] = 'I043' // Cup of Tea Evolved
     set ItemsPage0_ID[i2+5] = 'I03T' // Hogyoku
 endif
 set ItemsFrameCurrentPage_ID[i] = 0
@@ -4131,6 +4424,69 @@ endfunction
         set ti = null
         return count
         endfunction
+    globals
+        private group ArmamentHakiCleanseGroup = CreateGroup()
+        private timer ArmamentHakiCleanseTimer = CreateTimer()
+    endglobals
+    // Armament Haki (both items, 06.12): 4 sec buff B057 = debuff immunity + DebuffClear every tick.
+    // Ticks left are in hs (SH_ARMAMENT_HAKI_CLEANSE); they are not spent while the hero is paused,
+    // so pauses extend the buff. A dispelled B057 is put back on the next tick (cannot be removed).
+    private function ArmamentHaki_GiveBuff takes unit c returns nothing
+        local unit d = CreateUnit(GetOwningPlayer(c),'h0C9',GetRectCenterX(gg_rct_Caster),GetRectCenterY(gg_rct_Caster),0)
+        call UnitAddAbility(d,ArmamentHaki_BuffAbi_ID)
+        call IssueTargetOrder(d,"innerfire",c)
+        call MyRemoveUnit(d,0.5)
+        set d = null
+    endfunction
+    private function ArmamentHaki_CleanseLoop takes nothing returns nothing
+        local group g = CreateGroup()
+        local unit u
+        local integer h
+        local integer left
+        call GroupAddGroup(ArmamentHakiCleanseGroup, g)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            set h = GetHandleId(u)
+            set left = LoadInteger(hs, h, SH_ARMAMENT_HAKI_CLEANSE)
+            if not IsUnitPaused(u) then
+                set left = left - 1
+            endif
+            if left <= 0 or GetWidgetLife(u) < 0.405 or IsUnitType(u, UNIT_TYPE_DEAD) then
+                call RemoveSavedInteger(hs, h, SH_ARMAMENT_HAKI_CLEANSE)
+                call RemoveSavedInteger(hs, h, SH_ARMAMENT_HAKI_IMMUNE)
+                call UnitRemoveAbility(u, ArmamentHaki_Buff_ID)
+                call GroupRemoveUnit(ArmamentHakiCleanseGroup, u)
+            else
+                call SaveInteger(hs, h, SH_ARMAMENT_HAKI_CLEANSE, left)
+                call SaveInteger(hs, h, SH_ARMAMENT_HAKI_IMMUNE, 1)
+                call DebuffClear(u)
+                // Dispelled: back on (the dummy needs a moment, so not more often than every 0.30 sec).
+                if GetUnitAbilityLevel(u, ArmamentHaki_Buff_ID) == 0 and IntegerCdKey(u, SH_ARMAMENT_HAKI_REBUFF, 0.30) then
+                    call ArmamentHaki_GiveBuff(u)
+                endif
+            endif
+        endloop
+        if FirstOfGroup(ArmamentHakiCleanseGroup) != null then
+            call TimerStart(ArmamentHakiCleanseTimer, ArmamentHaki_CleanseTick, false, function ArmamentHaki_CleanseLoop)
+        endif
+        call DestroyGroup(g)
+        set g = null
+    endfunction
+    // Registers only: DebuffClear runs from the timer (first tick at 0 sec), never on this call path.
+    function ArmamentHaki_Cleanse takes unit c, real time returns nothing
+        local boolean idle = FirstOfGroup(ArmamentHakiCleanseGroup) == null
+        call SaveInteger(hs, GetHandleId(c), SH_ARMAMENT_HAKI_IMMUNE, 1)
+        call SaveInteger(hs, GetHandleId(c), SH_ARMAMENT_HAKI_CLEANSE, IMaxBJ(LoadInteger(hs, GetHandleId(c), SH_ARMAMENT_HAKI_CLEANSE), R2I(time / ArmamentHaki_CleanseTick + 0.5) + 1))
+        call GroupAddUnit(ArmamentHakiCleanseGroup, c)
+        call IntegerCdKey(c, SH_ARMAMENT_HAKI_REBUFF, 0.30) // the dummy below is already on its way
+        call ArmamentHaki_GiveBuff(c)
+        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl",c,"origin"))
+        if idle then
+            call TimerStart(ArmamentHakiCleanseTimer, 0.0, false, function ArmamentHaki_CleanseLoop)
+        endif
+    endfunction
     function DebuffImmune_Start takes unit c, integer level returns integer
 local integer k = level 
 local real cd = 0
@@ -4192,18 +4548,11 @@ if k > 0 then
     elseif HasCachedItem(c,ArmamentHakiEvolved_ID) > 0 and BlzGetUnitAbilityCooldownRemaining(c,ArmamentHakiEvolved_CD_ID) == 0 then
         set k = 0
         call BlzStartUnitAbilityCooldown(c,ArmamentHakiEvolved_CD_ID,ArmamentHaki_CD)
-        call SaveInteger(hs,GetHandleId(c),SH_ARMAMENT_HAKI_IMMUNE,1)
-        call MyFlush(GetHandleId(c),SH_ARMAMENT_HAKI_IMMUNE,0,ArmamentHaki_ImmuneTime)
-        set d = CreateUnit(GetOwningPlayer(c),'h0C9',GetRectCenterX(gg_rct_Caster),GetRectCenterY(gg_rct_Caster),0)
-        call UnitAddAbility(d,ArmamentHaki_BuffAbi_ID)
-        call IssueTargetOrder(d,"innerfire",c)
-        call MyRemoveUnit(d,0.5)
-        set d = null
-        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl",c,"origin"))
+        call ArmamentHaki_Cleanse(c, ArmamentHaki_ImmuneTime) // 4 sec buff, see ArmamentHaki_CleanseLoop
     elseif HasCachedItem(c,ArmamentHaki_ID) > 0 and BlzGetUnitAbilityCooldownRemaining(c,ArmamentHaki_CD_ID) == 0 then
         set k = 0
         call BlzStartUnitAbilityCooldown(c,ArmamentHaki_CD_ID,ArmamentHaki_CD)
-        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl",c,"origin"))
+        call ArmamentHaki_Cleanse(c, ArmamentHaki_ImmuneTime) // 4 sec buff, see ArmamentHaki_CleanseLoop
     endif
 endif
 return k 
@@ -4305,7 +4654,7 @@ endfunction
         set level = 0        
         call DebuffClear(u)        
         call UnitAddAbility(u,'A0E1')
-        call MyRemoveAbility(u,1.5,'A0E1',1)
+        call MyRemoveAbility(u,DefItem_ImmuneTime,'A0E1',1)
         call SetHpCurrent2(u,u,Jewel_HpRestore + GetUnitState(u,UNIT_STATE_MAX_LIFE)*Jewel_HpRestorePercent/100.0)
         call BlzStartUnitAbilityCooldown(u,'A09U',18)
         call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_[tx]_sishu_d.mdl",u,"origin"),5)
@@ -4330,9 +4679,7 @@ endfunction
             
             call SetUnitAbilityLevel(DummyPlayer[i], 'A01V', level)
             call SetUnitFacing(DummyPlayer[i], GAngle(DummyPlayer[i], u) * bj_RADTODEG)
-
-
-            call IssueTargetOrder(DummyPlayer[i], "drunkenhaze", u)
+            call DBar_Issue(DummyPlayer[i], u, 'A01V', level, DBAR_SILENCE, "drunkenhaze")
         endif
         endif
         endif
@@ -4383,7 +4730,7 @@ endfunction
         set level = 0
         call DebuffClear(u)
         call UnitAddAbility(u,'A0E0')
-        call MyRemoveAbility(u,1.5,'A0E0',1)
+        call MyRemoveAbility(u,DefItem_ImmuneTime,'A0E0',1)
         
         call UnitAddAbility(u,'A019')
         call MyRemoveAbility(u,5,'A019',1)
@@ -4411,9 +4758,7 @@ endfunction
             endif
             call SetUnitAbilityLevel(DummyPlayer[i], 'A1OA', level)
             call SetUnitFacing(DummyPlayer[i], GAngle(DummyPlayer[i], u) * bj_RADTODEG)
-
-
-            call IssueTargetOrder(DummyPlayer[i], "thunderbolt", u)
+            call DBar_Issue(DummyPlayer[i], u, 'A1OA', level, DBAR_STUN, "thunderbolt")
         endif
         endif
     endfunction
@@ -4465,7 +4810,7 @@ endfunction
         set level = 0        
         call DebuffClear(u)        
         call UnitAddAbility(u,'A0E1')
-        call MyRemoveAbility(u,1.5,'A0E1',1)
+        call MyRemoveAbility(u,DefItem_ImmuneTime,'A0E1',1)
         call SetHpCurrent2(u,u,Jewel_HpRestore + GetUnitState(u,UNIT_STATE_MAX_LIFE)*Jewel_HpRestorePercent/100.0)
         call BlzStartUnitAbilityCooldown(u,'A09U',18)
         call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_[tx]_sishu_d.mdl",u,"origin"),5)
@@ -4490,7 +4835,7 @@ endfunction
             call SetUnitFacing(DummyPlayer[i], GAngle(DummyPlayer[i], u) * bj_RADTODEG)
 
 
-            call IssueTargetOrder(DummyPlayer[i], "entanglingroots", u)
+            call DBar_Issue(DummyPlayer[i], u, 'APPP', level, DBAR_ROOT, "entanglingroots")
         endif
         endif
     endfunction
@@ -4678,23 +5023,51 @@ endfunction
             call IssueTargetOrder(DummyPlayer[i], "innerfire", u)
         endif
     endfunction
-    function BuffUnit2 takes unit c, unit u, integer level returns nothing
-        local integer i = GetPlayerId(GetOwningPlayer(u))
-        if DummyPlayer3[i] == null or GetWidgetLife(DummyPlayer3[i]) < 1 then
-            set DummyPlayer3[i] = CreateUnit( Player(  i ), 'h0C9', GetRectCenterX( gg_rct_Caster ), GetRectCenterY( gg_rct_Caster ), 0 )
-            call UnitAddAbility(DummyPlayer3[i], 'A07D')
+    private function BlackClover_BuffId takes integer stacks returns integer
+        if stacks == BlackClover_MaxStacks then
+            return 'B00U'
         endif
-        if level > 0 then
-            if GetUnitAbilityLevel(DummyPlayer3[i], 'A07D') == 0 then
-                call UnitAddAbility(DummyPlayer3[i], 'A07D')
-            endif
-            call SetUnitAbilityLevel(DummyPlayer3[i], 'A07D', level)
-            call SetUnitFacing(DummyPlayer3[i], GAngle(DummyPlayer3[i], u) * bj_RADTODEG)
-
-
-            call IssueTargetOrder(DummyPlayer3[i], "innerfire", u)
-        endif
+        return 'B00M' + stacks - 1 // B00M through B00Q are the first five ranks.
     endfunction
+
+    private function BlackClover_GetStacks takes unit u returns integer
+        local integer stacks = BlackClover_MaxStacks
+        loop
+            exitwhen stacks == 0 or GetUnitAbilityLevel(u, BlackClover_BuffId(stacks)) > 0
+            set stacks = stacks - 1
+        endloop
+        return stacks
+    endfunction
+
+    function BlackClover_AddDamage takes unit u, real dmg returns nothing
+        local integer h = GetHandleId(u)
+        local real total = LoadReal(hs, h, SH_BLACKCLOVER_DMG) + dmg
+        local integer gained = R2I(total / BlackClover_StackDamage)
+        local integer pid
+        local integer currentStacks
+        local unit dummy
+        call SaveReal(hs, h, SH_BLACKCLOVER_DMG, total - I2R(gained) * BlackClover_StackDamage)
+        if gained == 0 then
+            return
+        endif
+
+        set currentStacks = BlackClover_GetStacks(u)
+        set pid = GetPlayerId(GetOwningPlayer(u))
+        set dummy = BlackClover_Dummy[pid]
+        if dummy == null or GetWidgetLife(dummy) < 1 then
+            set dummy = CreateUnit(Player(pid), 'h0C9', GetRectCenterX(gg_rct_Caster), GetRectCenterY(gg_rct_Caster), 0)
+            set BlackClover_Dummy[pid] = dummy
+            call UnitAddAbility(dummy, 'A07D')
+        endif
+        if currentStacks > 0 then
+            call UnitRemoveAbility(u, BlackClover_BuffId(currentStacks))
+        endif
+        call SetUnitAbilityLevel(dummy, 'A07D', IMinBJ(BlackClover_MaxStacks, currentStacks + gained))
+        call SetUnitFacing(dummy, GAngle(dummy, u) * bj_RADTODEG)
+        call IssueTargetOrder(dummy, "innerfire", u)
+        set dummy = null
+    endfunction
+
 function BlinkEff takes unit c returns nothing
 call DestroyEffect(EffectSpawn("war3mapImported\\wos_Mdx_Effect_MirrorImage_Black.mdx", GetUnitX(c), GetUnitY(c), GetUnitFacing(c), 1, 1.8, GetUnitFlyHeight(c)))
 endfunction
@@ -4926,8 +5299,10 @@ function GetItemPhysResPoints takes unit u returns real
         exitwhen slot >= 6
         set id = GetItemTypeId(UnitItemInSlot(u, slot))
         if id == 'I00X' then // Emperor's Blue Armor
-            set points = points + 20.0
-        elseif id == 'I00I' or id == 'I02N' or id == 'I02Q' then // Midnight Cloak, Susanoo Shield, Adamantine Armor
+            set points = points + BlueEmperor_PhysRes
+        elseif id == 'I02N' then // Susanoo Shield (26.11: own armor ability)
+            set points = points + Susanoo_PhysRes
+        elseif id == 'I00I' or id == 'I02Q' then // Midnight Cloak, Adamantine Armor
             set points = points + 10.0
         elseif id == 'I00U' or id == 'I03V' or id == 'I045' then // Hokage Hat (+Evolved), Avalon Evolved
             set points = points + 5.0
@@ -4947,6 +5322,8 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
     local real itemMagRes = 0.0
     // Item physical resistance (armor items), straight percentage points.
     local real itemPhysRes = 0.0
+    // Intelligence magic resistance as a fraction (0..1); items add to it, see below.
+    local real intMagRes = 0.0
     local real maxHp
     local real missingHp
     local real bonus
@@ -5003,6 +5380,12 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
     static if LIBRARY_NeuvilletteSpells then
         if targetId == Neuvillette_ID and LoadBoolean(hs, targetHid, SH_NEUV_R_CHANNEL) then
             set dmg = dmg * (1.0 - NeuvilletteR_ChannelResist / 100.0)
+        endif
+    endif
+    // Inori FQ (Q in F mode): resistance for the whole cast, like Neuvillette R.
+    static if LIBRARY_InoriSpells then
+        if (targetId == Inori_ID or targetId == Inori2_ID) and LoadBoolean(hs, targetHid, SH_INORI_FQ_CHANNEL) then
+            set dmg = dmg * (1.0 - InoriFQ_ChannelResist / 100.0)
         endif
     endif
     
@@ -5105,43 +5488,6 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
         endif
     endif
 
-    // Р РЋРЎвЂљР В°Р С”Р С‘ Р С—РЎР‚Р ВµР Т‘Р СР ВµРЎвЂљР В° I013
-    // Р вЂ™ РЎР‚Р ВµР В¶Р С‘Р СР Вµ test Р Р…Р ВµР В»РЎРЉР В·РЎРЏ Р С‘Р В·Р СР ВµР Р…РЎРЏРЎвЂљРЎРЉ РЎС“РЎР‚Р С•Р Р†Р ВµР Р…РЎРЉ Р В±Р В°РЎвЂћРЎвЂћР В°.
-    if not test /*
-    */ and dmg > 1.0 /*
-    */ and (typedmg == 1 or typedmg == 2) /*
-    */ and HasCachedItem(td, 'I013') > 0 then
-
-        if GetUnitAbilityLevel(td, 'B00U') > 0 then
-            set stacks = 6
-
-        elseif GetUnitAbilityLevel(td, 'B00Q') > 0 then
-            set stacks = 6
-            call UnitRemoveAbility(td, 'B00Q')
-
-        elseif GetUnitAbilityLevel(td, 'B00P') > 0 then
-            set stacks = 5
-            call UnitRemoveAbility(td, 'B00P')
-
-        elseif GetUnitAbilityLevel(td, 'B00O') > 0 then
-            set stacks = 4
-            call UnitRemoveAbility(td, 'B00O')
-
-        elseif GetUnitAbilityLevel(td, 'B00N') > 0 then
-            set stacks = 3
-            call UnitRemoveAbility(td, 'B00N')
-
-        elseif GetUnitAbilityLevel(td, 'B00M') > 0 then
-            set stacks = 2
-            call UnitRemoveAbility(td, 'B00M')
-
-        else
-            set stacks = 1
-        endif
-
-        call BuffUnit2(td, td, stacks)
-    endif
-
     // Р СџР ВµРЎР‚РЎРѓР С•Р Р…Р В°Р В»РЎРЉР Р…РЎвЂ№Р Вµ РЎРѓР С•Р С—РЎР‚Р С•РЎвЂљР С‘Р Р†Р В»Р ВµР Р…Р С‘РЎРЏ Р С–Р ВµРЎР‚Р С•Р ВµР Р†
     if targetId == Alucard_ID then
         if LoadInteger(hs, targetHid, KEY_ALUCARD_G3) == 1 then
@@ -5154,24 +5500,8 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
         endif
     endif
 
-    // Black Clover: base physical/magic reduction and additional reduction per stack.
     if HasCachedItem(td, 'I013') > 0 then
-        set stacks = 0
-        if GetUnitAbilityLevel(td, 'B00U') > 0 then
-            set stacks = 6
-        elseif GetUnitAbilityLevel(td, 'B00Q') > 0 then
-            set stacks = 5
-        elseif GetUnitAbilityLevel(td, 'B00P') > 0 then
-            set stacks = 4
-        elseif GetUnitAbilityLevel(td, 'B00O') > 0 then
-            set stacks = 3
-        elseif GetUnitAbilityLevel(td, 'B00N') > 0 then
-            set stacks = 2
-        elseif GetUnitAbilityLevel(td, 'B00M') > 0 then
-            set stacks = 1
-        endif
-        set dmg = dmg * (1.0 - BlackClover_BaseResist / 100.0)
-        set dmg = dmg * (1.0 - BlackClover_StackReduce * I2R(stacks) / 100.0)
+        set dmg = dmg * (1.0 - (BlackClover_BaseResist + BlackClover_StackReduce * I2R(BlackClover_GetStacks(td))) / 100.0)
     endif
 
     // Harribel G2
@@ -5182,15 +5512,15 @@ function DamageBlock takes unit c, unit td, real dmg, integer typedmg, boolean t
     // Р вЂ™Р В°Р СР С—Р С‘РЎР‚Р С‘Р В·Р С Р С‘ РЎРѓР С•Р С—РЎР‚Р С•РЎвЂљР С‘Р Р†Р В»Р ВµР Р…Р С‘Р Вµ Р С—РЎР‚Р ВµР Т‘Р СР ВµРЎвЂљР В° I00B
     if HasCachedItem(td, 'I00B') > 0 then
         if not test then
-            call HPS(td, td, dmg * 0.15, 5.0) // Oken: 15% (was 10%)
+            call HPS(td, td, dmg * Oken_HealPercent / 100.0, 5.0) // Oken: 20% (26.11, was 15%)
         endif
 
         // Для магического урона предметный резист войдёт в общий пул ниже.
         // Для физического урона старое поведение предмета сохраняется.
         if isMagic then
-            set itemMagRes = itemMagRes + 11.0
+            set itemMagRes = itemMagRes + Oken_MagRes
         else
-            set dmg = dmg * 0.89
+            set dmg = dmg * (1.0 - Oken_PhysReduce / 100.0)
         endif
     endif
 
@@ -5225,10 +5555,10 @@ endif
         endif
         
         set armor = armor * value / 10000.0
-        set dmg = dmg / (1.0 + armor)
-        if itemPhysRes > 0.0 then
-            set dmg = dmg * (1.0 - RMinBJ(itemPhysRes, WOS_ITEM_PHYS_RES_CAP) / 100.0)
-        endif
+        // 05.12: item resistance ADDS percentage points to armor resistance
+        // (28% + item 20 = 48%; was multiplied: 1 - 0.72 x 0.80 = 42.4%).
+        set value = armor / (1.0 + armor) + RMinBJ(itemPhysRes, WOS_ITEM_PHYS_RES_CAP) / 100.0
+        set dmg = dmg * (1.0 - RMinBJ(value, WOS_RES_SUM_CAP / 100.0))
 
         // Р вЂќР С•Р С—Р С•Р В»Р Р…Р С‘РЎвЂљР ВµР В»РЎРЉР Р…Р С•Р Вµ РЎвЂћР С‘Р В·Р С‘РЎвЂЎР ВµРЎРѓР С”Р С•Р Вµ РЎРѓР С•Р С—РЎР‚Р С•РЎвЂљР С‘Р Р†Р В»Р ВµР Р…Р С‘Р Вµ
         
@@ -5249,7 +5579,7 @@ endif
             call SaveInteger(hs, targetHid, KEY_BLUE_EMPEROR_RES, 1)
             call MyFlush(targetHid, KEY_BLUE_EMPEROR_RES, 0, 4.0)
             call MyRemoveEff(AddSpecialEffectTarget("war3mapImported\\wos_sacred guard blue.mdl", td, "chest"), 4.0)
-            call BlzStartUnitAbilityCooldown(td, 'A04Q', 20.0) // Emperor's Patience (was 25)
+            call BlzStartUnitAbilityCooldown(td, 'A04Q', BlueEmperor_CD) // Emperor's Patience (26.11: 15, was 20)
         endif
 
         // Р вЂ”Р В°РЎвЂ°Р С‘РЎвЂљР В° dummy-РЎР‹Р Р…Р С‘РЎвЂљР С•Р Р† Kenjaku
@@ -5313,7 +5643,6 @@ endif
                 set dmg = dmgbase * (value + (AinzT_ResistReduce/100))
             endif
     endif
-    set dmg = InoriT2_ApplyResistDown(td, dmg, dmgbase)
     endif
 
     // Р СљР В°Р С–Р С‘РЎвЂЎР ВµРЎРѓР С”Р В°РЎРЏ Р Р†Р ВµРЎвЂљР С”Р В°
@@ -5322,7 +5651,8 @@ endif
         // effectiveArmor = Int x WOS_MAG_RES_PER_INT x effectiveness.
         if IsUnitType(td, UNIT_TYPE_HERO) then
             set armor = I2R(GetHeroInt(td, true)) * WOS_MAG_RES_PER_INT * RMaxBJ(0.0, ARMOR_EFFECTIVENESS_PERCENT) / 10000.0
-            set dmg = dmg / (1.0 + armor)
+            // Applied together with item magic resistance below (additive).
+            set intMagRes = armor / (1.0 + armor)
         endif
         // Asta G
         if targetId == Asta_ID and GetHeroLevel(td) >= 6 then
@@ -5346,21 +5676,6 @@ endif
             set dmg = dmg * 0.88
         endif
 
-        // Р РЋР С•Р С—РЎР‚Р С•РЎвЂљР С‘Р Р†Р В»Р ВµР Р…Р С‘Р Вµ Р С•РЎвЂљ РЎРѓРЎвЂљР В°Р С”Р С•Р Р† I013
-        if GetUnitAbilityLevel(td, 'B00U') > 0 then
-            set itemMagRes = itemMagRes + 24.0
-        elseif GetUnitAbilityLevel(td, 'B00Q') > 0 then
-            set itemMagRes = itemMagRes + 20.0
-        elseif GetUnitAbilityLevel(td, 'B00P') > 0 then
-            set itemMagRes = itemMagRes + 16.0
-        elseif GetUnitAbilityLevel(td, 'B00O') > 0 then
-            set itemMagRes = itemMagRes + 12.0
-        elseif GetUnitAbilityLevel(td, 'B00N') > 0 then
-            set itemMagRes = itemMagRes + 8.0
-        elseif GetUnitAbilityLevel(td, 'B00M') > 0 then
-            set itemMagRes = itemMagRes + 4.0
-        endif
-        
         // Р вЂ”Р В°РЎвЂ°Р С‘РЎвЂљР В° dummy-РЎР‹Р Р…Р С‘РЎвЂљР С•Р Р† Kenjaku
         if targetId == KenjakuE2_Dummy_ID then
             if GetUnitAbilityLevel(Hero[targetPid], KenjakuE_ID) >= 5 then
@@ -5397,19 +5712,20 @@ endif
         endif
 
         if HasCachedItem(td, 'I00L') > 0 then
-            set itemMagRes = itemMagRes + 20.0
+            set itemMagRes = itemMagRes + WitchSin_MagRes
         endif
 
         if HasCachedItem(td, 'I020') > 0 then
-            set itemMagRes = itemMagRes + 20.0
+            set itemMagRes = itemMagRes + Jewel_MagRes
         endif
 
         // 22.11: item magic resistance is a straight percentage as the tooltips say
         // (was R / (100 + R): Oken 11 + Witch Sin 20 gave 23.7% instead of 31%).
         // The item sum is capped; Intelligence keeps the armor formula above.
-        if itemMagRes > 0.0 then
-            set dmg = dmg * (1.0 - RMinBJ(itemMagRes, WOS_ITEM_MAG_RES_CAP) / 100.0)
-        endif
+        // 05.12: item magic resistance ADDS percentage points to Intelligence
+        // resistance (28% + item 20 = 48%; was multiplied to 42.4%).
+        set value = intMagRes + RMinBJ(itemMagRes, WOS_ITEM_MAG_RES_CAP) / 100.0
+        set dmg = dmg * (1.0 - RMinBJ(value, WOS_RES_SUM_CAP / 100.0))
 
         if GetUnitAbilityLevel(td, 'A019') > 0 then
             set dmg = dmg * (1.0 - WitchSin_MagicReduce / 100.0)
@@ -5456,9 +5772,12 @@ endif
                 set dmg = dmgbase * (value + (AinzT_ResistReduce/100))
             endif
     endif
-    set dmg = InoriT2_ApplyResistDown(td, dmg, dmgbase)
     endif
    
+    if typedmg >= 0 and typedmg <= 2 then
+        set dmg = Inori_ApplyResistancePenetration(c, td, dmg, dmgbase)
+    endif
+
     // Erza G2
     if targetId == Erza_ID and LoadInteger(hs, targetHid, KEY_ERZA_G2_ACTIVE) > 0 then
         set erzaType = LoadInteger(hs, targetHid, KEY_ERZA_G2_TYPE)
@@ -5578,6 +5897,9 @@ function ItemOnHitFactor takes unit c returns real
     endif
     return 1.0
 endfunction
+// 05.12: outgoing damage bonuses ADD UP (percentage points), then apply once:
+// Itachi Set 20% + Gokon Tekko 13% = +33% (was multiplied: 1.20 x 1.13 = +35.6%).
+// Reductions of outgoing damage (Brandish F debuff) still multiply separately.
 function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg returns real
     local integer sourceId = GetUnitTypeId(c)
     local integer sourceHid = GetHandleId(c)
@@ -5586,11 +5908,11 @@ function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg r
     local real maxHp
     local real missingHp
     local real value
-    local real bonus
-    local real multiplier
+    // Sum of all damage bonuses, in percent.
+    local real amp = 0.0
     local integer targetId = GetUnitTypeId(td)
     local integer i = GetPlayerId(GetOwningPlayer(c))
-    // Patriot E РІР‚вЂќ РЎС“Р Р†Р ВµР В»Р С‘РЎвЂЎР ВµР Р…Р С‘Р Вµ РЎС“РЎР‚Р С•Р Р…Р В° Р В·Р В° Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљР В°РЎР‹РЎвЂ°Р ВµР Вµ Р В·Р Т‘Р С•РЎР‚Р С•Р Р†РЎРЉР Вµ
+    // Patriot E: bonus damage for missing health
     if sourceId == Patriot_ID and LoadInteger(hs, sourceHid, KEY_PATRIOT_E) == 1 then
         set level = GetUnitAbilityLevel(c, PatriotE_ID)
 
@@ -5601,130 +5923,131 @@ function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg r
                 set missingHp = 100.0 * (maxHp - GetUnitState(c, UNIT_STATE_LIFE)) / maxHp
                 set stacks = R2I(missingHp / PatriotE_MissHpCountPercent)
                 set value = PatriotE_DmgBonusBase + PatriotE_DmgBonusStep * (level - 1)
-                set dmg = dmg * (1.0 + stacks * value / 100.0)
+                set amp = amp + stacks * value
             endif
         endif
     endif
-    if GetUnitAbilityLevel(c,BrandishF_Buff_ID)>0 then //LoadInteger(hs, sourceHid, StringHash("brandish g ally")) > 0 then
-        set dmg = dmg + (dmg * (BrandishF_DamageOutputIncrease / 100))
+    if GetUnitAbilityLevel(c,BrandishF_Buff_ID)>0 then
+        set amp = amp + BrandishF_DamageOutputIncrease
     endif
     static if LIBRARY_InoriSpells then
         // Inori R Lv. 35: allies left in the zone after a full song
         if GetUnitAbilityLevel(c, InoriR_DmgBuff_ID) > 0 then
-            set dmg = dmg * (1.0 + InoriR_DmgBuffBonus / 100.0)
+            set amp = amp + InoriR_DmgBuffBonus
         endif
     endif
-    if GetUnitAbilityLevel(c,BrandishF_Debuff_ID)>0 then//LoadInteger(hs, sourceHid, StringHash("brandish g enemy")) > 0 then
+    // Reduction, not a bonus: stays a separate multiplier.
+    if GetUnitAbilityLevel(c,BrandishF_Debuff_ID)>0 then
         set dmg = dmg - (dmg * (BrandishF_DamageOutputDecrease / 100))
     endif
-     if sourceId == Ainz_ID and  GetAinzItemGoldCost(c) > 20000.00 then
-   set bonus = I2R(R2I((goldcost[i] - 20000.00) / 1000.00)) * 0.01
-   set dmg = dmg + (dmg*bonus)
+    if sourceId == Ainz_ID and GetAinzItemGoldCost(c) > 20000.00 then
+        set amp = amp + I2R(R2I((goldcost[i] - 20000.00) / 1000.00))
     endif
     // Alucard T
     if sourceId == Alucard_ID then
         if GetUnitAbilityLevel(td, AlucardT_Buff_ID) > 0 then
-            set dmg = dmg * (1.0 + AlucardT_AdditionalDamageToTarget / 100.0)
+            set amp = amp + AlucardT_AdditionalDamageToTarget
         endif
 
         if GetUnitAbilityLevel(td, AlucardT2_Buff_ID) > 0 then
-            set multiplier = AlucardT_AdditionalDamageToTarget * AlucardT2_PercentageCrumwell / 10000.0
-            set dmg = dmg * (1.0 + multiplier)
+            set amp = amp + AlucardT_AdditionalDamageToTarget * AlucardT2_PercentageCrumwell / 100.0
         endif
 
-        // Alucard G2 РЎР‚Р В°Р В±Р С•РЎвЂљР В°Р ВµРЎвЂљ РЎвЂљР С•Р В»РЎРЉР С”Р С• Р Т‘Р В»РЎРЏ typedmg == 2
+        // Alucard G2: typedmg == 2 only
         if typedmg == 2 and LoadInteger(hs, sourceHid, KEY_ALUCARD_G2) == 1 then
-            set dmg = dmg * 1.05
+            set amp = amp + 5.0
         endif
     endif
 
-    // Р В¤Р С‘Р В·Р С‘РЎвЂЎР ВµРЎРѓР С”Р С‘Р в„– РЎС“РЎР‚Р С•Р Р… typedmg == 2
+    // Physical damage (typedmg == 2)
     if typedmg == 2 then
-    if GetUnitAbilityLevel(c, DemonDwellerSword_Phys_ID ) > 0 then
-            set dmg = dmg * (1.0 + (DemonDwellerSword_Bonus  / 100.0))
+        if GetUnitAbilityLevel(c, DemonDwellerSword_Phys_ID ) > 0 then
+            set amp = amp + DemonDwellerSword_Bonus
         endif
         if HasCachedItem(c, 'I010') > 0 and GetMainStatAgi(c) then
-            set dmg = dmg * 1.13
+            set amp = amp + 13.0
         endif
 
         if HasCachedItem(c, 'I01C') > 0 then // Gokon Tekko: +13% physical (was 10)
-            set dmg = dmg * 1.13
+            set amp = amp + 13.0
         endif
 
         if HasCachedItem(c, RaikageHatEvolved_ID) > 0 and GearDamageActiveSource != RaikageHatEvolved_ID then
-            set dmg = dmg * (1.0 + SetEvolved_Bonus / 100.0)
+            set amp = amp + SetEvolved_Bonus
         elseif HasCachedItem(c, RaikageHat_ID) > 0 then
-            set dmg = dmg * (1+(RaikageHat_Bonus/100))
+            set amp = amp + RaikageHat_Bonus
         endif
     endif
 
-    // Р СљР С•Р Т‘Р С‘РЎвЂћР С‘Р С”Р В°РЎвЂљР С•РЎР‚РЎвЂ№ Р С•Р В±РЎвЂ№РЎвЂЎР Р…Р С•Р С–Р С•/РЎвЂћР С‘Р В·Р С‘РЎвЂЎР ВµРЎРѓР С”Р С•Р С–Р С• РЎС“РЎР‚Р С•Р Р…Р В°
+    // Attack / physical damage modifiers
     if typedmg == 0 or typedmg == 2 then
         if GetUnitAbilityLevel(c, PatriotW_Buff21_ID) > 0 then
-            set dmg = dmg * 1.04
+            set amp = amp + 4.0
         endif
 
         if GetUnitAbilityLevel(c, PatriotW_Buff22_ID) > 0 then
-            set dmg = dmg * 1.06
+            set amp = amp + 6.0
         endif
 
         if GetUnitAbilityLevel(c, PatriotW_Buff23_ID) > 0 then
-            set dmg = dmg * 1.08
+            set amp = amp + 8.0
         endif
 
         if GetUnitAbilityLevel(c, PatriotW_Buff24_ID) > 0 then
-            set dmg = dmg * 1.10
+            set amp = amp + 10.0
         endif
 
         if GetUnitAbilityLevel(c, PatriotW_Buff25_ID) > 0 then
-            set dmg = dmg * 1.12
+            set amp = amp + 12.0
         endif
 
         if GetUnitAbilityLevel(td, ErzaWape_ID) > 0 then
             if HasCachedItem(c, KyokaSuigetsu_ID) > 0 then
-                set dmg = dmg * (1.0 + (ErzaWape_IncreaseDmg + KyokaSuigetsu_SteamBonus) / 100.0)
+                set amp = amp + ErzaWape_IncreaseDmg + KyokaSuigetsu_SteamBonus
             else
-                set dmg = dmg * (1.0 + ErzaWape_IncreaseDmg / 100.0)
+                set amp = amp + ErzaWape_IncreaseDmg
             endif
         endif
     endif
 
-    // Р СљР В°Р С–Р С‘РЎвЂЎР ВµРЎРѓР С”Р С‘Р в„– РЎС“РЎР‚Р С•Р Р…
+    // Magic damage
     if typedmg == 1 then
-    if GetUnitAbilityLevel(c, DemonDwellerSword_Mag_ID) > 0 then
-            set dmg = dmg * (1.0 + (DemonDwellerSword_Bonus  / 100.0))
+        if GetUnitAbilityLevel(c, DemonDwellerSword_Mag_ID) > 0 then
+            set amp = amp + DemonDwellerSword_Bonus
         endif
         if HasCachedItem(c, 'I01C') > 0 and GetMainStatInt(c) then // Gokon Tekko: +13% magic (was 10)
-            set dmg = dmg * 1.13
+            set amp = amp + 13.0
         endif
         if AinzF_HasMagicDamageBuff (c) then
-            set dmg = dmg * 1.08
+            set amp = amp + 8.0
         endif
         if HasCachedItem(c, ItachiSetEvolved_ID) > 0 and GearDamageActiveSource != ItachiSetEvolved_ID then
-            set dmg = dmg * (1.0 + SetEvolved_Bonus / 100.0)
+            set amp = amp + SetEvolved_Bonus
         elseif HasCachedItem(c, ItachiSet_ID) > 0 then
-            set dmg = dmg * (1+(ItachiSet_Bonus/100))
+            set amp = amp + ItachiSet_Bonus
         endif
 
         if HasCachedItem(c, 'I010') > 0 then
-            set dmg = dmg * 1.13
+            set amp = amp + 13.0
         endif
     endif
     // Catalyze amplifies physical and magic hero hits. Universal damage keeps its own rules.
     if GetUnitAbilityLevel(td, ErzaQuicken_ID) > 0 and IsUnitType(c, UNIT_TYPE_HERO) and BlzGetEventDamageType() != DAMAGE_TYPE_UNIVERSAL then
-        set dmg = dmg * (1.0 + ErzaQuicken_DamageAmp / 100.0)
+        if HasCachedItem(c, Senbonzakura_ID) > 0 then
+            set amp = amp + ErzaQuicken_DamageAmp * Senbonzakura_AmpMult // 01.12: 10% -> 30%
+        else
+            set amp = amp + ErzaQuicken_DamageAmp
+        endif
     endif
 
     // Neuvillette F
     if sourceId == Neuvillette_ID then
         if GetUnitAbilityLevel(td, 'B009') > 0 or GetUnitAbilityLevel(td, 'B007') > 0 or GetUnitAbilityLevel(td, 'B00B') > 0 or LoadInteger(hs, GetHandleId(td), SH_WATER_PENDING) == 1 then
-            set multiplier = NeuvilletteF_DamageAdd
+            set amp = amp + NeuvilletteF_DamageAdd
 
             if GetHeroLevel(c) >= 35 then
-                set multiplier = multiplier + NeuvilletteF_DamageAdd35
+                set amp = amp + NeuvilletteF_DamageAdd35
             endif
-
-            set dmg = dmg * (1.0 + multiplier / 100.0)
         endif
     endif
 
@@ -5732,7 +6055,7 @@ function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg r
     if (typedmg == 1 or typedmg == 2) and HasCachedItem(c, CoreDrill_ID) > 0 then
         set stacks = CoreDrill_GetStacks(c, typedmg)
         if stacks > 0 then
-            set dmg = dmg * (1.0 + stacks * CoreDrill_BonusPerStack / 100.0)
+            set amp = amp + stacks * CoreDrill_BonusPerStack
         endif
     endif
 
@@ -5740,10 +6063,13 @@ function DamageCheckModifiers takes unit c, unit td, real dmg, integer typedmg r
     if sourceId == Mahoraga_ID and typedmg != 0 and not (GearDamageActiveSource >= 'I000' and GearDamageActiveSource <= 'Izzz') then
         set stacks = MahoragaT_GetStacks(td)
         if stacks > 0 then
-            set dmg = dmg * (1.0 + stacks * MahoragaT_DamageBonusPerStack / 100.0)
+            set amp = amp + stacks * MahoragaT_DamageBonusPerStack
         endif
     endif
 
+    if amp != 0.0 then
+        set dmg = dmg * (1.0 + amp / 100.0)
+    endif
     return dmg
 endfunction
 

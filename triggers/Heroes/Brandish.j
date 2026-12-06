@@ -64,9 +64,9 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
         real BrandishW_Damage2StaticBase = 150.0
         real BrandishW_Damage2StaticStep = 0.0
         real BrandishW_DamageAoe = 575.0
-        real BrandishW_RootDuration = 1.00
-        real BrandishW_DelayBase = 1.30
-        real BrandishW_DelayStep = 0.15
+        real BrandishW_RootDuration = 1.50
+        real BrandishW_DelayBase = 1.
+        real BrandishW_DelayStep = 0.1
         boolean BrandishW_IsInvul = false
         real BrandishW_CastTime = 0.00
         real BrandishW_DecorDamage = 40.0
@@ -96,7 +96,8 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
         real BrandishR_DamageAoe = 800.0
         integer BrandishR_Slow = 50
         integer BrandishR_SlowDuration = 3
-        real BrandishR_Delay = 1.00
+        real BrandishR_Delay = 0.6
+        real BrandishR_LVL35_Delay = 0.3
         boolean BrandishR_IsInvul = false
         real BrandishR_DecorDamage = 100.0
 
@@ -740,6 +741,7 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
         unit c
         real x
         real y
+        real r5
         real x1
         real y1
         integer k
@@ -770,7 +772,7 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_2B2506950AC33FAB.mdx", x1, y1, GetRandomReal(0, 359), 1.5, 1.0, 0.0))
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_2B2506950AC33FAB.mdx", x, y, GetRandomReal(0, 359), 1.5, 6.5 * scale, 100.0))
                     endif
-                    if r == 0.30 then
+                    if r == 0.1 then
                         set k = 0
                         loop
                             exitwhen k == 7
@@ -778,7 +780,7 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
                             set k = k + 1
                         endloop
                     endif
-                    if r == 0.80 then
+                    if r == rmax-0.1 then
                         set k = 0
                         call MakeSound("war3mapimported\\Hero_Brandish_T3")
                         loop
@@ -788,7 +790,7 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
                         endloop
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_Effect AZ_Shockwave Light.mdx", x, y, GetRandomReal(0, 359), 2.0, 0.74 * scale, 1.0))
                     endif
-                    if r >= BrandishR_Delay then
+                    if r >= rmax then
                         set k = 0
                         loop
                             exitwhen k == 7
@@ -851,11 +853,12 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
             set r = 0.0
             set x = NewX
             set y = NewY
+            set r5 = 1
             set k2 = GetPlayerId(GetOwningPlayer(c))
             set g = CreateGroup()
             set dmg = GetHeroInt(c, true) * (BrandishR_DamageIntBase + (BrandishR_DamageIntStep * (level - 1)))
             set aoe = BrandishR_DamageAoe
-            set scale = aoe / 1050.0
+            set scale = aoe / 875.0
             call Brandish_RestoreOrder(c, 3)
             call SetUnitTimeScale(c, 0.25)
             set a = GetUnitFacing(c) * bj_DEGTORAD
@@ -863,6 +866,9 @@ library BrandishSpells initializer InitBrandishSpells uses GearSystems
             call MakeSound("war3mapimported\\Hero_Brandish_R3")
             call VisionTimed(GetOwningPlayer(c), GetUnitX(c), GetUnitY(c), 1800.0, 4.0)
             set rmax = BrandishR_Delay
+            if GetHeroLevel(c) == 35 then 
+            set rmax = BrandishR_LVL35_Delay 
+            endif
             if MUI_BrandishR == 0 then
                 call BrandishTimer05Acquire()
             endif

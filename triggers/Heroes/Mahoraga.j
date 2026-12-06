@@ -91,7 +91,8 @@ library MahoragaSpells uses GearSystems
         real MahoragaQ_Stun = 1
 //---------------Q2 ability-----------------------------------------------------
         integer MahoragaQ2_ID = 'A0CE'
-        real MahoragaQ2_DamageAgiBase = 4 // base number x Agi damage for 1 level
+        real MahoragaQ2_DamageAgiBase = 6 // base number x Agi damage for 1 level (06.12: was 4)
+        integer MahoragaQ2_UnlockLevel = 5 // 06.12: Q hit unlocks Q2 from this hero level (was 35)
         real MahoragaQ2_DamageAoe = 525
         real MahoragaQ2_Stun = 0.1
         real MahoragaQ2_TimeSwap = 3 // how long q2 will be after q end
@@ -150,10 +151,13 @@ library MahoragaSpells uses GearSystems
         integer MahoragaT_Abi_ID6 = 'B01L'
         integer MahoragaT_Abi_ID7 = 'B01M'
         integer MahoragaT_Abi_ID8 = 'B01N'
-        integer MahoragaT_DamageToReduceCD = 1750
+        integer MahoragaT_DamageToReduceCD = 1500 // 26.11: was 1750; damage taken per extra Adaptation stack
+        integer MahoragaT_DamageToReduceCD35 = 1300 // same from hero level 35
+        real MahoragaT_StackICD = 4 // sec between base stack applications on one enemy
+        real MahoragaT_StackICD35 = 3 // same from hero level 35 (-1 sec)
         real MahoragaT_ReduceCDAfterDone = 1
-        real MahoragaT_DamageReductionPerStack = 3.75 // %, up to 30% at eight stacks
-        constant integer MahoragaE3_RequiredStacks = 6
+        real MahoragaT_DamageReductionPerStack = 4.5 // %, up to 36% at eight stacks (26.11: was 3.75 / 30%)
+        constant integer MahoragaE3_RequiredStacks = 3 // 06.12: was 6 (could not be stacked in practice)
         real MahoragaT_DamageBonusPerStack = 2 // % more ability damage per adaptation debuff on the target
         real MahoragaT_CD = 5
         real MahoragaT_CondAoeFind = 3000
@@ -275,7 +279,7 @@ library MahoragaSpells uses GearSystems
                             set y = GetUnitY(td)
                             call PosUnit(c, x - 160 * Cos(a), y - 160 * Sin(a))
                             set r = 99999
-                            if GetHeroLevel(c) >= 35 then
+                            if GetHeroLevel(c) >= MahoragaQ2_UnlockLevel then
                                 call SwapAbility(c, MahoragaQ2_TimeSwap, MahoragaQ2_ID, MahoragaQ_ID)
                                 call MyFrame(c, MahoragaQ2_TimeSwap, "BTNHero_Mahoraga_Q2", false, 0)
                             endif
@@ -339,7 +343,7 @@ library MahoragaSpells uses GearSystems
             set check2 = 0
             set a = GAngle2( c , x , y ) // Angle Between points
             set aoe = MahoragaQ_DamageAoe
-            set dmg = GetHeroAgi( c , true) * ( MahoragaQ_DamageAgiBase + ( MahoragaQ_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaQ_ID) - 1 ) ) )
+            set dmg = GetHeroStr( c , true) * ( MahoragaQ_DamageAgiBase + ( MahoragaQ_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaQ_ID) - 1 ) ) )
             set dmg = dmg + MahoragaQ_Damage2StaticBase + ( MahoragaQ_Damage2StaticStep * ( GetUnitAbilityLevel( c , MahoragaQ_ID) - 1 ) )
             set rmax = 2.9
             call SetUnitAnimationByIndex(c, 10)
@@ -450,7 +454,7 @@ library MahoragaSpells uses GearSystems
             set u = null
             set check2 = 0
             set aoe = MahoragaQ2_DamageAoe
-            set dmg = GetHeroAgi( c , true) * MahoragaQ2_DamageAgiBase
+            set dmg = GetHeroStr( c , true) * MahoragaQ2_DamageAgiBase
             set dmg = dmg / 7
             set rmax = 1.5
             call SetUnitAnimationByIndex(c, 14)
@@ -676,7 +680,7 @@ library MahoragaSpells uses GearSystems
             set scale2 = MahoragaE3_Range
             set move = 125
             set aoe = MahoragaE3_DamageAoe // use your constant, or reuse MahoragaE_DamageAoe
-            set dmg = GetHeroAgi(c, true) * MahoragaE3_DamageAgiBase
+            set dmg = GetHeroStr(c, true) * MahoragaE3_DamageAgiBase
             set rmax = 1.5 // same total duration as normal E dive phase
             set a = GAngle(c, td) // initial facing toward td
             call StartSpellUnit(c)
@@ -829,7 +833,7 @@ library MahoragaSpells uses GearSystems
             set g = CreateGroup()
             call MakeSound("war3mapimported\\Hero_Mahoraga_E 1")
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
-            set dmg = GetHeroAgi( c , true) * ( MahoragaE_DamageAgiBase + ( MahoragaE_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaE_ID) - 1 ) ) )
+            set dmg = GetHeroStr( c , true) * ( MahoragaE_DamageAgiBase + ( MahoragaE_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaE_ID) - 1 ) ) )
             set move = 150
             call MouseOn(GetOwningPlayer(c))
             set MouseX[GetPlayerId(GetOwningPlayer(c))] = x
@@ -969,7 +973,7 @@ library MahoragaSpells uses GearSystems
             set u = null
             set check2 = 0
             set aoe = MahoragaE2_DamageAoe
-            set dmg = GetHeroAgi( c , true) * MahoragaE2_DamageAgiBase
+            set dmg = GetHeroStr( c , true) * MahoragaE2_DamageAgiBase
             set dmg = dmg / 4
             set rmax = 1.5
             call MakeSound("war3mapimported\\Hero_Mahoraga_E2")
@@ -1120,7 +1124,7 @@ library MahoragaSpells uses GearSystems
             set rmax = 2.4
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 1)
             set a = GAngle( c , td ) // Angle Between points
-            set dmg = GetHeroAgi( c , true) * MahoragaW2_DamageAgiBase
+            set dmg = GetHeroStr( c , true) * MahoragaW2_DamageAgiBase
             call SetUnitAnimationByIndex( c , 4)
             call SetUnitTimeScale(c, 0.5)            
             call SaveInteger(hs, GetHandleId(c), SH_COMBO_W, 1)
@@ -1217,7 +1221,7 @@ library MahoragaSpells uses GearSystems
             set u = null
             set check2 = 0
             set aoe = MahoragaW_DamageAoe
-            set dmg = GetHeroAgi( c , true) * ( MahoragaW_DamageAgiBase + ( MahoragaW_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaW_ID) - 1 ) ) )
+            set dmg = GetHeroStr( c , true) * ( MahoragaW_DamageAgiBase + ( MahoragaW_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaW_ID) - 1 ) ) )
             set dmg = dmg + MahoragaW_Damage2StaticBase + ( MahoragaW_Damage2StaticStep * ( GetUnitAbilityLevel( c , MahoragaW_ID) - 1 ) )
             set rmax = 0.6
             call SetUnitAnimationByIndex(c, 7)
@@ -1327,7 +1331,7 @@ library MahoragaSpells uses GearSystems
             set m_MahoragaT[MUI_MahoragaT] = this
             set c = NewC
             set td = NewTd
-            set dmg = GetHeroAgi( c , true) * MahoragaG_DamageAgiBase
+            set dmg = GetHeroStr( c , true) * MahoragaG_DamageAgiBase
             set r = 0
             set offerE3 = false
             set check = 0
@@ -1518,7 +1522,7 @@ library MahoragaSpells uses GearSystems
             set check = 0
            // call DestroyEffect(EffectSpawn("war3mapimported\\wos_HakkeStart.mdx", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 0.3, 1.45, 7))
             set aoe = MahoragaF_DamageAoe
-            set dmg = GetHeroAgi( c , true) * MahoragaF_DamageAgiBase
+            set dmg = GetHeroStr( c , true) * MahoragaF_DamageAgiBase
             set rmax = 3
             call SetUnitAnimationByIndex(c, 3)
             call SetUnitTimeScale(c, 0.5)
@@ -1700,7 +1704,7 @@ library MahoragaSpells uses GearSystems
         set target = null
     endfunction
     function MahoragaR_Start takes unit c returns nothing
-        local real hp = GetHeroAgi(c, true) * (MahoragaR_HealAgiBase + (MahoragaR_HealAgiStep * (GetUnitAbilityLevel(c, MahoragaR_ID) - 1)))
+        local real hp = GetHeroStr(c, true) * (MahoragaR_HealAgiBase + (MahoragaR_HealAgiStep * (GetUnitAbilityLevel(c, MahoragaR_ID) - 1)))
        //if LoadInteger(hs,GetHandleId(c),StringHash("stack 5")) == 1 then
        // set hp = hp * (1+(MahoragaR_HealBonusT/100))
         //endif
@@ -1782,11 +1786,15 @@ library MahoragaSpells uses GearSystems
     local integer k2 = GetPlayerId(GetOwningPlayer(c))
     local integer k3 = MahoragaT_DamageToReduceCD
     local integer k4 = 0
-    local real cd 
+    local real cd = MahoragaT_StackICD
 
+    if GetHeroLevel(c) >= 35 then
+        set k3 = MahoragaT_DamageToReduceCD35
+        set cd = MahoragaT_StackICD35
+    endif
     // РЎСѓРјРјРёСЂСѓРµРј РЅР°РєРѕРїР»РµРЅРЅС‹Р№ + РЅРѕРІС‹Р№ СѓСЂРѕРЅ
     set k = LoadInteger(hs, GetHandleId(td), SH_MAHA_T_DMG) + R2I(dmg)
-    if k>= MahoragaT_DamageToReduceCD then 
+    if k>= k3 then
         loop
             exitwhen k < k3 or k4 >= 8
             set k = k - k3
@@ -1842,7 +1850,7 @@ library MahoragaSpells uses GearSystems
     // --- Р›РѕРіРёРєР° РЅР°Р»РѕР¶РµРЅРёСЏ РїСЂРѕРєР»СЏС‚РёСЏ ---
     set k = 0
     // ... РѕСЃС‚Р°Р»СЊРЅРѕР№ РєРѕРґ Р±РµР· РёР·РјРµРЅРµРЅРёР№
-    if dmg >= MahoragaT_DamageTreshold and IntegerCdKey(td, SH_ICD_T_CD,4) then
+    if dmg >= MahoragaT_DamageTreshold and IntegerCdKey(td, SH_ICD_T_CD, cd) then
         if IntegerCdKey(c, SH_ICD_CD_SOUND,10) then 
             call MakeSound("war3mapimported\\Hero_Mahoraga_T")
         endif

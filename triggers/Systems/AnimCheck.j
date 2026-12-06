@@ -1,8 +1,11 @@
 function AnimCheckActions2 takes nothing returns nothing
     local integer i = GetPlayerId(GetTriggerPlayer())
     local real r = S2R(SubString(GetEventPlayerChatString(), 1, 5))
+    local string c = SubString(GetEventPlayerChatString(), 1, 2)
     local unit u
-    if TestMode == true then 
+    // Only "-<digit>": every other "-command" also matched this trigger and
+    // replayed animation 0 on every unit of the map.
+    if TestMode == true and (c == "0" or S2I(c) != 0) and SubString(GetEventPlayerChatString(), 0, 1) == "-" then
     set bj_lastCreatedGroup = CreateGroup()
     call GroupEnumUnitsInRange(bj_lastCreatedGroup, 1, 1, 30000, NoDecor_Cond)
     loop

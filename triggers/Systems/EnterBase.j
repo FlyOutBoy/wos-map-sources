@@ -17,12 +17,23 @@ function Trig_EnterBase_Actions takes nothing returns nothing
 local unit c = GetEnteringUnit()
 local integer id = GetUnitTypeId(c)
 local integer i = GetPlayerId(GetOwningPlayer(c))
+local real ricardoT2Cooldown = 0.0
 call UnitAddAbility(c,'Avul')
 call SetMpCurrent(c,888888)
 call SetHpCurrent(c,888888)
 call UnitAddAbility(c,'A01C')
 call UnitMakeAbilityPermanent(c,true,'A01C')
+static if LIBRARY_RicardoSpells then
+    if id == Ricardo_ID then
+        set ricardoT2Cooldown = BlzGetUnitAbilityCooldownRemaining(c, RicardoT2_ID)
+    endif
+endif
 call UnitResetCooldown(c)
+static if LIBRARY_RicardoSpells then
+    if ricardoT2Cooldown > 0.0 then
+        call BlzStartUnitAbilityCooldown(c, RicardoT2_ID, ricardoT2Cooldown)
+    endif
+endif
  if  atbase_cond[i] == null then 
     set atbase_cond[i] = CreateUnit(Player(i),atbase_cond_id,GetRectCenterX(gg_rct_Caster),GetRectCenterY(gg_rct_Caster),1)
     endif
@@ -52,7 +63,12 @@ endif
 if GetLocalPlayer() == GetOwningPlayer(c) then
 call ClearSelection()
 call SelectUnit(c,true)
-call PanCameraToTimed(GetUnitX(c),GetUnitY(c),0.5)
+if i >= 10 or c != Hero[i] then
+    call PanCameraToTimed(GetUnitX(c),GetUnitY(c),0.5)
+endif
+endif
+if i < 10 and c == Hero[i] then
+    call WOS_UpdateArenaCamera(i)
 endif
 call KM_Cancel(c)
 call UnitRemoveAbility(c,'BTLF')

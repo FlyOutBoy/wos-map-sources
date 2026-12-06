@@ -92,7 +92,8 @@ class Checkpoint24(unittest.TestCase):
         icons = read('WoS_Hero_Icons_Init.j')
         self.assertIn('call WUI_PlaceRight(FRAME_StatusHeroMain3, WUI_TOP_ROW_X2, 0.5495, WUI_TOP_ROW_W, 0.015)', icons)
         career = read('UI_CAREER.j')
-        self.assertIn('call WUI_PlaceRight(WCS_OpenButton, 0.090, 0.584, WCS_OPEN_SIZE, WCS_OPEN_SIZE)', career)
+        # 03.12: History uses the shared top-right slot (4 slots once Menu moved left).
+        self.assertIn('call WUI_PlaceRight(WCS_OpenButton, WUI_TopActionOffset(2), 0.584, WCS_OPEN_SIZE, WCS_OPEN_SIZE)', career)
 
     def test_statistics_keys_are_rebindable(self):
         sb = read('Scoreboard.j')

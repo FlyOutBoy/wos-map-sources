@@ -217,7 +217,7 @@ class FocusContract(unittest.TestCase):
         self.assertEqual(self.calls, [("editboxes", False), ("shop-panel", False), ("button", False)])
 
     def test_shop_navigation_resets_clicked_button_after_render(self):
-        for code in (100, 101, 108, 406, 407):
+        for code in (100, 101, 109, 406, 407):  # 109 = VIP since the 03.12 Support tab
             for local in (0, 1):
                 with self.subTest(code=code, local=local):
                     self.local = local
@@ -228,18 +228,18 @@ class FocusContract(unittest.TestCase):
                     vm.g.update(
                         GetPlayerId=lambda p:p, GetSelectedHeroForPlayer=lambda p:None,
                         ShopFrameTable={}, LoadInteger=lambda *_:code,
-                        SHOP_PAGE_LAST=7, SHOP_TAB_VIP=8,
+                        SHOP_PAGE_LAST=8, SHOP_TAB_VIP=9, SHOP_CHIP_CODE=410, SHOP_CHIP_MAX=6,
                         ShopSearchActive=defaultdict(bool),
                         ItemsFrameCurrentPage_ID=defaultdict(lambda:1),
-                        ShopSectionPage=defaultdict(int), SHOP_SECTION_STRIDE=8,
-                        ShopShowVip=lambda *a:None, ShopGetSectionPageCount=lambda *a:3,
+                        ShopSectionPage=defaultdict(int), SHOP_SECTION_STRIDE=9,
+                        ShopShowVip=lambda *a:None, ShopGetSectionPageCount=lambda *a:3, ShopGetPlayerSectionPageCount=lambda *a:3,
                         ReloadItemPage=lambda *a:self.calls.append(('render',)),
                         ShopUpdateCatalogueNavigation=lambda *a:self.calls.append(('navigation',)),
                         WUI_ResetShopButtonFocus=lambda:self.vm.run('WUI_ResetShopButtonFocus'),
                         WUI_ReleaseClickFocus=lambda:self.fail('weak navigation focus release'))
                     self.vm.g['BlzSetMousePos'] = lambda *_: self.fail('shop changes the OS cursor position')
                     vm.run('OnClickItem')
-                    expected = [] if code == 108 else [('render',), ('navigation',)]
+                    expected = [] if code == 109 else [('render',), ('navigation',)]
                     if local == 0:
                         expected += [('enabled', self.frame, False), ('enabled', self.frame, True)]
                     self.assertEqual(expected, self.calls)
@@ -257,7 +257,8 @@ class FocusContract(unittest.TestCase):
         popup, visibility = "discord-popup", {}
         hud = self.vm
         hud.g.update(BlzFrameSetVisible=lambda frame, visible: visibility.update({frame: visible}),
-                     BlzSendSyncData=lambda *_: None, WUI_CloseMenuDrop=lambda: None)
+                     BlzSendSyncData=lambda *_: None, WUI_CloseMenuDrop=lambda: None,
+                     BlzFrameSetText=lambda *_: None)  # 04.12: WUI_ThemeText in the popup path
         hud.g["WUI_CaptureChannel"][0] = -1
         hud.g["WUI_SlotCapture"][0] = -1
         hud.run("WUI_RegisterLinkPopup", (0, "button", "link-close", "edit", popup))

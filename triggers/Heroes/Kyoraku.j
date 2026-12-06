@@ -103,6 +103,9 @@ library KyorakuSpells uses GearSystems
         real KyorakuQ2_DamageAgiStep = 0.25 // additional number x Agi damage for each next level
 //---------------W ability-----------------------------------------------------
         integer KyorakuW_ID = 'A051'
+        constant real KyorakuW_CastTime = 0.57
+        constant real KyorakuW_EmergeTime = 0.33
+        constant real KyorakuW_RankStep = 0.03
         integer KyorakuW_Dummy_ID = 'h00W'
         unit array KyorakuW_Dummy[10]
         real KyorakuW_DamageAgiBase = 1 // base number x Agi damage for 1 level
@@ -504,6 +507,21 @@ endfunction
         real r
         effect e
         real rmax
+        real windup
+        real emergeTime
+        real castEnd
+        real riseStep
+        boolean casting
+        boolean invulnerable
+        method ReleaseCast takes nothing returns nothing
+            set .casting = false
+            call SetFly(.c, 0)
+            if .invulnerable then
+                call StopSpellUnit(.c)
+            else
+                call StopSpellUnit2(.c)
+            endif
+        endmethod
         static method Loop_KyorakuW takes nothing returns nothing
             local integer this
             local integer i = 0
@@ -515,11 +533,11 @@ endfunction
                         set .r = .r + 0.03
                         set .r = RoundReal(.r, 3)
                     endif
-                    if .r == 0.42 then
+                    if .r == RoundReal(.windup - 0.15, 3) then
                         call SetUnitVertexColor(.c, 255, 255, 255, 0)
                     endif
-                    if .r == 0.57 then
-                        call SetUnitTimeScale( .c , 1.5)
+                    if .r == .windup then
+                        call SetUnitTimeScale(.c, 1.5 * KyorakuW_EmergeTime / .emergeTime)
                         call SetUnitAnimationByIndex( .c , 15)
                         call SetUnitVertexColor(.c, 255, 255, 255, 255)
                         set .r5 = GetUnitFacing(.c)
@@ -530,15 +548,15 @@ endfunction
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_0305.mdx", .x, .y, 0, 0.65, 2.35, 100))
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_0305.mdx", .x, .y, 0, 0.55, 3.2, 125))
                     endif
-                    if .r >= 0.57 then
-                        if .r < 0.89 then
-                            call SetFly(.c, GetUnitFlyHeight(.c) + 50)
-                            set .r5 = .r5 + 15
+                    if .casting and .r >= .windup then
+                        if .r < .castEnd then
+                            call SetFly(.c, GetUnitFlyHeight(.c) + .riseStep)
+                            set .r5 = .r5 + 0.3 * .riseStep
                         endif
-                        if .r == 0.57 or .r == 0.63 or .r == 0.69 or .r == 0.75 then
+                        if ModuloInteger(R2I((.r - .windup) * 100.0 + 0.5), 6) == 0 and .r <= RoundReal(.windup + 0.18, 3) then
                             call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_animeslashfinalanother.mdx", .x - 175 * Cos(.r5 * bj_DEGTORAD), .y - 175 * Sin(.r5 * bj_DEGTORAD), .r5, 0.4, 5.5, GetUnitFlyHeight(.c) + 175, 255, 255, 255, 205))
                         endif
-                        if .r > 0.6 and .r < 0.75 then
+                        if .r > RoundReal(.windup + 0.03, 3) and .r < RoundReal(.windup + 0.18, 3) then
                             call GroupClear(.g)
                             call DecorRemove(.c, .x, .y, .aoe, 40)
                             call GroupEnumUnitsInRange(.g, .x, .y, .aoe, NoDecor_Cond)
@@ -555,12 +573,11 @@ endfunction
                                 call GroupRemoveUnit(.g, .u)
                             endloop
                         endif
-                        if .r == 0.9 then
-                            call SetFly(.c, 0)
-                            call StopSpellUnit(.c)
+                        if .r >= .castEnd then
+                            call .ReleaseCast()
                         endif
                     endif
-                    if .r > 0.9 then
+                    if not .casting and .r > .castEnd then
                         if .rmax - .r >= 0 then
                             call WUI_HeroProgress(.c, KyorakuW_ID, "Shadow Time Left", .rmax - .r, .rmax, true)
                         endif
@@ -592,9 +609,8 @@ endfunction
                         endif
                     endif
                 else
-                    if .r < 1.12 then
-                        call SetFly(.c, 0)
-                        call StopSpellUnit(.c)
+                    if .casting then
+                        call .ReleaseCast()
                     endif
                     if KyorakuW_Dummy[k2] != null then
                         call RemoveUnit(KyorakuW_Dummy[k2])
@@ -610,7 +626,7 @@ endfunction
                         call SetPlayerAbilityAvailable(GetOwningPlayer(.c), KyorakuQ2_ID, false)
                         call SetPlayerAbilityAvailable(GetOwningPlayer(.c), KyorakuW2_ID, false)
                         call SetPlayerAbilityAvailable(GetOwningPlayer(.c), KyorakuE2_ID, false)
-                    if .r < 0.66 then
+                    if .r < RoundReal(.windup + 0.09, 3) then
                         call SetUnitTimeScale( .c , 5)
                         call SetUnitAnimationByIndex( .c , 14)
                         call AnimDummy(.c, 0.3, 1)
@@ -639,6 +655,13 @@ endfunction
         endmethod
         public static method KyorakuW_Start takes unit NewC, real NewX, real NewY returns nothing
             local thistype this = thistype.create( )
+            local real reduction = KyorakuW_RankStep * (GetUnitAbilityLevel(NewC, KyorakuW_ID) - 1)
+            set .windup = RoundReal(KyorakuW_CastTime - reduction, 3)
+            set .emergeTime = RoundReal(KyorakuW_EmergeTime - reduction, 3)
+            set .castEnd = RoundReal(.windup + .emergeTime, 3)
+            set .riseStep = 550.0 * 0.03 / .emergeTime
+            set .casting = true
+            set .invulnerable = GetHeroLevel(NewC) >= 35
             set MUI_KyorakuW = MUI_KyorakuW + 1
             set m_KyorakuW[ MUI_KyorakuW] = this
             set .c = NewC
@@ -649,11 +672,11 @@ endfunction
             set .g2 = CreateGroup()
             set .k2 = GetPlayerId(GetOwningPlayer(.c))
             
-            if false then 
-                    call StartSpellUnit(.c)
-                    else
-                    call StartSpellUnit2(.c)
-                    endif
+            if .invulnerable then
+                call StartSpellUnit(.c)
+            else
+                call StartSpellUnit2(.c)
+            endif
             //call SetUnitPathing(.c, false)
             call MakeSound("war3mapimported\\Hero_Kyoraku_W1")
             if GetRandomInt(1, 2) == 1 then
@@ -664,13 +687,13 @@ endfunction
             set .aoe = KyorakuW_DamageAoe
             set .dmg = KyorakuW_Damage2StaticBase + (KyorakuW_Damage2StaticStep * (GetUnitAbilityLevel(.c, KyorakuW_ID) - 1))
             set .dmg = .dmg + GetHeroAgi(.c, true) * (KyorakuW_DamageAgiBase + (KyorakuW_DamageAgiStep * (GetUnitAbilityLevel(.c, KyorakuW_ID) - 1)))
-            set .rmax = 1.11
+            set .rmax = .castEnd + 0.21
             call SetUnitAnimationByIndex( .c , 12)
-            call SetUnitTimeScale( .c , 1)
+            call SetUnitTimeScale(.c, KyorakuW_CastTime / .windup)
             set .e = EffectSpawnColor("war3mapImported\\wos_hakkestart.mdx", .x, .y, GetRandomReal(0, 359), 1, 1.48 + 0.28 * ( (KyorakuW_ShadowAoeStep * (GetUnitAbilityLevel(.c, KyorakuW_ID) - 1)) / 200), 5, 255, 255, 255, 235)
             if GetUnitAbilityLevel(.c, KyorakuW_ID) >= 3 then
                 set .rmax = KyorakuW_ShadowDuration
-                set .rmax = .rmax + 1.12
+                set .rmax = .rmax + .castEnd
                 set .aoe2 = KyorakuW_ShadowAoeBase + (KyorakuW_ShadowAoeStep * (GetUnitAbilityLevel(.c, KyorakuW_ID) - 1))
                 if GetUnitAbilityLevel(.c, KyorakuQ2_ID) == 0 then
                     call UnitAddAbility(.c, KyorakuQ2_ID)

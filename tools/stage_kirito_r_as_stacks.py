@@ -1,8 +1,8 @@
-"""Kirito R attack speed 2026-11-12: +25% per R hit, up to +200% (8 separate abilities).
+"""Kirito R attack speed 2026-11-26: +10% per R hit, up to +200% (20 separate abilities; 12.11: 8 x +25%).
 
 Item attack-speed abilities (AIs2 / AIsx) ignore level changes in game, so A0DC (11 levels) never grew.
 A0DC stays the R marker with 0% on every level; 8 one-level clones give +25% each and are added one per hit.
-Ids: object-data/kirito-r-as-ids.json (keys s1..s8).
+Ids: object-data/kirito-r-as-ids.json (keys s1..s20).
 
     python tools/stage_kirito_r_as_stacks.py
 """
@@ -16,8 +16,8 @@ from integrate_crocodile_main_objects import allocate, clone_object, set_field
 
 ROOT = Path(__file__).resolve().parents[1]
 IDS_PATH = ROOT / 'object-data/kirito-r-as-ids.json'
-STACKS = 8
-PER_STACK = 0.25
+STACKS = 20  # 26.11: was 8
+PER_STACK = 0.10  # 26.11: was 0.25 (KiritoR_ASPerStack in Kirito.j)
 
 
 def configure(documents, ids, strings):
@@ -42,7 +42,7 @@ def configure(documents, ids, strings):
         obj['modifications'] = [m for m in obj['modifications'] if m.get('level', 0) <= 1]
         set_field(obj, 'alev', 1, 'int', 0)
         set_field(obj, 'Isx1', PER_STACK, 'unreal', 1, 1)
-        set_field(skin.get(ids['s%d' % k]) or obj, 'anam', 'Hero Kirito R AS +25%% (stack %d)' % k, 'string', 0, 0)
+        set_field(skin.get(ids['s%d' % k]) or obj, 'anam', 'Other Anime - Kirito - R - R AS +10%% (stack %d)' % k, 'string', 0, 0)
 
 
 def stage():

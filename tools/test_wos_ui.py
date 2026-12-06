@@ -275,6 +275,7 @@ class DeferredUIStartup(unittest.TestCase):
         })
         # Evaluate declarations from the production globals, including constants.
         for name, value in re.findall(r'^    (?:private )?(?:constant )?\w+ (\w+) = ([^\n]+)', source.split('endglobals', 1)[0], re.M):
+            value = re.sub(r'\s+//.*$', '', value)
             value = re.sub(r'\b(true|false|null)\b', lambda m: {'true': 'True', 'false': 'False', 'null': 'None'}[m[0]], value)
             self.vm.g[name] = eval(value, {}, self.vm.g)
 

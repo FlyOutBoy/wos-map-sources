@@ -2105,10 +2105,8 @@ library StarrkSpells uses GearSystems
                             set r3 = r3 + 0.05
                         endif
                     endif
-                    if GetUnitAbilityLevel(c, 'Abun') == 0 then
-                        call UnitAddAbility(c, 'Abun')
-                    endif
-                    if r> 1.25 and FirstOfGroup(g2) == null then 
+                    // 01.12: Starrk keeps auto-attacking while the wolves are out ('Abun' no longer added).
+                    if r> 1.25 and FirstOfGroup(g2) == null then
                     set r = 9999
                     endif
                     if r == 0.5 then

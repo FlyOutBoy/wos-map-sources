@@ -4,6 +4,7 @@ library GearSystems2 initializer InitGearSystems2 uses TasAbilityChargeBox, WOSU
         private timer GearSpellPauseClock = CreateTimer()
         private integer GearSpellPauseCount = 0
         private integer SH_SPELL_EX_PAUSE_OWNERS = StringHash("spell ex pause owners")
+        private integer SH_SET_FLY_INIT = StringHash("set fly init")
         private unit array GearSpellPauseUnits
         private boolean array GearSpellPauseExtended
         constant real HellBlaze_HealCutPerStack = 8.0 // 12.11: 5.5 -> 8 (7 stacks = 56%)
@@ -106,6 +107,7 @@ globals
 
     integer SH_CROCODILE_T_CHANNEL = StringHash("crocodile t channel")
     integer SH_NEUV_R_CHANNEL = StringHash("neuvillette r channel")
+    integer SH_INORI_FQ_CHANNEL = StringHash("inori fq channel")
     integer ItemProcDamageDepth = 0
     boolean GearDamageAttackFollowup = false
     // GearAttackOnHit -> DmgSys AttackCheck (триггер DmgSys добавляет условие).
@@ -340,9 +342,21 @@ function MakeSound takes string s returns nothing
         return false
     endfunction
 
+    globals
+        private integer SH_INORI_HEAL_AMP2 = StringHash("Inori Heal Amp") // 03.12c Inori Support E, % (InoriForm_Sync)
+    endglobals
+
+    // 03.12c: Inori Support Form E - her heals dealt (any target) and received are amplified.
+    function InoriHealAmpOf takes unit u returns real
+        if u == null then
+            return 0.0
+        endif
+        return LoadReal(hs, GetHandleId(u), SH_INORI_HEAL_AMP2) / 100.0
+    endfunction
+
     // Sum of HP healing amplifiers (active heals in SetHpCurrent2, passive regen in HealAmp_Tick).
     function GetHealAmp takes unit u returns real
-        local real amp = 0.00
+        local real amp = InoriHealAmpOf(u)
         if AinzF_HasActiveHealBuff(u) then
             set amp = amp + 0.10
         endif
@@ -639,9 +653,12 @@ function SetHpCurrent2WithSource takes unit c, unit td, real r, integer kind, re
     endif
     if r > 0 then
         set r = r * (1.00 + GetHealAmp(td)) * DendroRestorationFactor(td)
+        if c != td and c != null then // 03.12c: Inori Support E also amplifies the heals she deals
+            set r = r * (1.00 + InoriHealAmpOf(c))
+        endif
     endif
-    if GetUnitAbilityLevel(td,'B00K')>0 then  // inori T virus
-        set r = r *0.6
+    if GetUnitAbilityLevel(td,'B00K')>0 then  // inori T virus: -80% healing (03.12b, was -40%)
+        set r = r *0.2
         endif
     set r = r * (1.00 - GetHellBlazeCut(td))
     if r > 0 and SukunaFinger_Active(td) then
@@ -703,8 +720,8 @@ function SetMpCurrent takes unit c, real r returns nothing
     if r > 0 then
         set r = r * (1.00 + GetManaAmp(c))
     endif
-    if GetUnitAbilityLevel(c,'B00K')>0 then  // inori T virus
-        set r = r *0.75
+    if GetUnitAbilityLevel(c,'B00K')>0 then  // inori T virus: -60% mana restoration (03.12b, was -25%)
+        set r = r *0.4
         endif
     if r > 0 and (GetUnitAbilityLevel(c, FiveElementsSeal_Buff_ID) > 0 or CinderFang_IsActive(c)) then // Five Elements Seal: no mana restoration
         set r = 0
@@ -1457,6 +1474,19 @@ endfunction
         endif
     endfunction
 
+    // 01.12: forced unstick (base arrival / -killme): release every counted Ex spell pause and the plain pause.
+    function GearReleaseAllSpellPauses takes unit c returns nothing
+        local integer owners = LoadInteger(hs, GetHandleId(c), SH_SPELL_EX_PAUSE_OWNERS)
+        call GearCancelSpellPause(c)
+        loop
+            exitwhen owners <= 0
+            call BlzPauseUnitEx(c, false)
+            set owners = owners - 1
+        endloop
+        call SaveInteger(hs, GetHandleId(c), SH_SPELL_EX_PAUSE_OWNERS, 0)
+        call PauseUnit(c, false)
+    endfunction
+
     // Ordinary Channel casts pause before their animation is selected.
     // Only Ice Coffin uses the deferred instant-event queue above.
     function GearPauseSpellImmediate takes unit c, boolean extended returns nothing
@@ -2138,20 +2168,29 @@ endstruct
     // the owner's targeting mode (the next left click then selects the unit under
     // the cursor). The Arav trick is needed once per unit (heroes get it in
     // SetFlyInit), so it is repeated only when the height did not apply.
+    function SetFlyInit takes unit c returns nothing
+            if IsUnitType(c, UNIT_TYPE_HERO) then
+                call SaveUnitHandle(hs, GetHandleId(c), SH_SET_FLY_INIT, c)
+            endif
+            call UnitAddAbility(c, 'Arav')
+            call UnitRemoveAbility(c, 'Arav')
+            call SetUnitFlyHeight(c, 9999, 0)
+            call SetUnitFlyHeight(c, 0, 0)
+    endfunction
     function SetFly takes unit c, real fly returns nothing
+        // Автоинит: юнит без SetFlyInit (тест-враги, призывы) иначе не поднимается.
+        // Не-герои: на каждом отрыве от земли (флаг по handle id устаревает — id переиспользуется новыми юнитами).
+        // Герои: один раз (Add/RemoveAbility на выделенном герое сбивает прицел); отметка — ссылка на сам юнит,
+        // а не boolean: пересозданный герой (тест-даммик) с тем же id иначе считался бы инициализированным.
+        if fly > 1.0 and GetUnitFlyHeight(c) < 1.0 and (not IsUnitType(c, UNIT_TYPE_HERO) or LoadUnitHandle(hs, GetHandleId(c), SH_SET_FLY_INIT) != c) then
+            call SetFlyInit(c)
+        endif
         call SetUnitFlyHeight(c, fly, 0)
         if RAbsBJ(GetUnitFlyHeight(c) - fly) > 1.0 and GetUnitAbilityLevel(c, 'Arav') == 0 then
             call UnitAddAbility(c, 'Arav')
             call UnitRemoveAbility(c, 'Arav')
             call SetUnitFlyHeight(c, fly, 0)
         endif
-    endfunction
-    function SetFlyInit takes unit c returns nothing
-     
-            call UnitAddAbility(c, 'Arav')
-            call UnitRemoveAbility(c, 'Arav')
-            call SetUnitFlyHeight(c, 9999, 0)
-            call SetUnitFlyHeight(c, 0, 0)
     endfunction
        
     private struct KS_RemoveUnit
@@ -5816,8 +5855,8 @@ endfunction
         if GetUnitAbilityLevel(u, 'B01Q') > 0 then // Dark Holy Grail aura
             set m = m * (1.00 - DarkHolyGrail_HpRegenReduce / 100.0)
         endif
-        if GetUnitAbilityLevel(u, 'B00K') > 0 then // Inori T virus
-            set m = m * 0.60
+        if GetUnitAbilityLevel(u, 'B00K') > 0 then // Inori T virus (-80%)
+            set m = m * 0.20
         endif
         set m = m * DendroRestorationFactor(u)
         set m = m * (1.00 - GetHellBlazeCut(u))

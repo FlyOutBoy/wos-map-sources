@@ -121,7 +121,7 @@ library KiritoSpells uses GearSystems
         integer KiritoR_ID = 'A0D6'
         integer KiritoR2_ID = 'A0D7'
         real KiritoR_DamageAgiBase = 1.2 // base number x Agi damage for each strike
-        real KiritoR_DamageAgiStep = 0.4 // additional number x Agi damage for each next level each strike
+        real KiritoR_DamageAgiStep = 0.2 // additional number x Agi damage for each next level each strike (26.11: was 0.4; quick hit x0.25 = 0.3..0.5 Agi, was 0.3..0.7)
         real KiritoR_Damage2AgiBase = 3 // base number x Agi damage for each strike
         real KiritoR_Damage2AgiStep = 0.15 // additional number x Agi damage for each next level each strike
         integer KiritoR_QuickHits = 2 // legacy: quick damage = 2 halves per attack -> now one instant hit of the same total
@@ -141,7 +141,8 @@ library KiritoSpells uses GearSystems
         real KiritoR_DamageAoe = 500// aoe where deal damage and stun at the end
         real KiritoR_PostComboDuration = 5.0
         integer KiritoR_AS = 'A0DC' // R marker only (0% on every level: item AS levels do not apply in game)
-        integer KiritoR_ASStacks = 8 // 12.11c: +25% attack speed per R hit (A17E..A185), up to +200%
+        integer KiritoR_ASStacks = 20 // +10% attack speed per R hit (A17E..A185, A1AA..A1B5), up to +200% (26.11: was 8 x +25%)
+        integer KiritoR_ASPerStack = 10 // %, must match PER_STACK in tools/stage_kirito_r_as_stacks.py
 //---------------T ability-----------------------------------------------------
         integer KiritoT_ID = 'A0D8'
         integer KiritoT2_ID = 'A0D9'
@@ -163,7 +164,8 @@ library KiritoSpells uses GearSystems
         integer KiritoF_ID = 'A0DA'
 //--------------------------------------Kirito--------------------------------------------------------------
     endglobals
-    // One-level +25% attack speed abilities (tools/stage_kirito_r_as_stacks.py), added one per R hit.
+    // One-level +10% attack speed abilities (tools/stage_kirito_r_as_stacks.py, ids in
+    // object-data/kirito-r-as-ids.json), added one per R hit. 26.11: 20 stacks (was 8 x +25%).
     function KiritoR_ASStackId takes integer k returns integer
         if k == 1 then
             return 'A17E'
@@ -179,8 +181,32 @@ library KiritoSpells uses GearSystems
             return 'A183'
         elseif k == 7 then
             return 'A184'
+        elseif k == 8 then
+            return 'A185'
+        elseif k == 9 then
+            return 'A1AA'
+        elseif k == 10 then
+            return 'A1AB'
+        elseif k == 11 then
+            return 'A1AC'
+        elseif k == 12 then
+            return 'A1AD'
+        elseif k == 13 then
+            return 'A1AE'
+        elseif k == 14 then
+            return 'A1AF'
+        elseif k == 15 then
+            return 'A1B0'
+        elseif k == 16 then
+            return 'A1B1'
+        elseif k == 17 then
+            return 'A1B2'
+        elseif k == 18 then
+            return 'A1B3'
+        elseif k == 19 then
+            return 'A1B4'
         endif
-        return 'A185'
+        return 'A1B5'
     endfunction
 
     function KiritoR_ASStacksClear takes unit c returns nothing
@@ -1045,7 +1071,8 @@ library KiritoSpells uses GearSystems
                                 //    call UnitRemoveAbility(td, 'Avul')
                                 endif
                                 call DamageSource('A0D7')
-                                call dmgphysattack(c, u, dmg)
+                                // 26.11: the final jump strike is ability damage, not an attack (no attack/on-hit item scaling).
+                                call dmgphys(c, u, dmg)
                                 call StunUnit(c, u, KiritoR_StunDuration)
                                 if u == td then
                                   //  call UnitAddAbility(td, 'Avul')

@@ -320,6 +320,7 @@ class AllyAbilityUI(unittest.TestCase):
         self.reads = []
         g = self.vm.g
         g.update({'AR_Cancel':lambda *_:None,'AR_Hide':lambda *_:None,'AR_Request':lambda *_:None,'AR_Render':lambda *_:None,'AR_Reconcile':lambda:None,'WUI_RangePreviewBlocked':lambda:False,'WUI_RangeNativeSlotVisible':lambda *_:False})
+        __import__('test_dummy_fixture').install(g)
         g.update(GearSelectionHasOther=lambda *_:False,AHUI_MultiShown=False,QB_PreviewStep=defaultdict(lambda:-1),AHUI_QBIntentHeld=defaultdict(bool))
         g.setdefault('AHUI_DeselectPending', __import__('collections').defaultdict(bool))
         g.setdefault('WUI_ReleaseClickFocus', lambda: None)  # Shared button owner, checked by test_wos_ui_focus.

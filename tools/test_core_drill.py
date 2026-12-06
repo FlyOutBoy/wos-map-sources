@@ -145,7 +145,9 @@ class CoreDrill(unittest.TestCase):
         src = (ROOT / 'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
         body = re.search(r'function DamageCheckModifiers takes.*?\nendfunction', src, re.S).group(0)
         self.assertIn('CoreDrill_GetStacks(c, typedmg)', body)
-        self.assertIn('stacks * CoreDrill_BonusPerStack / 100.0', body)
+        # 05.12: bonuses add up into amp (percent) and apply once.
+        self.assertIn('set amp = amp + stacks * CoreDrill_BonusPerStack', body)
+        self.assertIn('set dmg = dmg * (1.0 + amp / 100.0)', body)
         dmg = (ROOT / 'triggers/Systems/DmgSys.j').read_text(encoding='utf-8-sig')
         self.assertRegex(dmg, r'not eventIsAttack[^\n]*HasCachedItem\(c, CoreDrill_ID\)[^\n]*\n\s*call CoreDrill_AddStack\(c, typedmg\)')
 
@@ -156,7 +158,7 @@ class CoreDrill(unittest.TestCase):
         self.assertEqual(4.25, bonus)
         source = (ROOT/'triggers/Systems/Systems1.j').read_text(encoding='utf-8-sig')
         block = source.split('// Core Drill: live stacks', 1)[1].split('\n', 1)[1].split('// Mahoraga T:', 1)[0]
-        vm = JassState('function BonusHit takes real dmg, integer typedmg returns real\nlocal integer stacks\n'+block+'\nreturn dmg\nendfunction')
+        vm = JassState('function BonusHit takes real dmg, integer typedmg returns real\nlocal integer stacks\nlocal real amp = 0.0\n'+block+'\nreturn dmg * (1.0 + amp / 100.0)\nendfunction')
         vm.g.update(c=7, CoreDrill_ID='core', CoreDrill_BonusPerStack=bonus, HasCachedItem=lambda *_:1)
         for count, expected in ((0,100.),(1,104.25),(5,121.25)):
             vm.g['CoreDrill_GetStacks'] = lambda *_:count

@@ -5,7 +5,8 @@ art in assets/ricardo_icons_src (skill icons composed on their sin frame in the 
   * BTNHero_Ricardo_Icon.blp 256x256 with the BTNBASE frame + DISBTN 64x64 (like Nahida);
   * spell icons Q W E R T TT(T2) F G -> Button Manager Clear (BTN + DISBTN);
   * buff icons BTNRicardo_Bleed / BTNRicardo_Vendetta / BTNRicardo_Tattoo (no Button Manager frame).
-Voices are built by build_ricardo_sounds.py and kept.
+Voices are built by build_ricardo_sounds.py and kept. Imported effect models/textures and
+the Ricardo Charge/Impact/Sparks animation variants are preserved when rebuilding hero art.
 
     python tools/build_ricardo_assets.py [--button-manager "D:/WoS Requirment/Button Manager Clear"]
 """
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_kusanagi_effects import blp_decode, blp_encode  # noqa: E402
 import build_nahida_assets as nahida  # noqa: E402
 import mdx800  # noqa: E402
+import build_ricardo_effects  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = Path(r'C:\Users\Gear\Desktop\RIcardo')
@@ -90,7 +92,13 @@ def main():
     build_buffs(packet)
     nahida.button_manager(args.button_manager, packet, spell_art())
     imp = OUT/'war3mapImported'
-    voices = {f'war3mapImported{BS}{p.name}': p.read_bytes() for p in imp.glob('Hero_Ricardo_*.mp3')}
+    voices = {f'war3mapImported{BS}{p.name}': p.read_bytes() for p in imp.glob('*.mp3') if p.name.startswith('Hero_Ricardo_')}
+    # Effect imports are owned by this packet, and survive a hero/icon rebuild.
+    effects = {f'war3mapImported{BS}{p.name}': p.read_bytes() for p in imp.iterdir()
+               if p.suffix.lower() in ('.mdx', '.blp', '.tga')
+               and p.name not in ('wos_Ricardo.mdx', 'wos_Ricardo_Detail.blp', 'wos_Ricardo_Gear.blp')}
+    packet.files.update(effects)
+    packet.files.update(build_ricardo_effects.files())
     for folder in ('war3mapImported', 'ReplaceableTextures'):
         if (OUT/folder).exists():
             shutil.rmtree(OUT/folder)

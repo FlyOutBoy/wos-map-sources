@@ -23,7 +23,8 @@ class RowGroups(unittest.TestCase):
         vm.g.update(SHOP_CATEGORY_MAX_ITEMS=210, SHOP_CATALOGUE_COLUMNS=7, ModuloInteger=lambda a, b: a % b,
                     ShopGetPageItem=lambda p, s: page[s], ShopSetPageItem=lambda p, s, i: page.__setitem__(s, i),
                     GetItemValue=lambda i: prices[i],
-                    ids=defaultdict(int), groupOf=defaultdict(int))  # the VM has no local arrays
+                    ids=defaultdict(int), groupOf=defaultdict(int), secOf=defaultdict(int),  # the VM has no local arrays
+                    ShopSlotSec=defaultdict(int), ShopStaticLen=defaultdict(int), SHOP_SEARCH_PAGE_SIZE=35)
         vm.run('SortShopPageByPrice', (2,))
         return [page[s] for s in range(max(page) + 1)]
 
@@ -49,10 +50,11 @@ class SecondPage(unittest.TestCase):
         g['ItemsPage1_ID'] = defaultdict(int, {**{i: 1 for i in range(35)}, 35: 6})
         g['ItemsFrameCurrentPage_ID'][0] = 1
         table = {}
-        g.update(SHOP_SECTION_STRIDE=8, SHOP_SEARCH_PAGE_SIZE=35, SHOP_CATEGORY_MAX_ITEMS=210,
+        g.update(SHOP_SECTION_STRIDE=9, SHOP_SEARCH_PAGE_SIZE=35, SHOP_CATEGORY_MAX_ITEMS=210,
                  ShopSectionPage=defaultdict(int), ShopSearchActive=defaultdict(bool), SHOP_SEARCH_PAGE=99,
                  BlzGetTriggerFrame=lambda: 77, GetHandleId=lambda o: o['pid'] + 1 if isinstance(o, dict) else o,
-                 ShopFrameTable=table, SHOP_PAGE_LAST=7, ShopFastAction=lambda p, c, id: c,
+                 ShopFrameTable=table, SHOP_PAGE_LAST=8, SHOP_CHIP_CODE=410, SHOP_CHIP_MAX=6,
+                 ShopChipSel=defaultdict(int), ShopActiveOnly=defaultdict(bool), ShopFastAction=lambda p, c, id: c,
                  IsObserverSlot=lambda _: False, ShopShowItemDescription=lambda *_: None,
                  CraftItemCheck=lambda *_: None, ReloadItemPage2=lambda *_: None, ReloadItemPage=lambda *_: None,
                  ShopUpdateCatalogueNavigation=lambda *_: None)

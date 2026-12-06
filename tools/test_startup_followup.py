@@ -185,7 +185,7 @@ class Wheels(unittest.TestCase):
                         HidePanelButtons=lambda:None,UpdateEmojiHover=lambda:None,
                         BlzFrameSetVisible=lambda f,v:self.visible.update({f:v}),
                         BlzIsMouseButtonPressed=lambda *_:False,WUI_EnterWheel=enter,
-                        MOUSE_BUTTON_TYPE_RIGHT='right',OSKEY_ESCAPE='escape',
+                        MOUSE_BUTTON_TYPE_RIGHT='right',OSKEY_ESCAPE='escape',OSKEY_1='1',OSKEY_2='2',OSKEY_3='3',OSKEY_4='4',OSKEY_5='5',
                         BlzGetTriggerPlayerIsKeyDown=lambda:self.down,BlzGetTriggerPlayerKey=lambda:'K',
                         BlzGetTriggerPlayerMetaKey=lambda:0,WUI_HOTKEY_EMOTE=1,
                         WUI_GetHotkey=lambda *_:'K',BlzSendSyncData=lambda *a:self.sent.append(a))

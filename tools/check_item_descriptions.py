@@ -21,6 +21,8 @@ SOURCE_PATHS = ('Items/Items.j', 'Items/ItemsAnime.j', 'Items/ItemsElements.j', 
 # The only inherited (not explicitly overridden) stat among the item's stat
 # abilities: Warcraft's Item Mana Bonus (200), used by Fairy Tail Emblem/A0D2.
 NATIVE_STAT_DEFAULTS = {'AI2m': {'Iman': 200}}
+# Item resistances are straight percentages (GetItemPhysResPoints / item magic pool, 22.11).
+PERCENT_STATS = ('physical and magic damage reduction', 'attack speed', 'physical resistance', 'magic resistance')
 
 
 def clean(text):
@@ -85,10 +87,10 @@ class Audit:
             if self.base_ids.get(ability) == 'AIsx':
                 totals['attack speed'] += round(self.abilities[ability].get(('Isx1', 1), 0.15) * 100, 2)
         totals.update(self.extra[identity])
-        for id_, rating in (('I00K', 10), ('I00L', 20), ('I020', 20)):
+        for id_ in ('I00K', 'I00L', 'I020'):
             if identity == id_:
                 block = self.sources['Systems/Systems1.j'].split("if HasCachedItem(td, '"+id_+"') > 0 then", 1)[1]
-                totals['magic resistance'] = float(re.search(r'itemMagRes = itemMagRes \+ ([\d.]+)', block)[1])
+                totals['magic resistance'] = self.value(re.search(r'itemMagRes = itemMagRes \+ ([\w.]+)', block)[1])
         if identity == 'I013':
             totals['physical and magic damage reduction'] = self.value('BlackClover_BaseResist')
         # Preserve the established header's allstats/individual-stat presentation.
@@ -115,11 +117,11 @@ class Audit:
             used.add(stat)
             value = totals.get(stat, 0)
             if value:
-                percent = '%' if stat in ('physical and magic damage reduction', 'attack speed') else ''
+                percent = '%' if stat in PERCENT_STATS else ''
                 lines.append('+'+number(value)+percent+' '+stat)
         for stat, value in totals.items():
             if value and stat not in used:
-                percent = '%' if stat in ('physical and magic damage reduction', 'attack speed') else ''
+                percent = '%' if stat in PERCENT_STATS else ''
                 lines.append('+'+number(value)+percent+' '+stat)
         return lines
 
@@ -129,7 +131,7 @@ class Audit:
             f"Active: Creates a field within {v('Chogurt_Aoe')} range that restores "
             f"{v('Chogurt_MpRestoreStatic')} + {v('Chogurt_MpRestore')}% of max MP per second to allies"
             + (" (as HP instead when their mana is full)" if evolved else "")
-            + f", grants +{n('A0G2', 'Inf2', 2 if evolved else 1)} physical resistance and "
+            + f", grants +{n('A0G2', 'Inf2', 2 if evolved else 1)}% physical resistance and "
             + v('ChogurtEvolved_DmgReduct' if evolved else 'Chogurt_DmgReduct')
             + "% magic damage reduction, grants 20% movement speed and removes the Slow debuff.\n"
             + f"Field duration: {v('Chogurt_Duration')} sec.\n"
@@ -137,11 +139,11 @@ class Audit:
             + f"Cooldown: {n('A06R','acdn')} sec.")
         bodies = {
             'I00W': f"Passive: Dealing {v('Kurikara_MinDmg')} or more magic damage sets the enemy on fire, dealing {v('Kurikara_MaxManaDmg')}% of your max mana as magic damage every second. New hits refresh the burn without stacking it.\nDuration: {v('Kurikara_Duration')} sec.",
-            'I00B': 'Passive: Reduces incoming physical damage by 11% and grants 11 magic resistance. Each hit also restores HP equal to 10% of the incoming damage over 5 sec.',
+            'I00B': f"Passive: Reduces incoming physical damage by {v('Oken_PhysReduce')}% and grants +{v('Oken_MagRes')}% magic resistance. Each hit also restores HP equal to {v('Oken_HealPercent')}% of the incoming damage over 5 sec.",
             'I011': f"Passive |cffff0000(Intelligence heroes only)|r: Reduces ability cooldowns by {v('OkarunEggReduceCD')}% after use.",
             'I012': f"Passive: Casting an ability with a cooldown of at least 3 sec while at 95% mana or less restores {v('FairyTailEmblem_ManaRestoreStatic')} + {v('FairyTailEmblem_ManaRestorePercent')}% of max MP and {v('FairyTailEmblem_HpRestoreStatic')} HP.\nCooldown: {v('FairyTailEmblem_CD')} sec.",
             'I05A': f"Passive: +{v('FairyTailEvolved_ManaAmp')}% mana regeneration and mana restoration.\nCasting an ability with a cooldown of at least 3 sec while at 95% mana or less restores {v('FairyTailEmblem_ManaRestoreStatic')} + {v('FairyTailEmblem_ManaRestorePercent')}% of max MP and {v('FairyTailEmblem_HpRestoreStatic')} + {v('FairyTailEvolved_HpRestorePercent')}% of max HP.\nFairy Tail heroes (Natsu, Erza, Laxus): +{v('FairyTailEvolved_HeroHealAmp')}% HP restoration.\nCooldown: {v('FairyTailEmblem_CD')} sec.",
-            'I013': f"Passive: Taking magic or physical ability damage grants a stack. Each stack grants +{n('A07D','Inf2')} physical resistance and +4 magic resistance and {v('BlackClover_StackReduce')}% damage reduction.\nMax stacks: 6.\nDuration: {n('A07D','ahdu')} sec.",
+            'I013': f"Passive: Every {v('BlackClover_StackDamage')} magic or physical ability damage taken grants a stack. Each stack reduces physical and magic damage taken by {v('BlackClover_StackReduce')}%.\nMax stacks: {v('BlackClover_MaxStacks')}.\nDuration: {n('A07D','ahdu')} sec.",
             'I017': chogurt(False), 'I03U': chogurt(True),
             'I019': f"Passive: Dealing at least {v('Earth_Power_MinDmg')} physical damage summons an earth hand that strikes after a short delay, dealing {v('Earth_Power_DamageBase')}x main stat physical damage.\nCooldown: {v('Earth_Power_CD')} sec per target.",
             'I01K': f"Passive: Each decoration you destroy restores {v('FrozenHeart_hp')} HP and {v('FrozenHeart_mp')} MP. After {v('FrozenHeart_stack')} uses, restoration goes on cooldown. Does not stack with Hungry Sin.\nEnemies within {n('A07M','aare')} range are slowed by 25%. Your ability casts deal 50 damage to decorations within 650 range.\nAura: You and allies within {n('A10F','aare')} range receive {v('FrozenHeart_ManaAmp')}% more mana regeneration and mana restoration, and slows on them are {v('FrozenHeart_SlowResist')}% weaker (45% becomes 30%; a 15% slow is ignored). Slow duration is unchanged. Slow auras are not weakened.\nCooldown: {v('FrozenHeart_cd')} sec.",
@@ -187,6 +189,8 @@ class Audit:
         old_lines = original.splitlines()
         body = '\n'.join(line for line in old_lines if not line.startswith('+'))
         body = self.bodies.get(identity, body)
+        if identity == 'I013':
+            body += ''.join('\n' + line for line in old_lines if line.startswith('|cffff8c00Defensive set:'))
         if identity == 'I00E':
             body = re.sub(r'Duration: [\d.]+ sec', f"Duration: {self.n('A00D','ahdu',5)} sec", body)
         if identity == 'I00U':

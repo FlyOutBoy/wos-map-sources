@@ -80,7 +80,7 @@ class EscapeAndGuide(unittest.TestCase):
     def test_save_tooltip_opens_down_and_every_requested_close_explains_escape(self):
         s=source('WOS_Start/WOSUI.j').split('function WUI_TooltipBelowSized takes')[1].split('endfunction')[0]
         self.assertIn('FRAMEPOINT_TOPRIGHT, owner, FRAMEPOINT_BOTTOMRIGHT, 0.00, -offset',s)
-        self.assertIn('WUI_TooltipBelowSized(ss_SaveButton,',source('WOS_Start/SaveLoad.j'))
+        self.assertIn('WUI_Tooltip(ss_SaveButton,',source('WOS_Start/SaveLoad.j'))
         for file in ['SaveLoad.j','WoS_Shop_Init.j','MusicPlayer.j','Scoreboard.j']:
             self.assertIn('Hotkey: ESC',source('WOS_Start/'+file))
 
@@ -191,10 +191,11 @@ class TimersAndRounds(unittest.TestCase):
         self.assertEqual(2,vm.g['WUI_InfoRoundSnapshot'])
         vm.g['WUI_InfoPage']=4
         vm.run('WUI_GameInfoRoundStart');self.assertEqual([2,3],calls)
+        # 05.12: paginated views -> any open page refreshes once per round.
         vm.g.update(WUI_InfoPage=2,CurrentRound=4);vm.run('WUI_GameInfoRoundStart')
-        self.assertEqual([2,3],calls)
+        self.assertEqual([2,3,4],calls)
         vm.g.update(WUI_InfoOpen=False,CurrentRound=5);vm.run('WUI_GameInfoRoundStart')
-        self.assertEqual([2,3],calls);self.assertEqual(5,vm.g['WUI_InfoRoundSnapshot'])
+        self.assertEqual([2,3,4],calls);self.assertEqual(5,vm.g['WUI_InfoRoundSnapshot'])
         s=source('WOS_Start/WoS_Pick_Init.j')
         self.assertEqual(1,s.count('call WUI_GameInfoRoundStart()'))
         self.assertIn('set CondArena = 1\n                call WUI_GameInfoRoundStart()',s)

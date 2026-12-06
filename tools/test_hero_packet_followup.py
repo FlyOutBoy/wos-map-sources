@@ -34,6 +34,7 @@ class HeroPacket(unittest.TestCase):
                     GetEnteringUnit=lambda:ally,GetPlayerId=lambda p:p,IsGamePlayerSlot=lambda i:0<=i<10,
                     PlayersMsg=lambda *_:None,GetPlayerVisualColorString=lambda *_:'',
                     TestUnit_FastStartReady=lambda:vm.run('TestUnit_FastStartReady'))
+        __import__('test_dummy_fixture').install(vm.g)
         self.assertTrue(vm.run('TestUnit_FastStartReady'))
         ally.x=30.;self.assertFalse(vm.run('TestUnit_FastStartReady'))
         vm.run('Trig_EnterRegion_ActionsGO');self.assertEqual(0,vm.g['inststart'])
@@ -139,6 +140,8 @@ class HeroPacket(unittest.TestCase):
                     ALLIANCE_SHARED_CONTROL='control',ALLIANCE_SHARED_ADVANCED_CONTROL='advanced',
                     ALLIANCE_PASSIVE='ally',ALLIANCE_SHARED_VISION='sight',
                     SetPlayerAlliance=lambda a,b,k,v:relations.__setitem__((a,b,k),v))
+        __import__('test_dummy_fixture').install(vm.g)
+        vm.g['Hero']=defaultdict(lambda:None)
         for owner,allied in ((6,False),(1,True)):
             vm.run('TestUnit_ConfigureControl',(0,owner,allied))
             self.assertTrue(relations[owner,0,'sight']);self.assertTrue(relations[0,owner,'sight'])

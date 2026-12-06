@@ -1,4 +1,4 @@
-library PatriotSpells initializer InitPatriotSpells uses GearSystems
+library PatriotSpells initializer InitPatriotSpells uses GearSystems, optional WOSKillFeed
     globals
         // Hashed once at map load (was StringHash(...) on every call).
         private integer SH_CAST_R = StringHash("cast r")
@@ -924,7 +924,11 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems
                     if c != null and GetUnitTypeId(c) != 0 then
                         // An early death already owns its kill message and credit.
                         if not IsUnitType(c, UNIT_TYPE_DEAD) and GetWidgetLife(c) > 0.405 then
-                            call PlayersMsg(GetPlayerVisualColorString(Player(id)) + GetPlayerName(Player(id)) + "|r killed " + GetPlayerVisualColorString(Player(id2)) + GetPlayerName(Player(id2)) + "|r", 2)
+                            // 04.12: лента убийств (KillFeed.j) вместо строки в чате; td = убийца, c = Патриот.
+                            // call PlayersMsg(GetPlayerVisualColorString(Player(id)) + GetPlayerName(Player(id)) + "|r killed " + GetPlayerVisualColorString(Player(id2)) + GetPlayerName(Player(id2)) + "|r", 2)
+                            static if LIBRARY_WOSKillFeed then
+                                call KillFeed_Add(td, c)
+                            endif
                             call KillUnit(c)
                         endif
                             call WUI_HeroProgress(c, PatriotE_ID, "Perseverance Stance", 0.00, 0.00, true)

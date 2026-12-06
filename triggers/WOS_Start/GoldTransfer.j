@@ -7,10 +7,7 @@ library WOSGoldTransfer initializer GT_Init requires heroicon, AAINIT, WOSUI, WO
 // Balance: per round a player may SEND at most GT_Limit(round) in total and an ally may RECEIVE at
 // most the same amount. Loans are repaid from the next round reward.
 globals
-    // Rounds 1-10: round x (100 + 5 x round). From round 11: +250 each round.
-    private constant integer GT_EARLY_STEP = 100
-    private constant integer GT_EARLY_STEP_GROWTH = 5
-    private constant integer GT_EARLY_ROUNDS = 10
+    // Rounds 1-3: 200 / 350 / 550. From round 4: 250 x (round - 1) = 750, 1000 ... 2250 at round 10, +250 each round.
     private constant integer GT_LATE_STEP = 250
     private constant integer GT_ROWS = 5
     private constant string GT_COIN = "ReplaceableTextures\\WOSGold\\coin-256.blp"
@@ -33,6 +30,9 @@ globals
     private framehandle GT_Empty
     private framehandle GT_Close
     private framehandle GT_AmountText
+    // 03.12: amount strip (type the gold first, then click allies) + its hint.
+    private framehandle GT_Edit
+    private framehandle GT_EditHint
     private framehandle GT_Cancel
     private framehandle GT_Add50
     private framehandle GT_Add100
@@ -54,8 +54,14 @@ globals
 endglobals
 
 function GT_Limit takes integer round returns integer
-    local integer earlyRound = IMaxBJ(1, IMinBJ(round, GT_EARLY_ROUNDS))
-    return earlyRound * (GT_EARLY_STEP + GT_EARLY_STEP_GROWTH * earlyRound) + GT_LATE_STEP * IMaxBJ(0, round - GT_EARLY_ROUNDS)
+    if round <= 1 then
+        return 200
+    elseif round == 2 then
+        return 350
+    elseif round == 3 then
+        return 550
+    endif
+    return GT_LATE_STEP * (round - 1)
 endfunction
 
 private function GT_Human takes integer pid returns boolean
@@ -110,9 +116,9 @@ private function GT_Transfer takes integer sender, integer recipient, integer am
     call SetPlayerState(Player(sender), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(sender), PLAYER_STATE_RESOURCE_GOLD) - amount)
     call SetPlayerState(Player(recipient), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(recipient), PLAYER_STATE_RESOURCE_GOLD) + amount)
     if GetLocalPlayer() == Player(sender) then
-        call WUI_Feed("|cffffcc00-" + I2S(amount) + " gold|r -> " + GetPlayerName(Player(recipient)), 6.00)
+        call WUI_Feed("|cfff4f8fc-" + I2S(amount) + " gold|r -> " + GetPlayerName(Player(recipient)), 6.00)
     elseif GetLocalPlayer() == Player(recipient) then
-        call WUI_Feed("|cffffcc00+" + I2S(amount) + " gold|r from " + GetPlayerName(Player(sender)), 6.00)
+        call WUI_Feed("|cfff4f8fc+" + I2S(amount) + " gold|r from " + GetPlayerName(Player(sender)), 6.00)
     endif
 endfunction
 
@@ -192,6 +198,43 @@ private function GT_PickedCount takes integer pid returns integer
     return picked
 endfunction
 
+// Own gold that may leave right now (send limit and gold), no ally needed.
+private function GT_OwnMax takes integer pid returns integer
+    if END1 != 0 then
+        return 0
+    endif
+    return IMaxBJ(0, IMinBJ(GT_SendLeft(pid), GetPlayerState(Player(pid), PLAYER_STATE_RESOURCE_GOLD)))
+endfunction
+
+// Upper bound of the per-ally amount: per-ally maximum once allies are picked.
+private function GT_Cap takes integer pid returns integer
+    if GT_PickedCount(pid) > 0 then
+        return GT_PerAllyMax(pid)
+    endif
+    return GT_OwnMax(pid)
+endfunction
+
+// What SEND would really give each picked ally (typed amount, clamped).
+private function GT_Effective takes integer pid returns integer
+    return IMaxBJ(0, IMinBJ(GT_Amount, GT_Cap(pid)))
+endfunction
+
+private function GT_ParseAmount takes string value returns integer
+    if StringLength(value) > 6 and S2I(SubString(value, 0, 6)) > 0 then
+        return 999999
+    endif
+    return IMaxBJ(0, S2I(value))
+endfunction
+
+// Local: write the amount into the strip (the change event comes back as the same value).
+private function GT_SetEdit takes integer amount returns nothing
+    if amount > 0 then
+        call WUI_ThemeText(GT_Edit, I2S(amount))
+    else
+        call WUI_ThemeText(GT_Edit, "")
+    endif
+endfunction
+
 // Local presentation only: reads the synced limits, never changes them.
 private function GT_Render takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
@@ -200,6 +243,8 @@ private function GT_Render takes nothing returns nothing
     local integer rows = 0
     local integer perMax
     local integer picked
+    local integer effective
+    local integer ownMax
     local boolean canSend
     local integer ally
     if GT_ButtonState != GT_State(show) then
@@ -207,11 +252,16 @@ private function GT_Render takes nothing returns nothing
         call BlzFrameSetVisible(GT_Button, show)
     endif
     if not show then
+        if GT_View then
+            call BlzFrameSetFocus(GT_Edit, false)
+        endif
         set GT_View = false
     endif
     if GT_PanelState != GT_State(GT_View) then
         set GT_PanelState = GT_State(GT_View)
         call BlzFrameSetVisible(GT_Panel, GT_View)
+        // 03.12: opening puts the cursor straight into the amount strip.
+        call BlzFrameSetFocus(GT_Edit, GT_View)
     endif
     if not GT_View then
         return
@@ -232,9 +282,9 @@ private function GT_Render takes nothing returns nothing
         if i < rows then
             set ally = GT_RowAlly[i]
             call BlzFrameSetVisible(GT_Row[i], true)
-            call BlzFrameSetTexture(GT_RowIcon[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[ally])), 0, true)
+            call WUI_ThemeTexture(GT_RowIcon[i], BlzGetAbilityIcon(GetUnitTypeId(Hero[ally])), 0, true)
             call WUI_SetText(GT_RowText[i], GetPlayerName(Player(ally)))
-            call WUI_SetText(GT_RowMax[i], "|cffffcc00Can receive " + I2S(GT_RecvLeft(ally)) + "|r|nDebt " + I2S(GT_DebtTotal(ally)))
+            call WUI_SetText(GT_RowMax[i], "|cfff4f8fcCan receive " + I2S(GT_RecvLeft(ally)) + "|r|nDebt " + I2S(GT_DebtTotal(ally)))
             call BlzFrameSetVisible(GT_RowSel[i], GT_Picked[ally])
         else
             set GT_RowAlly[i] = -1
@@ -245,23 +295,29 @@ private function GT_Render takes nothing returns nothing
     call BlzFrameSetVisible(GT_Empty, rows == 0)
     set picked = GT_PickedCount(pid)
     set perMax = GT_PerAllyMax(pid)
-    if GT_Amount > perMax then
-        set GT_Amount = perMax
-    endif
-    call WUI_SetText(GT_Body, "Round " + I2S(CurrentRound) + " limit: |cffffcc00" + I2S(GT_Limit(CurrentRound)) + "|r gold sent and received per player.|nRepaid next round. Your debt: |cffffcc00" + I2S(GT_DebtTotal(pid)) + "|r")
-    if picked == 0 then
-        call WUI_SetText(GT_Info, "You can send |cffffcc00" + I2S(GT_SendLeft(pid)) + "|r   |cffaaa9a3choose an ally|r")
+    set ownMax = GT_OwnMax(pid)
+    // 03.12: the typed amount is kept as typed; SEND uses it clamped to the cap.
+    set effective = GT_Effective(pid)
+    call WUI_SetText(GT_Body, "Round " + I2S(CurrentRound) + " limit: |cfff4f8fc" + I2S(GT_Limit(CurrentRound)) + "|r gold sent and received per player.|nRepaid next round. Your debt: |cfff4f8fc" + I2S(GT_DebtTotal(pid)) + "|r")
+    if picked > 0 and perMax < ownMax then
+        call WUI_SetText(GT_Info, "You can send |cfff4f8fc" + I2S(ownMax) + "|r   each |cfff4f8fc" + I2S(perMax) + "|r")
     else
-        call WUI_SetText(GT_Info, "You can send |cffffcc00" + I2S(GT_SendLeft(pid)) + "|r   max now |cffffcc00" + I2S(perMax) + "|r x " + I2S(picked) + "   total |cffffcc00" + I2S(GT_Amount * picked) + "|r")
+        call WUI_SetText(GT_Info, "You can send |cfff4f8fc" + I2S(ownMax) + "|r")
     endif
-    if GT_Amount > 0 then
-        call WUI_SetText(GT_AmountText, "|cffffcc00" + I2S(GT_Amount) + "|r")
+    call BlzFrameSetVisible(GT_EditHint, BlzFrameGetText(GT_Edit) == "")
+    // Bottom-left: what SEND gives right now.
+    if GT_Amount <= 0 then
+        call WUI_SetText(GT_AmountText, "|cff8a87800|r")
+    elseif picked == 0 then
+        call WUI_SetText(GT_AmountText, "|cfff4f8fc" + I2S(effective) + "|r |cffaaa9a3pick ally|r")
+    elseif picked == 1 then
+        call WUI_SetText(GT_AmountText, "Send |cfff4f8fc" + I2S(effective) + "|r")
     else
-        call WUI_SetText(GT_AmountText, "|cff8a8780" + "0|r")
+        call WUI_SetText(GT_AmountText, "|cfff4f8fc" + I2S(effective) + "|r x" + I2S(picked) + " = |cfff4f8fc" + I2S(effective * picked) + "|r")
     endif
-    call BlzFrameSetEnable(GT_Add50, perMax > GT_Amount)
-    call BlzFrameSetEnable(GT_Add100, perMax > GT_Amount)
-    call BlzFrameSetEnable(GT_Add500, perMax > GT_Amount)
+    call BlzFrameSetEnable(GT_Add50, GT_Cap(pid) > effective)
+    call BlzFrameSetEnable(GT_Add100, GT_Cap(pid) > effective)
+    call BlzFrameSetEnable(GT_Add500, GT_Cap(pid) > effective)
     call BlzFrameSetEnable(GT_Cancel, GT_Amount > 0)
     if GT_Amount > 0 then
         call WUI_SetButtonFill(GT_Cancel, WUI_FILL_NORMAL)
@@ -270,33 +326,71 @@ private function GT_Render takes nothing returns nothing
         call WUI_SetButtonFill(GT_Cancel, GT_SEND_OFF)
         call WUI_SetButtonText(GT_Cancel, "|cff9a9a9aCANCEL|r")
     endif
-    set canSend = picked > 0 and GT_Amount > 0 and GT_Amount <= perMax
+    set canSend = picked > 0 and effective > 0
     call BlzFrameSetEnable(GT_Send, canSend)
     if canSend then
-        call BlzFrameSetTexture(GT_SendFill, GT_SEND_ON, 0, true)
+        call WUI_ThemeTexture(GT_SendFill, GT_SEND_ON, 0, true)
         call WUI_SetText(GT_SendText, "|cffffffffSEND|r")
     else
-        call BlzFrameSetTexture(GT_SendFill, GT_SEND_OFF, 0, true)
+        call WUI_ThemeTexture(GT_SendFill, GT_SEND_OFF, 0, true)
         call WUI_SetText(GT_SendText, "|cff9a9a9aSEND|r")
     endif
 endfunction
 
 private function GT_Add takes integer amount returns nothing
-    // Asking for more than allowed sets the maximum available amount.
-    set GT_Amount = IMinBJ(GT_PerAllyMax(GetPlayerId(GetLocalPlayer())), GT_Amount + amount)
+    // Works before any ally is picked (03.12); more than allowed = the cap.
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    set GT_Amount = IMinBJ(GT_Cap(pid), GT_Effective(pid) + amount)
+    call GT_SetEdit(GT_Amount)
+endfunction
+
+// Local: keyboard focus of the amount strip (kept out of the click handler,
+// which only releases the clicked button's focus).
+private function GT_FocusEdit takes boolean on returns nothing
+    call BlzFrameSetFocus(GT_Edit, on)
+endfunction
+
+// Local: one synced packet with the clamped amount for every picked ally.
+private function GT_DoSend takes integer pid returns nothing
+    local integer i = 0
+    local integer amount = GT_Effective(pid)
+    local string packet
+    if amount > 0 and GT_PickedCount(pid) > 0 then
+        set packet = I2S(amount)
+        loop
+            exitwhen i >= 10
+            if GT_Picked[i] and GT_Allies(pid, i) then
+                set packet = packet + "|" + I2S(i)
+            endif
+            set i = i + 1
+        endloop
+        call BlzSendSyncData("WOSGOLD", packet)
+        set GT_Amount = 0
+        call GT_SetEdit(0)
+    endif
 endfunction
 
 private function GT_Click takes nothing returns nothing
     local framehandle f = BlzGetTriggerFrame()
     local integer pid = GetPlayerId(GetTriggerPlayer())
     local integer i = 0
-    local string packet
     if GetLocalPlayer() == GetTriggerPlayer() then
         if f == GT_Button then
             set GT_View = not GT_View
             set GT_Amount = 0
+            call GT_SetEdit(0)
+            if not GT_View then
+                call GT_FocusEdit(false)
+            endif
+        elseif f == GT_Edit then
+            if BlzGetTriggerFrameEvent() == FRAMEEVENT_EDITBOX_ENTER then
+                call GT_DoSend(pid)
+            else
+                set GT_Amount = GT_ParseAmount(BlzGetTriggerFrameText())
+            endif
         elseif f == GT_Close then
             set GT_View = false
+            call GT_FocusEdit(false)
         elseif f == GT_Add50 then
             call GT_Add(50)
         elseif f == GT_Add100 then
@@ -305,19 +399,9 @@ private function GT_Click takes nothing returns nothing
             call GT_Add(500)
         elseif f == GT_Cancel then
             set GT_Amount = 0
+            call GT_SetEdit(0)
         elseif f == GT_Send then
-            if GT_Amount > 0 and GT_Amount <= GT_PerAllyMax(pid) then
-                set packet = I2S(GT_Amount)
-                loop
-                    exitwhen i >= 10
-                    if GT_Picked[i] and GT_Allies(pid, i) then
-                        set packet = packet + "|" + I2S(i)
-                    endif
-                    set i = i + 1
-                endloop
-                call BlzSendSyncData("WOSGOLD", packet)
-            endif
-            set GT_Amount = 0
+            call GT_DoSend(pid)
         else
             loop
                 exitwhen i >= GT_ROWS
@@ -348,13 +432,16 @@ private function GT_Escape takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() and GT_View then
         set GT_View = false
         set GT_PanelState = 1
+        call BlzFrameSetFocus(GT_Edit, false)
         call BlzFrameSetVisible(GT_Panel, false)
     endif
 endfunction
 
+// 03.12: presets a bit smaller (0.019 high, was 0.022).
 private function GT_AmountButton takes string caption, real x, real width, trigger click returns framehandle
-    local framehandle b = WUI_TextButton("WOSGoldAdd", GT_Panel, caption, width, 0.022)
-    call WUI_Pin(b, GT_Panel, x, -0.091, width, 0.022)
+    local framehandle b = WUI_TextButton("WOSGoldAdd", GT_Panel, caption, width, 0.019)
+    call WUI_Pin(b, GT_Panel, x, -0.092, width, 0.019)
+    call WUI_SetButtonTextScale(b, 0.78)
     call BlzTriggerRegisterFrameEvent(click, b, FRAMEEVENT_CONTROL_CLICK)
     return b
 endfunction
@@ -372,10 +459,11 @@ private function GT_Build takes nothing returns nothing
     call WUI_Place(GT_Button, WOS_REPICK_X - 0.078, WOS_SWAP_Y, 0.026, 0.026)
     set part = BlzCreateFrameByType("BACKDROP", "WOSGoldIcon", GT_Button, "", 0)
     call WUI_Pin(part, GT_Button, 0.00, 0.00, 0.019, 0.019)
-    call BlzFrameSetTexture(part, GT_COIN, 0, true)
+    call WUI_ThemeTexture(part, GT_COIN, 0, true)
     call BlzFrameSetEnable(part, false)
-    call WUI_Tooltip(GT_Button, "Send gold|nLoans to allies are repaid from the next round reward. Select one or more allies.")
+    call WUI_Tooltip(GT_Button, "Send gold|nType an amount (or +50 / +100 / +500), click one or more allies, SEND.|nLoans to allies are repaid from the next round reward.")
     call BlzTriggerRegisterFrameEvent(click, GT_Button, FRAMEEVENT_CONTROL_CLICK)
+    set part = WUI_IconCaption(GT_Button, "Share")
     call BlzFrameSetVisible(GT_Button, false)
     // Window (same chassis as Vote kick).
     set GT_Panel = WUI_Window("WOSGoldSend", root, 0, 0)
@@ -384,7 +472,7 @@ private function GT_Build takes nothing returns nothing
     set GT_Title = BlzCreateFrameByType("TEXT", "WOSGoldTitle", GT_Panel, "", 0)
     call WUI_Pin(GT_Title, GT_Panel, 0.00, 0.096, 0.222, 0.018)
     call BlzFrameSetTextAlignment(GT_Title, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(GT_Title, "|cffffd36bSEND GOLD|r")
+    call WUI_ThemeText(GT_Title, "|cffffd36bSEND GOLD|r")
     call BlzFrameSetEnable(GT_Title, false)
     set GT_Close = WUI_TextButton("WOSGoldClose", GT_Panel, "X", 0.018, 0.018)
     call WUI_Pin(GT_Close, GT_Panel, 0.133, 0.096, 0.018, 0.018)
@@ -396,7 +484,7 @@ private function GT_Build takes nothing returns nothing
     call BlzFrameSetEnable(GT_Body, false)
     set GT_Empty = BlzCreateFrameByType("TEXT", "WOSGoldEmpty", GT_Panel, "", 0)
     call WUI_Pin(GT_Empty, GT_Panel, 0.00, -0.007, 0.228, 0.022)
-    call BlzFrameSetText(GT_Empty, "|cffaaa9a3No active allies.|r")
+    call WUI_ThemeText(GT_Empty, "|cffaaa9a3No active allies.|r")
     call BlzFrameSetTextAlignment(GT_Empty, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(GT_Empty, 0.75)
     call BlzFrameSetEnable(GT_Empty, false)
@@ -408,7 +496,7 @@ private function GT_Build takes nothing returns nothing
         // Gold highlight of a chosen ally: under the icon and texts, over the button art.
         set GT_RowSel[i] = BlzCreateFrameByType("BACKDROP", "WOSGoldAllyPicked", GT_Row[i], "", 0)
         call BlzFrameSetAllPoints(GT_RowSel[i], GT_Row[i])
-        call BlzFrameSetTexture(GT_RowSel[i], GT_ROW_SELECTED, 0, true)
+        call WUI_ThemeTexture(GT_RowSel[i], GT_ROW_SELECTED, 0, true)
         call BlzFrameSetEnable(GT_RowSel[i], false)
         call BlzFrameSetVisible(GT_RowSel[i], false)
         set GT_RowIcon[i] = BlzCreateFrameByType("BACKDROP", "WOSGoldAllyIcon", GT_Row[i], "", 0)
@@ -428,33 +516,53 @@ private function GT_Build takes nothing returns nothing
         call BlzFrameSetVisible(GT_Row[i], false)
         set i = i + 1
     endloop
+    // 03.12: amount strip first (type, then click allies; Enter = SEND), limits to its right.
+    set GT_Edit = null
+    if WUI_HasFrameDefinitions() then
+        set GT_Edit = WUI_ThemeCreate("WOSEditBox", GT_Panel, 0, 0)
+    endif
+    if GT_Edit == null then
+        set GT_Edit = WUI_ThemeCreate("LMPLinkEditTemplate", GT_Panel, 0, 0)
+    endif
+    call WUI_Pin(GT_Edit, GT_Panel, -0.072, -0.066, 0.140, 0.021)
+    call WUI_MinimalEdge(GT_Edit)
+    call WUI_ThemeText(GT_Edit, "")
+    call BlzTriggerRegisterFrameEvent(click, GT_Edit, FRAMEEVENT_EDITBOX_TEXT_CHANGED)
+    call BlzTriggerRegisterFrameEvent(click, GT_Edit, FRAMEEVENT_EDITBOX_ENTER)
+    set GT_EditHint = BlzCreateFrameByType("TEXT", "WOSGoldEditHint", GT_Panel, "", 0)
+    call WUI_Pin(GT_EditHint, GT_Panel, -0.068, -0.066, 0.128, 0.018)
+    call BlzFrameSetTextAlignment(GT_EditHint, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
+    call BlzFrameSetFont(GT_EditHint, "Fonts\\FRIZQT__.TTF", 0.0085, 0)
+    call WUI_ThemeText(GT_EditHint, "|cff8a8780Type amount, pick allies|r")
+    call BlzFrameSetEnable(GT_EditHint, false)
     set GT_Info = BlzCreateFrameByType("TEXT", "WOSGoldInfo", GT_Panel, "", 0)
-    call WUI_Pin(GT_Info, GT_Panel, 0.00, -0.064, 0.270, 0.016)
-    call BlzFrameSetScale(GT_Info, 0.75)
+    call WUI_Pin(GT_Info, GT_Panel, 0.072, -0.066, 0.130, 0.018)
     call BlzFrameSetTextAlignment(GT_Info, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+    call BlzFrameSetFont(GT_Info, "Fonts\\FRIZQT__.TTF", 0.0085, 0)
     call BlzFrameSetEnable(GT_Info, false)
-    // Amount row: [amount] [CANCEL] [+50] [+100] [+500] [SEND]
+    // Bottom row: [what SEND gives] [CANCEL] [+50] [+100] [+500] [SEND]
     set GT_AmountText = BlzCreateFrameByType("TEXT", "WOSGoldAmount", GT_Panel, "", 0)
-    call WUI_Pin(GT_AmountText, GT_Panel, -0.117, -0.091, 0.040, 0.020)
-    call BlzFrameSetTextAlignment(GT_AmountText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+    call WUI_Pin(GT_AmountText, GT_Panel, -0.106, -0.092, 0.072, 0.020)
+    call BlzFrameSetTextAlignment(GT_AmountText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
+    call BlzFrameSetFont(GT_AmountText, "Fonts\\FRIZQT__.TTF", 0.0085, 0)
     call BlzFrameSetEnable(GT_AmountText, false)
-    set GT_Cancel = GT_AmountButton("CANCEL", -0.068, 0.054, click)
-    call WUI_SetButtonTextScale(GT_Cancel, 0.75)
+    set GT_Cancel = GT_AmountButton("CANCEL", -0.046, 0.040, click)
+    call WUI_SetButtonTextScale(GT_Cancel, 0.62)
     call WUI_Tooltip(GT_Cancel, "Clear the amount before sending.")
-    set GT_Add50 = GT_AmountButton("+50", -0.022, 0.032, click)
-    set GT_Add100 = GT_AmountButton("+100", 0.016, 0.036, click)
-    set GT_Add500 = GT_AmountButton("+500", 0.056, 0.036, click)
+    set GT_Add50 = GT_AmountButton("+50", -0.009, 0.030, click)
+    set GT_Add100 = GT_AmountButton("+100", 0.026, 0.034, click)
+    set GT_Add500 = GT_AmountButton("+500", 0.063, 0.034, click)
     // SEND: green fill while allowed, grey otherwise.
     set GT_Send = BlzCreateFrameByType("BUTTON", "WOSGoldSendButton", GT_Panel, "", 0)
-    call WUI_Pin(GT_Send, GT_Panel, 0.106, -0.091, 0.056, 0.022)
+    call WUI_Pin(GT_Send, GT_Panel, 0.112, -0.092, 0.050, 0.020)
     set GT_SendFill = BlzCreateFrameByType("BACKDROP", "WOSGoldSendFill", GT_Send, "", 0)
     call BlzFrameSetAllPoints(GT_SendFill, GT_Send)
-    call BlzFrameSetTexture(GT_SendFill, GT_SEND_OFF, 0, true)
+    call WUI_ThemeTexture(GT_SendFill, GT_SEND_OFF, 0, true)
     call BlzFrameSetEnable(GT_SendFill, false)
     set GT_SendText = BlzCreateFrameByType("TEXT", "WOSGoldSendText", GT_Send, "", 0)
     call BlzFrameSetAllPoints(GT_SendText, GT_Send)
     call BlzFrameSetTextAlignment(GT_SendText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(GT_SendText, "|cff9a9a9aSEND|r")
+    call WUI_ThemeText(GT_SendText, "|cff9a9a9aSEND|r")
     call BlzFrameSetEnable(GT_SendText, false)
     set part = WUI_GoldFrame("WOSGoldSendMetal", GT_Send, 0.0032, 0.0088)
     call BlzTriggerRegisterFrameEvent(click, GT_Send, FRAMEEVENT_CONTROL_CLICK)

@@ -37,7 +37,7 @@ class HiraishinCast(unittest.TestCase):
         noop = lambda *args: None
         vm.g.update(
             Hiraishin_ID='A076', HiraishinEvolved_Abi_ID='A17A', HiraishinEvolved_ID='I07B',
-            HiraishinEvolved_Recharge=12, Hiraishin_DamageBase=100, Hiraishin_Damage=1.25,
+            HiraishinEvolved_Recharge=12, Hiraishin_AllyCooldown=10, Hiraishin_DamageBase=100, Hiraishin_Damage=1.25,
             SacredGearBooster_Proc=False, SacredGearBooster_ItemCDReduce=4,
             CD_Start=lambda c, delay, id, cd: cooldowns.append(cd),
             HiraishinEvolved_Spend=lambda c, time: recharges.append(time) or True,
@@ -53,8 +53,8 @@ class HiraishinCast(unittest.TestCase):
             enemy = vm.unit(owner=1)
             for target in (enemy, enemy, ally):
                 vm.run('Blink', (caster, target, ability))
-        self.assertEqual([7.5, 7.5], cooldowns)
-        self.assertEqual([12, 6, 6], recharges)
+        self.assertEqual([7.5, 10], cooldowns)  # marked enemy 50%, ally 10 sec
+        self.assertEqual([12, 6, 10], recharges)
 
 
 class HiraishinCharges(unittest.TestCase):
@@ -133,7 +133,7 @@ class GoldTransferDebt(unittest.TestCase):
         self.gold = defaultdict(lambda: 5000)
         self.vm.g.update(
             **{name: int(value) for name, value in re.findall(r'constant integer (GT_(?:EARLY|LATE)_\w+) = (\d+)', panel)},
-            CurrentRound=10, END1=0,
+            CurrentRound=7, END1=0,
             GT_Sent=defaultdict(int), GT_SentRound=defaultdict(int),
             GT_Recv=defaultdict(int), GT_RecvRound=defaultdict(int), GT_Debt=defaultdict(int),
             Player=lambda pid: pid, GT_Allies=lambda a, b: a != b,
@@ -143,15 +143,16 @@ class GoldTransferDebt(unittest.TestCase):
             PLAYER_STATE_RESOURCE_GOLD='gold', GetLocalPlayer=lambda: -1,
         )
 
-    def test_round_limits_ramp_to_1500_then_increase_by_250(self):
-        expected = [105, 220, 345, 480, 625, 780, 945, 1120, 1305, 1500, 1750, 2000]
+    def test_round_limits_ramp_to_2250_then_increase_by_250(self):
+        expected = [200, 350, 550, 750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750]
         self.assertEqual(expected, [self.vm.run('GT_Limit', (round_number,)) for round_number in range(1, 13)])
-        self.vm.run('GT_Transfer', (0, 2, 2000))
+        self.vm.g['CurrentRound'] = 10
+        self.vm.run('GT_Transfer', (0, 2, 3000))
         self.assertEqual(0, self.vm.run('GT_SendLeft', (0,)))
         self.assertEqual(0, self.vm.run('GT_RecvLeft', (2,)))
         self.vm.g['CurrentRound'] = 11
-        self.assertEqual(1750, self.vm.run('GT_SendLeft', (0,)))
-        self.assertEqual(1750, self.vm.run('GT_RecvLeft', (2,)))
+        self.assertEqual(2500, self.vm.run('GT_SendLeft', (0,)))
+        self.assertEqual(2500, self.vm.run('GT_RecvLeft', (2,)))
 
     def test_round_reward_reimburses_every_lender_and_clears_debt(self):
         self.vm.run('GT_Transfer', (0, 2, 1000))

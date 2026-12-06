@@ -3519,3 +3519,139 @@ Previous STABLE: backups/main-stable/20261031-133405-446. Report:
 _build/base-phase-main-result.json. SHA-256:
 b6942e239ea0165aee2db1eb577f547b84e54b3e4d26e36c1ae31d7965ea3f47.
 Native terrain/collision/cast behavior still needs in-game acceptance.
+
+## Christmas theme — MAIN asset overlay (2026-12-03)
+
+MAIN installs `assets/Christmas/files/` last so the seasonal graphics also
+survive subsequent builds. The overlay keeps the existing FDF and frame geometry.
+It includes UV-masked snow on decor, terrain and cliff atlases, area minimaps,
+snow-dusted surfaces, and frosted metal rails with fir and bell corner art.
+`assets/Christmas/decor-placements.csv` identifies all 789 placements by
+rawcode, coordinates, model and treatment. Zero-scale blockers and the pick,
+movement and loading markers retain their original visual treatment.
+
+MAIN builds and packs without launching. The published STABLE and separate
+`Maps/WoS/Christmas/WOS2_Christmas.w3x` copy both contain all 187 seasonal
+payloads. Archive readback verified 23 unchanged native members, including
+DOO, W3E and WPM. MAIN parity passed for 6317 functions and the UI dispatch
+audit reported zero errors. The pre-existing ally-color test still expects
+TGA while the baseline script already references BLP. In-game visual
+acceptance is pending.
+
+The complete pre-theme folder map, STABLE and project files changed by the
+build are in `backups/manual/2026-12-03_232241/`. To roll back the theme,
+restore the saved map assets and disable the seasonal overlay before rebuilding.
+
+## First snow revision — MAIN and separate Christmas copy (2026-12-03)
+
+The in-game screenshots for the Christmas pass showed uniform bleaching and
+unreplaced grass cliff ledges. Version 2 restores nine terrain atlases from
+the pre-theme snapshot, including asphalt. Only the two grass atlases get
+light frost. The SD Cliff0 and Cliff1 replaceable paths now carry the same
+cool, lightly frosted atlases as the terrain-art entries. The minimap keeps
+the original terrain palette. Foliage retains its green and seasonal colors,
+with dusting on about 30–33% of each of the eleven foliage islands.
+
+Starts registers 62 nonblocking model decals once. Two flat meshes share a
+transparent snow sprite and vary opacity in engine animation. W3E, DOO and WPM
+are byte-identical to the previous map. The decor and decal placement lists
+are in `assets/Christmas/`.
+
+The bottom HUD, its utility panel, its minimap strip and the native escape
+background now use separate artwork with fir, baubles and gifts. Action
+icons and frame metal use blue shadows and pale blue highlights. Hero, item
+and spell images continue to use their existing assets. The overlay installs
+after the standard UI pack. The native frame sizes and controls are unchanged.
+
+MAIN compile/source parity passed for 6319 functions. UI dispatch had zero
+errors. Eleven minimap tests and two console asset tests passed. The legacy
+UI runtime fixture produced the same failing cases before and after the
+revision. Packed verification confirmed 265 seasonal assets and 23 unchanged
+native members. Verified STABLE and `Maps/WoS/Christmas/WOS2_Christmas.w3x`
+are byte-identical. The game was not launched for this build.
+
+Revision backup: `backups/manual/2026-12-03_234445/` contains the previous
+folder map, STABLE, separate Christmas copy and the changed project inputs.
+SHA-256 of the revised archive:
+`30a3519580e5ba1d8cb55acca64e83c2749b8efc643406a9a0dccf060626ec7c`.
+
+## Career UI styles and train telemetry (0.37)
+
+HOME and HEROES share the existing career window with STYLES. The two BLP
+previews are composed from the arena minimap and the game's theme assets by
+tools/build_ui_style_assets.py. Gold is the default. The top UI glyph and its
+label replace History. Red means the current UI revision has yet to be opened.
+Gold marks the winter theme until it is selected for the first time.
+
+SaveLoad keeps the owner-local WOS2UI1 record in save/WOS2_ui037_<A>_<B>.txt.
+The record stores the acknowledged UI revision, up to 50 eligible matches,
+the first winter selection and the active theme. The counter starts with
+this build and is independent of local career totals and WOS App. Test mode
+does not advance it. The STYLES buttons and -ui1/-ui2 use the same unlock rule.
+
+WOS App retains optional train telemetry by match ID and exports
+WOS2_apptrain1_<A>_<B>.txt. The map verifies the owner checksum and the APP1
+games/wins snapshot, restores the tooltip carrier after reading, and falls
+back to the local train count when the sidecar is missing or stale. APP1 and
+APP2 remain compatible with earlier maps.
+
+MAIN compiled and packed without launch. Packed scenario and STABLE were
+verified after readback. Tests cover the UI profile at 49 and 50 games, the
+train sidecar with the actual JASS loader and mocked natives, and the
+Snowball's object range. In-game visual and multiplayer acceptance are pending.
+The pre-change map and sources are in backups/manual/2026-12-04_163350_ui_snowball_inori.
+
+## Greatest Sponsors and base/arena transition (0.37)
+
+Uriska, ThunderGear and Zesu share one check of the canonical lobby nickname in
+SaveLoad. It grants the season-independent UI choice, permanent any-hero priority
+eligibility and access to the existing hero protection control. The priority
+preselection button and confirmation window use the same check. The sponsor
+notice is sent privately when the lobby mode starts.
+
+Test Mode enables both styles and their chat commands for all participants.
+For players without a permanent winter unlock, test choices apply only to
+the current match. Test games still do not advance the 50-game counter.
+
+Camera reconciliation stages the base/arena switch for one camera tick while
+the theme-specific WOS2 overlay sweeps across the screen. A cancelled transition
+discards the pending switch. The six textures come from
+tools/build_area_transition_assets.py. The overlay is passive, uses the viewport
+width, and -uimotion changes the sweep to a stationary fade for the current match.
+The camera tests exercise both directions and a return before the camera switches.
+
+## Winter eligibility and UI notice (0.37 follow-up)
+
+New Winter progress uses CanSaveBotMatchStats at finalization alongside the
+existing career result. Eight active human players are required at the nine-win
+checkpoint. Solo and Test Mode do not contribute. The bot report writer and
+local career totals keep their own rules. Winter credit is written before
+career I/O. A truncated career stays on disk, and retries credit Winter once.
+
+From 0.37a, WOS2UI2 in save/WOS2_ui2_<A>_<B>.txt masks the count and checks
+the entire record against the canonical nickname's two identity keys. This
+blocks direct edits and files copied from another nickname. The former
+WOS2UI1 file remains on disk and may supply UI acknowledgement and appearance
+preferences for which the player is still eligible. Its editable count does
+not carry into the checked format. WOS App validates the same record before
+backup or restore. The regression covers VIP +2, an invalid career, a new
+lobby slot, a modified count and a renamed profile.
+
+Opening the UI writes the revision marker under CustomMapData/Wos2 so the
+same red notice stays cleared when World Editor uses a different nickname.
+An unlocked Winter notice is acknowledged on opening UI and is independent
+of which theme is selected. Previously acknowledged owner saves still load.
+
+## Overhead control and fixed resistance penetration (2026-12-05)
+
+`DebuffBars.j` snapshots the native hero or unit duration at the chosen dummy
+rank. It starts tracking when the buff appears and advances the digits and
+sweep from the same game clock. Cleansing clears both layers on the next
+25 ms update. Controls with no known expiry display the icon while their buff
+is present. The MDX builder places the 112-unit tiles at Z 515 above the unit
+origin.
+
+The third stats column reads Inori's personal penetration from the combat
+calculation. Item debuffs from Nichirin and True Zangetsu add their fixed
+points for affected targets. Kansho & Bakuya and Kazekage Hat show their
+target-relative fraction in the tooltip. Runtime visuals need an in-game check.

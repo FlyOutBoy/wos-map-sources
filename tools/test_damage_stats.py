@@ -41,7 +41,7 @@ class DamageStats(unittest.TestCase):
         def flush(t,p):
             for key in list(t):
                 if key[1] == p:del t[key]
-        g.update(NegativeAtMost=lambda n,limit:isinstance(n,(int,float)) and n<=limit,DS_Origins={},DS_Actors={},DS_TakenKeys={},DS_ActorCount=0,DS_OriginCount=0,DS_ScreenRight=-1.0,WUI_ScreenRight=lambda:.933333,WUI_InfoSourceIcon=lambda s:"",
+        g.update(NegativeAtMost=lambda n,limit:isinstance(n,(int,float)) and n<=limit,DS_Origins={},DS_Actors={},DS_TakenKeys={},DS_ActorCount=0,DS_OriginCount=0,DS_ScreenRight=-1.0,DS_LargeRight=-1.0,DS_LargeWidth=.360,DS_RowWidth=.336,DS_RowPitch=.0254,DS_Close=None,DS_COIN_LEFT=.029,DS_ROW_BOTTOM=.568,WUI_ScreenRight=lambda:.933333,WUI_InfoSourceIcon=lambda s:"",
                  DS_Keys={},DS_Data={},DS_Pend={},DS_PendDirty=0,DS_PEND_CAP=400,DS_FOLD_BUDGET=16,DS_PendCursor=0,ModuloInteger=lambda a,b:a%b,RemoveSavedReal=lambda t,p,c:t.pop(('r',p,c),None),DS_Sequence=0,DS_Version=0,DAMAGE_STATS_ENABLED=True,DamageStatsActive=True,
                  DS_Direction=0,DS_TabPage=-1,DS_TabDirection=-1,DS_HoverDetail=False,DS_Minimized=False,
                  DS_CELLS=12,DS_MAX_SOURCES=12,GearDamageVariants={},DS_PickHidden=False,DS_SmallBeforePick=False,DS_LINE=12,DS_PITCH=.0254,DS_SMALL=8,DS_SMALL_PITCH=.020,DamageStatsHitKind=0,DS_SourceKind={},DS_GameTip=defaultdict(lambda:None),DS_GameTipKeys='',
@@ -195,7 +195,7 @@ class DamageStats(unittest.TestCase):
             self.assertEqual(helper.run('WUI_InfoSourceIcon',(source,)),icon)
             self.assertIn('CommandButtons',icon)
         for page in ['WUI_InfoSourceIcon(-15)','WUI_InfoSourceIcon(-105)']:
-            self.assertIn(page,text.split('private function WUI_InfoShowPage',1)[1])
+            self.assertIn(page,text.split('function WUI_InfoFillSection',1)[1])
 
     def test_saber_g_starts_once_for_main_and_test_heroes_and_rearms_after_cleanup(self):
         from types import SimpleNamespace
@@ -266,6 +266,8 @@ class DamageStats(unittest.TestCase):
     def test_hidden_panels_do_no_ranking_formatting_or_layout(self):
         self.hit()
         self.vm.g['DS_RankPlayers']=lambda:self.fail('ranked while hidden')
+        # Viewport already laid out (it only re-runs on a resolution change).
+        self.vm.g['DS_ScreenRight']=self.vm.g['WUI_ScreenRight']()
         self.runj('DS_Tick');self.assertFalse(self.texts);self.assertFalse(self.heights)
 
     def test_empty_round_hides_previously_rendered_source_icons(self):

@@ -5,7 +5,7 @@ library TooltipBuilder
         constant real TOOLTIP_BODY_FONT_SIZE = 0.0105
         constant real TOOLTIP_BODY_WIDTH = 0.270
         // Базовые цвета
-        private constant string C_TITLE   = "|cffffcc00"
+        private constant string C_TITLE   = "|cfff4f8fc"
         private constant string C_LORE    = "|cffcccccc"
         private constant string C_ORANGE  = "|cffffa500" // Оранжевый для заголовков бонусов
         private constant string C_RESET   = "|r"
@@ -13,8 +13,8 @@ library TooltipBuilder
         // Цвета характеристик и урона
         private constant string C_PHYS    = "|cffff3333" // Красный (Физический)
         private constant string C_MAGIC   = "|cff33ccff" // Синий (Магический)
-        private constant string C_TRUE    = "|cffffcc00" // Золотой (Чистый)
-        private constant string C_STAT    = "|cffffcc00" // Золотой (Рендж, механики, КД)
+        private constant string C_TRUE    = "|cfff4f8fc" // Золотой (Чистый)
+        private constant string C_STAT    = "|cfff4f8fc" // Золотой (Рендж, механики, КД)
         private constant string C_DECOR   = "|cffcc9966" // Светло-коричневый (Урон по декорациям)
         // 15.11: текст предмета из object-data в стиле способностей — один раз на тип (rawcode → строка).
         private hashtable ItemTextCache = InitHashtable()
@@ -337,7 +337,7 @@ library TooltipBuilder
         loop
             exitwhen i >= size or i > 40
             if SubString(text, i, i + 1) == ":" then
-                return "|cffffcc00" + SubString(text, 0, i + 1) + "|r" + SubString(text, i + 1, size)
+                return "|cfff4f8fc" + SubString(text, 0, i + 1) + "|r" + SubString(text, i + 1, size)
             endif
             set i = i + 1
         endloop

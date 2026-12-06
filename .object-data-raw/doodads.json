@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3d",
-  "source_sha256": "5ccaafcc34a1d8f20634dc2e2862b38dd7510e960f70709d3168b29cc3ffb5cf",
+  "source_sha256": "7fbfcac982d63334ee0b00cf978948649dac8244c7e3583cd57292639a396fd8",
   "kind": "doodads",
   "record_mode": "variation",
   "format_version": 3,
@@ -12382,6 +12382,926 @@
         }
       ],
       "display_name": "WOS2 Billboard - Top Donators"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00P",
+        "hex": "44303050"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "dmis",
+            "hex": "646D6973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 2.0,
+            "_original_value": 2.0,
+            "_raw_hex": "00000040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dfil",
+            "hex": "6466696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "war3mapimported/wos_snow1.mdl",
+            "_original_value": "war3mapimported/wos_snow1.mdl",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcGltcG9ydGVkL3dvc19zbm93MS5tZGw="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dptx",
+            "hex": "64707478"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dnam",
+            "hex": "646E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "TRIGSTR_284",
+            "_original_value": "TRIGSTR_284",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8yODQ=",
+            "resolved_value": "Snow_1",
+            "_original_resolved_value": "Snow_1"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsmm",
+            "hex": "64736D6D"
+          },
+          "field_name": "",
+          "type": "int",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ddes",
+            "hex": "64646573"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 2.0,
+            "_original_value": 2.0,
+            "_raw_hex": "00000040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsnd",
+            "hex": "64736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dcat",
+            "hex": "64636174"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "O",
+            "_original_value": "O",
+            "_encoding": "utf-8",
+            "_raw_base64": "Tw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dvis",
+            "hex": "64766973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsel",
+            "hex": "6473656C"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dmas",
+            "hex": "646D6173"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 6.0,
+            "_original_value": 6.0,
+            "_raw_hex": "0000C040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Snow_1"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D00Q",
+        "hex": "44303051"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "dmis",
+            "hex": "646D6973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dfil",
+            "hex": "6466696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "war3mapimported/wos_snow2.mdl",
+            "_original_value": "war3mapimported/wos_snow2.mdl",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcGltcG9ydGVkL3dvc19zbm93Mi5tZGw="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dptx",
+            "hex": "64707478"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dnam",
+            "hex": "646E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "TRIGSTR_559",
+            "_original_value": "TRIGSTR_559",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl81NTk=",
+            "resolved_value": "Snow_2",
+            "_original_resolved_value": "Snow_2"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsmm",
+            "hex": "64736D6D"
+          },
+          "field_name": "",
+          "type": "int",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ddes",
+            "hex": "64646573"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 2.0,
+            "_original_value": 2.0,
+            "_raw_hex": "00000040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsnd",
+            "hex": "64736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dcat",
+            "hex": "64636174"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "O",
+            "_original_value": "O",
+            "_encoding": "utf-8",
+            "_raw_base64": "Tw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dvis",
+            "hex": "64766973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsel",
+            "hex": "6473656C"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dmas",
+            "hex": "646D6173"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 3.0,
+            "_original_value": 3.0,
+            "_raw_hex": "00004040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Snow_2"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D010",
+        "hex": "44303130"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "dmis",
+            "hex": "646D6973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 2.0,
+            "_original_value": 2.0,
+            "_raw_hex": "00000040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dfil",
+            "hex": "6466696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "war3mapimported/wos_snow3.mdl",
+            "_original_value": "war3mapimported/wos_snow3.mdl",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcGltcG9ydGVkL3dvc19zbm93My5tZGw="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dptx",
+            "hex": "64707478"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dnam",
+            "hex": "646E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "TRIGSTR_670",
+            "_original_value": "TRIGSTR_670",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82NzA=",
+            "resolved_value": "Snow_3",
+            "_original_resolved_value": "Snow_3"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsmm",
+            "hex": "64736D6D"
+          },
+          "field_name": "",
+          "type": "int",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ddes",
+            "hex": "64646573"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsnd",
+            "hex": "64736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dcat",
+            "hex": "64636174"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "O",
+            "_original_value": "O",
+            "_encoding": "utf-8",
+            "_raw_base64": "Tw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dvis",
+            "hex": "64766973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsel",
+            "hex": "6473656C"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dmas",
+            "hex": "646D6173"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 4.0,
+            "_original_value": 4.0,
+            "_raw_hex": "00008040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Snow_3"
+    },
+    {
+      "old_id": {
+        "text": "YOsw",
+        "hex": "594F7377"
+      },
+      "new_id": {
+        "text": "D011",
+        "hex": "44303131"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "dmis",
+            "hex": "646D6973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 1.5,
+            "_original_value": 1.5,
+            "_raw_hex": "0000C03F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dfil",
+            "hex": "6466696C"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "war3mapimported/wos_snow_drift4.mdl",
+            "_original_value": "war3mapimported/wos_snow_drift4.mdl",
+            "_encoding": "utf-8",
+            "_raw_base64": "d2FyM21hcGltcG9ydGVkL3dvc19zbm93X2RyaWZ0NC5tZGw="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dptx",
+            "hex": "64707478"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dnam",
+            "hex": "646E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "TRIGSTR_683",
+            "_original_value": "TRIGSTR_683",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82ODM=",
+            "resolved_value": "Snow_1_1",
+            "_original_resolved_value": "Snow_1_1"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsmm",
+            "hex": "64736D6D"
+          },
+          "field_name": "",
+          "type": "int",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ddes",
+            "hex": "64646573"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 1.5399999618530273,
+            "_original_value": 1.5399999618530273,
+            "_raw_hex": "B81EC53F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsnd",
+            "hex": "64736E64"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dcat",
+            "hex": "64636174"
+          },
+          "field_name": "",
+          "type": "string",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "O",
+            "_original_value": "O",
+            "_encoding": "utf-8",
+            "_raw_base64": "Tw=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dvis",
+            "hex": "64766973"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dsel",
+            "hex": "6473656C"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 100.0,
+            "_original_value": 100.0,
+            "_raw_hex": "0000C842"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "dmas",
+            "hex": "646D6173"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "variation": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 5.0,
+            "_original_value": 5.0,
+            "_raw_hex": "0000A040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Snow_1_1"
     }
   ]
 }

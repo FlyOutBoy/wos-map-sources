@@ -1,16 +1,16 @@
 {
   "format": "warcraft-3-object-data-manifest-v1",
-  "map_directory": "C:\\Users\\Gear\\Documents\\Warcraft III\\Maps\\WoS\\Anime_WOS2_0.32.w3x",
+  "map_directory": "E:\\WOS APP\\.build\\releases\\5.0.42-20261205\\release-source",
   "files": [
     {
       "json": "units.json",
       "binary": "war3map.w3u",
-      "sha256": "dd2cf17e4d260e853a5ad8fe8b6860f851253bc58c0a964e466b19ee36ff77b6"
+      "sha256": "afa2cb316ab55101df523bfab54a60cb224a7cc1baaee1adeacd276bdd69e9f0"
     },
     {
       "json": "items.json",
       "binary": "war3map.w3t",
-      "sha256": "73b648638ed27eef2262738c18ce8a9e5c97f94818016c757a0f830656c8606f"
+      "sha256": "8eebcd3e625fafa9901ca3be01081c4bb8506893a3d2232fba71d47489a78180"
     },
     {
       "json": "destructables.json",
@@ -20,17 +20,17 @@
     {
       "json": "doodads.json",
       "binary": "war3map.w3d",
-      "sha256": "5ccaafcc34a1d8f20634dc2e2862b38dd7510e960f70709d3168b29cc3ffb5cf"
+      "sha256": "7fbfcac982d63334ee0b00cf978948649dac8244c7e3583cd57292639a396fd8"
     },
     {
       "json": "abilities.json",
       "binary": "war3map.w3a",
-      "sha256": "1c9b73b4d41a37cb81aa4273ff755be5033c6be4bae3a130320aec78a601bf4d"
+      "sha256": "fba8c83b313df7280350ee1c83788deed8559c78731d2070622e6b6a3d0aac86"
     },
     {
       "json": "buffs.json",
       "binary": "war3map.w3h",
-      "sha256": "b59269267a507104c2245304fe74bfe66eba140007b2cbd7dc3521675e941643"
+      "sha256": "64db3df9ceb4292b3112580b7744674f5fab41ee632d8c2b19b1f55f41d2f940"
     },
     {
       "json": "upgrades.json",
@@ -40,32 +40,32 @@
     {
       "json": "units-skin.json",
       "binary": "war3mapSkin.w3u",
-      "sha256": "69ee552b4a8fd6ce795a634c6ad363e1be41a8f1a4f0a9be659d49240ea9e4cb"
+      "sha256": "8fe40219cffdef451e2509f1e5419d6c176a24acfe0adf3f007d17e8a8d8bc21"
     },
     {
       "json": "items-skin.json",
       "binary": "war3mapSkin.w3t",
-      "sha256": "766474cb54e91b79b33ce3c544df61f057efee51b82f4ae12be42e2ac6302e5a"
+      "sha256": "41f914e7939fd4eeeba857cf3dadaf6a56344dab70aef1736f7fe36d736b7516"
     },
     {
       "json": "destructables-skin.json",
       "binary": "war3mapSkin.w3b",
-      "sha256": "7bc5f02a3dd6d7f29bf5c87ac6c865c5464e2534115e75f95976e95326eb20bd"
+      "sha256": "b1e8ed5333c5e5395486591cc6b62a2603b1621d1b08368c9a78595202b356e2"
     },
     {
       "json": "doodads-skin.json",
       "binary": "war3mapSkin.w3d",
-      "sha256": "fecd7b75227224d9e79913d3103b4bfabbdfb88914fdc358fa2aa4985b22ed2a"
+      "sha256": "697be3ec95baf998cde732a0c12fa930c58506ef6e5b75478d2d3fdff54ea902"
     },
     {
       "json": "abilities-skin.json",
       "binary": "war3mapSkin.w3a",
-      "sha256": "a95b70856262f9071c327f4461197beca76b4898cedaf5dfee7f53bf238c0181"
+      "sha256": "df18c274544656a598268c3f0d9657e9cf2f50233969c371803867da8ce2ba75"
     },
     {
       "json": "buffs-skin.json",
       "binary": "war3mapSkin.w3h",
-      "sha256": "b86789899720e029046aa87261e7660c68a7381c619d7a2980bb710a4115b600"
+      "sha256": "86e13ffc7976865f00596e14a020ea0630308366876f6b775a7a162aadf5e8e7"
     },
     {
       "json": "upgrades-skin.json",

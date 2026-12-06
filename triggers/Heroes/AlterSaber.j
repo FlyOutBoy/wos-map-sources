@@ -103,6 +103,9 @@ library AlterSaberSpells uses GearSystems
         integer AlterSaber2_ID = 'H00F'
 //------------------------Combo W-----------------------------------------------------
         integer AlterSaberW_ID = 'A05F'
+        constant real AlterSaberQ_CastTime = 0.39
+        constant real AlterSaberW_CastTime = 0.30
+        constant real AlterSaber_CastRankStep = 0.03
         integer AlterSaberComboLvlCheck =35 // at this lvl + will activate combo from base q and e
         real AlterSaberComboW_DamageAgiBase = 1 // base number x Agi damage for 1 level
         real AlterSaberComboW_DamageAgiStep = 1 // additional number x Agi damage for each next level
@@ -225,11 +228,11 @@ library AlterSaberSpells uses GearSystems
                 exitwhen i > MUI_AlterSaberQ
                 set this = m_AlterSaberQ[i]
                 if SpellBoolCaster(c) and r <= rmax then
-                    set r = r + 0.03
+                    set r = RoundReal(r + 0.03, 3)
                     if k2 == 0 then
                         call DebugUnit2(c)
                         if check == 0 then
-                            if r == r_prepare - 0.03 then
+                            if r == RoundReal(r_prepare - 0.03, 3) then
                                 call SetUnitTimeScale(c, 1)
                                 call SetUnitAnimationByIndex(c, 1)
                                 call MakeSound("war3mapimported\\Hero_AlterSaber_Q")
@@ -321,7 +324,7 @@ library AlterSaberSpells uses GearSystems
                     elseif k2 == 1 then
                         if check == 0 then
                             call DebugUnit2(c)
-                            if r == r_prepare - 0.03 then
+                            if r == RoundReal(r_prepare - 0.03, 3) then
                                 call SetUnitTimeScale(c, 1)
                                 call SetUnitAnimationByIndex(c, 1)
                                 call MakeSound("war3mapimported\\Hero_AlterSaber_Q")
@@ -469,7 +472,7 @@ library AlterSaberSpells uses GearSystems
             call DebugUnit2(c)
             set move = 75
             set sr = 0
-            set r_prepare = 0.39
+            set r_prepare = RoundReal(AlterSaberQ_CastTime - AlterSaber_CastRankStep * (GetUnitAbilityLevel(c, AlterSaberQ_ID) - 1), 3)
             set rmax = 2
             set g = CreateGroup()
             set scale = 5.75
@@ -505,7 +508,7 @@ library AlterSaberSpells uses GearSystems
             elseif k2 == 0 then
                 call SetUnitAnimationByIndex( c , 4)
                 call MakeSound("war3mapimported\\Hero_AlterSaber_Q2")
-                call SetUnitTimeScale( c , 1)
+                call SetUnitTimeScale(c, AlterSaberQ_CastTime / r_prepare)
                 if k3 == 1 then
                     set dmg2 = GetHeroAgi( c , true) * ( AlterSaberG_DamageAgiBase + ( AlterSaberG_DamageAgiStep * ( GetLevelPas3Check(c)-1 ) ) )
                     set dmg2 = dmg2 + AlterSaberG_Damage2StaticBase + ( AlterSaberG_Damage2StaticStep * ( GetLevelPas3Check(c)-1))
@@ -935,6 +938,7 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
         real move
         real r
         real a
+        real castTime
         real rmax
         static method Loop_AlterSaberComboW takes nothing returns nothing
             local integer this
@@ -948,11 +952,11 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
                         call DebugUnit2(c)
                         if r == 0.03 then
                             call SetUnitAnimationByIndex( c , 3)
-                            call SetUnitTimeScale(c, 0.85)
+                            call SetUnitTimeScale(c, 0.85 * AlterSaberW_CastTime / castTime)
                             set move = 60
                             call MakeSound("war3mapimported\\Hero_AlterSaber_E5")
                         endif
-                        if r >= 0.30 then
+                        if r + 0.0001 >= castTime then
                             if r2 > 0.11 then
                                 set r2 = 0
                                 call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_Mdx_Effect_05 Mikoto AZ_Dust Rush 01.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG , 1, 1.1, 1, 255, 255, 255, 115))
@@ -1026,6 +1030,7 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
             set r2 = 10
             call StartSpellUnit2(c)
             set check = 0
+            set castTime = AlterSaberW_CastTime - AlterSaber_CastRankStep * (GetUnitAbilityLevel(c, AlterSaberW_ID) - 1)
             set rmax = 2.4
             set a = GAngle( c , td ) // Angle Between points
             set dmg = GetHeroAgi( c , true) * ( AlterSaberComboW_DamageAgiBase + ( AlterSaberComboW_DamageAgiStep * ( GetUnitAbilityLevel( c , AlterSaberW_ID) - 1 ) ) )

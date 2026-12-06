@@ -1,4 +1,4 @@
-library AAINIT initializer SaveSystem_EarlyInit requires WOS2BotCodec, WOSUI, LocalMp3Player
+library AAINIT initializer SaveSystem_EarlyInit requires WOS2BotCodec, WOSUI, LocalMp3Player, MultiSelectUI
 
 //==============================================================================
 // WOS2 LOCAL-ONLY SAVE
@@ -73,6 +73,25 @@ globals
     integer ss_LocalGames = 0
     integer ss_LocalWins = 0
     integer ss_LocalTrainDeaths = 0
+    private integer ss_AppTrainDeaths = -1
+    constant integer WOS_UI_WINTER_MATCHES = 50
+    private constant integer WOS_UI_NOTICE_REVISION = 1
+    private constant string WOS_UI_PROFILE_PREFIX = "WOS2UI2|"
+    private string ss_UIProfilePath = null
+    private constant string WOS_UI_NOTICE_FILE = "Wos2\\ui-notice-1.txt"
+    private boolean ss_UIVisitRecorded = false
+    private boolean array ss_UIWinterMatchEligible
+    private boolean ss_UIWinterResultHandled = false
+    private integer ss_UINoticeSeen = 0
+    private integer ss_UISeasonGames = 0
+    private boolean ss_UIWinterNoticeSeen = false
+    private boolean ss_UIWinterSelected = false
+    private framehandle ss_UIVisitBadge = null
+    private framehandle ss_UIUnlockBadge = null
+    private framehandle ss_UIStylesBadge = null
+    private framehandle ss_UIWinterButton = null
+    private framehandle ss_UIGoldStatus = null
+    private framehandle ss_UIWinterStatus = null
     boolean ss_LocalResultPending = false
     boolean ss_LocalPendingWin = false
     boolean ss_LocalLoadFinished = false
@@ -294,6 +313,47 @@ function SaveSystem_EnsureIdentity takes integer pid returns nothing
             set ss_IdentityKeyB[pid] = 29001
         endif
     endif
+endfunction
+
+function SaveSystem_IsGreatestSponsor takes integer pid returns boolean
+    local string name
+    if pid < 0 or pid >= 10 then
+        return false
+    endif
+    set name = ss_Nickname[pid]
+    if name == null or name == "" then
+        set name = SaveSystem_NormalizeNickname(GetPlayerName(Player(pid)))
+    endif
+    return name == "uriska" or name == "thundergear" or name == "zesu"
+endfunction
+
+// 04.12: normalized nickname (lower case, no #tag/colors/[VIP]) of pid.
+private function SaveSystem_NickOf takes integer pid returns string
+    local string name
+    if pid < 0 or pid >= 10 then
+        return ""
+    endif
+    set name = ss_Nickname[pid]
+    if name == null or name == "" then
+        set name = SaveSystem_NormalizeNickname(GetPlayerName(Player(pid)))
+    endif
+    return name
+endfunction
+
+// 04.12: VIP nicknames (VIPCheckLvl3 in Systems1) and hero buyers (WOS_HasBoughtPick in
+// WoS_Pick_Init; Ricardo-only buyers are NOT buyers) - UI season matches count x2. Read-only copy of those lists.
+function SaveSystem_IsUIVip takes integer pid returns boolean
+    local string name = SaveSystem_NickOf(pid)
+    if name == "thundergear" or name == "zesu" or name == "maseter" or name == "uriska" or name == "dspk" or name == "hansel" or name == "soul" then
+        return true
+    endif
+    return name == "mato" or name == "head" or name == "luxun" or name == "soldierpl" or name == "soldierspl" or name == "chungabunga" or name == "dizmus"
+endfunction
+
+// 04.12: every UI style at once - Greatest Sponsors plus MaSeTeR, Soul and Hansel (UI only, no sponsor perks).
+function SaveSystem_HasInstantUI takes integer pid returns boolean
+    local string name = SaveSystem_NickOf(pid)
+    return SaveSystem_IsGreatestSponsor(pid) or name == "maseter" or name == "soul" or name == "hansel"
 endfunction
 
 function SaveSystem_ProfileKeyA takes integer pid returns integer
@@ -1614,6 +1674,43 @@ function SaveSystem_LoadAppExtended takes integer pid returns nothing
     set ss_AppExtLoaded = not ss_AppExtInvalid and ss_AppExtHeader and ss_AppExtFooter
 endfunction
 
+// Single-record, owner-local Preload reads share the existing APP1 carrier.
+private function SaveSystem_ReadSmallProfile takes string path returns string
+    local string original = BlzGetAbilityTooltip('Amls', 0)
+    local string payload
+    call BlzSetAbilityTooltip('Amls', SAVE_CHUNK_FREE, 0)
+    call Preloader(path)
+    set payload = BlzGetAbilityTooltip('Amls', 0)
+    call BlzSetAbilityTooltip('Amls', original, 0)
+    return payload
+endfunction
+
+// The optional sidecar is bound to the same APP1 games/wins snapshot.
+private function SaveSystem_LoadAppTrainDeaths takes integer pid returns nothing
+    local string path = SAVE_FOLDER + "WOS2_apptrain1_" + I2S(ss_IdentityKeyA[pid]) + "_" + I2S(ss_IdentityKeyB[pid]) + ".txt"
+    local string payload = SaveSystem_ReadSmallProfile(path)
+    local integer games
+    local integer wins
+    local integer deaths
+    local integer checksum
+    set ss_AppTrainDeaths = -1
+    if SubString(payload, 0, 11) != "WOS2TRAIN1|" then
+        return
+    endif
+    set payload = SubString(payload, 11, StringLength(payload))
+    if SubString(payload, 0, 2) != "T," or not SaveSystem_LocalPayloadHasFields(payload, 4) then
+        return
+    endif
+    set ss_LocalPayloadPos = 2
+    set games = SaveSystem_LocalPayloadNextInt(payload)
+    set wins = SaveSystem_LocalPayloadNextInt(payload)
+    set deaths = SaveSystem_LocalPayloadNextInt(payload)
+    set checksum = SaveSystem_LocalPayloadNextInt(payload)
+    if games == ss_AppGames and wins == ss_AppWins and deaths >= 0 and checksum == SaveSystem_LocalChecksum(pid, deaths, SaveSystem_LocalChecksum(pid, games, wins)) then
+        set ss_AppTrainDeaths = deaths
+    endif
+endfunction
+
 function SaveSystem_LoadAppProfile takes integer pid returns nothing
     local integer index = 0
     local integer position = 9
@@ -1683,6 +1780,7 @@ function SaveSystem_LoadAppProfile takes integer pid returns nothing
         set ss_AppWins = 0
     else
         call SaveSystem_LoadAppExtended(pid)
+        call SaveSystem_LoadAppTrainDeaths(pid)
     endif
 endfunction
 
@@ -1780,6 +1878,15 @@ function SaveSystem_GetLocalGames takes nothing returns integer
 endfunction
 
 function SaveSystem_GetLocalTrainDeaths takes nothing returns integer
+    return ss_LocalTrainDeaths
+endfunction
+
+// App stats and local saves can contain the same matches. Use the active
+// career source, falling back to the local count when the app has no telemetry.
+function SaveSystem_GetCareerTrainDeaths takes nothing returns integer
+    if ss_AppLoaded and ss_AppTrainDeaths >= 0 then
+        return ss_AppTrainDeaths
+    endif
     return ss_LocalTrainDeaths
 endfunction
 
@@ -1914,12 +2021,241 @@ function SaveSystem_LocalApplyPendingMatch takes nothing returns nothing
     endloop
 endfunction
 
+// Local cosmetic settings use a separate per-owner Preload file so game-end
+// hotkey exports and WOS App writes cannot erase a visit or change of theme.
+function SaveSystem_HasNewUI takes nothing returns boolean
+    return ss_UINoticeSeen < WOS_UI_NOTICE_REVISION
+endfunction
+
+function SaveSystem_UIWinterGames takes nothing returns integer
+    return ss_UISeasonGames
+endfunction
+
+function SaveSystem_UIWinterUnlocked takes nothing returns boolean
+    return ss_UISeasonGames >= WOS_UI_WINTER_MATCHES
+endfunction
+
+private function SaveSystem_HasPermanentWinterUI takes nothing returns boolean
+    return SaveSystem_UIWinterUnlocked() or SaveSystem_HasInstantUI(GetPlayerId(GetLocalPlayer()))
+endfunction
+
+function SaveSystem_HasNewWinterUI takes nothing returns boolean
+    return SaveSystem_HasPermanentWinterUI() and not ss_UIWinterNoticeSeen
+endfunction
+
+function SaveSystem_RefreshUIProfile takes nothing returns nothing
+    local boolean newUI = SaveSystem_HasNewUI()
+    local boolean newWinter = SaveSystem_HasNewWinterUI()
+    local boolean unlocked = TestMode or SaveSystem_HasPermanentWinterUI()
+    if ss_UIVisitBadge == null then
+        return
+    endif
+    call BlzFrameSetVisible(ss_UIVisitBadge, newUI)
+    call BlzFrameSetVisible(ss_UIUnlockBadge, newWinter and not newUI)
+    call BlzFrameSetVisible(ss_UIStylesBadge, newWinter)
+    if WUI_ThemeIsWinter() then
+        call BlzFrameSetText(ss_UIGoldStatus, "|cffcbd4deAvailable|r")
+        call BlzFrameSetText(ss_UIWinterStatus, "|cff9be5b4Active|r")
+    else
+        call BlzFrameSetText(ss_UIGoldStatus, "|cff9be5b4Active|r")
+        if unlocked then
+            call BlzFrameSetText(ss_UIWinterStatus, "|cffcbd4deAvailable|r")
+        else
+            if SaveSystem_IsUIVip(GetPlayerId(GetLocalPlayer())) then
+                call BlzFrameSetText(ss_UIWinterStatus, "|cffdbe7f3Locked   " + I2S(SaveSystem_UIWinterGames()) + " / " + I2S(WOS_UI_WINTER_MATCHES) + " matches|r  |cffffd36bVIP x2|r")
+            else
+                call BlzFrameSetText(ss_UIWinterStatus, "|cffdbe7f3Locked   " + I2S(SaveSystem_UIWinterGames()) + " / " + I2S(WOS_UI_WINTER_MATCHES) + " matches|r")
+            endif
+        endif
+    endif
+    call BlzFrameSetEnable(ss_UIWinterButton, unlocked)
+endfunction
+
+function SaveSystem_BindUIProfile takes framehandle visitBadge, framehandle unlockBadge, framehandle stylesBadge, framehandle winterButton, framehandle goldStatus, framehandle winterStatus returns nothing
+    set ss_UIVisitBadge = visitBadge
+    set ss_UIUnlockBadge = unlockBadge
+    set ss_UIStylesBadge = stylesBadge
+    set ss_UIWinterButton = winterButton
+    set ss_UIGoldStatus = goldStatus
+    set ss_UIWinterStatus = winterStatus
+    call SaveSystem_RefreshUIProfile()
+endfunction
+
+// Bound to both hashes of the canonical lobby nickname. The mask keeps
+// the count out of plain text and the tag detects changes or a renamed file.
+private function SaveSystem_UIProfileMask takes string owner returns integer
+    return SaveSystem_PositiveModulo(StringHash("WOS2:UI2:5831:MASK:" + owner), 997)
+endfunction
+
+private function SaveSystem_UIProfileRecord takes string owner, integer seen, integer encodedGames, integer winterSeen, integer theme returns string
+    local string body = WOS_UI_PROFILE_PREFIX + "U," + I2S(seen) + "," + I2S(encodedGames) + "," + I2S(winterSeen) + "," + I2S(theme)
+    return body + "," + I2S(StringHash("WOS2:UI2:2693:TAG:" + owner + ":" + body))
+endfunction
+
+private function SaveSystem_WriteUIProfile takes nothing returns nothing
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    local string owner = I2S(ss_IdentityKeyA[pid]) + "_" + I2S(ss_IdentityKeyB[pid])
+    local integer winterSeen = 0
+    local integer theme = 1
+    local string payload
+    if ss_UIProfilePath == null then
+        return
+    endif
+    if ss_UIWinterNoticeSeen then
+        set winterSeen = 1
+    endif
+    if ss_UIWinterSelected then
+        set theme = 2
+    endif
+    set payload = SaveSystem_UIProfileRecord(owner, ss_UINoticeSeen, ModuloInteger(ss_UISeasonGames + SaveSystem_UIProfileMask(owner), 997), winterSeen, theme)
+    call PreloadGenClear()
+    call PreloadGenStart()
+    call Preload("\")\ncall BlzSetAbilityTooltip('Amls',\"" + payload + "\",0)\n//")
+    call PreloadGenEnd(ss_UIProfilePath)
+    call PreloadGenClear()
+    call SaveSystem_RefreshUIProfile()
+endfunction
+
+function SaveSystem_LoadUIProfile takes nothing returns nothing
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    local integer prefix = StringLength(WOS_UI_PROFILE_PREFIX)
+    local string owner
+    local string payload
+    local string fields
+    local integer seen
+    local integer games = 0
+    local integer encodedGames
+    local integer winterSeen
+    local integer theme
+    local boolean legacy = false
+    local boolean valid = false
+    local integer fieldCount = 5
+    if ss_UIProfilePath != null or not IsGamePlayerSlot(pid) then
+        return
+    endif
+    call SaveSystem_EnsureIdentity(pid)
+    set owner = I2S(ss_IdentityKeyA[pid]) + "_" + I2S(ss_IdentityKeyB[pid])
+    set ss_UIProfilePath = SAVE_FOLDER + "WOS2_ui2_" + owner + ".txt"
+    set ss_UIVisitRecorded = SaveSystem_ChunkRead(WOS_UI_NOTICE_FILE) == I2S(WOS_UI_NOTICE_REVISION)
+    if ss_UIVisitRecorded then
+        set ss_UINoticeSeen = WOS_UI_NOTICE_REVISION
+    endif
+    set payload = SaveSystem_ReadSmallProfile(ss_UIProfilePath)
+    if payload == SAVE_CHUNK_FREE then
+        // Import acknowledgement and appearance only. A legacy count was editable.
+        set payload = SaveSystem_ReadSmallProfile(SAVE_FOLDER + "WOS2_ui037_" + owner + ".txt")
+        set legacy = SubString(payload, 0, prefix) == "WOS2UI1|"
+        set fieldCount = 4
+    endif
+    if legacy or SubString(payload, 0, prefix) == WOS_UI_PROFILE_PREFIX then
+        set fields = SubString(payload, prefix, StringLength(payload))
+        if SubString(fields, 0, 2) == "U," and SaveSystem_LocalPayloadHasFields(fields, fieldCount) then
+            set ss_LocalPayloadPos = 2
+            set seen = SaveSystem_LocalPayloadNextInt(fields)
+            set encodedGames = SaveSystem_LocalPayloadNextInt(fields)
+            set winterSeen = SaveSystem_LocalPayloadNextInt(fields)
+            set theme = SaveSystem_LocalPayloadNextInt(fields)
+            if legacy then
+                set valid = encodedGames >= 0 and encodedGames <= WOS_UI_WINTER_MATCHES
+            else
+                set games = SaveSystem_PositiveModulo(encodedGames - SaveSystem_UIProfileMask(owner), 997)
+                set valid = encodedGames >= 0 and encodedGames < 997 and games <= WOS_UI_WINTER_MATCHES and payload == SaveSystem_UIProfileRecord(owner, seen, encodedGames, winterSeen, theme)
+            endif
+            if valid and seen >= 0 and winterSeen >= 0 and winterSeen <= 1 and theme >= 1 and theme <= 2 then
+                set ss_UINoticeSeen = IMaxBJ(ss_UINoticeSeen, seen)
+                set ss_UISeasonGames = games
+                set ss_UIWinterNoticeSeen = SaveSystem_HasPermanentWinterUI() and winterSeen == 1
+                set ss_UIWinterSelected = ss_UIWinterNoticeSeen and theme == 2
+                call WUI_ApplyTheme(ss_UIWinterSelected)
+            endif
+        endif
+    endif
+    call SaveSystem_RefreshUIProfile()
+endfunction
+
+function SaveSystem_MarkUIOpened takes nothing returns nothing
+    local boolean changed
+    call SaveSystem_LoadUIProfile()
+    if ss_UIProfilePath == null then
+        return
+    endif
+    set changed = SaveSystem_HasNewUI() or SaveSystem_HasNewWinterUI()
+    if not ss_UIVisitRecorded then
+        // The notice follows this installation even when WE uses a different nickname.
+        call PreloadGenClear()
+        call PreloadGenStart()
+        call SaveSystem_ChunkBegin(I2S(WOS_UI_NOTICE_REVISION))
+        call SaveSystem_ChunkFlush(WOS_UI_NOTICE_FILE)
+        call PreloadGenClear()
+        set ss_UIVisitRecorded = true
+    endif
+    if changed then
+        set ss_UINoticeSeen = WOS_UI_NOTICE_REVISION
+        if SaveSystem_HasPermanentWinterUI() then
+            set ss_UIWinterNoticeSeen = true
+        endif
+        call SaveSystem_WriteUIProfile()
+    endif
+endfunction
+
+// Set once on the shared match-finalization path after checking the hero and match rules.
+function SaveSystem_SetWinterMatchEligible takes integer pid, boolean eligible returns nothing
+    set ss_UIWinterMatchEligible[pid] = eligible
+endfunction
+
+function SaveSystem_ChooseUITheme takes boolean winter returns boolean
+    local boolean permanent
+    call SaveSystem_LoadUIProfile()
+    set permanent = SaveSystem_HasPermanentWinterUI()
+    if TestMode and not permanent then
+        // A test choice affects this match only, even if a UI visit is saved later.
+        call WUI_ApplyTheme(winter)
+        call SaveSystem_RefreshUIProfile()
+        return true
+    endif
+    if ss_UIProfilePath == null or (winter and not permanent) then
+        return false
+    endif
+    if winter != ss_UIWinterSelected or (winter and not ss_UIWinterNoticeSeen) then
+        set ss_UIWinterSelected = winter
+        if winter then
+            set ss_UIWinterNoticeSeen = true
+        endif
+        call WUI_ApplyTheme(winter)
+        call SaveSystem_WriteUIProfile()
+    endif
+    return true
+endfunction
+
+// This profile is independent of the local career. A rejected career keeps
+// its result pending, so track Winter credit once per match here.
+private function SaveSystem_RecordWinterMatch takes integer pid returns nothing
+    if ss_UIWinterResultHandled or not ss_UIWinterMatchEligible[pid] then
+        return
+    endif
+    set ss_UIWinterResultHandled = true
+    call SaveSystem_LoadUIProfile()
+    if SaveSystem_UIWinterUnlocked() then
+        return
+    endif
+    if SaveSystem_IsUIVip(pid) then
+        set ss_UISeasonGames = IMinBJ(WOS_UI_WINTER_MATCHES, ss_UISeasonGames + 2)
+    else
+        set ss_UISeasonGames = ss_UISeasonGames + 1
+    endif
+    call SaveSystem_WriteUIProfile()
+endfunction
+
 function SaveSystem_WriteOwnCareerAtFinish takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
     local integer checksum
     local integer record = 0
     local integer slot
-    if not IsGamePlayerSlot(pid) or not ss_LocalResultPending then
+    if not IsGamePlayerSlot(pid) then
+        return
+    endif
+    call SaveSystem_RecordWinterMatch(pid)
+    if not ss_LocalResultPending then
         return
     endif
 
@@ -1999,7 +2335,7 @@ function SaveSystem_WriteSettingsFile takes nothing returns nothing
     if not IsGamePlayerSlot(pid) then
         return
     endif
-    set data = WUI_SavedSettingsString(pid) + "C," + I2S(R2I(CameraSetup[pid])) + "|M," + I2S(LocalMp3Player_GetCurrent(pid)) + "|S," + I2S(WUI_HudModeOf[pid]) + "|V," + I2S(IntegerTertiaryOp(WUI_VoiceOff[pid], 0, 1)) + "|A," + I2S(IntegerTertiaryOp(WUI_AutoSelectHero[pid], 1, 0)) + "|" + WUI_SettingsUIRecord(pid) + "F," + I2S(IntegerTertiaryOp(ShopFastBuy[pid], 1, 0) + IntegerTertiaryOp(ShopFastSell[pid], 2, 0)) + "|"
+    set data = WUI_SavedSettingsString(pid) + "C," + I2S(R2I(CameraSetup[pid])) + "|M," + I2S(LocalMp3Player_GetCurrent(pid)) + "|S," + I2S(WUI_HudModeOf[pid]) + "|V," + I2S(IntegerTertiaryOp(WUI_VoiceOff[pid], 0, 1)) + "|A," + I2S(IntegerTertiaryOp(WUI_AutoSelectHero[pid], 1, 0)) + "|" + WUI_SettingsUIRecord(pid) + "F," + I2S(IntegerTertiaryOp(ShopFastBuy[pid], 1, 0) + IntegerTertiaryOp(ShopFastSell[pid], 2, 0)) + "|R," + I2S(IntegerTertiaryOp(MultiSelect_TogetherOf(pid), 1, 0)) + "|"
     call PreloadGenClear()
     call PreloadGenStart()
     call SaveSystem_ChunkBegin(SAVE_SETTINGS_FORMAT)
@@ -2036,6 +2372,9 @@ globals
     boolean array ss_SaveButtonBusy
     timer array ss_SaveButtonTimer
     constant real SAVE_BUTTON_COOLDOWN = 3.00
+    // Footer buttons of the Hotkeys menu (Save / Reset Keys).
+    constant real SAVE_FOOTER_W = 0.090
+    constant real SAVE_FOOTER_H = 0.022
 endglobals
 
 function SaveSystem_SaveButtonReady takes nothing returns nothing
@@ -2052,7 +2391,7 @@ function SaveSystem_SaveButtonReady takes nothing returns nothing
     set ss_SaveButtonBusy[pid] = false
     if GetLocalPlayer() == Player(pid) then
         call BlzFrameSetEnable(ss_SaveButton, true)
-        call WUI_SetButtonCaption(ss_SaveButton, "Save Keys")
+        call WUI_SetButtonCaption(ss_SaveButton, "Save")
     endif
     set t = null
 endfunction
@@ -2075,7 +2414,7 @@ function SaveSystem_SaveButtonRequest takes player p returns nothing
         endif
         call BlzFrameSetEnable(ss_SaveButton, false)
         call WUI_SetButtonCaption(ss_SaveButton, "Saved")
-        call DisplayTimedTextToPlayer(p, 0, 0, 4, "|cffffd36b[WoS]|r |cff7cd67cSettings saved|r")
+        call WUI_Notice(p, 4.00, "|cffffd36b[WoS]|r |cff7cd67cSettings saved|r")
     endif
     set p = null
 endfunction
@@ -2096,19 +2435,17 @@ endfunction
 
 function SaveSystem_CreateSaveButton takes nothing returns nothing
     local trigger click = CreateTrigger()
-    set ss_SaveButton = WUI_TextButton("WOSSaveSettingsButton", WUI_GetRoot(), "Save Keys", WUI_TOP_ROW_W, 0.015)
-    call WUI_PlaceRight(ss_SaveButton, WUI_TOP_ROW_X3, 0.5495, WUI_TOP_ROW_W, 0.015)
-    call WUI_SetButtonTextScale(ss_SaveButton, WUI_TOP_ROW_TEXT)
-    call WUI_SetButtonMinimal(ss_SaveButton)
-    call WUI_RegisterTopControl(ss_SaveButton)
-    call WUI_TooltipBelowSized(ss_SaveButton, "|cffd5b876SAVE SETTINGS|r|nSaves Q/W/E/R/T/F/G ability aliases, 6 item hotkeys, Shop, Pings, Emotes, Stats, Clear/Load Stats, Damage Stats bindings.|nAlso saves Fast Buy/Fast Sell, camera, music, voice, HUD and panel preferences. Settings are also saved at match end.", 0.245, 0.100, 0.010, 0.010, 0.018)
+    // 05.12: both live in the footer of the Hotkeys menu (WOSSettingsMenu docks
+    // them there); created hidden, not part of the top-right row any more.
+    set ss_SaveButton = WUI_TextButton("WOSSaveSettingsButton", WUI_GetRoot(), "Save", SAVE_FOOTER_W, SAVE_FOOTER_H)
+    call WUI_SetButtonTextScale(ss_SaveButton, 0.90)
+    call WUI_Tooltip(ss_SaveButton, "|cffd5b876SAVE SETTINGS|r|nSaves every hotkey on this page, Fast Buy/Fast Sell, camera, music, voice, HUD and panel preferences. Settings are also saved at match end.")
+    call BlzFrameSetVisible(ss_SaveButton, false)
     call BlzTriggerRegisterFrameEvent(click, ss_SaveButton, FRAMEEVENT_CONTROL_CLICK)
-    set ss_ResetButton = WUI_TextButton("WOSResetSettingsButton", WUI_GetRoot(), "Reset Keys", WUI_TOP_ROW_W, 0.015)
-    call WUI_PlaceRight(ss_ResetButton, WUI_TOP_ROW_X4, 0.5495, WUI_TOP_ROW_W, 0.015)
-    call WUI_SetButtonTextScale(ss_ResetButton, WUI_TOP_ROW_TEXT)
-    call WUI_SetButtonMinimal(ss_ResetButton)
-    call WUI_RegisterTopControl(ss_ResetButton)
-    call WUI_TooltipBelowLeft(ss_ResetButton, "|cffd5b876RESET KEYS|r|nRestore all map hotkeys to their defaults for you. Press Save Keys to keep them.")
+    set ss_ResetButton = WUI_TextButton("WOSResetSettingsButton", WUI_GetRoot(), "Reset Keys", SAVE_FOOTER_W, SAVE_FOOTER_H)
+    call WUI_SetButtonTextScale(ss_ResetButton, 0.90)
+    call WUI_Tooltip(ss_ResetButton, "|cffd5b876RESET KEYS|r|nRestore all map hotkeys to their defaults for you. Press Save to keep them.")
+    call BlzFrameSetVisible(ss_ResetButton, false)
     call BlzTriggerRegisterFrameEvent(click, ss_ResetButton, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(click, function SaveSystem_OnSaveButton)
     set click = null
@@ -2138,6 +2475,10 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
     local integer a
     local string label
     local integer applied = 0
+    local boolean hasCareer = false
+    local boolean legacyF5 = false
+    local boolean legacyX = false
+    local boolean customSelect = false
     if pid < 0 or pid >= 10 then
         set p = null
         return
@@ -2152,6 +2493,47 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
         set p = null
         return
     endif
+    // H,13 marks saves written by the chord-aware settings. Older saves used B
+    // for group selection and could use F5 while Career was still hardcoded.
+    if not ss_HotkeysReset[pid] then
+        loop
+            exitwhen index >= StringLength(data)
+            if SubString(data, index, index + 1) == "|" then
+                set record = SubString(data, start, index)
+                set start = index + 1
+                set kind = SubString(record, 0, 1)
+                if kind == "H" or kind == "K" then
+                    set ss_LocalPayloadPos = 2
+                    set a = S2I(SaveSystem_SettingsField(record))
+                    set label = SaveSystem_SettingsField(record)
+                    if kind == "H" and a == WUI_HOTKEY_CAREER then
+                        set hasCareer = true
+                        call WUI_ApplySavedHotkey(p, a, label)
+                    elseif label == "F5" then
+                        set legacyF5 = true
+                    endif
+                    if kind == "H" and a == WUI_HOTKEY_SELECTALL and label != "B" then
+                        set customSelect = true
+                    elseif kind == "K" and label == "X" then
+                        set legacyX = true
+                    endif
+                elseif record == "Y,F5" then
+                    set legacyF5 = true
+                elseif record == "Y,X" then
+                    set legacyX = true
+                endif
+            endif
+            set index = index + 1
+        endloop
+        if not hasCareer and legacyF5 then
+            call WUI_ApplySavedHotkey(p, WUI_HOTKEY_CAREER, "Alt+F5")
+        endif
+        if not hasCareer and legacyX and not customSelect then
+            call WUI_ApplySavedHotkey(p, WUI_HOTKEY_SELECTALL, "B")
+        endif
+        set index = 0
+        set start = 0
+    endif
     loop
         exitwhen index >= StringLength(data)
         if SubString(data, index, index + 1) == "|" then
@@ -2164,6 +2546,9 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                 set label = SaveSystem_SettingsField(record)
                 set applied = applied + 1
                 if kind == "H" then
+                    if not hasCareer and not legacyX and a == WUI_HOTKEY_SELECTALL and label == "B" then
+                        set label = "Alt+X"
+                    endif
                     call WUI_ApplySavedHotkey(p, a, label)
                 else
                     call WUI_ApplySavedSlotKey(p, a, label)
@@ -2199,16 +2584,16 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                     if GetLocalPlayer() == p then
                         if FRAME_FastBuyIcon != null then
                             if ShopFastBuy[pid] then
-                                call BlzFrameSetTexture(FRAME_FastBuyIcon, "UI\\WOS\\fastbuy-on.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastBuyIcon, "UI\\WOS\\fastbuy-on.blp", 0, true)
                             else
-                                call BlzFrameSetTexture(FRAME_FastBuyIcon, "UI\\WOS\\fastbuy-off.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastBuyIcon, "UI\\WOS\\fastbuy-off.blp", 0, true)
                             endif
                         endif
                         if FRAME_FastSellIcon != null then
                             if ShopFastSell[pid] then
-                                call BlzFrameSetTexture(FRAME_FastSellIcon, "UI\\WOS\\fastsell-on.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastSellIcon, "UI\\WOS\\fastsell-on.blp", 0, true)
                             else
-                                call BlzFrameSetTexture(FRAME_FastSellIcon, "UI\\WOS\\fastsell-off.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastSellIcon, "UI\\WOS\\fastsell-off.blp", 0, true)
                             endif
                         endif
                     endif
@@ -2218,6 +2603,13 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                 set label = SaveSystem_SettingsField(record)
                 if (label == "0" or label == "1") and record == "A," + label then
                     set WUI_AutoSelectHero[pid] = label == "1"
+                    set applied = applied + 1
+                endif
+            elseif kind == "R" then
+                // 05.12: group move mode (MultiSelectUI / Settings toggle 10).
+                set label = SaveSystem_SettingsField(record)
+                if (label == "0" or label == "1") and record == "R," + label then
+                    call MultiSelect_ApplySavedTogether(pid, label == "1")
                     set applied = applied + 1
                 endif
             elseif kind == "V" then
@@ -2243,6 +2635,7 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
     set WUI_SettingsRevision = WUI_SettingsRevision + 1
     call WUI_ApplyPanelPreferences()
     if FRAME_CamSlider != null then
+        call TimerStart(WOS_CamEchoGuard, 1.50, false, null)
         call WUI_FrameSetValue(FRAME_CamSlider, CameraSetup[GetPlayerId(GetLocalPlayer())])
     endif
     set p = null
@@ -2300,6 +2693,7 @@ function SaveSystem_LoadSettings takes nothing returns nothing
     if not IsGamePlayerSlot(pid) then
         return
     endif
+    call SaveSystem_LoadUIProfile()
     set originalTooltip = BlzGetAbilityTooltip(SAVE_ABILITY, 0)
     set buffer = SaveSystem_ReadSettingsPayload(SaveSystem_SettingsFilePath(pid))
     call BlzSetAbilityTooltip(SAVE_ABILITY, originalTooltip, 0)
@@ -3038,7 +3432,7 @@ private function SaveSystem_HelpShow takes integer pid, boolean automatic return
     set ss_HelpLeft[pid] = 40.00
     if GetLocalPlayer() == Player(pid) then
         call SaveSystem_HelpAnchor()
-        call BlzFrameSetText(ss_HelpCountdown, "|cffffd36b40|r  seconds  -  Esc / Close")
+        call WUI_ThemeText(ss_HelpCountdown, "|cffffd36b40|r  seconds  -  Esc / Close")
         call BlzFrameSetVisible(ss_HelpPanel, true)
         // Same local, allocation-free file writer as Save Keys.
         call SaveSystem_WritePlayedOnce()
@@ -3083,7 +3477,7 @@ private function SaveSystem_HelpTick takes nothing returns nothing
                 set ss_HelpOpen[pid] = false
             endif
             if GetLocalPlayer() == Player(pid) then
-                call BlzFrameSetText(ss_HelpCountdown, "|cffffd36b" + I2S(R2I(ss_HelpLeft[pid] + 0.99)) + "|r  seconds  -  Esc / Close")
+                call WUI_ThemeText(ss_HelpCountdown, "|cffffd36b" + I2S(R2I(ss_HelpLeft[pid] + 0.99)) + "|r  seconds  -  Esc / Close")
                 call BlzFrameSetVisible(ss_HelpPanel, ss_HelpOpen[pid])
             endif
         endif
@@ -3118,14 +3512,14 @@ private function SaveSystem_CreateHelp takes nothing returns nothing
     set text = BlzCreateFrameByType("TEXT", "WOSHelpTitle", ss_HelpPanel, "", 0)
     call WUI_Pin(text, ss_HelpPanel, 0.000, 0.094, 0.310, 0.025)
     call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetText(text, "|cffffd36bWELCOME TO WAR OF SOULS 2|r")
+    call WUI_ThemeText(text, "|cffffd36bWELCOME TO WAR OF SOULS 2|r")
     call BlzFrameSetEnable(text, false)
     set arrow = WUI_Window("WOSHelpHotkeysCard", ss_HelpPanel, 0, 0)
     call WUI_Pin(arrow, ss_HelpPanel, 0.000, 0.012, 0.305, 0.112)
     set text = BlzCreateFrameByType("TEXT", "WOSHelpHotkeysText", arrow, "", 0)
     call WUI_Pin(text, arrow, 0.000, 0.000, 0.280, 0.095)
     call BlzFrameSetScale(text, 0.78)
-    call BlzFrameSetText(text, "|cffffd36bMAKE THE CONTROLS YOURS|r|n|nClick a small key badge, then press your new key. Only the last selected badge is edited; occupied keys are rejected.|n|n|cffffd36bSave Keys|r keeps your bindings and interface preferences.|n|nPress |cffffd36bESC|r or Close to exit. Type |cffffd36b-help|r to reopen this guide.")
+    call WUI_ThemeText(text, "|cffffd36bMAKE THE CONTROLS YOURS|r|n|nOpen |cffffd36bHotkeys|r (top right): click a key tile, then press your new key. Occupied keys are rejected.|n|n|cffffd36bSave|r there keeps your bindings and interface preferences.|n|nPress |cffffd36bESC|r or Close to exit. Type |cffffd36b-help|r to reopen this guide.")
     call BlzFrameSetEnable(text, false)
     set ss_HelpCountdown = BlzCreateFrameByType("TEXT", "WOSHelpCountdown", ss_HelpPanel, "", 0)
     call WUI_Pin(ss_HelpCountdown, ss_HelpPanel, -0.040, -0.073, 0.230, 0.020)
@@ -3145,23 +3539,23 @@ private function SaveSystem_CreateHelp takes nothing returns nothing
         call BlzFrameSetScale(text, 0.72)
         call WUI_Pin(text, ss_HelpCard[pid], 0.000, 0.000, 0.210, 0.067)
         if pid == 0 then
-            call BlzFrameSetText(text, "|cffffd36bMENU & SETTINGS|r|nOpen the Warcraft menu here: Options, video, sound and game settings.")
+            call WUI_ThemeText(text, "|cffffd36bMENU & SETTINGS|r|nOpen the Warcraft menu here: Options, video, sound and game settings.")
         elseif pid == 1 then
-            call BlzFrameSetText(text, "|cffffd36bMATCH STATISTICS [F2]|r|nTeam damage, healing, kills and items. F2 toggles the board; Esc closes it.")
+            call WUI_ThemeText(text, "|cffffd36bMATCH STATISTICS [F2]|r|nTeam damage, healing, kills and items. F2 toggles the board; Esc closes it.")
         elseif pid == 2 then
-            call BlzFrameSetText(text, "|cffffd36bEXTRA HERO STATS|r|nClick this button beside your portrait to cycle through 1, 2 or 3 stat columns.")
+            call WUI_ThemeText(text, "|cffffd36bEXTRA HERO STATS|r|nClick this button beside your portrait to cycle through 1, 2 or 3 stat columns.")
         elseif pid == 3 then
-            call BlzFrameSetText(text, "|cffffd36bAUTO BUY|r|nTurn AUTOBUY on to build recommended items as you earn gold. Tab opens the shop.")
+            call WUI_ThemeText(text, "|cffffd36bAUTO BUY|r|nTurn AUTOBUY on to build recommended items as you earn gold. Tab opens the shop.")
         else
-            call BlzFrameSetText(text, "|cffffd36bWOS APP|r|nView global match statistics and set custom music for your games. Click WOS App to get the application link.")
+            call WUI_ThemeText(text, "|cffffd36bWOS APP|r|nView global match statistics and set custom music for your games. Click WOS App to get the application link.")
         endif
         call BlzFrameSetEnable(text, false)
         call BlzFrameSetEnable(ss_HelpCard[pid], false)
         set ss_HelpArrow[pid] = BlzCreateFrameByType("BACKDROP", "WOSHelpArrow", ss_HelpPanel, "", 0)
         if pid < 2 or pid == 4 then
-            call BlzFrameSetTexture(ss_HelpArrow[pid], "UI\\WOS\\help-arrow-up.blp", 0, true)
+            call WUI_ThemeTexture(ss_HelpArrow[pid], "UI\\WOS\\help-arrow-up.blp", 0, true)
         else
-            call BlzFrameSetTexture(ss_HelpArrow[pid], "UI\\WOS\\help-arrow-down.blp", 0, true)
+            call WUI_ThemeTexture(ss_HelpArrow[pid], "UI\\WOS\\help-arrow-down.blp", 0, true)
         endif
         call BlzFrameSetEnable(ss_HelpArrow[pid], false)
         set pid = pid + 1
@@ -3936,6 +4330,8 @@ function SaveSystem_PrintLoadInfo takes player whichPlayer returns nothing
         call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "WOSApp APP2: |cffff7777отклонён|r.")
     endif
     call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "Игры: " + I2S(ss_LocalGames) + "; победы: " + I2S(ss_LocalWins) + "; записей загружено: " + I2S(ss_LocalLoadedRecordCount) + "; отклонено: " + I2S(ss_LocalRejectedRecordCount))
+    call SaveSystem_LoadUIProfile()
+    call DisplayTextToPlayer(whichPlayer, 0.00, 0.00, "Winter UI: " + I2S(ss_UISeasonGames) + " / " + I2S(WOS_UI_WINTER_MATCHES))
 endfunction
 
 function SaveSystem_OnChat takes nothing returns nothing

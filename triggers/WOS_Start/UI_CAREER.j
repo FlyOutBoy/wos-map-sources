@@ -4,6 +4,7 @@
 library WosCareerStats initializer WCS_Init requires AAINIT, heroicon, WOSUI
 
 globals
+    constant integer WCS_PRIORITY_GAMES = 50 // 03.12c: games on a hero for priority pick on it (WoS_Pick_Init)
     private constant integer WCS_PLAYER_COUNT = 10
     private constant integer WCS_CATEGORY_COUNT = 6
     private constant integer WCS_HERO_SLOT_COUNT = 30
@@ -21,18 +22,24 @@ globals
     private constant real WCS_MIN_TEXT = 0.62
     private constant real WCS_PANEL_WIDTH = 0.350 * WCS_ZOOM
     private constant real WCS_PANEL_HEIGHT = 0.265 * WCS_ZOOM
-    private constant real WCS_OPEN_X = 0.691
-    private constant real WCS_OPEN_Y = 0.548
     private constant real WCS_OPEN_SIZE = 0.022
 
     private constant string WCS_TEX_BLACK = WUI_PANEL_TEXTURE
     private constant string WCS_TEX_CLOSE = "Music\\Music_Close.blp"
     private constant string WCS_TEX_EMPTY = "Pick\\wos_stat"
-    private constant string WCS_TEX_OPEN = "UI\\WOS\\glyph-history.blp"
+    private constant string WCS_TEX_OPEN = "UI\\WOS\\glyph-ui.blp"
 
     private framehandle WCS_Main = null
     private framehandle WCS_OpenButton = null
     private framehandle WCS_OpenIcon = null
+    private framehandle WCS_UIVisitBadge = null
+    private framehandle WCS_UIUnlockBadge = null
+    private framehandle WCS_StylesBadge = null
+    private framehandle WCS_StylesButton = null
+    private framehandle WCS_StylesPage = null
+    private framehandle array WCS_ThemeButton
+    private framehandle array WCS_ThemeStatus
+    private trigger WCS_ThemeTrigger = null
     private framehandle WCS_CloseButton = null
     private framehandle WCS_CloseIcon = null
     private framehandle WCS_HomeButton = null
@@ -217,12 +224,20 @@ private function WCS_HeroAverage takes player viewer, integer heroId returns str
 endfunction
 
 // Строки подсказки: всё время + сезон + средний по сезонам.
+// 03.12c: 50+ games on a hero unlock priority pick on it.
+private function WCS_PriorityLine takes integer games returns string
+    if games >= WCS_PRIORITY_GAMES then
+        return "|cff76d7a8Priority pick: unlocked|r (" + I2S(WCS_PRIORITY_GAMES) + "+ games)"
+    endif
+    return "|cffc8c8c8Priority pick: " + I2S(WCS_PRIORITY_GAMES - games) + " more games (at " + I2S(WCS_PRIORITY_GAMES) + ")|r"
+endfunction
+
 private function WCS_HeroRateLines takes player viewer, integer heroId, integer wins, integer games returns string
     local string result = "Games: " + I2S(games) + "   Wins: " + I2S(wins) + "\nAll time: " + WCS_Percent(wins, games)
     if SaveSystem_HasHeroSeason(viewer, heroId) then
         set result = result + "\nSeason: " + WCS_Percent(SaveSystem_GetHeroSeasonWins(viewer, heroId), SaveSystem_GetHeroSeasonGames(viewer, heroId)) + " (" + I2S(SaveSystem_GetHeroSeasonGames(viewer, heroId)) + " games)\nSeasons average: " + WCS_HeroAverage(viewer, heroId)
     endif
-    return result
+    return result // OFF-0312d VET50: + "\n" + WCS_PriorityLine(games)
 endfunction
 
 private function WCS_Decimal100 takes integer value returns string
@@ -245,7 +260,7 @@ private function WCS_CreateText takes framehandle parent, real x, real y, real w
     call BlzFrameSetSize(result, WCS_S(width) * scale / shown, WCS_S(height) * scale / shown)
     call BlzFrameSetTextAlignment(result, TEXT_JUSTIFY_MIDDLE, horizontal)
     call BlzFrameSetScale(result, shown)
-    call BlzFrameSetText(result, value)
+    call WUI_ThemeText(result, value)
     return result
 endfunction
 
@@ -253,7 +268,7 @@ private function WCS_CreateBackdrop takes framehandle parent, real x, real y, re
     local framehandle result = BlzCreateFrameByType("BACKDROP", "WcsBackdrop", parent, "", context)
     call BlzFrameSetAbsPoint(result, FRAMEPOINT_CENTER, WCS_X(x), WCS_Y(y))
     call BlzFrameSetSize(result, WCS_S(width), WCS_S(height))
-    call BlzFrameSetTexture(result, WCS_TEX_BLACK, 0, true)
+    call WUI_ThemeTexture(result, WCS_TEX_BLACK, 0, true)
     call BlzFrameSetAlpha(result, alpha)
     return result
 endfunction
@@ -268,7 +283,7 @@ endfunction
 private function WCS_CreateIcon takes framehandle buttonFrame, string texture, integer context returns framehandle
     local framehandle result = BlzCreateFrameByType("BACKDROP", "WcsIcon", buttonFrame, "", context)
     call BlzFrameSetAllPoints(result, buttonFrame)
-    call BlzFrameSetTexture(result, texture, 0, true)
+    call WUI_ThemeTexture(result, texture, 0, true)
     return result
 endfunction
 
@@ -285,7 +300,7 @@ private function WCS_CreateCard takes framehandle parent, real x, real y, real w
     local framehandle header
     set header = WCS_CreateBackdrop(parent, x, y, width, height, 165, context)
     set header = WCS_CreateBackdrop(parent, x, y + height*0.5 - 0.0075, width - 0.004, 0.013, 230, context + 1)
-    call BlzFrameSetTexture(header, WUI_FILL_NORMAL, 0, true)
+    call WUI_ThemeTexture(header, WUI_FILL_NORMAL, 0, true)
     set header = WCS_CreateText(parent, x, y + height*0.5 - 0.0075, width - 0.006, 0.012, 0.56, TEXT_JUSTIFY_CENTER, "|cffffd36b" + title + "|r", context + 2)
     set header = null
 endfunction
@@ -431,7 +446,7 @@ private function WCS_CreateTooltip takes framehandle owner, real width, real hei
     call BlzFrameSetTextAlignment(label, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetScale(label, 0.85)
     call BlzFrameSetEnable(label, false)
-    call BlzFrameSetText(label, "")
+    call WUI_ThemeText(label, "")
     call BlzFrameSetVisible(tooltip, false)
     call BlzFrameSetTooltip(owner, tooltip)
     call WUI_RegisterCareerTip(tooltip)
@@ -501,7 +516,7 @@ private function WCS_SetPage takes integer pid, integer page returns nothing
     if pid < 0 or pid >= WCS_PLAYER_COUNT or GetLocalPlayer() != Player(pid) then
         return
     endif
-    if page < 0 or page > 2 then
+    if page < 0 or page > 3 then
         set page = 0
     endif
     set WCS_Page[pid] = page
@@ -509,6 +524,7 @@ private function WCS_SetPage takes integer pid, integer page returns nothing
     call BlzFrameSetVisible(WCS_HomePage, page == 0)
     call BlzFrameSetVisible(WCS_HeroesPage, page == 1)
     call BlzFrameSetVisible(WCS_DetailPage, page == 2)
+    call BlzFrameSetVisible(WCS_StylesPage, page == 3)
 endfunction
 
 // Rank ladder by finished games (index 0..WCS_RANK_MAX); 1000 games = top rank.
@@ -623,24 +639,24 @@ private function WCS_UpdateRank takes integer games returns nothing
     if rank >= WCS_RANK_MAX then
         set status = 1.0
     endif
-    call BlzFrameSetText(WCS_RankText, "|cffffffffSTATUS|r   " + WCS_RankName(rank))
-    call BlzFrameSetText(WCS_RankNext, "")
+    call WUI_ThemeText(WCS_RankText, "|cffffffffSTATUS|r   " + WCS_RankName(rank))
+    call WUI_ThemeText(WCS_RankNext, "")
     if rank >= WCS_RANK_MAX then
-        call BlzFrameSetTexture(WCS_RankFill, WCS_TEX_RANK_GOLD, 0, true)
-        call BlzFrameSetTexture(WCS_LevelFill, WCS_TEX_RANK_GOLD, 0, true)
+        call WUI_ThemeTexture(WCS_RankFill, WCS_TEX_RANK_GOLD, 0, true)
+        call WUI_ThemeTexture(WCS_LevelFill, WCS_TEX_RANK_GOLD, 0, true)
     else
         // Status colour blends toward the next rank (10 steps per rank).
         set red = R2I(part * 9.0 + 0.5)
-        call BlzFrameSetTexture(WCS_RankFill, "UI\\WOS\\rank-fill-" + I2S(rank) + "-" + I2S(red) + ".blp", 0, true)
-        call BlzFrameSetTexture(WCS_LevelFill, "UI\\WOS\\rank-fill-" + I2S(rank) + "-0.blp", 0, true)
+        call WUI_ThemeTexture(WCS_RankFill, "UI\\WOS\\rank-fill-" + I2S(rank) + "-" + I2S(red) + ".blp", 0, true)
+        call WUI_ThemeTexture(WCS_LevelFill, "UI\\WOS\\rank-fill-" + I2S(rank) + "-0.blp", 0, true)
     endif
     call BlzFrameSetVisible(WCS_RankFill, status > 0.001)
     call BlzFrameSetSize(WCS_RankFill, RMaxBJ(0.001, WCS_S(WCS_RANK_BAR_WIDTH) * status), WCS_S(0.012))
     // Level = finished games out of the next rank threshold.
     if rank < WCS_RANK_MAX then
-        call BlzFrameSetText(WCS_LevelText, "|cffffffffLEVEL  " + I2S(games) + " / " + I2S(high) + "|r")
+        call WUI_ThemeText(WCS_LevelText, "|cffffffffLEVEL  " + I2S(games) + " / " + I2S(high) + "|r")
     else
-        call BlzFrameSetText(WCS_LevelText, "|cffffffffLEVEL  " + I2S(games) + "  MAX|r")
+        call WUI_ThemeText(WCS_LevelText, "|cffffffffLEVEL  " + I2S(games) + "  MAX|r")
     endif
     call BlzFrameSetVisible(WCS_LevelFill, part > 0.001)
     call BlzFrameSetSize(WCS_LevelFill, RMaxBJ(0.001, WCS_S(WCS_LEVEL_BAR_WIDTH) * part), WCS_S(0.009))
@@ -660,7 +676,7 @@ private function WCS_UpdateRank takes integer games returns nothing
     if rank < WCS_RANK_MAX then
         set ladder = ladder + "\n\n" + WCS_MUTED + "Next: |r" + WCS_RankName(rank + 1) + WCS_MUTED + " in " + I2S(high - games) + " games|r"
     endif
-    call BlzFrameSetText(WCS_RankTooltipText, "|cffffd36bRANK LADDER|r\n" + WCS_MUTED + "Finished games, counted at match end.|r\n\n" + ladder)
+    call WUI_ThemeText(WCS_RankTooltipText, "|cffffd36bRANK LADDER|r\n" + WCS_MUTED + "Finished games, counted at match end.|r\n\n" + ladder)
 endfunction
 
 // Local: up to WCS_TOP_HERO_COUNT recorded heroes with the most games.
@@ -723,32 +739,32 @@ private function WCS_UpdateHome takes integer pid returns nothing
     endif
     call WCS_UpdateRank(games)
     if SaveSystem_GetSeasonName() != "" then
-        call BlzFrameSetText(WCS_HomeSource, WCS_MUTED + "Source: " + SaveSystem_CareerSource() + "|r   |cffffd36b" + SaveSystem_GetSeasonName() + "|r")
+        call WUI_ThemeText(WCS_HomeSource, WCS_MUTED + "Source: " + SaveSystem_CareerSource() + "|r   |cffffd36b" + SaveSystem_GetSeasonName() + "|r")
     else
-        call BlzFrameSetText(WCS_HomeSource, WCS_MUTED + "Source: " + SaveSystem_CareerSource() + "|r")
+        call WUI_ThemeText(WCS_HomeSource, WCS_MUTED + "Source: " + SaveSystem_CareerSource() + "|r")
     endif
-    call BlzFrameSetText(WCS_HomeOverallLabels, WCS_LABEL + "Games\nWins\nLosses\nWin rate\nLocal games\nLocal win rate\nKilled by the train|r")
-    call BlzFrameSetText(WCS_HomeOverall, "|cffffffff" + I2S(games) + "|r\n|cff76d7a8" + I2S(wins) + "|r\n|cffff7777" + I2S(games - wins) + "|r\n|cffffd36b" + WCS_Percent(wins, games) + "|r\n|cffffffff" + I2S(SaveSystem_GetLocalGames()) + "|r\n|cffffffff" + WCS_Percent(SaveSystem_GetLocalWins(), SaveSystem_GetLocalGames()) + "|r\n|cffff9a5a" + I2S(SaveSystem_GetLocalTrainDeaths()) + "|r")
+    call WUI_ThemeText(WCS_HomeOverallLabels, WCS_LABEL + "Games\nWins\nLosses\nWin rate\nLocal games\nLocal win rate\nKilled by the train|r")
+    call WUI_ThemeText(WCS_HomeOverall, "|cffffffff" + I2S(games) + "|r\n|cff76d7a8" + I2S(wins) + "|r\n|cffff7777" + I2S(games - wins) + "|r\n|cffffd36b" + WCS_Percent(wins, games) + "|r\n|cffffffff" + I2S(SaveSystem_GetLocalGames()) + "|r\n|cffffffff" + WCS_Percent(SaveSystem_GetLocalWins(), SaveSystem_GetLocalGames()) + "|r\n|cffff9a5a" + I2S(SaveSystem_GetCareerTrainDeaths()) + "|r")
     if SaveSystem_IsLocalLoadFailed() and not SaveSystem_HasAppProfile() then
-        call BlzFrameSetText(WCS_HomeOverallLabels, "")
-        call BlzFrameSetText(WCS_HomeOverall, "")
-        call BlzFrameSetText(WCS_HomeSource, "|cffff7777Profile unavailable - saved progress kept.|r")
+        call WUI_ThemeText(WCS_HomeOverallLabels, "")
+        call WUI_ThemeText(WCS_HomeOverall, "")
+        call WUI_ThemeText(WCS_HomeSource, "|cffff7777Profile unavailable - saved progress kept.|r")
     endif
     if heroId == 0 then
         call BlzFrameSetVisible(WCS_HomeHeroIconFrame, false)
-        call BlzFrameSetText(WCS_HomeHeroName, "")
-        call BlzFrameSetText(WCS_HomeHeroLabels, "")
-        call BlzFrameSetText(WCS_HomeHeroValues, "")
-        call BlzFrameSetText(WCS_HomeHero, WCS_MUTED + "No hero selected yet.|r")
+        call WUI_ThemeText(WCS_HomeHeroName, "")
+        call WUI_ThemeText(WCS_HomeHeroLabels, "")
+        call WUI_ThemeText(WCS_HomeHeroValues, "")
+        call WUI_ThemeText(WCS_HomeHero, WCS_MUTED + "No hero selected yet.|r")
     else
         set heroGames = SaveSystem_GetHeroGames(viewer, heroId)
         set heroWins = SaveSystem_GetHeroWins(viewer, heroId)
         call BlzFrameSetVisible(WCS_HomeHeroIconFrame, true)
-        call BlzFrameSetTexture(WCS_HomeHeroIconFrame, BlzGetAbilityIcon(heroId), 0, false)
-        call BlzFrameSetText(WCS_HomeHeroName, "|cffffffff" + GetObjectName(heroId) + "|r")
-        call BlzFrameSetText(WCS_HomeHero, "")
-        call BlzFrameSetText(WCS_HomeHeroLabels, WCS_LABEL + "Games\nWins\nSeason win rate\nSeasons average|r")
-        call BlzFrameSetText(WCS_HomeHeroValues, "|cffffffff" + I2S(heroGames) + "|r\n|cff76d7a8" + I2S(heroWins) + "|r\n|cffffd36b" + WCS_HeroRate(viewer, heroId, heroWins, heroGames) + "|r\n|cffffffff" + WCS_HeroAverage(viewer, heroId) + "|r")
+        call WUI_ThemeTexture(WCS_HomeHeroIconFrame, BlzGetAbilityIcon(heroId), 0, false)
+        call WUI_ThemeText(WCS_HomeHeroName, "|cffffffff" + GetObjectName(heroId) + "|r")
+        call WUI_ThemeText(WCS_HomeHero, "")
+        call WUI_ThemeText(WCS_HomeHeroLabels, WCS_LABEL + "Games\nWins\nSeason win rate\nSeasons average|r")
+        call WUI_ThemeText(WCS_HomeHeroValues, "|cffffffff" + I2S(heroGames) + "|r\n|cff76d7a8" + I2S(heroWins) + "|r\n|cffffd36b" + WCS_HeroRate(viewer, heroId, heroWins, heroGames) + "|r\n|cffffffff" + WCS_HeroAverage(viewer, heroId) + "|r")
     endif
     set count = WCS_FillTopHeroes(viewer)
     call BlzFrameSetVisible(WCS_HomeTopEmpty, count == 0)
@@ -759,12 +775,12 @@ private function WCS_UpdateHome takes integer pid returns nothing
             set heroGames = WCS_TopHeroGames[slot]
             set heroWins = SaveSystem_GetHeroWins(viewer, heroId)
             call BlzFrameSetVisible(WCS_TopHeroButton[slot], true)
-            call BlzFrameSetTexture(WCS_TopHeroIcon[slot], BlzGetAbilityIcon(heroId), 0, false)
-            call BlzFrameSetText(WCS_TopHeroText[slot], "|cffffffff" + I2S(heroGames) + "|r " + WCS_LABEL + WCS_HeroRate(viewer, heroId, heroWins, heroGames) + "|r")
-            call BlzFrameSetText(WCS_TopHeroTooltipText[slot], "|cffffd36b" + GetObjectName(heroId) + "|r\n" + WCS_HeroRateLines(viewer, heroId, heroWins, heroGames))
+            call WUI_ThemeTexture(WCS_TopHeroIcon[slot], BlzGetAbilityIcon(heroId), 0, false)
+            call WUI_ThemeText(WCS_TopHeroText[slot], "|cffffffff" + I2S(heroGames) + "|r " + WCS_LABEL + WCS_HeroRate(viewer, heroId, heroWins, heroGames) + "|r")
+            call WUI_ThemeText(WCS_TopHeroTooltipText[slot], "|cffffd36b" + GetObjectName(heroId) + "|r\n" + WCS_HeroRateLines(viewer, heroId, heroWins, heroGames))
         else
             call BlzFrameSetVisible(WCS_TopHeroButton[slot], false)
-            call BlzFrameSetText(WCS_TopHeroText[slot], "")
+            call WUI_ThemeText(WCS_TopHeroText[slot], "")
         endif
         set slot = slot + 1
     endloop
@@ -789,7 +805,7 @@ private function WCS_UpdateHeroes takes integer pid returns nothing
     if Hero[pid] != null then
         set currentHeroId = GetUnitTypeId(Hero[pid])
     endif
-    call BlzFrameSetText(WCS_Title, "|cffffd36bHEROES / " + WCS_CategoryName(WCS_Category[pid]) + "|r")
+    call WUI_ThemeText(WCS_Title, "|cffffd36bHEROES / " + WCS_CategoryName(WCS_Category[pid]) + "|r")
     // OTHER: recorded heroes outside the catalogue, collected in one pass.
     if WCS_Category[pid] == 6 then
         loop
@@ -824,21 +840,21 @@ private function WCS_UpdateHeroes takes integer pid returns nothing
         if heroId == 0 then
             call BlzFrameSetVisible(WCS_HeroButton[slot], false)
             call BlzFrameSetVisible(WCS_HeroName[slot], false)
-            call BlzFrameSetText(WCS_HeroName[slot], "")
-            call BlzFrameSetText(WCS_HeroTooltipText[slot], "")
+            call WUI_ThemeText(WCS_HeroName[slot], "")
+            call WUI_ThemeText(WCS_HeroTooltipText[slot], "")
             call BlzFrameSetVisible(WCS_HeroStatBack[slot], false)
         else
             set games = SaveSystem_GetHeroGames(viewer, heroId)
             set wins = SaveSystem_GetHeroWins(viewer, heroId)
             call BlzFrameSetVisible(WCS_HeroButton[slot], true)
             call BlzFrameSetVisible(WCS_HeroName[slot], true)
-            call BlzFrameSetTexture(WCS_HeroIcon[slot], BlzGetAbilityIcon(heroId), 0, false)
-            call BlzFrameSetText(WCS_HeroName[slot], GetObjectName(heroId))
+            call WUI_ThemeTexture(WCS_HeroIcon[slot], BlzGetAbilityIcon(heroId), 0, false)
+            call WUI_ThemeText(WCS_HeroName[slot], GetObjectName(heroId))
             call BlzFrameSetVisible(WCS_HeroStatBack[slot], games > 0)
             if games > 0 then
-                call BlzFrameSetText(WCS_HeroStat[slot], "|cffffffff" + I2S(games) + "|r |cffffd36b" + WCS_HeroRate(viewer, heroId, wins, games) + "|r")
+                call WUI_ThemeText(WCS_HeroStat[slot], "|cffffffff" + I2S(games) + "|r |cffffd36b" + WCS_HeroRate(viewer, heroId, wins, games) + "|r")
             endif
-            call BlzFrameSetText(WCS_HeroTooltipText[slot], "|cffffd36b" + GetObjectName(heroId) + "|r\n" + WCS_HeroRateLines(viewer, heroId, wins, games) + "\n|cff9aa7b4Click for details.|r")
+            call WUI_ThemeText(WCS_HeroTooltipText[slot], "|cffffd36b" + GetObjectName(heroId) + "|r\n" + WCS_HeroRateLines(viewer, heroId, wins, games) + "\n|cff9aa7b4Click for details.|r")
         endif
         set slot = slot + 1
     endloop
@@ -904,7 +920,7 @@ private function WCS_UpdateLastItem takes integer slot, integer heroId, player v
     endif
     if itemId == 0 then
         call BlzFrameSetVisible(WCS_LastItemButton[slot], false)
-        call BlzFrameSetText(WCS_LastItemText[slot], "")
+        call WUI_ThemeText(WCS_LastItemText[slot], "")
         return
     endif
     set finalGames = SaveSystem_GetItemFinalGames(viewer, heroId, itemId)
@@ -912,10 +928,10 @@ private function WCS_UpdateLastItem takes integer slot, integer heroId, player v
     set usedGames = SaveSystem_GetItemUsedGames(viewer, heroId, itemId)
     set usedWins = SaveSystem_GetItemUsedWins(viewer, heroId, itemId)
     call BlzFrameSetVisible(WCS_LastItemButton[slot], true)
-    call BlzFrameSetTexture(WCS_LastItemIcon[slot], BlzGetAbilityIcon(itemId), 0, false)
-    call BlzFrameSetText(WCS_LastItemText[slot], WCS_LABEL + WCS_Percent(finalWins, finalGames) + "|r")
+    call WUI_ThemeTexture(WCS_LastItemIcon[slot], BlzGetAbilityIcon(itemId), 0, false)
+    call WUI_ThemeText(WCS_LastItemText[slot], WCS_LABEL + WCS_Percent(finalWins, finalGames) + "|r")
     set tooltipText = "|cffffd36b" + GetObjectName(itemId) + "|r\nIn final build: " + WCS_Percent(finalWins, finalGames) + " wins (" + I2S(finalGames) + ")\nUsed: " + WCS_Percent(usedWins, usedGames) + " wins (" + I2S(usedGames) + ")"
-    call BlzFrameSetText(WCS_LastItemTooltipText[slot], tooltipText)
+    call WUI_ThemeText(WCS_LastItemTooltipText[slot], tooltipText)
 endfunction
 
 private function WCS_UpdateBestItem takes integer slot, integer heroId, player viewer returns nothing
@@ -930,7 +946,7 @@ private function WCS_UpdateBestItem takes integer slot, integer heroId, player v
     endif
     if itemId == 0 then
         call BlzFrameSetVisible(WCS_BestItemButton[slot], false)
-        call BlzFrameSetText(WCS_BestItemText[slot], "")
+        call WUI_ThemeText(WCS_BestItemText[slot], "")
         return
     endif
     set finalGames = SaveSystem_GetItemFinalGames(viewer, heroId, itemId)
@@ -938,10 +954,10 @@ private function WCS_UpdateBestItem takes integer slot, integer heroId, player v
     set usedGames = SaveSystem_GetItemUsedGames(viewer, heroId, itemId)
     set usedWins = SaveSystem_GetItemUsedWins(viewer, heroId, itemId)
     call BlzFrameSetVisible(WCS_BestItemButton[slot], true)
-    call BlzFrameSetTexture(WCS_BestItemIcon[slot], BlzGetAbilityIcon(itemId), 0, false)
-    call BlzFrameSetText(WCS_BestItemText[slot], "|cffffd36b" + WCS_Percent(finalWins, finalGames) + "|r")
+    call WUI_ThemeTexture(WCS_BestItemIcon[slot], BlzGetAbilityIcon(itemId), 0, false)
+    call WUI_ThemeText(WCS_BestItemText[slot], "|cffffd36b" + WCS_Percent(finalWins, finalGames) + "|r")
     set tooltipText = "|cffffd36b" + GetObjectName(itemId) + "|r\nIn final build: " + WCS_Percent(finalWins, finalGames) + " wins (" + I2S(finalGames) + ")\nUsed: " + WCS_Percent(usedWins, usedGames) + " wins (" + I2S(usedGames) + ")"
-    call BlzFrameSetText(WCS_BestItemTooltipText[slot], tooltipText)
+    call WUI_ThemeText(WCS_BestItemTooltipText[slot], tooltipText)
 endfunction
 
 private function WCS_RelationName takes integer relationType returns string
@@ -975,15 +991,15 @@ private function WCS_UpdateRelations takes integer heroId, player viewer returns
             set otherHeroId = SaveSystem_GetBestRelationHeroId(viewer, heroId, relationType, slot + 1)
             if otherHeroId == 0 then
                 call BlzFrameSetVisible(WCS_RelationButton[index], false)
-                call BlzFrameSetText(WCS_RelationTooltipText[index], "")
-                call BlzFrameSetText(WCS_RelationText[index], "")
+                call WUI_ThemeText(WCS_RelationTooltipText[index], "")
+                call WUI_ThemeText(WCS_RelationText[index], "")
             else
                 set games = SaveSystem_GetRelationGames(viewer, heroId, otherHeroId, relationType)
                 set wins = SaveSystem_GetRelationWins(viewer, heroId, otherHeroId, relationType)
                 call BlzFrameSetVisible(WCS_RelationButton[index], true)
-                call BlzFrameSetTexture(WCS_RelationIcon[index], BlzGetAbilityIcon(otherHeroId), 0, false)
-                call BlzFrameSetText(WCS_RelationTooltipText[index], "|cffffd36b" + GetObjectName(otherHeroId) + "|r\n" + I2S(games) + " games, " + WCS_Percent(wins, games) + " wins")
-                call BlzFrameSetText(WCS_RelationText[index], WCS_LABEL + WCS_Percent(wins, games) + "|r")
+                call WUI_ThemeTexture(WCS_RelationIcon[index], BlzGetAbilityIcon(otherHeroId), 0, false)
+                call WUI_ThemeText(WCS_RelationTooltipText[index], "|cffffd36b" + GetObjectName(otherHeroId) + "|r\n" + I2S(games) + " games, " + WCS_Percent(wins, games) + " wins")
+                call WUI_ThemeText(WCS_RelationText[index], WCS_LABEL + WCS_Percent(wins, games) + "|r")
             endif
             set slot = slot + 1
         endloop
@@ -1015,28 +1031,33 @@ private function WCS_UpdateDetail takes integer pid returns nothing
         set averageKills = kills*100/combatGames
         set averageDeaths = deaths*100/combatGames
     endif
-    call BlzFrameSetText(WCS_Title, "|cffffd36bHERO DETAILS|r")
-    call BlzFrameSetTexture(WCS_DetailHeroIcon, BlzGetAbilityIcon(heroId), 0, false)
-    call BlzFrameSetText(WCS_DetailHeroName, "|cffffd36b" + GetObjectName(heroId) + "|r")
+    call WUI_ThemeText(WCS_Title, "|cffffd36bHERO DETAILS|r")
+    call WUI_ThemeTexture(WCS_DetailHeroIcon, BlzGetAbilityIcon(heroId), 0, false)
+    call WUI_ThemeText(WCS_DetailHeroName, "|cffffd36b" + GetObjectName(heroId) + "|r")
     if SaveSystem_HasHeroSeason(viewer, heroId) then
-        call BlzFrameSetText(WCS_DetailSubtitle, WCS_MUTED + SaveSystem_HeroCareerSource(heroId) + ":|r |cffffffff" + I2S(games) + " games|r  " + WCS_LABEL + "season|r |cffffd36b" + WCS_HeroRate(viewer, heroId, wins, games) + "|r  " + WCS_LABEL + "avg|r |cffffffff" + WCS_HeroAverage(viewer, heroId) + "|r")
+        call WUI_ThemeText(WCS_DetailSubtitle, WCS_MUTED + SaveSystem_HeroCareerSource(heroId) + ":|r |cffffffff" + I2S(games) + " games|r  " + WCS_LABEL + "season|r |cffffd36b" + WCS_HeroRate(viewer, heroId, wins, games) + "|r  " + WCS_LABEL + "avg|r |cffffffff" + WCS_HeroAverage(viewer, heroId) + "|r")
     else
-        call BlzFrameSetText(WCS_DetailSubtitle, WCS_MUTED + SaveSystem_HeroCareerSource(heroId) + ":|r |cffffffff" + I2S(games) + " games|r  " + WCS_LABEL + "win rate|r |cffffd36b" + WCS_Percent(wins, games) + "|r")
+        call WUI_ThemeText(WCS_DetailSubtitle, WCS_MUTED + SaveSystem_HeroCareerSource(heroId) + ":|r |cffffffff" + I2S(games) + " games|r  " + WCS_LABEL + "win rate|r |cffffd36b" + WCS_Percent(wins, games) + "|r")
     endif
-    call BlzFrameSetText(WCS_DetailCardLabels[0], WCS_LABEL + "Wins\nLosses\nLocal|r")
-    call BlzFrameSetText(WCS_DetailCardValues[0], "|cff76d7a8" + I2S(wins) + "|r\n|cffff7777" + I2S(games - wins) + "|r\n|cffffffff" + I2S(SaveSystem_GetLocalHeroGames(heroId)) + "|r")
+// OFF-0312d VET50:     if games >= WCS_PRIORITY_GAMES then
+// OFF-0312d VET50:         call WUI_ThemeText(WCS_DetailHeroName, "|cffffd36b" + GetObjectName(heroId) + "|r  |cff76d7a8PRIORITY PICK|r")
+// OFF-0312d VET50:     else
+// OFF-0312d VET50:         call WUI_ThemeText(WCS_DetailHeroName, "|cffffd36b" + GetObjectName(heroId) + "|r  |cff9a9a9aPriority pick: " + I2S(WCS_PRIORITY_GAMES - games) + " more games|r")
+// OFF-0312d VET50:     endif
+    call WUI_ThemeText(WCS_DetailCardLabels[0], WCS_LABEL + "Wins\nLosses\nLocal|r")
+    call WUI_ThemeText(WCS_DetailCardValues[0], "|cff76d7a8" + I2S(wins) + "|r\n|cffff7777" + I2S(games - wins) + "|r\n|cffffffff" + I2S(SaveSystem_GetLocalHeroGames(heroId)) + "|r")
     if combatGames > 0 then
-        call BlzFrameSetText(WCS_DetailCardLabels[2], WCS_LABEL + "Kills\nDeaths\nGames|r")
-        call BlzFrameSetText(WCS_DetailCardValues[2], "|cffffffff" + WCS_Decimal100(averageKills) + "\n" + WCS_Decimal100(averageDeaths) + "\n" + I2S(combatGames) + "|r")
-        call BlzFrameSetText(WCS_DetailCardLabels[3], WCS_LABEL + "Kills\nLow deaths\nK/D|r")
-        call BlzFrameSetText(WCS_DetailCardValues[3], "|cffffffff" + I2S(SaveSystem_GetHeroBestKills(viewer, heroId)) + "\n" + I2S(SaveSystem_GetHeroBestDeaths(viewer, heroId)) + "\n" + WCS_Decimal100(SaveSystem_GetHeroBestKd100(viewer, heroId)) + "|r")
+        call WUI_ThemeText(WCS_DetailCardLabels[2], WCS_LABEL + "Kills\nDeaths\nGames|r")
+        call WUI_ThemeText(WCS_DetailCardValues[2], "|cffffffff" + WCS_Decimal100(averageKills) + "\n" + WCS_Decimal100(averageDeaths) + "\n" + I2S(combatGames) + "|r")
+        call WUI_ThemeText(WCS_DetailCardLabels[3], WCS_LABEL + "Kills\nLow deaths\nK/D|r")
+        call WUI_ThemeText(WCS_DetailCardValues[3], "|cffffffff" + I2S(SaveSystem_GetHeroBestKills(viewer, heroId)) + "\n" + I2S(SaveSystem_GetHeroBestDeaths(viewer, heroId)) + "\n" + WCS_Decimal100(SaveSystem_GetHeroBestKd100(viewer, heroId)) + "|r")
     else
-        call BlzFrameSetText(WCS_DetailCardLabels[2], "")
-        call BlzFrameSetText(WCS_DetailCardValues[2], "")
-        call BlzFrameSetText(WCS_DetailCardLabels[3], "")
-        call BlzFrameSetText(WCS_DetailCardValues[3], "")
-        call BlzFrameSetText(WCS_DetailCardLabels[2], WCS_MUTED + "No data yet|r")
-        call BlzFrameSetText(WCS_DetailCardLabels[3], WCS_MUTED + "No data yet|r")
+        call WUI_ThemeText(WCS_DetailCardLabels[2], "")
+        call WUI_ThemeText(WCS_DetailCardValues[2], "")
+        call WUI_ThemeText(WCS_DetailCardLabels[3], "")
+        call WUI_ThemeText(WCS_DetailCardValues[3], "")
+        call WUI_ThemeText(WCS_DetailCardLabels[2], WCS_MUTED + "No data yet|r")
+        call WUI_ThemeText(WCS_DetailCardLabels[3], WCS_MUTED + "No data yet|r")
     endif
     call WCS_UpdateRelations(heroId, viewer)
     call BlzFrameSetVisible(WCS_LastItemsEmpty, SaveSystem_GetLastBuildItemId(viewer, heroId, 0) == 0)
@@ -1060,12 +1081,14 @@ private function WCS_UpdateForPlayer takes integer pid returns nothing
         return
     endif
     if WCS_Page[pid] == 0 then
-        call BlzFrameSetText(WCS_Title, "|cffffd36bWOS2 CAREER STATISTICS|r")
+        call WUI_ThemeText(WCS_Title, "|cffffd36bWOS2 CAREER STATISTICS|r")
         call WCS_UpdateHome(pid)
     elseif WCS_Page[pid] == 1 then
         call WCS_UpdateHeroes(pid)
-    else
+    elseif WCS_Page[pid] == 2 then
         call WCS_UpdateDetail(pid)
+    else
+        call WUI_ThemeText(WCS_Title, "|cffffd36bINTERFACE STYLES|r")
     endif
 endfunction
 
@@ -1080,6 +1103,7 @@ private function WCS_SetOpen takes player viewer, boolean open returns nothing
     endif
     set WCS_IsOpen[pid] = open
     if open then
+        call SaveSystem_MarkUIOpened()
         // Only this client's cumulative profile is read. The loader has no sync
         // native and never exposes its values to gameplay or other players.
         // Startup already loads this owner cache; opening only draws cached data.
@@ -1101,7 +1125,6 @@ private function WCS_OnOpen takes nothing returns nothing
         call WUI_ReleaseClickFocus()
         return
     endif
-    // A second click on the History button closes the window.
     call WCS_SetOpen(viewer, not WCS_IsOpen[GetPlayerId(viewer)])
     set viewer = null
     call WUI_ReleaseClickFocus()
@@ -1117,6 +1140,32 @@ private function WCS_OnClose takes nothing returns nothing
     call WCS_SetOpen(viewer, false)
     set viewer = null
     call WUI_ReleaseClickFocus()
+endfunction
+
+private function WCS_OnStyles takes nothing returns nothing
+    local integer pid = GetPlayerId(GetTriggerPlayer())
+    if GetTriggerPlayer() == GetLocalPlayer() and pid < WCS_PLAYER_COUNT then
+        call WCS_SetPage(pid, 3)
+        call WCS_UpdateForPlayer(pid)
+    endif
+    call WUI_ReleaseClickFocus()
+endfunction
+
+private function WCS_OnTheme takes nothing returns nothing
+    if GetTriggerPlayer() == GetLocalPlayer() then
+        call SaveSystem_ChooseUITheme(BlzGetTriggerFrame() == WCS_ThemeButton[1])
+    endif
+    call WUI_ReleaseClickFocus()
+endfunction
+
+private function WCS_OnThemeChat takes nothing returns nothing
+    local player viewer = GetTriggerPlayer()
+    if viewer == GetLocalPlayer() and (GetPlayerId(viewer) < WCS_PLAYER_COUNT or TestMode) then
+        if not SaveSystem_ChooseUITheme(GetEventPlayerChatString() == "-ui2") then
+            call DisplayTimedTextToPlayer(viewer, 0.0, 0.0, 4.0, "Winter UI unlocks after " + I2S(WOS_UI_WINTER_MATCHES) + " completed matches (VIP and hero buyers: x2). " + I2S(SaveSystem_UIWinterGames()) + " completed.")
+        endif
+    endif
+    set viewer = null
 endfunction
 
 private function WCS_OnHome takes nothing returns nothing
@@ -1248,7 +1297,7 @@ private function WCS_CreateHomePage takes nothing returns nothing
     set WCS_RankFill = BlzCreateFrameByType("BACKDROP", "WcsRankFill", WCS_RankBack, "", 8383)
     call BlzFrameSetPoint(WCS_RankFill, FRAMEPOINT_LEFT, WCS_RankBack, FRAMEPOINT_LEFT, WCS_S(0.002), 0.0)
     call BlzFrameSetSize(WCS_RankFill, 0.001, WCS_S(0.012))
-    call BlzFrameSetTexture(WCS_RankFill, WCS_TEX_RANK_FILL, 0, true)
+    call WUI_ThemeTexture(WCS_RankFill, WCS_TEX_RANK_FILL, 0, true)
     call BlzFrameSetEnable(WCS_RankFill, false)
     call WUI_GoldFrame("WcsRankEdge", WCS_RankBack, 0.0014, 0.0000)
     // Status text sits on the bar.
@@ -1261,7 +1310,7 @@ private function WCS_CreateHomePage takes nothing returns nothing
     set WCS_LevelFill = BlzCreateFrameByType("BACKDROP", "WcsLevelFill", WCS_LevelBack, "", 8388)
     call BlzFrameSetPoint(WCS_LevelFill, FRAMEPOINT_LEFT, WCS_LevelBack, FRAMEPOINT_LEFT, WCS_S(0.002), 0.0)
     call BlzFrameSetSize(WCS_LevelFill, 0.001, WCS_S(0.009))
-    call BlzFrameSetTexture(WCS_LevelFill, WCS_TEX_RANK_FILL, 0, true)
+    call WUI_ThemeTexture(WCS_LevelFill, WCS_TEX_RANK_FILL, 0, true)
     call BlzFrameSetEnable(WCS_LevelFill, false)
     call WUI_GoldFrame("WcsLevelEdge", WCS_LevelBack, 0.0012, 0.0000)
     set WCS_LevelText = WCS_CreateText(WCS_HomePage, 0.400, 0.380, WCS_LEVEL_BAR_WIDTH, 0.011, 0.58, TEXT_JUSTIFY_CENTER, "", 8386)
@@ -1285,7 +1334,7 @@ private function WCS_CreateHomePage takes nothing returns nothing
     set WCS_HomeHeroIconFrame = BlzCreateFrameByType("BACKDROP", "WcsHomeHeroIcon", WCS_HomePage, "", 8312)
     call BlzFrameSetAbsPoint(WCS_HomeHeroIconFrame, FRAMEPOINT_CENTER, WCS_X(0.427), WCS_Y(0.334))
     call BlzFrameSetSize(WCS_HomeHeroIconFrame, WCS_S(0.026), WCS_S(0.026))
-    call BlzFrameSetTexture(WCS_HomeHeroIconFrame, WCS_TEX_EMPTY, 0, true)
+    call WUI_ThemeTexture(WCS_HomeHeroIconFrame, WCS_TEX_EMPTY, 0, true)
     set tooltipText = WUI_IconFrame(WCS_HomeHeroIconFrame, WUI_ICON_FRAME)
     set WCS_HomeHeroName = WCS_CreateText(WCS_HomePage, 0.497, 0.334, 0.104, 0.020, 0.66, TEXT_JUSTIFY_LEFT, "", 8313)
     set WCS_HomeHeroLabels = WCS_CreateText(WCS_HomePage, 0.482, 0.293, 0.126, 0.044, 0.70, TEXT_JUSTIFY_LEFT, "", 8314)
@@ -1344,7 +1393,7 @@ private function WCS_CreateHeroesPage takes nothing returns nothing
         set WCS_HeroStatBack[slot] = BlzCreateFrameByType("BACKDROP", "WcsHeroStatBack", WCS_HeroButton[slot], "", 9500 + slot)
         call BlzFrameSetPoint(WCS_HeroStatBack[slot], FRAMEPOINT_BOTTOMLEFT, WCS_HeroButton[slot], FRAMEPOINT_BOTTOMLEFT, WCS_S(0.0020), WCS_S(0.0020))
         call BlzFrameSetPoint(WCS_HeroStatBack[slot], FRAMEPOINT_TOPRIGHT, WCS_HeroButton[slot], FRAMEPOINT_BOTTOMRIGHT, -WCS_S(0.0020), WCS_S(0.0110))
-        call BlzFrameSetTexture(WCS_HeroStatBack[slot], WCS_TEX_BLACK, 0, true)
+        call WUI_ThemeTexture(WCS_HeroStatBack[slot], WCS_TEX_BLACK, 0, true)
         call BlzFrameSetAlpha(WCS_HeroStatBack[slot], 200)
         call BlzFrameSetEnable(WCS_HeroStatBack[slot], false)
         set WCS_HeroStat[slot] = BlzCreateFrameByType("TEXT", "WcsHeroStat", WCS_HeroStatBack[slot], "", 9600 + slot)
@@ -1461,18 +1510,46 @@ private function WCS_CreateDetailPage takes nothing returns nothing
     set tooltipText = null
 endfunction
 
+private function WCS_NoticeBadge takes framehandle parent, string texture, integer context returns framehandle
+    local framehandle badge = BlzCreateFrameByType("BACKDROP", "WcsNotice", parent, "", context)
+    call BlzFrameSetPoint(badge, FRAMEPOINT_CENTER, parent, FRAMEPOINT_TOPRIGHT, -0.001, -0.002)
+    call BlzFrameSetSize(badge, 0.010, 0.010)
+    call BlzFrameSetTexture(badge, texture, 0, true)
+    call BlzFrameSetLevel(badge, 103)
+    call BlzFrameSetEnable(badge, false)
+    call BlzFrameSetVisible(badge, false)
+    return badge
+endfunction
+
+private function WCS_CreateThemeCard takes integer index, real x, string label, string texture returns nothing
+    local framehandle backdrop = WCS_CreateBackdrop(WCS_StylesPage, x, 0.325, 0.137, 0.088, 255, 9730 + index)
+    call WUI_ThemeTexture(backdrop, WUI_FILL_NORMAL, 0, true)
+    set backdrop = WCS_CreateBackdrop(WCS_StylesPage, x, 0.325, 0.131, 0.082, 255, 9732 + index)
+    call WUI_ThemeTexture(backdrop, texture, 0, true)
+    call BlzFrameSetEnable(backdrop, false)
+    set WCS_ThemeButton[index] = WCS_CreateTextButton(WCS_StylesPage, x, 0.264, 0.112, 0.028, label, 9734 + index)
+    set WCS_ThemeStatus[index] = WCS_CreateText(WCS_StylesPage, x, 0.239, 0.136, 0.018, 0.64, TEXT_JUSTIFY_CENTER, "", 9736 + index)
+    call BlzTriggerRegisterFrameEvent(WCS_ThemeTrigger, WCS_ThemeButton[index], FRAMEEVENT_CONTROL_CLICK)
+    set backdrop = null
+endfunction
+
 private function WCS_CreateUI takes nothing returns nothing
     local framehandle gameUI = WUI_GetRoot()
     local integer pid = 0
+    local trigger styles = CreateTrigger()
+    local trigger themeChat = CreateTrigger()
     set WCS_OpenButton = WCS_CreateIconButton(gameUI, WUI_TopActionX(2), 0.584, WCS_OPEN_SIZE, 8200)
     // Top-bar position is screen space, not the zoomed career window space.
-    call WUI_PlaceRight(WCS_OpenButton, 0.090, 0.584, WCS_OPEN_SIZE, WCS_OPEN_SIZE)
+    call WUI_PlaceRight(WCS_OpenButton, WUI_TopActionOffset(2), 0.584, WCS_OPEN_SIZE, WCS_OPEN_SIZE)
     call WUI_RegisterTopControl(WCS_OpenButton)
 
     set WCS_OpenIcon = WCS_CreateIcon(WCS_OpenButton, WCS_TEX_OPEN, 8201)
     call BlzFrameSetVisible(WCS_OpenButton, false)
     call BlzFrameSetLevel(WCS_OpenButton, 100)
     call BlzFrameSetLevel(WCS_OpenIcon, 101)
+    call BlzFrameSetEnable(WCS_OpenIcon, false)
+    set WCS_UIVisitBadge = WCS_NoticeBadge(WCS_OpenButton, "UI\\WOS\\ui-notice-red.blp", 9720)
+    set WCS_UIUnlockBadge = WCS_NoticeBadge(WCS_OpenButton, "UI\\WOS\\ui-notice-gold.blp", 9721)
 
     set WCS_Main = WUI_Window("WOSCareerWindow", gameUI, 0, 8210)
     call WUI_RegisterWindowPart(10, WCS_Main)
@@ -1482,7 +1559,7 @@ private function WCS_CreateUI takes nothing returns nothing
     set WCS_CloseIcon = WUI_OrnateWindow("WOSCareerMetal", WCS_Main, 0.024)
     // КРИТИЧНО: панель изначально всегда скрыта.
 call BlzFrameSetVisible(WCS_Main, false)
-    set WCS_Title = WCS_CreateText(WCS_Main, 0.470, 0.432, 0.170, 0.018, 0.76, TEXT_JUSTIFY_CENTER, "|cffffd36bWOS2 CAREER STATISTICS|r", 8211)
+    set WCS_Title = WCS_CreateText(WCS_Main, 0.486, 0.432, 0.150, 0.018, 0.68, TEXT_JUSTIFY_CENTER, "|cffffd36bWOS2 CAREER STATISTICS|r", 8211)
 
     // Shop-style close button: graphite fill, gold X, gold hairline.
     set WCS_CloseButton = BlzCreateFrameByType("BUTTON", "WcsCloseButton", WCS_Main, "", 8212)
@@ -1491,14 +1568,20 @@ call BlzFrameSetVisible(WCS_Main, false)
     set WCS_CloseIcon = BlzCreateFrameByType("BACKDROP", "WcsCloseGlyph", WCS_CloseButton, "", 8215)
     call BlzFrameSetPoint(WCS_CloseIcon, FRAMEPOINT_TOPLEFT, WCS_CloseButton, FRAMEPOINT_TOPLEFT, 0.003, -0.003)
     call BlzFrameSetPoint(WCS_CloseIcon, FRAMEPOINT_BOTTOMRIGHT, WCS_CloseButton, FRAMEPOINT_BOTTOMRIGHT, -0.003, 0.003)
-    call BlzFrameSetTexture(WCS_CloseIcon, "UI\\WOS\\glyph-close.blp", 0, true)
+    call WUI_ThemeTexture(WCS_CloseIcon, "UI\\WOS\\glyph-close.blp", 0, true)
     call BlzFrameSetEnable(WCS_CloseIcon, false)
     call WUI_GoldFrame("WcsCloseEdge", WCS_CloseButton, 0.0026, 0.0000)
-    set WCS_HomeButton = WCS_CreateTextButton(WCS_Main, 0.258, 0.430, 0.064, 0.024, "HOME", 8214)
-    set WCS_HeroesButton = WCS_CreateTextButton(WCS_Main, 0.334, 0.430, 0.078, 0.024, "HEROES", 8216)
+    set WCS_HomeButton = WCS_CreateTextButton(WCS_Main, 0.252, 0.430, 0.052, 0.024, "HOME", 8214)
+    set WCS_HeroesButton = WCS_CreateTextButton(WCS_Main, 0.311, 0.430, 0.058, 0.024, "HEROES", 8216)
+    set WCS_StylesButton = WCS_CreateTextButton(WCS_Main, 0.371, 0.430, 0.052, 0.024, "STYLES", 9722)
+    set WCS_StylesBadge = WCS_NoticeBadge(WCS_StylesButton, "UI\\WOS\\ui-notice-gold.blp", 9723)
     set WCS_HomePage = BlzCreateFrameByType("FRAME", "WcsHomePage", WCS_Main, "", 8230)
     set WCS_HeroesPage = BlzCreateFrameByType("FRAME", "WcsHeroesPage", WCS_Main, "", 8231)
     set WCS_DetailPage = BlzCreateFrameByType("FRAME", "WcsDetailPage", WCS_Main, "", 8232)
+    set WCS_StylesPage = BlzCreateFrameByType("FRAME", "WcsStylesPage", WCS_Main, "", 9724)
+    call BlzFrameSetAllPoints(WCS_StylesPage, WCS_Main)
+    call BlzFrameSetLevel(WCS_StylesPage, 1)
+    call BlzFrameSetVisible(WCS_StylesPage, false)
     call BlzFrameSetAllPoints(WCS_HomePage, WCS_Main)
     call BlzFrameSetAllPoints(WCS_HeroesPage, WCS_Main)
     call BlzFrameSetAllPoints(WCS_DetailPage, WCS_Main)
@@ -1511,6 +1594,7 @@ call BlzFrameSetVisible(WCS_Main, false)
     call BlzFrameSetLevel(WCS_Title, 90)
     call BlzFrameSetLevel(WCS_HomeButton, 100)
     call BlzFrameSetLevel(WCS_HeroesButton, 100)
+    call BlzFrameSetLevel(WCS_StylesButton, 100)
     call BlzFrameSetLevel(WCS_CloseButton, 100)
     call BlzFrameSetLevel(WCS_CloseIcon, 101)
 
@@ -1532,13 +1616,23 @@ call BlzFrameSetVisible(WCS_Main, false)
     call TriggerAddAction(WCS_CategoryTrigger, function WCS_OnCategory)
     call TriggerAddAction(WCS_HeroTrigger, function WCS_OnHero)
     call TriggerAddAction(WCS_HotkeyTrigger, function WCS_OnHotkey)
+    call WUI_RegisterHotkeyEx(WUI_HOTKEY_CAREER, WCS_HotkeyTrigger, OSKEY_F5, "F5", false, WUI_HiddenHotkeyParent(), WUI_HiddenHotkeyParent(), true)
 
+    set WCS_ThemeTrigger = CreateTrigger()
+    call TriggerAddAction(WCS_ThemeTrigger, function WCS_OnTheme)
+    call BlzTriggerRegisterFrameEvent(styles, WCS_StylesButton, FRAMEEVENT_CONTROL_CLICK)
+    call TriggerAddAction(styles, function WCS_OnStyles)
+    call TriggerAddAction(themeChat, function WCS_OnThemeChat)
+    call WCS_CreateThemeCard(0, 0.327, "UI 1   Gold", "UI\\WOS\\ui-preview-gold.blp")
+    call WCS_CreateThemeCard(1, 0.473, "UI 2   Winter", "UI\\WOS\\ui-preview-winter.blp")
+    // 04.12: VIP matches count double toward the Winter UI unlock (SaveSystem_IsUIVip).
+    call WCS_CreateText(WCS_StylesPage, 0.400, 0.208, 0.300, 0.026, 0.64, TEXT_JUSTIFY_CENTER, "|cffffd36bVIP & hero buyers:|r |cffdbe7f3matches count x2 toward UI 2 Winter|r", 9738)
+    call SaveSystem_BindUIProfile(WCS_UIVisitBadge, WCS_UIUnlockBadge, WCS_StylesBadge, WCS_ThemeButton[1], WCS_ThemeStatus[0], WCS_ThemeStatus[1])
     call WCS_CreateHomePage()
     call WCS_CreateHeroesPage()
     call WCS_CreateDetailPage()
     loop
         exitwhen pid >= WCS_PLAYER_COUNT
-        call BlzTriggerRegisterPlayerKeyEvent(WCS_HotkeyTrigger, Player(pid), OSKEY_F5, 0, false)
         set WCS_Page[pid] = 0
         set WCS_Category[pid] = 1
         set WCS_DetailHeroId[pid] = 0
@@ -1561,6 +1655,15 @@ endif
         endif
         set pid = pid + 1
     endloop
+    set pid = 0
+    loop
+        exitwhen pid >= bj_MAX_PLAYER_SLOTS
+        call TriggerRegisterPlayerChatEvent(themeChat, Player(pid), "-ui1", true)
+        call TriggerRegisterPlayerChatEvent(themeChat, Player(pid), "-ui2", true)
+        set pid = pid + 1
+    endloop
+    set styles = null
+    set themeChat = null
     set gameUI = null
 endfunction
 

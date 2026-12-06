@@ -148,18 +148,35 @@ class Hotkeys(unittest.TestCase):
         self.vm = fixture.vm
         self.registered = []
         self.messages = []
-        self.state = {'player': 3, 'key': 'L'}
-        self.vm.g.update(PauseTimer=lambda *_: None, ExecuteFunc=lambda *_: None, SCOPE_PRIVATE='', TriggerAddCondition=lambda *_: None, Condition=lambda f: f, OSKEY_TAB=('oskey', 9))
+        self.state = {'player': 3, 'key': 'L', 'meta': 0, 'down': True, 'trigger': 'capture'}
+        keycodes = {'TAB': 9, 'CAPSLOCK': 20, 'OEM_1': 186, 'OEM_3': 192,
+                    'OEM_4': 219, 'OEM_6': 221, 'OEM_7': 222}
+        self.vm.g.update({'OSKEY_' + key: chr(code) for key, code in keycodes.items()})
+        self.vm.g.update({'OSKEY_' + key: key for key in 'QWERTFGASHMPCLO'})
+        self.vm.g.update({'OSKEY_F' + str(n): chr(111 + n) for n in range(1, 10)})
+        self.vm.g.update(
+            GetHandleId=lambda key: ord(key) if isinstance(key, str) and len(key) == 1 else id(key),
+            LoadBoolean=lambda table, scope, key: table.get((scope, key), False),
+            LoadInteger=lambda table, scope, key: table.get((scope, key), 0),
+            SaveBoolean=lambda table, scope, key, val: table.update({(scope, key): val}),
+            SaveInteger=lambda table, scope, key, val: table.update({(scope, key): val}),
+            RemoveSavedInteger=lambda table, scope, key: table.pop((scope, key), None),
+            ModuloInteger=lambda value, mod: value % mod,
+            BlzGetTriggerPlayerMetaKey=lambda: self.state['meta'],
+            BlzGetTriggerPlayerIsKeyDown=lambda: self.state['down'],
+        )
+        self.vm.g.update(PauseTimer=lambda *_: None, ExecuteFunc=lambda *_: None, SCOPE_PRIVATE='', TriggerAddCondition=lambda *_: None, Condition=lambda f: f, OSKEY_TAB=chr(9))
         self.vm.g.update(
             ConvertOsKeyType=lambda code: chr(code), SubString=lambda s, a, b: s[a:b], StringLength=len,
             Player=lambda i: i, GetPlayerId=lambda p: p, GetLocalPlayer=lambda: 3,
             GetTriggerPlayer=lambda: self.state['player'], BlzGetTriggerPlayerKey=lambda: self.state['key'],
-            GetTriggeringTrigger=lambda: 'capture', DisableTrigger=lambda *_: None,
+            GetTriggeringTrigger=lambda: self.state['trigger'], DisableTrigger=lambda *_: None,
             OSKEY_ESCAPE='esc', BlzTriggerRegisterPlayerKeyEvent=lambda *a: self.registered.append(a),
             BlzTriggerRegisterFrameEvent=lambda *a: None, DisplayTimedTextToPlayer=lambda *a: self.messages.append(a),
             BlzGetTriggerFrame=lambda: self.vm.g['WUI_HotkeyButton'][0], WUI_Tooltip=lambda *_: None,
         )
-        self.vm.run('WUI_Bootstrap')
+        self.vm.g.update(WUI_Root='root', WUI_InfoOwner='toolbar', WUI_ThemeTexture=lambda *_:None,
+                         WUI_ThemeText=lambda *_:None, WUI_Notice=lambda *_:None)
         self.vm.run('WUI_RegisterHotkey', (0, 'ping-keys', 'Z', 'Z', True, 'toolbar'))
 
     def test_default_key_is_registered_for_every_player_and_edge(self):
@@ -170,15 +187,37 @@ class Hotkeys(unittest.TestCase):
 
     def test_badge_click_then_key_rebinds_only_that_player(self):
         self.vm.run('WUI_OnHotkeyBadge')
-        # Ability keys are never offered as hotkeys.
-        offered = {a[2] for a in self.registered if a[0] != 'ping-keys'}
-        self.assertNotIn('Q', offered)
-        self.assertIn('L', offered)
+        offered = {(a[2], a[3]) for a in self.registered if a[0] != 'ping-keys'}
+        self.assertIn((chr(20), 0), offered)
+        self.assertIn((chr(117), 1), offered)
+        self.assertIn((chr(222), 4), offered)
+        self.assertTrue(self.vm.run('WUI_PanelKeyReserved', ('Q', 0)))
+        self.assertTrue(self.vm.run('WUI_PanelKeyReserved', (chr(219), 0)))
+        self.assertFalse(self.vm.run('WUI_PanelKeyReserved', (chr(117), 1)))
         self.vm.run('WUI_OnCapture')
         self.assertEqual('L', self.vm.run('WUI_GetHotkey', (0, 3)))
         self.assertEqual('L', self.vm.run('WUI_GetHotkeyName', (0, 3)))
         self.assertEqual('Z', self.vm.run('WUI_GetHotkey', (0, 4)))
         self.assertIn(('ping-keys', 3, 'L', 0, True), self.registered)
+
+    def test_exact_chords_on_shared_trigger_survive_modifier_release(self):
+        owner = 'shared'
+        self.vm.run('WUI_RegisterHotkeyEx', (3, owner, 'X', 'X', False, 'toolbar', 'toolbar', True))
+        self.vm.run('WUI_RegisterHotkeyEx', (4, owner, 'X', 'Alt+X', False, 'toolbar', 'toolbar', True))
+        self.assertEqual(1, self.registered.count((owner, 3, 'X', 0, True)))
+        self.vm.g['WUI_SlotCapture'][3] = -1
+        self.state.update(trigger=owner, key='X', meta=4, down=True)
+        self.assertFalse(self.vm.run('WUI_HotkeyFilter'))
+        self.state.update(meta=0, down=False)
+        self.assertTrue(self.vm.run('WUI_HotkeyFilter'))
+        self.assertTrue(self.vm.run('WUI_HotkeyEventIs', (4, 3)))
+        self.assertFalse(self.vm.run('WUI_HotkeyEventIs', (3, 3)))
+        self.assertFalse(self.vm.run('WUI_HotkeyFilter'))
+        self.state.update(down=True)
+        self.assertFalse(self.vm.run('WUI_HotkeyFilter'))
+        self.state.update(down=False)
+        self.assertTrue(self.vm.run('WUI_HotkeyFilter'))
+        self.assertTrue(self.vm.run('WUI_HotkeyEventIs', (3, 3)))
 
     def test_escape_keeps_the_current_key(self):
         self.vm.run('WUI_OnHotkeyBadge')

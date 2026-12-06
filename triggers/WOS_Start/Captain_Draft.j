@@ -190,8 +190,8 @@ function CaptainDraft_ShowVoteState takes nothing returns nothing
     if CaptainDraftVoteWindow == null then
         return
     endif
-    call BlzFrameSetText(CaptainDraftVoteTitle, "|cffd5b876WHO PICKS FIRST?|r  |cffa0a4ab" + I2S(IMaxBJ(CaptainDraftVoteLeft, 0)) + "s|r")
-    call BlzFrameSetText(CaptainDraftVoteCounts, "|cffff6a5a" + I2S(CaptainDraftVoteTeam1) + "|r  |cff8d96a3votes|r  |cff5aa9ff" + I2S(CaptainDraftVoteTeam2) + "|r")
+    call WUI_ThemeText(CaptainDraftVoteTitle, "|cfff4f8fcWHO PICKS FIRST?|r  |cffa0a4ab" + I2S(IMaxBJ(CaptainDraftVoteLeft, 0)) + "s|r")
+    call WUI_ThemeText(CaptainDraftVoteCounts, "|cffff6a5a" + I2S(CaptainDraftVoteTeam1) + "|r  |cff8d96a3votes|r  |cff5aa9ff" + I2S(CaptainDraftVoteTeam2) + "|r")
 endfunction
 
 function CaptainDraft_VoteClockTick takes nothing returns nothing
@@ -481,10 +481,10 @@ endfunction
 
 function CaptainDraft_SetStatus takes string text returns nothing
     if FRAME_TimerToStart != null then
-        call BlzFrameSetText(FRAME_TimerToStart, text)
+        call WUI_ThemeText(FRAME_TimerToStart, text)
     endif
     if CaptainDraftStatus != null then
-        call BlzFrameSetText(CaptainDraftStatus, text)
+        call WUI_ThemeText(CaptainDraftStatus, text)
     endif
 endfunction
 
@@ -517,7 +517,7 @@ function CaptainDraft_Log takes string message returns nothing
         call WUI_Feed(message, 1)
         return
     endif
-    call BlzFrameSetText(CaptainDraftLogText, message)
+    call WUI_ThemeText(CaptainDraftLogText, message)
     call BlzFrameSetVisible(CaptainDraftLogPlate, true)
 endfunction
 
@@ -571,10 +571,10 @@ function CaptainDraft_RefreshClaimZoom takes integer i returns nothing
         return
     endif
     if heroId != 0 and CaptainDraft_CanHoverClaimSlot(i) then
-        call BlzFrameSetTexture(CaptainDraftClaimHover[i], BlzGetAbilityIcon(heroId), 0, false)
+        call WUI_ThemeTexture(CaptainDraftClaimHover[i], BlzGetAbilityIcon(heroId), 0, false)
         call BlzFrameSetVisible(CaptainDraftClaimEdge[i], true)
     else
-        call BlzFrameSetTexture(CaptainDraftClaimHover[i], WUI_EMPTY_TEXTURE, 0, true)
+        call WUI_ThemeTexture(CaptainDraftClaimHover[i], WUI_EMPTY_TEXTURE, 0, true)
         call BlzFrameSetVisible(CaptainDraftClaimEdge[i], false)
     endif
 endfunction
@@ -594,12 +594,12 @@ function CaptainDraft_UpdateRows takes nothing returns nothing
         // (no proposer names in Captain Draft).
         call WOS_PickBanSet(i, heroId, -1)
         if heroId != 0 then
-            call BlzFrameSetTexture(CaptainDraftBanIcon[i], ConvertBTNtoDISBTN(BlzGetAbilityIcon(heroId)), 0, false)
-            call BlzFrameSetText(CaptainDraftBanTooltipText[i], "|cffffd36b" + GetObjectName(heroId) + "|r")
+            call WUI_ThemeTexture(CaptainDraftBanIcon[i], ConvertBTNtoDISBTN(BlzGetAbilityIcon(heroId)), 0, false)
+            call WUI_ThemeText(CaptainDraftBanTooltipText[i], "|cffffd36b" + GetObjectName(heroId) + "|r")
             call BlzFrameSetEnable(CaptainDraftBanButton[i], true)
         else
-            call BlzFrameSetTexture(CaptainDraftBanIcon[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
-            call BlzFrameSetText(CaptainDraftBanTooltipText[i], "")
+            call WUI_ThemeTexture(CaptainDraftBanIcon[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+            call WUI_ThemeText(CaptainDraftBanTooltipText[i], "")
             // Keep the tooltip handle attached for the entire game. Replacing
             // it with null while the mouse moves between slots can crash the UI.
             call BlzFrameSetEnable(CaptainDraftBanButton[i], false)
@@ -616,16 +616,16 @@ function CaptainDraft_UpdateRows takes nothing returns nothing
             if CaptainDraftClaimedBy[i] >= 0 then
                 set icon = ConvertBTNtoDISBTN(icon)
             endif
-            call BlzFrameSetTexture(FRAME_PlayerPickBack[i], icon, 0, false)
+            call WUI_ThemeTexture(FRAME_PlayerPickBack[i], icon, 0, false)
         else
-            call BlzFrameSetTexture(FRAME_PlayerPickBack[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+            call WUI_ThemeTexture(FRAME_PlayerPickBack[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         endif
         call CaptainDraft_RefreshClaimZoom(i)
         if heroId != 0 and CaptainDraftClaimedBy[i] >= 0 then
-            call BlzFrameSetText(FRAME_PlayerPickText[i], SplitName(GetPlayerName(Player(CaptainDraftClaimedBy[i]))))
+            call WUI_ThemeText(FRAME_PlayerPickText[i], SplitName(GetPlayerName(Player(CaptainDraftClaimedBy[i]))))
             call BlzFrameSetVisible(FRAME_PlayerPickText[i], true)
         else
-            call BlzFrameSetText(FRAME_PlayerPickText[i], "")
+            call WUI_ThemeText(FRAME_PlayerPickText[i], "")
             call BlzFrameSetVisible(FRAME_PlayerPickText[i], false)
         endif
         set i = i + 1
@@ -659,21 +659,21 @@ function CaptainDraft_UpdateControls takes nothing returns nothing
     call BlzFrameSetEnable(FRAME_ICON_Pick[2], false)
     call BlzFrameSetEnable(FRAME_ICON_Pick[3], false)
     call BlzFrameSetEnable(FRAME_ICON_Pick[4], false)
-    call BlzFrameSetTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-off.blp", 0, true)
-    call BlzFrameSetTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-off.blp", 0, true)
+    call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
     call BlzFrameSetVisible(FRAME_Pick[2], CaptainDraftStage == 2)
     call BlzFrameSetVisible(FRAME_Pick[3], false)
     call BlzFrameSetVisible(FRAME_Pick[4], CaptainDraftStage == 1)
 
     if activePid >= 0 and GetLocalPlayer() == Player(activePid) then
         if CaptainDraftStage == 1 then
-            call BlzFrameSetTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban.blp", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban.blp", 0, true)
             call BlzFrameSetEnable(FRAME_Pick[4], true)
             call BlzFrameSetEnable(FRAME_ICON_Pick[4], true)
         else
             call BlzFrameSetEnable(FRAME_Pick[2], true)
             call BlzFrameSetEnable(FRAME_ICON_Pick[2], true)
-            call BlzFrameSetTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm.blp", 0, true)
+            call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm.blp", 0, true)
         endif
     endif
 
@@ -724,7 +724,7 @@ function CaptainDraft_CreateUI takes nothing returns nothing
     set CaptainDraftBanLabel = BlzCreateFrameByType("TEXT", "CaptainDraftBanLabel", CaptainDraftPanel, "", 9502)
     call BlzFrameSetPoint(CaptainDraftBanLabel, FRAMEPOINT_LEFT, CaptainDraftPanel, FRAMEPOINT_LEFT, CaptainDraftBanLabelOffsetX, CaptainDraftBanLabelOffsetY)
     call BlzFrameSetSize(CaptainDraftBanLabel, 0.038, 0.012)
-    call BlzFrameSetText(CaptainDraftBanLabel, "|cffff6060BANS|r")
+    call WUI_ThemeText(CaptainDraftBanLabel, "|cffff6060BANS|r")
     call BlzFrameSetScale(CaptainDraftBanLabel, 0.78)
 
     loop
@@ -735,7 +735,7 @@ function CaptainDraft_CreateUI takes nothing returns nothing
         call BlzFrameSetSize(CaptainDraftBanButton[i], CaptainDraftBanIconSize, CaptainDraftBanIconSize)
         set CaptainDraftBanIcon[i] = BlzCreateFrameByType("BACKDROP", "CaptainDraftBanIcon", CaptainDraftBanButton[i], "", 9520 + i)
         call BlzFrameSetAllPoints(CaptainDraftBanIcon[i], CaptainDraftBanButton[i])
-        call BlzFrameSetTexture(CaptainDraftBanIcon[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
+        call WUI_ThemeTexture(CaptainDraftBanIcon[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder", 0, false)
         set tooltip = WUI_Window("CaptainDraftBanTooltip", CaptainDraftPanel, 0, 9550 + i)
         call BlzFrameSetPoint(tooltip, FRAMEPOINT_BOTTOM, CaptainDraftBanButton[i], FRAMEPOINT_TOP, 0.0, 0.003)
         call BlzFrameSetSize(tooltip, 0.090, 0.018)
@@ -745,7 +745,7 @@ function CaptainDraft_CreateUI takes nothing returns nothing
         call BlzFrameSetAllPoints(tooltipText, tooltip)
         call BlzFrameSetTextAlignment(tooltipText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetScale(tooltipText, 0.82)
-        call BlzFrameSetText(tooltipText, "")
+        call WUI_ThemeText(tooltipText, "")
         call BlzFrameSetVisible(tooltip, false)
         call BlzFrameSetTooltip(CaptainDraftBanButton[i], tooltip)
         set CaptainDraftBanTooltip[i] = tooltip
@@ -767,7 +767,7 @@ function CaptainDraft_CreateUI takes nothing returns nothing
         set CaptainDraftClaimHover[i] = BlzCreateFrameByType("BACKDROP", "CaptainDraftClaimZoom", FRAME_MAIN, "", 9590 + i)
         call BlzFrameSetPoint(CaptainDraftClaimHover[i], FRAMEPOINT_CENTER, FRAME_PlayerPick[i], FRAMEPOINT_CENTER, 0.0, 0.0)
         call BlzFrameSetSize(CaptainDraftClaimHover[i], 0.036, 0.036)
-        call BlzFrameSetTexture(CaptainDraftClaimHover[i], WUI_EMPTY_TEXTURE, 0, true)
+        call WUI_ThemeTexture(CaptainDraftClaimHover[i], WUI_EMPTY_TEXTURE, 0, true)
         call BlzFrameSetEnable(CaptainDraftClaimHover[i], false)
         call BlzFrameSetLevel(CaptainDraftClaimHover[i], 12)
         set CaptainDraftClaimEdge[i] = WUI_IconFrame(CaptainDraftClaimHover[i], WUI_ICON_FRAME)
@@ -780,7 +780,7 @@ function CaptainDraft_CreateUI takes nothing returns nothing
     // Log plate (same look as the timer plate), above the franchise logos.
     set CaptainDraftLogPlate = BlzCreateFrameByType("BACKDROP", "CaptainDraftLogPlate", FRAME_MAIN, "", 0)
     call WUI_Place(CaptainDraftLogPlate, 0.180, 0.5245, 0.150, 0.022)
-    call BlzFrameSetTexture(CaptainDraftLogPlate, "UI\\WOS\\panel-soft.blp", 0, true)
+    call WUI_ThemeTexture(CaptainDraftLogPlate, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetEnable(CaptainDraftLogPlate, false)
     call BlzFrameSetLevel(CaptainDraftLogPlate, 6)
     set tooltip = WUI_GoldFrame("CaptainDraftLogEdge", CaptainDraftLogPlate, 0.0030, 0.0070)
@@ -790,7 +790,7 @@ function CaptainDraft_CreateUI takes nothing returns nothing
     call BlzFrameSetScale(CaptainDraftLogText, 0.84)
     call BlzFrameSetTextAlignment(CaptainDraftLogText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetEnable(CaptainDraftLogText, false)
-    call BlzFrameSetText(CaptainDraftLogText, "")
+    call WUI_ThemeText(CaptainDraftLogText, "")
     call BlzFrameSetVisible(CaptainDraftLogPlate, false)
 
     // The old floating BANS panel is replaced by the shared ban slots.
@@ -1421,9 +1421,9 @@ function CaptainDraft_Finish takes nothing returns nothing
     endif
     if FRAME_RoundTimer != null then
         if thinkSeconds < 10 then
-            call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(thinkMinutes) + ":0" + I2S(thinkSeconds) + "|r")
+            call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(thinkMinutes) + ":0" + I2S(thinkSeconds) + "|r")
         else
-            call BlzFrameSetText(FRAME_RoundTimer, "STARTS|n|c00FFFF00" + I2S(thinkMinutes) + ":" + I2S(thinkSeconds) + "|r")
+            call WUI_ThemeText(FRAME_RoundTimer, "STARTS|n|cfff4f8fc" + I2S(thinkMinutes) + ":" + I2S(thinkSeconds) + "|r")
         endif
     endif
     call SetTeamAlliances()

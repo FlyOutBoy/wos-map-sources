@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3h",
-  "source_sha256": "784b35dd4f5bba7fc47f8d5fc765c1b567a5a501d394caa9881dd5c55f3bfffc",
+  "source_sha256": "64db3df9ceb4292b3112580b7744674f5fab41ee632d8c2b19b1f55f41d2f940",
   "kind": "buffs",
   "record_mode": "simple",
   "format_version": 3,
@@ -5002,6 +5002,569 @@
       ],
       "modifications": [],
       "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B08E",
+        "hex": "42303845"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Barragan G burn 1"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B08F",
+        "hex": "42303846"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Barragan G burn 2"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B090",
+        "hex": "42303930"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Barragan G burn 3"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B091",
+        "hex": "42303931"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Barragan G burn 4"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B092",
+        "hex": "42303932"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Barragan G burn 5"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B093",
+        "hex": "42303933"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": "Barragan G burn 6"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B08A",
+        "hex": "42303841"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B08A",
+            "hex": "42303841"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Bleed"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B08B",
+        "hex": "42303842"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B08B",
+            "hex": "42303842"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 1"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B08C",
+        "hex": "42303843"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Payback"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B08D",
+        "hex": "42303844"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vengeance"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B094",
+        "hex": "42303934"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B094",
+            "hex": "42303934"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 2"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B095",
+        "hex": "42303935"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B095",
+            "hex": "42303935"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 3"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B096",
+        "hex": "42303936"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B096",
+            "hex": "42303936"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 4"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B097",
+        "hex": "42303937"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B097",
+            "hex": "42303937"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 5"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B098",
+        "hex": "42303938"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B098",
+            "hex": "42303938"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 6"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B099",
+        "hex": "42303939"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B099",
+            "hex": "42303939"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 7"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B09A",
+        "hex": "42303941"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B09A",
+            "hex": "42303941"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 8"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B09B",
+        "hex": "42303942"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B09B",
+            "hex": "42303942"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 9"
+    },
+    {
+      "old_id": {
+        "text": "Bcri",
+        "hex": "42637269"
+      },
+      "new_id": {
+        "text": "B09C",
+        "hex": "42303943"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
+          },
+          "sanity_check": {
+            "text": "B09C",
+            "hex": "42303943"
+          }
+        }
+      ],
+      "display_name": "Ricardo - Vendetta Mark 10"
+    },
+    {
+      "old_id": {
+        "text": "Binf",
+        "hex": "42696E66"
+      },
+      "new_id": {
+        "text": "B09D",
+        "hex": "42303944"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "frac",
+            "hex": "66726163"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "orc"
+          },
+          "sanity_check": {
+            "text": "B09D",
+            "hex": "42303944"
+          }
+        }
+      ],
+      "display_name": "Gacha - Nahida - E - Akasha Link"
     }
   ]
 }

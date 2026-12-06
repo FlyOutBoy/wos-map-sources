@@ -14,6 +14,16 @@ function Trig_ESC_ACT takes nothing returns nothing
             set selected = Hero[pid]
         elseif TestUnit != null and IsUnitType(TestUnit, UNIT_TYPE_DEAD) then
             set selected = TestUnit
+        else
+            // Extra dummies: the first dead one this player controls.
+            loop
+                exitwhen stacks >= 10 or selected != null
+                if TestDummyMode[stacks] != 0 and TestDummyController[stacks] == p and Hero[stacks] != null and IsUnitType(Hero[stacks], UNIT_TYPE_DEAD) then
+                    set selected = Hero[stacks]
+                endif
+                set stacks = stacks + 1
+            endloop
+            set stacks = 0
         endif
     endif
     if selected == null then

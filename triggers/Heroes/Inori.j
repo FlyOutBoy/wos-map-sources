@@ -66,11 +66,13 @@ library InoriSpells uses GearSystems
         real InoriAtk_Speed = 1800 // = native missile speed (H017 ua1z)
         real InoriAtk_LaunchDelay = 0.30 // attack start -> missile launch
         // Rank 6 is selected automatically at level 25 with T1; it cannot be learned.
-        real InoriE_AuraRange = 1400
-        real InoriT2_AuraRange = 1400
-        integer InoriT2_Aura_ID = 'A153' // enemy aura of T2 (objects: tools/stage_2026_10_28b.py)
-        integer InoriT2_AuraBuff_ID = 'B062' // its visible debuff: -10% physical and magic resistance
-        real InoriT2_AuraResistDown = 10 // percentage points of resistance removed in T2, capped at zero
+        constant real InoriE_AuraRange = 1500
+        integer InoriT2_Aura_ID = 'A153' // zero range; penetration is applied in DamageBlock
+        constant real InoriT2_ResistPenetration = 20
+        real InoriE_ResistPerRank = 2
+        constant real InoriE_PenetrationPerRank = 2
+        effect array InoriForm_HandL // Offensive Form crystals on the hands
+        effect array InoriForm_HandR
     endglobals
 
 
@@ -83,12 +85,23 @@ library InoriSpells uses GearSystems
         private integer SH_INORI_E = StringHash("Inori E")
         private integer SH_INORI_E_ACTIVE = StringHash("Inori E Active")
         private integer SH_INORI_E_HIDDEN = StringHash("inori base E hidden")
-        private integer SH_INORI_R_CLEAR = StringHash("inori r clear")
         private integer SH_MODE_F = StringHash("mode f")
         private integer SH_MODE_T = StringHash("mode t")
         private integer SH_PAS_CD = StringHash("pas cd")
         private integer SH_RAIDEN_TT_R = StringHash("raiden tt r")
     endglobals
+
+    private function InoriForm_SetHandEffects takes unit c, boolean enabled returns nothing
+        local integer pid = GetPlayerId(GetOwningPlayer(c))
+        call DestroyEffect(InoriForm_HandL[pid])
+        call DestroyEffect(InoriForm_HandR[pid])
+        set InoriForm_HandL[pid] = null
+        set InoriForm_HandR[pid] = null
+        if enabled then
+            set InoriForm_HandL[pid] = AddSpecialEffectTarget("war3mapimported\\Wos_InoriCrystall_atch.mdx", c, "hand left")
+            set InoriForm_HandR[pid] = AddSpecialEffectTarget("war3mapimported\\Wos_InoriCrystall_atch.mdx", c, "hand right")
+        endif
+    endfunction
 
     function InoriCrystalMode takes unit c returns boolean
         return LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 1 or LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 1
@@ -104,13 +117,49 @@ library InoriSpells uses GearSystems
             call BlzSetUnitWeaponStringField(c, UNIT_WEAPON_SF_ATTACK_PROJECTILE_ART, 0, InoriAtk_Bullet)
         endif
     endfunction
+
+    globals
+        private integer SH_INORI_F_STUN = StringHash("Inori F Stun")
+        private integer SH_INORI_F_STUN_FX = StringHash("Inori F Stun Fx")
+    endglobals
+
+    // 04.12: Lv. 25 F buff - the next basic attack stuns the target, then the buff is gone.
+    private function InoriF_ArmStun takes unit c returns nothing
+        local integer hid = GetHandleId(c)
+        if LoadInteger(hs, hid, SH_INORI_F_STUN) == 0 then
+            call SaveEffectHandle(hs, hid, SH_INORI_F_STUN_FX, AddSpecialEffectTarget("Abilities\\Weapons\\ProcMissile\\ProcMissile.mdl", c, "chest"))
+        endif
+        call SaveInteger(hs, hid, SH_INORI_F_STUN, 1)
+    endfunction
+
+    // DmgSys AttackCheck: basic attack hit of Inori.
+    function InoriF_AttackStun takes unit c, unit td returns nothing
+        local integer hid = GetHandleId(c)
+        if LoadInteger(hs, hid, SH_INORI_F_STUN) == 0 or not IsUnitEnemy(td, GetOwningPlayer(c)) or IsUnitType(td, UNIT_TYPE_STRUCTURE) then
+            return
+        endif
+        call SaveInteger(hs, hid, SH_INORI_F_STUN, 0)
+        call DestroyEffect(LoadEffectHandle(hs, hid, SH_INORI_F_STUN_FX))
+        call RemoveSavedHandle(hs, hid, SH_INORI_F_STUN_FX)
+        call StunUnit(c, td, InoriF_StunTime)
+        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Thunderclap\\ThunderclapTarget.mdl", td, "overhead"))
+    endfunction
+
     globals
         integer Inori_ID = 'H017'
         integer Inori2_ID = 'H018'
         integer InoriF_ID = 'A065'
         unit array inoridummy1
         unit array inoridummy2
-        real InoriF_PushRange = 550
+        real InoriF_PushRange = 750 // 03.12b: 550 -> 750 (both forms)
+        real InoriF_QCdCut = 5 // 03.12b: Support Form Q cooldown -5 sec; Offensive Form EQ -2.5 (half)
+        integer InoriF_ShardLevel = 12 // 03.12b: from hero Lv. 12 F also fires crystal shards
+        real InoriF_ShardRange = 900
+        real InoriF_ShardInt = 1.5 // magic damage = Int x 1.5 per shard
+        real InoriF_ShardSpeed = 2700 // faster than the attack crystal (1800)
+        private constant real InoriF_DashDuration = 0.30
+        integer InoriF_StunLevel = 25 // 04.12: from hero Lv. 25 F empowers the next basic attack
+        real InoriF_StunTime = 1 // stun of the empowered attack, the buff is consumed on that hit
 //---------------Q ability-----------------------------------------------------
         integer InoriQ_ID = 'A05Z'
         real InoriQ_DamageIntBase = 1 // base number x Int damage for 1 level
@@ -127,14 +176,17 @@ library InoriSpells uses GearSystems
         real InoriFQ_StunPeriodic = 0.1
         real InoriFQ_DamageAoe = 365
         constant real InoriFQ_Windup = 0.21
+        real InoriFQ_ChannelResist = 50.0 // % less damage taken during FQ (SH_INORI_FQ_CHANNEL in DamageCheck), like Neuvillette R
 //---------------EQ ability-----------------------------------------------------
         integer InoriQ2_ID = 'A067'
         real InoriEQ_DamageIntBase = 1 // base number x Int damage for 1 level
         real InoriEQ_DamageIntStep = 1 // additional number x Int damage for each next level
-        real InoriEQ_Damage2StaticBase = 125 // base static damage for 1 level
+        real InoriEQ_Damage2StaticBase = 175 // 04.12: 125 -> 175, same static as Support Q
         real InoriEQ_Damage2StaticStep = 0 // additional static damage for each next level
         real InoriEQ_DamageAoe = 185 // Crystal aoe
-        real InoriEQ_Range = 1300
+        real InoriEQ_Range = 1550 // 04.12: 1700 -> 1550 (A067 cast range 1750)
+        real InoriEQ_Delay = 0.33 // 03.12b: launch delay 0.45 -> 0.33
+        real InoriEQ_Step = 40 // 03.12b: crystal step x3 per tick (30 -> 40 = 4000/sec)
         real InoriEQ_Stun = 0.5
 //---------------TQ ability-----------------------------------------------------
         integer InoriQ3_ID = 'A068'
@@ -144,25 +196,32 @@ library InoriSpells uses GearSystems
         real InoriTQ_Damage2StaticStep = 0 // additional static damage for each next level
         real InoriTQ_DamageAoe = 205 // bullet aoe
         real InoriTQ_Stun = 0.5
+        constant real InoriEQ_CastTime = 0.45
+        private constant real InoriEQ_TravelTimeScale = 1.15
+        private constant string InoriTW_PinkFlash = "war3mapImported\\wos_FantasyBattle (1644).mdx"
+        private constant string InoriTW_ChestHit = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
         real InoriTQ_Range = 1700
 //---------------W ability-----------------------------------------------------
         integer InoriW_ID = 'A060'
         unit array InoriW_Dummy[10]
         real InoriW_DamageIntBase = 1 // base number x Int damage for 1 level
         real InoriW_DamageIntStep = 1 // additional number x Int damage for each next level
-        real InoriW_DamageStaticBase = 125 // base static damage for 1 level per second
+        real InoriW_DamageStaticBase = 100 // base static damage for 1 level per second
         real InoriW_DamageStaticStep = 0 // additional static damage for each next level per second
-        real InoriW_HealBaseStatic = 75 // base static damage for 1 level per second
-        real InoriW_HealStaticStep = 0 // additional static damage for each next le per secondvel
+        real InoriW_HealBaseStatic = 150 // base static damage for 1 level per second
+        real InoriW_HealStaticStep = 25 // additional static damage for each next le per secondvel
         real InoriW_HealBaseInt = 1 // base static damage for 1 level
         real InoriW_Heal35BonusInt = 2.00
         real InoriW_HealStepInt = 1 // additional static damage for each next level
         real InoriW_Stun = 1
+        real InoriW_Heal35Aoe = 500 // Lv. 35: allies around the healed ally
+        real InoriW_Heal35Share = 0.5 // ...receive 50% of the heal
+        private group InoriW_HealGroup = CreateGroup()
 //---------------W2 ability-----------------------------------------------------
         integer InoriW2_ID = 'A069'
         real InoriEW_DamageIntBase = 1 // base number x Int damage for 1 level
         real InoriEW_DamageIntStep = 1 // additional number x Int damage for each next level
-        real InoriEW_DamageStaticBase = 125 // base static damage for 1 level per second
+        real InoriEW_DamageStaticBase = 100 // base static damage for 1 level per second
         real InoriEW_DamageStaticStep = 0 // additional static damage for each next level per second
         real InoriEW_Stun = 1
 //---------------W3 ability-----------------------------------------------------
@@ -173,6 +232,7 @@ library InoriSpells uses GearSystems
         real InoriTW_DamageStaticStep = 0 // additional static damage for each next level
         real InoriTW_DamageAoe = 700
         real InoriTW_Stun = 0.1
+        real InoriTW_Pause = 0.36 // 05.12: T2 W locks Inori for this long after the cast
 //---------------E ability-----------------------------------------------------
         integer InoriE_ID = 'A09S'
         integer InoriEAlt_ID = 'A09T'
@@ -193,7 +253,17 @@ library InoriSpells uses GearSystems
         real InoriE_Duration = 8
         real InoriE_CDBase = 30
         real InoriE_CDReduce = 2
-        real InoriE_AoeSearch = 1400
+        real InoriE_AoeSearch = 1500
+        // 03.12c E passives (values pushed to the hashtable by InoriForm_Sync, read in Systems2/DmgSys):
+        // Support Form: Inori's heals dealt and received +5/8/11/14/17%
+        real InoriE_HealAmpBase = 5
+        real InoriE_HealAmpStep = 3
+        // Offensive Form and T2: spell lifesteal 10/14/16/18/22% of her ability damage
+        real InoriE_SpellVamp1 = 10
+        real InoriE_SpellVamp2 = 14
+        real InoriE_SpellVamp3 = 16
+        real InoriE_SpellVamp4 = 18
+        real InoriE_SpellVamp5 = 22
         real InoriE_DmgCap = 250 // same or more value of this damage will add 1 instability stack to inori
         real InoriE_DmgMagResistFromPas = 5 // % of magic resistance from passive
         // Entering E: from this E level the E-version is ready on entry and keeps its own cooldown;
@@ -208,27 +278,31 @@ library InoriSpells uses GearSystems
         integer InoriER_ID = 'A06B'
         // Damage Stats tag for the next shared Q/W cast (EQ/EW reuse the base structs).
         integer InoriCastSource = 0
-        integer InoriR_BuffId = 'B00J'
+        private constant integer InoriR_ImmunityAbility = 'A06F' // B00J is checked by DebuffImmune_Start
+        constant real InoriR_ImmunityDuration = 1.5
         real InoriR_HealIntBase = 0.6 // base number x Int damage for 1 level .dmg per sec
         real InoriR_HealIntStep = 0.1 // additional number x Int damage for each next level .dmg per sec
-        real InoriR_HealStaticBase = 0 // base number x Int damage for 1 level .dmg per sec
-        real InoriR_HealStaticStep = 0 // additional number x Int damage for each next level .dmg per sec
+        real InoriR_HealStaticBase = 4 // base number x Int damage for 1 level .dmg per sec
+        real InoriR_HealStaticStep = 4 // additional number x Int damage for each next level .dmg per sec
+        string InoriR_Order = "tranquility" // A062 base order (channel check, unique among Inori abilities)
+        real InoriR_CastRangeBase = 2000 // A062 cast range 2000/2200/2400/2600/2800 (03.12b: +300)
+        real InoriR_CastRangeStep = 200
         real InoriR_HealAoe = 1000
         real InoriR_HealAoeAdd = 250
-        real InoriR_AntiDebuffStartTime = 5.01 // should be divided by 0.03
+        real InoriR_BlueVoidStartTime = 5.01 // should be divided by 0.03
         real InoriR_HealTime = 10.00 // song (heal) duration, all levels
-        // Lv. 35: instead of extra heal time the zone stays InoriR_DmgBuffPhase sec after the heal and every
-        // InoriR_DmgBuffPulse sec (re)applies a 2 sec +15% damage dealt buff to allies inside (no heal)
+        // Lv. 35: the red phase pulses damage and debuff immunity buffs while healing at half strength.
         integer InoriR_DmgBuffAbi_ID = 'A16D' // Ainf copy cast on each ally (tools/stage_inori_r_dmg_buff.py)
         integer InoriR_DmgBuff_ID = 'B079' // "Song of Salvation: Resolve", read in DamageCheckModifiers
         real InoriR_DmgBuffBonus = 15 // % outgoing damage
-        real InoriR_DmgBuffDuration = 2 // = A16D duration
+        real InoriR_DmgBuffDuration = 10 // 03.12c: 2 -> 10 sec (= A16D duration)
         real InoriR_DmgBuffPulse = 1 // re-application period
         real InoriR_DmgBuffPhase = 12 // buff phase after the heal (was +12 sec of heal)
+        real InoriR_RedHealShare = 0.5 // 03.12b: the red (buff) phase keeps healing at 50%
+        real InoriR_ChannelTime = 22 // A062 Ncl1 = max song time (10 + 12)
         private constant real InoriR_ColorFadeTime = 1.00
         private constant string InoriR_BlueVoid = "war3mapImported\\wos_Void04.mdl"
         private constant string InoriR_RedVoid = "war3mapImported\\wos_InoriRed_void.mdl"
-        private constant string InoriR_BlueCleanse = "war3mapImported\\wos_FantasyBattle (1644).mdl"
         private constant string InoriR_RedCleanse = "war3mapImported\\wos_InoriRed_cleanse.mdl"
 //---------------R2 ability-----------------------------------------------------
         integer InoriR2_ID = 'A06C'
@@ -240,7 +314,7 @@ library InoriSpells uses GearSystems
         real InoriR2_MaxRange = 2000
         real InoriER_DamageIntBase = 4 // base number x Int damage for 1 level
         real InoriER_DamageIntStep = 1 // additional number x Int damage for each next level
-        real InoriER_DamageAoe = 600
+        real InoriER_DamageAoe = 750 // 03.12b: 600 -> 750 (A06B aare too)
 //---------------T ability-----------------------------------------------------
         integer InoriG_ID = 'A066'
         integer InoriT_ID = 'A063'
@@ -270,10 +344,21 @@ library InoriSpells uses GearSystems
         real InoriT_DamageAoeAdd = 125
         real InoriT_DamageMaxAoe = 2000
         real InoriT2_DamageAoeBeam = 525
+        real InoriT2_BeamInterval = 0.36 // 03.12c: beams 25% more often (was 0.45 -> one per 0.48 sec, now one per 0.39 sec)
+        real InoriT1_BeamInterval = 0.36 // 03.12c: T1 also drops the T2 beams (same damage) while Inori is invulnerable
         real InoriT_CrystalMinRange = 600
         real InoriT_CrystalMaxRange = 2500
         real InoriT_CrystallLifeTime = 14
         real InoriT_RootTime = 3
+        // 03.12b: at the end of the T cast a one-time ring of small crystals flies out from Inori up to InoriT_WaveRange;
+        // the ring hits a band of +-InoriT_WaveHalfWidth around itself (1800 -> 1650..1950) and roots for InoriT_WaveRoot sec
+        real InoriT_WaveRange = 1800
+        real InoriT_WaveHalfWidth = 150
+        real InoriT_WaveSpeed = 2000
+        real InoriT_WaveRoot = 3
+        integer InoriT_WaveCrystals = 24
+        real InoriT_WaveScale = 1.1 // T2R crystals are ~2: same look, smaller
+        boolean InoriT_WaveVisual = false // OFF-0312d INORI-RING: летящее кольцо кристаллов выключено (убого выглядело); рут волной остаётся
         constant real InoriT_CastTime = 3.0
         real InoriT2_Duration = 25
         
@@ -379,12 +464,6 @@ library InoriSpells uses GearSystems
                                         if k2 == 0 then
                                             call DamageSource(src)
                                             call dmgmag(c, u, dmg)
-                                            if LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 0 and LoadInteger(hs, GetHandleId(c), SH_PAS_CD) == 0 and LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 then
-                                                set check3 = LoadInteger(hs, GetHandleId(c), SH_INORI_E)
-                                                if check3 < 4 then
-                                                    call SaveInteger(hs, GetHandleId(c), SH_INORI_E, check3 + 1 )
-                                                endif
-                                            endif
                                             set k2 = k2 + 1
                                             call MUE(u, 50, 0.12, a)
                                             call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
@@ -406,14 +485,14 @@ library InoriSpells uses GearSystems
                         endif
                     elseif check2 == 1 then
                         if r == 0.03 then
-                            set move = 30
+                            set move = InoriEQ_Step
                             set r5 = 0
                             set x1 = GetUnitX(c) + 0 * Cos(a)
                             set y1 = GetUnitY(c) + 0 * Sin(a)
                             set rmax = 2
                         endif
                         set k = 0
-                        if r > 0.45 then
+                        if r > InoriEQ_Delay then
                             loop
                                 exitwhen k > 2 or r > 99
                                 set r5 = r5 + move
@@ -506,6 +585,9 @@ library InoriSpells uses GearSystems
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
                     call SetUnitTimeScale( c , 1)
+                    if check2 == 2 then
+                        call SaveBoolean(hs, GetHandleId(c), SH_INORI_FQ_CHANNEL, false)
+                    endif
                     if r <= 0.39 or check2 >= 1 then
                         call StopSpellUnit2(c)
                     endif
@@ -576,6 +658,7 @@ library InoriSpells uses GearSystems
                 set dmg = dmg + InoriFQ_Damage2StaticBase + ( InoriFQ_Damage2StaticStep * ( GetUnitAbilityLevel( c , InoriQ_ID) - 1 ) )
                 set dmg = dmg / 5
                 set aoe = InoriFQ_DamageAoe
+                call SaveBoolean(hs, GetHandleId(c), SH_INORI_FQ_CHANNEL, true) // InoriFQ_ChannelResist in DamageCheck
                 call MakeSound("war3mapimported\\Hero_Inori_Q2")
                 call SetUnitAnimationByIndex(c, 5)
             else
@@ -613,96 +696,96 @@ library InoriSpells uses GearSystems
         real r
         real a
         real a2
-        real rmax
+        effect castGlow
         static method Loop_InoriQ2 takes nothing returns nothing
             local integer this
             local integer i = 0
             loop
                 exitwhen i > MUI_InoriQ2
                 set this = m_InoriQ2[i]
-                if SpellBoolCaster(c) and r <= rmax then
-                    set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
-                    if r == 0.03 then
-                        set move = 23
-                        set r5 = 0
-                        set x1 = GetUnitX(c) + 225 * Cos(a + 110 * bj_DEGTORAD)
-                        set y1 = GetUnitY(c) + 225 * Sin(a + 110 * bj_DEGTORAD)
-                        set x2 = GetUnitX(c) + 225 * Cos(a - 110 * bj_DEGTORAD)
-                        set y2 = GetUnitY(c) + 225 * Sin(a - 110 * bj_DEGTORAD)
-                        set rmax = 2
-                        set a = GAngle4(x1, y1, x, y)
-                        set a2 = GAngle4(x2, y2, x, y)
-                    endif
-                    if r< 0.3 then 
-                    call DebugUnit2(c)
-                    endif
-                    if r == 0.3 then 
-                    call StopSpellUnit2(c)
-                    endif
-                    set k = 0
-                    loop
-                        exitwhen k > 1 or r > 99
-                        set r5 = r5 + move
-                        if r5 >= InoriTQ_Range then
-                            set r = 9999
-                        endif
-                        set x1 = x1 + move * Cos(a)
-                        set y1 = y1 + move * Sin(a)
-                        set x2 = x2 + move * Cos(a2)
-                        set y2 = y2 + move * Sin(a2)
-                        call MyRemoveEff(EffectSpawn3("war3mapImported\\Wos_InoriCrystall.mdl", x1, y1, a * bj_RADTODEG + 180 + GetRandomReal( -10, 10), GetRandomReal(1.5, 2.25), GetRandomReal(0.75, 1.5), 130, -90), 0.6)
-                        call MyRemoveEff(EffectSpawn3("war3mapImported\\Wos_InoriCrystall.mdl", x2, y2, a2 * bj_RADTODEG + 180 + GetRandomReal( -10, 10), GetRandomReal(1.5, 2.25), GetRandomReal(0.75, 1.5), 130, -90), 0.6)
-                        set k = k + 1
-                    endloop
-                    call GroupClear( g )
-                    call GroupEnumUnitsInRange( g , x1 , y1 , aoe , NoDecor_Cond)
-                    loop
-                        set u = FirstOfGroup( g )
-                        exitwhen u == null
-                        if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
-                            if IsUnitInGroup( u , g2 ) == false then
-                                call DamageSource(InoriQ3_ID)
-                                call dmgmag(c, u, dmg)
-                                call StunUnit(c, u, 0.5)
-                                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
-                                call GroupAddUnit( g2 , u )
-                            endif
-                            call MoveUnit(u, move * 2.5, a)
-                        endif
-                        call GroupRemoveUnit( g , u )
-                    endloop
-                    set u = null
-                    call GroupClear( g )
-                    call GroupEnumUnitsInRange( g , x2 , y2 , aoe , NoDecor_Cond)
-                    loop
-                        set u = FirstOfGroup( g )
-                        exitwhen u == null
-                        if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
-                            if IsUnitInGroup( u , g2 ) == false then
-                                call DamageSource(InoriQ3_ID)
-                                call dmgmag(c, u, dmg)
-                                call StunUnit(c, u, InoriTQ_Stun)
-                                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
-                                call GroupAddUnit( g2 , u )
-                            endif
-                            call MoveUnit(u, move * 2.5, a2)
-                        endif
-                        call GroupRemoveUnit( g , u )
-                    endloop
-                    set u = null
-                    if r2 >= 0.03 then
-                        set r2 = 0
-                        call DecorRemove(c, x1, y1, aoe + 150, 110)
-                        call VisionTimed(GetOwningPlayer(c), x1 + move * Cos(a), y1 + move * Sin(a), 600, 1)
-                        call DecorRemove(c, x2, y2, aoe + 150, 110)
-                        call VisionTimed(GetOwningPlayer(c), x2 + move * Cos(a), y2 + move * Sin(a), 600, 1)
+                if SpellBoolCaster(c) and r5 < InoriTQ_Range then
+                    set r = RoundReal(r + 0.03, 3)
+                    if r < InoriEQ_CastTime then
+                        call DebugUnit2(c)
                     else
-                        set r2 = r2 + 0.03
+                        if castGlow != null then
+                            call DestroyEffect(castGlow)
+                            set castGlow = null
+                            call StopSpellUnit2(c)
+                            set x1 = GetUnitX(c) + 225 * Cos(a + 110 * bj_DEGTORAD)
+                            set y1 = GetUnitY(c) + 225 * Sin(a + 110 * bj_DEGTORAD)
+                            set x2 = GetUnitX(c) + 225 * Cos(a - 110 * bj_DEGTORAD)
+                            set y2 = GetUnitY(c) + 225 * Sin(a - 110 * bj_DEGTORAD)
+                            set a = GAngle4(x1, y1, x, y)
+                            set a2 = GAngle4(x2, y2, x, y)
+                        endif
+                        set k = 0
+                        loop
+                            // 05.12: same flight speed as Offensive EQ (3 x InoriEQ_Step per 0.03 = 4000/sec); was 4 x 20 = 2667/sec
+                            exitwhen k >= 3 or r5 >= InoriTQ_Range
+                            set move = RMinBJ(InoriEQ_Step, InoriTQ_Range - r5)
+                            set r5 = r5 + move
+                            set x1 = x1 + move * Cos(a)
+                            set y1 = y1 + move * Sin(a)
+                            set x2 = x2 + move * Cos(a2)
+                            set y2 = y2 + move * Sin(a2)
+                            call MyRemoveEff(EffectSpawn3("war3mapImported\\Wos_InoriCrystall.mdl", x1, y1, a * bj_RADTODEG + 180 + GetRandomReal( -10, 10), GetRandomReal(1.5, 2.25), GetRandomReal(0.75, 1.5), 130, -90), 0.6)
+                            call MyRemoveEff(EffectSpawn3("war3mapImported\\Wos_InoriCrystall.mdl", x2, y2, a2 * bj_RADTODEG + 180 + GetRandomReal( -10, 10), GetRandomReal(1.5, 2.25), GetRandomReal(0.75, 1.5), 130, -90), 0.6)
+                            set k = k + 1
+                        endloop
+                        call GroupClear( g )
+                        call GroupEnumUnitsInRange( g , x1 , y1 , aoe , NoDecor_Cond)
+                        loop
+                            set u = FirstOfGroup( g )
+                            exitwhen u == null
+                            if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
+                                if IsUnitInGroup( u , g2 ) == false then
+                                    call DamageSource(InoriQ3_ID)
+                                    call dmgmag(c, u, dmg)
+                                    call StunUnit(c, u, 0.5)
+                                    call DestroyEffect(EffectSpawn(InoriTW_PinkFlash, GetUnitX(u), GetUnitY(u), 1, 0.6, 0.8, GetUnitFlyHeight(u) + 50))
+                                    call DestroyEffect(AddSpecialEffectTarget(InoriTW_ChestHit, u, "chest"))
+                                    call GroupAddUnit( g2 , u )
+                                endif
+                                call MoveUnit(u, move * 1.85, a) // 05.12: 2.5 -> 1.85 with the faster crystal, total push stays ~650
+                            endif
+                            call GroupRemoveUnit( g , u )
+                        endloop
+                        set u = null
+                        call GroupClear( g )
+                        call GroupEnumUnitsInRange( g , x2 , y2 , aoe , NoDecor_Cond)
+                        loop
+                            set u = FirstOfGroup( g )
+                            exitwhen u == null
+                            if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
+                                if IsUnitInGroup( u , g2 ) == false then
+                                    call DamageSource(InoriQ3_ID)
+                                    call dmgmag(c, u, dmg)
+                                    call StunUnit(c, u, InoriTQ_Stun)
+                                    call DestroyEffect(EffectSpawn(InoriTW_PinkFlash, GetUnitX(u), GetUnitY(u), 1, 0.6, 0.8, GetUnitFlyHeight(u) + 50))
+                                    call DestroyEffect(AddSpecialEffectTarget(InoriTW_ChestHit, u, "chest"))
+                                    call GroupAddUnit( g2 , u )
+                                endif
+                                call MoveUnit(u, move * 1.85, a2)
+                            endif
+                            call GroupRemoveUnit( g , u )
+                        endloop
+                        set u = null
+                        if r2 >= 0.03 then
+                            set r2 = 0
+                            call DecorRemove(c, x1, y1, aoe + 150, 110)
+                            call VisionTimed(GetOwningPlayer(c), x1 + move * Cos(a), y1 + move * Sin(a), 600, 1)
+                            call DecorRemove(c, x2, y2, aoe + 150, 110)
+                            call VisionTimed(GetOwningPlayer(c), x2 + move * Cos(a), y2 + move * Sin(a), 600, 1)
+                        else
+                            set r2 = r2 + 0.03
+                        endif
                     endif
                 else
-                    call SetUnitTimeScale( c , 1)
-                    if r<0.3 then                     
-                    call StopSpellUnit2(c)
+                    if castGlow != null then
+                        call DestroyEffect(castGlow)
+                        set castGlow = null
+                        call StopSpellUnit2(c)
                     endif
                     call DestroyGroup( g2 )
                     call DestroyGroup( g )
@@ -740,7 +823,8 @@ library InoriSpells uses GearSystems
             set aoe = InoriTQ_DamageAoe
             set dmg = GetHeroInt( c , true) * ( InoriTQ_DamageIntBase + ( InoriTQ_DamageIntStep * ( GetUnitAbilityLevel( c , InoriQ_ID) - 1 ) ) )
             set dmg = dmg + InoriTQ_Damage2StaticBase + ( InoriTQ_Damage2StaticStep * ( GetUnitAbilityLevel( c , InoriQ_ID) - 1 ) )
-            set rmax = 0.9
+            set r5 = 0.0
+            set castGlow = AddSpecialEffectTarget(InoriTW_PinkFlash, c, "chest")
             call SetUnitAnimationByIndex(c, 6)
             call SetUnitTimeScale(c, 0.65)
             set k = GetRandomInt(1, 5)
@@ -759,6 +843,22 @@ library InoriSpells uses GearSystems
             set multiplier = multiplier + InoriW_Heal35BonusInt
         endif
         return GetHeroInt(c, true) * multiplier + InoriW_HealBaseStatic + InoriW_HealStaticStep * (level - 1)
+    endfunction
+
+    // W Lv. 35: other allied units within InoriW_Heal35Aoe of the healed ally get part of each heal tick.
+    function InoriW_HealAround takes unit c, unit td, real amount returns nothing
+        local unit u
+        local player p = GetOwningPlayer(c)
+        call GroupEnumUnitsInRange(InoriW_HealGroup, GetUnitX(td), GetUnitY(td), InoriW_Heal35Aoe, NoDecor_Cond)
+        loop
+            set u = FirstOfGroup(InoriW_HealGroup)
+            exitwhen u == null
+            call GroupRemoveUnit(InoriW_HealGroup, u)
+            if u != td and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_DEAD) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetWidgetLife(u) > 0.405 then
+                call SetHpCurrent2Quiet(c, u, amount)
+            endif
+        endloop
+        set p = null
     endfunction
 
     private struct InoriW_KS
@@ -814,8 +914,11 @@ library InoriSpells uses GearSystems
                         endif
                         if r2 > 0.21 then
                             set r2 = 0
-                            call OkarunEggHoldCd(c, InoriW_ID, BlzGetAbilityCooldown(InoriW_ID, GetUnitAbilityLevel(c, InoriW_ID) - 1), 1.0) // удержание КД: -КД (Altair E) не сбрасывается
+                            // 26.11: W cooldown is no longer held during the channel (it ticks from the cast).
                             call SetHpCurrent2Quiet(c,td,r4)
+                            if GetHeroLevel(c) >= 35 then
+                                call InoriW_HealAround(c, td, r4 * InoriW_Heal35Share)
+                            endif
                             set x = GetUnitX(c)
                             set y = GetUnitY(c)
                             call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_3.mdl", x, y, GetRandomReal(0, 359), 1.15, 2.35, 1, 255, 255, 255, 90))
@@ -831,7 +934,7 @@ library InoriSpells uses GearSystems
                                 call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_3.mdl", x, y, GetRandomReal(0, 359), 1.15, 2.35, 1, 255, 255, 255, 90))
                             endif
                         endif
-                        if r > 0.42 then
+                        if r > 0.42 or (check == 1 and r > 0.30) then // 04.12: Support Form dash starts 0.12 sec earlier
                             if SR2(c, td) > 120 then
                                 call MoveUnit(c, move, a)
                                 if check == 2 then
@@ -879,12 +982,6 @@ library InoriSpells uses GearSystems
                                 set r = 999999
                                 call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", td, "chest"))
                                 if check == 1 then
-                                    if LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 0 and LoadInteger(hs, GetHandleId(c), SH_PAS_CD) == 0 and LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 then
-                                        set check3 = LoadInteger(hs, GetHandleId(c), SH_INORI_E)
-                                        if check3 < 4 then
-                                            call SaveInteger(hs, GetHandleId(c), SH_INORI_E, check3 + 1 )
-                                        endif
-                                    endif
                                     call DamageSource(src)
                                     call dmgmag(c, td, dmg)
                                 else
@@ -899,7 +996,6 @@ library InoriSpells uses GearSystems
                     if check > 0 then
                         call StopSpellUnit2(c)
                     else
-                        call OkarunEggHoldCd(c, InoriW_ID, BlzGetAbilityCooldown(InoriW_ID, GetUnitAbilityLevel(c, InoriW_ID) - 1), 0.01) // финал удержания: накопленные -КД остаются
                         call StopSound(gg_snd_Hero_Inori_W_2, false, false)
                         call DestroyEffect(e2)
                         call DestroyEffect(e3)
@@ -970,14 +1066,7 @@ library InoriSpells uses GearSystems
                 set r4 = InoriW_GetHealTotal(c)
                 set rmax = 99
                 set r4 = r4 / 29
-                set check3 = LoadInteger(hs, GetHandleId(c), SH_INORI_E)
-                if LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 0 and LoadInteger(hs, GetHandleId(c), SH_PAS_CD) == 0 and LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 then
-                    set check3 = LoadInteger(hs, GetHandleId(c), SH_INORI_E)
-                    if check3 < 4 then
-                        call SaveInteger(hs, GetHandleId(c), SH_INORI_E, check3 + 1 )
-                    endif
-                endif
-                call MakeSound("war3mapimported\\Hero_Inori_W 3")
+                //call MakeSound("war3mapimported\\Hero_Inori_W 3")
                 set e = EffectSpawn("war3mapImported\\wos_[sz]shizhilvzhe3.mdl", x, y, 1, 1, 2, 1)
                 set e2 = EffectSpawnColor("war3mapImported\\wos_tx-tsqyuanxing2.mdl", x, y, 1, 0.5, 1.7, 4, 255, 255, 255, 100)
                 set e3 = AddSpecialEffectTarget("war3mapImported\\wos_az_airfloww111_pink.mdl", c, "origin")
@@ -1014,6 +1103,7 @@ library InoriSpells uses GearSystems
         effect e
         real a
         real rmax
+        boolean paused
         static method Loop_InoriW2 takes nothing returns nothing
             local integer this
             local real rr1 = 0
@@ -1031,6 +1121,15 @@ library InoriSpells uses GearSystems
                 if SpellBoolCaster(c) and r <= rmax then
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     set r = RoundReal(r, 3)
+                    if paused then
+                        if r + 0.0001 >= InoriTW_Pause then
+                            set paused = false
+                            call StopSpellUnit2(c)
+                            call SetUnitTimeScale(c, 0.95) // keep the cast animation speed
+                        else
+                            call DebugUnit2(c)
+                        endif
+                    endif
                     if r2 > 0.06 then
                         set r2 = 0
                         set k = 0
@@ -1050,7 +1149,7 @@ library InoriSpells uses GearSystems
                             set rr6 = SR0(x + rr4 * Cos(rr5), y + rr4 * Sin(rr5), x1, y1)
                             set rr7 = GetRandomReal(0.75, 1.35)
                             set rr8 = GetRandomReal(1.75, 2.45)
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_FantasyBattle (1644).mdx", x1, y1, 1, 1, 2, rr3))
+                            call DestroyEffect(EffectSpawn(InoriTW_PinkFlash, x1, y1, 1, 1, 2, rr3))
                             set e = EffectSpawn3("war3mapImported\\Wos_InoriCrystall_atch2.mdl", x1, y1, a * bj_RADTODEG, rr8, rr7, rr3, -225 )
                             set rr2 = GetRandomReal(0.15, 0.24)
                             set rr3 = GetRandomReal(45, 120)
@@ -1078,7 +1177,7 @@ library InoriSpells uses GearSystems
                         set rr5 = GetRandomReal(0, 359) * bj_DEGTORAD
                         set x1 = x + rr4 * Cos(rr5)
                         set y1 = y + rr4 * Sin(rr5)
-                        call DestroyEffect(EffectSpawn("war3mapImported\\wos_FantasyBattle (1644).mdx", x1, y1, 1, 0.6, 2, 50))
+                        call DestroyEffect(EffectSpawn(InoriTW_PinkFlash, x1, y1, 1, 0.6, 2, 50))
                     else
                         set r4 = r4 + 0.03
                     endif
@@ -1093,7 +1192,7 @@ library InoriSpells uses GearSystems
                                 call DamageSource(InoriW3_ID)
                                 call dmgmag(c, u, dmg)
                                 call StunUnit(c, u, InoriTW_Stun)
-                                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
+                                call DestroyEffect(AddSpecialEffectTarget(InoriTW_ChestHit, u, "chest"))
                             endif
                             call GroupRemoveUnit(g, u)
                         endloop
@@ -1101,6 +1200,10 @@ library InoriSpells uses GearSystems
                         set r3 = r3 + 0.03
                     endif
                 else
+                    if paused then
+                        set paused = false
+                        call StopSpellUnit2(c)
+                    endif
                     call DestroyGroup(g)
                     set c = null
                     set e = null
@@ -1136,6 +1239,10 @@ library InoriSpells uses GearSystems
             set dmg = dmg / 4
             set rmax = 1.3
             set a = GAngle2(c, x, y) // Angle Between points
+            set paused = InoriTW_Pause > 0
+            if paused then
+                call StartSpellUnit2(c) // 05.12: InoriTW_Pause lock, released in Loop_InoriW2
+            endif
             call SetUnitFacing(c, a * bj_RADTODEG)
             call MakeSound("war3mapImported\\Hero_Inori_TW2")
             call MakeSound("war3mapImported\\Hero_Inori_TW4")
@@ -1153,270 +1260,6 @@ library InoriSpells uses GearSystems
             call BlzUnitHideAbility(c, InoriE_ID, hidden)
         endif
     endfunction
-
-    // E entry: a separate E-version is ready; a shared one takes the base ability's remaining cooldown.
-    private function InoriE_EnterCd takes unit c, integer eId, real baseLeft, boolean separate returns nothing
-        if separate or baseLeft <= 0 then
-            call BlzEndUnitAbilityCooldown(c, eId)
-        else
-            call BlzStartUnitAbilityCooldown(c, eId, baseLeft)
-        endif
-    endfunction
-
-    // E exit: a separate base ability keeps its own cooldown (remaining at entry minus E time);
-    // a shared one takes the E-version's remaining cooldown.
-    private function InoriE_ExitCd takes unit c, integer baseId, integer eId, real ownLeft, boolean separate returns nothing
-        local real t = ownLeft
-        if not separate then
-            set t = BlzGetUnitAbilityCooldownRemaining(c, eId)
-        endif
-        if t > 0 then
-            call BlzStartUnitAbilityCooldown(c, baseId, t)
-        else
-            call BlzEndUnitAbilityCooldown(c, baseId)
-        endif
-    endfunction
-
-    private struct InoriE_KS
-        private static integer array m_InoriE
-        private static integer MUI_InoriE = -1
-        unit c
-        integer lvE // E level at entry (cooldown rules)
-        real cdQ // base cooldowns remaining at entry
-        real cdW
-        real cdR
-        real r2
-        integer k
-        integer k2
-        integer k3
-        integer k4
-        integer check
-        integer check2
-        integer check3
-        real r
-        effect e2
-        effect e3
-        real rmax
-        static method Loop_InoriE takes nothing returns nothing
-            local integer this
-            local integer i = 0
-            local real fk
-            loop
-                exitwhen i > MUI_InoriE
-                set this = m_InoriE[i]
-                if GetUnitTypeId(c) == check2 then
-                    call InoriE_UpdateAura(c)
-                    if k3 == 0 then
-                        set check = LoadInteger(hs, GetHandleId(c), SH_INORI_E)
-                        set fk = GetUnitFacing(c) * bj_DEGTORAD
-                        if LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 1 then
-                            set k4 = 0
-                        endif
-                        if k4 == 0 and LoadInteger(hs, GetHandleId(c), SH_PAS_CD) == 0 and LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 0 and LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 then
-                            set k4 = 1
-                            set check3 = 0
-                        endif
-                        set fk = 0
-                        if check == 0 and check != check3 then
-                            set fk = 1
-                            set check3 = 0
-                            if GetUnitAbilityLevel(c, InoriEE_ID) > 0 then
-                                call UnitRemoveAbility(c, InoriEE_ID)
-                                call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED, 0)
-                                call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED2, 0)
-                                call SetPlayerAbilityAvailable(GetOwningPlayer(c), InoriE_ID, true)
-                                call InoriE_SetBaseHidden(c, false)
-                            endif
-                        elseif check == 1 and check != check3 then
-                            set fk = 1
-                            set check3 = 1
-                        elseif check == 2 and check != check3 then
-                            set fk = 1
-                            set check3 = 2
-                        elseif check == 3 and check != check3 then
-                            set fk = 1
-                            set check3 = 3
-                        elseif check >= 4 and LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 and LoadInteger(hs, GetHandleId(c), SH_PAS_CD) == 0 and LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 0 then
-                            set check3 = 5
-                            if LoadInteger(hs, GetHandleId(c), SH_E_ACTIVATED2) == 0 then
-                                call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED2, 1)
-                                set fk = 1
-                            else
-                                set fk = 0
-                            endif
-                            if fk == 1 or GetUnitAbilityLevel(c, InoriEE_ID) == 0 then
-                                // Removing the ready button resets native hide/disable counters once per readiness cycle.
-                                call UnitRemoveAbility(c, InoriEE_ID)
-                                call UnitAddAbility(c, InoriEE_ID)
-                                call SetUnitAbilityLevel(c, InoriEE_ID, IMinBJ(5, GetUnitAbilityLevel(c, InoriE_ID)))
-                                // 2026-11-11: once per readiness cycle only. Called every 0.1 s
-                                // (the whole time E was ready) it rebuilt the command card 10x/s:
-                                // FPS drops and stray native cooldown sprites (blue squares).
-                                call SetPlayerAbilityAvailable(GetOwningPlayer(c), InoriEE_ID, true)
-                            endif
-                            call InoriE_SetBaseHidden(c, true)
-                            if k3 == 0 and LoadInteger(hs, GetHandleId(c), SH_E_ACTIVATED) == 1 then
-                                set k3 = 1
-                                call UnitRemoveAbility(c, InoriEE_ID)
-                                call SaveInteger(hs, GetHandleId(c), SH_INORI_E, 0)
-                                call SaveInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE, 1)
-                                call SetPlayerAbilityAvailable(GetOwningPlayer(c), InoriE_ID, true)
-                                call InoriE_SetBaseHidden(c, false)
-                                call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED, 0)
-                                set r = 0
-                                set k = GetRandomInt(1, 3)
-                                if k == 1 then
-                                    call MakeSound("war3mapimported\\Hero_Inori_E1")
-                                elseif k == 2 then
-                                    call MakeSound("war3mapimported\\Hero_Inori_E2")
-                                elseif k == 3 then
-                                    call MakeSound("war3mapimported\\Hero_Inori_E3")
-                                endif
-                                call MakeSound("war3mapimported\\Hero_Inori_E4")
-                                set e2 = AddSpecialEffectTarget("war3mapimported\\Wos_InoriCrystall_atch.mdx", c, "hand right")
-                                set e3 = AddSpecialEffectTarget("war3mapimported\\Wos_InoriCrystall_atch.mdx", c, "hand left")
-                                call InoriAttackArt(c)
-                                call UnitAddAbility(c, InoriE_Atk_ID)
-                                call AddSpellLevel(c, 'A01C', GetUnitAbilityLevel(c, InoriE_ID), true)
-                                call SetUnitAbilityLevel(c, InoriE_Atk_ID, GetUnitAbilityLevel(c, InoriE_ID))
-                                if GetUnitAbilityLevel(c, InoriE_ID) == 1 then
-                                    call UnitAddAbility(c, InoriE_Regen1_ID)
-                                elseif GetUnitAbilityLevel(c, InoriE_ID) == 2 then
-                                    call UnitAddAbility(c, InoriE_Regen2_ID)
-                                elseif GetUnitAbilityLevel(c, InoriE_ID) == 3 then
-                                    call UnitAddAbility(c, InoriE_Regen3_ID)
-                                elseif GetUnitAbilityLevel(c, InoriE_ID) == 4 then
-                                    call UnitAddAbility(c, InoriE_Regen4_ID)
-                                elseif GetUnitAbilityLevel(c, InoriE_ID) == 5 then
-                                    call UnitAddAbility(c, InoriE_Regen5_ID)
-                                endif
-                                if GetUnitAbilityLevel(c, InoriQ2_ID) == 0 then
-                                    call UnitAddAbility(c, InoriQ2_ID)
-                                    call UnitAddAbility(c, InoriW2_ID)
-                                endif
-                                  //  call BlzStartUnitAbilityCooldown(c,InoriQ2_ID,BlzGetUnitAbilityCooldownRemaining(c,InoriQ_ID)-5)
-                                   // call BlzStartUnitAbilityCooldown(c,InoriW2_ID,BlzGetUnitAbilityCooldownRemaining(c,InoriW_ID)-5)
-                                call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_FSAeff (203).mdl", c, "origin"))
-                                call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_FSAeff (199).mdl", c, "origin"))
-                                call SetUnitAbilityLevel(c, InoriQ2_ID, GetUnitAbilityLevel(c, InoriQ_ID))
-                                call SetUnitAbilityLevel(c, InoriW2_ID, GetUnitAbilityLevel(c, InoriW_ID))
-                                if GetUnitAbilityLevel(c, InoriR_ID) > 0 then
-                                    call UnitAddAbility(c, InoriER_ID)
-                                    call SetUnitAbilityLevel(c, InoriER_ID, GetUnitAbilityLevel(c, InoriR_ID))
-                                  //  call BlzStartUnitAbilityCooldown(c,InoriER_ID,BlzGetUnitAbilityCooldownRemaining(c,InoriR_ID)-5)
-                                endif
-                                set lvE = GetUnitAbilityLevel(c, InoriE_ID)
-                                set cdQ = BlzGetUnitAbilityCooldownRemaining(c, InoriQ_ID)
-                                set cdW = BlzGetUnitAbilityCooldownRemaining(c, InoriW_ID)
-                                set cdR = BlzGetUnitAbilityCooldownRemaining(c, InoriR_ID)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriQ2_ID, true)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriW2_ID, true)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriER_ID, true)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriQ_ID, false)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriW_ID, false)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriR_ID, false)
-                                call InoriE_EnterCd(c, InoriQ2_ID, cdQ, lvE >= InoriE_ResetQLevel)
-                                call InoriE_EnterCd(c, InoriW2_ID, cdW, lvE >= InoriE_ResetWLevel)
-                                if GetUnitAbilityLevel(c, InoriER_ID) > 0 then
-                                    call InoriE_EnterCd(c, InoriER_ID, cdR, lvE >= InoriE_ResetRLevel)
-                                endif
-                                set rmax = InoriE_Duration
-                            endif
-                        endif
-                        if fk == 1 then
-                            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_FSAeff (200).mdl", c, "origin"))
-                        endif
-                    else
-                        if r < rmax and SpellBoolCaster(c) and LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 then
-                            if IsUnitPaused(c) == false then
-                                set r = r + 0.1
-                                set r = RoundReal(r, 2)
-                            endif
-                            call WUI_HeroProgress(c, InoriE_ID, "Void Absorption", rmax - r, rmax, true)
-                        else
-                            call InoriE_ExitCd(c, InoriQ_ID, InoriQ2_ID, cdQ - r, lvE >= InoriE_ResetQLevel)
-                            call InoriE_ExitCd(c, InoriW_ID, InoriW2_ID, cdW - r, lvE >= InoriE_ResetWLevel)
-                            if GetUnitAbilityLevel(c, InoriR_ID) > 0 and GetUnitAbilityLevel(c, InoriER_ID) > 0 then
-                                call InoriE_ExitCd(c, InoriR_ID, InoriER_ID, cdR - r, lvE >= InoriE_ResetRLevel)
-                            endif
-                            set r = 0
-                            set k4 = 0
-                            set k3 = 0
-                            if GetUnitCurrentOrder(c) == OrderId("bloodluston") or GetUnitCurrentOrder(c) == OrderId("coldarrows") or GetUnitCurrentOrder(c) == OrderId("breathoffrost") then
-                                call IssueImmediateOrder(c, "stop")
-                            endif
-                            call UnitRemoveAbility(c, InoriEE_ID)
-                            call SetPlayerAbilityAvailable(Player(k2), InoriQ2_ID, false)
-                            call SetPlayerAbilityAvailable(Player(k2), InoriW2_ID, false)
-                            call SetPlayerAbilityAvailable(Player(k2), InoriER_ID, false)
-                            call AddSpellLevel(c, 'A01C', GetUnitAbilityLevel(c, InoriE_ID), false)
-                            call UnitRemoveAbility(c, InoriE_Regen5_ID)
-                            call UnitRemoveAbility(c, InoriE_Regen1_ID)
-                            call UnitRemoveAbility(c, InoriE_Regen2_ID)
-                            call UnitRemoveAbility(c, InoriE_Regen3_ID)
-                            call UnitRemoveAbility(c, InoriE_Regen4_ID)
-                            call UnitRemoveAbility(c, InoriE_Atk_ID)
-                            if LoadInteger(hs, GetHandleId(c), SH_MODE_T) == 0 then
-                                call SetPlayerAbilityAvailable(Player(k2), InoriQ_ID, true)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriW_ID, true)
-                                call SetPlayerAbilityAvailable(Player(k2), InoriR_ID, true)
-                            endif
-                            call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED, 0)
-                            call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED2, 0)
-                            call SaveInteger(hs, GetHandleId(c), SH_PAS_CD, 1)
-                            call SetPlayerAbilityAvailable(GetOwningPlayer(c), InoriE_ID, true)
-                                call InoriE_SetBaseHidden(c, false)
-                            call MyFlush(GetHandleId(c), SH_PAS_CD, 0, PassiveCD_Start(c, InoriE_ID, InoriE_CDBase - (InoriE_CDReduce * GetUnitAbilityLevel(c, InoriE_ID) - 1)))
-                            call SaveInteger(hs, GetHandleId(c), SH_INORI_E, 0)
-                            call SaveInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE, 0)
-                            call InoriAttackArt(c)
-                                call WUI_HeroProgress(c, InoriE_ID, "Void Absorption", 0.00, 0.00, true)
-                            call DestroyEffect(e2)
-                            call DestroyEffect(e3)
-                            set e2 = null
-                            set e3 = null
-                        endif
-                    endif
-                else
-                        call WUI_HeroProgress(c, InoriE_ID, "Void Absorption", 0.00, 0.00, true)
-                    call DestroyEffect(e2)
-                    call DestroyEffect(e3)
-                    set c = null
-                    set e2 = null
-                    set e3 = null
-                    set m_InoriE[i] = m_InoriE[ MUI_InoriE]
-                    set MUI_InoriE = MUI_InoriE - 1
-                    set i = i - 1 // revisit: the moved instance must not skip this tick
-                    if MUI_InoriE == -1 then
-                        call InoriTick10_Off(0)
-                    endif
-                    call deallocate(this)
-                endif
-                set i = i + 1
-            endloop
-        endmethod
-        public static method InoriE_Start takes unit NewC returns nothing
-            local thistype this = thistype.create( )
-            set MUI_InoriE = MUI_InoriE + 1
-            set m_InoriE[ MUI_InoriE] = this
-            set c = NewC
-            call SaveInteger(hs, GetHandleId(c), SH_INORI_E, 0)
-            set check = 1
-            set check2 = GetUnitTypeId(c)
-            set k3 = 0
-            set k4 = 0
-            set check3 = -1
-            set k2 = GetPlayerId(GetOwningPlayer(c))
-            set r = 0
-            set lvE = 0
-            set cdQ = 0
-            set cdW = 0
-            set cdR = 0
-            if MUI_InoriE == 0 then
-                call InoriTick10_On(0)
-            endif
-        endmethod
-    endstruct
 
     private struct InoriRSongFx
         effect casterVoid
@@ -1524,7 +1367,6 @@ library InoriSpells uses GearSystems
         real r2
         integer k
         real scale
-        real r3
         real r5
         real r6
         group g
@@ -1541,8 +1383,20 @@ library InoriSpells uses GearSystems
         InoriRSongFx redFx
         real a
         real rmax
-        // Lv. 35 buff phase: (re)applies +InoriR_DmgBuffBonus% damage dealt for InoriR_DmgBuffDuration sec, no heal.
-        static method ApplyDmgBuff takes unit caster, real cx, real cy, real radius returns nothing
+        static method ApplyDebuffImmunity takes unit target returns nothing
+            local unit dummy = CreateUnit(GetOwningPlayer(target), 'h0C9', GetRectCenterX(gg_rct_Caster), GetRectCenterY(gg_rct_Caster), 0)
+            local ability ab
+            call UnitAddAbility(dummy, InoriR_ImmunityAbility)
+            set ab = BlzGetUnitAbility(dummy, InoriR_ImmunityAbility)
+            call BlzSetAbilityRealLevelField(ab, ABILITY_RLF_DURATION_HERO, 0, InoriR_ImmunityDuration)
+            call BlzSetAbilityRealLevelField(ab, ABILITY_RLF_DURATION_NORMAL, 0, InoriR_ImmunityDuration)
+            call IssueTargetOrder(dummy, "innerfire", target)
+            call MyRemoveUnit(dummy, 0.2)
+            set ab = null
+            set dummy = null
+        endmethod
+
+        static method ApplyRedBuffs takes unit caster, real cx, real cy, real radius returns nothing
             local group grp = CreateGroup()
             local player owner = GetOwningPlayer(caster)
             local unit u
@@ -1556,6 +1410,7 @@ library InoriSpells uses GearSystems
                         call DestroyEffect(AddSpecialEffectTarget(InoriR_RedCleanse, u, "chest"))
                     endif
                     call BuffUnit01(caster, u, InoriR_DmgBuffAbi_ID, "innerfire", 1)
+                    call thistype.ApplyDebuffImmunity(u)
                 endif
             endloop
             call DestroyGroup(grp)
@@ -1571,7 +1426,9 @@ library InoriSpells uses GearSystems
                 exitwhen i > MUI_InoriR
                 set this = m_InoriR[i]
                 call WUI_HeroProgress(c, InoriR_ID, "Song of Salvation", rmax - r, rmax, true)
-                set b = r < rmax and SpellBoolCaster(c) and (check != 0 or SR3(c, x, y) <= aoe)
+                // 03.12: the song is a channel on a target point; stopping it ends the heal (the Lv. 35 buff phase stays).
+                // 03.12b: channel (Ncl1 22) covers the whole song: below Lv. 35 it ends at 10 sec (stop order), at Lv. 35 the channel must last all 22 sec.
+                set b = r < rmax and SpellBoolCaster(c) and (check != 0 or GetUnitCurrentOrder(c) == OrderId(InoriR_Order))
                 if b then
                     set r = RMinBJ(rmax, I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0)
                     if check == 0 then
@@ -1580,7 +1437,7 @@ library InoriSpells uses GearSystems
                             if r <= 1.5 then
                                 call blueFx.AnimateIntro(r, scale)
                             endif
-                            if r == InoriR_AntiDebuffStartTime then
+                            if r == InoriR_BlueVoidStartTime then
                                 set blueFx.groundVoid = EffectSpawn(InoriR_BlueVoid, x + 155, y, 1, 1, 7.25*scale, 1)
                             endif
                             if rmax > InoriR_HealTime and r >= InoriR_HealTime - InoriR_ColorFadeTime then
@@ -1599,40 +1456,27 @@ library InoriSpells uses GearSystems
                         if redFx != 0 then
                             call BlzSetSpecialEffectPosition(redFx.follow, GetUnitX(c), GetUnitY(c), GetUnitFlyHeight(c))
                         endif
-                        if r3 > 0.21 then
-                            set r3 = 0
-                            call OkarunEggHoldCd(c, InoriR_ID, BlzGetAbilityCooldown(InoriR_ID, GetUnitAbilityLevel(c, InoriR_ID) - 1), 1.0) // удержание КД: -КД (Altair E) не сбрасывается
-                        else
-                            set r3 = r3 + 0.03
-                        endif
-                        if LoadInteger(hs, GetHandleId(c), SH_INORI_R_CLEAR) == 1 then
-                            call GroupEnumUnitsInRange(g, x, y, aoe, null)
-                            loop
-                                set u = FirstOfGroup(g)
-                                exitwhen u == null
-                                if IsUnitAlly(u, GetOwningPlayer(c)) then
-                                    call DebuffClear(u)
-                                    if r >= InoriR_HealTime and redFx != 0 then
-                                        call DestroyEffect(AddSpecialEffectTarget(InoriR_RedCleanse, u, "chest"))
-                                    else
-                                        call DestroyEffect(AddSpecialEffectTarget(InoriR_BlueCleanse, u, "chest"))
-                                    endif
-                                endif
-                                call GroupRemoveUnit(g, u)
-                            endloop
-                            call SaveInteger(hs, GetHandleId(c), SH_INORI_R_CLEAR, 0)
-                        endif
-                        // Lv. 35: after the heal time the zone stays and pulses the damage buff instead of healing
                         if check2 == 0 and rmax > InoriR_HealTime and r >= InoriR_HealTime then
                             set check2 = 1
                             set r2 = 0
-                            call thistype.ApplyDmgBuff(c, x, y, aoe)
+                            call thistype.ApplyRedBuffs(c, x, y, aoe)
                         endif
                         if check2 == 1 then
                             if r2 > InoriR_DmgBuffPulse - 0.04 then
                                 set r2 = 0
                                 call VisionTimed(GetOwningPlayer(c), x, y, aoe + 300, 1.25)
-                                call thistype.ApplyDmgBuff(c, x, y, aoe)
+                                call thistype.ApplyRedBuffs(c, x, y, aoe)
+                                // 03.12b: red phase still heals, at InoriR_RedHealShare of the song heal
+                                set hh = dmg * InoriR_RedHealShare
+                                call GroupEnumUnitsInRange(g, x, y, aoe, null)
+                                loop
+                                    set u = FirstOfGroup(g)
+                                    exitwhen u == null
+                                    if IsUnitAlly(u, GetOwningPlayer(c)) then
+                                        call SetHpCurrent2Quiet(c, u, hh)
+                                    endif
+                                    call GroupRemoveUnit(g, u)
+                                endloop
                             else
                                 set r2 = r2 + 0.03
                             endif
@@ -1701,7 +1545,10 @@ library InoriSpells uses GearSystems
                     endif
                 else
                     if check == 0 then
-                        // Cooldown is already held by OkarunEggCd during the song (keeps the egg reduction).
+                        // 03.12b: the cooldown runs from the cast (no hold); song over before the 22 sec channel -> stop the order
+                        if c != null and GetUnitCurrentOrder(c) == OrderId(InoriR_Order) then
+                            call IssueImmediateOrder(c, "stop")
+                        endif
                         call StopSound(gg_snd_Hero_Inori_R, false, false)
                         if blueFx != 0 then
                             call blueFx.destroy()
@@ -1759,9 +1606,6 @@ library InoriSpells uses GearSystems
                 call MakeSound("war3mapImported\\Hero_Inori_ER2")
                 set e = AddSpecialEffectTarget("war3mapImported\\wos_Void04.mdl", c, "origin")
             else
-                set x = GetUnitX(c)
-            set y = GetUnitY(c)
-            set a = GetUnitFacing(c)*bj_DEGTORAD
                 set dmg = GetHeroInt( c , true) * ( InoriR_HealIntBase + ( InoriR_HealIntStep * ( GetUnitAbilityLevel( c , InoriR_ID) - 1 ) ) )
                 set dmg = dmg + ( InoriR_HealStaticBase + ( InoriR_HealStaticStep * ( GetUnitAbilityLevel( c , InoriR_ID) - 1 ) ) )
                 set aoe = InoriR_HealAoe
@@ -1771,7 +1615,7 @@ library InoriSpells uses GearSystems
                 set scale = aoe/1250
                 set rmax = InoriR_HealTime
                 if GetHeroLevel(c) >= 35 then
-                    set rmax = rmax + InoriR_DmgBuffPhase // the zone stays, pulsing the damage buff (no heal)
+                    set rmax = rmax + InoriR_DmgBuffPhase
                 endif
                 call SetUnitFacing(c, a * bj_RADTODEG)
                 call SetUnitTimeScale(c, 1.25)
@@ -1938,7 +1782,8 @@ library InoriSpells uses GearSystems
                 else
                     call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_RAIDEN_TT_R, 0)
                     call MouseOff(GetOwningPlayer(c))
-                    call StopSpellUnit(c)
+                    call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0) // 03.12: shield instead of Avul
+                    call StopSpellUnit2(c)
                     call DestroyGroup(g)
                     call DestroyGroup(g2)
                     set c = null
@@ -1968,7 +1813,8 @@ library InoriSpells uses GearSystems
             set r2 = 0
             set MouseX[GetPlayerId(GetOwningPlayer(c))] = x
             set MouseY[GetPlayerId(GetOwningPlayer(c))] = y
-            call StartSpellUnit(c)
+            call StartSpellUnit2(c)
+            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1) // 03.12: full damage shield (pierceable), like Tomioka F
             set g = CreateGroup()
             set g2 = CreateGroup()
             set a = GAngle2(c, x, y) // Angle Between points
@@ -1987,6 +1833,127 @@ library InoriSpells uses GearSystems
             set rmax = 2.22
             if MUI_InoriR2 == 0 then
                 call InoriTick_On(5)
+            endif
+        endmethod
+    endstruct
+
+    // 03.12c: one Apocalypse beam (the T2 pillar) at a random point around Inori: Int x InoriT2_DamageIntBase in InoriT2_DamageAoeBeam.
+    function InoriBeam_Strike takes unit c, integer sourceId returns nothing
+        local real d = GetRandomReal(InoriT_CrystalMinRange, InoriT_CrystalMaxRange)
+        local real a = GetRandomReal(0, 359) * bj_DEGTORAD
+        local real bx = GetUnitX(c) + d * Cos(a)
+        local real by = GetUnitY(c) + d * Sin(a)
+        local real dmg = InoriT2_DamageIntBase * GetHeroInt(c, true)
+        local group grp = CreateGroup()
+        local unit u
+        call DestroyEffect(EffectSpawnScale("war3mapImported\\wos_[sepll]linasun _t2_blast.mdl", bx, by, GetRandomReal(0, 359), 1, 1, 100, 0.6, 1, 2))
+        call GroupEnumUnitsInRange(grp, bx, by, InoriT2_DamageAoeBeam, NoDecor_Cond)
+        loop
+            set u = FirstOfGroup(grp)
+            exitwhen u == null
+            call GroupRemoveUnit(grp, u)
+            if IsUnitEnemy(u, GetOwningPlayer(c)) and SpellBool(u) then
+                call DamageSource(sourceId)
+                call dmgmag(c, u, dmg)
+            endif
+        endloop
+        call DestroyGroup(grp)
+        set grp = null
+    endfunction
+
+    // 03.12b: T crystal ring (one per cast). A single annulus check per tick instead of one enum per crystal.
+    private struct InoriTWave_KS
+        private static integer array m_W
+        private static integer MUI_W = -1
+        unit c
+        real x
+        real y
+        real rad
+        group hit
+        effect array fx[24]
+        static method Loop takes nothing returns nothing
+            local integer this
+            local integer i = 0
+            local integer k
+            local real a
+            local real d
+            local unit u
+            local group grp
+            loop
+                exitwhen i > MUI_W
+                set this = m_W[i]
+                set rad = rad + InoriT_WaveSpeed * 0.03
+                set k = 0
+                if not InoriT_WaveVisual then
+                    set k = InoriT_WaveCrystals
+                endif
+                loop
+                    exitwhen k >= InoriT_WaveCrystals
+                    set a = k * 2 * bj_PI / InoriT_WaveCrystals
+                    call BlzSetSpecialEffectX(fx[k], x + RMinBJ(rad, InoriT_WaveRange) * Cos(a))
+                    call BlzSetSpecialEffectY(fx[k], y + RMinBJ(rad, InoriT_WaveRange) * Sin(a))
+                    set k = k + 1
+                endloop
+                set grp = CreateGroup()
+                call GroupEnumUnitsInRange(grp, x, y, RMinBJ(rad, InoriT_WaveRange) + InoriT_WaveHalfWidth, NoDecor_Cond)
+                loop
+                    set u = FirstOfGroup(grp)
+                    exitwhen u == null
+                    call GroupRemoveUnit(grp, u)
+                    set d = SquareRoot((GetUnitX(u) - x) * (GetUnitX(u) - x) + (GetUnitY(u) - y) * (GetUnitY(u) - y))
+                    if d >= RMinBJ(rad, InoriT_WaveRange) - InoriT_WaveHalfWidth and not IsUnitInGroup(u, hit) and IsUnitEnemy(u, GetOwningPlayer(c)) and SpellBool(u) then
+                        call GroupAddUnit(hit, u)
+                        call RootUnit(c, u, InoriT_WaveRoot)
+                        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
+                    endif
+                endloop
+                call DestroyGroup(grp)
+                set grp = null
+                if rad >= InoriT_WaveRange or c == null then
+                    set k = 0
+                    loop
+                        exitwhen k >= InoriT_WaveCrystals
+                        call DestroyEffect(fx[k]) // crystal death animation
+                        set fx[k] = null
+                        set k = k + 1
+                    endloop
+                    call DestroyGroup(hit)
+                    set hit = null
+                    set c = null
+                    set m_W[i] = m_W[MUI_W]
+                    set MUI_W = MUI_W - 1
+                    set i = i - 1
+                    if MUI_W == -1 then
+                        call InoriTick_Off(9)
+                    endif
+                    call deallocate(this)
+                endif
+                set i = i + 1
+            endloop
+            set u = null
+        endmethod
+        static method Start takes unit NewC returns nothing
+            local thistype this = thistype.create()
+            local integer k = 0
+            local real a
+            set MUI_W = MUI_W + 1
+            set m_W[MUI_W] = this
+            set c = NewC
+            set x = GetUnitX(c)
+            set y = GetUnitY(c)
+            set rad = 60
+            set hit = CreateGroup()
+            if not InoriT_WaveVisual then
+                set k = InoriT_WaveCrystals
+            endif
+            loop
+                exitwhen k >= InoriT_WaveCrystals
+                set a = k * 2 * bj_PI / InoriT_WaveCrystals
+                set fx[k] = EffectSpawn3(InoriAtk_Crystal, x + rad * Cos(a), y + rad * Sin(a), a * bj_RADTODEG + 180, 1, InoriT_WaveScale, 1, -45) // as T2R (A06C) crystals
+                set k = k + 1
+            endloop
+            if MUI_W == 0 then
+                call InoriTick_On(9)
             endif
         endmethod
     endstruct
@@ -2011,6 +1978,7 @@ library InoriSpells uses GearSystems
         real r
         effect e
         real rmax
+        real rb // 03.12c: beam timer during the invulnerable cast
         static method Loop_InoriT takes nothing returns nothing
             local integer this
             local integer i = 0
@@ -2028,6 +1996,13 @@ library InoriSpells uses GearSystems
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                     if r < InoriT_CastTime then
                         call DebugUnit2(c)
+                        // 03.12c: T2 beams while invulnerable
+                        if rb >= InoriT1_BeamInterval then
+                            set rb = 0
+                            call InoriBeam_Strike(c, InoriT_ID)
+                        else
+                            set rb = rb + 0.03
+                        endif
                     endif
                     
                     set x = GetUnitX(c)
@@ -2054,8 +2029,9 @@ library InoriSpells uses GearSystems
                     endif
                     if r == InoriT_CastTime then
                         set check2 = 1
-                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
-                        call StopSpellUnit2(c)
+                        call StopSpellUnit(c)
+                        // 03.12d: рут в АоЕ остаётся (невидимая волна до InoriT_WaveRange), кольцо кристаллов выключено: InoriT_WaveVisual
+                        call InoriTWave_KS.Start(c)
                     endif
                     if r == 1.5 then
                         call MakeSound("war3mapImported\\Hero_Inori_T1 2")
@@ -2127,8 +2103,7 @@ library InoriSpells uses GearSystems
                     call ColorEffDummy3(e, 0, 255, 255, 255, 0.45)
                     call SetUnitVertexColor(c, 255, 255, 255, 255)
                     if r < InoriT_CastTime then
-                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
-                        call StopSpellUnit2(c)
+                        call StopSpellUnit(c)
                     endif
                     call DestroyGroup(g)
                     set c = null
@@ -2155,6 +2130,7 @@ library InoriSpells uses GearSystems
             set x = GetUnitX(c)
             set y = GetUnitY(c)
             set r = 0
+            set rb = 0
             set g = CreateGroup()
             set u = null
             set check2 = 0
@@ -2165,8 +2141,7 @@ library InoriSpells uses GearSystems
             set dmg = dmg / 9
             set aoe = InoriT_DamageAoe
             set rmax = 10
-            call StartSpellUnit2(c)
-            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1)
+            call StartSpellUnit(c) // 03.12: invulnerable during the cast
             call MakeSound("war3mapImported\\Hero_Inori_T1 1")
             call SetUnitAnimationByIndex( c , 8)
             call SetUnitTimeScale(c, 0.75)
@@ -2214,7 +2189,7 @@ library InoriSpells uses GearSystems
                 set this = m_InoriT2[i]
                 if SpellBoolCaster(c) and r <= rmax and CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) == false then
                     if check2 == 1 then
-                        if r2 > 0.45 then
+                        if r2 > InoriT2_BeamInterval then
                             set r2 = 0
                             set rr1 = GetRandomReal(InoriT_CrystalMinRange, InoriT_CrystalMaxRange)
                             set rr2 = GetRandomReal(0, 359) * bj_DEGTORAD
@@ -2285,9 +2260,11 @@ library InoriSpells uses GearSystems
                             call SetPlayerAbilityAvailable(Player(k2), InoriW2_ID, false)
                             call InoriE_SetBaseHidden(c, true)
                             call SetPlayerAbilityAvailable(Player(k2), InoriR_ID, false)
+                            call SetPlayerAbilityAvailable(Player(k2), InoriER_ID, false)
                             call SetPlayerAbilityAvailable(Player(k2), InoriT2_ID, false)
                                                         call DecorRemove(c, x, y, 800, 50)
                             call VisionTimed(GetOwningPlayer(c), x , y, 1500, 2)
+                            call InoriForm_SetHandEffects(c, false)
                             call BlzSetUnitSkin(c, Inori2_ID)
                             call InoriAttackArt(c)
                             call FixAura(c)
@@ -2315,8 +2292,7 @@ library InoriSpells uses GearSystems
                         if r == InoriT_CastTime then
                             set r = 0
                             set check = 1
-                            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
-                            call StopSpellUnit2(c)
+                            call StopSpellUnit(c)
                         endif
                     elseif check == 1 then
                         if IsUnitPaused(c) == false then
@@ -2335,18 +2311,14 @@ library InoriSpells uses GearSystems
                 else
                     call DestroyEffect(EffectSpawn3("war3mapImported\\wos_mei-qqsfx-5.mdl", GetUnitX(c), GetUnitY(c), 1, 1.25, 3, 50, -90))
                     call BlzSetUnitSkin(c, Inori_ID)
+                    call InoriForm_SetHandEffects(c, LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 1)
                     call FixAura(c)
-                    call UnitRemoveAbility(c,InoriEE_ID)
                     call SetPlayerAbilityAvailable(GetOwningPlayer(c), InoriE_ID, true)
                                 call InoriE_SetBaseHidden(c, false)
                     call BlzEndUnitAbilityCooldown(c, InoriE_ID)
                     call SaveInteger(hs, GetHandleId(c), SH_CANCEL_T, 0)
                     call BlzSetAbilityIcon(Inori_ID, "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_Icon.blp")
-                    call SetPlayerAbilityAvailable(Player(k2), InoriQ_ID, true)
-                    call SetPlayerAbilityAvailable(Player(k2), InoriW_ID, true)
                     call SetPlayerAbilityAvailable(Player(k2), InoriE_ID, true)
-                    call SetPlayerAbilityAvailable(Player(k2), InoriR_ID, true)
-                    call SetPlayerAbilityAvailable(Player(k2), InoriT2_ID, true)
                     call SetPlayerAbilityAvailable(Player(k2), InoriQ3_ID, false)
                     call SetPlayerAbilityAvailable(Player(k2), InoriW3_ID, false)
                     call SetPlayerAbilityAvailable(Player(k2), InoriE2_ID, false)
@@ -2354,15 +2326,12 @@ library InoriSpells uses GearSystems
                     call SetPlayerAbilityAvailable(Player(k2), InoriT3_ID, false)
                                         call SetUnitVertexColor(c, 255, 255, 255, 255)
                     call ColorDummy4(c, 0, 255, 255, 255, 0.3)
-                    call SaveInteger(hs, GetHandleId(c), SH_PAS_CD, 0)
                     call SaveInteger(hs, GetHandleId(c), SH_MODE_T, 0)
-                    call InoriE_UpdateAura(c)
-                    call UnitRemoveAbility(c, InoriT2_Aura_ID)
+                    call InoriForm_Sync(c) // abilities of the current form (Support/Offensive), auras
                     call InoriAttackArt(c)
                     call EUTU2_3(e, 0.3, 0, c)
                     if check == 0 then
-                        call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 0)
-                        call StopSpellUnit2(c)
+                        call StopSpellUnit(c)
                         call DestroyEffect(e2)
                     endif
                         call WUI_HeroProgress(c, InoriT2_ID, "Mana Ascension", 0.00, 0.00, true)
@@ -2401,8 +2370,7 @@ library InoriSpells uses GearSystems
             set c = NewC
             set x = GetUnitX(c)
             set y = GetUnitY(c)
-            call StartSpellUnit2(c)
-            call SaveInteger(hs, GetHandleId(c), KEY_SHIELD, 1)
+            call StartSpellUnit(c) // 03.12: invulnerable during the cast
             set check = 0
             set r = 0
             set aoe = InoriT2_DamageAoeBeam
@@ -2423,9 +2391,7 @@ library InoriSpells uses GearSystems
             set e2 = EffectSpawnScale("war3mapImported\\wos_GameBABY_qilongzhu_004.mdl", x, y, 0, 1.1, 1, 1, 0.8, 1, 1.65)
             call BlzPlaySpecialEffect(e2, ANIM_TYPE_BIRTH)
             call SaveInteger(hs, GetHandleId(c), SH_MODE_T, 1)
-            call InoriE_UpdateAura(c)
-            call UnitAddAbility(c, InoriT2_Aura_ID)
-            call BlzUnitHideAbility(c, InoriT2_Aura_ID, true)
+            call InoriForm_Sync(c)
             call InoriAttackArt(c)
             call SetUnitAnimationByIndex(c, 8)
             call BlzSetAbilityIcon(Inori_ID, "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_T2.blp")
@@ -2443,6 +2409,8 @@ library InoriSpells uses GearSystems
         real r
         effect e
         real rmax
+        group shardTargets
+        real shardTime
         static method Loop_InoriF takes nothing returns nothing
             local integer this
             local integer i = 0
@@ -2451,9 +2419,12 @@ library InoriSpells uses GearSystems
                 set this = m_InoriF[i]
                 call WUI_HeroProgress(c, InoriF_ID, "Void Sprint", rmax - r, rmax, true)
                 if SpellBoolCaster(c) and r <= rmax and CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) == false then
-                    set r = r + 0.1
-                    set r = RoundReal(r, 3)
+                    set r = RoundReal(r + 0.10, 3)
                 else
+                    if shardTargets != null then
+                        call DestroyGroup(shardTargets)
+                        set shardTargets = null
+                    endif
                     call DestroyEffect(e)
                     call AddSpellLevel(c, 'A01C', 5, false)
                     call BlzSetAbilityIcon(InoriQ_ID, "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_Q.blp")
@@ -2471,6 +2442,33 @@ library InoriSpells uses GearSystems
                 set i = i + 1
             endloop
         endmethod
+        static method ScanDash takes nothing returns nothing
+            local integer i = 0
+            local thistype this
+            local boolean active = false
+            loop
+                exitwhen i > MUI_InoriF
+                set this = m_InoriF[i]
+                if shardTargets != null then
+                    if SpellBoolCaster(c) and not CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) then
+                        call InoriF_FireShards.evaluate(c, shardTargets)
+                    endif
+                    set shardTime = RoundReal(shardTime + 0.03, 3)
+                    // One final sample after the movement timer has reached the endpoint.
+                    if shardTime > InoriF_DashDuration or not SpellBoolCaster(c) then
+                        call DestroyGroup(shardTargets)
+                        set shardTargets = null
+                    else
+                        set active = true
+                    endif
+                endif
+                set i = i + 1
+            endloop
+            if not active then
+                call InoriTick_Off(10)
+            endif
+        endmethod
+
         public static method InoriF_Start takes unit NewC returns nothing
             local thistype this = thistype.create( )
             set MUI_InoriF = MUI_InoriF + 1
@@ -2478,14 +2476,28 @@ library InoriSpells uses GearSystems
             set c = NewC
             set r = 0
             set rmax = 6
+            set shardTargets = null
+            if GetHeroLevel(c) >= InoriF_ShardLevel and InoriCrystalMode(c) and not CheckCoordsInRect(gg_rct_Base, GetUnitX(c), GetUnitY(c)) then
+                set shardTargets = CreateGroup()
+                set shardTime = 0.0
+                call InoriF_FireShards.evaluate(c, shardTargets)
+                call InoriTick_On(10)
+            endif
             call AddSpellLevel(c, 'A01C', 5, true)
+            if GetHeroLevel(c) >= InoriF_StunLevel then
+                call InoriF_ArmStun(c)
+            endif
             call MakeSound("war3mapimported\\Hero_Inori_F1")
-            call ReduceCooldown(c, InoriQ_ID, 4)
+            if LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 1 then // Offensive Form: Q slot = EQ, half the cut
+                call ReduceCooldown(c, InoriQ2_ID, InoriF_QCdCut * 0.5)
+            else
+                call ReduceCooldown(c, InoriQ_ID, InoriF_QCdCut)
+            endif
             set e = AddSpecialEffectTarget("war3mapImported\\wos_Effect AZ_Lina_F.mdl", c, "origin")
             call SaveInteger(hs, GetHandleId(c), SH_MODE_F, 1)
             if true then //LoadInteger(hs, GetHandleId(c), StringHash("Inori E Active")) == 1 or LoadInteger(hs, GetHandleId(c), StringHash("mode t")) == 1 then
                 call BlinkEff(c)
-                call MUE(c, InoriF_PushRange, 0.3, GetUnitFacing(c) * bj_DEGTORAD)
+                call MUE(c, InoriF_PushRange, InoriF_DashDuration, GetUnitFacing(c) * bj_DEGTORAD)
             endif
             call BlzSetAbilityIcon(InoriQ_ID, "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_Q2.blp")
             if MUI_InoriF == 0 then
@@ -2512,15 +2524,9 @@ library InoriSpells uses GearSystems
      */ 
     
     function InoriQ_Start takes unit c, real x, real y returns nothing
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
         call InoriQ_KS.InoriQ_Start( c, x, y )
     endfunction
     function InoriQ2_Start takes unit c, real x, real y returns nothing
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
         set InoriCastSource = InoriQ2_ID
         call InoriQ_KS.InoriQ_Start( c, x, y )
     endfunction
@@ -2529,137 +2535,100 @@ library InoriSpells uses GearSystems
     endfunction
     function InoriW_Start takes unit c, unit td returns nothing
         call InoriW_KS.InoriW_Start( c, td )
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
     endfunction
     function InoriW2_Start takes unit c, unit td returns nothing
         set InoriCastSource = InoriW2_ID
         call InoriW_KS.InoriW_Start( c, td )
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
     endfunction
     function InoriW3_Start takes unit c, real x, real y returns nothing
         call InoriW2_KS.InoriW2_Start( c, x, y )
     endfunction
-    function InoriEPas_Start takes unit damagedUnit returns nothing
-    local integer i = 0
-    local integer stacks
-    local integer hid
-    local unit inori
-    local player damagedOwner
-    local real dx
-    local real dy
-    local real x
-    local real y
-    local real rangeSquared = InoriE_AoeSearch * InoriE_AoeSearch
-
-    if damagedUnit == null then
-        return
-    endif
-
-    set x = GetUnitX(damagedUnit)
-    set y = GetUnitY(damagedUnit)
-    set damagedOwner = GetOwningPlayer(damagedUnit)
-
-    loop
-        exitwhen i >= bj_MAX_PLAYERS
-        set inori = Hero[i]
-
-        if inori != null /*
-        */ and GetUnitTypeId(inori) == Inori_ID /*
-        */ and not IsUnitIllusion(inori) /*
-        */ and GetHeroLevel(inori) >= 6 /*
-        */ and GetUnitAbilityLevel(inori, InoriE_ID) > 0 /*
-        */ and LoadInteger(hs, GetHandleId(inori), SH_MODE_T) == 0 /*
-        */ and IsUnitAlly(inori, damagedOwner) then
-            set dx = GetUnitX(inori) - x
-            set dy = GetUnitY(inori) - y
-
-            if dx * dx + dy * dy <= rangeSquared then
-                set hid = GetHandleId(inori)
-
-                if LoadInteger(hs, hid, SH_PAS_CD) == 0 then
-                    set stacks = LoadInteger(hs, hid, SH_INORI_E)
-
-                    if stacks < 4 then
-                        call SaveInteger(hs, hid, SH_INORI_E, stacks + 1)
-                        // removed: wos_A_194-9F68D.mdl is not imported
-                    endif
-                endif
-            endif
-        endif
-
-        set i = i + 1
-    endloop
-
-    set inori = null
-    set damagedOwner = null
-endfunction
+    // 03.12: E is a pure passive aura; the old Instability/Void Absorption form is gone.
     function InoriE_Start takes unit c returns nothing
-        call InoriE_KS.InoriE_Start( c )
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
+        call InoriForm_Sync(c)
     endfunction
     function InoriR_Start takes unit c, real x, real y returns nothing
-   if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
-   call InoriR_KS.InoriR_Start( c, x, y )
+        call InoriR_KS.InoriR_Start( c, x, y )
     endfunction
     function InoriER_Start takes unit c, real x, real y returns nothing
         call InoriR_KS.InoriR_Start( c, x, y )
-    if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
     endfunction
     function InoriR2_Start takes unit c, real x, real y returns nothing
         call InoriR2_KS.InoriR2_Start( c, x, y )
         
     endfunction
+    // 03.12: Support / Offensive Form (G). SH_INORI_E_ACTIVE = 1 -> Offensive Form.
+    function InoriForm_IsOffensive takes unit c returns boolean
+        return LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 1
+    endfunction
+
+    function InoriForm_Text takes boolean offensive returns string
+        if offensive then
+            return "|cffff6060Offensive Form|r|n|n" + /*
+            */ "|cffffcc00Q|r Resonant Spear, |cffffcc00W|r Twin Crystal Strike, |cffffcc00R|r Resonant Slice (base cooldowns)|n" + /*
+            */ "|cffffcc00E|r Inori ignores up to 2/4/6/8/10% physical and magic resistance|n" + /*
+            */ "|cffffcc00T|r Mana Ascension: transformation, ignores up to " + I2S(R2I(InoriT2_ResistPenetration)) + "% physical and magic resistance|n" + /*
+            */ "Crystal attacks"
+        endif
+        return "|cff7ee870Support Form|r (start)|n|n" + /*
+        */ "|cffffcc00Q|r Void Shot, |cffffcc00W|r heal / stun, |cffffcc00R|r Song of Salvation|n" + /*
+        */ "|cffffcc00E|r Allied aura: +2/4/6/8/10% physical and magic resistance. Inori's outgoing and incoming healing: +5/8/11/14/17%|n" + /*
+        */ "|cffffcc00T|r Apocalypse Virus: damage, roots, crystal ring, -80% healing"
+    endfunction
+
+    // Each swapped pair keeps the larger remaining cooldown (no free recast by switching forms).
+    private function InoriForm_CarryCd takes unit c, integer fromId, integer toId returns nothing
+        local real cd
+        if GetUnitAbilityLevel(c, fromId) > 0 and GetUnitAbilityLevel(c, toId) > 0 then
+            set cd = BlzGetUnitAbilityCooldownRemaining(c, fromId)
+            if cd > BlzGetUnitAbilityCooldownRemaining(c, toId) then
+                call BlzStartUnitAbilityCooldown(c, toId, cd)
+            endif
+        endif
+    endfunction
+
+    function InoriForm_Set takes unit c, boolean offensive returns nothing
+        local integer hid = GetHandleId(c)
+        if c == null or GetUnitTypeId(c) != Inori_ID or InoriForm_IsOffensive(c) == offensive then
+            return
+        endif
+        if LoadInteger(hs, hid, SH_MODE_T) == 1 or InoriT2_KS.IsActive(c) then
+            call DisplayTimedTextToPlayer(GetOwningPlayer(c), 0, 0, 3, "|cffff6060Inori: the form cannot be changed during Mana Ascension.|r")
+            return
+        endif
+        if offensive then
+            call InoriForm_CarryCd(c, InoriQ_ID, InoriQ2_ID)
+            call InoriForm_CarryCd(c, InoriW_ID, InoriW2_ID)
+            call InoriForm_CarryCd(c, InoriR_ID, InoriER_ID)
+            call InoriForm_CarryCd(c, InoriT_ID, InoriT2_ID)
+            call SaveInteger(hs, hid, SH_INORI_E_ACTIVE, 1)
+            call DestroyEffect(AddSpecialEffect("war3mapImported\\wos_FSAeff (203).mdl", GetUnitX(c), GetUnitY(c)))
+            call DestroyEffect(AddSpecialEffect("war3mapImported\\wos_FSAeff (199).mdl", GetUnitX(c), GetUnitY(c)))
+            call MakeSound("war3mapimported\\Hero_Inori_E4")
+        else
+            call InoriForm_CarryCd(c, InoriQ2_ID, InoriQ_ID)
+            call InoriForm_CarryCd(c, InoriW2_ID, InoriW_ID)
+            call InoriForm_CarryCd(c, InoriER_ID, InoriR_ID)
+            call InoriForm_CarryCd(c, InoriT2_ID, InoriT_ID)
+            call SaveInteger(hs, hid, SH_INORI_E_ACTIVE, 0)
+            call DestroyEffect(AddSpecialEffect("war3mapImported\\wos_FSAeff (200).mdl", GetUnitX(c), GetUnitY(c)))
+        endif
+        call InoriForm_SetHandEffects(c, offensive)
+        call InoriForm_Sync(c)
+        call InoriAttackArt(c)
+    endfunction
+
     function OnClickInori takes nothing returns nothing
         local framehandle clicked = BlzGetTriggerFrame()
-        local integer k = 0
         local player p = GetTriggerPlayer()
         local integer k2 = GetPlayerId(p)
         if clicked == inori_frame_pas5[k2] then
-            call SaveInteger(hs, GetHandleId(Hero[k2]), SH_CURRENT_T, InoriT_ID)
-            if GetLocalPlayer() == p then
-                call BlzFrameSetTexture(inori_frame_pas9[k2], "UI\\WOS\\pick-confirm.blp", 0, true)
-            endif
-            call BlzFrameSetEnable(inori_frame_pas10[k2], true)
-            // Checkpoint 25: a click on the weapon confirms it right away.
-            set clicked = inori_frame_pas10[k2]
+            call InoriForm_Set(Hero[k2], false)
+        elseif clicked == inori_frame_pas7[k2] then
+            call InoriForm_Set(Hero[k2], true)
         endif
-        if clicked == inori_frame_pas7[k2] then
-            call SaveInteger(hs, GetHandleId(Hero[k2]), SH_CURRENT_T, InoriT2_ID)
-            if GetLocalPlayer() == p then
-                call BlzFrameSetTexture(inori_frame_pas9[k2], "UI\\WOS\\pick-confirm.blp", 0, true)
-            endif
-            call BlzFrameSetEnable(inori_frame_pas10[k2], true)
-            // Checkpoint 25: a click on the weapon confirms it right away.
-            set clicked = inori_frame_pas10[k2]
-        endif
-        if clicked == inori_frame_pas10[k2] then
-            set k = LoadInteger(hs, GetHandleId(Hero[k2]), SH_CURRENT_T)
-            if k == InoriT_ID then
-                call SetPlayerAbilityAvailable(Player(k2), k, true)
-                call SetPlayerAbilityAvailable(Player(k2), InoriT2_ID, false)
-            else
-                call SetPlayerAbilityAvailable(Player(k2), k, true)
-                call SetPlayerAbilityAvailable(Player(k2), InoriT_ID, false)
-            endif
-            call InoriE_UpdateAura(Hero[k2])
-            if GetLocalPlayer() == p then
-                call BlzFrameSetVisible(inori_frame_pas1[k2], false)
-            endif
-        endif
-        if clicked == inori_frame_pas12[k2] then
-            if GetLocalPlayer() == p then
-                call BlzFrameSetVisible(inori_frame_pas1[k2], false)
-            endif
+        if GetLocalPlayer() == p then
+            call BlzFrameSetVisible(inori_frame_pas1[k2], false)
         endif
         set p = null
         set clicked = null
@@ -2671,12 +2640,6 @@ endfunction
         local integer id1 = InoriT_ID
         local integer id2 = InoriT2_ID
         local integer k2 = GetPlayerId(GetOwningPlayer(c))
-        if GetUnitAbilityLevel(c, InoriT2_ID) == 0 then
-            call UnitAddAbility(c, InoriT2_ID)
-            call UnitAddAbility(c, InoriT_ID)
-            call SetPlayerAbilityAvailable(Player(k2), InoriT2_ID, false)
-            call SaveInteger(hs, GetHandleId(c), SH_CURRENT_T, 0)
-        endif
         if inori_frame_pas1[k2] == null then
             if InoriFrameDebug == 0 then
                 set InoriFrameDebug = InoriFrameDebug + 10
@@ -2745,14 +2708,14 @@ endfunction
             call BlzFrameSetPoint(inori_frame_pas13[k2], FRAMEPOINT_CENTER, inori_frame_pas1[k2], FRAMEPOINT_BOTTOMLEFT, x, y)
             call BlzFrameSetSize(inori_frame_pas13[k2], 0.175, 0.19)
             call BlzFrameSetScale(inori_frame_pas13[k2], 1)
-            call BlzFrameSetText(inori_frame_pas13[k2], BlzGetAbilityStringLevelField(BlzGetUnitAbility(c, id1), ABILITY_SLF_TOOLTIP_NORMAL, 0) + "|n|n" + BlzGetAbilityStringLevelField(BlzGetUnitAbility(c, id1), ABILITY_SLF_TOOLTIP_NORMAL_EXTENDED, 0) )
+            call BlzFrameSetText(inori_frame_pas13[k2], InoriForm_Text(false))
             set x = 0.365
             set y = 0.2
             set inori_frame_pas14[k2] = BlzCreateFrameByType("TEXT", "WOSInoriWeaponText", inori_frame_pas1[k2], "", 1)
             call BlzFrameSetPoint(inori_frame_pas14[k2], FRAMEPOINT_CENTER, inori_frame_pas1[k2], FRAMEPOINT_BOTTOMLEFT, x, y)
             call BlzFrameSetSize(inori_frame_pas14[k2], 0.175, 0.19)
             call BlzFrameSetScale(inori_frame_pas14[k2], 1)
-            call BlzFrameSetText(inori_frame_pas14[k2], BlzGetAbilityStringLevelField(BlzGetUnitAbility(c, id2), ABILITY_SLF_TOOLTIP_NORMAL, 0) + "|n|n" + BlzGetAbilityStringLevelField(BlzGetUnitAbility(c, id2), ABILITY_SLF_TOOLTIP_NORMAL_EXTENDED, 0) )
+            call BlzFrameSetText(inori_frame_pas14[k2], InoriForm_Text(true))
             // Checkpoint 25: compact window; each weapon = description + icon.
             // Hover enlarges the icon (engine tooltip), a click picks it; no
             // confirm button, no selection model; styled close X.
@@ -2820,27 +2783,15 @@ endfunction
             endif
         endif
     endfunction
-    function InoriF_Start takes unit c returns nothing
-        call InoriF_KS.InoriF_Start( c )        
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
-    endfunction
     function InoriEE_Start takes unit c returns nothing
         call SaveInteger(hs, GetHandleId(c), SH_E_ACTIVATED, 1)
     endfunction
     function InoriT1_Start takes unit c returns nothing
         call InoriE_UpdateAura(c)
         call InoriT_KS.InoriT_Start( c )
-        if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
     endfunction
     function InoriT2_Start takes unit c returns nothing
-      if GetHeroLevel(c)>=35 then
-    call SaveInteger(hs,GetHandleId(c),SH_INORI_R_CLEAR,1)
-        endif
-       call InoriT2_KS.InoriT2_Start( c )
+        call InoriT2_KS.InoriT2_Start( c )
     endfunction
     function InoriT3_Start takes unit c returns nothing
         if InoriT2_KS.IsActive(c) then // cancel only an active T2 form (Eternity cast must not leave the flag)
@@ -2850,12 +2801,15 @@ endfunction
 
     // Scripted crystal shots (visual only; the hidden native missile deals the damage).
     private struct InoriShot_KS extends array
+        private static group shardScan = CreateGroup()
         static unit array src
         static unit array dst
         static effect array fx
         static real array wait
         static real array px
         static real array py
+        static real array dmg // 03.12b: > 0 = F shard, deals magic damage on hit
+        static real array spd
         static integer count = 0
 
         static method Remove takes integer i returns nothing
@@ -2869,6 +2823,8 @@ endfunction
             set wait[i] = wait[count]
             set px[i] = px[count]
             set py[i] = py[count]
+            set dmg[i] = dmg[count]
+            set spd[i] = spd[count]
             set src[count] = null
             set dst[count] = null
             set fx[count] = null
@@ -2879,9 +2835,10 @@ endfunction
             local real a
             local real dx
             local real dy
-            local real step = InoriAtk_Speed * 0.03
+            local real step
             loop
                 exitwhen i >= count
+                set step = spd[i] * 0.03
                 if dst[i] == null or GetUnitTypeId(dst[i]) == 0 or IsUnitType(dst[i], UNIT_TYPE_DEAD) or src[i] == null then
                     call Remove(i)
                 elseif fx[i] == null then
@@ -2898,6 +2855,14 @@ endfunction
                     set dx = GetUnitX(dst[i]) - px[i]
                     set dy = GetUnitY(dst[i]) - py[i]
                     if dx * dx + dy * dy <= step * step then
+                        if dmg[i] > 0 and SpellBool(dst[i]) then // F shard hit (Remove plays the crystal death)
+                            call DamageSource(InoriF_ID)
+                            call dmgmag(src[i], dst[i], dmg[i])
+                            // 03.12c: hit effect of the TW (T-form W) crystals
+                            call EffectSpawn2("war3mapImported\\wos_1bing_8_inori.mdl", GetUnitX(dst[i]), GetUnitY(dst[i]), GetRandomReal(0, 359), 1.2, 0.7, 1, 0.51)
+                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_FantasyBattle (1644).mdx", GetUnitX(dst[i]), GetUnitY(dst[i]), 1, 0.6, 0.8, 50))
+                            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", dst[i], "chest"))
+                        endif
                         call Remove(i)
                     else
                         set a = Atan2(dy, dx)
@@ -2922,11 +2887,45 @@ endfunction
                 set dst[count] = GetTriggerUnit()
                 set fx[count] = null
                 set wait[count] = InoriAtk_LaunchDelay
+                set dmg[count] = 0
+                set spd[count] = InoriAtk_Speed
                 set count = count + 1
                 call InoriTick_On(8)
             endif
             set c = null
             return false
+        endmethod
+
+        static method FireShards takes unit c, group alreadyTargeted returns nothing
+            local player owner = GetOwningPlayer(c)
+            local real cx = GetUnitX(c)
+            local real cy = GetUnitY(c)
+            local real angle
+            local unit u
+            call GroupEnumUnitsInRange(shardScan, cx, cy, InoriF_ShardRange, NoDecor_Cond)
+            loop
+                set u = FirstOfGroup(shardScan)
+                exitwhen u == null or count >= 8190
+                call GroupRemoveUnit(shardScan, u)
+                if not IsUnitInGroup(u, alreadyTargeted) and IsUnitEnemy(u, owner) and SpellBool(u) and IsUnitVisible(u, owner) then
+                    call GroupAddUnit(alreadyTargeted, u)
+                    set angle = Atan2(GetUnitY(u) - cy, GetUnitX(u) - cx)
+                    set src[count] = c
+                    set dst[count] = u
+                    set px[count] = cx
+                    set py[count] = cy
+                    set fx[count] = EffectSpawn3(InoriAtk_Crystal, cx, cy, angle * bj_RADTODEG, 1.5, InoriAtk_CrystalScale, 50, -90)
+                    set dmg[count] = GetHeroInt(c, true) * InoriF_ShardInt
+                    set spd[count] = InoriF_ShardSpeed
+                    set count = count + 1
+                endif
+            endloop
+            call GroupClear(shardScan)
+            if count > 0 then
+                call InoriTick_On(8)
+            endif
+            set owner = null
+            set u = null
         endmethod
 
         private static method onInit takes nothing returns nothing
@@ -2936,6 +2935,14 @@ endfunction
             set t = null
         endmethod
     endstruct
+
+    function InoriF_FireShards takes unit c, group alreadyTargeted returns nothing
+        call InoriShot_KS.FireShards(c, alreadyTargeted)
+    endfunction
+
+    function InoriF_Start takes unit c returns nothing
+        call InoriF_KS.InoriF_Start(c)
+    endfunction
 
     private struct InoriTick_Loop extends array
         static method Loop takes nothing returns nothing
@@ -2966,6 +2973,12 @@ endfunction
             if InoriTick_Active[8] then
                 call InoriShot_KS.Loop()
             endif
+            if InoriTick_Active[9] then
+                call InoriTWave_KS.Loop()
+            endif
+            if InoriTick_Active[10] then
+                call InoriF_KS.ScanDash()
+            endif
         endmethod
 
         private static method onInit takes nothing returns nothing
@@ -2976,9 +2989,6 @@ endfunction
 
     private struct InoriTick10_Loop extends array
         static method Loop takes nothing returns nothing
-            if InoriTick10_Active[0] then
-                call InoriE_KS.Loop_InoriE()
-            endif
             if InoriTick10_Active[1] then
                 call InoriF_KS.Loop_InoriF()
             endif

@@ -239,7 +239,10 @@ class ShopAndPickLayout(unittest.TestCase):
                                           # Tree rows are placed per item at render time
                                           # (checkpoint 21); only the centre is static.
                                           ('FRAME_ShopItem', 'FRAME_ShopItemCraft', 1, 42),
-                                          ('FRAME_ShopItemInventorySlot', 'FRAME_ShopItemInventory', 8, 0),
+                                          ('FRAME_ShopItemInventorySlot', 'FRAME_ShopItemInventory', 6, 0),
+                                          # 03.12: slot 6 = wide Buy at the bottom of the item tree
+                                          # (Sell, slot 7, is placed by QB_Layout under the inventory).
+                                          ('FRAME_ShopItemInventorySlot', 'FRAME_ShopItemCraft', 1, 6),
                                           ('FRAME_ShopSection', 'FRAME_ShopMAIN', 7, 0)):
             px, py = pos[panel]; pw, ph = sizes[panel]
             for index in range(start, start + count):

@@ -206,17 +206,53 @@ class HeroMinimap(unittest.TestCase):
 
 
 class ArenaCamera(unittest.TestCase):
-    def test_camera_and_minimap_follow_base_arena_cage_and_death(self):
+    def setup_camera(self, wipe):
         vm = ui.load_source('Starts.j')
         centers, areas = [], []
         hero = vm.unit(owner=0)
         rects = {'base': (14000, 17000), 'arena': (-4000, 7000), 'cage': (-6000, -5000)}
         vm.g.update(Hero={0: hero, 10: None}, gg_rct_Base='base', gg_rct_Arena='arena', gg_rct_Cage='cage',
+                    WOS_CameraWipeTarget=defaultdict(int), WUI_PlayAreaWipe=wipe,
                     Player=lambda pid: pid, UNIT_TYPE_DEAD='dead', WOS_CameraArea={0: 0, 10: 0},
                     GetRectCenterX=lambda r: sum(rects[r]) / 2, GetRectCenterY=lambda r: sum(rects[r]) / 2,
                     CheckCoordsInRect=lambda r, x, y: rects[r][0] <= x <= rects[r][1] and rects[r][0] <= y <= rects[r][1],
                     PanCameraToTimedForPlayer=lambda *args: centers.append(args),
-                    WOS_MiniSetArea=lambda pid, area, r: areas.append((pid, area, r)))
+                    WOS_MiniSetArea=lambda pid, area, r: areas.append((pid, area, r)),
+                    WUI_CancelAreaWipe=lambda pid: areas.append(("cancel", pid)))
+        return vm, hero, centers, areas
+
+    def test_base_arena_wipe_covers_the_pan_in_both_directions(self):
+        wipes = []
+        vm, hero, centers, areas = self.setup_camera(lambda pid: wipes.append(pid) or True)
+        hero.x = hero.y = 15000
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        hero.x = hero.y = 0
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        self.assertEqual([0], wipes)
+        self.assertEqual([(0, 1, 'base')], areas)
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        self.assertEqual((0, 2, 'arena'), areas[-1])
+        hero.x = hero.y = 15000
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        self.assertEqual([0, 0], wipes)
+        self.assertEqual((0, 2, 'arena'), areas[-1])
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        self.assertEqual((0, 1, 'base'), areas[-1])
+        self.assertEqual(3, len(centers))
+
+    def test_return_before_cover_cancels_pending_camera_pan(self):
+        vm, hero, centers, areas = self.setup_camera(lambda pid: True)
+        hero.x = hero.y = 15000
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        hero.x = hero.y = 0
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        hero.x = hero.y = 15000
+        vm.run('WOS_UpdateArenaCamera', (0,))
+        self.assertEqual([(0, 1, 'base'), ("cancel", 0)], areas)
+        self.assertEqual(1, len(centers))
+
+    def test_camera_and_minimap_follow_base_arena_cage_and_death(self):
+        vm, hero, centers, areas = self.setup_camera(lambda pid: False)
         hero.x, hero.y = 15000, 15000
         vm.run('WOS_UpdateArenaCamera', (0,))
         vm.run('WOS_UpdateArenaCamera', (0,))
@@ -262,7 +298,8 @@ class MiniSetArea(unittest.TestCase):
                     RMaxBJ=max, GetLocalPlayer=lambda: 0, Player=lambda p: p,
                     CAMERA_MARGIN_LEFT='L', CAMERA_MARGIN_RIGHT='R', CAMERA_MARGIN_BOTTOM='B', CAMERA_MARGIN_TOP='T',
                     GetCameraMargin=lambda m: margins[m],
-                    SetCameraBounds=lambda *a: bounds.append(a), BlzChangeMinimapTerrainTex=lambda t: tex.append(t))
+                    SetCameraBounds=lambda *a: bounds.append(a), BlzChangeMinimapTerrainTex=lambda t: tex.append(t),
+                    WOS_MiniTexLocal=-1, WOS_DESYNC_PROBE_ENABLED=False, WOS_ProbeClock=None)
         vm.run('WOS_MiniSetArea', (0, 2, 'arena'))
         g = vm.g
         view = (g['WOS_MiniViewMinX'][0], g['WOS_MiniViewMinY'][0], g['WOS_MiniViewMaxX'][0], g['WOS_MiniViewMaxY'][0])
@@ -274,6 +311,17 @@ class MiniSetArea(unittest.TestCase):
         vm.run('WOS_MiniSetArea', (0, 3, 'cage'))
         self.assertEqual(1280., g['WOS_MiniViewMaxX'][0] - g['WOS_MiniViewMinX'][0])
         self.assertTrue(tex[-1].endswith('Area_Cage.blp'))
+        # Same area again: no minimap picture reload (2026-11-27).
+        loads = len(tex)
+        vm.run('WOS_MiniSetArea', (0, 3, 'cage'))
+        self.assertEqual(loads, len(tex))
+        # Margins larger than the view: bounds collapse to the centre, never inverted.
+        margins.update(L=900., R=900., B=900., T=900.)
+        vm.run('WOS_MiniSetArea', (0, 3, 'cage'))
+        b = bounds[-1]
+        self.assertLessEqual(b[0], b[4])
+        self.assertLessEqual(b[1], b[5])
+        self.assertEqual(-5440., b[0])
 
 
 if __name__ == '__main__':

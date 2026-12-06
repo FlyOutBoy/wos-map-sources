@@ -2066,7 +2066,10 @@ Return by Death uses its original wos_hmr-guanghuan and wos_watchaura4 models.
 Anchor no longer spawns the tornado and pulls at240/sec. Okarun Q cooldowns are
 20/19/18/17/16. No hidden elemental cooldown clock has been introduced.
 
-Mirror of Yata reflects 25% within its existing range. Evolved retains 25%
+Mirror of Yata reflects 25% within its existing range. The share is taken from
+the damage the owner actually took (after all mitigation), and the reflected hit
+is pure: DmgSys_YataReflectHit skips every damage/buff modifier and on-hit proc
+(Earth Power etc.) and only records Damage Stats/counters/damage text. Evolved retains 25%
 without a range limit and uses A140 -> A141/B05F to reach 75% for 4 sec.
 The 10-sec native cooldown starts at cast and includes those 4 sec.
 Angel's Blessing uses BuffUnit1 rank 16 (A1P1 -> B07B). The existing heal
@@ -2159,8 +2162,14 @@ colliding with the fixed Berserk order on the same unit.
 
 Core Drill non-attack stacks are outside ItemDamageCanProc: that guard still blocks
 offensive item recursion, but periodic item/element hits may grant Core stacks.
-Inori T2 subtracts resistance points after Ainz's reduction and caps only its own
-contribution at zero resistance. Both HUD and actual mitigation share this path.
+Inori (2026-12-05): A061 remains a Support Form ally aura. Offensive Form and
+Mana Ascension grant personal resistance penetration (2 points per E rank,
+20 during T2). DamageBlock applies it once, after Ainz's reduction, to enemy
+hits sourced by Inori. It caps at zero resistance. HUD queries have no source
+and report the target's actual resistance. A153 and B062 remain in object data.
+A153 still follows the form with its radius set to zero. The
+red Song of Salvation phase also pulses the native B00J immunity buff for
+1.5 seconds to allies inside the circle. See test_inori_aura.py.
 Inori E service aura rank 6 is not a learnable sixth level; AHUI uses base A09S's
 five-level schedule even while another E occupies its slot. AHUI resolves the
 actual A061 aura rank for its readable icon (including E form), A06U at four
@@ -2794,6 +2803,17 @@ ability, so normal buff removal cannot end the healing block. The F icon on
 the prisoner's HUD shows the duration. Engine timing requires an in-game check.
 
 
+### Black Clover stack ranks (2026-11-26)
+
+MAIN uses the active A07D buff rank for the shared combat and HUD reduction
+(10% base plus 6% per stack, up to six stacks). DmgSys grants stacks from the
+final physical or magic ability damage, preserving damage below the next 100.
+A07D uses a dedicated dummy and needs explicit zero mana, cooldown, and native
+Inner Fire bonuses at all six ranks. Unset higher ranks can inherit stock
+values. Both hero and normal durations are 2 sec. Keep the item description,
+A07D tooltips, and B00M through B00Q and B00U buff descriptions in sync. Check
+the encoded A07D ranks and use the Warcraft client to verify recast timing.
+
 ## Dendro shop items and Nahida HUD (2026-11-18)
 
 The shop and pickup event share ShopInventoryConflictClass. Fire, Water and
@@ -3032,3 +3052,40 @@ are shared combat paths. The attack bridge dispatches only for explicit scripted
 attack callers, currently Altair. This audit and the two-client selection mocks
 do not identify an engine divergence. The saved replay contains several mutual
 selections and target orders earlier than turn 57706.
+
+### Ricardo в MAIN (2026-12-03)
+
+Код берётся из сохранённого WCT выбранной карты Ricardo. На E сохранён вызов
+`StartSpellUnit2` из архива. MAIN регистрирует героя из `LvlUpCheck`: вызов из
+`GearSystems.LearnHeroSpells` создаёт обратную зависимость, а `.evaluate`
+проводит этот вызов через TriggerEvaluate из пика и нарушает UI dispatch audit.
+
+В TEST у H02O оставались поля Altair и у B08A–B08D — унаследованные имена.
+MAIN использует параметры силы из стадии Ricardo, явные цели и дальности из
+боевого кода и показывает отдельную T2 в пике. Для MAIN-импортов используется
+`assets/RicardoMain`; общие ресурсы с совпадающими байтами берутся из MAIN.
+Редактирование TEST-пакета не меняет эту копию при очередной сборке MAIN.
+
+Подсказки Ricardo используют короткий текст объекта перед маркером
+`Ability Stats`. UniversalTooltips берёт только этот текст и добавляет
+стандартные строки из SpellData и полей объекта. Статический вариант хранит
+те же значения по рангам для подсказок до завершения инициализации.
+
+Сброс Ricardo в MAIN (2026-12-05). PrepareStart переводит матч в подготовку
+и ставит сброс на отдельный таймер 0 с. Тик Ricardo ждёт завершения сброса.
+Таймер возвращает T, отменяет активную T2 и снимает бонусы и ауру саундтрека.
+F открывает T2 только на арене. Хуки видимости и отмены каста выполняются вне
+вызова PrepareStart, поскольку эта функция обновляет фреймы.
+Проверены упакованный скрипт и шесть сценариев сброса с подменой Warcraft natives.
+
+### 2026-12-06: Armament Haki, Ricardo Bleed/T2/E/R, group panel
+
+Armament Haki (both I04F and I050) gives B057 for ArmamentHaki_ImmuneTime = 4 sec:
+debuff immunity + DebuffClear every 0.03 tick. ArmamentHaki_CleanseLoop spends ticks
+only while not IsUnitPaused (pauses extend it) and re-applies a dispelled B057
+(ICD SH_ARMAMENT_HAKI_REBUFF 0.30); the loop, not MyFlush, ends the immunity.
+Ricardo Bleed: passive tick every 5 sec, hard 10 sec cap (RicardoTable 17), enemy
+casts still fire charges at once. T2 hover RicardoT2_Grab 1.00 (stomp 1.30, end 1.81).
+E pass 2: target farther than RicardoE_MaxGap (400) -> Ricardo blinks next to it.
+E/R end stuns 0.5. MultiSelectUI: Sel drops hidden/Locust units (no deselect event),
+the panel takes only own units and clears below 2 (box select with an ally hero).
