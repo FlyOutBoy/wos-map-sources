@@ -172,8 +172,13 @@ class HoverAndHandles(unittest.TestCase):
         for name in list(vm.g):
             if name.startswith('WOS_STATS_') and vm.g[name] is None:
                 vm.g[name] = name
-        vm.g.update(FRAMEPOINT_CENTER='center', WOS_STATS_TEX_COLLAPSE='collapse',
+        vm.g.update(FRAMEPOINT_CENTER='center', FRAMEPOINT_BOTTOMLEFT='bottomleft', WOS_STATS_TEX_COLLAPSE='collapse',
                     BlzFrameSetAbsPoint=lambda f, _, x, y: positions.update({f: (x, y)}),
+                    # 09.12b: F2 parts hang on WOS_STATS_Anchor (BOTTOMLEFT at 0, 0).
+                    BlzFrameSetPoint=lambda f, _p, rel, _rp, x, y: positions.update({f: (x, y)}) if rel == 'WOS_STATS_Anchor' else None,
+                    # 09.12c: scaled F2 text goes through the scale-aware anchor helpers (WOSUI).
+                    WUI_AnchoredAt=lambda f, rel, x, y: positions.update({f: (x, y)}) if rel == 'WOS_STATS_Anchor' else None,
+                    WUI_AnchoredSetScale=lambda *_: None,
                     BlzFrameSetSize=lambda f, w, h: sizes.update({f: (w, h)}),
                     BlzFrameSetScale=lambda *_: None, BlzFrameSetVisible=lambda *_: None,
                     WOS_STATS_ConfigureHeaders=lambda *_: None,

@@ -228,6 +228,59 @@ private function AHUI_IsAbilityAvailable takes player owner, integer abilityId r
     return true
 endfunction
 
+// 08.12 свап героев (SwapActions, вызывается вручную ДО SetUnitOwner).
+// SetPlayerAbilityAvailable — флаг ИГРОКА, а не юнита: у нового владельца
+// скрытые подмены (T2 Рикардо, Q2 Махораги после SwapAbility и т.п.) по
+// умолчанию разрешены и вылезают в слот вместо основной кнопки. Здесь флаги
+// всех способностей героя переносятся от старого владельца к новому.
+// Сначала читаются оба героя, потом записываются — общие rawcode меняются местами.
+function AHUI_SwapHeroAbilityFlags takes unit heroA, player ownerA, unit heroB, player ownerB returns nothing
+    local integer array idA
+    local boolean array onA
+    local integer array idB
+    local boolean array onB
+    local integer countA = 0
+    local integer countB = 0
+    local integer i
+    local ability spell
+    if heroA == null or heroB == null or ownerA == null or ownerB == null then
+        return
+    endif
+    set i = 0
+    loop
+        exitwhen i >= 64
+        set spell = BlzGetUnitAbilityByIndex(heroA, i)
+        exitwhen spell == null
+        set idA[countA] = BlzGetAbilityId(spell)
+        set onA[countA] = AHUI_IsAbilityAvailable(ownerA, idA[countA])
+        set countA = countA + 1
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= 64
+        set spell = BlzGetUnitAbilityByIndex(heroB, i)
+        exitwhen spell == null
+        set idB[countB] = BlzGetAbilityId(spell)
+        set onB[countB] = AHUI_IsAbilityAvailable(ownerB, idB[countB])
+        set countB = countB + 1
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= countA
+        call SetPlayerAbilityAvailable(ownerB, idA[i], onA[i])
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= countB
+        call SetPlayerAbilityAvailable(ownerA, idB[i], onB[i])
+        set i = i + 1
+    endloop
+    set spell = null
+endfunction
+
 
 
 
@@ -944,10 +997,12 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, TakeshiR2_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, TakeshiGR_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, TakeshiT_ID)
+        // 09.12e: Cambio swaps F (A08Y) -> GF Attacco di Squalo (A099, hotkey F) and
+        // G style (A08X) -> GG Rain Vongola Flame (A09A, hotkey G); was registered crosswise.
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, TakeshiG_ID)
-        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, TakeshiG2_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, TakeshiGF_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, TakeshiF_ID)
-        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, TakeshiGF_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, TakeshiG2_ID)
     elseif heroId == DarkShiki_ID then
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, DarkShikiQ_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, DarkShikiQ2_ID)
@@ -1154,12 +1209,7 @@ private function AHUI_OnLearnClick takes nothing returns nothing
     local integer pid = GetPlayerId(whichPlayer)
     local integer slot = 0
     local unit hero = Hero[pid]
-    local integer mouseX = 0
-    local integer mouseY = 0
-    if GetLocalPlayer() == whichPlayer then
-        set mouseX = BlzGetMouseScreenPosX()
-        set mouseY = BlzGetMouseScreenPosY()
-    endif
+    // 09.12: the OS cursor is never moved after a click (BlzSetMousePos made it jump).
     if hero != null and GetOwningPlayer(hero) == whichPlayer then
         loop
             exitwhen slot >= AHUI_LEARN_SLOTS
@@ -1173,9 +1223,6 @@ private function AHUI_OnLearnClick takes nothing returns nothing
     set clicked = null
     set hero = null
     call WUI_ResetClickedButtonFocus()
-    if GetLocalPlayer() == whichPlayer then
-        call BlzSetMousePos(mouseX, mouseY)
-    endif
     set whichPlayer = null
 endfunction
 

@@ -216,6 +216,11 @@ if id == RicardoW_ID then // 03.12: рывок W нельзя нажать в р
 set b = false
 endif
 endif
+static if LIBRARY_ChenSpells then
+if id == ChenW_ID or id == ChenW2_ID or id == ChenE_ID then // 06.12: рывки Ch'en W/W2/E нельзя нажать в руте
+set b = false
+endif
+endif
 
 
  endif
@@ -368,6 +373,7 @@ if b then // non-heroes already left above
     if CheckCoordsInRect(gg_rct_Base,GetUnitX(c),GetUnitY(c)) == false or SpellExtension(c,id) then
     call SpellStacksTakeUsed(c) // reset the marker before this cast
     call ManaFix_Add(c,id)
+    call GearManaFloorRefund(c,id) // 08.12: Blood Pact Ring Evolved -50% mana costs
     call GearManaFloorApply(c)
     set manaBeforeEffects = GetUnitState(c,UNIT_STATE_MANA)
     set manaScriptBeforeEffects = LoadReal(hs,GetHandleId(c),SH_MANA_FIX_SCRIPT_DELTA)
@@ -657,10 +663,12 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     elseif id == Erza7R_ID then 
     set check = 1
     call Erza7R_Start(c)
-    elseif id == Erza7T_ID then 
+    elseif id == Erza7T_ID then
     set check = 1
     call Erza7T_Start(c,td)
     endif
+    // 09.12: пассивка «Перегрузка» — стак за каждую способность брони (не вход в броню и не выход)
+    call ErzaOverload_OnCast(c, id)
     endif
     if heroType == Kyoraku_ID then 
     if id == KyorakuQ_ID then 
@@ -1695,13 +1703,97 @@ call BlzStartUnitAbilityCooldown(c,id,BlzGetUnitAbilityCooldown(c,id,GetUnitAbil
     endif
     endif
     endif
+    static if LIBRARY_ChenSpells then
+    if heroType == Chen_ID then
+    if id == ChenQ_ID then
+    set check = 1
+    call ChenQ_Start(c,x,y)
+    elseif id == ChenW_ID then
+    set check = 1
+    call ChenW_Start(c,td,false)
+    elseif id == ChenW2_ID then
+    set check = 1
+    call ChenW_Start(c,td,true)
+    elseif id == ChenE_ID then
+    set check = 1
+    call ChenE_Start(c,x,y)
+    elseif id == ChenR_ID then
+    set check = 1
+    call ChenR_Start(c,x,y,false)
+    elseif id == ChenR2_ID then
+    set check = 1
+    call ChenR_Start(c,x,y,true)
+    elseif id == ChenT_ID then
+    set check = 1
+    call ChenT_Start(c,td)
+    endif
+    endif
+    endif
+    static if LIBRARY_MinatoSpells then
+    if heroType == Minato_ID then
+    if id == MinatoQ_ID then
+    if MinatoQ_Start(c,x,y) then
+    set check = 1
+    endif
+    elseif id == MinatoQ2_ID then
+    if MinatoQ2_Start(c,x,y) then
+    set check = 1
+    endif
+    elseif id == MinatoW_ID then
+    if MinatoW_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == MinatoW2_ID then
+    if MinatoW2_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == MinatoE_ID then
+    if MinatoE_Start(c) then
+    set check = 1
+    endif
+    elseif id == MinatoR_ID then
+    if MinatoR_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == MinatoT_ID then
+    if MinatoT_Start(c) then
+    set check = 1
+    endif
+    elseif id == MinatoTQ_ID then
+    if MinatoTQ_Start(c,x,y) then
+    set check = 1
+    endif
+    elseif id == MinatoTW_ID then
+    if MinatoTW_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == MinatoTE_ID then
+    if MinatoTE_Start(c) then
+    set check = 1
+    endif
+    elseif id == MinatoTR_ID then
+    if MinatoTR_Start(c,td) then
+    set check = 1
+    endif
+    elseif id == MinatoTT_ID then
+    if MinatoTT_Start(c,x,y) then
+    set check = 1
+    endif
+    elseif id == MinatoG_ID then
+    if MinatoG_Start(c,td) then
+    set check = 1
+    endif
+    endif
+    endif
+    endif
     endif // shared dispatch
     // A refunded cast is not a cast: no passive stacks, CDR or a delayed cooldown restart.
     set chargeUsed = SpellStacksTakeUsed(c)
     if failedCast or (heroType == Toji_ID and id == TojiE_ID and not chargeUsed) then
     set check = 0
     endif
-    if heroType == Starrk_ID and BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1)>=3 then
+    // 09.12: стак пассивки — только способности Старка (снежок и другие предметы с КД не стакают)
+    if heroType == Starrk_ID and (id == StarrkQ_ID or id == StarrkW_ID or id == StarrkE_ID or id == StarrkE2_ID or id == StarrkR_ID or id == StarrkR2_ID or id == StarrkR3_ID or id == StarrkT_ID) and BlzGetUnitAbilityCooldown(c,id,GetUnitAbilityLevel(c,id)-1)>=3 then
     call StarrkPas(c)
     endif
     if id != FrierenG_ID and check == 1 then

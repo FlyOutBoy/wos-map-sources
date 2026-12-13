@@ -656,7 +656,7 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
             call StartSpellUnit(c)
             set g = CreateGroup()
             set aoe = BazzBE_DamageAoe
-            set dmg = GetHeroAgi(c, true) * (BazzBE_DamageAgiBase + (BazzBE_DamageAgiStep * (level - 1)))
+            set dmg = GetHeroAgi(c, true) * (BazzBE_DamageAgiBase + (BazzBE_DamageAgiStep * (level - 1))) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = BazzBE_CastTime
             call SetUnitTimeScale(c, 0.60)
             call SetUnitAnimationByIndex(c, 1)
@@ -742,6 +742,11 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
                 endif
 
                 if remove then
+                    if r < 99999.0 then
+                        // 10.12: charge rule - the dash never reached the target.
+                        call GearChaseWhiff(c, BazzBR_ID)
+                    endif
+                    call GearChaseEnd(c)
                     if r >= 99999.0 and td != null and GetWidgetLife(td) > 0.405 then
                         set x = GetUnitX(td)
                         set y = GetUnitY(td)
@@ -834,7 +839,10 @@ library BazzBSpells initializer InitBazzBSpells uses GearSystems
             set a = GAngle(c, td)
             set aoe = BazzBR_DamageAoe
             set dmg = GetHeroAgi(c, true) * (BazzBR_DamageAgiBase + (BazzBR_DamageAgiStep * (level - 1)))
-            set rmax = 6.0
+            set rmax = BazzBR_CastTime + 0.93 // 08.12b: ~2750 (31x90); before 1.02 // 08.12: погоня ~3000 (34 тика x 90 после CastTime), было 6.0 (~14500)
+            // 10.12: charge rule (start distance + slack at least), miss = CD / mana refund.
+            set rmax = GearChaseTime(c, td, rmax, BazzBR_CastTime, 90.0)
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 6)
             call SetUnitTimeScale(c, 0.25)
             set e2 = AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand right")

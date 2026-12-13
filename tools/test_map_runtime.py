@@ -26,6 +26,10 @@ UI_OWNER_SOURCES = {
     "ShowCD.j", "ShowTextCD.j", "TeamMapPings.j", "UI_CAREER.j",
     "WoS_Hero_Icons_Init.j", "WoS_Pick_Init.j", "WoS_Shop_Init.j", "Starts.j",
 }
+# 04.12 winter UI: the copied MAIN bar helpers call theme wrappers whose TEST stubs
+# are declared later in the adapter (JASS has no forward declarations) and are inert.
+# These wrappers have exactly the frame natives' signatures.
+THEME_NATIVES = {"WUI_ThemeTexture": "BlzFrameSetTexture", "WUI_ThemeText": "BlzFrameSetText"}
 
 
 def minimal_ui(workspace: Path, destination: Path) -> None:
@@ -63,6 +67,10 @@ def minimal_ui(workspace: Path, destination: Path) -> None:
                 body = match[0].strip()
                 for original in bar_helpers:
                     body = re.sub(r"\b"+original+r"\b", "WUI_Test"+original[4:], body)
+                for wrapper, native in THEME_NATIVES.items():
+                    body = re.sub(r"\b"+wrapper+r"\b", native, body)
+                if re.search(r"\bWUI_Theme\w*", mask(body)):
+                    raise ValueError("TEST hero-bar helper calls an unmapped theme wrapper: "+helper)
                 body = re.sub(r"^(?:private )?function", "private function", body)
                 blocks.append(body+"\n")
             blocks.append((Path(__file__).parent/"templates/test_hero_bars.j").read_text(encoding="utf-8"))
@@ -98,6 +106,15 @@ def minimal_ui(workspace: Path, destination: Path) -> None:
                   "function ShopInventoryConflictClass takes integer id returns integer\n    return 0\nendfunction\n"
                   "function ShopIsDefensiveSetItem takes integer id returns boolean\n    return false\nendfunction\n"
                   "endlibrary\n")
+    # WoS_Pick_Init is not in TEST either; shared hpset (03.12 "-remove") calls this. TEST has no pick dummies: inert.
+    pick = workspace/"triggers/WOS_Start/WoS_Pick_Init.j"
+    pick_text = pick.read_text(encoding="utf-8-sig") if pick.is_file() else ""
+    blocks.append("library WOSTestPickStubs\n")
+    for name in ("TestUnit_RemoveSelected",):
+        match = re.search(r"(?m)^[ \t]*(?:public )?function "+name+r" takes ([^\r\n]+) returns (\w+)[ \t]*\r?$", pick_text)
+        if match and match[2] == "nothing":
+            blocks.append(f"function {name} takes {match[1]} returns nothing\nendfunction\n")
+    blocks.append("endlibrary\n")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text("".join(blocks), encoding="utf-8")
 

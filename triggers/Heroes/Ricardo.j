@@ -110,6 +110,8 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         real RicardoW_Decor = 15.0
         real RicardoW_Range = 1000.0 // рывок к точке каста до 1000 (анимация 11); никого — W просто заканчивается
         real RicardoW_Catch = 180.0 // ловит первого врага в радиусе 180 от Рикардо (как Tsuna Q)
+        real RicardoW_ContactStun = 0.3 // 08.12: вместо паузы цели — стан от касания до первого пинка (0.21)
+        real RicardoW_KickStun = 0.4 // 08.12: стан на каждом пинке (0.21 / 0.57 / 0.9 — окна по 0.33–0.36)
 
         // ==================== E: Watch Your Back! ====================
         integer RicardoE_ID = 'A19W'
@@ -201,8 +203,8 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         real RicardoT2_MissCooldown = 8.0 // T2 никого не задела -> КД 8 с, окно остаётся
         // бафф на время BGM (первое окно T2 за раунд)
         real RicardoRage_Time = 30.0 // длина BGM
-        real RicardoRage_Regen = 40.0 // реген HP
-        integer RicardoRage_Stats = 20 // ко всем статам
+        real RicardoRage_Regen = 20.0 // реген HP (09.12: было 40)
+        integer RicardoRage_Stats = 10 // ко всем статам (09.12: было 20)
         real RicardoRage_MoveSpeed = 522.0 // полный мувспид
         real RicardoT2_EntryCooldown = 40.0 // 03.12: = КД пассивки F (A1A4, Aexh как у Патриота), пока идёт — окно T2 не открывается
         real RicardoT_CooldownCut = 20.0 // КД T уменьшается на 20 с
@@ -235,7 +237,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         string RicardoT2_PillarModel = "war3mapImported\\wos_RicardoVFX_DivePillars.mdx" // косые столбы пике (вдоль направления)
         real RicardoT2_HoldDist = 90.0 // цель в руке: 90 перед Рикардо
         real RicardoT2_HoldZ = 171.0 // макс. подъём тела Рикардо в анимации прыжка (замер модели), цель на этом уровне
-        real RicardoT2_MainStr = 12.0 // урон основной цели: Сила x 12
+        real RicardoT2_MainStr = 11.0 // урон основной цели: Сила x 11 (08.12, было 12)
         real RicardoT2_AoeStr = 9.0 // остальным в радиусе: как T (Сила x 9)
         real RicardoT2_Aoe = 450.0
         real RicardoT2_MainStun = 2.0
@@ -258,7 +260,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         integer array RicardoVendettaSpell_IDs
         integer array RicardoVendettaBuff_IDs
         integer RicardoF_MaxMarks = 10
-        real RicardoF_MarkDamage = 500.0 // 03.12: метка за каждые 500 урона врага по Рикардо/союзникам рядом (RicardoTable 3 — накопленный урон)
+        real RicardoF_MarkDamage = 1000.0 // 08.12: x2 (было 500). Метка за каждые 1000 урона врага по Рикардо/союзникам рядом (RicardoTable 3 — накопленный урон)
         // Знак Vendetta над головой врага (эффект, а не бафф — диспел его не снимает): растёт со стаками, на 10 — красный.
         string RicardoVendetta_Model = "war3mapImported\\wos_RicardoVFX_VendettaMark.mdx"
         real RicardoVendetta_Scale = 0.6 // масштаб знака: 0.6 + 0.06 за метку (10 меток = 1.2)
@@ -266,7 +268,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         real RicardoVendetta_IconCheck = 0.99 // снятую иконку B08B вернуть (раз в 0.99 с)
         private real RicardoVendetta_Timer = 0.0
         real RicardoF_Radius = 900.0 // союзные герои рядом с Рикардо
-        real RicardoF_KillCooldown = 20.0 // 10 меток убийце союзника, не чаще раза в 20 с
+        real RicardoF_KillCooldown = 40.0 // 10 меток убийце союзника, не чаще раза в 40 с (08.12, было 20)
 
         // ==================== G: Payback ====================
         integer RicardoG_ID = 'A1A5'
@@ -602,10 +604,8 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
             return DamageSourceVariant(RicardoG_ID, 7, "Tattoos: G")
         elseif base == RicardoBleedSpell_ID then
             return DamageSourceVariant(RicardoG_ID, 8, "Tattoos: Bleed")
-        elseif base == -1 or base == 0 then
-            return DamageSourceVariant(RicardoG_ID, 9, "Tattoos: Attack")
         endif
-        return DamageSourceVariant(RicardoG_ID, 10, "Tattoos: Other") // предметы и прочее
+        return 0
     endfunction
 
     // ==================== BLEED: кровоток (как Murasame) ====================
@@ -711,7 +711,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         call SetSoundVolume(RicardoMusic, vol)
     endfunction
 
-    // RicardoRage_Start: +40 реген HP, +20 Сила/Ловкость/Разум, скорость 522 (держится каждый тик).
+    // RicardoRage_Start: +20 реген HP, +10 Сила/Ловкость/Разум, скорость 522 (держится каждый тик).
     // Loop: по истечении RicardoRage_Time — всё снимается, скорость возвращается к стандартной.
     private struct RicardoRage
         private static integer array m_RicardoRage
@@ -913,6 +913,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         integer phase // 0 рывок, 1 удары
         real r // прошло (в фазе)
         real dmg // урон одного удара
+        real dashMax // 09.12: лимит погони (GearChaseTime)
 
         static method RicardoQ_Loop takes nothing returns nothing
             local thistype this
@@ -943,7 +944,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call SetUnitAnimationByIndex(c, 10) // spell one
                             // Серия ударов Q (3 удара: 0 / 0.45 / 1.05 от начала файла) — с касания, под удары 0.45 / 1.05.
                             call MakeSound("war3mapImported\\Hero_Ricardo_Q1")
-                        elseif r >= Ricardo_DashTime then // 0.6
+                        elseif r >= dashMax then // 0.6 (09.12: + запас погони)
                             set finish = true
                         endif
                     else
@@ -997,6 +998,10 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                 endif
                 if finish then
                     // КОНЕЦ.
+                    if phase == 0 then
+                        call GearChaseWhiff(c, RicardoQ_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     set c = null
                     set td = null
@@ -1022,6 +1027,8 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
             set phase = 0
             set r = 0.0
             set dmg = (RicardoQ_Flat + GetHeroStr(c, true)*(RicardoQ_StrBase + RicardoQ_StrStep*(lvl - 1)))/RicardoQ_Hits // (125 + Сила x 1/2/3/4/5) / 4
+            set dashMax = GearChaseTime(c, td, Ricardo_DashTime, 0.0, Ricardo_DashSpeed*0.03)
+            call GearChaseBegin(c) // 09.12: бафф рывка держится и во время ударов
             call StartSpellUnit2(c)
             call VisionTimed(GetOwningPlayer(c), GetUnitX(td), GetUnitY(td), 400.0, 2.0)
             call SetUnitAnimationByIndex(c, 11) // spell one
@@ -1052,7 +1059,6 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         effect e2
         real dmg // урон одного пинка
         boolean held // цель толкается (SpellBool на касании)
-        boolean paused // задетая цель в паузе (PauseUnit) от касания до третьего пинка
         real fa // направление рывка/толчка (рад)
         real fd // пройдено в поиске
         real mx // последний клик мыши
@@ -1190,9 +1196,8 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call SetUnitAnimationByIndex(c, 9)
                             call VisionTimed(p, GetUnitX(td), GetUnitY(td), 400.0, 2.0)
                             if held then
-                                // Задетая цель в паузе до третьего пинка (как у других героев: Start -> DebugUnit2 -> Stop).
-                                call StartSpellUnit2(td)
-                                set paused = true
+                                // 08.12: вместо паузы — стан до первого пинка (0.21), дальше стан на каждом пинке.
+                                call StunUnit(c, td, RicardoW_ContactStun) // 0.3
                             endif
                         endif
                     elseif phase == 0 then
@@ -1217,18 +1222,14 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call SetUnitAnimationByIndex(c, 9)
                             call VisionTimed(p, GetUnitX(td), GetUnitY(td), 400.0, 2.0)
                             if held then
-                                // Задетая цель в паузе до третьего пинка (как у других героев: Start -> DebugUnit2 -> Stop).
-                                call StartSpellUnit2(td)
-                                set paused = true
+                                // 08.12: вместо паузы — стан до первого пинка (0.21), дальше стан на каждом пинке.
+                                call StunUnit(c, td, RicardoW_ContactStun) // 0.3
                             endif
                         elseif r >= Ricardo_DashTime then // 0.6
                             set finish = true
                         endif
                     else
                         // ТОЛЧОК: цель спереди на RicardoW_Hold (110), едет по направлению клика.
-                        if paused then
-                            call DebugUnit2(td) // пауза держится, даже если чужой StopSpellUnit2 её снял
-                        endif
                         if r < 0.9 then
                             if GetMouseX(p) != mx or GetMouseY(p) != my then
                                 set mx = GetMouseX(p)
@@ -1271,6 +1272,10 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                                 call DamageSource(RicardoW_ID)
                                 call dmgphys(c, td, dmg + Ricardo_HitPad)
                             endif
+                            // 08.12: стан на каждом пинке (0.4 перекрывает окна 0.21->0.57->0.9).
+                            if held and SpellBool(td) then
+                                call StunUnit(c, td, RicardoW_KickStun) // 0.4
+                            endif
                             call DecorRemove(c, x, y, 150.0, RicardoW_Decor) // RicardoW_Decor = 15
                             call EffectSpawn2("war3mapImported\\wos_FateT8.mdx", x + 150*Cos(fa), y + 150*Sin(fa), fa*bj_RADTODEG, 1.0, 0.85, 75.0, 0.3)
                             call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_hitheavy.mdx", x, y, fa*bj_RADTODEG, 0.5, 2.45, 55))
@@ -1278,11 +1283,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_0718.mdx", td, "chest"))
                             call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", td, "chest"))
                             if r == 0.9 then
-                                // ТРЕТИЙ — СИЛЬНЫЙ ПИНОК: пауза снята, отброс дальше + замедление + Bleed.
-                                if paused then
-                                    call StopSpellUnit2(td)
-                                    set paused = false
-                                endif
+                                // ТРЕТИЙ — СИЛЬНЫЙ ПИНОК: отброс дальше + замедление + Bleed.
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_zz-fire-ore-hit1-zihei.mdx", x, y, fa*bj_RADTODEG, 1.2, 1.1, 60.0))
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_az_hitheavy.mdx", x, y, fa*bj_RADTODEG, 0.5, 1.45, 55))
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_BDEF (124)2.mdx", x, y, GetRandomReal(0, 359), 0.5, 1.5, 45))
@@ -1327,10 +1328,6 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                         call DestroyTrigger(RicardoW_MouseTrig[pid])
                         set RicardoW_MouseTrig[pid] = null
                     endif
-                    if paused and GetUnitTypeId(td) != 0 then
-                        call StopSpellUnit2(td) // W прервана до третьего пинка
-                    endif
-                    set paused = false
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
                     call StopSpellUnit2(c)
@@ -1364,7 +1361,6 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
             set phase = -1
             set r = 0.0
             set held = false
-            set paused = false
             set fd = 0.0
             // Направление — на точку/юнит каста (событие каста ещё активно: зовётся из CastCheck).
             if NewU != null then
@@ -1443,6 +1439,7 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
         real ty
         real land // время приземления (0.93)
         real strike // время удара (1.11)
+        real dashMax // 09.12: лимит погони (GearChaseTime)
 
         static method RicardoE_Loop takes nothing returns nothing
             local thistype this
@@ -1503,13 +1500,22 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call SetUnitAnimationByIndex(c, 10) // spell slam two
                             call DestroyEffect(EffectSpawn("war3mapImported\\wos_zk_shiki_dash.mdx", GetUnitX(c), GetUnitY(c), a*bj_RADTODEG, 1.0, 0.40, 100.0))
                             call MakeSound("war3mapImported\\Hero_Ricardo_E1")
-                        elseif r >= Ricardo_DashTime then // 0.6
+                        elseif r >= dashMax then // 0.6 (09.12: + запас погони)
                             set finish = true
                         endif
                     else
                         // ПРОХОД 1: насквозь (0.18 касание, выход за цель к 0.33). SetUnitX/Y — без коллизии.
                         if r <= RicardoE_Pass1End then // 0.33
                             set move = true
+                            // 08.12: проход 1 идёт к ТЕКУЩЕЙ позиции цели (ушла — Рикардо следует за ней).
+                            set x1 = GetUnitX(td)
+                            set y1 = GetUnitY(td)
+                            set x2 = x1 + RicardoE_Through*Cos(a) // 150
+                            set y2 = y1 + RicardoE_Through*Sin(a)
+                            if not PathableCheck(x2, y2) then
+                                set x2 = x1
+                                set y2 = y1
+                            endif
                             if r > t0 and r <= RicardoE_Hit1 then // 0.18
                                 set f = (r - t0)/(RicardoE_Hit1 - t0)
                                 set x = x0 + (x1 - x0)*f
@@ -1541,6 +1547,19 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call MakeSound("war3mapImported\\Hero_Ricardo_E4") // RicardoEsfx2
                         elseif r == RicardoE_ThrowAt then // 0.45
                             // БРОСОК за спину: Рикардо лицом к цели, цель летит над ним на 200 по ходу прохода.
+                            // 08.12: цель ушла дальше RicardoE_MaxGap (400) — Рикардо сам оказывается рядом с ней,
+                            //   а не тащит её бросок к себе через полкарты.
+                            if SR2(c, td) > RicardoE_MaxGap then // 400
+                                set x = GetUnitX(td) + RicardoE_Through*Cos(a) // 150 за целью, как после прохода 1
+                                set y = GetUnitY(td) + RicardoE_Through*Sin(a)
+                                if not PathableCheck(x, y) then
+                                    set x = GetUnitX(td)
+                                    set y = GetUnitY(td)
+                                endif
+                                call BlinkEff(c)
+                                call RicardoMove(c, x, y)
+                                call BlinkEff(c)
+                            endif
                             call BlzSetUnitFacingEx(c, a*bj_RADTODEG + 180.0)
                             set ux = GetUnitX(td)
                             set uy = GetUnitY(td)
@@ -1691,6 +1710,10 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                             call SetUnitTimeScale(td, 1.0) // 03.12b: оборвали до добивания — паузы нет, стан доигрывает
                         endif
                     endif
+                    if phase == 0 then
+                        call GearChaseWhiff(c, RicardoE_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c) // снимает Avul
                     set c = null
                     set td = null
@@ -1715,10 +1738,12 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
             set td = NewU
             set phase = 0
             set r = 0.0
-            set dmg = GetHeroStr(c, true)*(RicardoE_StrBase + RicardoE_StrStep*(lvl - 1))*0.25 // Сила x 2/3/4/5/6 / 4
+            set dmg = (GetHeroStr(c, true)*(RicardoE_StrBase + RicardoE_StrStep*(lvl - 1)) + HeroE_StaticDamage)*0.25 // Сила x 2/3/4/5/6 / 4 (08.12b: + E static 100)
             set held = false
             set land = RoundReal(RicardoE_ThrowAt + RicardoE_ThrowTime, 2) // 0.93
             set strike = RoundReal(land + RicardoE_StrikeDelay, 2) // 1.11
+            set dashMax = GearChaseTime(c, td, Ricardo_DashTime, 0.0, Ricardo_DashSpeed*0.03)
+            call GearChaseBegin(c) // 09.12: бафф рывка держится и во время приёма
             call StartSpellUnit2(c) // пауза без Avul
             call VisionTimed(GetOwningPlayer(c), GetUnitX(td), GetUnitY(td), 400.0, 2.0)
             if MUI_RicardoE == 0 then
@@ -2014,7 +2039,8 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                                 endif
                             endloop
                             if SpellBool(td) then
-                                call StunUnit(c, td, RicardoR_Stun) // (без death: в гифке враг после стомпа стоит)
+                                // 09.12: стан цели держится до конца R и ещё RicardoR_Stun после (в конце R — повторно)
+                                call StunUnit(c, td, RicardoR_End + RicardoR_Stun) // (без death: в гифке враг после стомпа стоит)
                             endif
                             // ТРЯСКА ЭКРАНА кастеру и владельцу цели на RicardoR_ShakeTime (0.5).
                             set p1 = GetOwningPlayer(c)
@@ -2059,6 +2085,10 @@ library RicardoSpells initializer InitRicardoSpells uses GearSystems, AAADest
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_ZarakiWCrack1.mdx", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 1.5, 0.8, 0))
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_RicardoVFX_GroundFlash.mdx", GetUnitX(c), GetUnitY(c), 0.0, 1.0, 1.0, 0.0))
                         call MakeSound("war3mapImported\\Hero_Ricardo_R4")
+                        // 09.12: стан цели по окончанию R (обновляется, даже если стан со стомпа не прошёл)
+                        if SpellBool(td) and IsUnitEnemy(td, GetOwningPlayer(c)) then
+                            call StunUnit(c, td, RicardoR_Stun)
+                        endif
                         set finish = true
                     endif
                 endif

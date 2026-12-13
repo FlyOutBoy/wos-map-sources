@@ -113,7 +113,8 @@ class BloodPactRing(unittest.TestCase):
                     Samehada_ManaRestore=9., Samehada_ManaDrain=9., SamehadaEvolved_ID='evolved',
                     HasCachedItem=lambda _, code: int(code == 'samehada'),
                     hs={}, HealRegenClock=None, SH_SAMEHADA_PROC_END='proc', SAMEHADA_PROC_COOLDOWN=.50,
-                    SamehadaEvolved_Buff_ID='active', Samehada_DebuffAbi_ID='slow', BuffUnit01=lambda *_:None,
+                    SamehadaEvolved_Buff_ID='active', Samehada_DebuffAbi_ID='slow', BuffUnit01=lambda *_:0.,
+                    ItemOnHitFactor=lambda _:1.,
                     Tekkai_Buff_ID='tekkai',
                     SetMpCurrentQuiet=lambda *a: calls.append(a), SetMpCurrent=lambda *a: calls.append(a))
         for attack, tag, expected in ((True, 0, 2), (True, 'magic', 2), (False, 'A0BJ', 0), (False, 'spell', 0)):
@@ -129,7 +130,8 @@ class BloodPactRing(unittest.TestCase):
                     Samehada_ManaRestore=9., Samehada_ManaDrain=9., SamehadaEvolved_ID='evolved',
                     HasCachedItem=lambda _, code: int(code == 'samehada'),
                     hs={}, HealRegenClock=None, SH_SAMEHADA_PROC_END='proc', SAMEHADA_PROC_COOLDOWN=.50,
-                    SamehadaEvolved_Buff_ID='active', Samehada_DebuffAbi_ID='slow', BuffUnit01=lambda *_:None,
+                    SamehadaEvolved_Buff_ID='active', Samehada_DebuffAbi_ID='slow', BuffUnit01=lambda *_:0.,
+                    ItemOnHitFactor=lambda _:1.,
                     SetMpCurrentQuiet=lambda *a: calls.append(a), SetMpCurrent=lambda *a: calls.append(a))
         for caster_clone, target_clone, protected, ally, expected in (
                 (False, False, False, False, 2), (True, False, False, False, 0),
@@ -144,7 +146,8 @@ class BloodPactRing(unittest.TestCase):
     def test_samehada_damage_and_mana_share_half_second_gate(self):
         strip = next(line.strip() for line in source('Systems/Systems1.j').splitlines()
                      if "call UnitRemoveAbility(c, SamehadaEvolved_Buff_ID)" in line)
-        vm = JassState(functions(source('Items/Items.j'), 'ItemsAnime_OnAttack') +
+        vm = JassState(functions(source('Items/Items.j'), 'ItemsAnime_OnAttack') + '\n' +
+                       functions(source('Systems/Systems1.j'), 'ItemOnHitFactor') +
                        '\nfunction Dispel takes unit c returns nothing\n'+strip+'\nendfunction')
         c, u, other = vm.unit(owner=0), vm.unit(owner=1), vm.unit(owner=2)
         u.max_life = other.max_life = 4000.0
@@ -152,21 +155,27 @@ class BloodPactRing(unittest.TestCase):
         calls = []
         vm.add_ability(c, 'active')
         vm.g.update(hs={}, HealRegenClock=None, SH_SAMEHADA_PROC_END='proc',
+                    SH_SAMEHADA_RANGED_SUPPRESSION='suppression', RangedOnHit_Factor=.50,
                     SAMEHADA_PROC_COOLDOWN=.50, Samehada_ID='base', SamehadaEvolved_ID='evolved',
                     SamehadaEvolved_Buff_ID='active', SamehadaEvolved_MaxHpDamage=.025,
                     Tekkai_Buff_ID='tekkai', Samehada_DebuffAbi_ID='slow',
-                    Samehada_ManaRestore=9., Samehada_ManaDrain=9., SamehadaEvolved_ManaDrain=11., HasCachedItem=lambda *_:1,
-                    UNIT_STATE_MAX_LIFE='max_life', BuffUnit01=lambda *_:None,
+                    Samehada_ManaRestore=9., Samehada_ManaDrain=9., SamehadaEvolved_ManaDrain=10., HasCachedItem=lambda *_:1,
+                    UNIT_STATE_MAX_LIFE='max_life', BuffUnit01=lambda *_:3.,
                     SetMpCurrentQuiet=lambda _, amount: calls.append(amount),
                     SetMpCurrent=lambda _, amount: calls.append(amount),
                     DamageSource=lambda *_:None, NextDmg=lambda c,u,damage,*_:calls.append(damage))
         for when, target in ((1.00, u), (1.49, other), (1.51, u)):
             vm.elapsed = when
             vm.run('ItemsAnime_OnAttack',(c,target))
-        vm.run('Dispel',(c,))
+        self.assertFalse(vm.g['hs'][(vm.g['GetHandleId'](u), 'suppression')])
+        c.type = 'H017'
         vm.elapsed = 2.02
         vm.run('ItemsAnime_OnAttack',(c,u))
-        self.assertEqual([90.0, -110.0, 100.0, 90.0, -110.0, 100.0, 90.0, -110.0], calls)
+        self.assertTrue(vm.g['hs'][(vm.g['GetHandleId'](u), 'suppression')])
+        vm.run('Dispel',(c,))
+        vm.elapsed = 2.53
+        vm.run('ItemsAnime_OnAttack',(c,u))
+        self.assertEqual([90., -100., 100., 90., -100., 100., 45., -50., 50., 45., -50.], calls)
 
     def test_starrk_original_attack_procs_once_before_cero_and_zeroing(self):
         text = source('Systems/DmgSys.j')

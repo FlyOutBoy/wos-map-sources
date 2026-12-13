@@ -14,7 +14,7 @@ call WOS_ProbeNote("shop+ p" + I2S(id))
 call WUI_EnterExclusiveWindow(0, p)
  if GetLocalPlayer() == p then 
 call StartSound(gg_snd_wos_shopenter)
-call BlzFrameSetVisible(FRAME_ShopMAIN,true)
+call WUI_AnimSetVisible(FRAME_ShopMAIN,true)
 endif
 set p = null
 endfunction

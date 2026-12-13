@@ -161,7 +161,7 @@ library RaidenSpells uses GearSystems
         integer RaidenE_ID = 'A002'
         real RaidenE_DamageAgiBase = 2.0
         real RaidenE_DamageAgiStep = 1.0
-        real RaidenE_Damage2StaticBase = 0.0
+        real RaidenE_Damage2StaticBase = 100.0 // 08.12b: was 0
         real RaidenE_Damage2StaticStep = 0.0
         real RaidenTE_DamageAgiBonus = 1.0
         real RaidenTTE_DamageAgiBonus = 2.0
@@ -563,6 +563,9 @@ library RaidenSpells uses GearSystems
                         endif
                     endif
                 else
+                    if k2 == 0 then
+                        call GearChaseEnd(c)
+                    endif
                     call SaveInteger(hs, GetHandleId(c), SH_Q_ABI, 0)
                     call SetUnitAnimation(c, "stand")
                     call StopSpellUnit2(c)
@@ -652,6 +655,8 @@ library RaidenSpells uses GearSystems
                 call MakeSound("war3mapimported\\Hero_Raiden_Q")
                 set dmg = dmg / 3
                 call SetUnitTimeScale(c, 1)
+                // 09.12: normal-form dash uses the chase-dash resist (dash + the 3-hit combo)
+                call GearChaseBegin(c)
             endif
             call SetUnitFacing(c, a * bj_RADTODEG)
             set r5 = 0
@@ -1879,6 +1884,7 @@ library RaidenSpells uses GearSystems
                             call AddUnitAnimationProperties(c, "alternate", true)
                             call SetUnitTimeScale(c, 1)
                             set check = 1
+                            call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_MORPH, 0) // 09.12: трансформация закончилась — резист 50% снят
                             call FixAura(c)
 
                             // Переключение тултипов на Форму 1 (Musou Shinsetsu)
@@ -1941,6 +1947,7 @@ library RaidenSpells uses GearSystems
                     endif
                     call AddUnitAnimationProperties(c, "alternate", false)
                     call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_T, 0)
+                    call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_MORPH, 0) // 09.12: каст T прерван/форма кончилась
                     call FixAura(c)
 
                     // Сброс тултипов обратно в форму 0
@@ -1985,6 +1992,7 @@ library RaidenSpells uses GearSystems
             call EffectSpawn2("war3mapImported\\wos_raiden-trarea.mdl", x, y, 1, 1, 1.25, 135, 1)
             call MakeSound("war3mapimported\\Hero_Raiden_T")
             call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_T, 1)
+            call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_MORPH, 1) // 09.12: резист Raiden_MorphResist (50%) на время трансформации
             if MUI_RaidenT == 0 then
                 call RaidenTick05_On(0)
             endif
@@ -2039,6 +2047,7 @@ library RaidenSpells uses GearSystems
                             call DestroyEffect(e)
                             set e = null
                             call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_T2, 1)
+                            call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_MORPH, 0) // 09.12: трансформация в T2 закончилась
                             call StopSpellUnit2(c)
                             call HeightSet(c, 0.35, 0)
                             call FixAura(c)
@@ -2049,6 +2058,7 @@ library RaidenSpells uses GearSystems
                     endif
                 else
                     call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_T_CAST, 0)
+                    call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_MORPH, 0) // 09.12
                     call StopSpellUnit2(c)
                     call DestroyEffect(e)
                     set c = null
@@ -2091,6 +2101,7 @@ library RaidenSpells uses GearSystems
             call MakeSound("war3mapimported\\Hero_Raiden_TT_1")
             call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_T2, 1)
             call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_T_CAST, 1)
+            call SaveInteger(hs, GetHandleId(c), SH_RAIDEN_MORPH, 1) // 09.12: резист 50% на время трансформации в T2
             if MUI_RaidenT2 == 0 then
                 call RaidenTick05_On(1)
             endif

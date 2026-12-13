@@ -102,7 +102,7 @@ library ErzaTSpells uses GearSystems
         real Erza5F_DamageAgiBase = 3 // base number x Agi damage for 1 level
         real Erza5F_DamageAoe = 600
 //---------------Elemental absorb-----------------------------------------------------        
-        real Erza5ElementAbsorb_Duration = 15 // in seconds , buff duration time
+        real Erza5ElementAbsorb_Duration = 25 // 08.12b: 15 -> 25 (+10 sec infusion); in seconds , buff duration time
         real Erza5_AddSpellDamage_1Element = 0.75 // x agi if consume only 1 element
         real Erza5_AddSpellDamage_2Element = 1.5 // x agi if consume 2 elements(max)
     endglobals
@@ -324,6 +324,10 @@ library ErzaTSpells uses GearSystems
                         endif
                         set k = k + 1
                     endloop
+                    if check == 0 then
+                        call GearChaseWhiff(c, Erza5Q_ID) // 09.12: dash missed
+                    endif
+                    call GearChaseEnd(c)
                     if check > 0 then
                         call StopSpellUnit2(td)
                     endif
@@ -360,7 +364,7 @@ library ErzaTSpells uses GearSystems
             call SetUnitFacing(c, a * bj_RADTODEG)
             set aoe = Erza5Q_DamageAoe
             set dmg = GetHeroAgi(c, true) * Erza5Q_DamageAgiBase
-            set rmax = 5
+            set rmax = 1.08 // 08.12b: ~2750 (0.42 + 22x125); before 1.14 // 08.12: погоня ~3000 (после 0.42: 24 тика x 125), было 5 (~19000)
             set check2 = 0
             set check3 = 0
             set check4 = 0
@@ -379,6 +383,8 @@ library ErzaTSpells uses GearSystems
             endif
             set check4 = PassiveType(check2, check3)
             set move = 125
+            set rmax = GearChaseTime(c, td, rmax, 0.42, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             set k = 0
             set r5 = -350
             set r4 = 175
@@ -1315,6 +1321,10 @@ library ErzaTSpells uses GearSystems
                         call ColorEffDummy3(ee[k], 0.6, 255, 255, 255, 1.02)
                         set k = k + 1
                     endloop
+                    if check == 0 then
+                        call GearChaseWhiff(c, Erza5T_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     call StopSpellUnit(td)
                     call DestroyGroup(g)
@@ -1369,6 +1379,7 @@ library ErzaTSpells uses GearSystems
             endif
             set rmax = 5
             set move = 110
+            call GearChaseBegin(c)
             set s1 = ""
             set s2 = ""
             set s3 = ""

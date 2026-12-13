@@ -1,4 +1,4 @@
-library ErzaBase uses GearSystems, ErzaQSpells
+library ErzaBase initializer ErzaOverload_TipInit uses GearSystems, ErzaQSpells
     globals
         // Hashed once at map load (was StringHash(...) on every call).
         private integer SH_ERZA_G2_ACTIVE = StringHash("erza g2 active")
@@ -72,6 +72,37 @@ library ErzaBase uses GearSystems, ErzaQSpells
 //---------------G_2 ability-----------------------------------------------------
         integer ErzaG2_UnitSkin_ID = 'H00R'
         integer ErzaG2_ArmorStatHpBase = 1000 // give + 100 hp when in armor at 1 lvl
+//---------------Passive: Overload (09.12)-----------------------------------------
+// Armor spells build a chain. Crossing an unlocked milestone heals once per chain.
+        integer ErzaOverload_Level1 = 12
+        integer ErzaOverload_Level2 = 25
+        integer ErzaOverload_Level3 = 35
+        integer ErzaOverload_Stacks1 = 6
+        integer ErzaOverload_Stacks2 = 8
+        integer ErzaOverload_Stacks3 = 10
+        real ErzaOverload_Window = 6.0
+        real ErzaOverload_MpRegen = 5.0
+        real ErzaOverload_MoveSpeed1 = 7.5
+        real ErzaOverload_MoveSpeed2 = 10.0
+        real ErzaOverload_HpRestore = 1.25
+        real ErzaOverload_CdrPerCast = 1.0
+        real ErzaOverload_G2HpPerCast = 1.0 // 09.12e: % max HP per armor ability at the last milestone in Nakagami / Fairy (no cooldown cut there)
+        integer ErzaOverload_FrameSlot = 7
+        string ErzaOverload_Icon = "BTNHero_Erza_Icon"
+        // 09.12: все цифры чёрные (цветные плохо читались), размер — KS_BuffTimer.SetText
+        string ErzaOverload_ColorBase = "|cff000000"
+        string ErzaOverload_Color1 = "|cff000000"
+        string ErzaOverload_Color2 = "|cff000000"
+        string ErzaOverload_Color3 = "|cff000000"
+        unit array ErzaOverload_Unit
+        private integer array ArmorSpell
+        private hashtable FrenzyCooldown = InitHashtable()
+        private hashtable ArmorForm = InitHashtable()
+        integer array ErzaOverload_Stack
+        real array ErzaOverload_Until
+        integer array ErzaOverload_MsLv
+        integer ErzaOverload_Active = 0
+        boolean ErzaOverload_ListenerOn = false
     endglobals
    
     //----------------------------Erza-----------------------------------------------
@@ -96,6 +127,37 @@ library ErzaBase uses GearSystems, ErzaQSpells
             endif
         endif
     endfunction
+    // Armor swaps mirror the ordinary cooldown of shared slots. Remember the
+    // original expiry separately so a Frenzy discount stays with its own spell.
+    private function ErzaSharedRemaining takes unit c, integer id returns real
+        local real remaining = BlzGetUnitAbilityCooldownRemaining(c, id)
+        local integer h = GetHandleId(c)
+        local real until = LoadReal(FrenzyCooldown, h, id)
+        local real now
+        if until > 0.0 then
+            set now = TimerGetElapsed(HealRegenClock)
+            if until > now and RAbsBJ(remaining - RMaxBJ(0.0, LoadReal(FrenzyCooldown, h, -id) - now)) < 0.10 then
+                return until - now
+            endif
+            // A recast, reset or other cooldown change superseded the discount.
+            call RemoveSavedReal(FrenzyCooldown, h, id)
+            call RemoveSavedReal(FrenzyCooldown, h, -id)
+        endif
+        return remaining
+    endfunction
+
+    private function ErzaShareCooldown takes unit c, integer id, real remaining returns nothing
+        local integer h = GetHandleId(c)
+        if HaveSavedReal(FrenzyCooldown, h, id) then
+            if RAbsBJ(ErzaSharedRemaining(c, id) - remaining) < 0.10 then
+                return
+            endif
+            call RemoveSavedReal(FrenzyCooldown, h, id)
+            call RemoveSavedReal(FrenzyCooldown, h, -id)
+        endif
+        call BlzStartUnitAbilityCooldown(c, id, remaining)
+    endfunction
+
     function ErzaAbiArmorAdd takes unit c, integer id1, integer id2, integer id3, integer id4, integer id5, integer id6, boolean b, integer level returns nothing
         local integer i = GetPlayerId(GetOwningPlayer(c))
         local real cd
@@ -139,88 +201,88 @@ library ErzaBase uses GearSystems, ErzaQSpells
             endif
      //-------------------------------------------------------
             if id1 == Erza1Q_ID or id1 == Erza2Q_ID or id1 == Erza3Q_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza1Q_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza2Q_ID)
-                set cd3 = BlzGetUnitAbilityCooldownRemaining(c, Erza3Q_ID)
+                set cd = ErzaSharedRemaining(c, Erza1Q_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza2Q_ID)
+                set cd3 = ErzaSharedRemaining(c, Erza3Q_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza2Q_ID, cd)
-                    call BlzStartUnitAbilityCooldown(c, Erza3Q_ID, cd)
+                    call ErzaShareCooldown(c, Erza2Q_ID, cd)
+                    call ErzaShareCooldown(c, Erza3Q_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza1Q_ID, cd2)
-                    call BlzStartUnitAbilityCooldown(c, Erza3Q_ID, cd2)
+                    call ErzaShareCooldown(c, Erza1Q_ID, cd2)
+                    call ErzaShareCooldown(c, Erza3Q_ID, cd2)
                 elseif cd3 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza1Q_ID, cd3)
-                    call BlzStartUnitAbilityCooldown(c, Erza2Q_ID, cd3)
+                    call ErzaShareCooldown(c, Erza1Q_ID, cd3)
+                    call ErzaShareCooldown(c, Erza2Q_ID, cd3)
                 endif
             endif
             if id4 == Erza2R_ID or id4 == Erza3R_ID then
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza2R_ID)
-                set cd3 = BlzGetUnitAbilityCooldownRemaining(c, Erza3R_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza2R_ID)
+                set cd3 = ErzaSharedRemaining(c, Erza3R_ID)
                 if cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza3R_ID, cd2)
+                    call ErzaShareCooldown(c, Erza3R_ID, cd2)
                 elseif cd3 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza2R_ID, cd3)
+                    call ErzaShareCooldown(c, Erza2R_ID, cd3)
                 endif
             endif
             if id5 == Erza1T_ID or id5 == Erza2T_ID or id5 == Erza3T_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza1T_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza2T_ID)
-                set cd3 = BlzGetUnitAbilityCooldownRemaining(c, Erza3T_ID)
+                set cd = ErzaSharedRemaining(c, Erza1T_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza2T_ID)
+                set cd3 = ErzaSharedRemaining(c, Erza3T_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza2T_ID, cd)
-                    call BlzStartUnitAbilityCooldown(c, Erza3T_ID, cd)
+                    call ErzaShareCooldown(c, Erza2T_ID, cd)
+                    call ErzaShareCooldown(c, Erza3T_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza1T_ID, cd2)
-                    call BlzStartUnitAbilityCooldown(c, Erza3T_ID, cd2)
+                    call ErzaShareCooldown(c, Erza1T_ID, cd2)
+                    call ErzaShareCooldown(c, Erza3T_ID, cd2)
                 elseif cd3 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza1T_ID, cd3)
-                    call BlzStartUnitAbilityCooldown(c, Erza2T_ID, cd3)
+                    call ErzaShareCooldown(c, Erza1T_ID, cd3)
+                    call ErzaShareCooldown(c, Erza2T_ID, cd3)
                 endif
             endif
     //--------------R and T LoadInteger(hs,GetHandleId(c),StringHash("erza g2 type"))--------------------------------
             if id1 == Erza4Q_ID or id1 == Erza5Q_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza4Q_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza5Q_ID)
+                set cd = ErzaSharedRemaining(c, Erza4Q_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza5Q_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza5Q_ID, cd)
+                    call ErzaShareCooldown(c, Erza5Q_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza4Q_ID, cd2)
+                    call ErzaShareCooldown(c, Erza4Q_ID, cd2)
                 endif
             endif
             if id2 == Erza4W_ID or id2 == Erza5W_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza4W_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza5W_ID)
+                set cd = ErzaSharedRemaining(c, Erza4W_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza5W_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza5W_ID, cd)
+                    call ErzaShareCooldown(c, Erza5W_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza4W_ID, cd2)
+                    call ErzaShareCooldown(c, Erza4W_ID, cd2)
                 endif
             endif
             if id3 == Erza4E_ID or id3 == Erza5E_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza4E_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza5E_ID)
+                set cd = ErzaSharedRemaining(c, Erza4E_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza5E_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza5E_ID, cd)
+                    call ErzaShareCooldown(c, Erza5E_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza4E_ID, cd2)
+                    call ErzaShareCooldown(c, Erza4E_ID, cd2)
                 endif
             endif
             if id4 == Erza4R_ID or id4 == Erza5R_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza4R_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza5R_ID)
+                set cd = ErzaSharedRemaining(c, Erza4R_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza5R_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza5R_ID, cd)
+                    call ErzaShareCooldown(c, Erza5R_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza4R_ID, cd2)
+                    call ErzaShareCooldown(c, Erza4R_ID, cd2)
                 endif
             endif
             if id5 == Erza4T_ID or id5 == Erza5T_ID then
-                set cd = BlzGetUnitAbilityCooldownRemaining(c, Erza4T_ID)
-                set cd2 = BlzGetUnitAbilityCooldownRemaining(c, Erza5T_ID)
+                set cd = ErzaSharedRemaining(c, Erza4T_ID)
+                set cd2 = ErzaSharedRemaining(c, Erza5T_ID)
                 if cd > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza5T_ID, cd)
+                    call ErzaShareCooldown(c, Erza5T_ID, cd)
                 elseif cd2 > 0 then
-                    call BlzStartUnitAbilityCooldown(c, Erza4T_ID, cd2)
+                    call ErzaShareCooldown(c, Erza4T_ID, cd2)
                 endif
             endif
     //-----------------------------------------------------------
@@ -564,6 +626,278 @@ library ErzaBase uses GearSystems, ErzaQSpells
         else
             call SetPlayerAbilityAvailable(GetOwningPlayer(c), ErzaG_ID, false)
         endif
+    endfunction
+
+
+
+    // 09.12: the Requip Frenzy part of the F tooltip is built from the ErzaOverload_* constants (JSON text is replaced).
+
+    private function ErzaOverload_Num takes real x returns string
+
+        if x - I2R(R2I(x)) == 0.0 then
+
+            return I2S(R2I(x))
+
+        endif
+
+        return R2SW(x, 1, 2)
+
+    endfunction
+
+
+
+    private function ErzaOverload_TipText takes nothing returns string
+
+        local string s = "|cffffcc00Requip Frenzy (passive, level " + I2S(ErzaOverload_Level1) + "+)|r: every ability used inside an armor (not entering or leaving an armor) gives a stack; you have " + ErzaOverload_Num(ErzaOverload_Window) + " sec to use the next one (the timer waits while Erza is paused by a spell) or all stacks are lost."
+
+        set s = s + "\nOn reaching each unlocked milestone, restore " + ErzaOverload_Num(ErzaOverload_HpRestore) + "% max HP once per chain."
+        set s = s + "\n|cff33ff33Lv " + I2S(ErzaOverload_Level1) + ", " + I2S(ErzaOverload_Stacks1) + " stacks|r: +" + ErzaOverload_Num(ErzaOverload_MoveSpeed1) + "% movement speed and +" + ErzaOverload_Num(ErzaOverload_MpRegen) + "% mana regeneration while the chain lasts."
+        set s = s + "\n|cffff9900Lv " + I2S(ErzaOverload_Level2) + ", " + I2S(ErzaOverload_Stacks2) + " stacks|r: movement speed increases to +" + ErzaOverload_Num(ErzaOverload_MoveSpeed2) + "%."
+        set s = s + "\n|cffff2020Lv " + I2S(ErzaOverload_Level3) + ", " + I2S(ErzaOverload_Stacks3) + " stacks|r: each armor ability cuts the remaining cooldown of the other abilities in the same armor by " + ErzaOverload_Num(ErzaOverload_CdrPerCast) + " sec."
+        set s = s + " In |cffffcc00Nakagami|r / |cffffcc00Fairy|r armor it restores " + ErzaOverload_Num(ErzaOverload_G2HpPerCast) + "% max HP instead."
+        return s
+
+    endfunction
+
+
+
+    private function ErzaOverload_TipReplace takes string old returns string
+
+        local string mark = "|cffffcc00Requip Frenzy"
+
+        local integer n = StringLength(old)
+
+        local integer m = StringLength(mark)
+
+        local integer i = 0
+
+        loop
+
+            exitwhen i + m > n
+
+            if SubString(old, i, i + m) == mark then
+
+                return SubString(old, 0, i) + ErzaOverload_TipText()
+
+            endif
+
+            set i = i + 1
+
+        endloop
+
+        return old + "\n\n" + ErzaOverload_TipText()
+
+    endfunction
+
+
+
+    // Six slots per armor. A zero slot is unused or has no cast cooldown.
+    private function RegisterArmorSpell takes integer form, integer slot, integer id returns nothing
+        set ArmorSpell[form * 6 + slot] = id
+        call SaveInteger(ArmorForm, 0, id, form)
+    endfunction
+
+    private function ErzaOverload_TipInit takes nothing returns nothing
+
+        call RegisterArmorSpell(1, 0, Erza1Q_ID)
+        call RegisterArmorSpell(1, 1, Erza1W_ID)
+        call RegisterArmorSpell(1, 3, Erza1R_ID)
+        call RegisterArmorSpell(1, 4, Erza1T_ID)
+        call RegisterArmorSpell(2, 0, Erza2Q_ID)
+        call RegisterArmorSpell(2, 1, Erza2W_ID)
+        call RegisterArmorSpell(2, 2, Erza2E_ID)
+        call RegisterArmorSpell(2, 3, Erza2R_ID)
+        call RegisterArmorSpell(2, 4, Erza2T_ID)
+        call RegisterArmorSpell(3, 0, Erza3Q_ID)
+        call RegisterArmorSpell(3, 1, Erza3W_ID)
+        call RegisterArmorSpell(3, 2, Erza3E_ID)
+        call RegisterArmorSpell(3, 3, Erza3R_ID)
+        call RegisterArmorSpell(3, 4, Erza3T_ID)
+        call RegisterArmorSpell(4, 0, Erza4Q_ID)
+        call RegisterArmorSpell(4, 1, Erza4W_ID)
+        call RegisterArmorSpell(4, 2, Erza4E_ID)
+        call RegisterArmorSpell(4, 3, Erza4R_ID)
+        call RegisterArmorSpell(4, 4, Erza4T_ID)
+        call RegisterArmorSpell(4, 5, Erza4F_ID)
+        call RegisterArmorSpell(5, 0, Erza5Q_ID)
+        call RegisterArmorSpell(5, 1, Erza5W_ID)
+        call RegisterArmorSpell(5, 2, Erza5E_ID)
+        call RegisterArmorSpell(5, 3, Erza5R_ID)
+        call RegisterArmorSpell(5, 4, Erza5T_ID)
+        call RegisterArmorSpell(5, 5, Erza5F_ID)
+        call RegisterArmorSpell(6, 0, Erza6Q_ID)
+        call RegisterArmorSpell(6, 1, Erza6W_ID)
+        call RegisterArmorSpell(6, 2, Erza6E_ID)
+        call RegisterArmorSpell(6, 3, Erza6R_ID)
+        call RegisterArmorSpell(6, 4, Erza6T_ID)
+        call RegisterArmorSpell(7, 0, Erza7Q_ID)
+        call RegisterArmorSpell(7, 1, Erza7W_ID)
+        call RegisterArmorSpell(7, 2, Erza7E_ID)
+        call RegisterArmorSpell(7, 3, Erza7R_ID)
+        call RegisterArmorSpell(7, 4, Erza7T_ID)
+        call BlzSetAbilityExtendedTooltip(ErzaF_ID, ErzaOverload_TipReplace(BlzGetAbilityExtendedTooltip(ErzaF_ID, 0)), 0)
+
+        call BlzSetAbilityResearchExtendedTooltip(ErzaF_ID, ErzaOverload_TipReplace(BlzGetAbilityResearchExtendedTooltip(ErzaF_ID, 0)), 0)
+
+    endfunction
+
+
+
+    //==================== Passive: Overload (09.12) ====================
+    // Способность внутри брони (вход в броню Q/W/E/R/T/G2 и выход F не считаются).
+    private function ErzaOverload_Cdr takes unit c, integer form, integer castId, real sec returns nothing
+        local integer slot = form * 6
+        local integer endSlot = slot + 6
+        local integer id
+        local real remaining
+        local real now = TimerGetElapsed(HealRegenClock)
+        local integer h = GetHandleId(c)
+        loop
+            exitwhen slot == endSlot
+            set id = ArmorSpell[slot]
+            if id != 0 and id != castId and GetUnitAbilityLevel(c, id) > 0 then
+                set remaining = BlzGetUnitAbilityCooldownRemaining(c, id)
+                if remaining > 0.0 then
+                    if form <= 5 then
+                        call SaveReal(FrenzyCooldown, h, id, now + ErzaSharedRemaining(c, id))
+                        call SaveReal(FrenzyCooldown, h, -id, now + RMaxBJ(0.0, remaining - sec))
+                    endif
+                    if remaining <= sec then
+                        call BlzEndUnitAbilityCooldown(c, id)
+                    else
+                        call BlzStartUnitAbilityCooldown(c, id, remaining - sec)
+                    endif
+                endif
+            endif
+            set slot = slot + 1
+        endloop
+    endfunction
+
+    private function ErzaOverload_Text takes integer n returns string
+        if n == ErzaOverload_Stacks3 then
+            return ErzaOverload_Color3 + I2S(n) + "|r"
+        elseif n == ErzaOverload_Stacks2 then
+            return ErzaOverload_Color2 + I2S(n) + "|r"
+        elseif n == ErzaOverload_Stacks1 then
+            return ErzaOverload_Color1 + I2S(n) + "|r"
+        endif
+        return ErzaOverload_ColorBase + I2S(n) + "|r"
+    endfunction
+
+    private function ErzaOverload_Apply takes integer pid, unit c, real msPct returns nothing
+        local integer lv = 0
+        if msPct > 0.0 then
+            call SaveReal(hs, GetHandleId(c), SH_ERZA_OVERLOAD_MPREGEN, ErzaOverload_MpRegen)
+            set lv = IMaxBJ(1, R2I(GetUnitDefaultMoveSpeed(c)*msPct/100.0/10.0 + 0.5))
+        else
+            call RemoveSavedReal(hs, GetHandleId(c), SH_ERZA_OVERLOAD_MPREGEN)
+        endif
+        if lv != ErzaOverload_MsLv[pid] then
+            if ErzaOverload_MsLv[pid] > 0 then
+                call AddSpellLevel(c, 'A01C', ErzaOverload_MsLv[pid], false)
+            endif
+            if lv > 0 then
+                call AddSpellLevel(c, 'A01C', lv, true)
+            endif
+            set ErzaOverload_MsLv[pid] = lv
+        endif
+    endfunction
+
+    private function ErzaOverload_End takes integer pid returns nothing
+        local unit c = ErzaOverload_Unit[pid]
+        if c != null then
+            call ErzaOverload_Apply(pid, c, 0.0)
+            call MyFrameTimed(c, 0.0, ErzaOverload_Icon, ErzaOverload_FrameSlot)
+            set ErzaOverload_Unit[pid] = null
+            set ErzaOverload_Active = ErzaOverload_Active - 1
+            if ErzaOverload_Active == 0 then
+                call GearTimer03Release()
+            endif
+        endif
+        set ErzaOverload_Stack[pid] = 0
+        set c = null
+    endfunction
+
+    // Общий тик 0.03: окно истекло, Эрза умерла или пропала — стаки и бафф снимаются.
+    private function ErzaOverload_Listener03 takes nothing returns boolean
+        local integer pid = 0
+        local unit c
+        if ErzaOverload_Active <= 0 then
+            return false
+        endif
+        loop
+            exitwhen pid > 11
+            set c = ErzaOverload_Unit[pid]
+            if c != null then
+                // 09.12: пока Эрза на паузе (анимация способности), окно продлевается — стаки не сгорают
+                if IsUnitPaused(c) and GetUnitTypeId(c) != 0 then
+                    set ErzaOverload_Until[pid] = ErzaOverload_Until[pid] + 0.03
+                endif
+                if GetUnitTypeId(c) == 0 or IsUnitType(c, UNIT_TYPE_DEAD) or ErzaOverload_Until[pid] <= TimerGetElapsed(HealRegenClock) then
+                    call ErzaOverload_End(pid)
+                endif
+            endif
+            set pid = pid + 1
+        endloop
+        set c = null
+        return false
+    endfunction
+
+    // Вызывается из CastCheck для каждой способности брони.
+    function ErzaOverload_OnCast takes unit c, integer id returns nothing
+        local integer pid = GetPlayerId(GetOwningPlayer(c))
+        local integer lvl = GetHeroLevel(c)
+        local integer cap = ErzaOverload_Stacks1
+        local integer n
+        local integer previous
+        local integer form = LoadInteger(ArmorForm, 0, id)
+        if form == 0 or lvl < ErzaOverload_Level1 or pid > 11 or IsUnitIllusion(c) then
+            return
+        endif
+        call RemoveSavedReal(FrenzyCooldown, GetHandleId(c), id)
+        call RemoveSavedReal(FrenzyCooldown, GetHandleId(c), -id)
+        if lvl >= ErzaOverload_Level3 then
+            set cap = ErzaOverload_Stacks3
+        elseif lvl >= ErzaOverload_Level2 then
+            set cap = ErzaOverload_Stacks2
+        endif
+        if ErzaOverload_Unit[pid] != null and ErzaOverload_Unit[pid] != c then
+            call ErzaOverload_End(pid)
+        endif
+        if ErzaOverload_Unit[pid] == null then
+            set ErzaOverload_Unit[pid] = c
+            set ErzaOverload_Stack[pid] = 0
+            set ErzaOverload_Active = ErzaOverload_Active + 1
+            if ErzaOverload_Active == 1 then
+                call GearTimer03Acquire()
+            endif
+            if not ErzaOverload_ListenerOn then
+                set ErzaOverload_ListenerOn = true
+                call TriggerAddCondition(GearTimer03Listeners, Condition(function ErzaOverload_Listener03))
+            endif
+        endif
+        set previous = ErzaOverload_Stack[pid]
+        set n = IMinBJ(previous + 1, cap)
+        set ErzaOverload_Stack[pid] = n
+        set ErzaOverload_Until[pid] = TimerGetElapsed(HealRegenClock) + ErzaOverload_Window
+        if n > previous and (n == ErzaOverload_Stacks1 or n == ErzaOverload_Stacks2 or n == ErzaOverload_Stacks3) then
+            call SetHpCurrent(c, GetUnitState(c, UNIT_STATE_MAX_LIFE)*ErzaOverload_HpRestore/100.0)
+            if n == ErzaOverload_Stacks1 then
+                call ErzaOverload_Apply(pid, c, ErzaOverload_MoveSpeed1)
+            elseif n == ErzaOverload_Stacks2 then
+                call ErzaOverload_Apply(pid, c, ErzaOverload_MoveSpeed2)
+            endif
+        endif
+        if lvl >= ErzaOverload_Level3 and n >= ErzaOverload_Stacks3 then
+            if form >= 6 then
+                // 09.12e: Nakagami (6) / Fairy (7) armor: max HP instead of the cooldown cut.
+                call SetHpCurrent(c, GetUnitState(c, UNIT_STATE_MAX_LIFE)*ErzaOverload_G2HpPerCast/100.0)
+            else
+                call ErzaOverload_Cdr(c, form, id, ErzaOverload_CdrPerCast)
+            endif
+        endif
+        call MyFrameTimedText(c, ErzaOverload_Window, ErzaOverload_Icon, ErzaOverload_FrameSlot, ErzaOverload_Text(n))
+        call MyFrameTimedPauseCount(c, ErzaOverload_FrameSlot, true) // 09.12: полоска стоит в паузе, как и окно
     endfunction
 endlibrary
 

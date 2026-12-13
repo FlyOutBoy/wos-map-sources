@@ -47,8 +47,9 @@ globals
     private constant real LMP_LINK_X = 0.729
     private constant real LMP_LINK_Y = 0.548
     private constant real LMP_LINK_SIZE = 0.022
-    private constant real LMP_LINK_EDIT_X = 0.525
-    private constant real LMP_LINK_EDIT_Y = 0.535
+    // Centre distance from the right screen edge (strip 0.180 + gap 0.006 + half width).
+    private constant real LMP_LINK_EDIT_RIGHT = 0.236
+    private constant real LMP_LINK_EDIT_Y = 0.578
     private constant real LMP_LINK_EDIT_WIDTH = 0.1
     private constant real LMP_LINK_EDIT_HEIGHT = 0.026
 
@@ -621,10 +622,10 @@ private function LMP_SetVisible takes player whichPlayer, boolean flag returns n
         if flag then
             set lmpScanLimit = LMP_SCAN_FILE_COUNT
         endif
-        call BlzFrameSetVisible(lmpPanel, flag)
-        call BlzFrameSetVisible(lmpSeek, flag)
-        call BlzFrameSetVisible(lmpSeekBlocker, flag)
-        call BlzFrameSetVisible(lmpVolumeSlider, flag)
+        call WUI_AnimSetVisible(lmpPanel, flag)
+        call WUI_AnimSetVisible(lmpSeek, flag)
+        call WUI_AnimSetVisible(lmpSeekBlocker, flag)
+        call WUI_AnimSetVisible(lmpVolumeSlider, flag)
         call BlzFrameSetVisible(lmpOpenButton, WUI_TopShown())
     endif
 
@@ -1405,14 +1406,15 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetLevel(lmpLinkActiveIcon, 101)
     call BlzFrameSetVisible(lmpLinkActiveButton, false)
 
-    call BlzFrameSetAbsPoint(lmpLinkEdit, FRAMEPOINT_CENTER, LMP_LINK_EDIT_X, LMP_LINK_EDIT_Y)
-    call BlzFrameClearAllPoints(lmpLinkEdit)
-    call BlzFrameSetPoint(lmpLinkEdit, FRAMEPOINT_TOP, lmpLinkButton, FRAMEPOINT_BOTTOM, 0.000, -0.004)
-    call BlzFrameSetSize(lmpLinkEdit, LMP_LINK_EDIT_WIDTH, LMP_LINK_EDIT_HEIGHT)
+    // 09.12e: the link opens to the LEFT of the top-right strip, in the free
+    // space at the icon row (under the strip panel it stayed unseen even at
+    // level 32). Right edge 0.006 left of the strip (0.180 from the screen edge);
+    // right-docked, so it follows wide screens. Level set before any child.
+    call WUI_PlaceRight(lmpLinkEdit, LMP_LINK_EDIT_RIGHT, LMP_LINK_EDIT_Y, LMP_LINK_EDIT_WIDTH, LMP_LINK_EDIT_HEIGHT)
+    call BlzFrameSetLevel(lmpLinkEdit, WUI_TOP_STRIP_LEVEL + 2)
     set icon = WUI_GoldFrame("LMPLinkEditEdge", lmpLinkEdit, 0.0030, 0.0060)
     call WUI_ThemeText(lmpLinkEdit, LMP_LINK_URL)
     call BlzFrameSetEnable(lmpLinkEdit, true)
-    call BlzFrameSetLevel(lmpLinkEdit, 20)
     call BlzFrameSetVisible(lmpLinkEdit, false)
     call BlzTriggerRegisterFrameEvent(lmpLinkEditTrigger, lmpLinkEdit, FRAMEEVENT_EDITBOX_ENTER)
     call BlzTriggerRegisterFrameEvent(lmpLinkEditTrigger, lmpLinkEdit, FRAMEEVENT_CONTROL_CLICK)

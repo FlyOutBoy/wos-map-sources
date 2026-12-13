@@ -105,7 +105,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer RedCup_ID = 'A09L'
         real RedCup_Range = 1600 // how far wind move
         real RedCup_Time = 0.9 //how long wind move
-        real RedCup_Aoe = 400 // how fast barrel will land after cast       
+        real RedCup_Aoe = 550 // 08.12: 400 -> 550 (AOE items +150)
         real RedCup_Damage = 5// how much damage dealt x mainstat 
         real RedCup_GrowTime = 0.35 // wave grows from tiny to full scale (frozen animation) before moving
 //----------------------MeraMera no mi----------------------------------------------
@@ -143,7 +143,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer RedFlower_ID = 'A09M'
         real RedFlower_DamageBase = 7// how much damage dealt x agi
         real RedFlower_Time = 1.8 // max travel time
-        real RedFlower_Speed = 3000 // traveled for 1 sec     
+        real RedFlower_Speed = 3000 // traveled for 1 sec
+        real RedFlower_PurgeBonus = 1.0 // 08.12: x INT when the target had a positive buff (all purged)
 //----------------------Avalon----------------------------------------------
         real Avalon_HpRestore = 20 // traveled for 1 sec      
 //----------------------Avalon Evolved----------------------------------------------
@@ -155,7 +156,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Funny_Barrel----------------------------------------------
         integer Raijin_Wrath_ID = 'A06O'
         real Raijin_Wrath_Damage = 5// how much damage dealt x mainstat
-        real Raijin_Wrath_Aoe = 450 // how fast barrel will land after cast
+        real Raijin_Wrath_Aoe = 600 // 08.12: 450 -> 600 (AOE items +150)
+        integer Raijin_Wrath_Slow = 50 // 08.12: % for 1 sec
+        real Raijin_Wrath_RevealTime = 10 // 08.12b: Dust of Appearance reveal (RaijinWrath_Reveal)
 //----------------------Sacred_Gear_Booster----------------------------------------------
         constant integer ItachiSetEvolved_ID = 'I087'
         constant integer RaikageHatEvolved_ID = 'I088'
@@ -169,7 +172,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         constant integer SamehadaEvolved_Buff_ID = 'B088'
         constant real SetEvolved_Bonus = 20.0 // 26.11: was 25 (Itachi/Raikage Evolved)
         constant real SetEvolved_Threshold = 200.0
-        constant real SetEvolved_Cooldown = 5.0
+        constant real SetEvolved_Cooldown = 6.0 // 08.12: 5 -> 6 (Itachi / Raikage Evolved)
         constant real SetEvolved_MaxHpDamage = 0.03
         constant integer EvolvedStatStackMax = 8
         constant real SamehadaEvolved_MaxHpDamage = 0.025
@@ -190,7 +193,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Funny_Barrel----------------------------------------------
         integer Rhitta_ID = 'A0F5'
         real Rhitta_Damage = 5// how much damage dealt x mainstat
-        real Rhitta_Aoe = 600 // how fast barrel will land after cast
+        real Rhitta_Aoe = 750 // 08.12: 600 -> 750 (AOE items +150)
 //----------------------TurboNeko----------------------------------------------
         integer TurboNeko_ID = 'A0CX'
         integer TurboNeko_Invul_ID = 'A0D0'
@@ -209,10 +212,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer BunshinScrollEvolved_Abi_ID = 'A177'
         integer BunshinScrollEvolved_Invis_ID = 'A0HZ' // same invisibility as Cup of Tea Evolved
         real BunshinScrollEvolved_InvisTime = 2
-        // Urahara Set Evolved: blink 1350, CD 15, +100 ms, +8 mp regen.
+        // Urahara Set Evolved: blink 1250 (09.12: 1350 -> 1250), CD 15, +100 ms, +8 mp regen.
         integer UraharaSetEvolved_ID = 'I079'
         integer UraharaSetEvolved_Abi_ID = 'A178'
-        real UraharaSetEvolved_Range = 1350
+        real UraharaSetEvolved_Range = 1250
         real UraharaSetEvolved_MpRegen = 8
         integer UraharaSetEvolved_MsLevels = 10 // A01C levels (x10 ms)
         // Incursio Evolved: dash 750 + while moving pushed forward at +500 speed for 4 sec, up to 1200 range.
@@ -249,7 +252,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer Shark_Trail_ID = 'A06P'
         real Shark_Trail_DamageBase = 7// how much damage dealt x agi
         real Shark_Trail_Time = 1.8 // max travel time
-        real Shark_Trail_Speed = 2375 // traveled for 1 sec   
+        real Shark_Trail_Speed = 2375 // traveled for 1 sec
+        real Shark_Trail_PathBonus = 0.10 // 08.12: +10% damage per enemy passed on the way
+        real Shark_Trail_PathRadius = 150
+        real Shark_Trail_OnHitAtk = 1.0 // 08.12: attack on-hit effects as from a hit of 1.0x attack
 //----------------------Earth_Power----------------------------------------------
         real Earth_Power_DamageBase = 2.5 // how much damage dealt x agi
         real Earth_Power_CD = 3 // how much damage dealt x agi
@@ -315,7 +321,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real ShikiKnifeEvolved_Range = 2100
         real ShikiKnifeEvolved_Aoe = 190
 //----------------------Defensive passives----------------------------------------------
-        real PhilosopherStone_Lifesteal = 18 // % of final damage dealt restored as HP
+        real PhilosopherStone_Lifesteal = 20 // 08.12: 18 -> 20; % of final damage dealt restored as HP
         // 26.11 defensive set buff (max 2 per hero): see tools/stage_defensive_items_2026_11_26.py for HP / armor.
         // 01.12 defensive nerf: tools/stage_defensive_items_2026_12_01.py (HP / armor objects).
         constant real BlackClover_BaseResist = 8.0 // 01.12: was 10
@@ -356,7 +362,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         constant real EnvySin_ShieldDamageBonus = 30.0 // unused since 23.11 (SinShieldDamageFactor = 1.0)
         // Active (A1A0, Absk -> buff B089, 3 sec): pierces 40% of shields. Wrath active = 100%, 6 sec (A0E5).
         constant integer EnvySin_Buff_ID = 'B089'
-        constant real EnvySin_ActivePierce = 40.0
+        constant real EnvySin_ActivePierce = 60.0 // 08.12: 40 -> 60
         // Envy / Wrath passive: hit an enemy shield with >= SinRush_MinDmg -> bonus for SinRush_Time,
         // refreshed by each such hit. Abilities (tools/stage_sin_items_2026_11_22.py):
         // A1A1 = +10 allstats, A1A2 = +50 ms, A1A3 = +50% attack speed (Isx1 0.5).
@@ -368,7 +374,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Funny_Barrel----------------------------------------------
         integer FunnyBarrel_ID = 'A00Z'
         real FunnyBarrel_Damage = 175.00// how much damage dealt
-        real FunnyBarrel_DamageStat = 2.0
+        real FunnyBarrel_DamageStat = 1.5 // 08.12: 2.0 -> 1.5 x main stat
         real FunnyBarrel_DamageLvlMultiplier = 0.00// how much damage dealt
         real FunnyBarrel_FireExist = 9 // how long fire after explosion lives
         real FunnyBarrel_Time = 1.02 // how fast barrel will land after cast
@@ -407,7 +413,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer Hiraishin_ID = 'A076'
         real Hiraishin_Damage = 1.25 // x mainstat
         real Hiraishin_AllyCooldown = 10 // 26.11: CD/recharge after blinking to an ally (was 50% = 7.5); marked enemy stays 50%
-        real Hiraishin_DamageBase = 100 // static          
+        real Hiraishin_DamageBase = 100 // static
+        real Hiraishin_MarkCooldown = 9 // 08.12: CD / recharge after blinking to a marked enemy (was 50% = 7.5)
 //----------------------Funny_Present----------------------------------------------
         integer FunnyPresent_ID = 'A02G'
         real FunnyPresent_Damage = 150.00 // how much damage dealt
@@ -484,7 +491,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Dark Repulser (Lostvayne + Elucidator)----------------------------------------------
         integer DarkRepulser_ID = 'I075'
         integer DarkRepulser_CD_ID = 'A164' // cooldown carrier of the extra hit
-        real RangedOnHit_Factor = 0.75 // Lostvayne / Dark Repulser extra hit and Murasame bleed for ranged attackers
+        constant real RangedOnHit_Factor = 0.50 // Lostvayne, Dark Repulser, Murasame and Samehada effects
         real DarkRepulser_CD = 0.75 // Lostvayne: 1 sec
 //----------------------Frozen Heart ally aura----------------------------------------------
         integer FrozenHeart_Buff_ID = 'B040'
@@ -500,7 +507,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Core Drill (Gurren Lagann)----------------------------------------------
         // Ability damage of a type grants a stack of that type; each stack: +4.25% damage of the same type.
         integer CoreDrill_ID = 'I04E'
-        real CoreDrill_BonusPerStack = 4.25 // % per stack
+        real CoreDrill_BonusPerStack = 4.75 // 08.12: 4.25 -> 4.75; % per stack
         integer CoreDrill_MaxStacks = 5
         real ItemActive_DecorDamage = 50 // damage to destructible scenery
         real CoreDrill_Duration = 4 // sec, refreshed by each new stack
@@ -528,7 +535,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 //----------------------Rhitta strength stacks----------------------------------------------
         integer array Rhitta_Str_ID // [1..7] +5 str each
         integer Rhitta_StrMaxStacks = 7
-        real Rhitta_StrDuration = 15
+        real Rhitta_StrDuration = 20 // 08.12: 15 -> 20
 //----------------------Anime items (2026-10-27 / 10-28)-----------------------------------
     // 2026-10-27 items. Rawcodes: object-data/items-2026-10-27-ids.json (tools/stage_items_2026_10_27.py).
     // Hooks: DmgSys (ItemsAnime_FinalDamage / ItemsAnime_OnAttack), CastAItems (ItemsAnime_Cast),
@@ -540,7 +547,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer ArmamentHakiEvolved_CD_ID = 'A12F'
         integer ArmamentHaki_BuffAbi_ID = 'A130'
         integer ArmamentHaki_Buff_ID = 'B057'
-        real ArmamentHaki_CD = 10
+        real ArmamentHaki_CD = 13 // 08.12: 10 -> 13
+        real ArmamentHakiEvolved_CD = 14 // 08.12b: Evolved has its own CD (was shared 13)
         // 06.12: both items give buff B057 for 4 sec: debuff immunity + DebuffClear every tick.
         // The buff cannot be dispelled (re-applied on the next tick) and its time stands still
         // while the hero is paused (IsUnitPaused), so pauses extend it.
@@ -562,7 +570,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real SukunaFinger_Duration = 9
         integer SukunaFinger_Slow = 15
         // 12.11: healing the cursed hero would receive is dealt to it as damage by the activator.
-        real SukunaFinger_HealToDamage = 40 // %
+        real SukunaFinger_HealToDamage = 50 // % (08.12: 40 -> 50)
         integer SH_SUKUNA_SOURCE = StringHash("sukuna finger source")
         integer SH_SUKUNA_END = StringHash("sukuna finger end")
 
@@ -581,6 +589,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer Tekkai_BuffAbi_ID = 'A136'
         integer Tekkai_Buff_ID = 'B05A'
         real Tekkai_HpRegen = 30 // ItemEnter / ItemLeave
+        real Tekkai_AutoDamage = 200 // 10.12: basic-attack damage taken (summed) that triggers Tekkai by itself
+        integer SH_TEKKAI_AUTO_SUM = StringHash("tekkai auto sum")
 
         integer Samehada_ID = 'I055'
         constant integer Samehada_Atk_ID = 'A137'
@@ -588,10 +598,12 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         constant integer SamehadaEvolved_AS_ID = 'A19Q'
         integer Samehada_DebuffAbi_ID = 'A17G' // 3 sec
         integer Samehada_Debuff_ID = 'B07C'
+        integer SH_SAMEHADA_RANGED_SUPPRESSION = StringHash("Samehada ranged suppression")
         real Samehada_ManaReduction = 15
-        real Samehada_ManaRestore = 9 // % of own max MP per attack
-        real Samehada_ManaDrain = 9 // % of the target's max MP per attack
-        constant real SamehadaEvolved_ManaDrain = 10
+        real Samehada_ManaRestore = 6 // % of own max MP per attack (09.12: 9 -> 8; 10.12: 8 -> 6)
+        real Samehada_ManaDrain = 6 // % of the target's max MP per attack (09.12: 9 -> 8; 10.12: 8 -> 6)
+        constant real SamehadaEvolved_ManaRestore = 8 // 10.12: evolved steals 8%
+        constant real SamehadaEvolved_ManaDrain = 8 // 09.12: 10 -> 9; 10.12: 9 -> 8
 
         integer WillOfD_ID = 'I056'
         integer WillOfD_CD_ID = 'A138'
@@ -665,7 +677,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer PhilosopherEvolved_Abi_ID = 'A142'
         integer PhilosopherEvolved_BuffAbi_ID = 'A143'
         integer PhilosopherEvolved_Buff_ID = 'B060'
-        real PhilosopherEvolved_BonusLifesteal = 18 // % on top of the base 18% while active
+        real PhilosopherEvolved_BonusLifesteal = 20 // 08.12: 18 -> 20; % on top of the base 20% while active
         trigger ItemsAnime_NumpadKeys = null
         // Ice Coffin own hotkey: WUI_CoffinKey (custom, saved) or the digit of the slot it was picked up in.
         integer array ItemsAnime_CoffinDigit
@@ -717,47 +729,54 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         integer BloodPactRingEvolved_Abi_ID = 'A154'
         real BloodPactRingEvolved_Duration = 5
         real BloodPactRingEvolved_ManaFloor = 25
+        real BloodPactRingEvolved_ManaCut = 50 // 08.12: % of mana costs refunded while active
         // Own damage per cast <= 5x stat per target, including item follow-ups; external bonuses are separate.
         real Emberbreaker_Impact = 4
         real Emberbreaker_Burn = 3 // total over 4 sec
-        real Emberbreaker_Knock = 200 // pushed back over 0.25 sec
+        real Emberbreaker_Knock = 600 // 08.12: 200 -> 600; pushed back over 0.25 sec
+        real Emberbreaker_MarkTime = 7 // 08.12: retaliation debuff 3 -> 7 sec
         real Emberbreaker_Retaliate = 1.5
         real LeviathanGrasp_Impact = 4.5 // 26.11: 3.25 -> 4.5
         real LeviathanGrasp_Squeeze = 2.5 // 26.11: 1.75 -> 2.5; when the 0.5 sec drag ends
-        real LeviathanGrasp_Pull = 450
-        real LeviathanGrasp_Heal = 60 // 26.11: 40 -> 60; % of damage actually dealt; no cap
+        real LeviathanGrasp_Pull = 800 // 08.12: 450 -> 800, right up to the caster
+        real LeviathanGrasp_Heal = 100 // 08.12: 60 -> 100; % of damage actually dealt; no cap
         real LeviathanAnchor_Damage = 6.75 // 3 waves
-        real LeviathanAnchor_Aoe = 500
+        real LeviathanAnchor_Aoe = 650 // 08.12: 500 -> 650 (AOE items +150)
         real LeviathanAnchor_PullSpeed = 300 // per sec towards the centre, 1.5 sec
         real ThunderVerdict_Damage = 6.5 // 26.11: 4.5 -> 6.5; 3 strikes
         real ThunderVerdict_Leash = 300 // 26.11: 500 -> 300 (easier to trigger)
         real ThunderVerdict_Bonus = 4
         real ThunderBastion_Damage = 6.5 // 26.11: 5 -> 6.5; 4 pulses
-        real ThunderBastion_Aoe = 475
+        real ThunderBastion_Aoe = 625 // 08.12: 475 -> 625 (AOE items +150)
+        real ThunderBastion_BuffTime = 20 // 08.12: counter buff 5 -> 20 sec
         real ThunderBastion_Counter = 1.5 // 26.11: 1 -> 1.5
         real CinderFang_Impact = 4.5 // 26.11: 4 -> 4.5
         real CinderFang_Ricochet = 2.5
         real CinderFang_Bonus = 2.5
+        real CinderFang_BlockTime = 6 // 08.12: HP / mana regen block 3.5 -> 6 sec
+        real CinderFang_MarkTime = 8.5 // 08.12: first-damage bonus window 3.5 -> 8.5 sec (+5)
         real AshenCrossfire_Damage = 4.5
         real AshenCrossfire_Range = 1800
-        real AshenCrossfire_Aoe = 200
+        real AshenCrossfire_Aoe = 350 // 08.12: 200 -> 350 (AOE items +150)
         real AshenCrossfire_Return = 3.5
         real AshenCrossfire_SpeedMult = 1.3 * 1.15
         real AshenCrossfire_ReactionCDR = 5 // 15.11: sec off the item cooldown once per cast on any elemental reaction
         constant string MirrorTide_ProjectileModel = "war3mapImported\\wos_file00012198.mdx"
-        real MirrorTide_ProjectileScale = 0.66
+        real MirrorTide_ProjectileScale = 0.94 // 08.12b: 0.66 x 500/350 (wave AOE +150)
         constant string AshenCrossfire_ProjectileModel = "war3mapImported\\wos_file00000526_orange.mdl"
-        real AshenCrossfire_ProjectileScale = 2.0
+        real AshenCrossfire_ProjectileScale = 3.5 // 08.12b: 2.0 x 350/200 (AOE +150)
         real AshenCrossfire_ProjectileHeight = 220
         real AshenCrossfire_TrailHeight = 160
         constant string ConstellationCoil_ProjectileModel = "war3mapImported\\wos_tx28.mdx"
         real ConstellationCoil_ProjectileScale = 1.0
         real MirrorTide_Damage = 6 // 26.11: 4 -> 6
-        real MirrorTide_Aoe = 600
-        real MirrorTide_WaveAoe = 350
+        real MirrorTide_Aoe = 750 // 08.12: 600 -> 750 (AOE items +150)
+        real MirrorTide_WaveAoe = 500 // 08.12: 350 -> 500 (AOE items +150)
         real MirrorTide_Range = 1600
         real MirrorTide_Push = 250 // over 0.3 sec, along the wave
-        real MirrorTide_Reflect = 2
+        real MirrorTide_Reflect = 0.9 // 08.12: ricochet every second x AGI (was 2 on damage)
+        real MirrorTide_MarkTime = 5 // 08.12: mark 4 -> 5 sec, one ricochet per second
+        real MirrorTide_Stun = 0.4
         real VoltThread_Damage = 4
         real VoltThread_Bonus = 3
         real VoltThread_LineDamage = 1.25 // x AGI per second
@@ -767,10 +786,11 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real PhoenixSeal_Impact = 4.75 // 26.11: 3.25 -> 4.75
         real PhoenixSeal_Burn = 1.25 // over 2 sec
         real PhoenixSeal_Bonus = 2.5
+        real PhoenixSeal_Silence = 2 // 08.12: casting under the mark also silences for 2 sec
         real CrimsonScripture_Prepare = 0.6
         real CrimsonScripture_Damage = 4
         real CrimsonScripture_Ground = 4 // six pulses over 1.2 sec
-        real CrimsonScripture_Aoe = 450
+        real CrimsonScripture_Aoe = 600 // 08.12: 450 -> 600 (AOE items +150)
         real CrimsonScripture_Burning = 0.25
         real SirenTear_Damage = 6.5 // 26.11: 5 -> 6.5
         real SirenTear_IntCap = 3
@@ -779,15 +799,16 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         real ConstellationCoil_Damage = 4.5 // one hit per enemy along the projectile
         real ConstellationCoil_Range = 1800
         real ConstellationCoil_Width = 250
-        real ConstellationCoil_Speed = 1400
-        integer ConstellationCoil_Slow = 35
+        real ConstellationCoil_Speed = 1960 // 08.12: +40% (1400)
+        integer ConstellationCoil_Slow = 45 // 08.12: 35 -> 45 (~+35%, SlowUnit step 5)
         integer ConstellationCoil_SlowDuration = 2
-        real ConstellationCoil_Aoe = 450
-        real ConstellationCoil_Spin = 260 // sideways speed of the spiral
-        real ConstellationCoil_PullSpeed = 120
+        real ConstellationCoil_Aoe = 600 // 08.12: 450 -> 600 (AOE items +150)
+        real ConstellationCoil_FinalScale = 2.9 // 08.12: final pulse radius = Width x 2.9 (was x 2.5)
+        real ConstellationCoil_Spin = 350 // 08.12: 260 -> 350 (+35%); sideways speed of the spiral
+        real ConstellationCoil_PullSpeed = 162 // 08.12: 120 -> 162 (+35%)
         real ConstellationCoil_Break = 650
         real ConstellationCoil_Bonus = 0.9
-        real BloodPactRing_Cost = 400
+        real BloodPactRing_Cost = 250 // 08.12: 400 HP -> 250 HP for 400 mana
         real BloodPactRing_Mana = 400
         group ItemsElements_Group = CreateGroup()
         // Universal Bleach zanpakuto for the element debuffs (read by AAADest ErzaPassive and Systems1).
@@ -2032,6 +2053,50 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
 
     endstruct
 
+    // 08.12b: Raijin's Wrath reveal - an empty dummy uses a standard Dust of Appearance ('dust', AItb)
+    // at the impact point (AOE = Raijin_Wrath_Aoe, reveal 10 sec); the dummy expires after 0.25 sec.
+    // 10.12: the dummy casts the Dust ability itself ('AItb' added as a unit
+    // ability, no item). Fallback only if the engine refuses every order below:
+    // the old item use, and the item is removed (it used to drop on the ground).
+    function RaijinWrath_Reveal takes unit c, real x, real y, real aoe returns nothing
+        local unit d = CreateUnit(GetOwningPlayer(c), 'h0C9', x, y, 0)
+        local item it = null
+        local ability a
+        local boolean cast = false
+        call UnitAddAbility(d, 'AItb')
+        set a = BlzGetUnitAbility(d, 'AItb')
+        if a != null then
+            call BlzSetAbilityRealLevelField(a, ABILITY_RLF_AREA_OF_EFFECT, 0, aoe)
+            call BlzSetAbilityRealLevelField(a, ABILITY_RLF_DURATION_NORMAL, 0, Raijin_Wrath_RevealTime)
+            call BlzSetAbilityRealLevelField(a, ABILITY_RLF_DURATION_HERO, 0, Raijin_Wrath_RevealTime)
+            call BlzSetAbilityRealLevelField(a, ABILITY_RLF_COOLDOWN, 0, 0.0)
+            set cast = IssueImmediateOrder(d, "detectaoe") or IssueImmediateOrder(d, "ambush") or IssueImmediateOrderById(d, 852131)
+        endif
+        if not cast then
+            call UnitRemoveAbility(d, 'AItb')
+            call UnitAddAbility(d, 'AInv')
+            set it = UnitAddItemById(d, 'dust')
+        endif
+        if it != null then
+            set a = BlzGetItemAbility(it, 'AItb')
+            if a != null then
+                call BlzSetAbilityRealLevelField(a, ABILITY_RLF_AREA_OF_EFFECT, 0, aoe)
+                call BlzSetAbilityRealLevelField(a, ABILITY_RLF_DURATION_NORMAL, 0, Raijin_Wrath_RevealTime)
+                call BlzSetAbilityRealLevelField(a, ABILITY_RLF_DURATION_HERO, 0, Raijin_Wrath_RevealTime)
+            endif
+            call UnitUseItem(d, it)
+            // 10.12: 'dust' keeps a charge; the dying dummy dropped it on the ground.
+            if GetItemTypeId(it) != 0 then
+                call RemoveItem(it)
+            endif
+        endif
+        // 1 s: the instant cast must finish before the dummy dies (no item left to drop).
+        call UnitApplyTimedLife(d, 'BTLF', 1.0)
+        set d = null
+        set it = null
+        set a = null
+    endfunction
+
     private struct ItemsSpells_RaijinWrath
         private static integer array m_Item5
         private static integer MUI_Item5 = -1
@@ -2057,7 +2122,8 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                 set this = m_Item5[i]
                 if  r <= rmax then
                     set r = r + 0.05
-                    else  
+                    else
+                    call RaijinWrath_Reveal(c, x, y, aoe) // 08.12b: dust reveal 10 sec
                     call GroupEnumUnitsInRange( g , x , y , aoe , NoDecor_Cond)
                     loop
                         set u = FirstOfGroup(g)
@@ -2067,6 +2133,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                             call dmgmag(c, u, dmg)
                             call DamageSource('I015')
                             call ErzaPassive(c, u, 3)
+                            call SlowUnit(c, u, Raijin_Wrath_Slow, 1) // 08.12: 50% for 1 sec
                         endif
                         call GroupRemoveUnit( g , u )
                     endloop
@@ -2120,7 +2187,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
             set k3 = 1
             endif
 
-           call DestroyEffect(EffectSpawn("war3mapImported\\wos_lightningStomp.mdl",x,y,GetRandomReal(0,359),1.15,1.35,1))
+           call DestroyEffect(EffectSpawn("war3mapImported\\wos_lightningStomp.mdl",x,y,GetRandomReal(0,359),1.15,1.35 * aoe / 450.0,1)) // 08.12b: fx scaled to AOE (was for 450)
             if MUI_Item5 == 0 then
                 call ItemsTick05_On(0)
             endif
@@ -2174,10 +2241,10 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                     call BambiettaG2_Start(c,x,y)
 		    set k3 = 0
                     endif
-                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_t8_by_wood_effect_order_dange_daoguang_baozha_2_2_clear.mdl", x, y, GetRandomReal(0, 359), 1, 1.33, 1))
-                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_ZarakiWCrack1.mdl", x, y, GetRandomReal(0, 359), 1, 1.25, 1))
-                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_ZarakiWCrack2.mdl", x, y, GetRandomReal(0, 359), 1, 1.25, 1))
-                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdl", x, y, GetRandomReal(0, 359), 1, 2.85, 1))
+                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_t8_by_wood_effect_order_dange_daoguang_baozha_2_2_clear.mdl", x, y, GetRandomReal(0, 359), 1, 1.33 * aoe / 600.0, 1)) // 08.12b: fx scaled to AOE (was for 600)
+                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_ZarakiWCrack1.mdl", x, y, GetRandomReal(0, 359), 1, 1.25 * aoe / 600.0, 1))
+                    call DestroyEffect(EffectSpawn("war3mapImported\\wos_ZarakiWCrack2.mdl", x, y, GetRandomReal(0, 359), 1, 1.25 * aoe / 600.0, 1))
+                            call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdl", x, y, GetRandomReal(0, 359), 1, 2.85 * aoe / 600.0, 1))
                     call DecorRemove(c,x,y,aoe,50)
                     call DestroyGroup(g)
                     call DestroyEffect(e)
@@ -2248,10 +2315,13 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
         effect e2
         real a
         real rmax
+        group g // 08.12: enemies passed on the way (+Shark_Trail_PathBonus each)
+        integer hits
 
         static method Loop_SharkTrail takes nothing returns nothing
             local integer this
             local integer i = 0
+            local unit v
             loop
                 exitwhen i > MUI_Item6
                 set this = m_Item6[i]
@@ -2261,14 +2331,30 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                     call BlzSetSpecialEffectYaw(e,a)
                     call MoveEff(e, move, a)
                     call DecorRemove(c, GetEffX(e), GetEffY(e), 150.0, ItemActive_DecorDamage)
+                    // 08.12: every enemy the shark passes adds +10% to the final hit.
+                    call GroupEnumUnitsInRange(ItemsElements_Group, GetEffX(e), GetEffY(e), Shark_Trail_PathRadius, NoDecor_Cond)
+                    loop
+                        set v = FirstOfGroup(ItemsElements_Group)
+                        exitwhen v == null
+                        call GroupRemoveUnit(ItemsElements_Group, v)
+                        if v != td and not IsUnitInGroup(v, g) and SpellBool(v) and IsUnitEnemy(v, GetOwningPlayer(c)) then
+                            call GroupAddUnit(g, v)
+                            set hits = hits + 1
+                            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_BrightBlueSlash.mdl", v, "chest"))
+                        endif
+                    endloop
                      if k3 == 1 then 
                     call MoveEff(e2, move, a)
                     endif
 
                 else
                     call DestroyEffect(e)
+                    // 08.12: +10% per enemy passed; the hit carries the hero's attack on-hit effects.
+                    set dmg = dmg * (1.0 + Shark_Trail_PathBonus * hits)
+                    call DestroyGroup(g)
+                    set g = null
                     call DamageSource('I016')
-                    call dmgphys(c, td, dmg)
+                    call dmgphys(c, td, dmg + GearAttackOnHit(c, td, GetAttack(c) * Shark_Trail_OnHitAtk))
                     if k3 == 1 then 
                     call DestroyEffect(e2)
                     set x = GetUnitX(td)
@@ -2298,6 +2384,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                 endif
                 set i = i + 1
             endloop
+            set v = null
         endmethod
 
         public static method SharkTrail_Start takes unit NewC, unit NewTd returns nothing
@@ -2311,7 +2398,9 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
             set move = Shark_Trail_Speed  / 33
             set dmg = Shark_Trail_DamageBase *GetHeroAgi(c,true)
             set dmg = SacredGearBooster(c,dmg)
-            
+            set g = CreateGroup()
+            set hits = 0
+
             set r = 0
             set r2 = 0
             set r3 = 0
@@ -2872,7 +2961,7 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                     endif
 
                     call ColorEffDummy3(e,0,255,255,255,0.66)                    
-                        call DestroyEffect(EffectSpawn("war3mapimported\\wos_yc_bluemorphcircle3.mdl", x1, y1, GetRandomReal(0, 359), 1, 1.5, 1))
+                        call DestroyEffect(EffectSpawn("war3mapimported\\wos_yc_bluemorphcircle3.mdl", x1, y1, GetRandomReal(0, 359), 1, 1.5 * aoe / 400.0, 1)) // 08.12b: fx scaled to AOE (was for 400)
                     call DestroyGroup(g)
                     call DestroyGroup(g2)
                     call DestroyEffect(e3)
@@ -2996,6 +3085,15 @@ library ItemsSpells initializer ItemsAnime_Init uses GearSystems
                     call DestroyEffect(e2)
                     call DestroyEffect(e3)
                     call DestroyEffect(e4)
+                    // 08.12: purge every positive buff; +1x INT if there was at least one.
+                    if IsUnitEnemy(td, GetOwningPlayer(c)) then
+                        if UnitCountBuffsEx(td, true, false, true, true, false, false, false) > 0 then
+                            set dmg = dmg + RedFlower_PurgeBonus * GetHeroInt(c, true)
+                        endif
+                        call BuffClear(td)
+                        call UnitRemoveBuffsEx(td, true, false, true, true, false, false, false)
+                        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Orc\\Purge\\PurgeBuffTarget.mdl", td, "origin"))
+                    endif
                     call DamageSource('I01U')
                     call dmgmag(c, td, dmg)
                     set x = GetUnitX(td)
@@ -5065,6 +5163,40 @@ endfunction
     endfunction
 
     // Applied damage (DmgSys, before phase 3 listeners).
+    // 10.12: Rokushiki Tekkai also triggers by itself: while the item is ready,
+    // enemy basic-attack damage taken is summed; at Tekkai_AutoDamage it hardens
+    // (same 4 s buff as the active) and goes on its cooldown. The manual active
+    // stays. The hit that reaches the sum is taken (blocking starts after it).
+    function Tekkai_AutoGuard takes unit c, unit td, real amount returns nothing
+        local integer h
+        local real sum
+        local real cd
+        if c == null or td == null or amount <= 0.0 or GetUnitAbilityLevel(td, Tekkai_Buff_ID) > 0 then
+            return
+        endif
+        if HasCachedItem(td, Tekkai_ID) <= 0 or IsUnitIllusion(td) or not IsUnitEnemy(td, GetOwningPlayer(c)) or GetWidgetLife(td) <= 0.405 then
+            return
+        endif
+        set h = GetHandleId(td)
+        if GetUnitAbilityLevel(td, Tekkai_Abi_ID) <= 0 or BlzGetUnitAbilityCooldownRemaining(td, Tekkai_Abi_ID) > 0.0 then
+            // On cooldown (manual or auto use): the next count starts from zero.
+            call SaveReal(hs, h, SH_TEKKAI_AUTO_SUM, 0.0)
+            return
+        endif
+        set sum = LoadReal(hs, h, SH_TEKKAI_AUTO_SUM) + amount
+        if sum < Tekkai_AutoDamage then
+            call SaveReal(hs, h, SH_TEKKAI_AUTO_SUM, sum)
+            return
+        endif
+        call SaveReal(hs, h, SH_TEKKAI_AUTO_SUM, 0.0)
+        set cd = BlzGetUnitAbilityCooldown(td, Tekkai_Abi_ID, 0)
+        if cd <= 0.0 then
+            set cd = 20.0
+        endif
+        call BlzStartUnitAbilityCooldown(td, Tekkai_Abi_ID, cd)
+        call BuffUnit01(td, td, Tekkai_BuffAbi_ID, "innerfire", 1)
+    endfunction
+
     function ItemsAnime_FinalDamage takes unit c, unit td, real dmg, integer typedmg, boolean isAttack returns real
         local ItemsAnimeEffect fx
         local integer h
@@ -5143,6 +5275,7 @@ endfunction
         local boolean damageProc
         local boolean evolved
         local real manaDrain = Samehada_ManaDrain
+        local real factor
         local integer casterId
         local real now
         if c == null or td == null or not IsUnitEnemy(td, GetOwningPlayer(c)) or GetUnitAbilityLevel(td, Tekkai_Buff_ID) > 0 then
@@ -5160,17 +5293,22 @@ endfunction
             return
         endif
         call SaveReal(hs, casterId, SH_SAMEHADA_PROC_END, now + SAMEHADA_PROC_COOLDOWN)
+        set factor = ItemOnHitFactor(c)
         if manaProc then
-            call SetMpCurrentQuiet(c, GetUnitState(c, UNIT_STATE_MAX_MANA) * Samehada_ManaRestore / 100.0)
             if evolved then
                 set manaDrain = SamehadaEvolved_ManaDrain
+                call SetMpCurrentQuiet(c, GetUnitState(c, UNIT_STATE_MAX_MANA) * SamehadaEvolved_ManaRestore * factor / 100.0)
+            else
+                call SetMpCurrentQuiet(c, GetUnitState(c, UNIT_STATE_MAX_MANA) * Samehada_ManaRestore * factor / 100.0)
             endif
-            call SetMpCurrent(td, -GetUnitState(td, UNIT_STATE_MAX_MANA) * manaDrain / 100.0)
-            call BuffUnit01(c, td, Samehada_DebuffAbi_ID, "slow", 1)
+            call SetMpCurrent(td, -GetUnitState(td, UNIT_STATE_MAX_MANA) * manaDrain * factor / 100.0)
+            if BuffUnit01(c, td, Samehada_DebuffAbi_ID, "slow", 1) > 0.0 then
+                call SaveBoolean(hs, GetHandleId(td), SH_SAMEHADA_RANGED_SUPPRESSION, factor < 1.0)
+            endif
         endif
         if damageProc then
-            call DamageSource(SamehadaEvolved_ID)
-            call NextDmg(c, td, GetUnitState(td, UNIT_STATE_MAX_LIFE) * SamehadaEvolved_MaxHpDamage, 1, 0.0)
+            call DamageSource('I089') // SamehadaEvolved_ID; literal so Damage Stats gets the item icon
+            call NextDmg(c, td, GetUnitState(td, UNIT_STATE_MAX_LIFE) * SamehadaEvolved_MaxHpDamage * factor, 1, 0.0)
         endif
     endfunction
 
@@ -5444,6 +5582,7 @@ endfunction
 
         integer buffId
         real buffWait
+        real rebuff // 08.12: mark buffs last at most 6 sec (12 levels x 0.5); longer marks re-apply every 5 sec
         integer dispelProofKey
         real hpOffset
         real mpOffset
@@ -5562,6 +5701,7 @@ endfunction
             set .ln = null
             set .buffId = 0
             set .buffWait = 0.12
+            set .rebuff = 5.0
             set .dispelProofKey = 0
             set .hpOffset = 0.0
             set .mpOffset = 0.0
@@ -5605,19 +5745,30 @@ endfunction
             set .c = c
             set .buffId = ElemMarkObject(kind, false)
             set .buffWait = 0.12
+            set .rebuff = 5.0
             if .buffId != 0 then
                 if kind == BASTION then
-                    call BuffUnit01(c, u, ElemMarkObject(kind, true), "innerfire", R2I(duration*2.0+1.0))
+                    call BuffUnit01(c, u, ElemMarkObject(kind, true), "innerfire", IMinBJ(12, R2I(duration*2.0+1.0)))
                 elseif kind == CINDER then
-                    if BuffUnit01(c, u, ElemMarkObject(kind, true), "curse", R2I(duration*2.0+1.0)) > 0.0 then
+                    if BuffUnit01(c, u, ElemMarkObject(kind, true), "curse", IMinBJ(12, R2I(duration*2.0+1.0))) > 0.0 then
                         set .dispelProofKey = SH_CINDER_END
-                        call SaveReal(hs, GetHandleId(u), SH_CINDER_END, TimerGetElapsed(HealRegenClock) + duration)
+                        // 08.12: regen block only for CinderFang_BlockTime; the mark itself lasts longer.
+                        call SaveReal(hs, GetHandleId(u), SH_CINDER_END, TimerGetElapsed(HealRegenClock) + RMinBJ(duration, CinderFang_BlockTime))
                     endif
                 else
-                    call BuffUnit01(c, u, ElemMarkObject(kind, true), "curse", R2I(duration*2.0+1.0))
+                    call BuffUnit01(c, u, ElemMarkObject(kind, true), "curse", IMinBJ(12, R2I(duration*2.0+1.0)))
                 endif
             endif
             return this
+        endmethod
+
+        // 08.12: re-apply the mark buff (6 sec cap of the dummy levels) while the mark lasts.
+        method ReBuff takes nothing returns nothing
+            if .kind == BASTION then
+                call BuffUnit01(.c, .u, ElemMarkObject(.kind, true), "innerfire", IMinBJ(12, R2I(.left*2.0+1.0)))
+            else
+                call BuffUnit01(.c, .u, ElemMarkObject(.kind, true), "curse", IMinBJ(12, R2I(.left*2.0+1.0)))
+            endif
         endmethod
 
         // Smooth push / pull of u over `time`.
@@ -5781,14 +5932,38 @@ endfunction
             set v = null
         endmethod
 
+        // 08.12: 5 sec mark; every second a ricochet flies from the marked enemy to a random ally of it
+        // (MirrorTide_Reflect x AGI + MirrorTide_Stun). Driven by update(), not by damage any more.
         static method MirrorMark takes unit c, unit u returns nothing
-            local thistype m = Mark(MIRROR, MirrorTide_ID, c, u, 4.0, "")
+            local thistype m = Mark(MIRROR, MirrorTide_ID, c, u, MirrorTide_MarkTime, "")
             if m.g == null then
                 set m.g = CreateGroup()
             endif
-            set m.charges = 4
-            set m.step = 0.0
+            set m.charges = R2I(MirrorTide_MarkTime + 0.5)
+            set m.next = 1.0
             set m.dmg2 = MirrorTide_Reflect*ElemAgi(c)
+        endmethod
+
+        method MirrorRicochet takes nothing returns nothing
+            local unit v
+            local unit near = null
+            local real n = 0.0
+            call GroupEnumUnitsInRange(.g, GetUnitX(.u), GetUnitY(.u), 800.0, NoDecor_Cond)
+            loop
+                set v = FirstOfGroup(.g)
+                exitwhen v == null
+                call GroupRemoveUnit(.g, v)
+                if v != .u and ElemValid(.c, v) then
+                    set n = n + 1.0
+                    if GetRandomInt(1, R2I(n)) == 1 then
+                        set near = v
+                    endif
+                endif
+            endloop
+            if near != null then
+                call thistype.Missile(MirrorTide_ID, .c, GetUnitX(.u), GetUnitY(.u), near, 1600, "Abilities\\Weapons\\WaterElementalMissile\\WaterElementalMissile.mdl", .dmg2)
+            endif
+            set near = null
         endmethod
 
         method ThreadPulse takes nothing returns nothing
@@ -5828,7 +6003,7 @@ endfunction
                 call ElemHit(.c, .u, .src, .dmg, false, 1)
                 call thistype.Push(.c, .u, Atan2(GetUnitY(.u) - GetUnitY(.c), GetUnitX(.u) - GetUnitX(.c)), Emberbreaker_Knock, 0.25)
                 call thistype.Burn(.src, .c, .u, Emberbreaker_Burn * ElemStr(.c), 8, 0.5, true)
-                set m = thistype.Mark(EMBER, .src, .c, .u, 3.0, "Abilities\\Spells\\Other\\Incinerate\\IncinerateBuff.mdl")
+                set m = thistype.Mark(EMBER, .src, .c, .u, Emberbreaker_MarkTime, "Abilities\\Spells\\Other\\Incinerate\\IncinerateBuff.mdl")
                 set m.dmg2 = Emberbreaker_Retaliate * ElemStr(.c)
             elseif .src == LeviathanGrasp_ID then
                 call ElemFx("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", GetUnitX(.u), GetUnitY(.u), 2.4)
@@ -5846,7 +6021,7 @@ endfunction
             elseif .src == CinderFang_ID then
                 call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Fire2.mdl", .u, "chest"))
                 call ElemHit(.c, .u, .src, .dmg, false, 1)
-                set m = thistype.Mark(CINDER, .src, .c, .u, 3.5, "Environment\\SmallBuildingFire\\SmallBuildingFire2.mdl")
+                set m = thistype.Mark(CINDER, .src, .c, .u, CinderFang_MarkTime, "Environment\\SmallBuildingFire\\SmallBuildingFire2.mdl")
                 set m.dmg2 = CinderFang_Bonus * ElemAgi(.c)
                 set m.charges = 1
                 // Up to three ricochets, with no repeat target in this flight.
@@ -5876,6 +6051,9 @@ endfunction
             elseif .src == MirrorTide_ID then
                 call ElemFx("Abilities\\Spells\\Other\\CrushingWave\\CrushingWaveDamage.mdl", GetUnitX(.u), GetUnitY(.u), 2.0)
                 call ElemHit(.c, .u, .src, .dmg, false, 0)
+                if SpellBool(.u) then
+                    call StunUnit(.c, .u, MirrorTide_Stun) // 08.12
+                endif
             elseif .src == VoltThread_ID then
                 call DestroyEffect(AddSpecialEffectTarget("Abilities\\Weapons\\Bolt\\BoltImpact.mdl", .u, "chest"))
                 call ElemHit(.c, .u, .src, .dmg, true, 3)
@@ -5917,6 +6095,7 @@ endfunction
             local real d
             local real a
             local real take
+            local real fxr // 08.12b: fx scale for the new AOE
             local thistype m
             local unit v
             local unit a1
@@ -5937,6 +6116,13 @@ endfunction
                 if .dispelProofKey != 0 and not ElemAlive(.u) then
                     return true
                 endif
+                set .rebuff = .rebuff-DT
+                if .rebuff <= 0.0 and .left > 0.5 and GetUnitAbilityLevel(.u, .buffId) > 0 then
+                    set .rebuff = 5.0
+                    if .kind != CINDER or .dispelProofKey != 0 then
+                        call .ReBuff()
+                    endif
+                endif
                 if GetUnitAbilityLevel(.u, .buffId) == 0 and .buffWait <= 0.0 and .left > 0.0 then
                     if .dispelProofKey == 0 then
                         return true
@@ -5953,7 +6139,14 @@ endfunction
                 if .kind == CINDER then
                     set .next = .next-DT
                 endif
-                if .kind == CINDER and .next <= 0.0 and .HasMark() then
+                // 08.12: the regen block ends after CinderFang_BlockTime; give the regen back.
+                if .kind == CINDER and not CinderFang_IsActive(.u) and (.hpOffset != 0.0 or .mpOffset != 0.0) and GetUnitTypeId(.u) != 0 then
+                    call BlzSetUnitRealField(.u, UNIT_RF_HIT_POINTS_REGENERATION_RATE, BlzGetUnitRealField(.u, UNIT_RF_HIT_POINTS_REGENERATION_RATE)+.hpOffset)
+                    call BlzSetUnitRealField(.u, UNIT_RF_MANA_REGENERATION, BlzGetUnitRealField(.u, UNIT_RF_MANA_REGENERATION)+.mpOffset)
+                    set .hpOffset = 0.0
+                    set .mpOffset = 0.0
+                endif
+                if .kind == CINDER and .next <= 0.0 and .HasMark() and CinderFang_IsActive(.u) then
                     set .next = 0.25
                     // Cancel native attribute/item regen by an additive offset; restore exactly on cleanup.
                     set d = RMaxBJ(0.0, GetHpRegenBase(.u))
@@ -6080,10 +6273,11 @@ endfunction
                     if .step + 0.000001 >= .next then
                         set .charges = .charges + 1
                         set .next = .next + 0.6
-                        call ElemFx("war3mapImported\\wos_obr08 (214).mdx", px, py, 1.5)
-                        call ElemFx("war3mapImported\\wos_yc_bluemorphcircle3.mdl", px, py, 1.4)
+                        set fxr = LeviathanAnchor_Aoe / 500.0 // 08.12b: fx scaled to AOE
+                        call ElemFx("war3mapImported\\wos_obr08 (214).mdx", px, py, 1.5 * fxr)
+                        call ElemFx("war3mapImported\\wos_yc_bluemorphcircle3.mdl", px, py, 1.4 * fxr)
                         call .Pulse(LeviathanAnchor_Aoe, .dmg, false, 2, 40)
-                        call ElemFx("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", px, py, 1.5)
+                        call ElemFx("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", px, py, 1.5 * fxr)
                         if .charges == 3 then
                             call ColorEffDummy3(.e, 0, 255, 255, 255, 0.5)
                             set .e = null
@@ -6112,8 +6306,13 @@ endfunction
                     endif
                     set .charges = .charges + 1
                     set a = GetRandomReal(0, 2 * bj_PI)
-                    call ElemFx("war3mapimported\\wos_longskill_point_10.mdl", .x + 160 * Cos(a), .y + 160 * Sin(a), 1.0)
-                    call ElemFx("war3mapimported\\wos_longskill_point_10.mdl", .x - 160 * Cos(a), .y - 160 * Sin(a), 1.0)
+                    if .kind == STORM then
+                        set fxr = ThunderBastion_Aoe / 475.0
+                    else
+                        set fxr = ConstellationCoil_Aoe / 450.0
+                    endif
+                    call ElemFx("war3mapimported\\wos_longskill_point_10.mdl", .x + 160 * fxr * Cos(a), .y + 160 * fxr * Sin(a), fxr)
+                    call ElemFx("war3mapimported\\wos_longskill_point_10.mdl", .x - 160 * fxr * Cos(a), .y - 160 * fxr * Sin(a), fxr)
                     if .kind == STORM then
                         call .Pulse(ThunderBastion_Aoe, .dmg, true, IntegerTertiaryOp(.charges == 1, 3, 0), 0)
                     else
@@ -6134,11 +6333,12 @@ endfunction
                     if .charges > 0 then
                         set m = Find(BASTION, .c, null)
                         if m == 0 then
-                            set m = Mark(BASTION, ThunderBastion_ID, .c, .c, 5.0, "")
+                            set m = Mark(BASTION, ThunderBastion_ID, .c, .c, ThunderBastion_BuffTime, "")
                             set m.e = AddSpecialEffectTarget("Abilities\\Spells\\Orc\\LightningShield\\LightningShieldTarget.mdl", .c, "origin")
                         endif
-                        set m.left = 5.0
-                        call BuffUnit01(.c, .c, ElemMarkObject(BASTION, true), "innerfire", 11)
+                        set m.left = ThunderBastion_BuffTime // 08.12: 5 -> 20 sec
+                        set m.rebuff = 5.0
+                        call BuffUnit01(.c, .c, ElemMarkObject(BASTION, true), "innerfire", 12)
                         set m.charges = IMinBJ(3, m.charges + .charges)
                         set m.dmg2 = ThunderBastion_Counter * ElemStr(.c)
                     endif
@@ -6192,8 +6392,8 @@ endfunction
                     if .step + 0.000001 >= CrimsonScripture_Prepare then
                         set .phase = 1
                         set .next = 0.2
-                        set .e2 = EffectSpawn("Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl", .x, .y, 0, 1, 1.6, 0)
-                        call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_yc_firebeam2.mdx", .x, .y, 0, 1.12, 0.7, 0), 0.535714, 255, 255, 255, 0.892857)
+                        set .e2 = EffectSpawn("Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeEmbers.mdl", .x, .y, 0, 1, 1.6 * CrimsonScripture_Aoe / 450.0, 0) // 08.12b: fx scaled to AOE
+                        call ColorEffDummy3(EffectSpawn("war3mapImported\\wos_yc_firebeam2.mdx", .x, .y, 0, 1.12, 0.7 * CrimsonScripture_Aoe / 450.0, 0), 0.535714, 255, 255, 255, 0.892857)
                         // One eruption; six ground pulses follow on the same instance.
                         call GroupEnumUnitsInRange(ItemsElements_Group, .x, .y, CrimsonScripture_Aoe, NoDecor_Cond)
                         loop
@@ -6330,7 +6530,7 @@ endfunction
                 else
                     set .step = .step + DT
                     set d = RMinBJ(1.0, .step / 2.0)
-                    set a = 1.0 + 1.5 * d
+                    set a = 1.0 + (ConstellationCoil_FinalScale - 1.0) * d // 08.12: x2.5 -> x2.9
                     if showVision then
                         call VisionTimed(GetOwningPlayer(.c), .x, .y, RMaxBJ(750.0, ConstellationCoil_Width * a * 1.5), 0.3)
                     endif
@@ -6388,6 +6588,13 @@ endfunction
                     call ElemHit(.c, .u, ThunderVerdict_ID, .dmg2, true, 0)
                     call SlowUnit(.c, .u, 25, 1)
                     return true
+                endif
+            elseif .kind == MIRROR then
+                set .next = .next - DT
+                if .next <= 0.0001 and .charges > 0 then
+                    set .next = .next + 1.0
+                    set .charges = .charges - 1
+                    call .MirrorRicochet()
                 endif
             elseif .kind == VOLT then
                 if not ElemAlive(.c) then
@@ -6683,7 +6890,7 @@ endfunction
             call MoveLocation(AnchorGround, x, y)
             set fx.dmg2 = GetLocationZ(AnchorGround)
             set fx.e = AddSpecialEffect("war3mapImported\\wos_EF_AZ_Leviathan_G2.mdx", x, y)
-            call BlzSetSpecialEffectScale(fx.e, 0.9)
+            call BlzSetSpecialEffectScale(fx.e, 0.9 * LeviathanAnchor_Aoe / 500.0) // 08.12b: fx scaled to AOE
             call BlzSetSpecialEffectPosition(fx.e, x, y, fx.dmg2 + 2050.0)
             call BlzSetSpecialEffectPitch(fx.e, -bj_PI)
             set fx.next = 0.6
@@ -6701,12 +6908,12 @@ endfunction
             set fx.next = 0.2
             set fx.g = CreateGroup()
             set fx.e = AddSpecialEffect("Abilities\\Spells\\Human\\ManaFlare\\ManaFlareTarget.mdl", x, y)
-            call BlzSetSpecialEffectScale(fx.e, 1.25)
+            call BlzSetSpecialEffectScale(fx.e, 1.25 * ThunderBastion_Aoe / 475.0) // 08.12b: fx scaled to AOE
         elseif id == CrimsonScripture_Abi_ID then
             set fx = ItemsElementsFx.Add(ItemsElementsFx.RUNE, CrimsonScripture_ID, c, null, 1.8)
             set fx.dmg = SacredGearBooster(c, CrimsonScripture_Damage * ElemInt(c))
             set fx.dmg2 = CrimsonScripture_Ground * ElemInt(c) / 6.0
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdl", x, y, GetRandomReal(0, 359), 0.5 * 0.44 / 0.6, 1.995, 1))
+            call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdl", x, y, GetRandomReal(0, 359), 0.5 * 0.44 / 0.6, 1.995 * CrimsonScripture_Aoe / 450.0, 1)) // 08.12b: fx scaled to AOE
         elseif id == ConstellationCoil_Abi_ID then
             set a = Atan2(y - GetUnitY(c), x - GetUnitX(c))
             set fx = ItemsElementsFx.Add(ItemsElementsFx.COILSHOT, ConstellationCoil_ID, c, null, 2.0)
@@ -6788,8 +6995,8 @@ endfunction
             call ElemHit(td, c, ThunderBastion_ID, fx.dmg2, true, 0)
             call SlowUnit(td, c, 20, 1)
         endif
-        set fx = ItemsElementsFx.Find(ItemsElementsFx.MIRROR, null, td)
-        if dmg > 100.0 and fx != 0 and fx.HasMark() and fx.charges > 0 and now >= fx.step then
+        set fx = 0 // 08.12: Mirror Tide ricochets are timed now (ItemsElementsFx.update)
+        if fx != 0 then
             set best = 0.0
             call GroupEnumUnitsInRange(fx.g, GetUnitX(td), GetUnitY(td), 800.0, NoDecor_Cond)
             loop
@@ -6847,6 +7054,7 @@ endfunction
                 set fx.left = 0.0
                 call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl", u, "chest"))
                 call ElemHit(fx.c, u, PhoenixSeal_ID, fx.dmg2, true, 0)
+                call SilenceUnit(fx.c, u, PhoenixSeal_Silence) // 08.12
             endif
             set i = i + 1
         endloop

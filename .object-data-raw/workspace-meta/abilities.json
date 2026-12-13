@@ -297753,7 +297753,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 14
+            "modification_index": 13
           },
           "field_id": "amcs",
           "type": "int",
@@ -297766,7 +297766,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 24
+            "modification_index": 22
           },
           "field_id": "amcs",
           "type": "int",
@@ -297779,7 +297779,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 34
+            "modification_index": 31
           },
           "field_id": "amcs",
           "type": "int",
@@ -297792,7 +297792,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 44
+            "modification_index": 40
           },
           "field_id": "amcs",
           "type": "int",
@@ -297818,7 +297818,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 13
+            "modification_index": 12
           },
           "field_id": "acdn",
           "type": "unreal",
@@ -297831,7 +297831,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 23
+            "modification_index": 21
           },
           "field_id": "acdn",
           "type": "unreal",
@@ -297844,7 +297844,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 33
+            "modification_index": 30
           },
           "field_id": "acdn",
           "type": "unreal",
@@ -297857,7 +297857,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 43
+            "modification_index": 39
           },
           "field_id": "acdn",
           "type": "unreal",
@@ -297870,7 +297870,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 5
+            "modification_index": 49
           },
           "field_id": "aran",
           "type": "unreal",
@@ -297883,7 +297883,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 15
+            "modification_index": 50
           },
           "field_id": "aran",
           "type": "unreal",
@@ -297896,7 +297896,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 25
+            "modification_index": 51
           },
           "field_id": "aran",
           "type": "unreal",
@@ -297909,7 +297909,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 35
+            "modification_index": 52
           },
           "field_id": "aran",
           "type": "unreal",
@@ -297922,7 +297922,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 45
+            "modification_index": 53
           },
           "field_id": "aran",
           "type": "unreal",
@@ -297935,7 +297935,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 12
+            "modification_index": 11
           },
           "field_id": "atar",
           "type": "string",
@@ -297948,7 +297948,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 22
+            "modification_index": 20
           },
           "field_id": "atar",
           "type": "string",
@@ -297961,7 +297961,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 32
+            "modification_index": 29
           },
           "field_id": "atar",
           "type": "string",
@@ -297974,7 +297974,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 42
+            "modification_index": 38
           },
           "field_id": "atar",
           "type": "string",
@@ -297987,7 +297987,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 52
+            "modification_index": 47
           },
           "field_id": "atar",
           "type": "string",
@@ -298013,7 +298013,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 53
+            "modification_index": 48
           },
           "field_id": "arlv",
           "type": "int",
@@ -298416,7 +298416,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 11
+            "modification_index": 10
           },
           "field_id": "Ncl6",
           "type": "string",
@@ -298429,7 +298429,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 21
+            "modification_index": 19
           },
           "field_id": "Ncl6",
           "type": "string",
@@ -298442,7 +298442,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 31
+            "modification_index": 28
           },
           "field_id": "Ncl6",
           "type": "string",
@@ -298455,7 +298455,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 41
+            "modification_index": 37
           },
           "field_id": "Ncl6",
           "type": "string",
@@ -298468,7 +298468,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 51
+            "modification_index": 46
           },
           "field_id": "Ncl6",
           "type": "string",
@@ -298481,7 +298481,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 6
+            "modification_index": 5
           },
           "field_id": "Ncl1",
           "type": "unreal",
@@ -298494,7 +298494,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 16
+            "modification_index": 14
           },
           "field_id": "Ncl1",
           "type": "unreal",
@@ -298507,7 +298507,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 26
+            "modification_index": 23
           },
           "field_id": "Ncl1",
           "type": "unreal",
@@ -298520,7 +298520,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 36
+            "modification_index": 32
           },
           "field_id": "Ncl1",
           "type": "unreal",
@@ -298533,7 +298533,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 46
+            "modification_index": 41
           },
           "field_id": "Ncl1",
           "type": "unreal",
@@ -298546,7 +298546,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 8
+            "modification_index": 7
           },
           "field_id": "Ncl3",
           "type": "int",
@@ -298559,7 +298559,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 18
+            "modification_index": 16
           },
           "field_id": "Ncl3",
           "type": "int",
@@ -298572,7 +298572,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 28
+            "modification_index": 25
           },
           "field_id": "Ncl3",
           "type": "int",
@@ -298585,7 +298585,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 38
+            "modification_index": 34
           },
           "field_id": "Ncl3",
           "type": "int",
@@ -298598,7 +298598,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 48
+            "modification_index": 43
           },
           "field_id": "Ncl3",
           "type": "int",
@@ -298624,7 +298624,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 7
+            "modification_index": 6
           },
           "field_id": "Ncl2",
           "type": "int",
@@ -298637,7 +298637,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 17
+            "modification_index": 15
           },
           "field_id": "Ncl2",
           "type": "int",
@@ -298650,7 +298650,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 27
+            "modification_index": 24
           },
           "field_id": "Ncl2",
           "type": "int",
@@ -298663,7 +298663,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 37
+            "modification_index": 33
           },
           "field_id": "Ncl2",
           "type": "int",
@@ -298676,7 +298676,7 @@
             "file": "war3map.w3a",
             "group": "custom_objects",
             "object_index": 874,
-            "modification_index": 47
+            "modification_index": 42
           },
           "field_id": "Ncl2",
           "type": "int",
@@ -300069,6 +300069,19 @@
         "modification_index": 0
       },
       "fields": {
+        "mana_cost level 1": {
+          "source": {
+            "file": "war3map.w3a",
+            "group": "custom_objects",
+            "object_index": 877,
+            "modification_index": 14
+          },
+          "field_id": "amcs",
+          "type": "int",
+          "level": 1,
+          "variation": null,
+          "data_pointer": 0
+        },
         "cooldown level 1": {
           "source": {
             "file": "war3map.w3a",
@@ -304294,6 +304307,95 @@
             "modification_index": 11
           },
           "field_id": "arac",
+          "type": "string",
+          "level": 0,
+          "variation": null,
+          "data_pointer": 0
+        }
+      }
+    },
+    "A1D0": {
+      "base_id": "Ainf",
+      "name_source": {
+        "file": "war3mapSkin.w3a",
+        "group": "custom_objects",
+        "object_index": 895,
+        "modification_index": 1
+      },
+      "fields": {
+        "mana_cost level 1": {
+          "source": {
+            "file": "war3map.w3a",
+            "group": "custom_objects",
+            "object_index": 895,
+            "modification_index": 0
+          },
+          "field_id": "amcs",
+          "type": "int",
+          "level": 1,
+          "variation": null,
+          "data_pointer": 0
+        },
+        "cooldown level 1": {
+          "source": {
+            "file": "war3map.w3a",
+            "group": "custom_objects",
+            "object_index": 895,
+            "modification_index": 3
+          },
+          "field_id": "acdn",
+          "type": "unreal",
+          "level": 1,
+          "variation": null,
+          "data_pointer": 0
+        },
+        "cast_range level 1": {
+          "source": {
+            "file": "war3map.w3a",
+            "group": "custom_objects",
+            "object_index": 895,
+            "modification_index": 4
+          },
+          "field_id": "aran",
+          "type": "unreal",
+          "level": 1,
+          "variation": null,
+          "data_pointer": 0
+        },
+        "buffs level 1": {
+          "source": {
+            "file": "war3map.w3a",
+            "group": "custom_objects",
+            "object_index": 895,
+            "modification_index": 12
+          },
+          "field_id": "abuf",
+          "type": "string",
+          "level": 1,
+          "variation": null,
+          "data_pointer": 0
+        },
+        "allowed_targets level 1": {
+          "source": {
+            "file": "war3map.w3a",
+            "group": "custom_objects",
+            "object_index": 895,
+            "modification_index": 9
+          },
+          "field_id": "atar",
+          "type": "string",
+          "level": 1,
+          "variation": null,
+          "data_pointer": 0
+        },
+        "icon": {
+          "source": {
+            "file": "war3mapSkin.w3a",
+            "group": "custom_objects",
+            "object_index": 895,
+            "modification_index": 2
+          },
+          "field_id": "aart",
           "type": "string",
           "level": 0,
           "variation": null,

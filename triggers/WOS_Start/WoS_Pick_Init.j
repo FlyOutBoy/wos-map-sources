@@ -17,7 +17,7 @@ globals
     framehandle FRAME_BanLockNotice = null
 endglobals
 globals
-    constant string MAP_VERSION = "0.37a"
+    constant string MAP_VERSION = "0.37d"
 endglobals
 globals
     integer MaxHeroBans = 4          // Р РЋР С“Р В РЎвЂќР В РЎвЂўР В Р’В»Р РЋР Р‰Р В РЎвЂќР В РЎвЂў Р В РЎвЂ“Р В Р’ВµР РЋР вЂљР В РЎвЂўР В Р’ВµР В Р вЂ  Р В Р’В±Р В Р’В°Р В Р вЂ¦Р В РЎвЂР РЋРІР‚С™Р РЋР С“Р РЋР РЏ Р В Р’В·Р В Р’В° Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР РЋРЎвЂњ Р Р†Р вЂљРІР‚Сњ Р В РЎВР В Р’ВµР В Р вЂ¦Р РЋР РЏР В РІвЂћвЂ“ Р РЋРІР‚С™Р РЋРЎвЂњР РЋРІР‚С™
@@ -25,7 +25,7 @@ globals
     // BAN IMMUNITY: put the three protected hero rawcodes here.
     // Example: integer BanImmuneHero1 = 'H00A'
     // Leave a slot equal to 0 when it is not used.
-    integer BanImmuneHero1 = Ricardo_ID
+    integer BanImmuneHero1 = 0 // 08.12: was Ricardo_ID; Ricardo is protected only by C130 / Zesu (WOS_CanProtectHero)
     integer BanImmuneHero2 = 0
     integer BanImmuneHero3 = 0
     // =========================================================================
@@ -164,7 +164,7 @@ integer array TestPrimaryDeadTicks
     timer IntroStart1
     timer TojiZeroManaTimer = null
     integer TimeMove = 0
-    integer PrePickTime = 20 // shared Normal / Player Pick ban countdown
+    integer PrePickTime = 25 // 08.12b: was 20 (+5 sec to ban); shared Normal / Player Pick ban countdown
     boolean PickPhaseActive = false
     real BaseCam = 3800
     integer TimeRound = 120
@@ -1252,6 +1252,10 @@ globals
     boolean WOS_PriorityWindow = false     // last pre-pick second: buyers may confirm early
     integer array WOS_PriorityGranted      // pid -> hero granted by the new-hero buyer line in PrepareStart
     integer array WOS_ProtectHero          // pid -> hero protected from bans by Uriska/Zesu/ThunderGear (0 = none)
+    timer WOS_ProtectClock = null          // 08.12: game clock for the protect cooldown
+    real array WOS_ProtectLast             // pid -> clock time of the last protect / unprotect
+    boolean array WOS_ProtectUsed
+    real WOS_ProtectCooldown = 7.0
     framehandle WOS_ProtectButton = null
     framehandle WOS_ProtectButtonIcon = null
     framehandle array WOS_ProtectGlow      // grid slot -> gold shine (protected hero)
@@ -1335,7 +1339,8 @@ function WOS_IsProtectBuyer takes integer pid returns boolean
         return false
     endif
     set n = StringCase(FramePlayerFirstName[pid], false)
-    if n == "c130" or n == "demetriusbr" or n == "knox0x1" or n == "kn0x0x1" or n == "cruia" or n == "voteee" then
+    // 08.12: Ricardo-only buyers (DemetriusBR, Knox, Cruia, voteee) keep the early pick but no protection.
+    if n == "c130" then
         return true
     endif
     return n == "soul" or n == "mato" or n == "head" or n == "luxun" or n == "soldierpl" or n == "soldierspl" or n == "chungabunga" or n == "dspk" or n == "hansel" or n == "dizmus"
@@ -1347,6 +1352,15 @@ endfunction
 
 
 function WOS_CanProtectHero takes integer pid, integer heroId returns boolean
+    local string n
+    // 08.12: Ricardo - only C130 and Zesu may protect him (other Ricardo buyers: early pick only).
+    if heroId == Ricardo_ID then
+        if pid < 0 or pid >= 10 then
+            return false
+        endif
+        set n = StringCase(FramePlayerFirstName[pid], false)
+        return n == "c130" or n == "zesu" or n == "soul" // 08.12b: Soul = Zesu perks
+    endif
     if WOS_PriorityAnyHero(pid) then
         return heroId != 0 and heroId != 12
     endif
@@ -2532,7 +2546,23 @@ function WOS_ProtectHeroClick takes player p returns nothing
         call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060You can protect only a hero you own.|r")
         return
     endif
+    // 08.12: one protected hero per player - remove the current one before protecting another.
+    if WOS_ProtectHero[pid] != 0 and WOS_ProtectHero[pid] != id then
+        call DisplayTimedTextToPlayer(p, 0, 0, 3, "|cffff6060You already protect|r |cffffd36b" + GetObjectName(WOS_ProtectHero[pid]) + "|r|cffff6060. Remove that protection first.|r")
+        return
+    endif
+    // 08.12: protect / unprotect (and its chat message) at most once per 7 sec.
+    if WOS_ProtectClock == null then
+        set WOS_ProtectClock = CreateTimer()
+        call TimerStart(WOS_ProtectClock, 100000.0, false, null)
+    endif
+    if WOS_ProtectUsed[pid] and TimerGetElapsed(WOS_ProtectClock) - WOS_ProtectLast[pid] < WOS_ProtectCooldown then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060Protection can be changed again in " + I2S(R2I(WOS_ProtectCooldown - (TimerGetElapsed(WOS_ProtectClock) - WOS_ProtectLast[pid])) + 1) + " sec.|r")
+        return
+    endif
     if WOS_ProtectHero[pid] == id then
+        set WOS_ProtectUsed[pid] = true
+        set WOS_ProtectLast[pid] = TimerGetElapsed(WOS_ProtectClock)
         set WOS_ProtectHero[pid] = 0
         call MakeSoundLocal("Pick\\PickCount5", p)
         call DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 4, "|cffffd36b" + FramePlayerFirstName[pid] + "|r removed the protection from |cffffd36b" + GetObjectName(id) + "|r.")
@@ -2548,6 +2578,8 @@ function WOS_ProtectHeroClick takes player p returns nothing
         return
     endif
     set WOS_ProtectHero[pid] = id
+    set WOS_ProtectUsed[pid] = true
+    set WOS_ProtectLast[pid] = TimerGetElapsed(WOS_ProtectClock)
     loop
         exitwhen j >= 10
         if BanProposalHero[j] == id then
@@ -3480,6 +3512,10 @@ function OnClick takes nothing returns nothing
     local real BaseY
     local unit d = null
     local integer k = 0
+    // Press glow on the clicked pick control (local presentation, pooled frames).
+    if GetLocalPlayer() == p then
+        call WUI_FxPress(clicked)
+    endif
     // Observers may browse pages and hero information, but all gameplay actions
     // in the picker are read-only for player slots 11-15.
     if IsObserverSlot(pid) and (clicked == FRAME_Repick[pid] or clicked == FRAME_Swap[pid] or clicked == FRAME_Pick[2] or clicked == FRAME_Pick[3] or clicked == FRAME_Pick[4]) then
@@ -6206,6 +6242,14 @@ endif
                 call TrainStart()
             else
                 set r_train = r_train + 1
+                // 09.12e: train warning (last 10 s) under the Train kills tab; the spawn above fires at r_train = limit + 1.
+                if TestMode == false then
+                    if TimeMove < Time_Sukuna then
+                        call WOS_TrainWarnTick(61 - R2I(r_train))
+                    else
+                        call WOS_TrainWarnTick(31 - R2I(r_train))
+                    endif
+                endif
             endif
             set i = 0
             set k1 = 0
@@ -6360,6 +6404,10 @@ endloop
                     call SaveSystem_ScheduleDeferredWrites()
                 endif
                 call DecorRestore()
+                // Пораундовый лог (источники урона + сборка) — до сброса бакета Round.
+                static if LIBRARY_RoundLog then
+                    call RoundLog_Capture(CurrentRound, Team1Round, Team2Round, Team1Round >= MaxRounds or Team2Round >= MaxRounds)
+                endif
                 static if LIBRARY_DamageStats then
                     static if DAMAGE_STATS_ENABLED then
                         call DamageStatsNextRound()
@@ -6371,6 +6419,9 @@ endloop
                 endif
                 static if LIBRARY_RicardoSpells then
                     call Ricardo_RoundEnd() // метки Vendetta живут до конца раунда
+                endif
+                static if LIBRARY_AlterSaberSpells then
+                    call AlterSaber_RoundEnd() // 08.12b: stored F -> T bonus resets every round
                 endif
                 static if LIBRARY_HeroUnitPanelStats then
                     call UNITSTAT_CamFollowRoundEnd()

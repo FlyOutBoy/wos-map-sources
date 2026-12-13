@@ -13,6 +13,7 @@ Covers files that are generated once and kept in the project:
   assets/WinterDecor/{land_wos,war3mapImported}/**  04.12 winter trees/plants + textures taken from _retail_
   assets/Snowball/**                 snowball item models, burst, icons (tools/build_snowball_assets.py)
   assets/ricardo_aim/war3mapImported/**  Ricardo T2 aim (tools/build_ricardo_aim.py)
+  assets/Cosmetics/war3mapImported/**  hat, previews, achievement bars, train warning (tools/build_cosmetics_assets.py)
   assets/optimized/{war3mapImported,land_wos}/**  particle-reduced copies of map models (2026-10-24);
       kept here because a World Editor re-save rewrites war3mapImported with older copies
 Idempotent: identical files are skipped, registered imports are not duplicated.
@@ -57,6 +58,8 @@ SOURCES = [
     (ROOT / 'assets/Snowball', 'war3mapImported'),
     (ROOT / 'assets/Snowball', 'ReplaceableTextures'),
     (ROOT / 'assets/ricardo_aim', 'war3mapImported'),
+    # 09.12e: New Year Hat, STYLES previews, achievement bars, train warning (tools/build_cosmetics_assets.py).
+    (ROOT / 'assets/Cosmetics', 'war3mapImported'),
 ]
 
 

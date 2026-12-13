@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3a",
-  "source_sha256": "04d2a5ad8f35297af33479ac725116579993538869440e8cbe7da8bcd23f24db",
+  "source_sha256": "8ad2eafa45c7d2b09f7118ca06a1276374b12e461112dee51ee3ecbd363bf6ce",
   "kind": "abilities",
   "record_mode": "level",
   "format_version": 3,
@@ -63850,9 +63850,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -63869,9 +63869,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -63888,9 +63888,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -63907,9 +63907,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -63926,9 +63926,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -144643,9 +144643,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -144662,9 +144662,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -144681,9 +144681,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -144700,9 +144700,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -144719,9 +144719,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -160190,9 +160190,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -160209,9 +160209,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -160228,9 +160228,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -160247,9 +160247,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -160266,9 +160266,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -162788,9 +162788,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -162807,9 +162807,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 2200.0,
-            "_original_value": 2200.0,
-            "_raw_hex": "00800945"
+            "value": 1925.0,
+            "_original_value": 1925.0,
+            "_raw_hex": "00A0F044"
           },
           "sanity_check": {
             "text": "",
@@ -162826,9 +162826,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 2400.0,
-            "_original_value": 2400.0,
-            "_raw_hex": "00001645"
+            "value": 2100.0,
+            "_original_value": 2100.0,
+            "_raw_hex": "00400345"
           },
           "sanity_check": {
             "text": "",
@@ -162845,9 +162845,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 2600.0,
-            "_original_value": 2600.0,
-            "_raw_hex": "00802245"
+            "value": 2275.0,
+            "_original_value": 2275.0,
+            "_raw_hex": "00300E45"
           },
           "sanity_check": {
             "text": "",
@@ -163348,9 +163348,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 2800.0,
-            "_original_value": 2800.0,
-            "_raw_hex": "00002F45"
+            "value": 2450.0,
+            "_original_value": 2450.0,
+            "_raw_hex": "00201945"
           },
           "sanity_check": {
             "text": "",
@@ -164816,9 +164816,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1500.0,
-            "_original_value": 1500.0,
-            "_raw_hex": "0080BB44"
+            "value": 1325.0,
+            "_original_value": 1325.0,
+            "_raw_hex": "00A0A544"
           },
           "sanity_check": {
             "text": "",
@@ -166636,9 +166636,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1750.0,
-            "_original_value": 1750.0,
-            "_raw_hex": "00C0DA44"
+            "value": 1550.0,
+            "_original_value": 1550.0,
+            "_raw_hex": "00C0C144"
           },
           "sanity_check": {
             "text": "",
@@ -166655,9 +166655,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1750.0,
-            "_original_value": 1750.0,
-            "_raw_hex": "00C0DA44"
+            "value": 1550.0,
+            "_original_value": 1550.0,
+            "_raw_hex": "00C0C144"
           },
           "sanity_check": {
             "text": "",
@@ -166674,9 +166674,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1750.0,
-            "_original_value": 1750.0,
-            "_raw_hex": "00C0DA44"
+            "value": 1550.0,
+            "_original_value": 1550.0,
+            "_raw_hex": "00C0C144"
           },
           "sanity_check": {
             "text": "",
@@ -166693,9 +166693,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1750.0,
-            "_original_value": 1750.0,
-            "_raw_hex": "00C0DA44"
+            "value": 1550.0,
+            "_original_value": 1550.0,
+            "_raw_hex": "00C0C144"
           },
           "sanity_check": {
             "text": "",
@@ -166712,9 +166712,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1750.0,
-            "_original_value": 1750.0,
-            "_raw_hex": "00C0DA44"
+            "value": 1550.0,
+            "_original_value": 1550.0,
+            "_raw_hex": "00C0C144"
           },
           "sanity_check": {
             "text": "",
@@ -166729,40 +166729,6 @@
           "field_name": "Mana cost / Затраты маны",
           "type": "int",
           "level": 2,
-          "data_pointer": 0,
-          "data": {
-            "value": 100
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
-            "text": "amcs",
-            "hex": "616D6373"
-          },
-          "field_name": "Mana cost / Затраты маны",
-          "type": "int",
-          "level": 3,
-          "data_pointer": 0,
-          "data": {
-            "value": 110
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
-            "text": "amcs",
-            "hex": "616D6373"
-          },
-          "field_name": "Mana cost / Затраты маны",
-          "type": "int",
-          "level": 4,
           "data_pointer": 0,
           "data": {
             "value": 120
@@ -166779,10 +166745,44 @@
           },
           "field_name": "Mana cost / Затраты маны",
           "type": "int",
-          "level": 5,
+          "level": 3,
           "data_pointer": 0,
           "data": {
             "value": 130
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "amcs",
+            "hex": "616D6373"
+          },
+          "field_name": "Mana cost / Затраты маны",
+          "type": "int",
+          "level": 4,
+          "data_pointer": 0,
+          "data": {
+            "value": 140
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "amcs",
+            "hex": "616D6373"
+          },
+          "field_name": "Mana cost / Затраты маны",
+          "type": "int",
+          "level": 5,
+          "data_pointer": 0,
+          "data": {
+            "value": 150
           },
           "sanity_check": {
             "text": "",
@@ -166797,6 +166797,44 @@
           "field_name": "Cooldown / Перезарядка",
           "type": "unreal",
           "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "acdn",
+            "hex": "6163646E"
+          },
+          "field_name": "Cooldown / Перезарядка",
+          "type": "unreal",
+          "level": 2,
+          "data_pointer": 0,
+          "data": {
+            "value": 18.0,
+            "_original_value": 18.0,
+            "_raw_hex": "00009041"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "acdn",
+            "hex": "6163646E"
+          },
+          "field_name": "Cooldown / Перезарядка",
+          "type": "unreal",
+          "level": 3,
           "data_pointer": 0,
           "data": {
             "value": 16.0,
@@ -166815,50 +166853,12 @@
           },
           "field_name": "Cooldown / Перезарядка",
           "type": "unreal",
-          "level": 2,
-          "data_pointer": 0,
-          "data": {
-            "value": 14.5,
-            "_original_value": 14.5,
-            "_raw_hex": "00006841"
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
-            "text": "acdn",
-            "hex": "6163646E"
-          },
-          "field_name": "Cooldown / Перезарядка",
-          "type": "unreal",
-          "level": 3,
-          "data_pointer": 0,
-          "data": {
-            "value": 13.0,
-            "_original_value": 13.0,
-            "_raw_hex": "00005041"
-          },
-          "sanity_check": {
-            "text": "",
-            "hex": "00000000"
-          }
-        },
-        {
-          "field": {
-            "text": "acdn",
-            "hex": "6163646E"
-          },
-          "field_name": "Cooldown / Перезарядка",
-          "type": "unreal",
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 11.5,
-            "_original_value": 11.5,
-            "_raw_hex": "00003841"
+            "value": 14.0,
+            "_original_value": 14.0,
+            "_raw_hex": "00006041"
           },
           "sanity_check": {
             "text": "",
@@ -166875,9 +166875,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 10.0,
-            "_original_value": 10.0,
-            "_raw_hex": "00002041"
+            "value": 12.0,
+            "_original_value": 12.0,
+            "_raw_hex": "00004041"
           },
           "sanity_check": {
             "text": "",
@@ -166931,7 +166931,7 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 90
+            "value": 110
           },
           "sanity_check": {
             "text": "",
@@ -167646,9 +167646,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1750.0,
-            "_original_value": 1750.0,
-            "_raw_hex": "00C0DA44"
+            "value": 1550.0,
+            "_original_value": 1550.0,
+            "_raw_hex": "00C0C144"
           },
           "sanity_check": {
             "text": "",
@@ -167809,9 +167809,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 10.0,
-            "_original_value": 10.0,
-            "_raw_hex": "00002041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -169611,9 +169611,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -169774,9 +169774,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 10.0,
-            "_original_value": 10.0,
-            "_raw_hex": "00002041"
+            "value": 12.0,
+            "_original_value": 12.0,
+            "_raw_hex": "00004041"
           },
           "sanity_check": {
             "text": "",
@@ -171698,9 +171698,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -176454,9 +176454,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 450.0,
-            "_original_value": 450.0,
-            "_raw_hex": "0000E143"
+            "value": 600.0,
+            "_original_value": 600.0,
+            "_raw_hex": "00001644"
           },
           "sanity_check": {
             "text": "",
@@ -177199,9 +177199,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -186764,9 +186764,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1350.0,
-            "_original_value": 1350.0,
-            "_raw_hex": "00C0A844"
+            "value": 1275.0,
+            "_original_value": 1275.0,
+            "_raw_hex": "00609F44"
           },
           "sanity_check": {
             "text": "",
@@ -227537,9 +227537,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 2075.0,
+            "_original_value": 2075.0,
+            "_raw_hex": "00B00145"
           },
           "sanity_check": {
             "text": "",
@@ -227556,9 +227556,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 2150.0,
+            "_original_value": 2150.0,
+            "_raw_hex": "00600645"
           },
           "sanity_check": {
             "text": "",
@@ -227575,9 +227575,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 2225.0,
+            "_original_value": 2225.0,
+            "_raw_hex": "00100B45"
           },
           "sanity_check": {
             "text": "",
@@ -227594,9 +227594,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 2300.0,
+            "_original_value": 2300.0,
+            "_raw_hex": "00C00F45"
           },
           "sanity_check": {
             "text": "",
@@ -247740,9 +247740,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -247889,9 +247889,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 375.0,
-            "_original_value": 375.0,
-            "_raw_hex": "0080BB43"
+            "value": 525.0,
+            "_original_value": 525.0,
+            "_raw_hex": "00400344"
           },
           "sanity_check": {
             "text": "",
@@ -248651,9 +248651,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -303807,9 +303807,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -303826,9 +303826,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1700.0,
-            "_original_value": 1700.0,
-            "_raw_hex": "0080D444"
+            "value": 1500.0,
+            "_original_value": 1500.0,
+            "_raw_hex": "0080BB44"
           },
           "sanity_check": {
             "text": "",
@@ -303845,9 +303845,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "",
@@ -303864,9 +303864,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1900.0,
-            "_original_value": 1900.0,
-            "_raw_hex": "0080ED44"
+            "value": 1675.0,
+            "_original_value": 1675.0,
+            "_raw_hex": "0060D144"
           },
           "sanity_check": {
             "text": "",
@@ -303883,9 +303883,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -305676,9 +305676,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1700.0,
-            "_original_value": 1700.0,
-            "_raw_hex": "0080D444"
+            "value": 1500.0,
+            "_original_value": 1500.0,
+            "_raw_hex": "0080BB44"
           },
           "sanity_check": {
             "text": "",
@@ -306631,9 +306631,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1875.0,
-            "_original_value": 1875.0,
-            "_raw_hex": "0060EA44"
+            "value": 1650.0,
+            "_original_value": 1650.0,
+            "_raw_hex": "0040CE44"
           },
           "sanity_check": {
             "text": "",
@@ -309057,9 +309057,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -310937,9 +310937,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 9.0,
+            "_original_value": 9.0,
+            "_raw_hex": "00001041"
           },
           "sanity_check": {
             "text": "",
@@ -326440,9 +326440,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 650.0,
-            "_original_value": 650.0,
-            "_raw_hex": "00802244"
+            "value": 900.0,
+            "_original_value": 900.0,
+            "_raw_hex": "00006144"
           },
           "sanity_check": {
             "text": "",
@@ -335940,9 +335940,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1200.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "value": 1050.0,
+            "_original_value": 1050.0,
+            "_raw_hex": "00408344"
           },
           "sanity_check": {
             "text": "",
@@ -335959,9 +335959,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1300.0,
-            "_original_value": 1300.0,
-            "_raw_hex": "0080A244"
+            "value": 1150.0,
+            "_original_value": 1150.0,
+            "_raw_hex": "00C08F44"
           },
           "sanity_check": {
             "text": "",
@@ -335978,9 +335978,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1400.0,
-            "_original_value": 1400.0,
-            "_raw_hex": "0000AF44"
+            "value": 1225.0,
+            "_original_value": 1225.0,
+            "_raw_hex": "00209944"
           },
           "sanity_check": {
             "text": "",
@@ -335997,9 +335997,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1500.0,
-            "_original_value": 1500.0,
-            "_raw_hex": "0080BB44"
+            "value": 1325.0,
+            "_original_value": 1325.0,
+            "_raw_hex": "00A0A544"
           },
           "sanity_check": {
             "text": "",
@@ -336016,9 +336016,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -341338,9 +341338,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -341501,9 +341501,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -342303,9 +342303,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -367743,9 +367743,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -376483,9 +376483,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -376632,9 +376632,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 600.0,
-            "_original_value": 600.0,
-            "_raw_hex": "00001644"
+            "value": 750.0,
+            "_original_value": 750.0,
+            "_raw_hex": "00803B44"
           },
           "sanity_check": {
             "text": "",
@@ -385062,9 +385062,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1450.0,
-            "_original_value": 1450.0,
-            "_raw_hex": "0040B544"
+            "value": 1275.0,
+            "_original_value": 1275.0,
+            "_raw_hex": "00609F44"
           },
           "sanity_check": {
             "text": "",
@@ -392826,9 +392826,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1200.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "value": 1050.0,
+            "_original_value": 1050.0,
+            "_raw_hex": "00408344"
           },
           "sanity_check": {
             "text": "",
@@ -392845,9 +392845,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1290.0,
-            "_original_value": 1290.0,
-            "_raw_hex": "0040A144"
+            "value": 1125.0,
+            "_original_value": 1125.0,
+            "_raw_hex": "00A08C44"
           },
           "sanity_check": {
             "text": "",
@@ -392864,9 +392864,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1380.0,
-            "_original_value": 1380.0,
-            "_raw_hex": "0080AC44"
+            "value": 1225.0,
+            "_original_value": 1225.0,
+            "_raw_hex": "00209944"
           },
           "sanity_check": {
             "text": "",
@@ -392883,9 +392883,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1470.0,
-            "_original_value": 1470.0,
-            "_raw_hex": "00C0B744"
+            "value": 1300.0,
+            "_original_value": 1300.0,
+            "_raw_hex": "0080A244"
           },
           "sanity_check": {
             "text": "",
@@ -392902,9 +392902,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1560.0,
-            "_original_value": 1560.0,
-            "_raw_hex": "0000C344"
+            "value": 1375.0,
+            "_original_value": 1375.0,
+            "_raw_hex": "00E0AB44"
           },
           "sanity_check": {
             "text": "",
@@ -393948,9 +393948,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1700.0,
-            "_original_value": 1700.0,
-            "_raw_hex": "0080D444"
+            "value": 1500.0,
+            "_original_value": 1500.0,
+            "_raw_hex": "0080BB44"
           },
           "sanity_check": {
             "text": "",
@@ -393967,9 +393967,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1290.0,
-            "_original_value": 1290.0,
-            "_raw_hex": "0040A144"
+            "value": 1125.0,
+            "_original_value": 1125.0,
+            "_raw_hex": "00A08C44"
           },
           "sanity_check": {
             "text": "",
@@ -393986,9 +393986,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1380.0,
-            "_original_value": 1380.0,
-            "_raw_hex": "0080AC44"
+            "value": 1225.0,
+            "_original_value": 1225.0,
+            "_raw_hex": "00209944"
           },
           "sanity_check": {
             "text": "",
@@ -394005,9 +394005,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1470.0,
-            "_original_value": 1470.0,
-            "_raw_hex": "00C0B744"
+            "value": 1300.0,
+            "_original_value": 1300.0,
+            "_raw_hex": "0080A244"
           },
           "sanity_check": {
             "text": "",
@@ -394024,9 +394024,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1560.0,
-            "_original_value": 1560.0,
-            "_raw_hex": "0000C344"
+            "value": 1375.0,
+            "_original_value": 1375.0,
+            "_raw_hex": "00E0AB44"
           },
           "sanity_check": {
             "text": "",
@@ -396980,9 +396980,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1500.0,
-            "_original_value": 1500.0,
-            "_raw_hex": "0080BB44"
+            "value": 1325.0,
+            "_original_value": 1325.0,
+            "_raw_hex": "00A0A544"
           },
           "sanity_check": {
             "text": "",
@@ -410875,9 +410875,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -410894,9 +410894,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1700.0,
-            "_original_value": 1700.0,
-            "_raw_hex": "0080D444"
+            "value": 1500.0,
+            "_original_value": 1500.0,
+            "_raw_hex": "0080BB44"
           },
           "sanity_check": {
             "text": "",
@@ -410913,9 +410913,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "",
@@ -410932,9 +410932,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1900.0,
-            "_original_value": 1900.0,
-            "_raw_hex": "0080ED44"
+            "value": 1675.0,
+            "_original_value": 1675.0,
+            "_raw_hex": "0060D144"
           },
           "sanity_check": {
             "text": "",
@@ -410951,9 +410951,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 2000.0,
-            "_original_value": 2000.0,
-            "_raw_hex": "0000FA44"
+            "value": 1750.0,
+            "_original_value": 1750.0,
+            "_raw_hex": "00C0DA44"
           },
           "sanity_check": {
             "text": "",
@@ -412725,9 +412725,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1400.0,
-            "_original_value": 1400.0,
-            "_raw_hex": "0000AF44"
+            "value": 1225.0,
+            "_original_value": 1225.0,
+            "_raw_hex": "00209944"
           },
           "sanity_check": {
             "text": "",
@@ -412888,9 +412888,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 11.0,
+            "_original_value": 11.0,
+            "_raw_hex": "00003041"
           },
           "sanity_check": {
             "text": "",
@@ -414707,9 +414707,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -419174,9 +419174,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2200.0,
-            "_original_value": 2200.0,
-            "_raw_hex": "00800945"
+            "value": 1925.0,
+            "_original_value": 1925.0,
+            "_raw_hex": "00A0F044"
           },
           "sanity_check": {
             "text": "A0GT",
@@ -420611,9 +420611,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "",
@@ -436641,9 +436641,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -436660,9 +436660,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -436679,9 +436679,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -436698,9 +436698,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -436717,9 +436717,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -460827,9 +460827,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 30.0,
-            "_original_value": 30.0,
-            "_raw_hex": "0000F041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "",
@@ -465829,9 +465829,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1625.0,
-            "_original_value": 1625.0,
-            "_raw_hex": "0020CB44"
+            "value": 1425.0,
+            "_original_value": 1425.0,
+            "_raw_hex": "0020B244"
           },
           "sanity_check": {
             "text": "",
@@ -465848,9 +465848,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1675.0,
-            "_original_value": 1675.0,
-            "_raw_hex": "0060D144"
+            "value": 1475.0,
+            "_original_value": 1475.0,
+            "_raw_hex": "0060B844"
           },
           "sanity_check": {
             "text": "",
@@ -465867,9 +465867,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1725.0,
-            "_original_value": 1725.0,
-            "_raw_hex": "00A0D744"
+            "value": 1525.0,
+            "_original_value": 1525.0,
+            "_raw_hex": "00A0BE44"
           },
           "sanity_check": {
             "text": "",
@@ -465886,9 +465886,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1775.0,
-            "_original_value": 1775.0,
-            "_raw_hex": "00E0DD44"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "",
@@ -465905,9 +465905,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1825.0,
-            "_original_value": 1825.0,
-            "_raw_hex": "0020E444"
+            "value": 1625.0,
+            "_original_value": 1625.0,
+            "_raw_hex": "0020CB44"
           },
           "sanity_check": {
             "text": "",
@@ -466971,9 +466971,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -466990,9 +466990,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -467009,9 +467009,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -467028,9 +467028,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -467047,9 +467047,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1600.0,
-            "_original_value": 1600.0,
-            "_raw_hex": "0000C844"
+            "value": 1400.0,
+            "_original_value": 1400.0,
+            "_raw_hex": "0000AF44"
           },
           "sanity_check": {
             "text": "",
@@ -475794,9 +475794,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 13.0,
+            "_original_value": 13.0,
+            "_raw_hex": "00005041"
           },
           "sanity_check": {
             "text": "",
@@ -476632,9 +476632,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 15.0,
-            "_original_value": 15.0,
-            "_raw_hex": "00007041"
+            "value": 14.0,
+            "_original_value": 14.0,
+            "_raw_hex": "00006041"
           },
           "sanity_check": {
             "text": "",
@@ -477771,9 +477771,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 35.0,
-            "_original_value": 35.0,
-            "_raw_hex": "00000C42"
+            "value": 40.0,
+            "_original_value": 40.0,
+            "_raw_hex": "00002042"
           },
           "sanity_check": {
             "text": "",
@@ -480069,7 +480069,7 @@
           "level": 1,
           "data_pointer": 1,
           "data": {
-            "value": 50
+            "value": 65
           },
           "sanity_check": {
             "text": "",
@@ -480086,7 +480086,7 @@
           "level": 2,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 65
           },
           "sanity_check": {
             "text": "",
@@ -480103,7 +480103,7 @@
           "level": 3,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 65
           },
           "sanity_check": {
             "text": "",
@@ -480120,7 +480120,7 @@
           "level": 4,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 65
           },
           "sanity_check": {
             "text": "",
@@ -480137,7 +480137,7 @@
           "level": 5,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 65
           },
           "sanity_check": {
             "text": "",
@@ -480145,7 +480145,7 @@
           }
         }
       ],
-      "display_name": "Samehada Attack +50"
+      "display_name": "Samehada Attack +65"
     },
     {
       "old_id": {
@@ -482893,7 +482893,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2.75
+            "value": 2.75,
+            "_original_value": 2.75,
+            "_raw_hex": "00003040"
           },
           "sanity_check": {
             "text": "",
@@ -482910,7 +482912,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2.75
+            "value": 2.75,
+            "_original_value": 2.75,
+            "_raw_hex": "00003040"
           },
           "sanity_check": {
             "text": "",
@@ -486269,9 +486273,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -487161,9 +487165,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 20.0,
-            "_original_value": 20.0,
-            "_raw_hex": "0000A041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "A146",
@@ -488202,9 +488206,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 500.0,
-            "_original_value": 500.0,
-            "_raw_hex": "0000FA43"
+            "value": 650.0,
+            "_original_value": 650.0,
+            "_raw_hex": "00802244"
           },
           "sanity_check": {
             "text": "",
@@ -489856,9 +489860,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -490005,9 +490009,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 475.0,
-            "_original_value": 475.0,
-            "_raw_hex": "0080ED43"
+            "value": 625.0,
+            "_original_value": 625.0,
+            "_raw_hex": "00401C44"
           },
           "sanity_check": {
             "text": "",
@@ -491659,9 +491663,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 16.0,
+            "_original_value": 16.0,
+            "_raw_hex": "00008041"
           },
           "sanity_check": {
             "text": "",
@@ -491808,9 +491812,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 400.0,
-            "_original_value": 400.0,
-            "_raw_hex": "0000C843"
+            "value": 550.0,
+            "_original_value": 550.0,
+            "_raw_hex": "00800944"
           },
           "sanity_check": {
             "text": "",
@@ -492570,9 +492574,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -492719,9 +492723,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 600.0,
-            "_original_value": 600.0,
-            "_raw_hex": "00001644"
+            "value": 750.0,
+            "_original_value": 750.0,
+            "_raw_hex": "00803B44"
           },
           "sanity_check": {
             "text": "",
@@ -493481,9 +493485,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 17.0,
+            "_original_value": 17.0,
+            "_raw_hex": "00008841"
           },
           "sanity_check": {
             "text": "",
@@ -494373,9 +494377,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 21.0,
-            "_original_value": 21.0,
-            "_raw_hex": "0000A841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "A14E",
@@ -495414,9 +495418,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 450.0,
-            "_original_value": 450.0,
-            "_raw_hex": "0000E143"
+            "value": 600.0,
+            "_original_value": 600.0,
+            "_raw_hex": "00001644"
           },
           "sanity_check": {
             "text": "",
@@ -496176,9 +496180,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 25.0,
-            "_original_value": 25.0,
-            "_raw_hex": "0000C841"
+            "value": 20.0,
+            "_original_value": 20.0,
+            "_raw_hex": "0000A041"
           },
           "sanity_check": {
             "text": "",
@@ -517997,7 +518001,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2.5
+            "value": 2.5,
+            "_original_value": 2.5,
+            "_raw_hex": "00002040"
           },
           "sanity_check": {
             "text": "",
@@ -518014,7 +518020,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 2.5
+            "value": 2.5,
+            "_original_value": 2.5,
+            "_raw_hex": "00002040"
           },
           "sanity_check": {
             "text": "",
@@ -520085,9 +520093,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1350.0,
-            "_original_value": 1350.0,
-            "_raw_hex": "00C0A844"
+            "value": 1275.0,
+            "_original_value": 1275.0,
+            "_raw_hex": "00609F44"
           },
           "sanity_check": {
             "text": "",
@@ -526309,7 +526317,7 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 575.0,
+            "value": 525.0,
             "_original_value": 525.0,
             "_raw_hex": "00400344"
           },
@@ -526328,7 +526336,7 @@
           "level": 1,
           "data_pointer": 1,
           "data": {
-            "value": 0.0,
+            "value": 1.5,
             "_original_value": 0.0,
             "_raw_hex": "00000000"
           },
@@ -527983,8 +527991,8 @@
           "data_pointer": 0,
           "data": {
             "value": 1450.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "_original_value": 1450.0,
+            "_raw_hex": "0040B544"
           },
           "sanity_check": {
             "text": "A126",
@@ -528150,8 +528158,8 @@
           "data_pointer": 0,
           "data": {
             "value": 1450.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "_original_value": 1450.0,
+            "_raw_hex": "0040B544"
           },
           "sanity_check": {
             "text": "A126",
@@ -528317,8 +528325,8 @@
           "data_pointer": 0,
           "data": {
             "value": 1450.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "_original_value": 1450.0,
+            "_raw_hex": "0040B544"
           },
           "sanity_check": {
             "text": "A126",
@@ -528484,8 +528492,8 @@
           "data_pointer": 0,
           "data": {
             "value": 1450.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "_original_value": 1450.0,
+            "_raw_hex": "0040B544"
           },
           "sanity_check": {
             "text": "A126",
@@ -528651,8 +528659,8 @@
           "data_pointer": 0,
           "data": {
             "value": 1450.0,
-            "_original_value": 1200.0,
-            "_raw_hex": "00009644"
+            "_original_value": 1450.0,
+            "_raw_hex": "0040B544"
           },
           "sanity_check": {
             "text": "A126",
@@ -534304,7 +534312,7 @@
           "level": 1,
           "data_pointer": 1,
           "data": {
-            "value": 0.0,
+            "value": 1.5,
             "_original_value": 0.0,
             "_raw_hex": "00000000"
           },
@@ -535923,9 +535931,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1350.0,
-            "_original_value": 1350.0,
-            "_raw_hex": "00C0A844"
+            "value": 1200.0,
+            "_original_value": 1200.0,
+            "_raw_hex": "00009644"
           },
           "sanity_check": {
             "text": "A18D",
@@ -536107,9 +536115,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1500.0,
-            "_original_value": 1500.0,
-            "_raw_hex": "0080BB44"
+            "value": 1325.0,
+            "_original_value": 1325.0,
+            "_raw_hex": "00A0A544"
           },
           "sanity_check": {
             "text": "A18D",
@@ -536291,9 +536299,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1650.0,
-            "_original_value": 1650.0,
-            "_raw_hex": "0040CE44"
+            "value": 1450.0,
+            "_original_value": 1450.0,
+            "_raw_hex": "0040B544"
           },
           "sanity_check": {
             "text": "A18D",
@@ -536475,9 +536483,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18D",
@@ -536659,9 +536667,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1950.0,
-            "_original_value": 1950.0,
-            "_raw_hex": "00C0F344"
+            "value": 1725.0,
+            "_original_value": 1725.0,
+            "_raw_hex": "00A0D744"
           },
           "sanity_check": {
             "text": "A18D",
@@ -536913,9 +536921,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18E",
@@ -537097,9 +537105,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18E",
@@ -537281,9 +537289,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18E",
@@ -537465,9 +537473,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18E",
@@ -537649,9 +537657,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18E",
@@ -537937,9 +537945,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18F",
@@ -538121,9 +538129,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18F",
@@ -538305,9 +538313,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18F",
@@ -538489,9 +538497,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18F",
@@ -538673,9 +538681,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 1800.0,
-            "_original_value": 1800.0,
-            "_raw_hex": "0000E144"
+            "value": 1575.0,
+            "_original_value": 1575.0,
+            "_raw_hex": "00E0C444"
           },
           "sanity_check": {
             "text": "A18F",
@@ -539200,9 +539208,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1500.0,
-            "_original_value": 1500.0,
-            "_raw_hex": "0080BB44"
+            "value": 1325.0,
+            "_original_value": 1325.0,
+            "_raw_hex": "00A0A544"
           },
           "sanity_check": {
             "text": "A18I",
@@ -541980,9 +541988,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 60.0,
-            "_original_value": 60.0,
-            "_raw_hex": "00007042"
+            "value": 50.0,
+            "_original_value": 50.0,
+            "_raw_hex": "00004842"
           },
           "sanity_check": {
             "text": "",
@@ -546299,9 +546307,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 5.0,
-            "_original_value": 5.0,
-            "_raw_hex": "0000A040"
+            "value": 6.0,
+            "_original_value": 6.0,
+            "_raw_hex": "0000C040"
           },
           "sanity_check": {
             "text": "",
@@ -547103,9 +547111,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 5.0,
-            "_original_value": 5.0,
-            "_raw_hex": "0000A040"
+            "value": 6.0,
+            "_original_value": 6.0,
+            "_raw_hex": "0000C040"
           },
           "sanity_check": {
             "text": "",
@@ -548390,7 +548398,7 @@
           "level": 1,
           "data_pointer": 1,
           "data": {
-            "value": 65
+            "value": 90
           },
           "sanity_check": {
             "text": "",
@@ -548407,7 +548415,7 @@
           "level": 2,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 90
           },
           "sanity_check": {
             "text": "",
@@ -548424,7 +548432,7 @@
           "level": 3,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 90
           },
           "sanity_check": {
             "text": "",
@@ -548441,7 +548449,7 @@
           "level": 4,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 90
           },
           "sanity_check": {
             "text": "",
@@ -548458,7 +548466,7 @@
           "level": 5,
           "data_pointer": 1,
           "data": {
-            "value": 35
+            "value": 90
           },
           "sanity_check": {
             "text": "",
@@ -548466,7 +548474,7 @@
           }
         }
       ],
-      "display_name": "Samehada Evolved Attack +65"
+      "display_name": "Samehada Evolved Attack +90"
     },
     {
       "old_id": {
@@ -551200,9 +551208,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 19.0,
-            "_original_value": 19.0,
-            "_raw_hex": "00009841"
+            "value": 19.5,
+            "_original_value": 19.5,
+            "_raw_hex": "00009C41"
           },
           "sanity_check": {
             "text": "A19U",
@@ -551384,9 +551392,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 19.0,
+            "_original_value": 19.0,
+            "_raw_hex": "00009841"
           },
           "sanity_check": {
             "text": "A19U",
@@ -551568,9 +551576,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 17.0,
-            "_original_value": 17.0,
-            "_raw_hex": "00008841"
+            "value": 18.5,
+            "_original_value": 18.5,
+            "_raw_hex": "00009441"
           },
           "sanity_check": {
             "text": "A19U",
@@ -551752,9 +551760,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 16.0,
-            "_original_value": 16.0,
-            "_raw_hex": "00008041"
+            "value": 18.0,
+            "_original_value": 18.0,
+            "_raw_hex": "00009041"
           },
           "sanity_check": {
             "text": "A19U",
@@ -552173,9 +552181,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 19.0,
-            "_original_value": 19.0,
-            "_raw_hex": "00009841"
+            "value": 19.5,
+            "_original_value": 19.5,
+            "_raw_hex": "00009C41"
           },
           "sanity_check": {
             "text": "A19V",
@@ -552340,9 +552348,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 18.0,
-            "_original_value": 18.0,
-            "_raw_hex": "00009041"
+            "value": 19.0,
+            "_original_value": 19.0,
+            "_raw_hex": "00009841"
           },
           "sanity_check": {
             "text": "A19V",
@@ -552507,9 +552515,9 @@
           "level": 4,
           "data_pointer": 0,
           "data": {
-            "value": 17.0,
-            "_original_value": 17.0,
-            "_raw_hex": "00008841"
+            "value": 18.5,
+            "_original_value": 18.5,
+            "_raw_hex": "00009441"
           },
           "sanity_check": {
             "text": "A19V",
@@ -552674,9 +552682,9 @@
           "level": 5,
           "data_pointer": 0,
           "data": {
-            "value": 16.0,
-            "_original_value": 16.0,
-            "_raw_hex": "00008041"
+            "value": 18.0,
+            "_original_value": 18.0,
+            "_raw_hex": "00009041"
           },
           "sanity_check": {
             "text": "A19V",
@@ -553024,25 +553032,6 @@
         },
         {
           "field": {
-            "text": "aran",
-            "hex": "6172616E"
-          },
-          "field_name": "",
-          "type": "unreal",
-          "level": 1,
-          "data_pointer": 0,
-          "data": {
-            "value": 350.0,
-            "_original_value": 350.0,
-            "_raw_hex": "0000AF43"
-          },
-          "sanity_check": {
-            "text": "A19W",
-            "hex": "41313957"
-          }
-        },
-        {
-          "field": {
             "text": "Ncl1",
             "hex": "4E636C31"
           },
@@ -553200,25 +553189,6 @@
           "data_pointer": 0,
           "data": {
             "value": 110
-          },
-          "sanity_check": {
-            "text": "A19W",
-            "hex": "41313957"
-          }
-        },
-        {
-          "field": {
-            "text": "aran",
-            "hex": "6172616E"
-          },
-          "field_name": "",
-          "type": "unreal",
-          "level": 2,
-          "data_pointer": 0,
-          "data": {
-            "value": 350.0,
-            "_original_value": 350.0,
-            "_raw_hex": "0000AF43"
           },
           "sanity_check": {
             "text": "A19W",
@@ -553392,25 +553362,6 @@
         },
         {
           "field": {
-            "text": "aran",
-            "hex": "6172616E"
-          },
-          "field_name": "",
-          "type": "unreal",
-          "level": 3,
-          "data_pointer": 0,
-          "data": {
-            "value": 350.0,
-            "_original_value": 350.0,
-            "_raw_hex": "0000AF43"
-          },
-          "sanity_check": {
-            "text": "A19W",
-            "hex": "41313957"
-          }
-        },
-        {
-          "field": {
             "text": "Ncl1",
             "hex": "4E636C31"
           },
@@ -553568,25 +553519,6 @@
           "data_pointer": 0,
           "data": {
             "value": 130
-          },
-          "sanity_check": {
-            "text": "A19W",
-            "hex": "41313957"
-          }
-        },
-        {
-          "field": {
-            "text": "aran",
-            "hex": "6172616E"
-          },
-          "field_name": "",
-          "type": "unreal",
-          "level": 4,
-          "data_pointer": 0,
-          "data": {
-            "value": 350.0,
-            "_original_value": 350.0,
-            "_raw_hex": "0000AF43"
           },
           "sanity_check": {
             "text": "A19W",
@@ -553760,25 +553692,6 @@
         },
         {
           "field": {
-            "text": "aran",
-            "hex": "6172616E"
-          },
-          "field_name": "",
-          "type": "unreal",
-          "level": 5,
-          "data_pointer": 0,
-          "data": {
-            "value": 350.0,
-            "_original_value": 350.0,
-            "_raw_hex": "0000AF43"
-          },
-          "sanity_check": {
-            "text": "A19W",
-            "hex": "41313957"
-          }
-        },
-        {
-          "field": {
             "text": "Ncl1",
             "hex": "4E636C31"
           },
@@ -553917,6 +553830,101 @@
           "data_pointer": 0,
           "data": {
             "value": 6
+          },
+          "sanity_check": {
+            "text": "A19W",
+            "hex": "41313957"
+          }
+        },
+        {
+          "field": {
+            "text": "aran",
+            "hex": "6172616E"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 505.0,
+            "_original_value": 505.0,
+            "_raw_hex": "0080FC43"
+          },
+          "sanity_check": {
+            "text": "A19W",
+            "hex": "41313957"
+          }
+        },
+        {
+          "field": {
+            "text": "aran",
+            "hex": "6172616E"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 2,
+          "data_pointer": 0,
+          "data": {
+            "value": 505.0,
+            "_original_value": 505.0,
+            "_raw_hex": "0080FC43"
+          },
+          "sanity_check": {
+            "text": "A19W",
+            "hex": "41313957"
+          }
+        },
+        {
+          "field": {
+            "text": "aran",
+            "hex": "6172616E"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 3,
+          "data_pointer": 0,
+          "data": {
+            "value": 505.0,
+            "_original_value": 505.0,
+            "_raw_hex": "0080FC43"
+          },
+          "sanity_check": {
+            "text": "A19W",
+            "hex": "41313957"
+          }
+        },
+        {
+          "field": {
+            "text": "aran",
+            "hex": "6172616E"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 4,
+          "data_pointer": 0,
+          "data": {
+            "value": 505.0,
+            "_original_value": 505.0,
+            "_raw_hex": "0080FC43"
+          },
+          "sanity_check": {
+            "text": "A19W",
+            "hex": "41313957"
+          }
+        },
+        {
+          "field": {
+            "text": "aran",
+            "hex": "6172616E"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 5,
+          "data_pointer": 0,
+          "data": {
+            "value": 505.0,
+            "_original_value": 505.0,
+            "_raw_hex": "0080FC43"
           },
           "sanity_check": {
             "text": "A19W",
@@ -555124,7 +555132,7 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 250
+            "value": 200
           },
           "sanity_check": {
             "text": "A19Y",
@@ -555553,6 +555561,23 @@
             "text": "A19Z",
             "hex": "4131395A"
           }
+        },
+        {
+          "field": {
+            "text": "amcs",
+            "hex": "616D6373"
+          },
+          "field_name": "Mana cost / Затраты маны",
+          "type": "int",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 200
+          },
+          "sanity_check": {
+            "text": "A19Z",
+            "hex": "4131395A"
+          }
         }
       ],
       "display_name": "Limbus Company - Ricardo - T - TT"
@@ -555821,9 +555846,9 @@
           "level": 2,
           "data_pointer": 0,
           "data": {
-            "value": 16.0,
-            "_original_value": 16.0,
-            "_raw_hex": "00008041"
+            "value": 17.5,
+            "_original_value": 17.5,
+            "_raw_hex": "00008C41"
           },
           "sanity_check": {
             "text": "A1A5",
@@ -555968,9 +555993,9 @@
           "level": 3,
           "data_pointer": 0,
           "data": {
-            "value": 12.0,
-            "_original_value": 12.0,
-            "_raw_hex": "00004041"
+            "value": 15.0,
+            "_original_value": 15.0,
+            "_raw_hex": "00007041"
           },
           "sanity_check": {
             "text": "A1A5",
@@ -559740,7 +559765,10 @@
           "level": 0,
           "data_pointer": 0,
           "data": {
-            "value": ""
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "A1C6",
@@ -559812,7 +559840,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1.0
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
           },
           "sanity_check": {
             "text": "A1C6",
@@ -559829,7 +559859,9 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": 1.0
+            "value": 1.0,
+            "_original_value": 1.0,
+            "_raw_hex": "0000803F"
           },
           "sanity_check": {
             "text": "A1C6",
@@ -559846,7 +559878,10 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": "B09D"
+            "value": "B09D",
+            "_original_value": "B09D",
+            "_encoding": "utf-8",
+            "_raw_base64": "QjA5RA=="
           },
           "sanity_check": {
             "text": "A1C6",
@@ -559863,7 +559898,10 @@
           "level": 1,
           "data_pointer": 0,
           "data": {
-            "value": "invulnerable,vulnerable"
+            "value": "invulnerable,vulnerable",
+            "_original_value": "invulnerable,vulnerable",
+            "_encoding": "utf-8",
+            "_raw_base64": "aW52dWxuZXJhYmxlLHZ1bG5lcmFibGU="
           },
           "sanity_check": {
             "text": "A1C6",
@@ -559937,7 +559975,10 @@
           "level": 0,
           "data_pointer": 0,
           "data": {
-            "value": "orc"
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
           },
           "sanity_check": {
             "text": "A1C6",
@@ -559945,7 +559986,308 @@
           }
         }
       ],
-      "display_name": "Gacha - Nahida - E - Akasha Link (Buff)"
+      "display_name": "Gacha - Nahida - E - Dendro Charge (Buff)"
+    },
+    {
+      "old_id": {
+        "text": "Ainf",
+        "hex": "41696E66"
+      },
+      "new_id": {
+        "text": "A1D0",
+        "hex": "41314430"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "amcs",
+            "hex": "616D6373"
+          },
+          "field_name": "Mana cost / Затраты маны",
+          "type": "int",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ahdu",
+            "hex": "61686475"
+          },
+          "field_name": "Hero duration / Длительность на героях",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 5.0,
+            "_original_value": 5.0,
+            "_raw_hex": "0000A040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "adur",
+            "hex": "61647572"
+          },
+          "field_name": "Duration / Длительность",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 5.0,
+            "_original_value": 5.0,
+            "_raw_hex": "0000A040"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "acdn",
+            "hex": "6163646E"
+          },
+          "field_name": "Cooldown / Перезарядка",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "aran",
+            "hex": "6172616E"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": 99999.0,
+            "_original_value": 99999.0,
+            "_raw_hex": "804FC347"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "Inf2",
+            "hex": "496E6632"
+          },
+          "field_name": "",
+          "type": "int",
+          "level": 1,
+          "data_pointer": 2,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "Inf1",
+            "hex": "496E6631"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 1,
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "Inf3",
+            "hex": "496E6633"
+          },
+          "field_name": "",
+          "type": "unreal",
+          "level": 1,
+          "data_pointer": 3,
+          "data": {
+            "value": 0.0,
+            "_original_value": 0.0,
+            "_raw_hex": "00000000"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "areq",
+            "hex": "61726571"
+          },
+          "field_name": "",
+          "type": "string",
+          "level": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "atar",
+            "hex": "61746172"
+          },
+          "field_name": "",
+          "type": "string",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "apri",
+            "hex": "61707269"
+          },
+          "field_name": "",
+          "type": "int",
+          "level": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": 0
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "arqa",
+            "hex": "61727161"
+          },
+          "field_name": "",
+          "type": "string",
+          "level": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "abuf",
+            "hex": "61627566"
+          },
+          "field_name": "",
+          "type": "string",
+          "level": 1,
+          "data_pointer": 0,
+          "data": {
+            "value": "B0A0",
+            "_original_value": "B0A0",
+            "_encoding": "utf-8",
+            "_raw_base64": "QjBBMA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "aorf",
+            "hex": "616F7266"
+          },
+          "field_name": "",
+          "type": "string",
+          "level": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "aoro",
+            "hex": "616F726F"
+          },
+          "field_name": "",
+          "type": "string",
+          "level": 0,
+          "data_pointer": 0,
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "System - Chase Charge (buff)"
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "serverUrl": "https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID/exec",
+  "uploadKey": "PASTE_UPLOAD_KEY",
+  "saveFolder": "%USERPROFILE%\\Documents\\Warcraft III\\CustomMapData\\save",
+  "intervalSeconds": 60,
+  "maxFilesPerRequest": 30,
+  "maxBytesPerRequest": 900000,
+  "includeSolo": false,
+  "includeMatchReports": true
+}

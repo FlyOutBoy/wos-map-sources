@@ -4,7 +4,7 @@
     {
       "category": "abilities",
       "file": "abilities.json",
-      "objects": 897
+      "objects": 899
     },
     {
       "category": "units",
@@ -19,7 +19,7 @@
     {
       "category": "buffs",
       "file": "buffs.json",
-      "objects": 224
+      "objects": 226
     },
     {
       "category": "upgrades",

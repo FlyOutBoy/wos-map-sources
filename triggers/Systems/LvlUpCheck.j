@@ -440,6 +440,11 @@ if Laxus_ID == id then
     if Altair_ID == id then
     call Altair_Register(c)
     endif
+    // 09.12c: Altair F (normal form) - cooldown 20 instead of 25 from hero level 35.
+    // Per-unit cooldown: CastCheck starts BlzGetUnitAbilityCooldown, the tooltip shows "25 (20)".
+    if Altair_ID == id and k >= 35 and GetUnitAbilityLevel(c, AltairF_ID) > 0 then
+    call BlzSetUnitAbilityCooldown(c, AltairF_ID, 0, AltairF_Cooldown35)
+    endif
     // HERO TRANSFER: Nahida / LvlUpCheck
     if Nahida_ID == id and GetUnitAbilityLevel(c,NahidaG_ID) == 0 then
     call UnitAddAbility(c,NahidaF_ID)
@@ -456,6 +461,11 @@ if Laxus_ID == id then
         if id == Ricardo_ID then
             call Ricardo_Register(c)
             call Ricardo_UpdateAbilities(c)
+        endif
+    endif
+    static if LIBRARY_MinatoSpells then
+        if id == Minato_ID then
+            call Minato_OnLearn(c) // Q2/W2/TQ/TW/TE/TR/TT на рангах базовых
         endif
     endif
     set c = null

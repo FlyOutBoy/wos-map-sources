@@ -484,18 +484,19 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
                 if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and NahidaInShrine(this, u) then
                     call DamageSource(NahidaT_ID)
                     call ErzaApplyElement(c, u, 12, false) // Dendro
-                    if pyro and NahidaAlive(u) then
-                        call DamageSource(NahidaT_ID)
-                        call ErzaApplyElement(c, u, 1, false)
-                    endif
-                    if hydro and NahidaAlive(u) then
-                        call DamageSource(NahidaT_ID)
-                        call ErzaApplyElement(c, u, 2, false)
-                    endif
-                    if electro and NahidaAlive(u) then
-                        call DamageSource(NahidaT_ID)
-                        call ErzaApplyElement(c, u, 3, false)
-                    endif
+                    // 08.12: авто-наложение элементов предметов (Pyro/Hydro/Electro) храмом отключено.
+                    //if pyro and NahidaAlive(u) then
+                    //    call DamageSource(NahidaT_ID)
+                    //    call ErzaApplyElement(c, u, 1, false)
+                    //endif
+                    //if hydro and NahidaAlive(u) then
+                    //    call DamageSource(NahidaT_ID)
+                    //    call ErzaApplyElement(c, u, 2, false)
+                    //endif
+                    //if electro and NahidaAlive(u) then
+                    //    call DamageSource(NahidaT_ID)
+                    //    call ErzaApplyElement(c, u, 3, false)
+                    //endif
                 endif
             endloop
             call DestroyGroup(tmp)
@@ -1481,7 +1482,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
                 if phase == 0 then
                     if r >= NahidaT_CastTime then // 0.75
                         set phase = 1
-                        call NahidaT_DendroAll(c) // 17.11: храм проявился — Dendro всем врагам внутри
+                        // 08.12: первый Dendro-импульс не здесь, а при выходе Нахиды из паузы (r >= done).
                         call BlzSetSpecialEffectAlpha(e, 255)
                         call BlzSetSpecialEffectTimeScale(e, 1.0)
                         call SetUnitTimeScale(c, 1.0)
@@ -1500,6 +1501,10 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
                         call BlzSetSpecialEffectTimeScale(e, 1.0)
                     endif
                     call StopSpellUnit(c)
+                    // 08.12: урон храма начинается, когда Нахида вышла из паузы (1.25 с): первый Dendro всем внутри.
+                    if r >= done and NahidaAlive(c) then
+                        call NahidaT_DendroAll(c)
+                    endif
                     set e = null
                     set c = null
                     set m_NahidaT[i] = m_NahidaT[MUI_NahidaT]
@@ -1526,7 +1531,7 @@ library NahidaSpells initializer InitNahidaSpells uses GearSystems, AAADest
             set h.shrineY = y
             set h.shrineEnd = NahidaNow() + NahidaT_Duration // 10
             set h.manaClock = 0.0
-            set h.pulseClock = NahidaT_CastTime + NahidaT_PulsePeriod // первый импульс — при проявлении (NahidaT_DendroAll)
+            set h.pulseClock = NahidaT_CastTime + NahidaT_Recovery + NahidaT_PulsePeriod // 08.12: первый импульс — при выходе из паузы (NahidaT_DendroAll)
             set h.shrineFx = EffectSpawn("war3mapImported\\wos_Nahida_LeafShield.mdx", x, y, 0.0, 1.0/NahidaT_CastTime, NahidaT_Aoe/NahidaT_ShrineRadius, 0.0) // Birth 1 с -> 0.75
             call BlzSetSpecialEffectAlpha(h.shrineFx, 0)
             call VisionTimed(GetOwningPlayer(hero), x, y, NahidaT_Aoe + Nahida_VisionExtra, NahidaT_Duration) // 1350 + 400

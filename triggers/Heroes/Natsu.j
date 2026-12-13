@@ -102,7 +102,7 @@ library NatsuSpells uses GearSystems
         integer NatsuE_ID = 'A00G'
         real NatsuE_DamageAgiBase = 2 // base number x Agi damage for 1 level
         real NatsuE_DamageAgiStep = 1 // additional number x Agi damage for each next level
-        real NatsuE_Damage2StaticBase = 0 // base static damage for 1 level
+        real NatsuE_Damage2StaticBase = 100 // 08.12b: was 0 (split over 7); base static damage for 1 level
         real NatsuE_Damage2StaticStep = 0 // additional static damage for each next level
         real NatsuGE_DamageAgiBonus = 1 // additional number x Agi damage for raienryuu mode
         real NatsuE_DamageAoe = 700
@@ -157,6 +157,10 @@ library NatsuSpells uses GearSystems
         integer NatsuFT_ID = 'A00O'
         real NatsuFT_Stun = 1 // not lower than 1 sec
         real NatsuFT_DamageAgiBase = 11 // base number x Agi damage for 1 level
+        // 10.12: the charge ends at this time (moves from 2.4 s at 120 / 0.03 s = 4000/s). Was 6:
+        // ~14400 of travel. Now the same break range as Tomioka T: a target fleeing at 522 escapes
+        // beyond ~3550 (1.38 s x 4000 - 3.78 s x 522), a standing one beyond ~5500.
+        real NatsuFT_ChaseTime = 3.78
 //------------------------------------------------------------------------------
     endglobals
 
@@ -549,6 +553,10 @@ library NatsuSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 9999 then
+                        call GearChaseWhiff(c, NatsuW_ID) // 09.12: dash missed (contact sets r = 99999)
+                    endif
+                    call GearChaseEnd(c)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
                     call StopSpellUnit2(c)
@@ -580,7 +588,9 @@ library NatsuSpells uses GearSystems
             set r = 0
             set k2 = 0
             set move = 50
-            set rmax = 3
+            set rmax = 2.10 // 08.12b: ~2750 (0.45 + 55x50); before 2.55 // 08.12: погоня ~3500 (после 0.45: 70 тиков x 50), было 3 (~4300)
+            set rmax = GearChaseTime(c, td, rmax, 0.45, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call StartSpellUnit2(c)
             call SetUnitAnimationByIndex( c , 14)
             call SetUnitTimeScale(c, 0.35)
@@ -1889,8 +1899,12 @@ library NatsuSpells uses GearSystems
                         endif
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, NatsuFR_ID) // 09.12: first dash of the series missed
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
-                    if check == 5 then 
+                    if check == 5 then
                     call StopSpellUnit(td)
                     endif
                     call DestroyEffect(e2)
@@ -1941,6 +1955,7 @@ library NatsuSpells uses GearSystems
             set e = AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Fire2.mdl", c, "hand right")
             set e2 = AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Fire2.mdl", c, "hand left")
             set rmax = 4
+            call GearChaseBegin(c) // 09.12 chase marker (FR is invulnerable; miss refund in the loop)
             set check = 0
             set dmg = GetHeroAgi( c , true) * ( NatsuFR_DamageAgiBase + ( NatsuFR_DamageAgiStep * ( GetUnitAbilityLevel( c , NatsuR_ID) - 1 ) ) )
             if LoadInteger(hs, GetHandleId(c), SH_MODE_G) > 0 then
@@ -2097,6 +2112,10 @@ library NatsuSpells uses GearSystems
                         set u = null
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, NatsuFT_ID) // 09.12: charge never reached the target
+                    endif
+                    call GearChaseEnd(c)
                     if k2 == 1 then
                         call EffectSpawn2("war3mapImported\\wos_lb_hg2-E12B5.mdl", x + 150 * Cos(a), y + 150 * Sin(a), GetRandomReal(0, 359), 1, 3, 0, 0.51)
                     endif
@@ -2141,7 +2160,8 @@ library NatsuSpells uses GearSystems
             set r = 0
             set r2 = 10
             call StartSpellUnit(c)
-            set rmax = 6
+            set rmax = NatsuFT_ChaseTime // 10.12: was 6 (range like Tomioka T)
+            call GearChaseBegin(c) // 09.12 chase marker (FT is invulnerable; miss refund in the loop)
             set move = 120
             set check = 0
             set a = GAngle2(c, x, y)

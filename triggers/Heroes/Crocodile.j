@@ -70,6 +70,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real CrocodileQ_DamageAgiStep = 1.0
         real CrocodileQ_DamageStatic = 100.0 // Flat physical damage added at every level.
         integer CrocodileQ_Slow = 30
+        integer CrocodileQ_SlowTime = 2 // 09.12: Q slow duration (SlowUnit takes whole seconds)
         integer CrocodileQ_SharedMarkHeroLevel = 35
         real CrocodileQ_PullDistance = 55.0
         real CrocodileQ_PullDuration = 0.21
@@ -126,7 +127,9 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
         real CrocodileE_HitSlowTime = 0.51 // Seconds from cast start; affects animation only during E damage.
         real CrocodileE_DamageAgiBase = 1.25
         real CrocodileE_DamageAgiStep = 0.25
+        real CrocodileE_StaticDamage = 75.0 // 10.12: flat E damage per cast (3 charges), instead of HeroE_StaticDamage 100
         integer CrocodileE_ThirdChargeHeroLevel = 25
+        integer CrocodileE_SecondChargeLevel = 3 // 09.12: ability level that gives the 2nd charge
         real CrocodileE_UseCD = 2
         integer CrocodileE_Slow = 35
         integer CrocodileE_Animation = 2
@@ -722,7 +725,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             return 0
         elseif GetHeroLevel(c) >= CrocodileE_ThirdChargeHeroLevel then
             return 3
-        elseif level >= 3 then
+        elseif level >= CrocodileE_SecondChargeLevel then
             return 2
         endif
         return 1
@@ -966,7 +969,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                                 if SpellBool(u) and IsUnitEnemy(u,GetOwningPlayer(c)) and not IsUnitType(u,UNIT_TYPE_STRUCTURE) and not IsUnitInGroup(u,g2) and SR3(u,px,py) <= radius then
                                     call GroupAddUnit(g2,u)
                                     call CrocodileQ_HitSand(u)
-                                    call SlowUnit(c,u,CrocodileQ_Slow,2)
+                                    call SlowUnit(c,u,CrocodileQ_Slow,CrocodileQ_SlowTime)
                                     if CrocodileQ_PullDuration > 0.0 and SR3(u,px,py) > 1.0 then
                                         set projection = RMaxBJ(0.0,RMinBJ(maxDistance,(GetUnitX(u)-startX)*Cos(a)+(GetUnitY(u)-startY)*Sin(a)))
                                         set pull = CrocodileQ_PendingPull.create()
@@ -1022,7 +1025,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
                                         if not IsUnitInGroup(u,g2) then
                                             call GroupAddUnit(g2,u)
                                             call CrocodileQ_HitSand(u)
-                                            call SlowUnit(c,u,CrocodileQ_Slow,2)
+                                            call SlowUnit(c,u,CrocodileQ_Slow,CrocodileQ_SlowTime)
                                         endif
                                         call DamageSource('A0I7')
                                         call dmgphys(c,u,dmg)
@@ -1856,7 +1859,7 @@ library CrocodileSpells initializer InitCrocodileSpells uses GearSystems, GearSy
             set maxDistance = CrocodileE_Distance //RMinBJ(CrocodileE_Distance,SR3(c,NewX,NewY))
             set moveStep = maxDistance*CrocodilePeriod/duration
             set radius = CrocodileE_Aoe
-            set dmg = GetHeroAgi(c,true)*(CrocodileE_DamageAgiBase+CrocodileE_DamageAgiStep*(GetUnitAbilityLevel(c,CrocodileE_ID)-1))
+            set dmg = GetHeroAgi(c,true)*(CrocodileE_DamageAgiBase+CrocodileE_DamageAgiStep*(GetUnitAbilityLevel(c,CrocodileE_ID)-1)) + CrocodileE_StaticDamage // 10.12: E static 75 (3 charges; split over the pulses below)
             set hitStarted = false
             // Correct for a cast between shared timer ticks.
             set elapsed = -TimerGetElapsed(GearTimer03)

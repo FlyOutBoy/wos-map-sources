@@ -1187,7 +1187,7 @@ library BambiettaSpells initializer InitBambiettaSpells uses GearSystems
             set a = GAngle2(c, x, y)
             set aoe = BambiettaE_DamageAoe
             set aoe2 = BambiettaE_DamageAoe2
-            set dmg = GetHeroAgi(c, true) * (BambiettaE_DamageAgiBase + (BambiettaE_DamageAgiStep * (GetUnitAbilityLevel(c, BambiettaE_ID) - 1)))
+            set dmg = GetHeroAgi(c, true) * (BambiettaE_DamageAgiBase + (BambiettaE_DamageAgiStep * (GetUnitAbilityLevel(c, BambiettaE_ID) - 1))) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = 2.9
             set r4 = GetRandomReal(0, 0.12)
             set k3 = NewK

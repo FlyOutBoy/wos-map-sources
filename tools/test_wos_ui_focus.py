@@ -151,7 +151,8 @@ class FocusContract(unittest.TestCase):
     def test_vote_open_resets_the_actual_clicked_button(self):
         self.reset_fixture();vm=load_source('MatchVotes.j');vm.g.update(self.vm.g)
         vm.g.update(GetPlayerId=lambda p:p,MV_View=-1,MV_Button={0:self.frame,1:'ff'},
-            MV_Render=lambda:None,WUI_ResetClickedButtonFocus=lambda:self.vm.run('WUI_ResetClickedButtonFocus'))
+            MV_Render=lambda:None,WUI_ResetClickedButtonFocus=lambda:self.vm.run('WUI_ResetClickedButtonFocus'),
+            WUI_TopPeerClaim=lambda *_:None)
         vm.run('MV_Click')
         self.assertEqual(0,vm.g['MV_View'])
         self.assertEqual([('enabled',self.frame,False),('enabled',self.frame,True)],self.calls)
@@ -212,6 +213,9 @@ class FocusContract(unittest.TestCase):
             "WUI_ReleaseClickFocus": lambda: self.vm.run("WUI_ReleaseClickFocus"),
             "BlzFrameSetVisible": lambda *args: self.calls.append(args),
         })
+        # The close goes through WOSUI's WUI_AnimSetVisible (fade); unregistered
+        # or before startup it is the plain visibility native in WOSUI's scope.
+        self.vm.g["BlzFrameSetVisible"] = vm.g["BlzFrameSetVisible"]
         vm.run("OnClickItem")
         self.assertFalse(vm.g["Shop_Active"][0])
         self.assertEqual(self.calls, [("editboxes", False), ("shop-panel", False), ("button", False)])
@@ -243,6 +247,59 @@ class FocusContract(unittest.TestCase):
                     if local == 0:
                         expected += [('enabled', self.frame, False), ('enabled', self.frame, True)]
                     self.assertEqual(expected, self.calls)
+
+    def test_shop_item_click_resets_focus_after_item_description_and_trade(self):
+        for code in (200, 236, 242, 300):
+            with self.subTest(code=code):
+                self.calls.clear()
+                self.reset_fixture()
+                vm = load_source('WoS_Shop_Init.j')
+                vm.g.update(self.vm.g)
+                vm.g.update(
+                    GetPlayerId=lambda p: p, GetSelectedHeroForPlayer=lambda _: 'hero',
+                    ShopFrameTable={}, LoadInteger=lambda *_: code,
+                    SHOP_PAGE_LAST=8, SHOP_TAB_VIP=9, SHOP_CHIP_CODE=410, SHOP_CHIP_MAX=6,
+                    ItemsCurrentItem_ID={0: 7}, ItemsFrameCurrentPage_ID={0: 1},
+                    ShopGetPlayerPageItem=lambda *_: 7, ShopTreeSlotFromFrame=lambda slot: slot,
+                    ShopGetCraftDisplayItem=lambda *_: 7, ShopGetInventoryItemId=lambda *_: 7,
+                    ShopFastAction=lambda _, frame_code, __: frame_code,
+                    GetItemValue=lambda _: 10, CheckItemsReduceCostCraft=lambda _, value, *unused: value,
+                    BlzGetAbilityIcon=lambda _: 'icon', UnitItemInSlot=lambda *_: 'item',
+                    GetItemTypeId=lambda _: 7, BlzFrameSetVisible=lambda *_: None,
+                    FRAME_ShopItemDescriptionName='name', FRAME_ShopItemDescriptionName2='subtitle',
+                    FRAME_ShopItemCraftSprite='recipe', FRAME_ShopItemCraftSprite2='inventory',
+                    FRAME_ShopItemBack={42: 'icon'}, FRAME_ShopItemCost={42: 'cost'},
+                    FRAME_ShopItemInventorySlot={0: 'slot'},
+                    BlzFrameClearAllPoints=lambda *_: None, BlzFrameSetAllPoints=lambda *_: None,
+                    WUI_ThemeText=lambda *_: None, WUI_ThemeTexture=lambda *_: None,
+                    ShopShowItemDescription=lambda item, _: self.calls.append(('item', item)),
+                    CraftItemCheck=lambda *_: None,
+                    ShopRefreshTrade=lambda *_: self.calls.append(('trade',)),
+                    WUI_ResetShopButtonFocus=lambda: self.vm.run('WUI_ResetShopButtonFocus'),
+                    WUI_ReleaseClickFocus=lambda: self.fail('item kept native button focus'),
+                )
+                vm.run('OnClickItem')
+                self.assertEqual([('item', 7), ('trade',), ('enabled', self.frame, False),
+                                  ('enabled', self.frame, True)], self.calls)
+
+    def test_quick_buy_resets_shop_button_but_skips_hud_enable_cycle(self):
+        for code, expected in ((501, [('enabled', self.frame, False), ('enabled', self.frame, True)]),
+                               (401, [('release',)])):
+            with self.subTest(code=code):
+                self.calls.clear()
+                self.reset_fixture()
+                vm = load_source('WoS_Shop_Init.j')
+                vm.g.update(self.vm.g)
+                vm.g.update(
+                    GetPlayerId=lambda p: p, QB_Frames={}, LoadInteger=lambda *_: code,
+                    Shop_Active={0: True}, QB_VISIBLE=10, QB_DragFrom=0,
+                    Hero={0: None}, QB_CancelDrag=lambda: None,
+                    QB_RenderLocal=lambda: self.calls.append(('render',)),
+                    WUI_ResetShopButtonFocus=lambda: self.vm.run('WUI_ResetShopButtonFocus'),
+                    WUI_ReleaseClickFocus=lambda: self.calls.append(('release',)),
+                )
+                vm.run('QB_ButtonEvent')
+                self.assertEqual([('render',)] + expected, self.calls)
 
     def test_link_open_transfers_to_editbox_after_button_cleanup(self):
         vm = load_source("WoS_Hero_Icons_Init.j")

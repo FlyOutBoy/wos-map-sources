@@ -618,8 +618,10 @@ class FrostnovaTests(unittest.TestCase):
         u=vm.unit()
         self.assertAlmostEqual(20,vm.run('GetPhysRes',(u,)))
         vm.add_ability(u,'B0F0');vm.add_ability(u,'B0F1')
-        self.assertAlmostEqual(44,vm.run('GetPhysRes',(u,)))
-        self.assertAlmostEqual(44,vm.run('GetMagRes',(u,)))
+        # 09.12e: Frostnova E resistance is summed inside DamageBlock (additive points);
+        # the display getters no longer multiply it on top.
+        self.assertAlmostEqual(20,vm.run('GetPhysRes',(u,)))
+        self.assertAlmostEqual(20,vm.run('GetMagRes',(u,)))
         self.assertAlmostEqual(.65,vm.run('GetHealMultiplierNoBlock',(u,)))
         vm.add_ability(u,'B00K')
         self.assertAlmostEqual(.39,vm.run('GetHealMultiplierNoBlock',(u,)))

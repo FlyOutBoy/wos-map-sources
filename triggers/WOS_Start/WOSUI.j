@@ -16,6 +16,9 @@ globals
     private string array WUI_ThemeLabel
     private boolean WUI_ThemeWinter = false
     private timer WUI_ThemeEscTimer = CreateTimer()
+    private boolean WUI_EscCached = false
+    private framehandle array WUI_EscBack
+    private framehandle array WUI_EscText
     private trigger WUI_PassiveFocusClick = null
     private hashtable WUI_PassiveFocusFrames = InitHashtable()
     private leaderboard WUI_ServiceBoard = null
@@ -27,6 +30,8 @@ globals
     private timer WUI_AreaWipeTimer = CreateTimer()
     private integer array WUI_AreaWipeAge
     private boolean WUI_AreaWipeRunning = false
+    // 09.12f: the right-to-left WOS sweep is the default again (3 light frames);
+    // "-anim" switches to the static centre fade (and back).
     private boolean WUI_AreaWipeReduced = false
     private framehandle WUI_AreaWipeVeil = null
     private framehandle WUI_AreaWipeRim = null
@@ -91,6 +96,11 @@ globals
     private integer WUI_StartupPending = 0
     private integer WUI_ReadyCount = 0
     private trigger array WUI_ReadyOwner
+    // 09.12c: every owner runs in its own thread (own op limit). The second
+    // action marks a finished owner; an owner killed by the op limit never
+    // reaches it and is reported once all owners ran.
+    private boolean WUI_ReadyOk = false
+    private string WUI_ReadyFailed = ""
     private timer WUI_DockTimer = CreateTimer()
     // Checkpoint 24: the engine re-anchors the stock tooltip box on every show
     // (it then stretched to the right edge); a local fast timer pins it back.
@@ -106,6 +116,9 @@ globals
     private real array WUI_DockX
     private real array WUI_DockY
     private framehandle WUI_TestPanel = null
+    // 09.12b: page-wipe swap callbacks (created with their panels, synchronous).
+    private trigger WUI_TestWipeTrig = null
+    private trigger WUI_InfoWipeTrig = null
     private framehandle WUI_TestToggle = null
     private framehandle WUI_TestText = null
     private framehandle WUI_TestPrevious = null
@@ -213,6 +226,12 @@ globals
     private framehandle WUI_CommandBar = null
     private framehandle WUI_NativeDetail = null
     private framehandle WUI_NativeDetailParent = null
+    // 09.12d: stock item detail strings (ground item / item selection) moved into
+    // the HUD over the stats + ability block, wide instead of the stock column.
+    private framehandle WUI_ItemInfoName = null
+    private framehandle WUI_ItemInfoText = null
+    private constant real WUI_ITEM_INFO_X = 0.425
+    private constant real WUI_ITEM_INFO_W = 0.370
     // Stock multi-selection panel (lower info panel child 4 -> container with 12
     // buttons, found with a frame probe). Cached synchronously, placed locally.
     private framehandle array WUI_GroupButton
@@ -314,6 +333,10 @@ globals
     private integer WUI_InfoRoundSnapshot = 0
     private boolean WUI_InfoOpen = false
     private framehandle WUI_InfoButton = null
+    // 09.12e: Hide UI is built here with the Game Info recipe (bootstrap, level
+    // before the minimal edge); created later in CreateStatusHeroUI it stayed
+    // under the level-30 strip panel. CreateStatusHeroUI only wires the click.
+    private framehandle WUI_HideButton = null
     private framehandle WUI_InfoPanel = null
     private framehandle WUI_InfoTitle = null
     private framehandle WUI_InfoPageLabel = null
@@ -324,7 +347,7 @@ globals
     private integer WUI_InfoPage = 0
     // Elements and combos need two more rows than cores, decor and round end.
     constant integer WUI_INFO_ROWS = 6
-    constant integer WUI_INFO_PAGES = 5
+    constant integer WUI_INFO_PAGES = 6 // 09.12f: + CHAT COMMANDS first
     constant real WUI_INFO_ROW_STEP = 0.052
     constant real WUI_INFO_HEIGHT = 0.256
     constant real WUI_INFO_ELEMENT_HEIGHT = WUI_INFO_HEIGHT + 2.0 * WUI_INFO_ROW_STEP
@@ -433,6 +456,13 @@ globals
     constant real WUI_CHASSIS_LEFT = 0.160
     constant real WUI_CHASSIS_RIGHT = 0.830
     constant real WUI_CHASSIS_TOP = 0.094
+    // 09.12: native (item/ability) tooltip: wider and lower so long item texts stay short and on screen.
+    constant real WUI_NATIVE_TIP_WIDTH = 0.420
+    constant real WUI_NATIVE_TIP_LIFT = 0.002 // bottom edge above the chassis top (was 0.010)
+    // 09.12c: top-right strip (Stats/UI/App/Music, Game Info/Hide UI/Settings, TEST COMMANDS bar)
+    // is drawn over the drawers below it (Game Info 20, TEST COMMANDS panel 24): they drop
+    // from under it and rise back under it.
+    constant integer WUI_TOP_STRIP_LEVEL = 30
     // Stats column modes (button next to the hero voice toggle): everything
     // right of the stats block moves by WUI_HudShift (local). Re-layout runs
     // only when the mode changes, never on a timer.
@@ -481,6 +511,8 @@ globals
     private framehandle WUI_Terrain = null
     private framehandle WUI_MinimapToggle = null
     private framehandle WUI_InfoToggle = null
+    // 09.12b: absolutely placed divider of the info chrome; hidden while the shell slides.
+    private framehandle WUI_InfoDivider = null
     private framehandle WUI_InventoryTitle = null
     private framehandle WUI_InfoOwner = null
     private framehandle WUI_MinimapOwner = null
@@ -584,6 +616,1544 @@ globals
     real array WUI_EscCaptureAt
 endglobals
 
+// ---------------------------------------------------------------------------
+// Window open/close fade (local presentation only).
+// Owners register a window root synchronously (WUI_AnimRegister) and call
+// WUI_AnimSetVisible from their local branch instead of BlzFrameSetVisible.
+// Only the root alpha eases (0 -> own alpha on open, back and then hidden on
+// close). Every descendant's own alpha is captured at the start and written
+// back when the motion ends, so translucent children / hover states survive
+// whether the engine propagates or multiplies a parent's alpha. Alpha changes
+// an owner makes during the motion are adopted instead of the stale capture
+// (read-back within WUI_AnimTol of the forced value is the motion itself).
+// Descendant handles are enumerated only by the synchronous rescan timer (all
+// clients allocate the same handles); the local tick never looks frames up.
+// If the descendant tree changed since the last scan (children-count
+// signature) or did not fit the budget, the open/close runs without alpha:
+// an untracked child would keep the motion's alpha for good (F2 white rows).
+// Windows whose content is pinned to the root may also slide (WUI_AnimSetMotion).
+// Press feedback: WUI_FxPress grows and fades a glow over a clicked control.
+globals
+    private constant integer WUI_ANIM_MAX = 72
+    private constant integer WUI_ANIM_NODE_LIMIT = 32000
+    private constant integer WUI_ANIM_STACK_LIMIT = 8000
+    private constant real WUI_ANIM_STEP = 0.02
+    private constant real WUI_ANIM_IN = 0.20
+    private constant real WUI_ANIM_OUT = 0.14
+    // 09.12e (FPS): moving a whole window tree (shop, F2, career, drawers) every 0.02 s
+    // and the descendant alpha scan dropped the frame rate for ~1 s per open/close.
+    // 09.12f: motion is ON by default again, optimised instead of removed:
+    // - shop / F2 / career use the shell motion (WUI_ShellApply): their trees move
+    //   twice per open/close instead of every tick;
+    // - other slides skip steps the screen cannot show (WUI_ANIM_MIN_MOVE);
+    // - only small windows (budget <= WUI_ANIM_FADE_CAP) are scanned and fade.
+    // Local presentation flag: "-anim" makes everything instant, typed again turns it back on.
+    boolean WUI_Motion = true
+    // 10.12: SYNCED per-player settings (Settings toggles 11 / 12, saved as the
+    // "T" record of the settings file; same value on every client).
+    boolean array WUI_NoAnimOf // true = instant UI for that player (WUI_Motion follows it locally)
+    boolean array WUI_RoundWipeOffOf // true = no round transition (wipe + camera flight) for that player
+    private constant boolean WUI_ANIM_SCAN = true
+    private constant integer WUI_FX_MAX = 8
+    private constant real WUI_FX_TIME = 0.36
+    // 09.12: thin theme halo (gold / winter) of four soft strips instead of the
+    // heavy green command-button glow; it widens a little and fades.
+    private constant string WUI_FX_TEXTURE_H = "UI\\WOS\\press-halo-h.blp"
+    private constant string WUI_FX_TEXTURE_V = "UI\\WOS\\press-halo-v.blp"
+    private constant real WUI_FX_LINE = 0.0085
+    private constant real WUI_FX_PAD0 = 0.0010
+    private constant real WUI_FX_PAD1 = 0.0060
+    private constant real WUI_FX_ALPHA = 225.0
+    private hashtable WUI_AnimTable = InitHashtable()
+    private integer WUI_AnimCount = 0
+    private framehandle array WUI_AnimFrame
+    private integer array WUI_AnimFirst
+    private integer array WUI_AnimCap
+    private integer array WUI_AnimSize
+    // 0 idle, 1 opening, 2 closing.
+    private integer array WUI_AnimPhase
+    // 0 hidden .. 1 fully shown.
+    private real array WUI_AnimT
+    private integer array WUI_AnimRootAlpha
+    private boolean array WUI_AnimRootOk
+    // Root alpha last written by the motion (-1 = none yet).
+    private integer array WUI_AnimForced
+    // Current motion leaves alpha alone (stale/truncated tree or alpha disabled).
+    private boolean array WUI_AnimNoAlpha
+    private boolean array WUI_AnimScanned
+    private boolean array WUI_AnimTrunc
+    private integer array WUI_AnimSig
+    // Slide: anchor of the root (CENTER) and the offset at the hidden end.
+    private boolean array WUI_AnimHasPlace
+    private real array WUI_AnimMX
+    private real array WUI_AnimMY
+    private real array WUI_AnimDY
+    private real array WUI_AnimOffset
+    // 08.12b: horizontal slide (drawer from a screen edge) and slide-only windows (no fade).
+    private real array WUI_AnimDX
+    private real array WUI_AnimOffsetX
+    private boolean array WUI_AnimSlideOnly
+    private integer WUI_AnimNodeTop = 0
+    private framehandle array WUI_AnimNode
+    private integer array WUI_AnimNodeAlpha
+    private boolean array WUI_AnimNodeOk
+    private framehandle array WUI_AnimStack
+    private integer WUI_AnimActive = 0
+    private integer WUI_AnimScanNext = 1
+    private boolean WUI_AnimStarted = false
+    private boolean WUI_AnimAlphaOff = false
+    private integer WUI_AnimTol = 3
+    private integer WUI_AnimProbeErr = -1
+    private integer WUI_AnimProbeOver = -1
+    private timer WUI_AnimTimer = CreateTimer()
+    private timer WUI_AnimScanTimer = CreateTimer()
+    private trigger WUI_AnimScanThread = null
+    // 09.12c: budgeted descendant scan (WUI_AnimScanWindow).
+    private constant integer WUI_ANIM_SCAN_BUDGET = 250
+    private framehandle array WUI_ScanBuf
+    private integer WUI_ScanWin = 0
+    private boolean WUI_ScanBegun = false
+    private integer WUI_ScanSP = 0
+    private integer WUI_ScanSize = 0
+    private integer WUI_ScanSig = 0
+    private boolean WUI_ScanTrunc = false
+    // A window whose tree came back unchanged is rescanned less and less often
+    // (skips 1, 2, 4 .. 32 rounds); any change rescans it every round again.
+    private integer array WUI_ScanCalm
+    private integer array WUI_ScanSkipLeft
+    private framehandle array WUI_FxFrame
+    private framehandle array WUI_FxTarget
+    private real array WUI_FxT
+    private integer WUI_FxNext = 0
+    private integer WUI_FxActive = 0
+    // 09.12: WOS2 veil reveal (F2). The window opens / closes at its own alpha
+    // (no descendant alpha is touched -> no white rows); a theme veil with the
+    // arena-wipe textures sweeps off it on open and back over it on close.
+    private constant integer WUI_VEIL_MAX = 3
+    private constant real WUI_VEIL_IN = 0.34
+    private constant real WUI_VEIL_OUT = 0.24
+    private constant integer WUI_VEIL_ALPHA = 238
+    // 09.12: externally moved windows (shop drop from the top): timing only, no alpha.
+    private constant real WUI_DROP_IN = 0.38
+    private constant real WUI_DROP_OUT = 0.26
+    private boolean array WUI_AnimVeil
+    private boolean array WUI_AnimExternal
+    private integer array WUI_AnimVeilSlot
+    private framehandle array WUI_VeilFrame
+    private framehandle array WUI_VeilRim
+    private framehandle array WUI_VeilLogo
+    private integer array WUI_VeilOwner
+    // 09.12f (FPS): shell motion for the heavy windows (shop, F2, career). Their tree
+    // (thousands of frames) is never moved per tick: the window waits off-screen while
+    // a WOS2 card (a veil set) travels the window's own drop / slide path, then the
+    // window lands at rest under the card and the card sweeps off. Close mirrors it.
+    // Two tree relayouts per open / close instead of ~20.
+    private boolean array WUI_AnimShell
+    private constant real WUI_SHELL_IN = 0.40
+    private constant real WUI_SHELL_OUT = 0.30
+    // Part of the motion spent travelling (the rest is the veil sweep).
+    private constant real WUI_SHELL_SPLIT = 0.55
+    // Off-screen wait place (screen units below the rest place).
+    private constant real WUI_SHELL_PARK = -1.60
+    // 09.12f (FPS): slide steps under ~1 px (~3 px for big windows) are not redrawn.
+    private constant real WUI_ANIM_MIN_MOVE = 0.0005
+    private constant real WUI_ANIM_MIN_MOVE_BIG = 0.0015
+    private constant integer WUI_ANIM_BIG_CAP = 1500
+    // Only windows up to this descendant budget are scanned and fade.
+    private constant integer WUI_ANIM_FADE_CAP = 800
+    // 09.12b: drop / slide windows with the shop ease. Optional mover = the frame that
+    // actually moves (F2 / career hang their absolutely placed content on an anchor);
+    // point 0 CENTER, 1 TOP, 2 TOPLEFT, 3 BOTTOMLEFT.
+    private boolean array WUI_AnimDrop
+    private framehandle array WUI_AnimMover
+    private integer array WUI_AnimPoint
+    private boolean array WUI_AnimPlaced
+    // Glide: WUI_Place moves of a shown frame ease to the new place (right column).
+    private boolean array WUI_AnimGlide
+    private real array WUI_AnimGX
+    private real array WUI_AnimGY
+    private boolean WUI_GlideAny = false
+    // Page wipe (round-end style) on the reserved veil set WUI_VEIL_MAX.
+    private constant real WUI_WIPE_TIME = 0.40
+    private real WUI_WipeT = 0.0
+    private integer WUI_WipeDir = 0
+    private framehandle WUI_WipeRoot = null
+    private trigger WUI_WipeMid = null
+    private boolean WUI_WipeSwapped = false
+    // Page swap due on the next tick (dispatched by WUI_AnimTick, not by frame code).
+    private trigger WUI_WipeDue = null
+    // Score pop: the old number fades out, the new one grows a little and settles.
+    private constant integer WUI_POP_MAX = 4
+    private constant real WUI_POP_OUT = 0.14
+    private constant real WUI_POP_IN = 0.34
+    private framehandle array WUI_PopFrame
+    private string array WUI_PopText
+    private real array WUI_PopScale
+    private real array WUI_PopT
+    private boolean array WUI_PopSwapped
+    // Info panel shell slide (0 folded under the inventory .. 1 shown); dir 1 opening, -1 closing.
+    private real WUI_InfoSlideE = 1.0
+    private integer WUI_InfoSlideDir = 0
+    // Top action peers (1 vote kick / FF, 2 send gold): one open at a time.
+    private integer WUI_TopPeerOwner = 0
+    private framehandle array WUI_TopPeerFrame
+endglobals
+
+private function WUI_AnimSlot takes framehandle frame returns integer
+    if frame == null then
+        return 0
+    endif
+    return LoadInteger(WUI_AnimTable, GetHandleId(frame), 0)
+endfunction
+
+// Synchronous (owner build code). cap = how many descendants may be tracked.
+function WUI_AnimRegister takes framehandle frame, integer cap returns nothing
+    local integer i
+    if frame == null or WUI_AnimSlot(frame) != 0 or WUI_AnimCount >= WUI_ANIM_MAX then
+        return
+    endif
+    if WUI_AnimNodeTop + cap > WUI_ANIM_NODE_LIMIT then
+        set cap = WUI_ANIM_NODE_LIMIT - WUI_AnimNodeTop
+    endif
+    if cap < 0 then
+        set cap = 0
+    endif
+    set WUI_AnimCount = WUI_AnimCount + 1
+    set i = WUI_AnimCount
+    call SaveInteger(WUI_AnimTable, GetHandleId(frame), 0, i)
+    set WUI_AnimFrame[i] = frame
+    set WUI_AnimFirst[i] = WUI_AnimNodeTop
+    set WUI_AnimCap[i] = cap
+    set WUI_AnimSize[i] = 0
+    set WUI_AnimPhase[i] = 0
+    set WUI_AnimT[i] = 1.0
+    set WUI_AnimForced[i] = -1
+    set WUI_AnimNodeTop = WUI_AnimNodeTop + cap
+endfunction
+
+// Synchronous: the root (placed with its CENTER at x, y) slides by dy while
+// hidden; content must be pinned to the root. Later WUI_Place calls update x, y.
+function WUI_AnimSetMotion takes framehandle frame, real x, real y, real dy returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i == 0 then
+        return
+    endif
+    set WUI_AnimHasPlace[i] = true
+    set WUI_AnimMX[i] = x
+    set WUI_AnimMY[i] = y
+    set WUI_AnimDY[i] = dy
+    set WUI_AnimPlaced[i] = true
+endfunction
+
+// 08.12b, synchronous: slide by (dx, dy) while hidden; slideOnly = the window keeps
+// its alpha and only moves in from / out to a screen edge (drawer), no fade.
+function WUI_AnimSetMotionEx takes framehandle frame, real x, real y, real dx, real dy, boolean slideOnly returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i == 0 then
+        return
+    endif
+    set WUI_AnimHasPlace[i] = true
+    set WUI_AnimMX[i] = x
+    set WUI_AnimMY[i] = y
+    set WUI_AnimDX[i] = dx
+    set WUI_AnimDY[i] = dy
+    set WUI_AnimSlideOnly[i] = slideOnly
+    set WUI_AnimPlaced[i] = true
+endfunction
+
+// 09.12b, synchronous: the window drops in / slides out like the shop (ease-out-back,
+// no fade when slideOnly). mover = the frame that moves (null = the window itself);
+// point 0 CENTER, 1 TOP, 2 TOPLEFT, 3 BOTTOMLEFT is the mover's anchor at x, y.
+function WUI_AnimSetDrop takes framehandle frame, framehandle mover, integer point, real x, real y, real dx, real dy, boolean slideOnly returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i == 0 then
+        return
+    endif
+    call WUI_AnimSetMotionEx(frame, x, y, dx, dy, slideOnly)
+    set WUI_AnimDrop[i] = true
+    set WUI_AnimMover[i] = mover
+    set WUI_AnimPoint[i] = point
+endfunction
+
+// Local or synchronous: a new hidden-end offset (Game Info leaves into TEST COMMANDS
+// when both are open, otherwise it rises to the top).
+function WUI_AnimSetAway takes framehandle frame, real dx, real dy returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i != 0 then
+        set WUI_AnimDX[i] = dx
+        set WUI_AnimDY[i] = dy
+    endif
+endfunction
+
+// Synchronous: later WUI_Place moves of the shown frame glide to the new place.
+function WUI_AnimSetGlide takes framehandle frame returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i != 0 then
+        set WUI_AnimGlide[i] = true
+        set WUI_AnimHasPlace[i] = true
+    endif
+endfunction
+
+// WUI_Place hook: records the anchor of a sliding root, returns its live offset.
+// A gliding shown frame keeps its drawn place and eases from there (WUI_GlideTick).
+function WUI_AnimPlaceDY takes framehandle frame, real x, real y returns real
+    local integer i = WUI_AnimSlot(frame)
+    if i == 0 or not WUI_AnimHasPlace[i] then
+        return 0.0
+    endif
+    if WUI_AnimGlide[i] then
+        if WUI_Motion and WUI_AnimPlaced[i] and WUI_AnimStarted and BlzFrameIsVisible(frame) then
+            set WUI_AnimGX[i] = WUI_AnimGX[i] + WUI_AnimMX[i] - x
+            set WUI_AnimGY[i] = WUI_AnimGY[i] + WUI_AnimMY[i] - y
+            if RAbsBJ(WUI_AnimGX[i]) < 0.0003 and RAbsBJ(WUI_AnimGY[i]) < 0.0003 then
+                set WUI_AnimGX[i] = 0.0
+                set WUI_AnimGY[i] = 0.0
+            else
+                set WUI_GlideAny = true
+            endif
+        else
+            set WUI_AnimGX[i] = 0.0
+            set WUI_AnimGY[i] = 0.0
+        endif
+    endif
+    set WUI_AnimPlaced[i] = true
+    set WUI_AnimMX[i] = x
+    set WUI_AnimMY[i] = y
+    return WUI_AnimOffset[i] + WUI_AnimGY[i]
+endfunction
+
+// WUI_Place hook (after WUI_AnimPlaceDY): live horizontal offset of a sliding root.
+function WUI_AnimPlaceDX takes framehandle frame returns real
+    local integer i = WUI_AnimSlot(frame)
+    if i == 0 or not WUI_AnimHasPlace[i] then
+        return 0.0
+    endif
+    return WUI_AnimOffsetX[i] + WUI_AnimGX[i]
+endfunction
+
+private function WUI_AnimPointOf takes integer point returns framepointtype
+    if point == 1 then
+        return FRAMEPOINT_TOP
+    elseif point == 2 then
+        return FRAMEPOINT_TOPLEFT
+    elseif point == 3 then
+        return FRAMEPOINT_BOTTOMLEFT
+    endif
+    return FRAMEPOINT_CENTER
+endfunction
+
+private function WUI_AnimPlaceNow takes integer i returns nothing
+    local framehandle mover = WUI_AnimMover[i]
+    if mover == null then
+        set mover = WUI_AnimFrame[i]
+    endif
+    call BlzFrameClearAllPoints(mover)
+    call BlzFrameSetAbsPoint(mover, WUI_AnimPointOf(WUI_AnimPoint[i]), WUI_AnimMX[i] + WUI_AnimOffsetX[i] + WUI_AnimGX[i], WUI_AnimMY[i] + WUI_AnimOffset[i] + WUI_AnimGY[i])
+    set mover = null
+endfunction
+
+// Local or synchronous: a drop window placed by its owner's own layout (anchor point
+// as set by WUI_AnimSetDrop) gets its new rest place; a running slide keeps going.
+function WUI_AnimPlaceAt takes framehandle frame, real x, real y returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i == 0 then
+        return
+    endif
+    set WUI_AnimMX[i] = x
+    set WUI_AnimMY[i] = y
+    set WUI_AnimPlaced[i] = true
+    call WUI_AnimPlaceNow(i)
+endfunction
+
+// 09.12c: a frame's own SetPoint offsets are multiplied by its own scale (AbsPoint is not).
+// Windows whose parts hang on an anchor mover (F2, career) place scaled text through these,
+// otherwise the text drifts toward the anchor (screen 0,0) by its scale.
+function WUI_AnchoredScale takes framehandle frame returns real
+    if frame != null and HaveSavedReal(WUI_AnimTable, GetHandleId(frame), 101) then
+        return LoadReal(WUI_AnimTable, GetHandleId(frame), 101)
+    endif
+    return 1.0
+endfunction
+
+// CENTER of frame at (x, y) from the anchor's BOTTOMLEFT, in screen units.
+function WUI_AnchoredAt takes framehandle frame, framehandle anchor, real x, real y returns nothing
+    local integer h
+    local real s
+    if frame == null or anchor == null then
+        return
+    endif
+    set h = GetHandleId(frame)
+    set s = WUI_AnchoredScale(frame)
+    if not HaveSavedHandle(WUI_AnimTable, h, 102) then
+        call SaveFrameHandle(WUI_AnimTable, h, 102, anchor)
+    endif
+    call SaveReal(WUI_AnimTable, h, 103, x)
+    call SaveReal(WUI_AnimTable, h, 104, y)
+    call BlzFrameClearAllPoints(frame)
+    call BlzFrameSetPoint(frame, FRAMEPOINT_CENTER, anchor, FRAMEPOINT_BOTTOMLEFT, x / s, y / s)
+endfunction
+
+// Scale of an anchored frame; an already placed frame keeps its screen place.
+function WUI_AnchoredSetScale takes framehandle frame, real scale returns nothing
+    local integer h
+    if frame == null or scale <= 0.0 then
+        return
+    endif
+    set h = GetHandleId(frame)
+    call SaveReal(WUI_AnimTable, h, 101, scale)
+    call BlzFrameSetScale(frame, scale)
+    if HaveSavedHandle(WUI_AnimTable, h, 102) then
+        call WUI_AnchoredAt(frame, LoadFrameHandle(WUI_AnimTable, h, 102), LoadReal(WUI_AnimTable, h, 103), LoadReal(WUI_AnimTable, h, 104))
+    endif
+endfunction
+
+private function WUI_AnimMove takes integer i, real away returns nothing
+    local real offset
+    local real offsetX
+    local real minMove = WUI_ANIM_MIN_MOVE
+    if not WUI_AnimHasPlace[i] or not WUI_AnimPlaced[i] then
+        return
+    endif
+    set offset = WUI_AnimDY[i] * away
+    set offsetX = WUI_AnimDX[i] * away
+    if WUI_AnimGX[i] == 0.0 and WUI_AnimGY[i] == 0.0 then
+        if offset == WUI_AnimOffset[i] and offsetX == WUI_AnimOffsetX[i] then
+            return
+        endif
+        // 09.12f (FPS): a step the screen cannot show is not worth relaying the whole
+        // window out; the rest place (away 0) is always exact.
+        if WUI_AnimCap[i] >= WUI_ANIM_BIG_CAP then
+            set minMove = WUI_ANIM_MIN_MOVE_BIG
+        endif
+        if away != 0.0 and RAbsBJ(offset - WUI_AnimOffset[i]) < minMove and RAbsBJ(offsetX - WUI_AnimOffsetX[i]) < minMove then
+            return
+        endif
+    endif
+    set WUI_AnimOffset[i] = offset
+    set WUI_AnimOffsetX[i] = offsetX
+    call WUI_AnimPlaceNow(i)
+endfunction
+
+private function WUI_AnimSlides takes integer i returns boolean
+    return WUI_AnimHasPlace[i] and (WUI_AnimDY[i] != 0.0 or WUI_AnimDX[i] != 0.0)
+endfunction
+
+// 09.12, synchronous: open / close behind a WOS2 veil instead of a fade.
+function WUI_AnimSetVeil takes framehandle frame returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i != 0 then
+        set WUI_AnimVeil[i] = true
+    endif
+endfunction
+
+// 09.12f, synchronous: a heavy window (shop, F2, career) opens / closes with the shell
+// motion (WUI_ShellApply): its tree is moved twice per open / close, never per tick.
+// Needs a drop / slide (WUI_AnimSetDrop) for the card's path.
+function WUI_AnimSetShell takes framehandle frame returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i != 0 then
+        set WUI_AnimShell[i] = true
+    endif
+endfunction
+
+// 09.12, synchronous: the owner moves the window itself from WUI_AnimAway
+// (shop drop); the motion is timed but never touches alpha.
+function WUI_AnimSetExternal takes framehandle frame returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if i != 0 then
+        set WUI_AnimExternal[i] = true
+    endif
+endfunction
+
+// Local: a free veil set for window i (pool built by WUI_FxCreatePool).
+private function WUI_VeilAcquire takes integer i returns boolean
+    local integer v = 0
+    if WUI_AnimVeilSlot[i] != 0 then
+        return true
+    endif
+    if WUI_VeilFrame[0] == null then
+        return false
+    endif
+    loop
+        exitwhen v >= WUI_VEIL_MAX
+        if WUI_VeilOwner[v] == 0 then
+            set WUI_VeilOwner[v] = i
+            set WUI_AnimVeilSlot[i] = v + 1
+            return true
+        endif
+        set v = v + 1
+    endloop
+    return false
+endfunction
+
+private function WUI_VeilRelease takes integer i returns nothing
+    local integer v = WUI_AnimVeilSlot[i] - 1
+    if v < 0 then
+        return
+    endif
+    set WUI_AnimVeilSlot[i] = 0
+    set WUI_VeilOwner[v] = 0
+    call BlzFrameSetVisible(WUI_VeilFrame[v], false)
+    call BlzFrameSetVisible(WUI_VeilRim[v], false)
+    call BlzFrameSetVisible(WUI_VeilLogo[v], false)
+endfunction
+
+// Local: e = 0 covered .. 1 revealed. The veil covers [left + w * e, right],
+// the gold / ice rim rides its edge and the WOS2 mark drifts with it.
+private function WUI_VeilPaint takes integer i, real e returns nothing
+    local integer v = WUI_AnimVeilSlot[i] - 1
+    local framehandle root = WUI_AnimFrame[i]
+    local real w
+    local real h
+    local real x
+    local real a
+    local real logoW
+    if v < 0 then
+        set root = null
+        return
+    endif
+    set w = BlzFrameGetWidth(root)
+    set h = BlzFrameGetHeight(root)
+    if e >= 0.998 or w <= 0.001 or h <= 0.001 then
+        call BlzFrameSetVisible(WUI_VeilFrame[v], false)
+        call BlzFrameSetVisible(WUI_VeilRim[v], false)
+        call BlzFrameSetVisible(WUI_VeilLogo[v], false)
+        set root = null
+        return
+    endif
+    if e < 0.0 then
+        set e = 0.0
+    endif
+    set x = w * e
+    call BlzFrameClearAllPoints(WUI_VeilFrame[v])
+    call BlzFrameSetPoint(WUI_VeilFrame[v], FRAMEPOINT_TOPLEFT, root, FRAMEPOINT_TOPLEFT, x, 0.0)
+    call BlzFrameSetPoint(WUI_VeilFrame[v], FRAMEPOINT_BOTTOMRIGHT, root, FRAMEPOINT_BOTTOMRIGHT, 0.0, 0.0)
+    call BlzFrameSetAlpha(WUI_VeilFrame[v], WUI_VEIL_ALPHA)
+    call BlzFrameSetVisible(WUI_VeilFrame[v], true)
+    // Rim: fades in off the left edge and out before the right one.
+    set a = RMinBJ(1.0, e / 0.06) * RMinBJ(1.0, (1.0 - e) / 0.18)
+    call BlzFrameClearAllPoints(WUI_VeilRim[v])
+    call BlzFrameSetPoint(WUI_VeilRim[v], FRAMEPOINT_TOPLEFT, root, FRAMEPOINT_TOPLEFT, x - 0.011, 0.003)
+    call BlzFrameSetPoint(WUI_VeilRim[v], FRAMEPOINT_BOTTOMRIGHT, root, FRAMEPOINT_BOTTOMLEFT, x + 0.011, -0.003)
+    call BlzFrameSetAlpha(WUI_VeilRim[v], R2I(235.0 * a + 0.5))
+    call BlzFrameSetVisible(WUI_VeilRim[v], a > 0.01)
+    // WOS2 mark: centred on the covered part, gone before the veil is half away.
+    set a = 1.0 - e / 0.55
+    if a > 0.0 and w - x > 0.06 then
+        set logoW = RMinBJ(0.20, RMinBJ((w - x) * 0.70, h * 1.20))
+        call BlzFrameSetSize(WUI_VeilLogo[v], logoW, logoW * 0.5)
+        call BlzFrameClearAllPoints(WUI_VeilLogo[v])
+        call BlzFrameSetPoint(WUI_VeilLogo[v], FRAMEPOINT_CENTER, root, FRAMEPOINT_CENTER, x * 0.5, 0.0)
+        call BlzFrameSetAlpha(WUI_VeilLogo[v], R2I(255.0 * a * a + 0.5))
+        call BlzFrameSetVisible(WUI_VeilLogo[v], true)
+    else
+        call BlzFrameSetVisible(WUI_VeilLogo[v], false)
+    endif
+    set root = null
+endfunction
+
+private function WUI_AnimInTime takes integer i returns real
+    if WUI_AnimShell[i] then
+        return WUI_SHELL_IN
+    elseif WUI_AnimVeil[i] then
+        return WUI_VEIL_IN
+    elseif WUI_AnimExternal[i] or WUI_AnimDrop[i] then
+        return WUI_DROP_IN
+    endif
+    return WUI_ANIM_IN
+endfunction
+
+private function WUI_AnimOutTime takes integer i returns real
+    if WUI_AnimShell[i] then
+        return WUI_SHELL_OUT
+    elseif WUI_AnimVeil[i] then
+        return WUI_VEIL_OUT
+    elseif WUI_AnimExternal[i] or WUI_AnimDrop[i] then
+        return WUI_DROP_OUT
+    endif
+    return WUI_ANIM_OUT
+endfunction
+
+// Local, read-only: children counts of the root and every tracked node.
+private function WUI_AnimSignature takes integer i returns integer
+    local integer n = WUI_AnimFirst[i]
+    local integer last = n + WUI_AnimSize[i]
+    local integer sum = BlzFrameGetChildrenCount(WUI_AnimFrame[i])
+    loop
+        exitwhen n >= last
+        set sum = sum + BlzFrameGetChildrenCount(WUI_AnimNode[n])
+        set n = n + 1
+    endloop
+    return sum
+endfunction
+
+// Local: the tracked tree still matches the window (safe to touch alpha).
+private function WUI_AnimFresh takes integer i returns boolean
+    if WUI_AnimAlphaOff or not WUI_AnimScanned[i] or WUI_AnimTrunc[i] then
+        return false
+    endif
+    return WUI_AnimSignature(i) == WUI_AnimSig[i]
+endfunction
+
+// Local: adopt descendant alpha values an owner wrote during the motion.
+private function WUI_AnimTrack takes integer i returns nothing
+    local integer n = WUI_AnimFirst[i]
+    local integer last = n + WUI_AnimSize[i]
+    local integer forced = WUI_AnimForced[i]
+    local integer a
+    local integer d
+    if forced < 0 or WUI_AnimNoAlpha[i] then
+        return
+    endif
+    loop
+        exitwhen n >= last
+        set a = BlzFrameGetAlpha(WUI_AnimNode[n])
+        set d = a - forced
+        if d > WUI_AnimTol or d < -WUI_AnimTol then
+            set d = a - WUI_AnimNodeAlpha[n]
+            if d > 1 or d < -1 then
+                set WUI_AnimNodeAlpha[n] = a
+            endif
+        endif
+        set n = n + 1
+    endloop
+endfunction
+
+// Local. A read within 1 of the previous capture keeps the previous value:
+// repeated open/close never drifts on alpha read-back rounding.
+private function WUI_AnimCapture takes integer i returns nothing
+    local integer n = WUI_AnimFirst[i]
+    local integer last = n + WUI_AnimSize[i]
+    local integer a = BlzFrameGetAlpha(WUI_AnimFrame[i])
+    local integer d
+    if a <= 0 then
+        set a = 255
+    endif
+    set d = a - WUI_AnimRootAlpha[i]
+    if not WUI_AnimRootOk[i] or d > 1 or d < -1 then
+        set WUI_AnimRootAlpha[i] = a
+        set WUI_AnimRootOk[i] = true
+    endif
+    loop
+        exitwhen n >= last
+        set a = BlzFrameGetAlpha(WUI_AnimNode[n])
+        set d = a - WUI_AnimNodeAlpha[n]
+        if not WUI_AnimNodeOk[n] or d > 1 or d < -1 then
+            set WUI_AnimNodeAlpha[n] = a
+            set WUI_AnimNodeOk[n] = true
+        endif
+        set n = n + 1
+    endloop
+    set WUI_AnimForced[i] = -1
+endfunction
+
+// Local: root back to its place and own alpha, then every descendant top-down.
+private function WUI_AnimRestore takes integer i returns nothing
+    local integer n = WUI_AnimFirst[i]
+    local integer last = n + WUI_AnimSize[i]
+    call WUI_AnimMove(i, 0.0)
+    if WUI_AnimNoAlpha[i] then
+        set WUI_AnimForced[i] = -1
+        return
+    endif
+    call WUI_AnimTrack(i)
+    call BlzFrameSetAlpha(WUI_AnimFrame[i], WUI_AnimRootAlpha[i])
+    loop
+        exitwhen n >= last
+        call BlzFrameSetAlpha(WUI_AnimNode[n], WUI_AnimNodeAlpha[n])
+        set n = n + 1
+    endloop
+    set WUI_AnimForced[i] = -1
+endfunction
+
+// 0 hidden .. 1 shown, eased for the current direction.
+private function WUI_AnimEase takes integer i returns real
+    local real t = WUI_AnimT[i]
+    if t < 0.0 then
+        set t = 0.0
+    elseif t > 1.0 then
+        set t = 1.0
+    endif
+    if WUI_AnimVeil[i] then
+        // Veil sweep: smoothstep both ways.
+        return t * t * (3.0 - 2.0 * t)
+    endif
+    if WUI_AnimExternal[i] or WUI_AnimDrop[i] then
+        if WUI_AnimPhase[i] == 2 then
+            // Leaves slowly, then zips back up.
+            return 1.0 - (1.0 - t) * (1.0 - t)
+        endif
+        // Drop: ease-out-back, a small settle past the resting place.
+        set t = t - 1.0
+        return 1.0 + 1.8 * t * t * t + 0.8 * t * t
+    endif
+    if WUI_AnimPhase[i] == 2 then
+        // Close: smoothstep, leaves quickly at the end.
+        return t * t * (3.0 - 2.0 * t)
+    endif
+    // Open: ease-out cubic.
+    return 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
+endfunction
+
+// 09.12f, local: a shell window waits off-screen (park) or sits at its rest place.
+// One relayout of the window tree per change, none while it stays put.
+private function WUI_ShellPark takes integer i, boolean park returns nothing
+    local real y = 0.0
+    if not WUI_AnimHasPlace[i] or not WUI_AnimPlaced[i] then
+        return
+    endif
+    if park then
+        set y = WUI_SHELL_PARK
+    endif
+    if WUI_AnimOffset[i] == y and WUI_AnimOffsetX[i] == 0.0 and WUI_AnimGX[i] == 0.0 and WUI_AnimGY[i] == 0.0 then
+        return
+    endif
+    set WUI_AnimOffset[i] = y
+    set WUI_AnimOffsetX[i] = 0.0
+    set WUI_AnimGX[i] = 0.0
+    set WUI_AnimGY[i] = 0.0
+    call WUI_AnimPlaceNow(i)
+endfunction
+
+// 09.12f, local: the WOS2 card over the window's rest rect, moved by (ox, oy).
+// The card hangs on the root, so the root's own park offset is taken back out.
+private function WUI_ShellPaint takes integer i, real ox, real oy returns nothing
+    local integer v = WUI_AnimVeilSlot[i] - 1
+    local framehandle root = WUI_AnimFrame[i]
+    local real w
+    local real h
+    local real logoW
+    if v < 0 then
+        set root = null
+        return
+    endif
+    set w = BlzFrameGetWidth(root)
+    set h = BlzFrameGetHeight(root)
+    if w <= 0.001 or h <= 0.001 then
+        call BlzFrameSetVisible(WUI_VeilFrame[v], false)
+        call BlzFrameSetVisible(WUI_VeilRim[v], false)
+        call BlzFrameSetVisible(WUI_VeilLogo[v], false)
+        set root = null
+        return
+    endif
+    set ox = ox - WUI_AnimOffsetX[i]
+    set oy = oy - WUI_AnimOffset[i]
+    call BlzFrameClearAllPoints(WUI_VeilFrame[v])
+    call BlzFrameSetPoint(WUI_VeilFrame[v], FRAMEPOINT_TOPLEFT, root, FRAMEPOINT_TOPLEFT, ox, oy)
+    call BlzFrameSetPoint(WUI_VeilFrame[v], FRAMEPOINT_BOTTOMRIGHT, root, FRAMEPOINT_BOTTOMRIGHT, ox, oy)
+    call BlzFrameSetAlpha(WUI_VeilFrame[v], WUI_VEIL_ALPHA)
+    call BlzFrameSetVisible(WUI_VeilFrame[v], true)
+    call BlzFrameSetVisible(WUI_VeilRim[v], false)
+    // Same mark size / alpha WUI_VeilPaint starts the sweep with (no jump at the split).
+    set logoW = RMinBJ(0.20, RMinBJ(w * 0.70, h * 1.20))
+    call BlzFrameSetSize(WUI_VeilLogo[v], logoW, logoW * 0.5)
+    call BlzFrameClearAllPoints(WUI_VeilLogo[v])
+    call BlzFrameSetPoint(WUI_VeilLogo[v], FRAMEPOINT_CENTER, root, FRAMEPOINT_CENTER, ox, oy)
+    call BlzFrameSetAlpha(WUI_VeilLogo[v], 255)
+    call BlzFrameSetVisible(WUI_VeilLogo[v], true)
+    set root = null
+endfunction
+
+// 09.12f, local. T 0..SPLIT: the card travels the window's path while the window
+// (shown, so owners keep rendering it) waits off-screen. T SPLIT..1: the window is
+// at rest and the card sweeps off it (WUI_VeilPaint). Close runs T back down.
+private function WUI_ShellApply takes integer i returns nothing
+    local real t = WUI_AnimT[i]
+    local real u
+    local real away
+    if t < 0.0 then
+        set t = 0.0
+    elseif t > 1.0 then
+        set t = 1.0
+    endif
+    if t < WUI_SHELL_SPLIT then
+        set u = t / WUI_SHELL_SPLIT
+        if WUI_AnimPhase[i] == 2 then
+            // Leaves slowly, then zips away.
+            set away = (1.0 - u) * (1.0 - u)
+        else
+            // Arrives with the drop ease (ease-out-back, a small settle).
+            set u = u - 1.0
+            set away = -(1.8 * u * u * u + 0.8 * u * u)
+        endif
+        call WUI_ShellPark(i, true)
+        call WUI_ShellPaint(i, WUI_AnimDX[i] * away, WUI_AnimDY[i] * away)
+    else
+        set u = (t - WUI_SHELL_SPLIT) / (1.0 - WUI_SHELL_SPLIT)
+        call WUI_ShellPark(i, false)
+        call WUI_VeilPaint(i, u * u * (3.0 - 2.0 * u))
+    endif
+endfunction
+
+private function WUI_AnimApply takes integer i returns nothing
+    local real e
+    local integer a
+    if WUI_AnimShell[i] then
+        call WUI_ShellApply(i)
+        return
+    endif
+    set e = WUI_AnimEase(i)
+    call WUI_AnimMove(i, 1.0 - e)
+    if WUI_AnimVeil[i] then
+        call WUI_VeilPaint(i, e)
+    endif
+    if WUI_AnimNoAlpha[i] then
+        return
+    endif
+    // 09.12c: the drop ease overshoots 1.0 (position settle); alpha stops at the captured value.
+    if e > 1.0 then
+        set e = 1.0
+    endif
+    set a = R2I(I2R(WUI_AnimRootAlpha[i]) * e + 0.5)
+    // Never 0: an owner writing alpha 0 must stay distinguishable.
+    if a < 1 then
+        set a = 1
+    endif
+    if a == WUI_AnimForced[i] then
+        return
+    endif
+    call WUI_AnimTrack(i)
+    call BlzFrameSetAlpha(WUI_AnimFrame[i], a)
+    set WUI_AnimForced[i] = a
+endfunction
+
+private function WUI_AnimFinish takes integer i returns nothing
+    if WUI_AnimPhase[i] == 2 then
+        call BlzFrameSetVisible(WUI_AnimFrame[i], false)
+        set WUI_AnimT[i] = 0.0
+    else
+        set WUI_AnimT[i] = 1.0
+    endif
+    // 09.12b: rest place both ways (a hidden mover anchor must not stay off-screen).
+    call WUI_AnimMove(i, 0.0)
+    set WUI_AnimPhase[i] = 0
+    set WUI_AnimActive = WUI_AnimActive - 1
+    call WUI_AnimRestore(i)
+    call WUI_VeilRelease(i)
+    set WUI_AnimNoAlpha[i] = false
+endfunction
+
+private function WUI_FxStep takes integer k returns nothing
+    local real p = 1.0 - WUI_FxT[k] / WUI_FX_TIME
+    local real e = 1.0 - (1.0 - p) * (1.0 - p) * (1.0 - p)
+    local real pad = WUI_FX_PAD0 + (WUI_FX_PAD1 - WUI_FX_PAD0) * e
+    local real fade = 1.0 - p
+    local real rise = RMinBJ(1.0, p / 0.12)
+    local framehandle target = WUI_FxTarget[k]
+    call BlzFrameSetSize(WUI_FxFrame[k], BlzFrameGetWidth(target) + 2.0 * pad, BlzFrameGetHeight(target) + 2.0 * pad)
+    call BlzFrameSetAlpha(WUI_FxFrame[k], R2I(WUI_FX_ALPHA * rise * fade * fade + 0.5))
+    set target = null
+endfunction
+
+private function WUI_FxTick takes nothing returns nothing
+    local integer k = 0
+    loop
+        exitwhen k >= WUI_FX_MAX
+        if WUI_FxT[k] > 0.0 then
+            set WUI_FxT[k] = WUI_FxT[k] - WUI_ANIM_STEP
+            if WUI_FxT[k] <= 0.0 or not BlzFrameIsVisible(WUI_FxTarget[k]) then
+                set WUI_FxT[k] = 0.0
+                set WUI_FxActive = WUI_FxActive - 1
+                call BlzFrameSetVisible(WUI_FxFrame[k], false)
+                set WUI_FxTarget[k] = null
+            else
+                call WUI_FxStep(k)
+            endif
+        endif
+        set k = k + 1
+    endloop
+endfunction
+
+// Local presentation: a glow grows out of the pressed control and fades.
+// Uses only the pool created by WUI_AnimStart; never looks frames up.
+function WUI_FxPress takes framehandle target returns nothing
+    local integer k
+    local real w
+    local real h
+    if target == null or not WUI_Motion or not WUI_AnimStarted or WUI_FxFrame[0] == null then
+        return
+    endif
+    // 09.12f: big click areas marked quiet (shop recipe tree / description) get no halo.
+    if HaveSavedBoolean(WUI_PassiveFocusFrames, GetHandleId(target), 1) then
+        return
+    endif
+    if not BlzFrameIsVisible(target) then
+        return
+    endif
+    set w = BlzFrameGetWidth(target)
+    set h = BlzFrameGetHeight(target)
+    if w < 0.006 or h < 0.006 or w > 0.32 or h > 0.20 then
+        return
+    endif
+    set k = WUI_FxNext
+    set WUI_FxNext = WUI_FxNext + 1
+    if WUI_FxNext >= WUI_FX_MAX then
+        set WUI_FxNext = 0
+    endif
+    if WUI_FxT[k] <= 0.0 then
+        set WUI_FxActive = WUI_FxActive + 1
+    endif
+    set WUI_FxT[k] = WUI_FX_TIME
+    set WUI_FxTarget[k] = target
+    call BlzFrameClearAllPoints(WUI_FxFrame[k])
+    call BlzFrameSetPoint(WUI_FxFrame[k], FRAMEPOINT_CENTER, target, FRAMEPOINT_CENTER, 0.0, 0.0)
+    call WUI_FxStep(k)
+    call BlzFrameSetVisible(WUI_FxFrame[k], true)
+endfunction
+
+// 09.12b, local: shown gliding frames ease from their drawn place to the new one.
+private function WUI_GlideTick takes nothing returns nothing
+    local integer i = 1
+    local boolean any = false
+    loop
+        exitwhen i > WUI_AnimCount
+        if WUI_AnimGX[i] != 0.0 or WUI_AnimGY[i] != 0.0 then
+            if BlzFrameIsVisible(WUI_AnimFrame[i]) then
+                set WUI_AnimGX[i] = WUI_AnimGX[i] * 0.72
+                set WUI_AnimGY[i] = WUI_AnimGY[i] * 0.72
+            else
+                set WUI_AnimGX[i] = 0.0
+                set WUI_AnimGY[i] = 0.0
+            endif
+            if RAbsBJ(WUI_AnimGX[i]) < 0.0003 and RAbsBJ(WUI_AnimGY[i]) < 0.0003 then
+                set WUI_AnimGX[i] = 0.0
+                set WUI_AnimGY[i] = 0.0
+            else
+                set any = true
+            endif
+            if WUI_AnimPhase[i] == 0 and WUI_AnimPlaced[i] then
+                call WUI_AnimPlaceNow(i)
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set WUI_GlideAny = any
+endfunction
+
+// 09.12d, local: a page change cross-fades the page content (text, icons, page
+// label); the panel back and frame stay. p 0..0.5 the old page fades out, the page
+// changes at 0.5 (onMid), p 0.5..1 the new page fades in from zero alpha.
+private function WUI_WipeFade takes framehandle root, integer a returns nothing
+    local integer k = 0
+    if root == WUI_TestPanel then
+        call BlzFrameSetAlpha(WUI_TestText, a)
+        call BlzFrameSetAlpha(WUI_TestPageLabel, a)
+    elseif root == WUI_InfoPanel then
+        call BlzFrameSetAlpha(WUI_InfoTitle, a)
+        call BlzFrameSetAlpha(WUI_InfoPageLabel, a)
+        loop
+            exitwhen k >= WUI_INFO_ROWS
+            call BlzFrameSetAlpha(WUI_InfoIcon[k], a)
+            call BlzFrameSetAlpha(WUI_InfoText[k], a)
+            set k = k + 1
+        endloop
+    endif
+endfunction
+
+private function WUI_WipePaint takes real p returns nothing
+    local real k
+    if WUI_WipeRoot == null then
+        return
+    endif
+    if p >= 1.0 then
+        call WUI_WipeFade(WUI_WipeRoot, 255)
+        return
+    endif
+    if p < 0.5 then
+        set k = 1.0 - p * 2.0
+    else
+        set k = (p - 0.5) * 2.0
+    endif
+    set k = k * k * (3.0 - 2.0 * k)
+    call WUI_WipeFade(WUI_WipeRoot, R2I(255.0 * k + 0.5))
+endfunction
+
+private function WUI_WipeTick takes nothing returns nothing
+    set WUI_WipeT = WUI_WipeT + WUI_ANIM_STEP / WUI_WIPE_TIME
+    if not WUI_WipeSwapped and (WUI_WipeT >= 0.5 or not BlzFrameIsVisible(WUI_WipeRoot)) then
+        set WUI_WipeSwapped = true
+        set WUI_WipeDue = WUI_WipeMid
+    endif
+    if WUI_WipeT >= 1.0 or not BlzFrameIsVisible(WUI_WipeRoot) then
+        call WUI_WipePaint(1.0)
+        set WUI_WipeRoot = null
+        set WUI_WipeMid = null
+    else
+        call WUI_WipePaint(WUI_WipeT)
+    endif
+endfunction
+
+// Local: turn the page of a shown panel with a content cross-fade; onMid (a
+// condition that redraws the page) runs from the tick once the old page is out.
+// A click during the fade-in mirrors it back into a fade-out (no alpha jump).
+function WUI_PageWipe takes framehandle root, integer dir, trigger onMid returns nothing
+    if root == null or not WUI_Motion or not WUI_AnimStarted or not BlzFrameIsVisible(root) then
+        if WUI_WipeRoot != null then
+            call WUI_WipePaint(1.0)
+        endif
+        set WUI_WipeRoot = null
+        set WUI_WipeDue = onMid
+        return
+    endif
+    if WUI_WipeRoot != null and WUI_WipeRoot != root then
+        call WUI_WipePaint(1.0)
+        set WUI_WipeT = 0.0
+    elseif WUI_WipeRoot == null then
+        set WUI_WipeT = 0.0
+    elseif WUI_WipeT >= 0.5 then
+        set WUI_WipeT = 1.0 - WUI_WipeT
+    endif
+    set WUI_WipeRoot = root
+    set WUI_WipeDir = dir
+    set WUI_WipeMid = onMid
+    set WUI_WipeSwapped = false
+    call WUI_WipePaint(WUI_WipeT)
+endfunction
+
+// 09.12b, local: the utility (info) panel shell slides under the inventory when
+// folded and out of it when restored; its content shows once the shell has landed.
+private function WUI_InfoShellPlace takes real e returns nothing
+    local real back = (WUI_CHASSIS_RIGHT - 0.7290) * (1.0 - e)
+    if WUI_InfoBack != null then
+        call BlzFrameClearAllPoints(WUI_InfoBack)
+        call BlzFrameSetAbsPoint(WUI_InfoBack, FRAMEPOINT_BOTTOMLEFT, 0.7290 + WUI_HudShift - back, 0.000)
+        call BlzFrameSetAbsPoint(WUI_InfoBack, FRAMEPOINT_TOPRIGHT, WUI_CHASSIS_RIGHT + WUI_HudShift - back, WUI_CHASSIS_TOP)
+    endif
+    if WUI_InfoChrome != null then
+        call BlzFrameClearAllPoints(WUI_InfoChrome)
+        call BlzFrameSetAbsPoint(WUI_InfoChrome, FRAMEPOINT_BOTTOMLEFT, 0.7290 + WUI_HudShift - back, 0.000)
+        call BlzFrameSetAbsPoint(WUI_InfoChrome, FRAMEPOINT_TOPRIGHT, WUI_CHASSIS_RIGHT + WUI_HudShift - back, WUI_CHASSIS_TOP)
+    endif
+endfunction
+
+private function WUI_InfoSlideTick takes nothing returns nothing
+    local real e
+    set WUI_InfoSlideE = WUI_InfoSlideE + I2R(WUI_InfoSlideDir) * WUI_ANIM_STEP / 0.30
+    if WUI_InfoSlideE >= 1.0 then
+        set WUI_InfoSlideE = 1.0
+        set WUI_InfoSlideDir = 0
+        call WUI_InfoShellPlace(1.0)
+        if WUI_InfoOwner != null then
+            call BlzFrameSetVisible(WUI_InfoOwner, true)
+        endif
+        if WUI_InfoDivider != null then
+            call BlzFrameSetVisible(WUI_InfoDivider, true)
+        endif
+        return
+    elseif WUI_InfoSlideE <= 0.0 then
+        set WUI_InfoSlideE = 0.0
+        set WUI_InfoSlideDir = 0
+        call WUI_InfoShellPlace(1.0)
+        if WUI_InfoBack != null then
+            call BlzFrameSetVisible(WUI_InfoBack, false)
+        endif
+        if WUI_InfoChrome != null then
+            call BlzFrameSetVisible(WUI_InfoChrome, false)
+        endif
+        return
+    endif
+    set e = WUI_InfoSlideE
+    // Out of the inventory: ease-out; back into it: ease-in.
+    if WUI_InfoSlideDir > 0 then
+        set e = 1.0 - (1.0 - e) * (1.0 - e) * (1.0 - e)
+    else
+        set e = e * e
+    endif
+    call WUI_InfoShellPlace(e)
+endfunction
+
+// Local: fold (show = false) or restore the info panel with the slide.
+function WUI_InfoSlide takes boolean show returns nothing
+    if not WUI_Motion or not WUI_AnimStarted or WUI_InfoBack == null then
+        if WUI_InfoBack != null then
+            if WUI_InfoSlideDir != 0 then
+                // Motion switched off mid-slide: back to the resting place.
+                call WUI_InfoShellPlace(1.0)
+            endif
+            call BlzFrameSetVisible(WUI_InfoBack, show)
+        endif
+        if WUI_InfoChrome != null then
+            call BlzFrameSetVisible(WUI_InfoChrome, show)
+        endif
+        if WUI_InfoOwner != null then
+            call BlzFrameSetVisible(WUI_InfoOwner, show)
+        endif
+        if WUI_InfoDivider != null then
+            call BlzFrameSetVisible(WUI_InfoDivider, true)
+        endif
+        set WUI_InfoSlideE = 1.0
+        if not show then
+            set WUI_InfoSlideE = 0.0
+        endif
+        set WUI_InfoSlideDir = 0
+        return
+    endif
+    if show then
+        if WUI_InfoSlideE >= 1.0 and BlzFrameIsVisible(WUI_InfoBack) then
+            return
+        endif
+        if not BlzFrameIsVisible(WUI_InfoBack) then
+            set WUI_InfoSlideE = 0.0
+            call WUI_InfoShellPlace(0.0)
+        endif
+        call BlzFrameSetVisible(WUI_InfoBack, true)
+        if WUI_InfoChrome != null then
+            call BlzFrameSetVisible(WUI_InfoChrome, true)
+        endif
+        if WUI_InfoDivider != null then
+            call BlzFrameSetVisible(WUI_InfoDivider, false)
+        endif
+        set WUI_InfoSlideDir = 1
+    else
+        if WUI_InfoOwner != null then
+            call BlzFrameSetVisible(WUI_InfoOwner, false)
+        endif
+        if WUI_InfoDivider != null then
+            call BlzFrameSetVisible(WUI_InfoDivider, false)
+        endif
+        if not BlzFrameIsVisible(WUI_InfoBack) then
+            set WUI_InfoSlideE = 0.0
+            set WUI_InfoSlideDir = 0
+            return
+        endif
+        set WUI_InfoSlideDir = -1
+    endif
+endfunction
+
+
+private function WUI_AnimTick takes nothing returns nothing
+    local integer i = 1
+    if WUI_FxActive > 0 then
+        call WUI_FxTick()
+    endif
+    if WUI_GlideAny then
+        call WUI_GlideTick()
+    endif
+    if WUI_WipeRoot != null then
+        call WUI_WipeTick()
+    endif
+    if WUI_WipeDue != null then
+        set WUI_WipeMid = WUI_WipeDue
+        set WUI_WipeDue = null
+        call TriggerEvaluate(WUI_WipeMid)
+    endif
+    if WUI_InfoSlideDir != 0 then
+        call WUI_InfoSlideTick()
+    endif
+    if WUI_PopFrame[0] != null or WUI_PopFrame[1] != null or WUI_PopFrame[2] != null or WUI_PopFrame[3] != null then
+        call WUI_PopTick.evaluate()
+    endif
+    if WUI_AnimActive <= 0 then
+        return
+    endif
+    loop
+        exitwhen i > WUI_AnimCount
+        if WUI_AnimPhase[i] == 1 then
+            set WUI_AnimT[i] = WUI_AnimT[i] + WUI_ANIM_STEP / WUI_AnimInTime(i)
+            if WUI_AnimT[i] >= 1.0 then
+                call WUI_AnimFinish(i)
+            else
+                call WUI_AnimApply(i)
+            endif
+        elseif WUI_AnimPhase[i] == 2 then
+            set WUI_AnimT[i] = WUI_AnimT[i] - WUI_ANIM_STEP / WUI_AnimOutTime(i)
+            if WUI_AnimT[i] <= 0.0 then
+                call WUI_AnimFinish(i)
+            else
+                call WUI_AnimApply(i)
+            endif
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
+// 09.12c: windows that never fade their descendants (slide-only drawers, veil, the
+// shop's own drop) never read the list. The flags come from synchronous build code.
+// 09.12f: heavy windows (budget over WUI_ANIM_FADE_CAP, shell windows) are never scanned:
+// they open without a descendant fade, so their trees are not walked at all.
+private function WUI_AnimScanNeeded takes integer i returns boolean
+    return WUI_AnimFrame[i] != null and WUI_AnimCap[i] > 0 and WUI_AnimCap[i] <= WUI_ANIM_FADE_CAP and not WUI_AnimSlideOnly[i] and not WUI_AnimVeil[i] and not WUI_AnimShell[i] and not WUI_AnimExternal[i]
+endfunction
+
+// Synchronous thread (09.12c): walks at most WUI_ANIM_SCAN_BUDGET frames of the window
+// being scanned into a staging list (preorder), then publishes the list in one step.
+// Before: the whole tree (up to 6000 frames) in one tick every 0.10 s = periodic hitches.
+// Handle lookups never depend on local state; only alpha writes do.
+private function WUI_AnimScanWindow takes nothing returns boolean
+    local integer i = WUI_ScanWin
+    local integer cap
+    local integer budget = WUI_ANIM_SCAN_BUDGET
+    local integer first
+    local integer oldSize
+    local integer count
+    local integer k
+    local integer n
+    local boolean moving
+    local framehandle f
+    if i <= 0 then
+        return false
+    endif
+    set cap = WUI_AnimCap[i]
+    if not WUI_ScanBegun then
+        set WUI_ScanBegun = true
+        set WUI_ScanSP = 0
+        set WUI_ScanSize = 0
+        set WUI_ScanTrunc = false
+        set f = WUI_AnimFrame[i]
+        set count = BlzFrameGetChildrenCount(f)
+        set WUI_ScanSig = count
+        set k = 0
+        loop
+            exitwhen k >= count or WUI_ScanSP >= WUI_ANIM_STACK_LIMIT
+            set WUI_AnimStack[WUI_ScanSP] = BlzFrameGetChild(f, k)
+            set WUI_ScanSP = WUI_ScanSP + 1
+            set k = k + 1
+        endloop
+        if k < count then
+            set WUI_ScanTrunc = true
+        endif
+    endif
+    loop
+        exitwhen WUI_ScanSP <= 0 or WUI_ScanSize >= cap or budget <= 0
+        set WUI_ScanSP = WUI_ScanSP - 1
+        set f = WUI_AnimStack[WUI_ScanSP]
+        set WUI_AnimStack[WUI_ScanSP] = null
+        if f != null then
+            set WUI_ScanBuf[WUI_ScanSize] = f
+            set WUI_ScanSize = WUI_ScanSize + 1
+            set count = BlzFrameGetChildrenCount(f)
+            set WUI_ScanSig = WUI_ScanSig + count
+            set k = 0
+            loop
+                exitwhen k >= count or WUI_ScanSP >= WUI_ANIM_STACK_LIMIT
+                set WUI_AnimStack[WUI_ScanSP] = BlzFrameGetChild(f, k)
+                set WUI_ScanSP = WUI_ScanSP + 1
+                set k = k + 1
+            endloop
+            if k < count then
+                set WUI_ScanTrunc = true
+            endif
+        endif
+        set budget = budget - 1
+    endloop
+    if WUI_ScanSP > 0 and WUI_ScanSize < cap then
+        // Budget spent: the next scan step continues this window.
+        set f = null
+        return false
+    endif
+    if WUI_ScanSP > 0 then
+        set WUI_ScanTrunc = true
+    endif
+    loop
+        exitwhen WUI_ScanSP <= 0
+        set WUI_ScanSP = WUI_ScanSP - 1
+        set WUI_AnimStack[WUI_ScanSP] = null
+    endloop
+    // Publish: a moving window is restored with the old list and captured with the new.
+    set moving = WUI_AnimPhase[i] != 0
+    if moving then
+        call WUI_AnimRestore(i)
+    endif
+    set first = WUI_AnimFirst[i]
+    set oldSize = WUI_AnimSize[i]
+    set n = 0
+    loop
+        exitwhen n >= WUI_ScanSize
+        if WUI_AnimNode[first + n] != WUI_ScanBuf[n] then
+            set WUI_AnimNodeOk[first + n] = false
+            set WUI_AnimNode[first + n] = WUI_ScanBuf[n]
+        endif
+        set WUI_ScanBuf[n] = null
+        set n = n + 1
+    endloop
+    loop
+        exitwhen n >= oldSize
+        set WUI_AnimNode[first + n] = null
+        set WUI_AnimNodeOk[first + n] = false
+        set n = n + 1
+    endloop
+    if WUI_AnimScanned[i] and WUI_ScanSize == oldSize and WUI_ScanSig == WUI_AnimSig[i] and not WUI_ScanTrunc then
+        if WUI_ScanCalm[i] <= 0 then
+            set WUI_ScanCalm[i] = 1
+        elseif WUI_ScanCalm[i] < 32 then
+            set WUI_ScanCalm[i] = WUI_ScanCalm[i] * 2
+        endif
+    else
+        set WUI_ScanCalm[i] = 0
+    endif
+    set WUI_ScanSkipLeft[i] = WUI_ScanCalm[i]
+    set WUI_AnimSize[i] = WUI_ScanSize
+    set WUI_AnimSig[i] = WUI_ScanSig
+    set WUI_AnimTrunc[i] = WUI_ScanTrunc
+    set WUI_AnimScanned[i] = true
+    if moving then
+        call WUI_AnimCapture(i)
+        call WUI_AnimApply(i)
+    endif
+    set WUI_ScanWin = 0
+    set WUI_ScanBegun = false
+    set f = null
+    return false
+endfunction
+
+// Synchronous timer: continues the window being scanned, otherwise picks the next
+// window that needs a list (round robin, windows without one are skipped).
+private function WUI_AnimScanStep takes nothing returns nothing
+    local integer tries = 0
+    if WUI_AnimCount <= 0 then
+        return
+    endif
+    if WUI_ScanWin == 0 then
+        loop
+            exitwhen tries >= WUI_AnimCount or WUI_ScanWin != 0
+            if WUI_AnimScanNext < 1 or WUI_AnimScanNext > WUI_AnimCount then
+                set WUI_AnimScanNext = 1
+            endif
+            if WUI_AnimScanNeeded(WUI_AnimScanNext) then
+                if WUI_ScanSkipLeft[WUI_AnimScanNext] > 0 then
+                    set WUI_ScanSkipLeft[WUI_AnimScanNext] = WUI_ScanSkipLeft[WUI_AnimScanNext] - 1
+                else
+                    set WUI_ScanWin = WUI_AnimScanNext
+                endif
+            endif
+            set WUI_AnimScanNext = WUI_AnimScanNext + 1
+            set tries = tries + 1
+        endloop
+        if WUI_ScanWin == 0 then
+            return
+        endif
+    endif
+    call TriggerEvaluate(WUI_AnimScanThread)
+endfunction
+
+private function WUI_AnimProbeRead takes framehandle frame, integer value returns integer
+    local integer d
+    call BlzFrameSetAlpha(frame, value)
+    set d = BlzFrameGetAlpha(frame) - value
+    if d < 0 then
+        return -d
+    endif
+    return d
+endfunction
+
+// "-uianim": read-back error, overwrite probe and per-window tree state.
+private function WUI_AnimDebug takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = 1
+    local string s = "|cffffd36bUI anim|r tol " + I2S(WUI_AnimTol) + ", read err " + I2S(WUI_AnimProbeErr) + ", child after parent 100: " + I2S(WUI_AnimProbeOver)
+    if WUI_AnimAlphaOff then
+        set s = s + " |cffff6060alpha off|r"
+    endif
+    call DisplayTimedTextToPlayer(p, 0.0, 0.0, 30.0, s)
+    set s = ""
+    loop
+        exitwhen i > WUI_AnimCount
+        set s = s + "#" + I2S(i) + " " + I2S(WUI_AnimSize[i]) + "/" + I2S(WUI_AnimCap[i])
+        if not WUI_AnimScanned[i] then
+            set s = s + " new"
+        elseif WUI_AnimTrunc[i] then
+            set s = s + " |cffff6060full|r"
+        endif
+        set s = s + "  "
+        if ModuloInteger(i, 6) == 0 or i == WUI_AnimCount then
+            call DisplayTimedTextToPlayer(p, 0.0, 0.0, 30.0, s)
+            set s = ""
+        endif
+        set i = i + 1
+    endloop
+    set p = null
+endfunction
+
+// Synchronous: alpha read-back calibration on an offscreen probe, press pool.
+private function WUI_AnimCreateHelpers takes nothing returns nothing
+    local framehandle probe = BlzCreateFrameByType("FRAME", "WOSAnimProbe", WUI_Root, "", 0)
+    local framehandle child = BlzCreateFrameByType("BACKDROP", "WOSAnimProbeChild", probe, "", 0)
+    local integer err = 0
+    local integer k = 0
+    local trigger chat = CreateTrigger()
+    call BlzFrameSetVisible(probe, false)
+    call BlzFrameClearAllPoints(probe)
+    call BlzFrameSetAbsPoint(probe, FRAMEPOINT_CENTER, -0.30, -0.30)
+    call BlzFrameSetSize(probe, 0.001, 0.001)
+    set err = IMaxBJ(err, WUI_AnimProbeRead(child, 8))
+    set err = IMaxBJ(err, WUI_AnimProbeRead(child, 35))
+    set err = IMaxBJ(err, WUI_AnimProbeRead(child, 128))
+    set err = IMaxBJ(err, WUI_AnimProbeRead(child, 205))
+    set err = IMaxBJ(err, WUI_AnimProbeRead(child, 254))
+    call BlzFrameSetAlpha(child, 13)
+    call BlzFrameSetAlpha(probe, 100)
+    set WUI_AnimProbeOver = BlzFrameGetAlpha(child)
+    set WUI_AnimProbeErr = err
+    set WUI_AnimTol = 3 + err
+    // Unusable read-back: keep slides and press glows, never touch alpha.
+    set WUI_AnimAlphaOff = err > 12
+    // Press halo / window veil pools: WUI_FxCreatePool (needs the theme helpers).
+    loop
+        exitwhen k >= bj_MAX_PLAYER_SLOTS
+        call TriggerRegisterPlayerChatEvent(chat, Player(k), "-uianim", true)
+        set k = k + 1
+    endloop
+    call TriggerAddAction(chat, function WUI_AnimDebug)
+    set probe = null
+    set child = null
+    set chat = null
+endfunction
+
+// Synchronous: after every UI owner has been built.
+private function WUI_AnimStart takes nothing returns nothing
+    if WUI_AnimStarted then
+        return
+    endif
+    call WUI_AnimCreateHelpers()
+    set WUI_AnimStarted = true
+    set WUI_AnimScanThread = CreateTrigger()
+    call TriggerAddCondition(WUI_AnimScanThread, Condition(function WUI_AnimScanWindow))
+    // First pass also comes from the scan timer (no dispatch from frame startup).
+    set WUI_AnimScanNext = 1
+    call TimerStart(WUI_AnimTimer, WUI_ANIM_STEP, true, function WUI_AnimTick)
+    if WUI_ANIM_SCAN then
+        call TimerStart(WUI_AnimScanTimer, 0.10, true, function WUI_AnimScanStep)
+    endif
+endfunction
+
+// Local: shown and not on its way out.
+function WUI_AnimShown takes framehandle frame returns boolean
+    local integer i = WUI_AnimSlot(frame)
+    if frame == null then
+        return false
+    endif
+    if i != 0 and WUI_AnimPhase[i] == 2 then
+        return false
+    endif
+    return BlzFrameIsVisible(frame)
+endfunction
+
+// Local: 0 at rest .. 1 at the hidden end of a running open/close.
+function WUI_AnimAway takes framehandle frame returns real
+    local integer i = WUI_AnimSlot(frame)
+    // 09.12f: a shell window is either at rest or parked off-screen, never in between.
+    if i == 0 or WUI_AnimPhase[i] == 0 or WUI_AnimShell[i] then
+        return 0.0
+    endif
+    return 1.0 - WUI_AnimEase(i)
+endfunction
+
+// 09.12f, local: an open / close motion is running (shell windows included).
+function WUI_AnimMoving takes framehandle frame returns boolean
+    local integer i = WUI_AnimSlot(frame)
+    return i != 0 and WUI_AnimPhase[i] != 0
+endfunction
+
+// Local presentation: BlzFrameSetVisible with a fade (and slide) for registered frames.
+function WUI_AnimSetVisible takes framehandle frame, boolean show returns nothing
+    local integer i
+    if frame == null then
+        return
+    endif
+    set i = WUI_AnimSlot(frame)
+    if i == 0 or not WUI_AnimStarted then
+        call BlzFrameSetVisible(frame, show)
+        return
+    endif
+    if not WUI_Motion then
+        // 09.12e: instant. A motion left running by "-anim" ends at its rest place.
+        if WUI_AnimPhase[i] != 0 then
+            call WUI_AnimFinish(i)
+        endif
+        call BlzFrameSetVisible(frame, show)
+        return
+    endif
+    if show then
+        if WUI_AnimPhase[i] != 0 then
+            // Reverse a close (or resume after a raw hide) from the current state.
+            set WUI_AnimPhase[i] = 1
+            if not BlzFrameIsVisible(frame) then
+                call BlzFrameSetVisible(frame, true)
+            endif
+        elseif not BlzFrameIsVisible(frame) then
+            set WUI_AnimNoAlpha[i] = WUI_AnimSlideOnly[i] or WUI_AnimVeil[i] or WUI_AnimShell[i] or WUI_AnimExternal[i] or not WUI_AnimFresh(i)
+            if (WUI_AnimVeil[i] or WUI_AnimShell[i]) and not WUI_VeilAcquire(i) then
+                set WUI_AnimNoAlpha[i] = false
+                call BlzFrameSetVisible(frame, true)
+                return
+            endif
+            if WUI_AnimNoAlpha[i] and not WUI_AnimSlides(i) and not WUI_AnimVeil[i] and not WUI_AnimShell[i] and not WUI_AnimExternal[i] then
+                set WUI_AnimNoAlpha[i] = false
+                call BlzFrameSetVisible(frame, true)
+                return
+            endif
+            if not WUI_AnimNoAlpha[i] then
+                call WUI_AnimCapture(i)
+            endif
+            set WUI_AnimT[i] = 0.0
+            set WUI_AnimPhase[i] = 1
+            set WUI_AnimActive = WUI_AnimActive + 1
+            call WUI_AnimApply(i)
+            call BlzFrameSetVisible(frame, true)
+        endif
+    else
+        if WUI_AnimPhase[i] == 1 then
+            set WUI_AnimPhase[i] = 2
+        elseif WUI_AnimPhase[i] == 0 and BlzFrameIsVisible(frame) then
+            set WUI_AnimNoAlpha[i] = WUI_AnimSlideOnly[i] or WUI_AnimVeil[i] or WUI_AnimShell[i] or WUI_AnimExternal[i] or not WUI_AnimFresh(i)
+            if (WUI_AnimVeil[i] or WUI_AnimShell[i]) and not WUI_VeilAcquire(i) then
+                set WUI_AnimNoAlpha[i] = false
+                call BlzFrameSetVisible(frame, false)
+                return
+            endif
+            if WUI_AnimNoAlpha[i] and not WUI_AnimSlides(i) and not WUI_AnimVeil[i] and not WUI_AnimShell[i] and not WUI_AnimExternal[i] then
+                set WUI_AnimNoAlpha[i] = false
+                call BlzFrameSetVisible(frame, false)
+                return
+            endif
+            if not WUI_AnimNoAlpha[i] then
+                call WUI_AnimCapture(i)
+            endif
+            set WUI_AnimT[i] = 1.0
+            set WUI_AnimPhase[i] = 2
+            set WUI_AnimActive = WUI_AnimActive + 1
+        endif
+    endif
+endfunction
+
+// Top action peers (1 vote kick / FF = window part 11, 2 send gold): one open at a
+// time. Synchronous registration of the peer's panel.
+function WUI_TopPeerRegister takes integer id, framehandle panel returns nothing
+    set WUI_TopPeerFrame[id] = panel
+endfunction
+
+// Local: the peer still owns the slot (an owner closes itself when it lost it).
+function WUI_TopPeerIs takes integer id returns boolean
+    return WUI_TopPeerOwner == id
+endfunction
+
+// Local: id opens -> the other peers start closing at once (their owners follow on
+// their next render through WUI_TopPeerIs).
+function WUI_TopPeerClaim takes integer id returns nothing
+    local integer k = 1
+    set WUI_TopPeerOwner = id
+    loop
+        exitwhen k > 3
+        if k != id and WUI_TopPeerFrame[k] != null then
+            call WUI_AnimSetVisible(WUI_TopPeerFrame[k], false)
+        endif
+        set k = k + 1
+    endloop
+endfunction
+// Local: hide at once (cancels a running fade and restores alpha).
+function WUI_AnimHideNow takes framehandle frame returns nothing
+    local integer i = WUI_AnimSlot(frame)
+    if frame == null then
+        return
+    endif
+    if i != 0 and WUI_AnimPhase[i] != 0 then
+        set WUI_AnimPhase[i] = 2
+        call WUI_AnimFinish(i)
+    endif
+    call BlzFrameSetVisible(frame, false)
+endfunction
+
+
 private function WUI_ThemeSlot takes framehandle target returns integer
     local integer id
     local integer slot
@@ -681,6 +2251,83 @@ function WUI_ThemeText takes framehandle target, string text returns nothing
         endif
         call BlzFrameSetText(target, text)
     endif
+endfunction
+
+// 09.12b, local (WUI_AnimTick via .evaluate): score pop. The old number fades out
+// (WUI_POP_OUT), then the new one fades in while it swells ~30 % and settles.
+function WUI_PopTick takes nothing returns boolean
+    local integer k = 0
+    local real p
+    loop
+        exitwhen k >= WUI_POP_MAX
+        if WUI_PopFrame[k] != null then
+            set WUI_PopT[k] = WUI_PopT[k] + WUI_ANIM_STEP
+            if WUI_PopT[k] < WUI_POP_OUT then
+                call BlzFrameSetAlpha(WUI_PopFrame[k], R2I(255.0 * (1.0 - WUI_PopT[k] / WUI_POP_OUT) + 0.5))
+            else
+                if not WUI_PopSwapped[k] then
+                    set WUI_PopSwapped[k] = true
+                    call WUI_ThemeText(WUI_PopFrame[k], WUI_PopText[k])
+                endif
+                set p = (WUI_PopT[k] - WUI_POP_OUT) / WUI_POP_IN
+                if p >= 1.0 then
+                    call BlzFrameSetScale(WUI_PopFrame[k], WUI_PopScale[k])
+                    call BlzFrameSetAlpha(WUI_PopFrame[k], 255)
+                    set WUI_PopFrame[k] = null
+                    set WUI_PopText[k] = null
+                else
+                    call BlzFrameSetScale(WUI_PopFrame[k], WUI_PopScale[k] * (1.0 + 0.30 * Sin(bj_PI * p)))
+                    call BlzFrameSetAlpha(WUI_PopFrame[k], R2I(255.0 * RMinBJ(1.0, p / 0.35) + 0.5))
+                endif
+            endif
+        endif
+        set k = k + 1
+    endloop
+    return false
+endfunction
+
+// Local presentation: set a number with the pop (scale = the frame's normal scale).
+// Same text -> nothing; a pop already running on the frame restarts with the new text.
+function WUI_TextPop takes framehandle frame, string text, real scale returns nothing
+    local integer k = 0
+    local integer free = -1
+    if frame == null then
+        return
+    endif
+    if not WUI_Motion or not WUI_AnimStarted or not BlzFrameIsVisible(frame) then
+        // A pop still running on this frame must not swap its older text in later.
+        loop
+            exitwhen k >= WUI_POP_MAX
+            if WUI_PopFrame[k] == frame then
+                call BlzFrameSetScale(frame, WUI_PopScale[k])
+                call BlzFrameSetAlpha(frame, 255)
+                set WUI_PopFrame[k] = null
+                set WUI_PopText[k] = null
+            endif
+            set k = k + 1
+        endloop
+        call WUI_ThemeText(frame, text)
+        return
+    endif
+    loop
+        exitwhen k >= WUI_POP_MAX
+        if WUI_PopFrame[k] == frame then
+            set free = k
+            exitwhen true
+        elseif WUI_PopFrame[k] == null and free < 0 then
+            set free = k
+        endif
+        set k = k + 1
+    endloop
+    if free < 0 then
+        call WUI_ThemeText(frame, text)
+        return
+    endif
+    set WUI_PopFrame[free] = frame
+    set WUI_PopText[free] = text
+    set WUI_PopScale[free] = scale
+    set WUI_PopT[free] = 0.0
+    set WUI_PopSwapped[free] = false
 endfunction
 
 private function WUI_ThemeNamed takes string name, integer context, string path returns nothing
@@ -792,35 +2439,58 @@ function WUI_ThemeCreateType takes string frameType, string name, framehandle pa
     return target
 endfunction
 
-private function WUI_ThemeEscText takes string name, integer color returns nothing
-    local framehandle label = BlzGetFrameByName(name, 0)
-    if label != null then
-        call BlzFrameSetTextColor(label, color)
+// 10.12 DESYNC FIX: the stock Esc / Allies / Log / Quit frames are looked up ONCE,
+// synchronously, from WUI_Bootstrap. Before, the F9..F12/Esc key timer (a synced
+// event, so every client ran it) did BlzGetFrameByName on frames that only the
+// client who opened that menu had built -> a frame handle allocated on one
+// client only -> desync (seen with a new player). Refresh uses cached handles.
+private function WUI_ThemeEscCache takes nothing returns nothing
+    if WUI_EscCached then
+        return
     endif
-    set label = null
+    set WUI_EscCached = true
+    set WUI_EscBack[0] = BlzGetFrameByName("EscMenuBackdrop", 0)
+    set WUI_EscBack[1] = BlzGetFrameByName("EscMenuOptionsConfirmDialogBackdrop", 0)
+    set WUI_EscBack[2] = BlzGetFrameByName("AllianceBackdrop", 0)
+    set WUI_EscBack[3] = BlzGetFrameByName("ChatBackdrop", 0)
+    set WUI_EscBack[4] = BlzGetFrameByName("LogBackdrop", 0)
+    set WUI_EscBack[5] = BlzGetFrameByName("QuestBackdrop", 0)
+    set WUI_EscBack[6] = BlzGetFrameByName("GameResultBackdrop", 0)
+    set WUI_EscBack[7] = BlzGetFrameByName("GameSaveSplashBackdrop", 0)
+    set WUI_EscBack[8] = BlzGetFrameByName("SuspendBackdrop", 0)
+    set WUI_EscBack[9] = BlzGetFrameByName("UnresponsiveBackdrop", 0)
+    set WUI_EscText[0] = BlzGetFrameByName("ConfirmQuitMessageText", 0)
+    set WUI_EscText[1] = BlzGetFrameByName("ConfirmQuitQuitButtonText", 0)
+    set WUI_EscText[2] = BlzGetFrameByName("ConfirmQuitCancelButtonText", 0)
 endfunction
 
 private function WUI_ThemeEscRefresh takes nothing returns nothing
     local integer color = BlzConvertColor(255, 252, 211, 18)
     local string backdrop = "UI\\WOS\\escape-christmas.blp"
+    local integer k = 0
     // These stock backdrops share the EscMenuBackground skin key. The map's
-    // fallback is gold, and the local theme swaps the art when the frames exist.
-    call WUI_ThemeNamed("EscMenuBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("EscMenuOptionsConfirmDialogBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("AllianceBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("ChatBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("LogBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("QuestBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("GameResultBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("GameSaveSplashBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("SuspendBackdrop", 0, backdrop)
-    call WUI_ThemeNamed("UnresponsiveBackdrop", 0, backdrop)
+    // fallback is gold, and the local theme swaps the art on the cached frames.
+    if not WUI_EscCached then
+        return
+    endif
+    loop
+        exitwhen k > 9
+        if WUI_EscBack[k] != null then
+            call WUI_ThemeTexture(WUI_EscBack[k], backdrop, 0, true)
+        endif
+        set k = k + 1
+    endloop
     if WUI_ThemeWinter then
         set color = BlzConvertColor(255, 235, 245, 255)
     endif
-    call WUI_ThemeEscText("ConfirmQuitMessageText", color)
-    call WUI_ThemeEscText("ConfirmQuitQuitButtonText", color)
-    call WUI_ThemeEscText("ConfirmQuitCancelButtonText", color)
+    set k = 0
+    loop
+        exitwhen k > 2
+        if WUI_EscText[k] != null then
+            call BlzFrameSetTextColor(WUI_EscText[k], color)
+        endif
+        set k = k + 1
+    endloop
 endfunction
 
 private function WUI_ThemeEscKey takes nothing returns nothing
@@ -921,6 +2591,11 @@ private function WUI_ThemeInit takes nothing returns nothing
     call WUI_ThemeRule("ui\\wos\\arena-wipe-veil.blp", "UI\\WOS\\arena-wipe-veil.blp", "UI\\WOS\\Theme\\ui_wos_arena-wipe-veil.blp")
     call WUI_ThemeRule("ui\\wos\\arena-wipe-rim.blp", "UI\\WOS\\arena-wipe-rim.blp", "UI\\WOS\\Theme\\ui_wos_arena-wipe-rim.blp")
     call WUI_ThemeRule("ui\\wos\\arena-wipe-logo.blp", "UI\\WOS\\arena-wipe-logo.blp", "UI\\WOS\\Theme\\ui_wos_arena-wipe-logo.blp")
+    // 09.12: tools/build_ui_motion_assets.py (press halo, VIP page accents).
+    call WUI_ThemeRule("ui\\wos\\press-halo-h.blp", "UI\\WOS\\press-halo-h.blp", "UI\\WOS\\Theme\\ui_wos_press-halo-h.blp")
+    call WUI_ThemeRule("ui\\wos\\press-halo-v.blp", "UI\\WOS\\press-halo-v.blp", "UI\\WOS\\Theme\\ui_wos_press-halo-v.blp")
+    call WUI_ThemeRule("ui\\wos\\vip-sheen.blp", "UI\\WOS\\vip-sheen.blp", "UI\\WOS\\Theme\\ui_wos_vip-sheen.blp")
+    call WUI_ThemeRule("ui\\wos\\vip-ribbon.blp", "UI\\WOS\\vip-ribbon.blp", "UI\\WOS\\Theme\\ui_wos_vip-ribbon.blp")
     call WUI_ThemeRule("ui\\wos\\glyph-ui.blp", "UI\\WOS\\glyph-ui.blp", "UI\\WOS\\Theme\\ui_wos_glyph-ui.blp")
     call WUI_ThemeRule("ui\\wos\\glyph-keyboard.blp", "ui\\WOS\\glyph-keyboard.blp", "UI\\WOS\\Theme\\ui_wos_glyph-keyboard.blp")
     call WUI_ThemeRule("ui\\wos\\glyph-link.blp", "ui\\WOS\\glyph-link.blp", "UI\\WOS\\Theme\\ui_wos_glyph-link.blp")
@@ -1152,6 +2827,10 @@ function WUI_ReleaseClickFocus takes nothing returns nothing
     local frameeventtype ev = BlzGetTriggerFrameEvent()
     if frame != null and GetLocalPlayer() == GetTriggerPlayer() then
         if ev == FRAMEEVENT_CONTROL_CLICK or ev == FRAMEEVENT_CHECKBOX_CHECKED or ev == FRAMEEVENT_CHECKBOX_UNCHECKED or ev == FRAMEEVENT_MOUSE_UP then
+            if ev != FRAMEEVENT_MOUSE_UP then
+                // 09.12: passive controls get the same press halo (not a hover state).
+                call WUI_FxPress(frame)
+            endif
             call BlzFrameSetFocus(frame, false)
         endif
     endif
@@ -1181,7 +2860,7 @@ function WUI_CloseSettingsFor takes player p returns nothing
     endif
     set WUI_SettingsOpen[pid] = false
     if GetLocalPlayer() == p and WUI_WindowPart[15] != null then
-        call BlzFrameSetVisible(WUI_WindowPart[15], false)
+        call WUI_AnimSetVisible(WUI_WindowPart[15], false)
     endif
 endfunction
 
@@ -1191,16 +2870,14 @@ endfunction
 function WUI_ResetClickedButtonFocus takes nothing returns nothing
     local framehandle frame = BlzGetTriggerFrame()
     local frameeventtype ev = BlzGetTriggerFrameEvent()
-    local integer mouseX
-    local integer mouseY
     if frame != null and GetLocalPlayer() == GetTriggerPlayer() then
         if ev == FRAMEEVENT_CONTROL_CLICK or ev == FRAMEEVENT_CHECKBOX_CHECKED or ev == FRAMEEVENT_CHECKBOX_UNCHECKED then
+            call WUI_FxPress(frame)
+            // 09.12: like the shop path - the OS cursor is never moved
+            // (BlzSetMousePos after the toggle made the mouse jump).
             if BlzFrameGetEnable(frame) then
-                set mouseX = BlzGetMouseScreenPosX()
-                set mouseY = BlzGetMouseScreenPosY()
                 call BlzFrameSetEnable(frame, false)
                 call BlzFrameSetEnable(frame, true)
-                call BlzSetMousePos(mouseX, mouseY)
             endif
         endif
     endif
@@ -1214,6 +2891,9 @@ function WUI_ResetShopButtonFocus takes nothing returns nothing
     local frameeventtype ev = BlzGetTriggerFrameEvent()
     if frame != null and GetLocalPlayer() == GetTriggerPlayer() then
         if ev == FRAMEEVENT_CONTROL_CLICK or ev == FRAMEEVENT_CHECKBOX_CHECKED or ev == FRAMEEVENT_CHECKBOX_UNCHECKED then
+            // 09.12c: no press halo in the shop. The halo sits over the clicked
+            // button for WUI_FX_TIME (0.36 s) and took the second click of a
+            // double click (fast buy / fast sell window is 0.40 s).
             if BlzFrameGetEnable(frame) then
                 call BlzFrameSetEnable(frame, false)
                 call BlzFrameSetEnable(frame, true)
@@ -1226,6 +2906,14 @@ endfunction
 
 // Agreed creation path only; ONE shared handler for passive BUTTON hit areas.
 // Do not register a button here if its normal click handler already cleans up.
+// 09.12f, synchronous: clicks on this frame never draw the press halo (WUI_FxPress).
+// Used for large invisible click areas (shop recipe tree, description scroll).
+function WUI_FxQuiet takes framehandle frame returns nothing
+    if frame != null then
+        call SaveBoolean(WUI_PassiveFocusFrames, GetHandleId(frame), 1, true)
+    endif
+endfunction
+
 function WUI_RegisterPassiveFocus takes framehandle frame returns nothing
     local integer key
     if frame == null then
@@ -1354,15 +3042,27 @@ function WUI_PlayAreaWipe takes integer pid returns boolean
     return true
 endfunction
 
-private function WUI_AreaWipeMotionCommand takes nothing returns nothing
-    if GetTriggerPlayer() == GetLocalPlayer() then
-        set WUI_AreaWipeReduced = not WUI_AreaWipeReduced
-        if WUI_AreaWipeReduced then
-            call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 3.0, "Area transitions: fade.")
-        else
-            call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 3.0, "Area transitions: sweep.")
-        endif
+// 09.12e: one local switch for every UI motion (windows, shop, F2, area sweep).
+// 10.12: the "-anim" chat command is gone; Settings -> "No animations" calls this
+// for the local player only (presentation state, nothing synced depends on it).
+function WUI_SetMotionLocal takes boolean on returns nothing
+    // The round transition has its own switch now (WUI_RoundWipeOffOf), so the
+    // sweep keeps its normal look here.
+    set WUI_Motion = on
+endfunction
+
+// 10.12, synced (Settings click / settings file): both switches of one player.
+function WUI_ApplyMotionPrefs takes integer pid, boolean noAnim, boolean wipeOff returns nothing
+    set WUI_NoAnimOf[pid] = noAnim
+    set WUI_RoundWipeOffOf[pid] = wipeOff
+    if GetLocalPlayer() == Player(pid) then
+        call WUI_SetMotionLocal(not noAnim)
     endif
+endfunction
+
+// "T," record value: 1 = no animations, 2 = no round transition.
+function WUI_MotionPrefsCode takes integer pid returns integer
+    return IntegerTertiaryOp(WUI_NoAnimOf[pid], 1, 0) + IntegerTertiaryOp(WUI_RoundWipeOffOf[pid], 2, 0)
 endfunction
 
 private function WUI_NewAreaWipeLayer takes string name, string texture, integer level returns framehandle
@@ -1375,19 +3075,10 @@ private function WUI_NewAreaWipeLayer takes string name, string texture, integer
 endfunction
 
 private function WUI_CreateAreaWipe takes nothing returns nothing
-    local trigger motion = CreateTrigger()
-    local integer pid = 0
     set WUI_AreaWipeVeil = WUI_NewAreaWipeLayer("WOSAreaWipeVeil", "UI\\WOS\\arena-wipe-veil.blp", 130)
     set WUI_AreaWipeRim = WUI_NewAreaWipeLayer("WOSAreaWipeRim", "UI\\WOS\\arena-wipe-rim.blp", 131)
     set WUI_AreaWipeLogo = WUI_NewAreaWipeLayer("WOSAreaWipeLogo", "UI\\WOS\\arena-wipe-logo.blp", 132)
     call BlzFrameSetSize(WUI_AreaWipeLogo, 0.338, 0.169)
-    loop
-        exitwhen pid >= bj_MAX_PLAYER_SLOTS
-        call TriggerRegisterPlayerChatEvent(motion, Player(pid), "-uimotion", true)
-        set pid = pid + 1
-    endloop
-    call TriggerAddAction(motion, function WUI_AreaWipeMotionCommand)
-    set motion = null
 endfunction
 
 // 03.12: index 0 was the Menu button; Stats / History / WOS App / Music (1..4)
@@ -1421,15 +3112,25 @@ function WUI_TopActionOffset takes integer index returns real
 endfunction
 
 function WUI_Place takes framehandle frame, real x, real y, real width, real height returns nothing
+    local real dy
     if frame != null then
+        // DY first: it records the new anchor (and the glide start) DX then reads.
+        set dy = WUI_AnimPlaceDY(frame, x, y)
         call BlzFrameClearAllPoints(frame)
-        call BlzFrameSetAbsPoint(frame, FRAMEPOINT_CENTER, x, y)
+        call BlzFrameSetAbsPoint(frame, FRAMEPOINT_CENTER, x + WUI_AnimPlaceDX(frame), y + dy)
         call BlzFrameSetSize(frame, width, height)
     endif
 endfunction
 
 
 // UI cache only. Every frame already exists; field 9100 is reserved for docking.
+// Child centred on its owner's centre (moves with a sliding owner).
+function WUI_Pin takes framehandle child, framehandle owner, real x, real y, real width, real height returns nothing
+    call BlzFrameClearAllPoints(child)
+    call BlzFrameSetPoint(child, FRAMEPOINT_CENTER, owner, FRAMEPOINT_CENTER, x, y)
+    call BlzFrameSetSize(child, width, height)
+endfunction
+
 function WUI_PlaceRight takes framehandle frame, real offset, real y, real width, real height returns nothing
     local integer slot
     if frame == null then
@@ -1547,12 +3248,16 @@ function WUI_ApplyPanelPreferences takes nothing returns nothing
             call WUI_SetToggleGlyph(WUI_StockPauseToggle, "UI\\WOS\\glyph-pause-stock-off.blp")
         endif
     endif
+    // 09.12b: the shell (back, chrome, content) slides out of / into the inventory.
     set i = 0
     loop
         exitwhen i >= WUI_InfoPartCount
-        call BlzFrameSetVisible(WUI_InfoPart[i], info)
+        if WUI_InfoPart[i] != WUI_InfoBack and WUI_InfoPart[i] != WUI_InfoChrome and WUI_InfoPart[i] != WUI_InfoOwner then
+            call BlzFrameSetVisible(WUI_InfoPart[i], info)
+        endif
         set i = i + 1
     endloop
+    call WUI_InfoSlide(info)
     if WUI_InventoryTitle != null then
         call BlzFrameSetVisible(WUI_InventoryTitle, info)
     endif
@@ -1586,7 +3291,7 @@ function WUI_ApplyPanelPreferences takes nothing returns nothing
         if WUI_ColRemember[i] then
             set WUI_ColOpen[i] = not WUI_HeroGuideHiddenOf[pid]
         endif
-        call BlzFrameSetVisible(WUI_ColPanel[i], WUI_ColActive[i] and WUI_ColOpen[i] and WUI_TopVisible)
+        call WUI_AnimSetVisible(WUI_ColPanel[i], WUI_ColActive[i] and WUI_ColOpen[i] and WUI_TopVisible)
         set i = i + 1
     endloop
 endfunction
@@ -1691,9 +3396,14 @@ endfunction
 // Library initializers register owners only. No frame native may run until the
 // bootstrap timer fires in game time; every client allocates the same handles.
 // One trigger per owner also keeps large UI builds in separate JASS threads.
+private function WUI_OwnerFinished takes nothing returns nothing
+    set WUI_ReadyOk = true
+endfunction
+
 function WUI_OnReady takes code callback returns nothing
     local trigger owner = CreateTrigger()
     call TriggerAddAction(owner, callback)
+    call TriggerAddAction(owner, function WUI_OwnerFinished)
     if WUI_Ready then
         call TriggerExecute(owner)
         call DestroyTrigger(owner)
@@ -1762,6 +3472,29 @@ endfunction
 
 function WUI_RegisterWindowPart takes integer index, framehandle frame returns nothing
     set WUI_WindowPart[index] = frame
+    // Open/close fade; the value is the descendant budget. 8 (music open button)
+    // and 14 (damage tooltip) stay instant.
+    // 09.12f (FPS): shop (0), F2 (1) and career (10) use the shell motion.
+    if index == 0 then
+        call WUI_AnimRegister(frame, 6000)
+        call WUI_AnimSetShell(frame)
+    elseif index == 1 then
+        call WUI_AnimRegister(frame, 5000)
+        call WUI_AnimSetShell(frame)
+    elseif index == 4 then
+        call WUI_AnimRegister(frame, 1500)
+    elseif index == 5 or index == 6 or index == 7 then
+        call WUI_AnimRegister(frame, 60)
+    elseif index == 9 then
+        call WUI_AnimRegister(frame, 800)
+    elseif index == 10 then
+        call WUI_AnimRegister(frame, 4000)
+        call WUI_AnimSetShell(frame)
+    elseif index == 11 or index == 13 then
+        call WUI_AnimRegister(frame, 400)
+    elseif index == 12 or index == 15 then
+        call WUI_AnimRegister(frame, 1500)
+    endif
 endfunction
 
 function WUI_RegisterLinkPopup takes integer link, framehandle openButton, framehandle closeButton, framehandle field, framehandle popup returns nothing
@@ -1780,7 +3513,9 @@ function WUI_SetLinkPopupOpen takes integer link, boolean opened returns nothing
     if not opened then
         call BlzFrameSetFocus(WUI_LinkField[link], false)
     endif
-    call BlzFrameSetVisible(WUI_LinkPopup[link], opened)
+    // 09.12d: the Discord popup is an animated window (rises from below);
+    // unregistered popups fall back to plain visibility.
+    call WUI_AnimSetVisible(WUI_LinkPopup[link], opened)
     call BlzFrameSetVisible(WUI_LinkCloseButton[link], opened)
     call BlzFrameSetVisible(WUI_LinkButton[link], not opened)
 endfunction
@@ -1796,7 +3531,7 @@ function WUI_CloseTopFor takes player viewer returns nothing
         set WCS_IsOpen[GetPlayerId(viewer)] = false
         set WUI_ShopCloseSerial = WUI_ShopCloseSerial + 1
         if WUI_WindowPart[10] != null then
-            call BlzFrameSetVisible(WUI_WindowPart[10], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[10], false)
         endif
         loop
             exitwhen i >= WUI_CareerTipCount
@@ -1979,12 +3714,20 @@ private function WUI_MenuRowCaption takes integer i, boolean enabled returns str
     return color + name + "|r " + keyColor + key + "|r"
 endfunction
 
+// 09.12b: the stock Menu / Allies / Log buttons themselves take the click (they sit
+// under the skins, which are passive). A trigger-forwarded click died while the
+// game was paused (no trigger runs), so the pausing player could not reach Menu.
+// This only repaints the themed Esc menu afterwards.
+// 10.12: the passive skin did NOT let the click through (user could not press
+// Menu / Allies / Log at all). The skin is a BUTTON again and forwards the click
+// to the stock control locally; F10/F11/F12 keep working natively (also paused).
 private function WUI_MenuRowClick takes nothing returns nothing
     local integer i = 0
+    local framehandle clicked = BlzGetTriggerFrame()
     if GetLocalPlayer() == GetTriggerPlayer() then
         loop
             exitwhen i >= 3
-            if BlzGetTriggerFrame() == WUI_MenuRowButton[i] and WUI_System[i] != null and BlzFrameGetEnable(WUI_System[i]) then
+            if clicked == WUI_MenuRowButton[i] and WUI_System[i] != null and BlzFrameGetEnable(WUI_System[i]) then
                 call BlzFrameClick(WUI_System[i])
                 exitwhen true
             endif
@@ -1992,10 +3735,11 @@ private function WUI_MenuRowClick takes nothing returns nothing
         endloop
     endif
     call WUI_ThemeEscKey()
-    call WUI_ResetClickedButtonFocus()
+    call WUI_ReleaseClickFocus()
+    set clicked = null
 endfunction
 
-// The custom hit area covers the whole skin. Stock buttons stay offscreen.
+// The stock buttons sit exactly under the passive skins (native clicks).
 private function WUI_LayoutMenuRow takes nothing returns nothing
     local integer i = 0
     if not WUI_MENU_ROW then
@@ -2005,6 +3749,9 @@ private function WUI_LayoutMenuRow takes nothing returns nothing
     loop
         exitwhen i >= 3
         call WUI_Place(WUI_MenuRowButton[i], WUI_MenuRowX(i), WUI_MenuRowCenterY, WUI_MenuRowItemW, WUI_MenuRowHeight)
+        if WUI_System[i] != null then
+            call WUI_Place(WUI_System[i], WUI_MenuRowX(i), WUI_MenuRowCenterY, WUI_MenuRowItemW, WUI_MenuRowHeight)
+        endif
         if WUI_MenuRowItemW >= 0.048 then
             call BlzFrameSetScale(WUI_MenuRowText[i], 0.88)
         else
@@ -2097,17 +3844,23 @@ function WUI_LayoutRightColumn takes nothing returns nothing
     local integer i = 1
     local boolean testShown = WUI_TestToggle != null and BlzFrameIsVisible(WUI_TestToggle)
     local boolean testOpen = testShown and WUI_TestOpen
-    // The TEST COMMANDS panel keeps its own fixed geometry.
+    local real ph = WUI_TEST_HEIGHT - 0.018
+    // The TEST COMMANDS panel keeps its own fixed geometry; 09.12b: its content is
+    // pinned to the panel, which slides in from the right edge.
     if WUI_TestToggle != null then
         call WUI_Place(WUI_TestToggle, x, y - 0.009, 0.180, 0.018)
-        call WUI_Place(WUI_TestPanel, x, y - 0.018 - (WUI_TEST_HEIGHT - 0.018) * 0.5, 0.180, WUI_TEST_HEIGHT - 0.018)
-        call WUI_Place(WUI_TestText, x - 0.005, y - 0.018 - (WUI_TEST_HEIGHT - 0.018) * 0.5 + 0.009, 0.156, WUI_TEST_HEIGHT - 0.055)
+        call WUI_Place(WUI_TestPanel, x, y - 0.018 - ph * 0.5, 0.180, ph)
+        call WUI_Pin(WUI_TestText, WUI_TestPanel, -0.005, 0.009, 0.156, WUI_TEST_HEIGHT - 0.055)
         if WUI_TestSlider != null then
-            call WUI_Place(WUI_TestSlider, x + 0.081, y - 0.018 - (WUI_TEST_HEIGHT - 0.018) * 0.5 + 0.009, 0.008, WUI_TEST_HEIGHT - 0.065)
+            call WUI_Pin(WUI_TestSlider, WUI_TestPanel, 0.081, 0.009, 0.008, WUI_TEST_HEIGHT - 0.065)
         endif
-        call WUI_Place(WUI_TestPageLabel, x, y - WUI_TEST_HEIGHT + 0.0115, 0.140 / 0.64, 0.012 / 0.64)
-        call WUI_Place(WUI_TestPrevious, x - 0.080, y - WUI_TEST_HEIGHT + 0.0115, 0.014, 0.014)
-        call WUI_Place(WUI_TestNext, x + 0.080, y - WUI_TEST_HEIGHT + 0.0115, 0.014, 0.014)
+        call WUI_Pin(WUI_TestPrevious, WUI_TestPanel, -0.080, 0.0115 - ph * 0.5, 0.014, 0.014)
+        call WUI_Pin(WUI_TestNext, WUI_TestPanel, 0.080, 0.0115 - ph * 0.5, 0.014, 0.014)
+        // Scaled (0.64) label: zero offsets between < and >, so scale cannot shift it.
+        call BlzFrameClearAllPoints(WUI_TestPageLabel)
+        call BlzFrameSetPoint(WUI_TestPageLabel, FRAMEPOINT_LEFT, WUI_TestPrevious, FRAMEPOINT_RIGHT, 0.0, 0.0)
+        call BlzFrameSetPoint(WUI_TestPageLabel, FRAMEPOINT_RIGHT, WUI_TestNext, FRAMEPOINT_LEFT, 0.0, 0.0)
+        call BlzFrameSetSize(WUI_TestPageLabel, 0.0, 0.012 / 0.64)
         if testShown then
             set y = y - 0.018
             if testOpen then
@@ -2117,6 +3870,13 @@ function WUI_LayoutRightColumn takes nothing returns nothing
     endif
     if WUI_InfoPanel != null then
         // The larger help text sits beside open test commands to stay above the HUD.
+        // 09.12b: beside them it comes out of / goes back into the TEST COMMANDS
+        // column; alone it drops from under the top strip and rises back.
+        if testOpen then
+            call WUI_AnimSetAway(WUI_InfoPanel, x - leftX, 0.0)
+        else
+            call WUI_AnimSetAway(WUI_InfoPanel, 0.0, 0.30)
+        endif
         if testOpen then
             call WUI_Place(WUI_InfoPanel, leftX - (WUI_INFO_WIDTH - 0.180) * 0.5, leftY - infoHeight * 0.5, WUI_INFO_WIDTH, infoHeight)
             if WUI_InfoOpen then
@@ -2128,7 +3888,7 @@ function WUI_LayoutRightColumn takes nothing returns nothing
                 set y = y - infoHeight
             endif
         endif
-        call BlzFrameSetVisible(WUI_InfoPanel, WUI_InfoOpen and WUI_TopVisible)
+        call WUI_AnimSetVisible(WUI_InfoPanel, WUI_InfoOpen and WUI_TopVisible)
     endif
     loop
         exitwhen i > WUI_ColCount
@@ -2154,7 +3914,7 @@ function WUI_LayoutRightColumn takes nothing returns nothing
 endfunction
 
 function WUI_DamageDetailsShown takes nothing returns boolean
-    return WUI_WindowPart[12] != null and BlzFrameIsVisible(WUI_WindowPart[12])
+    return WUI_WindowPart[12] != null and WUI_AnimShown(WUI_WindowPart[12])
 endfunction
 
 function WUI_ShowTopControls takes boolean visible returns nothing
@@ -2184,24 +3944,24 @@ function WUI_ShowTopControls takes boolean visible returns nothing
             call BlzFrameSetVisible(WUI_MenuDropMetal, false)
             call BlzFrameSetVisible(WUI_MenuActive, false)
         endif
-        call BlzFrameSetVisible(WUI_TestPanel, false)
+        call WUI_AnimSetVisible(WUI_TestPanel, false)
         call BlzFrameSetVisible(WUI_TestToggle, false)
         if WUI_InfoPanel != null then
-            call BlzFrameSetVisible(WUI_InfoPanel, false)
+            call WUI_AnimSetVisible(WUI_InfoPanel, false)
         endif
     else
         if WUI_InfoPanel != null then
-            call BlzFrameSetVisible(WUI_InfoPanel, WUI_InfoOpen)
+            call WUI_AnimSetVisible(WUI_InfoPanel, WUI_InfoOpen)
         endif
         call BlzFrameSetVisible(WUI_TestToggle, WUI_TestEnabled)
-        call BlzFrameSetVisible(WUI_TestPanel, WUI_TestEnabled and WUI_TestOpen)
+        call WUI_AnimSetVisible(WUI_TestPanel, WUI_TestEnabled and WUI_TestOpen)
     endif
     // Right-column hero panels follow Hide UI too.
     set i = 1
     loop
         exitwhen i > WUI_ColCount
         call BlzFrameSetVisible(WUI_ColToggle[i], WUI_ColActive[i] and visible)
-        call BlzFrameSetVisible(WUI_ColPanel[i], WUI_ColActive[i] and WUI_ColOpen[i] and visible)
+        call WUI_AnimSetVisible(WUI_ColPanel[i], WUI_ColActive[i] and WUI_ColOpen[i] and visible)
         set i = i + 1
     endloop
     call WUI_ApplyPanelPreferences()
@@ -2214,6 +3974,10 @@ endfunction
 // These are presentation-only values; frame allocation stays identical on clients.
 
 // Checkpoint 23: five slots - Menu, Stats (F2), History, Link, Music.
+
+function WUI_GetHideButton takes nothing returns framehandle
+    return WUI_HideButton
+endfunction
 
 function WUI_GetStatsButton takes nothing returns framehandle
     return WUI_StatsButton
@@ -2611,12 +4375,7 @@ endfunction
 
 
 // Existing hero owners keep their state, values and visibility. Only presentation
-// is shared. This helper allocates no handles and can be reused when showing a bar.
-function WUI_Pin takes framehandle child, framehandle owner, real x, real y, real width, real height returns nothing
-    call BlzFrameClearAllPoints(child)
-    call BlzFrameSetPoint(child, FRAMEPOINT_CENTER, owner, FRAMEPOINT_CENTER, x, y)
-    call BlzFrameSetSize(child, width, height)
-endfunction
+// is shared. WUI_Pin (defined after WUI_Place) allocates no handles.
 
 function WUI_HeroMeter takes framehandle panel, framehandle back, framehandle bar, framehandle icon, framehandle title, framehandle value returns nothing
     local framehandle edge = null
@@ -3303,6 +5062,53 @@ function WUI_HeroProgressThresholds takes unit hero, integer abilityId, real max
     set mark2 = null
 endfunction
 
+// 09.12: one timeline notch (slot 0..9) on a progress bar, same look as the thresholds.
+// value is in bar units (for countdowns pass total - elapsed); value <= 0 or >= maximum hides it.
+// Frames are created for every player; only pin/visibility are local.
+function WUI_HeroProgressMark takes unit hero, integer abilityId, integer slot, real maximum, real value returns nothing
+    local integer index
+    local integer key
+    local real x
+    local boolean shown
+    local framehandle panel
+    local framehandle mark
+    local framehandle mark2
+    if hero == null or not WUI_Ready or maximum <= 0.00 or slot < 0 or slot > 9 then
+        return
+    endif
+    set index = LoadInteger(WUI_ProgressKeys, GetPlayerId(GetOwningPlayer(hero)), abilityId)
+    if index == 0 then
+        return
+    endif
+    set panel = WUI_ProgressPanel[index]
+    set key = GetHandleId(panel)
+    set mark = LoadFrameHandle(WUI_MeterEdges, key, 40 + slot)
+    if mark == null then
+        set mark = WUI_Piece("WOSDamageThreshold", panel, "Textures\\white.blp")
+        call BlzFrameSetEnable(mark, false)
+        call BlzFrameSetLevel(mark, 4)
+        call BlzFrameSetVisible(mark, false)
+        call SaveFrameHandle(WUI_MeterEdges, key, 40 + slot, mark)
+        set mark2 = WUI_Piece("WOSDamageThresholdLow", panel, "Textures\\white.blp")
+        call BlzFrameSetEnable(mark2, false)
+        call BlzFrameSetLevel(mark2, 4)
+        call BlzFrameSetVisible(mark2, false)
+        call SaveFrameHandle(WUI_MeterEdges, key, 50 + slot, mark2)
+    endif
+    set mark2 = LoadFrameHandle(WUI_MeterEdges, key, 50 + slot)
+    if GetLocalPlayer() == GetOwningPlayer(hero) then
+        set x = -0.040 + 0.104 * RMinBJ(1.00, RMaxBJ(0.00, value) / maximum)
+        set shown = value > 0.00 and value < maximum * 0.99
+        call WUI_Pin(mark, panel, x, -0.004 + 0.0035 + 0.0013, 0.0024, 0.0024)
+        call WUI_Pin(mark2, panel, x, -0.004 - 0.0035 - 0.0013, 0.0024, 0.0024)
+        call BlzFrameSetVisible(mark, shown)
+        call BlzFrameSetVisible(mark2, shown)
+    endif
+    set panel = null
+    set mark = null
+    set mark2 = null
+endfunction
+
 // Fixed windows (MyFlush/MyRemoveAbility/native timed life) share the HUD clock.
 // Called synchronously; deadlines/conditions below are presentation-only.
 function WUI_HeroDuration takes unit hero, integer abilityId, string title, real duration, integer requiredBuff, string requiredKey, unit subject returns nothing
@@ -3774,6 +5580,22 @@ private function WUI_HotkeyFilter takes nothing returns boolean
         endif
     else
         call RemoveSavedInteger(WUI_HotkeyHeld, scope, physical)
+        // 09.12: after a click on a shop control Warcraft keeps keyboard focus on it and
+        // TAB key-down is eaten by its focus traversal - only the release arrives, so TAB
+        // had to be pressed twice. A release with no seen key-down (held == 0, not the
+        // -1 "consumed" mark of a rebind) still dispatches an on-release channel. TAB only:
+        // it is the key the frame focus traversal takes; WOS_ToggleShop has its own 0.15 s guard.
+        if held == 0 and key == OSKEY_TAB and WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 and not WUI_CoffinCapturing[pid] then
+            set meta = BlzGetTriggerPlayerMetaKey()
+            loop
+                exitwhen channel >= WUI_HOTKEY_CHANNELS
+                if WUI_HotkeyOnRelease[channel] and WUI_HotkeyTrigger[channel] == source and key == WUI_HotkeyKey[channel * 16 + pid] and meta == WUI_HotkeyMeta[channel * 16 + pid] then
+                    set held = channel + 1
+                    exitwhen true
+                endif
+                set channel = channel + 1
+            endloop
+        endif
         if held > 0 and key == WUI_HotkeyKey[(held - 1) * 16 + pid] and (WUI_HotkeyBothEdges[held - 1] or (WUI_HotkeyOnRelease[held - 1] and WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 and not WUI_CoffinCapturing[pid])) then
             call SaveInteger(WUI_HotkeyDispatch, scope, physical, held)
             set source = null
@@ -4276,7 +6098,7 @@ endfunction
 
 private function WUI_ColumnApply takes integer i returns nothing
     call BlzFrameSetVisible(WUI_ColToggle[i], WUI_ColActive[i] and WUI_TopVisible)
-    call BlzFrameSetVisible(WUI_ColPanel[i], WUI_ColActive[i] and WUI_ColOpen[i] and WUI_TopVisible)
+    call WUI_AnimSetVisible(WUI_ColPanel[i], WUI_ColActive[i] and WUI_ColOpen[i] and WUI_TopVisible)
 endfunction
 
 // Local: the owner says whether its panel is wanted right now (replaces its
@@ -4334,10 +6156,10 @@ private function WUI_RefreshHelpVisibility takes nothing returns nothing
         endif
         set i = i + 1
     endloop
-    if BlzFrameIsVisible(WUI_TestToggle) != visible or BlzFrameIsVisible(WUI_TestPanel) != (visible and WUI_TestOpen) then
+    if BlzFrameIsVisible(WUI_TestToggle) != visible or WUI_AnimShown(WUI_TestPanel) != (visible and WUI_TestOpen) then
         call BlzFrameSetVisible(WUI_TestToggle, visible)
-        call BlzFrameSetVisible(WUI_TestPanel, visible and WUI_TestOpen)
         call WUI_LayoutRightColumn()
+        call WUI_AnimSetVisible(WUI_TestPanel, visible and WUI_TestOpen)
     endif
 endfunction
 
@@ -4890,6 +6712,9 @@ private function WUI_SetMenuDrop takes boolean open returns nothing
             // Hero pick / draft hide the origin frames (stock menu buttons
             // included); the dropdown must still work there (leave the lobby).
             call BlzFrameSetVisible(WUI_System[i], true)
+        elseif WUI_MENU_ROW then
+            // 09.12b: the row's click targets stay under their skins.
+            call WUI_Place(WUI_System[i], WUI_MenuRowX(i), WUI_MenuRowCenterY, WUI_MenuRowItemW, WUI_MenuRowHeight)
         else
             call WUI_Place(WUI_System[i], -0.20, -0.20, 0.110, 0.021)
         endif
@@ -5151,6 +6976,19 @@ function WUI_CacheGroupButtons takes nothing returns nothing
     set box = null
 endfunction
 
+// Cached frames only (looked up synchronously in WUI_InstallNativeLayout).
+private function WUI_PlaceItemInfo takes nothing returns nothing
+    if WUI_ItemInfoName != null then
+        call BlzFrameClearAllPoints(WUI_ItemInfoName)
+        call BlzFrameSetAbsPoint(WUI_ItemInfoName, FRAMEPOINT_TOP, WUI_ITEM_INFO_X + WUI_HudShift, WUI_CHASSIS_TOP - 0.004)
+    endif
+    if WUI_ItemInfoText != null then
+        call BlzFrameClearAllPoints(WUI_ItemInfoText)
+        call BlzFrameSetAbsPoint(WUI_ItemInfoText, FRAMEPOINT_TOP, WUI_ITEM_INFO_X + WUI_HudShift, WUI_CHASSIS_TOP - 0.020)
+        call BlzFrameSetSize(WUI_ItemInfoText, WUI_ITEM_INFO_W, 0.0)
+    endif
+endfunction
+
 function WUI_InstallNativeLayout takes nothing returns nothing
     local integer i = 0
     local framehandle detail = BlzGetFrameByName("SimpleInfoPanelUnitDetail", 0)
@@ -5195,8 +7033,8 @@ function WUI_InstallNativeLayout takes nothing returns nothing
         // Checkpoint 25: ONE anchor (the engine's own bottom-right) plus a
         // fixed width: nothing to stretch and no per-frame re-pinning, so
         // tooltips no longer jump from the old spot to the new one.
-        call BlzFrameSetAbsPoint(WUI_NativeTooltip, FRAMEPOINT_BOTTOMRIGHT, WUI_CHASSIS_RIGHT + WUI_HudShift - 0.004, WUI_CHASSIS_TOP + 0.010)
-        call BlzFrameSetSize(WUI_NativeTooltip, 0.300, 0.050)
+        call BlzFrameSetAbsPoint(WUI_NativeTooltip, FRAMEPOINT_BOTTOMRIGHT, WUI_CHASSIS_RIGHT + WUI_HudShift - 0.004, WUI_CHASSIS_TOP + WUI_NATIVE_TIP_LIFT)
+        call BlzFrameSetSize(WUI_NativeTooltip, WUI_NATIVE_TIP_WIDTH, 0.050)
     endif
     set WUI_HiddenDetails = BlzCreateFrameByType("SIMPLEFRAME", "WOSHiddenNativeDetails", WUI_SimpleRoot, "", 0)
     call BlzFrameSetVisible(WUI_HiddenDetails, false)
@@ -5228,6 +7066,9 @@ function WUI_InstallNativeLayout takes nothing returns nothing
         call WUI_PlaceNativeItem(WUI_Item[i], WUI_ItemX(i), WUI_ItemY(i), WUI_ITEM_SIZE)
         set i = i + 1
     endloop
+    set WUI_ItemInfoName = BlzGetFrameByName("SimpleItemNameValue", 0)
+    set WUI_ItemInfoText = BlzGetFrameByName("SimpleItemDescriptionValue", 0)
+    call WUI_PlaceItemInfo()
     if WUI_Console != null then
         call BlzFrameSetVisible(WUI_Console, false)
     endif
@@ -5390,7 +7231,7 @@ function WUI_CloseTopPanels takes nothing returns nothing
     endif
     if WUI_TestOpen and WUI_TestPanel != null then
         set WUI_TestOpen = false
-        call BlzFrameSetVisible(WUI_TestPanel, false)
+        call WUI_AnimSetVisible(WUI_TestPanel, false)
     endif
     call WUI_LayoutRightColumn()
 endfunction
@@ -5567,6 +7408,12 @@ function WUI_RegisterColumnPanelEx takes framehandle panel, string title, real h
         call TriggerAddAction(WUI_ColClick, function WUI_OnColumnToggle)
     endif
     call BlzTriggerRegisterFrameEvent(WUI_ColClick, WUI_ColToggle[i], FRAMEEVENT_CONTROL_CLICK)
+    // Common Info / hero panels fade when expanded or collapsed; 09.12b: and glide
+    // down / up when TEST COMMANDS or Game Info above them open or close.
+    call WUI_AnimRegister(panel, 300)
+    call WUI_AnimSetGlide(panel)
+    call WUI_AnimRegister(WUI_ColToggle[i], 0)
+    call WUI_AnimSetGlide(WUI_ColToggle[i])
     call WUI_ColumnApply(i)
     call WUI_LayoutRightColumn()
 endfunction
@@ -6384,6 +8231,9 @@ private function WUI_CreatePanelToggles takes nothing returns nothing
     call WUI_PlaceShiftLeft(WUI_MinimapToggle, 0.17325, 0.0870, 0.012, 0.012)
     call WUI_TooltipSized(WUI_MinimapToggle, "|cfff4f8fcHIDE MINIMAP|r|nHide or show the minimap and its controls.", 0.170, 0.047, 0.007, 0.007, 0.018)
     set WUI_InfoToggle = WUI_ToggleButton("WOSHideInfoPanel", 0.8290, 0.0055, 0.010, "UI\\WOS\\info-panel-hide-off.blp")
+    // 09.12b: the toggle glides along with the sliding info shell.
+    call WUI_AnimRegister(WUI_InfoToggle, 20)
+    call WUI_AnimSetGlide(WUI_InfoToggle)
     call WUI_PlaceShift(WUI_InfoToggle, 0.8290, 0.0055, 0.010, 0.010)
     call WUI_TooltipSized(WUI_InfoToggle, "|cfff4f8fcHIDE INFO PANEL|r|nFold the utility panel. Gold moves to the inventory header. Click again to restore it.", 0.190, 0.070, 0.007, 0.007, 0.090)
     // 12.11: hero markers toggle (round icons / colour dots) above the terrain button, next to ally colours.
@@ -6415,6 +8265,9 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     // must remain empty; opaque surfaces are created in the native family.
     if WUI_SimpleRoot != null and WUI_FrameDefinitionsReady then
         set WUI_NativeBack = WUI_NativeSurface(9050, WUI_CHASSIS_LEFT, 0.000, 0.7290 + WUI_HudShift, WUI_CHASSIS_TOP)
+        // 09.12d: below the empty item/ability cells (level 1). At the same level the
+        // opaque gold panel drew over the cells (the winter HUD art let them show).
+        call BlzFrameSetLevel(WUI_NativeBack, 0)
         set WUI_InfoBack = WUI_NativeSurface(9056, 0.7290 + WUI_HudShift, 0.000, WUI_CHASSIS_RIGHT + WUI_HudShift, WUI_CHASSIS_TOP)
         call WUI_RegisterInfoPart(WUI_InfoBack)
         set edge = WUI_NativeSurface(9055, 0.000, 0.000, WUI_MINIMAP_RIGHT, WUI_MINIMAP_TOP)
@@ -6474,6 +8327,7 @@ private function WUI_CreateHUDChrome takes nothing returns nothing
     call WUI_PlaceShift(edge, 0.7290, 0.0435, 0.004, 0.085)
     set edge = WUI_Divider("WOSHUDDivider", WUI_InfoChrome, 0.7790, 0.0655, 0.084, false)
     call WUI_PlaceShift(edge, 0.7790, 0.0655, 0.084, 0.004)
+    set WUI_InfoDivider = edge
     // "INVENTORY" title with gold flourishes above the 3x2 item grid.
     set edge = BlzCreateFrameByType("TEXT", "WOSInventoryTitle", panel, "", 0)
     set WUI_InventoryTitle = edge
@@ -6654,6 +8508,7 @@ private function WUI_CreateControls takes nothing returns nothing
     // One passive graphite strip integrates menu, stats, link and music.
     set back = WUI_Panel("WOSTopActionsPanel", WUI_Root, 0.180, 0.072)
     call WUI_PlaceRight(back, 0.090, 0.570, 0.180, 0.060)
+    call BlzFrameSetLevel(back, WUI_TOP_STRIP_LEVEL)
     call BlzFrameSetEnable(back, false)
     call WUI_RegisterTopControl(back)
     // Checkpoint 26b: quiet edge like the text buttons below it.
@@ -6700,6 +8555,7 @@ private function WUI_CreateControls takes nothing returns nothing
         set text = BlzCreateFrameByType("TEXT", "WOSTopActionLabel", WUI_Root, "", i)
         call WUI_RegisterTopControl(text)
         call WUI_PlaceRight(text, WUI_TopActionOffset(i + 1), 0.5645, 0.034 / 0.62, 0.010 / 0.62)
+        call BlzFrameSetLevel(text, WUI_TOP_STRIP_LEVEL + 1)
         call BlzFrameSetScale(text, 0.62)
         call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
         call BlzFrameSetEnable(text, false)
@@ -6721,6 +8577,7 @@ private function WUI_CreateControls takes nothing returns nothing
     set WUI_StatsButton = BlzCreateFrameByType("BUTTON", "WOSTopStatsButton", WUI_Root, "WOSIconButtonTemplate", 0)
     call WUI_RegisterTopControl(WUI_StatsButton)
     call WUI_PlaceRight(WUI_StatsButton, WUI_TopActionOffset(1), 0.584, 0.020, 0.017)
+    call BlzFrameSetLevel(WUI_StatsButton, WUI_TOP_STRIP_LEVEL + 1)
     set back = BlzCreateFrameByType("BACKDROP", "WOSTopStatsIcon", WUI_StatsButton, "", 0)
     call BlzFrameSetAllPoints(back, WUI_StatsButton)
     call WUI_ThemeTexture(back, "UI\\WOS\\glyph-stats.blp", 0, true)
@@ -6807,6 +8664,8 @@ private function WUI_CreateControls takes nothing returns nothing
         loop
             exitwhen i >= 3
             set WUI_MenuRowState[i] = -1
+            // 10.12: BUTTON hit area again (the 09.12b passive FRAME blocked the
+            // stock button below); the click is forwarded in WUI_MenuRowClick.
             set WUI_MenuRowButton[i] = BlzCreateFrameByType("BUTTON", "WOSMenuRowButton", WUI_Root, "", i)
             call BlzFrameSetLevel(WUI_MenuRowButton[i], 45)
             call BlzTriggerRegisterFrameEvent(events, WUI_MenuRowButton[i], FRAMEEVENT_CONTROL_CLICK)
@@ -6911,8 +8770,10 @@ private function WUI_TestClick takes nothing returns nothing
     call WUI_CloseSettingsFor(GetTriggerPlayer())
     if GetLocalPlayer() == GetTriggerPlayer() then
         set WUI_TestOpen = not WUI_TestOpen
-        call BlzFrameSetVisible(WUI_TestPanel, WUI_TestOpen)
+        // 09.12b: the layout first (Game Info / hero panels glide), then the panel
+        // drops from under the TEST COMMANDS bar or rises back under it (09.12c).
         call WUI_LayoutRightColumn()
+        call WUI_AnimSetVisible(WUI_TestPanel, WUI_TestOpen)
     endif
     call WUI_ReleaseClickFocus()
 endfunction
@@ -7009,15 +8870,35 @@ private function WUI_TestRender takes nothing returns nothing
     endif
 endfunction
 
+// 09.12b, local (wipe midpoint): draw the page chosen by < / >.
+private function WUI_TestWipeMid takes nothing returns boolean
+    call WUI_TestRender()
+    return false
+endfunction
+
 private function WUI_TestScroll takes nothing returns nothing
     local framehandle source = BlzGetTriggerFrame()
+    local integer page
     if GetLocalPlayer() == GetTriggerPlayer() then
-        if source == WUI_TestPrevious then
-            set WUI_TestPageIndex = IMaxBJ(0, WUI_TestPageIndex - 1)
+        if source == WUI_TestPrevious or source == WUI_TestNext then
+            // 09.12b: the page turns behind a round-end style wipe.
+            set page = WUI_TestPageIndex
+            if source == WUI_TestPrevious then
+                set WUI_TestPageIndex = IMaxBJ(0, WUI_TestPageIndex - 1)
+            else
+                set WUI_TestPageIndex = IMinBJ(WUI_TEST_PAGES - 1, WUI_TestPageIndex + 1)
+            endif
             set WUI_TestOffset = 0
-        elseif source == WUI_TestNext then
-            set WUI_TestPageIndex = IMinBJ(WUI_TEST_PAGES - 1, WUI_TestPageIndex + 1)
-            set WUI_TestOffset = 0
+            if page != WUI_TestPageIndex then
+                if source == WUI_TestNext then
+                    call WUI_PageWipe(WUI_TestPanel, 1, WUI_TestWipeTrig)
+                else
+                    call WUI_PageWipe(WUI_TestPanel, -1, WUI_TestWipeTrig)
+                endif
+            endif
+            set source = null
+            call WUI_ReleaseClickFocus()
+            return
         elseif source == WUI_TestSlider and BlzGetTriggerFrameEvent() == FRAMEEVENT_SLIDER_VALUE_CHANGED then
             // Checkpoint 27e: a programmatic SetValue also fires this (synced)
             // event; ignore it when it does not change the offset, otherwise
@@ -7062,6 +8943,12 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     // bottom is .4485), so opening Menu in Test Mode is never covered.
     set WUI_TestPanel = BlzCreateFrameByType("BUTTON", "WOSTestHelpPanel", WUI_Root, "", 0)
     call WUI_RegisterPassiveFocus(WUI_TestPanel)
+    // 09.12c: drops from under its TEST COMMANDS bar (the strip is drawn over it) and rises
+    // back under it; glides with the column; drawn over Game Info (level 20).
+    call WUI_AnimRegister(WUI_TestPanel, 0)
+    call WUI_AnimSetDrop(WUI_TestPanel, null, 0, WUI_ScreenRight() - 0.100, 0.3245, 0.0, 0.30, true)
+    call WUI_AnimSetGlide(WUI_TestPanel)
+    call BlzFrameSetLevel(WUI_TestPanel, 24)
     call WUI_Place(WUI_TestPanel, WUI_ScreenRight() - 0.100, 0.3245, 0.188, 0.205)
     set back = WUI_Panel("WOSTestHelpBack", WUI_TestPanel, 0.188, 0.205)
     call BlzFrameSetAllPoints(back, WUI_TestPanel)
@@ -7089,11 +8976,16 @@ private function WUI_CreateTestHelp takes nothing returns nothing
     call WUI_Place(WUI_TestPrevious, WUI_ScreenRight() - 0.183, 0.2335, 0.014, 0.014)
     call WUI_Place(WUI_TestNext, WUI_ScreenRight() - 0.017, 0.2335, 0.014, 0.014)
     set WUI_TestToggle = WUI_TextButton("WOSTestHelpToggle", WUI_Root, "TEST COMMANDS  +/-", 0.180, 0.018)
+    call WUI_AnimRegister(WUI_TestToggle, 0)
+    call WUI_AnimSetGlide(WUI_TestToggle)
+    call BlzFrameSetLevel(WUI_TestToggle, WUI_TOP_STRIP_LEVEL)
     call WUI_Place(WUI_TestToggle, WUI_ScreenRight() - 0.100, 0.4385, 0.188, 0.018)
     call WUI_SetButtonTextScale(WUI_TestToggle, 0.80)
     call WUI_SetButtonMinimal(WUI_TestToggle)
     call BlzTriggerRegisterFrameEvent(events, WUI_TestToggle, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(events, function WUI_TestClick)
+    set WUI_TestWipeTrig = CreateTrigger()
+    call TriggerAddCondition(WUI_TestWipeTrig, Condition(function WUI_TestWipeMid))
     call BlzTriggerRegisterFrameEvent(scroll, WUI_TestPanel, FRAMEEVENT_MOUSE_WHEEL)
     call BlzTriggerRegisterFrameEvent(scroll, WUI_TestPrevious, FRAMEEVENT_CONTROL_CLICK)
     call BlzTriggerRegisterFrameEvent(scroll, WUI_TestNext, FRAMEEVENT_CONTROL_CLICK)
@@ -7276,6 +9168,16 @@ endfunction
 
 private function WUI_InfoFillSection takes integer section returns nothing
     set WUI_InfoBufCount = 0
+    // 09.12f: chat commands come first (page 1); the other sections follow as before.
+    if section == 0 then
+        set WUI_InfoSecTitle = WUI_GOLD + "CHAT COMMANDS|r"
+        // 10.12: "-anim" replaced by the Settings switch "No animations".
+        call WUI_InfoRow(0, "UI\\WOS\\vote-ff.blp", "-ff  |cfff4f8fcSURRENDER|r", "Type -ff in chat: YES to your team's surrender vote, or start one (same as the white flag).")
+        call WUI_InfoRow(1, "Music\\Music_Pause.blp", "-stopmusic  |cfff4f8fcMUSIC OFF|r", "Mutes hero ability music (e.g. Ricardo T2 soundtrack) for you only; type again to turn it back on.")
+        call WUI_InfoRow(2, "UI\\WOS\\toolbar-chat.blp", "No animations  |cfff4f8fcSETTINGS|r", "Window slides and fades are switched off in Settings -> Interface -> No animations (for you only).")
+        return
+    endif
+    set section = section - 1
     if section == 0 then
         set WUI_InfoSecTitle = WUI_GOLD + "ELEMENTS|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-101), "Fire  |cff7caefa[MAGIC]|r", I2S(R2I(ErzaFire_DamageBase)) + " magic damage per second for " + R2SW(ErzaFire_Duration, 0, 0) + " s.")
@@ -7290,14 +9192,15 @@ private function WUI_InfoFillSection takes integer section returns nothing
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-105), "Overload (Lightning + Fire)  |cff7caefa[MAGIC]|r", R2SW(ErzaOverload_Damage, 0, 1) + " x main stat magic damage, " + R2SW(ErzaOverload_Stun, 0, 1) + " s stun (4 s lockout).")
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-106), "Electrized (Lightning + Water)  |cff7caefa[MAGIC]|r", R2SW(ErzaElectrized_Damage, 0, 1) + " x main stat magic damage per second for " + R2SW(ErzaElectrized_Duration, 0, 0) + " s (Erza W also slows).")
         call WUI_InfoRow(3, WUI_InfoSourceIcon(-113), "Burning (Dendro + Fire)", R2SW(ErzaBurning_Damage, 0, 2) + " x main stat magic damage every " + R2SW(ErzaBurning_Tick, 0, 1) + " sec for " + R2SW(ErzaBurning_Duration, 0, 0) + " sec.")
-        call WUI_InfoRow(4, WUI_InfoSourceIcon(-114), "Bloom (Dendro + Water)", "Spawns a Dendro Core at most once per target every 2 sec. Bloom does not block new elements.")
+        call WUI_InfoRow(4, WUI_InfoSourceIcon(-114), "Bloom (Dendro + Water)  |cff7caefa[MAGIC]|r", "Spawns a Dendro Core (" + R2SW(ErzaCore_Damage, 0, 1) + "x main stat magic burst, Fire/Lightning " + R2SW(ErzaCore_Damage*ErzaBurgeon_DamageMult, 0, 1) + "x) at most once per target every 2 sec. Bloom does not block new elements.")
         call WUI_InfoRow(5, WUI_InfoSourceIcon(-115), "Quicken (Dendro + Lightning)", "Catalyze for " + R2SW(ErzaQuicken_Duration, 0, 0) + " sec: +" + R2SW(ErzaQuicken_DamageAmp, 0, 0) + "% physical and magic damage from heroes. Hits slow by 80% for 1 sec, once every 2 sec.")
     elseif section == 2 then
         set WUI_InfoSecTitle = WUI_GOLD + "DENDRO CORES|r"
-        call WUI_InfoRow(0, WUI_InfoSourceIcon(-114), "Dendro Core", "A hit starts a 0.2 sec fuse for reactions. Unhit cores burst after 6 sec. Deals 1x the creator's main stat as magic damage within 275.")
-        call WUI_InfoRow(1, WUI_InfoSourceIcon(-113), "Burgeon (Fire + core)", "Bursts immediately for " + R2SW(ErzaBurgeon_DamageMult, 0, 2) + "x core damage. Explosion radius is increased by 15%.")
-        call WUI_InfoRow(2, WUI_InfoSourceIcon(-106), "Hyperbloom (Lightning + core)", "The creator's team fires a projectile at a random nearby enemy within 1000 for 1.25x core damage.")
-        call WUI_InfoRow(3, WUI_InfoSourceIcon(-114), "Core limit", "Each player can have up to 3 cores. Creating another bursts the oldest. The victim's team cannot pop the core.")
+        call WUI_InfoRow(0, WUI_InfoSourceIcon(-114), "Dendro Core  |cff7caefa[MAGIC]|r", "Bursts " + R2SW(ErzaCore_Life, 0, 2) + " s after it appears: " + R2SW(ErzaCore_Damage, 0, 1) + "x the creator's main stat as magic damage within " + I2S(R2I(ErzaCore_Aoe)) + ". While alive it slows the creator's enemies within " + I2S(R2I(ErzaCore_SlowAoe)) + " by " + I2S(ErzaCore_SlowPercent) + "%.")
+        call WUI_InfoRow(1, WUI_InfoSourceIcon(-114), "Hit lock", "A hit does not pop the core at once: it locks it for 0.2 s so an element can still land. Fire or Lightning in that window wins over the plain burst.")
+        call WUI_InfoRow(2, WUI_InfoSourceIcon(-113), "Burgeon (Fire + core)  |cff7caefa[MAGIC]|r", R2SW(ErzaCore_Damage*ErzaBurgeon_DamageMult, 0, 1) + "x the creator's main stat as magic damage (core " + R2SW(ErzaCore_Damage, 0, 1) + "x + " + R2SW(ErzaCore_Damage*(ErzaBurgeon_DamageMult - 1.0), 0, 1) + "x) within " + I2S(R2I(ErzaCore_Aoe*ErzaBurgeon_AoeMult)) + ". Fire from an item or ability bursts the core at once.")
+        call WUI_InfoRow(3, WUI_InfoSourceIcon(-106), "Hyperbloom (Lightning + core)  |cff7caefa[MAGIC]|r", R2SW(ErzaCore_Damage*ErzaHyperbloom_DamageMult, 0, 1) + "x the creator's main stat as magic damage to one random enemy within " + I2S(R2I(ErzaHyperbloom_Range)) + " (projectile). Lightning must come from the creator's team.")
+        call WUI_InfoRow(4, WUI_InfoSourceIcon(-114), "Core limit", "Each player can have up to 3 cores. Creating another bursts the oldest. The victim's team cannot pop the core.")
     elseif section == 3 then
         set WUI_InfoSecTitle = WUI_GOLD + "DESTRUCTIBLE DECOR|r"
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-11), "Red barrel  |cff7caefa[MAGIC]|r", "100 base magic damage in 350 range; +25 each next round. Sets the ground on fire." + WUI_InfoCurrentDamage(100, 25))
@@ -7309,8 +9212,7 @@ private function WUI_InfoFillSection takes integer section returns nothing
         call WUI_InfoRow(0, WUI_InfoSourceIcon(-12), "Train  |cffd58cff[PURE]|r", I2S(TRAIN_PUSH_BASE_DAMAGE) + " base pure push damage; +" + I2S(TRAIN_DAMAGE_PER_ROUND) + " each next round. Every 60s; 30s during round end." + WUI_InfoCurrentDamage(TRAIN_PUSH_BASE_DAMAGE, TRAIN_DAMAGE_PER_ROUND))
         call WUI_InfoRow(1, WUI_InfoSourceIcon(-12), "Train wreck  |cffd58cff[PURE]|r", I2S(TRAIN_EXPLOSION_BASE_DAMAGE) + " base pure explosion damage in 650 range; +" + I2S(TRAIN_DAMAGE_PER_ROUND) + " each next round." + WUI_InfoCurrentDamage(TRAIN_EXPLOSION_BASE_DAMAGE, TRAIN_DAMAGE_PER_ROUND))
         call WUI_InfoRow(2, WUI_InfoSourceIcon(-14), "Time limit  |cffd58cff[PURE]|r", "Outside the circle: 1% target max HP per second; +0.5% each second, up to 15%.")
-        call WUI_InfoRow(3, "UI\\WOS\\vote-ff.blp", "-ff  |cfff4f8fcSURRENDER|r", "Type -ff in chat: YES to your team's surrender vote, or start one (same as the white flag).")
-        call WUI_InfoRow(4, "Music\\Music_Pause.blp", "-stopmusic  |cfff4f8fcMUSIC OFF|r", "Mutes hero ability music (e.g. Ricardo T2 soundtrack) for you only; type again to turn it back on.")
+        // 09.12f: -ff / -stopmusic moved to CHAT COMMANDS (page 1).
     endif
 endfunction
 
@@ -7398,6 +9300,13 @@ private function WUI_InfoShowPage takes nothing returns nothing
     call WUI_ThemeText(WUI_InfoPageLabel, WUI_GOLD + I2S(WUI_InfoPage + 1) + " / " + I2S(WUI_InfoViewCount) + "|r")
 endfunction
 
+// 09.12b, local (wipe midpoint): draw the Game Info page chosen by < / >.
+private function WUI_InfoWipeMid takes nothing returns boolean
+    call WUI_InfoShowPage()
+    call WUI_LayoutRightColumn()
+    return false
+endfunction
+
 // Shared round-start caller. No per-tick damage calculation or extra timer.
 function WUI_GameInfoRoundStart takes nothing returns nothing
     local integer roundNumber = GetEnvironmentRoundNumber()
@@ -7418,13 +9327,15 @@ private function WUI_InfoClick takes nothing returns nothing
         if BlzGetTriggerFrame() == WUI_InfoButton then
             set WUI_InfoOpen = not WUI_InfoOpen
             call WUI_SetButtonSelected(WUI_InfoButton, WUI_InfoOpen)
+            call WUI_InfoShowPage()
+            call WUI_LayoutRightColumn()
         elseif BlzGetTriggerFrame() == WUI_InfoNext then
             set WUI_InfoPage = ModuloInteger(WUI_InfoPage + 1, WUI_InfoViewCount)
+            call WUI_PageWipe(WUI_InfoPanel, 1, WUI_InfoWipeTrig)
         else
             set WUI_InfoPage = ModuloInteger(WUI_InfoPage + WUI_InfoViewCount - 1, WUI_InfoViewCount)
+            call WUI_PageWipe(WUI_InfoPanel, -1, WUI_InfoWipeTrig)
         endif
-        call WUI_InfoShowPage()
-        call WUI_LayoutRightColumn()
     endif
     call WUI_ResetClickedButtonFocus()
 endfunction
@@ -7539,12 +9450,24 @@ private function WUI_CreateGameInfo takes nothing returns nothing
     set WUI_InfoButton = WUI_TextButton("WOSGameInfoButton", WUI_Root, "Game Info", WUI_TOP_ROW_W, 0.015)
     // Four buttons preserve the old row edges and 0.0035 gaps.
     call WUI_PlaceRight(WUI_InfoButton, WUI_TOP_ROW_X1, 0.5495, WUI_TOP_ROW_W, 0.015)
+    call BlzFrameSetLevel(WUI_InfoButton, WUI_TOP_STRIP_LEVEL + 1)
     call WUI_SetButtonTextScale(WUI_InfoButton, WUI_TOP_ROW_TEXT)
     call WUI_SetButtonMinimal(WUI_InfoButton)
     call WUI_RegisterTopControl(WUI_InfoButton)
     call WUI_TooltipBelowLeft(WUI_InfoButton, "|cfff4f8fcGAME INFO|r|nElements, destructible decor and round end.")
+    // Not a top control: it must stay visible while the top UI is folded.
+    set WUI_HideButton = WUI_TextButton("WOSHideHeroes", WUI_Root, "Hide UI", WUI_TOP_ROW_W, 0.015)
+    call WUI_PlaceRight(WUI_HideButton, WUI_TOP_ROW_X2, 0.5495, WUI_TOP_ROW_W, 0.015)
+    call BlzFrameSetLevel(WUI_HideButton, WUI_TOP_STRIP_LEVEL + 1)
+    call WUI_SetButtonTextScale(WUI_HideButton, WUI_TOP_ROW_TEXT)
+    call WUI_SetButtonMinimal(WUI_HideButton)
+    call WUI_TooltipBelowLeft(WUI_HideButton, "|cfff4f8fcHIDE UI|r|nHide or show the top panels and windows; press again to bring them back.")
     set WUI_InfoPanel = BlzCreateFrameByType("BUTTON", "WOSGameInfoPanel", WUI_Root, "", 0)
     call WUI_RegisterPassiveFocus(WUI_InfoPanel)
+    call WUI_AnimRegister(WUI_InfoPanel, 600)
+    // 09.12b: drop from under the top strip (or out of TEST COMMANDS), glide with the column.
+    call WUI_AnimSetDrop(WUI_InfoPanel, null, 0, x - (WUI_INFO_WIDTH - 0.180) * 0.5, 0.410, 0.0, 0.30, true)
+    call WUI_AnimSetGlide(WUI_InfoPanel)
     call WUI_Place(WUI_InfoPanel, x - (WUI_INFO_WIDTH - 0.180) * 0.5, 0.410, WUI_INFO_WIDTH, WUI_INFO_PAGE_HEIGHT)
     call BlzFrameSetLevel(WUI_InfoPanel, 20)
     set part = BlzCreateFrameByType("BACKDROP", "WOSGameInfoBack", WUI_InfoPanel, "", 0)
@@ -7588,6 +9511,8 @@ private function WUI_CreateGameInfo takes nothing returns nothing
     call BlzFrameSetEnable(WUI_InfoPageLabel, false)
     call BlzTriggerRegisterFrameEvent(click, WUI_InfoButton, FRAMEEVENT_CONTROL_CLICK)
     call BlzTriggerRegisterFrameEvent(click, WUI_InfoPrev, FRAMEEVENT_CONTROL_CLICK)
+    set WUI_InfoWipeTrig = CreateTrigger()
+    call TriggerAddCondition(WUI_InfoWipeTrig, Condition(function WUI_InfoWipeMid))
     call BlzTriggerRegisterFrameEvent(click, WUI_InfoNext, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(click, function WUI_InfoClick)
     call WUI_InfoShowPage()
@@ -7677,7 +9602,8 @@ function WUI_SetHud takes real shift, real left returns nothing
     endif
     if WUI_NativeTooltip != null then
         call BlzFrameClearAllPoints(WUI_NativeTooltip)
-        call BlzFrameSetAbsPoint(WUI_NativeTooltip, FRAMEPOINT_BOTTOMRIGHT, WUI_CHASSIS_RIGHT + shift - 0.004, WUI_CHASSIS_TOP + 0.010)
+        call BlzFrameSetAbsPoint(WUI_NativeTooltip, FRAMEPOINT_BOTTOMRIGHT, WUI_CHASSIS_RIGHT + shift - 0.004, WUI_CHASSIS_TOP + WUI_NATIVE_TIP_LIFT)
+        call BlzFrameSetSize(WUI_NativeTooltip, WUI_NATIVE_TIP_WIDTH, 0.050)
     endif
     set i = 0
     loop
@@ -7687,6 +9613,7 @@ function WUI_SetHud takes real shift, real left returns nothing
         endif
         set i = i + 1
     endloop
+    call WUI_PlaceItemInfo()
     call WUI_LayoutCommands(WUI_CompactCommands)
     call WUI_PlaceBuffBar()
     set WUI_HudRevision = WUI_HudRevision + 1
@@ -7711,7 +9638,7 @@ private function WUI_CreateGhostControls takes nothing returns nothing
     call BlzFrameSetAllPoints(part, WUI_Ghost[2])
     call WUI_ThemeTexture(part, "UI\\WOS\\discord.blp", 0, true)
     call BlzFrameSetEnable(part, false)
-    set WUI_Ghost[3] = WUI_GhostText("WOSGhostHideUI", "Hide UI", WUI_TOP_ROW_X2)
+    // 09.12e: no Hide UI ghost; the real button exists from bootstrap (WUI_HideButton).
     set part = null
 endfunction
 
@@ -7751,19 +9678,90 @@ private function WUI_CoreTick takes nothing returns nothing
     call WUI_RefreshDocks()
 endfunction
 
+private function WUI_FxStrip takes framehandle box, string texture, integer k returns framehandle
+    local framehandle strip = BlzCreateFrameByType("BACKDROP", "WOSPressHaloStrip", box, "", k)
+    call WUI_ThemeTexture(strip, texture, 0, true)
+    call BlzFrameSetEnable(strip, false)
+    return strip
+endfunction
+
+private function WUI_VeilLayer takes string name, string texture, integer level, integer k returns framehandle
+    local framehandle frame = BlzCreateFrameByType("BACKDROP", name, WUI_Root, "", k)
+    call WUI_ThemeTexture(frame, texture, 0, true)
+    call BlzFrameSetLevel(frame, level)
+    call BlzFrameSetEnable(frame, false)
+    call BlzFrameSetVisible(frame, false)
+    return frame
+endfunction
+
+// 09.12, synchronous: press halo pool (a passive box with four soft theme strips
+// centred on its edges; the box alpha fades all four) and the window veil sets.
+private function WUI_FxCreatePool takes nothing returns nothing
+    local integer k = 0
+    local real t = WUI_FX_LINE * 0.5
+    local framehandle box
+    local framehandle strip
+    if WUI_FxFrame[0] != null or WUI_Root == null then
+        return
+    endif
+    loop
+        exitwhen k >= WUI_FX_MAX
+        set box = BlzCreateFrameByType("FRAME", "WOSPressHalo", WUI_Root, "", k)
+        call BlzFrameSetLevel(box, 250)
+        call BlzFrameSetEnable(box, false)
+        call BlzFrameSetSize(box, 0.02, 0.02)
+        set strip = WUI_FxStrip(box, WUI_FX_TEXTURE_H, k * 4)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_TOPLEFT, box, FRAMEPOINT_TOPLEFT, -t, t)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_BOTTOMRIGHT, box, FRAMEPOINT_TOPRIGHT, t, -t)
+        set strip = WUI_FxStrip(box, WUI_FX_TEXTURE_H, k * 4 + 1)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_TOPLEFT, box, FRAMEPOINT_BOTTOMLEFT, -t, t)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_BOTTOMRIGHT, box, FRAMEPOINT_BOTTOMRIGHT, t, -t)
+        set strip = WUI_FxStrip(box, WUI_FX_TEXTURE_V, k * 4 + 2)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_TOPLEFT, box, FRAMEPOINT_TOPLEFT, -t, t)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_BOTTOMRIGHT, box, FRAMEPOINT_BOTTOMLEFT, t, -t)
+        set strip = WUI_FxStrip(box, WUI_FX_TEXTURE_V, k * 4 + 3)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_TOPLEFT, box, FRAMEPOINT_TOPRIGHT, -t, t)
+        call BlzFrameSetPoint(strip, FRAMEPOINT_BOTTOMRIGHT, box, FRAMEPOINT_BOTTOMRIGHT, t, -t)
+        call BlzFrameSetVisible(box, false)
+        set WUI_FxFrame[k] = box
+        set k = k + 1
+    endloop
+    set k = 0
+    // Sets 0 .. WUI_VEIL_MAX - 1 serve windows, set WUI_VEIL_MAX the page wipe.
+    loop
+        exitwhen k > WUI_VEIL_MAX
+        set WUI_VeilFrame[k] = WUI_VeilLayer("WOSWindowVeil", "UI\\WOS\\arena-wipe-veil.blp", 140, k)
+        set WUI_VeilRim[k] = WUI_VeilLayer("WOSWindowVeilRim", "UI\\WOS\\arena-wipe-rim.blp", 141, k)
+        set WUI_VeilLogo[k] = WUI_VeilLayer("WOSWindowVeilLogo", "UI\\WOS\\arena-wipe-logo.blp", 142, k)
+        set WUI_VeilOwner[k] = 0
+        set k = k + 1
+    endloop
+    set box = null
+    set strip = null
+endfunction
+
 private function WUI_DrainReadyStep takes nothing returns nothing
     local integer index = WUI_ReadyDrainIndex
     if index <= WUI_ReadyCount then
         set WUI_ReadyDrainIndex = index + 1
+        set WUI_ReadyOk = false
         call TriggerExecute(WUI_ReadyOwner[index])
+        if not WUI_ReadyOk then
+            set WUI_ReadyFailed = WUI_ReadyFailed + " #" + I2S(index)
+        endif
         call DestroyTrigger(WUI_ReadyOwner[index])
         set WUI_ReadyOwner[index] = null
         call TimerStart(WUI_ReadyDrainTimer, 0.01, false, function WUI_DrainReadyStep)
         return
     endif
+    if WUI_ReadyFailed != "" then
+        call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 30.0, "|cffff7070WOS UI: interface part" + WUI_ReadyFailed + " of " + I2S(WUI_ReadyCount) + " stopped while loading (op limit). Please report this number.|r")
+    endif
     set WUI_ReadyCount = 0
     set WUI_ReadyDrainDone = true
     call TimerStart(WUI_DockTimer, 0.10, true, function WUI_CoreTick)
+    call WUI_FxCreatePool()
+    call WUI_AnimStart()
 endfunction
 
 private function WUI_Bootstrap takes nothing returns nothing
@@ -7780,6 +9778,8 @@ private function WUI_Bootstrap takes nothing returns nothing
     set WUI_ChargeDefinitionsReady = WUI_FrameDefinitionsReady
     // Each owner checks its definitions; mode controls retain their passive fallback.
     set WUI_SimpleRoot = BlzGetFrameByName("ConsoleUI", 0)
+    // 10.12: stock Esc/Allies/Log frames - one synchronous lookup (desync fix).
+    call WUI_ThemeEscCache()
     // Keep the service board ROOT visible: hidden parents hide their children.
     // Its visual children alone are hidden. No players' existing boards are replaced.
     set WUI_ServiceBoard = CreateLeaderboardBJ(bj_FORCE_ALL_PLAYERS, "WOS UI")
@@ -7875,13 +9875,14 @@ function WUI_EnterWheel takes integer kind returns nothing
     endif
 endfunction
 
-// Direct agreed transitions. 0=shop, 1=statistics, 2=music, 3=guide, 4=settings.
+// Direct agreed transitions. 0=shop, 1=statistics, 2=music, 3=guide, 4=settings,
+// 5=career (UI) window (09.12b: exclusive with all of them).
 // Called only from agreed key/frame/unit/sync events, never inside a local branch.
 // Every owner closes shared state for the same explicit viewer before drawing locally.
 function WUI_EnterExclusiveWindow takes integer kind, player viewer returns nothing
     local integer pid = GetPlayerId(viewer)
     local boolean hadStats
-    if viewer == null or kind < -1 or kind > 4 then
+    if viewer == null or kind < -1 or kind > 5 then
         return
     endif
     if kind != 4 then
@@ -7905,18 +9906,18 @@ function WUI_EnterExclusiveWindow takes integer kind, player viewer returns noth
     endif
     if GetLocalPlayer() == viewer then
         if WUI_WindowPart[12] != null then
-            call BlzFrameSetVisible(WUI_WindowPart[12], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[12], false)
         endif
         if kind != 0 then
             set WUI_ShopCloseSerial = WUI_ShopCloseSerial + 1
             if WUI_WindowPart[0] != null then
                 call WUI_ReleaseShopTextFocus()
-                call BlzFrameSetVisible(WUI_WindowPart[0], false)
+                call WUI_AnimSetVisible(WUI_WindowPart[0], false)
             endif
         endif
         if kind != 1 then
             if WUI_WindowPart[1] != null then
-                call BlzFrameSetVisible(WUI_WindowPart[1], false)
+                call WUI_AnimSetVisible(WUI_WindowPart[1], false)
             endif
             if hadStats then
                 if pid < 10 and FRAME_Swap[pid] != null and FRAME_Repick[pid] != null then
@@ -7926,14 +9927,17 @@ function WUI_EnterExclusiveWindow takes integer kind, player viewer returns noth
             endif
         endif
         if kind != 2 and WUI_WindowPart[4] != null then
-            call BlzFrameSetVisible(WUI_WindowPart[4], false)
-            call BlzFrameSetVisible(WUI_WindowPart[5], false)
-            call BlzFrameSetVisible(WUI_WindowPart[6], false)
-            call BlzFrameSetVisible(WUI_WindowPart[7], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[4], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[5], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[6], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[7], false)
             call BlzFrameSetVisible(WUI_WindowPart[8], WUI_TopVisible)
         endif
         if kind != 3 and WUI_WindowPart[9] != null then
-            call BlzFrameSetVisible(WUI_WindowPart[9], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[9], false)
+        endif
+        if kind != 5 and WUI_WindowPart[10] != null then
+            call WUI_AnimSetVisible(WUI_WindowPart[10], false)
         endif
     endif
 endfunction
@@ -7945,7 +9949,7 @@ private function WUI_OnExclusiveCloseSync takes nothing returns nothing
         if GetLocalPlayer() == GetTriggerPlayer() then
             set MV_View = -1
             if WUI_WindowPart[11] != null then
-                call BlzFrameSetVisible(WUI_WindowPart[11], false)
+                call WUI_AnimSetVisible(WUI_WindowPart[11], false)
             endif
         endif
     endif
@@ -7954,9 +9958,9 @@ endfunction
 private function WUI_OnWindowEscape takes nothing returns nothing
     local integer pid = GetPlayerId(GetTriggerPlayer())
     if GetLocalPlayer() == GetTriggerPlayer() and not WUI_HotkeyEdit[pid] and WUI_CaptureChannel[pid] < 0 and WUI_SlotCapture[pid] < 0 and (WUI_EscCaptureAt[pid] <= 0.0 or TimerGetElapsed(WUI_InputClock) - WUI_EscCaptureAt[pid] > 0.35) then
-        // Presentation closes immediately; the existing sync still closes shared modal state.
+        // Presentation starts closing immediately; the existing sync still closes shared modal state.
         if WUI_WindowPart[12] != null then
-            call BlzFrameSetVisible(WUI_WindowPart[12], false)
+            call WUI_AnimSetVisible(WUI_WindowPart[12], false)
         endif
         // The compact Damage Stats panel (part 13) stays open; Esc closes only its details window.
         if WUI_WindowPart[14] != null then

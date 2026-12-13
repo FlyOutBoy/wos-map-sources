@@ -150,6 +150,20 @@ def build_dots():
     build_self()
 
 
+# Hero icons swapped at runtime by BlzSetAbilityIcon(<Hero>_ID, ...) (forms). No unit has them in
+# object-data, so without this list the kill feed falls back to the square button icon under the round
+# rim (Inori T2 died -> square + ring) and the minimap to the stock marker.
+# runtime icon -> base icon whose round portrait is reused (appended to the table as aliases).
+RUNTIME_ICON_ALIASES = [
+    ('ReplaceableTextures\\CommandButtons\\BTNHero_Inori_T2.blp',
+     'ReplaceableTextures\\CommandButtons\\BTNHero_Inori_Icon.blp'),
+    ('ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_Icon2.blp',
+     'ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_Icon.blp'),
+    ('ReplaceableTextures\\CommandButtons\\BTNHero_Raiden_Icon2.blp',
+     'ReplaceableTextures\\CommandButtons\\BTNHero_Raiden_Icon.blp'),
+]
+
+
 def hero_icons(map_dir):
     units = json.loads((ROOT / 'object-data/units.json').read_text(encoding='utf-8'))
     icons = {}
@@ -189,6 +203,10 @@ def build(map_dir):
         (OUT / name).write_bytes(blp_encode(art, quality=92))
         pairs.append((icon, OUT_REL.replace('/', '\\') + '\\' + name))
         sheet.append(art)
+    built = {source.casefold(): target for source, target in pairs}
+    for runtime, base in RUNTIME_ICON_ALIASES:
+        if base.casefold() in built and runtime.casefold() not in built:
+            pairs.append((runtime, built[base.casefold()]))
     preview = Image.new('RGBA', (SIZE * 10, SIZE * ((len(sheet) + 9) // 10)), (40, 50, 40, 255))
     for i, art in enumerate(sheet):
         tile = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))

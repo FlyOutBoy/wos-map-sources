@@ -495,6 +495,47 @@ function DamageStatsNextRound takes nothing returns nothing
     set DS_Version = DS_Version+1
 endfunction
 
+// Read-only bucket access for RoundLog (bucket = page*10+pid: 0..9 Round dealt, 40..49 Round taken).
+// Call DamageStatsFlush() first so every pending hit is folded in.
+function DamageStatsBucketCount takes integer bucket returns integer
+    return DS_Count[bucket]
+endfunction
+
+function DamageStatsBucketSource takes integer bucket, integer index returns integer
+    return LoadInteger(DS_Data,bucket,index)
+endfunction
+
+function DamageStatsBucketAmount takes integer bucket, integer sourceId returns real
+    return LoadReal(DS_Data,bucket,sourceId)
+endfunction
+
+function DamageStatsBucketTotal takes integer bucket returns real
+    return DS_Total[bucket]
+endfunction
+
+function DamageStatsBucketPhys takes integer bucket returns real
+    return DS_Phys[bucket]
+endfunction
+
+function DamageStatsBucketMag takes integer bucket returns real
+    return DS_Mag[bucket]
+endfunction
+
+// Taken-side keys (<= -1001) map back to (damage source, attacker pid); other ids are returned as is.
+function DamageStatsOriginSource takes integer key returns integer
+    if HaveSavedInteger(DS_Origins,key,0) then
+        return LoadInteger(DS_Origins,key,0)
+    endif
+    return key
+endfunction
+
+function DamageStatsOriginPid takes integer key returns integer
+    if HaveSavedInteger(DS_Origins,key,1) then
+        return LoadInteger(DS_Origins,key,1)
+    endif
+    return -1
+endfunction
+
 // UI and cached metadata follow. Everything is constructed on the shared ready path.
 private function DS_StripLevel takes string text returns string
     local integer n = StringLength(text)
@@ -1061,6 +1102,9 @@ private function DS_SourceIcon takes integer sourceId returns string
     endif
     if sourceId == 'I044' then
         return "ReplaceableTextures\\CommandButtons\\BTNItem_DeathNote.blp"
+    endif
+    if sourceId == 'I089' then
+        return "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp"
     endif
     // DS_ITEM_ICONS_END
     return BlzGetAbilityIcon(sourceId)
@@ -1812,11 +1856,12 @@ private function DS_LayoutViewport takes nothing returns nothing
         call BlzFrameSetSize(DS_Toggle,toggleW,0.016)
         call BlzFrameClearAllPoints(DS_Toggle)
         call BlzFrameSetAbsPoint(DS_Toggle,FRAMEPOINT_TOPLEFT,left,toggleY)
-        call BlzFrameClearAllPoints(DS_Small)
+        // 09.12b: absolute TOPLEFT (same place as under the toggle) so the compact
+        // window can drop out of the toggle row (WUI drop motion, point TOPLEFT).
         if panelUnderToolbar then
-            call BlzFrameSetAbsPoint(DS_Small,FRAMEPOINT_TOPLEFT,left,DS_ROW_BOTTOM)
+            call WUI_AnimPlaceAt(DS_Small,left,DS_ROW_BOTTOM)
         else
-            call BlzFrameSetPoint(DS_Small,FRAMEPOINT_TOPLEFT,DS_Toggle,FRAMEPOINT_BOTTOMLEFT,0.000,-0.001)
+            call WUI_AnimPlaceAt(DS_Small,left,toggleY-0.016-0.001)
         endif
     endif
 endfunction
@@ -2014,7 +2059,7 @@ private function DS_ToggleSmall takes nothing returns nothing
         return
     endif
     call DS_ClearHover()
-    call BlzFrameSetVisible(DS_Small,not BlzFrameIsVisible(DS_Small))
+    call WUI_AnimSetVisible(DS_Small,not WUI_AnimShown(DS_Small))
     set DS_LastVersion = -1
     call DS_Tick()
 endfunction
@@ -2029,10 +2074,15 @@ endfunction
 
 private function DS_Click takes nothing returns nothing
     local integer action = LoadInteger(DS_Keys,GetHandleId(BlzGetTriggerFrame()),0)
+    local boolean largeOpen = false
     if action == 0 then
         // Source cells are not registered here. Clean unknown clicks.
         call WUI_ResetClickedButtonFocus()
         return
+    endif
+    // Local read before the exclusive call below starts closing the details window.
+    if GetLocalPlayer() == GetTriggerPlayer() and DS_Large != null then
+        set largeOpen = WUI_AnimShown(DS_Large)
     endif
     if action == 10 or (action >= 20 and action < 40) then
         call WUI_EnterExclusiveWindow(-1,GetTriggerPlayer())
@@ -2043,7 +2093,7 @@ private function DS_Click takes nothing returns nothing
             set DS_Page = action-1
             set DS_SourcePage = 0
         elseif action == 15 then
-            call BlzFrameSetVisible(DS_Small,not BlzFrameIsVisible(DS_Small))
+            call WUI_AnimSetVisible(DS_Small,not WUI_AnimShown(DS_Small))
         elseif action == 16 or action == 17 then
             set DS_Direction = action-16
             set DS_SourcePage = 0
@@ -2051,10 +2101,15 @@ private function DS_Click takes nothing returns nothing
             set DS_Minimized = not DS_Minimized
             call DS_LayoutSmall()
         elseif action == 10 then
-            set DS_Selected = -1
-            call BlzFrameSetVisible(DS_Large,true)
+            // 09.12c: a second click on Open details closes the window (like X).
+            if largeOpen then
+                call WUI_AnimSetVisible(DS_Large,false)
+            else
+                set DS_Selected = -1
+                call WUI_AnimSetVisible(DS_Large,true)
+            endif
         elseif action == 11 then
-            call BlzFrameSetVisible(DS_Large,false)
+            call WUI_AnimSetVisible(DS_Large,false)
         elseif action == 12 then
             set DS_Selected = -1
             set DS_SourcePage = 0
@@ -2073,7 +2128,7 @@ private function DS_Click takes nothing returns nothing
         elseif action >= 20 and action < 40 then
             set DS_Selected = DS_RowPid[action-20]
             set DS_SourcePage = 0
-            call BlzFrameSetVisible(DS_Large,true)
+            call WUI_AnimSetVisible(DS_Large,true)
         endif
         set DS_LastVersion = -1
         call DS_Tick()
@@ -2293,6 +2348,8 @@ private function DS_Build takes nothing returns nothing
     call DS_Edge(DS_Small,"UI\\WOS\\damage-window-edge.blp")
     call BlzFrameSetVisible(DS_Small,false)
     call WUI_RegisterWindowPart(13,DS_Small)
+    // 09.12b: drops a little out of the DAMAGE STATS row with the shop ease.
+    call WUI_AnimSetDrop(DS_Small,null,2,0.0,0.0,0.0,0.045,false)
     set DS_Toggle = DS_Button(WUI_GetTopActionOwner(),"DAMAGE STATS  +/-",0.000,0.000,0.190,0.016,15)
     call BlzFrameClearAllPoints(DS_Toggle)
     call DS_LayoutViewport()
@@ -2312,6 +2369,8 @@ private function DS_Build takes nothing returns nothing
     call BlzFrameSetLevel(DS_Large,65)
     call WUI_RegisterModal(DS_Large)
     call WUI_RegisterWindowPart(12,DS_Large)
+    // 09.12b: drops from above the screen like the shop and rises back.
+    call WUI_AnimSetDrop(DS_Large,null,1,0.400,0.550,0.0,0.30,true)
     call BlzFrameSetVisible(DS_Large,false)
     // Compact tabs: Round | Game | Minimize/Expand | Previous. Details: Round | Game | Previous.
     loop
@@ -2417,15 +2476,15 @@ function DamageStatsSetPickHidden takes boolean hidden returns nothing
     set DS_PickHidden = hidden
     call DS_ClearHover()
     if hidden then
-        set DS_SmallBeforePick = BlzFrameIsVisible(DS_Small)
+        set DS_SmallBeforePick = WUI_AnimShown(DS_Small)
         call BlzFrameSetVisible(DS_Toggle,false)
-        call BlzFrameSetVisible(DS_Small,false)
-        call BlzFrameSetVisible(DS_Large,false)
+        call WUI_AnimHideNow(DS_Small)
+        call WUI_AnimHideNow(DS_Large)
         call WUI_SetHotkeyBadgeShown(WUI_HOTKEY_DAMAGE,false)
     else
         call BlzFrameSetVisible(DS_Toggle,true)
         call WUI_SetHotkeyBadgeShown(WUI_HOTKEY_DAMAGE,true)
-        call BlzFrameSetVisible(DS_Small,DS_SmallBeforePick)
+        call WUI_AnimSetVisible(DS_Small,DS_SmallBeforePick)
         set DS_LastVersion = -1
     endif
 endfunction

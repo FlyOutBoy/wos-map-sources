@@ -70,6 +70,7 @@ class ItemUIResistance(unittest.TestCase):
         vm.g.update(constants)
         vm.g.update(FrozenHeart_Buff_ID='frozen', FairyTailEvolved_ID='emblem',
                     Samehada_Debuff_ID='samehada', Samehada_ManaReduction=15.0,
+                    SH_SAMEHADA_RANGED_SUPPRESSION=15, RangedOnHit_Factor=.50,
                     HasCachedItem=lambda *_: int(equipped[0]), ErzaDendro_ID='dendro',
                     ErzaDendro_RegenCut=15.0, SH_DEEPWOOD_END=13, SH_DENDRO_PENDING=14,
                     HealRegenClock='clock', TimerGetElapsed=lambda _: 1.0, hs={})
@@ -84,13 +85,15 @@ class ItemUIResistance(unittest.TestCase):
         equipped[0] = False
         vm.remove_ability(u, 'frozen')
         self.assertAlmostEqual(-.15, vm.run('GetManaAmp', (u,)))
+        vm.g['SaveBoolean'](vm.g['hs'], vm.g['GetHandleId'](u), 15, True)
+        self.assertAlmostEqual(-.075, vm.run('GetManaAmp', (u,)))
         vm.remove_ability(u, 'samehada')
         self.assertEqual(0., vm.run('GetManaAmp', (u,)))
 
         vm.add_ability(u, 'dendro')
         self.assertAlmostEqual(-.15, vm.run('GetManaAmp', (u,)))
         vm.g['SaveReal'](vm.g['hs'], vm.g['GetHandleId'](u), 13, 6.0)
-        self.assertAlmostEqual(-.60, vm.run('GetManaAmp', (u,)))
+        self.assertAlmostEqual(-.45, vm.run('GetManaAmp', (u,)))
         vm.remove_ability(u, 'dendro')
         self.assertEqual(0., vm.run('GetManaAmp', (u,)))
 

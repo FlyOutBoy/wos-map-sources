@@ -441,6 +441,7 @@ library ErzaG2Spells uses GearSystems
             else
             call DestroyEffect(e)
             call DestroyEffect(e2)
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     set c = null
                     set e = null
@@ -471,6 +472,7 @@ library ErzaG2Spells uses GearSystems
             set dmg = GetHeroAgi(c, true) * Erza7E_DamageAgiBase
             set rmax = 1.2
             set move = 95
+            call GearChaseBegin(c)
             set e = AddSpecialEffectTarget("war3mapimported\\wos_AFB_LTSD.mdx",c,"hand right")
             set e2 = AddSpecialEffectTarget("war3mapimported\\wos_AFB_LTSD.mdx",c,"hand left")
             call SetUnitTimeScale(c, 0.25)
@@ -729,6 +731,7 @@ library ErzaG2Spells uses GearSystems
             call DestroyEffect(e2)
             call DestroyEffect(e3)
             call DestroyEffect(e4)
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     call DestroyGroup(g)
                     call DestroyGroup(g2)
@@ -770,6 +773,7 @@ library ErzaG2Spells uses GearSystems
             set dmg = GetHeroAgi(c, true) * Erza7T_DamageAgiBase
             set rmax = 2.01
             set move = 95
+            call GearChaseBegin(c)
             set x = GetUnitX(c)
             set y = GetUnitY(c)
             set e = EffectSpawn("war3mapImported\\wos_Evolt-1greenlightning.mdl", x, y, 0, 1, 1.5, 25)

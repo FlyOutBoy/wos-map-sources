@@ -37,8 +37,8 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         real AstaQ_Damage2StaticStep = 0.0
         real AstaQ_DamageAoe = 350.0
         real AstaQ_DamageAoe2 = 450.0
-        real AstaQ_RangeBase = 1400.0
-        real AstaQ_RangeStep = 125.0
+        real AstaQ_RangeBase = 1225.0 // 09.12: range -12% (was 1400 / step 125)
+        real AstaQ_RangeStep = 110.0
         real AstaQ_TimeSwap = 4.0
         real AstaTQ_AoeBonus = 35.0 // %
         real AstaTQ_DmgBonus = 0.75  // x Agi
@@ -57,8 +57,8 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         real AstaQ2_DamageAoe = 350.0
         real AstaQ2_DamageAoe2 = 450.0
         constant real AstaQ2_ExplosionDamageFactor = 0.75
-        real AstaQ2_RangeBase = 1350.0
-        real AstaQ2_RangeStep = 120.0
+        real AstaQ2_RangeBase = 1225.0 // 09.12: = AstaQ_RangeBase (одинаковая дальность Q и Q2); было 1200
+        real AstaQ2_RangeStep = 110.0 // 09.12: = AstaQ_RangeStep
         real AstaQ2_CastTime = 0.60
         real AstaQ2_Duration = 1.65
         boolean AstaQ2_IsInvul = false
@@ -69,7 +69,7 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         integer AstaW_ID = 'A0DM'
         real AstaW_DamageAgiBase = 1.0
         real AstaW_DamageAgiStep = 1.0
-        real AstaW_Damage2StaticBase = 200.0
+        real AstaW_Damage2StaticBase = 175.0 // 09.12: -25 (was 200)
         real AstaW_Damage2StaticStep = 0.0
         real AstaW_DamageAoe = 265.0
         real AstaW_DamageAoe2 = 455.0
@@ -96,13 +96,13 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         real AstaW2_Stun = 1.0
         real AstaW2_DamageAoe2 = 455.0
         real AstaW2_CastTime = 0.45
-        real AstaW2_Duration = 1.55
+        real AstaW2_Duration = 0.69 // 08.12b: ~2750 (23x120); before 0.75 // 08.12: рывок ~3000 (25 тиков x 120), было 1.55 (~6400)
         boolean AstaW2_IsInvul = false
         real AstaW2_DecorDamage = 50.0
 
 //---------------E ability (Black Spiral - Whirlwind Stance)--------------------
         integer AstaE_ID = 'A0DN'
-        real AstaE_DamageStatic = 75.0
+        real AstaE_DamageStatic = 100.0 // 08.12b: was 75 (E static 100)
         real AstaE_DamageAgiBase = 0.5
         real AstaE_DamageAgiStep = 0.3
         real AstaE_DamageAoe = 385.0
@@ -125,7 +125,7 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         real AstaR_DamageAgiBase = 3.0
         real AstaR_DamageAgiStep = 1.0
         real AstaR_CastTime = 0.30
-        real AstaR_Duration = 1.70
+        real AstaR_Duration = 0.69 // 08.12b: ~2750 (23x120); before 0.75 // 08.12: погоня ~3000 (25 тиков x 120), было 1.70 (~6800)
         boolean AstaR_IsInvul = true
         real AstaR_DecorDamage = 50.0
 
@@ -174,6 +174,11 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
         real AstaF_CastTime = 0.00
         boolean AstaF_IsInvul = false
         real AstaF_Interval = 0.18
+        // 09.12f: allies lose mana only close to Asta and at most this much per cast
+        // (enemies: the whole purge radius AstaF_AoE, no cap).
+        real AstaF_AllyManaAoE = 600.0
+        real AstaF_AllyManaCap = 15.0 // % of max mana per cast
+        hashtable AstaF_AllyTaken = InitHashtable()
     endglobals
 
     //===========================================================================
@@ -1036,6 +1041,10 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
                     endif
                     call DestroyEffect(EffectSpawn("war3mapimported\\wos_ldeff (41).mdl", x, y, GetRandomReal(0, 359), 2, 2.75, 0))
                     call DestroyEffect(EffectSpawn("war3mapimported\\wos_afb (2080).mdl", x, y, a * bj_RADTODEG, 2, 1.7, 1))
+                    if r < 9999.0 and k2 == 0 then
+                        call GearChaseWhiff(c, AstaW2_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
@@ -1088,6 +1097,8 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
             set dmg = GetHeroAgi(c, true) * (AstaW2_DamageAgiBase + AstaW2_DamageAgiStep * (level - 1)) + AstaW2_Damage2StaticBase + AstaW2_Damage2StaticStep * (level - 1)
             set rmax = AstaW2_CastTime + AstaW2_Duration
             set move = 120.0
+            set rmax = GearChaseTime(c, td, rmax, AstaW2_CastTime, move)
+            call GearChaseBegin(c)
             set scale = 1.0
             set k3 = 0
             if GetUnitAbilityLevel(c, AstaSword2_ID) > 0 then
@@ -1391,6 +1402,10 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 9999.0 then
+                        call GearChaseWhiff(c, AstaR_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
@@ -1435,6 +1450,8 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
             set dmg = GetHeroAgi(c, true) * (AstaR_DamageAgiBase + AstaR_DamageAgiStep * (level - 1))
             call StartSpellUnit(c)
             set rmax = AstaR_CastTime + AstaR_Duration
+            set rmax = GearChaseTime(c, td, rmax, AstaR_CastTime, move)
+            call GearChaseBegin(c)
             set x = GetUnitX(c)
             set y = GetUnitY(c)
             set e = AddSpecialEffectTarget("war3mapimported\\wos_Windwalk Black.mdx", c, "origin")
@@ -1879,6 +1896,17 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
                                     call SetMpCurrentQuiet(c, r5)
                                     call SetMpCurrent(u, -r5)
                                 endif
+                            elseif c != u and SpellBool(u) and IsUnitAlly(u, GetOwningPlayer(c)) and IsUnitInRangeXY(u, x, y, AstaF_AllyManaAoE) then
+                                // 09.12f: allies (not neutrals) in the inner radius, at most
+                                // AstaF_AllyManaCap % of max mana per cast.
+                                set r5 = (GetUnitState(u, UNIT_STATE_MAX_MANA) * (AstaF_ManaSteal / 100.0)) / 4.0
+                                set r5 = RMinBJ(r5, GetUnitState(u, UNIT_STATE_MAX_MANA) * AstaF_AllyManaCap / 100.0 - LoadReal(AstaF_AllyTaken, this, GetHandleId(u)))
+                                set r5 = RMinBJ(r5, GetUnitState(u, UNIT_STATE_MANA))
+                                if r5 > 0.0 then
+                                    call SaveReal(AstaF_AllyTaken, this, GetHandleId(u), LoadReal(AstaF_AllyTaken, this, GetHandleId(u)) + r5)
+                                    call SetMpCurrentQuiet(c, r5)
+                                    call SetMpCurrent(u, -r5)
+                                endif
                             endif
                             call GroupRemoveUnit(g, u)
                         endloop
@@ -1887,6 +1915,7 @@ library AstaSpells initializer InitAstaSpells uses GearSystems
                     endif
                 else
                     call ColorEffDummy3(e, 0, 255, 255, 255, 0.35)
+                    call FlushChildHashtable(AstaF_AllyTaken, this)
                     call DestroyGroup(g)
                     set e = null
                     set g = null

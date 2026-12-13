@@ -2,7 +2,7 @@ globals
     framehandle WOS_ModeRoot = null
     // Checkpoint 22: live countdown in the mode selector hint.
     framehandle WOS_ModeHint = null
-    integer WOS_ModeSecondsLeft = 20
+    integer WOS_ModeSecondsLeft = 35
     timer WOS_ModeCountdown = null
     boolean WOS_ModeStarted = false
     integer WOS_ModeWaitTicks = 0 // 0.25 s waits for the startup UI before the selector
@@ -652,7 +652,9 @@ function WOS_UpdateArenaCamera takes integer pid returns nothing
         call WUI_CancelAreaWipe(pid)
     endif
     if WOS_CameraArea[pid] != area then
-        set travel = area > 0 and area <= 2 and WOS_CameraArea[pid] > 0 and WOS_CameraArea[pid] <= 2 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405
+        // 10.12: the round transition (wipe veil + camera flight) is on by default;
+        // Settings -> "Round transition" OFF (WUI_RoundWipeOffOf, synced) snaps the camera.
+        set travel = not WUI_RoundWipeOffOf[pid] and area > 0 and area <= 2 and WOS_CameraArea[pid] > 0 and WOS_CameraArea[pid] <= 2 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405
         set WOS_CameraArea[pid] = area
         set r = WOS_CameraRect(area)
         if r != null and not CheckCoordsInRect(r, x, y) then
@@ -743,7 +745,7 @@ function WOS_BeginModeSelection takes nothing returns nothing
         return
     endif
     set WOS_ModeStarted = true
-    call TimerStart(CreateTimer(), 20.00, false, function CheckPickedMode)
+    call TimerStart(CreateTimer(), 35.00, false, function CheckPickedMode)
     set WOS_ModeCountdown = CreateTimer()
     call TimerStart(WOS_ModeCountdown, 1.00, true, function WOS_ModeCountdownTick)
     call WUI_OnReady(function WOS_CreateModeSelector)

@@ -404,6 +404,14 @@ globals
     framehandle array FRAME_ShopVipOwned
     trigger ShopVipLinkTrigger = null
     boolean array ShopVipOpen
+    // 09.12: VIP page motion (local, driven by Shop_MotionTick): a light sheen
+    // sweeps each card in turn, the gold card's halo breathes.
+    framehandle array FRAME_ShopVipSheen
+    framehandle array FRAME_ShopVipCardBox
+    framehandle FRAME_ShopVipGlow = null
+    real ShopVipFxT = 0.0
+    constant real SHOP_VIP_FX_CYCLE = 3.6
+    constant real SHOP_VIP_SHEEN_TIME = 0.85
     constant string SHOP_VIP_URL = "buymeacoffee.com/thunder.gear/membership"
     framehandle FRAME_ShopItemInventory
     framehandle FRAME_ShopItemInventoryName
@@ -858,13 +866,32 @@ endglobals
 globals
     hashtable Shop_Position = InitHashtable()
     integer Shop_PositionCount = 0
-    framehandle array Shop_Frame
+    framehandle Shop_Anchor = null
+    framehandle Shop_GridAnchor = null
+    real array Shop_Scale
     framepointtype array Shop_Point
-    boolean array Shop_PlaceMode
     real array Shop_X
     real array Shop_Y
-    real array Shop_W
-    real array Shop_H
+    // 08.12 local motion: the catalogue grid slides in on a page/section change.
+    // 09.12: the whole shop drops from above the screen top (under the top UI)
+    // without any fade and rises back on close. Presentation only.
+    constant real SHOP_RISE_DY = 0.46
+    constant real SHOP_PAGE_DX = 0.032
+    constant real SHOP_PAGE_TIME = 0.22
+    constant real SHOP_MOTION_STEP = 0.02
+    boolean array Shop_PageGroup
+    real Shop_PageDX = 0.0
+    real Shop_PageT = 0.0
+    real Shop_PageDir = 1.0
+    integer Shop_PageKey = -1
+    timer Shop_MotionTimer = null
+    // 09.12e: last tick ran with UI motion on; VIP glow alpha while motion is off.
+    boolean Shop_MotionWas = false
+    constant integer SHOP_VIP_GLOW_STILL = 150
+    // 09.12f (FPS): VIP sheen / glow and the grid page slide redraw every second
+    // tick (25 Hz); the grid's last step to rest is always drawn.
+    boolean Shop_MotionOdd = false
+    constant real SHOP_VIP_FX_STEP = 0.04
 endglobals
 
 function Shop_Shift takes nothing returns real
@@ -876,24 +903,22 @@ function Shop_PositionIndex takes framehandle frame returns integer
     if index == 0 then
         set Shop_PositionCount = Shop_PositionCount + 1
         set index = Shop_PositionCount
-        set Shop_Frame[index] = frame
+        set Shop_Scale[index] = 1.0
         call SaveInteger(Shop_Position, GetHandleId(frame), 0, index)
     endif
     return index
 endfunction
 
-function Shop_Place takes framehandle frame, real x, real y, real width, real height returns nothing
-    local integer index
-    if frame == null then
-        return
+// Only the two anchors move during a transition. Keep unshifted coordinates for
+// hit testing and divide relative point offsets by the frame's own text scale.
+function Shop_Pin takes framehandle frame, integer index returns nothing
+    local framehandle anchor = Shop_Anchor
+    if Shop_PageGroup[index] then
+        set anchor = Shop_GridAnchor
     endif
-    set index = Shop_PositionIndex(frame)
-    set Shop_PlaceMode[index] = true
-    set Shop_X[index] = x
-    set Shop_Y[index] = y
-    set Shop_W[index] = width
-    set Shop_H[index] = height
-    call WUI_Place(frame, x + Shop_Shift(), y, width, height)
+    call BlzFrameClearAllPoints(frame)
+    call BlzFrameSetPoint(frame, Shop_Point[index], anchor, FRAMEPOINT_BOTTOMLEFT, Shop_X[index] / Shop_Scale[index], Shop_Y[index] / Shop_Scale[index])
+    set anchor = null
 endfunction
 
 function Shop_SetAbsPoint takes framehandle frame, framepointtype point, real x, real y returns nothing
@@ -902,25 +927,161 @@ function Shop_SetAbsPoint takes framehandle frame, framepointtype point, real x,
         return
     endif
     set index = Shop_PositionIndex(frame)
-    set Shop_PlaceMode[index] = false
     set Shop_Point[index] = point
     set Shop_X[index] = x
     set Shop_Y[index] = y
-    call BlzFrameSetAbsPoint(frame, point, x + Shop_Shift(), y)
+    call Shop_Pin(frame, index)
+endfunction
+
+function Shop_Place takes framehandle frame, real x, real y, real width, real height returns nothing
+    if frame != null then
+        call Shop_SetAbsPoint(frame, FRAMEPOINT_CENTER, x, y)
+        call BlzFrameSetSize(frame, width, height)
+    endif
+endfunction
+
+function Shop_SetScale takes framehandle frame, real scale returns nothing
+    local integer index
+    if frame == null or scale <= 0.0 then
+        return
+    endif
+    set index = Shop_PositionIndex(frame)
+    call BlzFrameSetScale(frame, scale)
+    if Shop_Scale[index] != scale then
+        set Shop_Scale[index] = scale
+        if Shop_Point[index] != null then
+            call Shop_Pin(frame, index)
+        endif
+    endif
 endfunction
 
 function Shop_Recenter takes nothing returns nothing
-    local integer index = 1
-    local real shift = Shop_Shift()
+    call WUI_AnimPlaceAt(FRAME_ShopMAIN, Shop_Shift(), 0.0)
+endfunction
+
+function Shop_GridOffset takes real dx returns nothing
+    set Shop_PageDX = dx
+    call BlzFrameSetPoint(Shop_GridAnchor, FRAMEPOINT_BOTTOMLEFT, Shop_Anchor, FRAMEPOINT_BOTTOMLEFT, dx, 0.0)
+endfunction
+
+function Shop_MarkPage takes framehandle frame returns nothing
+    local integer index
+    if frame != null then
+        set index = Shop_PositionIndex(frame)
+        set Shop_PageGroup[index] = true
+        call Shop_Pin(frame, index)
+    endif
+endfunction
+
+// 09.12, local presentation: bronze -> gold -> silver sheen sweeps, gold halo breathes.
+function Shop_VipFxTick takes nothing returns nothing
+    local integer tier = 1
+    local real start
+    local real p
+    local framehandle card
+    if FRAME_ShopVipPage == null or FRAME_ShopVipGlow == null or not BlzFrameIsVisible(FRAME_ShopVipPage) then
+        return
+    endif
+    set ShopVipFxT = ShopVipFxT + SHOP_VIP_FX_STEP
+    if ShopVipFxT >= SHOP_VIP_FX_CYCLE then
+        set ShopVipFxT = ShopVipFxT - SHOP_VIP_FX_CYCLE + 0.40
+    endif
     loop
-        exitwhen index > Shop_PositionCount
-        if Shop_PlaceMode[index] then
-            call WUI_Place(Shop_Frame[index], Shop_X[index] + shift, Shop_Y[index], Shop_W[index], Shop_H[index])
+        exitwhen tier > 3
+        set card = FRAME_ShopVipCardBox[tier]
+        if tier == 1 then
+            set start = 0.40
+        elseif tier == 3 then
+            set start = 0.72
         else
-            call BlzFrameSetAbsPoint(Shop_Frame[index], Shop_Point[index], Shop_X[index] + shift, Shop_Y[index])
+            set start = 1.04
         endif
-        set index = index + 1
+        set p = (ShopVipFxT - start) / SHOP_VIP_SHEEN_TIME
+        if card != null and p >= 0.0 and p < 1.0 then
+            set p = p * p * (3.0 - 2.0 * p)
+            call BlzFrameClearAllPoints(FRAME_ShopVipSheen[tier])
+            call BlzFrameSetPoint(FRAME_ShopVipSheen[tier], FRAMEPOINT_CENTER, card, FRAMEPOINT_LEFT, -0.016 + (BlzFrameGetWidth(card) + 0.032) * p, 0.0)
+            call BlzFrameSetAlpha(FRAME_ShopVipSheen[tier], R2I(190.0 * Sin(p * bj_PI) + 0.5))
+            call BlzFrameSetVisible(FRAME_ShopVipSheen[tier], true)
+        else
+            call BlzFrameSetVisible(FRAME_ShopVipSheen[tier], false)
+        endif
+        set tier = tier + 1
     endloop
+    call BlzFrameSetAlpha(FRAME_ShopVipGlow, R2I(95.0 + 110.0 * (0.5 - 0.5 * Cos(ShopVipFxT / SHOP_VIP_FX_CYCLE * 2.0 * bj_PI)) + 0.5))
+    set card = null
+endfunction
+
+// Shared 0.02 s timer, every client; reads only local motion state.
+function Shop_MotionTick takes nothing returns nothing
+    local real dx = 0.0
+    local real p
+    local integer tier
+    if FRAME_ShopMAIN == null or not BlzFrameIsVisible(FRAME_ShopMAIN) then
+        return
+    endif
+    // 09.12e (FPS): UI motion off (WUI_Motion) -> static shop: no grid slide, no VIP
+    // sheen / glow pulse. Turned off mid-motion: settle once.
+    if not WUI_Motion then
+        if Shop_MotionWas then
+            set Shop_MotionWas = false
+            set Shop_PageT = 0.0
+            call Shop_GridOffset(0.0)
+            set tier = 1
+            loop
+                exitwhen tier > 3
+                if FRAME_ShopVipSheen[tier] != null then
+                    call BlzFrameSetVisible(FRAME_ShopVipSheen[tier], false)
+                endif
+                set tier = tier + 1
+            endloop
+            if FRAME_ShopVipGlow != null then
+                call BlzFrameSetAlpha(FRAME_ShopVipGlow, SHOP_VIP_GLOW_STILL)
+            endif
+        endif
+        return
+    endif
+    set Shop_MotionWas = true
+    set Shop_MotionOdd = not Shop_MotionOdd
+    if Shop_MotionOdd then
+        call Shop_VipFxTick()
+    endif
+    if Shop_PageT > 0.0 then
+        set Shop_PageT = Shop_PageT - SHOP_MOTION_STEP
+        if Shop_PageT < 0.0 then
+            set Shop_PageT = 0.0
+        endif
+        // Ease-out cubic toward the resting grid.
+        set p = Shop_PageT / SHOP_PAGE_TIME
+        set dx = Shop_PageDir * SHOP_PAGE_DX * p * p * p
+    endif
+    // 09.12f (FPS): the grid (item buttons) relayouts at 25 Hz, steps under ~1 px skipped.
+    if dx != Shop_PageDX and (dx == 0.0 or (Shop_MotionOdd and RAbsBJ(dx - Shop_PageDX) >= 0.0005)) then
+        call Shop_GridOffset(dx)
+    endif
+endfunction
+
+// Local (inside the viewer's branch): start a grid slide when the shown
+// section or its page changed while the shop is open and settled.
+function Shop_PageMotion takes integer page, integer pid returns nothing
+    local integer sub = 0
+    local integer key
+    if page >= 1 and page <= SHOP_PAGE_LAST then
+        set sub = ShopSectionPage[pid * SHOP_SECTION_STRIDE + page]
+    elseif page == SHOP_SEARCH_PAGE then
+        set sub = ShopSearchPage[pid]
+    endif
+    set key = page * 1000 + sub
+    if WUI_Motion and Shop_PageKey >= 0 and key != Shop_PageKey and WUI_AnimShown(FRAME_ShopMAIN) and not WUI_AnimMoving(FRAME_ShopMAIN) then
+        if key > Shop_PageKey then
+            set Shop_PageDir = 1.0
+        else
+            set Shop_PageDir = -1.0
+        endif
+        set Shop_PageT = SHOP_PAGE_TIME
+        call Shop_GridOffset(Shop_PageDir * SHOP_PAGE_DX)
+    endif
+    set Shop_PageKey = key
 endfunction
 
 function ShopSearchStartsWith takes string text, string prefix returns boolean
@@ -1115,6 +1276,7 @@ function ShopCreateDescScroll takes nothing returns nothing
     local trigger scroll = CreateTrigger()
     set FRAME_ShopDescWheel = BlzCreateFrameByType("BUTTON", "ShopDescWheel", FRAME_ShopItemDescription, "", 0)
     call WUI_RegisterPassiveFocus(FRAME_ShopDescWheel)
+    call WUI_FxQuiet(FRAME_ShopDescWheel) // 09.12f: no press halo over the tree / description
     call Shop_Place(FRAME_ShopDescWheel, SHOP_TREE_X - 0.003, 0.1535, 0.218, 0.085)
     if WUI_HasFrameDefinitions() then
         set FRAME_ShopDescScroll = WUI_ThemeCreate("WOSVerticalSlider", FRAME_ShopItemDescription, 0, 9152)
@@ -1707,7 +1869,7 @@ function ShopPlacePrice takes framehandle cost, framehandle plate, real x, real 
     call BlzFrameClearAllPoints(cost)
     call Shop_SetAbsPoint(cost, FRAMEPOINT_CENTER, x, py)
     call BlzFrameSetSize(cost, size / 0.78, 0.010 / 0.78)
-    call BlzFrameSetScale(cost, 0.78)
+    call Shop_SetScale(cost, 0.78)
     call BlzFrameSetTextAlignment(cost, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetEnable(cost, false)
     call BlzFrameSetLevel(cost, 4)
@@ -3399,7 +3561,7 @@ function CraftItemCheck takes integer id, player p, integer page returns nothing
                 call BlzFrameSetSize(FRAME_ShopItem[frameIndex], size, size)
                 call BlzFrameClearAllPoints(FRAME_ShopItemCost[frameIndex])
                 call Shop_SetAbsPoint(FRAME_ShopItemCost[frameIndex], FRAMEPOINT_CENTER, x, costY)
-                call BlzFrameSetScale(FRAME_ShopItemCost[frameIndex], priceScale)
+                call Shop_SetScale(FRAME_ShopItemCost[frameIndex], priceScale)
                 call BlzFrameSetSize(FRAME_ShopItemCost[frameIndex], 0.036 / priceScale, 0.010 / priceScale)
                 call BlzFrameSetLevel(FRAME_ShopItemCost[frameIndex], 4)
                 call BlzFrameClearAllPoints(FRAME_ShopItemPricePlate[frameIndex])
@@ -3819,6 +3981,7 @@ function ReloadItemPageCore takes integer page, player p, boolean showControls r
     endloop
     set selectedUnit = null
     if GetLocalPlayer() == p then
+        call Shop_PageMotion(page, pid)
         call REC_Render()
         loop
             exitwhen tab >= SHOP_TAB_COUNT
@@ -4104,7 +4267,7 @@ endfunction
 function ShopVipText takes framehandle parent, string text, real x, real y, real width, real height, real scale returns framehandle
     local framehandle frame = BlzCreateFrameByType("TEXT", "ShopVipText", parent, "", 0)
     call Shop_Place(frame, x, y, width / scale, height / scale)
-    call BlzFrameSetScale(frame, scale)
+    call Shop_SetScale(frame, scale)
     call WUI_ThemeText(frame, text)
     call BlzFrameSetEnable(frame, false)
     call BlzFrameSetLevel(frame, 4)
@@ -4156,11 +4319,30 @@ function ShopVipCard takes integer tier, real x, real y, real width, real height
     local framehandle part
     local real top = y + height * 0.5
     local real bottom = y - height * 0.5
+    local real perkTop = top - 0.050
+    if tier == 3 then
+        // Gold: breathing halo behind the card, "BEST VALUE" ribbon under the price.
+        set FRAME_ShopVipGlow = BlzCreateFrameByType("BACKDROP", "ShopVipGlow", FRAME_ShopVipPage, "", 0)
+        call Shop_Place(FRAME_ShopVipGlow, x, y, width + 0.030, height + 0.030)
+        call WUI_ThemeTexture(FRAME_ShopVipGlow, "UI\\WOS\\glow-gold.blp", 0, true)
+        call BlzFrameSetLevel(FRAME_ShopVipGlow, 1)
+        call BlzFrameSetEnable(FRAME_ShopVipGlow, false)
+        call BlzFrameSetAlpha(FRAME_ShopVipGlow, SHOP_VIP_GLOW_STILL)
+        set perkTop = top - 0.064
+    endif
     set card = BlzCreateFrameByType("BACKDROP", "ShopVipCard", FRAME_ShopVipPage, "", tier)
     call Shop_Place(card, x, y, width, height)
     call WUI_ThemeTexture(card, "UI\\WOS\\panel-soft.blp", 0, true)
     call BlzFrameSetLevel(card, 2)
     call BlzFrameSetEnable(card, false)
+    set FRAME_ShopVipCardBox[tier] = card
+    // Diagonal light streak, parked and hidden until Shop_VipFxTick moves it.
+    set FRAME_ShopVipSheen[tier] = BlzCreateFrameByType("BACKDROP", "ShopVipSheen", FRAME_ShopVipPage, "", tier)
+    call BlzFrameSetSize(FRAME_ShopVipSheen[tier], 0.046, height - 0.006)
+    call WUI_ThemeTexture(FRAME_ShopVipSheen[tier], "UI\\WOS\\vip-sheen.blp", 0, true)
+    call BlzFrameSetLevel(FRAME_ShopVipSheen[tier], 3)
+    call BlzFrameSetEnable(FRAME_ShopVipSheen[tier], false)
+    call BlzFrameSetVisible(FRAME_ShopVipSheen[tier], false)
     // Bronze / silver / gold metal frame per tier.
     set part = BlzCreateFrameByType("BACKDROP", "ShopVipCardFrame", FRAME_ShopVipPage, "", tier)
     call Shop_Place(part, x, y, width + 0.004, height + 0.004)
@@ -4177,7 +4359,17 @@ function ShopVipCard takes integer tier, real x, real y, real width, real height
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     set part = ShopVipText(FRAME_ShopVipPage, price, x, top - 0.037, width - 0.010, 0.020, 1.10 + 0.05 * I2R(tier))
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    set part = ShopVipText(FRAME_ShopVipPage, perks, x + 0.004, top - 0.050 - (height - 0.118) * 0.5, width - 0.026, height - 0.118, perkScale)
+    if tier == 3 then
+        set part = BlzCreateFrameByType("BACKDROP", "ShopVipRibbon", FRAME_ShopVipPage, "", 0)
+        call Shop_Place(part, x, top - 0.054, 0.112, 0.016)
+        call WUI_ThemeTexture(part, "UI\\WOS\\vip-ribbon.blp", 0, true)
+        call BlzFrameSetLevel(part, 4)
+        call BlzFrameSetEnable(part, false)
+        set part = ShopVipText(FRAME_ShopVipPage, "|cff2a1a08BEST VALUE  -  ALL PERKS|r", x, top - 0.054, 0.110, 0.012, 0.74)
+        call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+        call BlzFrameSetLevel(part, 5)
+    endif
+    set part = ShopVipText(FRAME_ShopVipPage, perks, x + 0.004, perkTop - (height - 0.118) * 0.5, width - 0.026, height - 0.118, perkScale)
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT)
     call ShopVipIcons(tier, x, bottom + 0.052)
     // Owner plate at the bottom: gold PURCHASED, thanks line with a heart.
@@ -4238,6 +4430,7 @@ function ShopCreateVipPage takes nothing returns nothing
     local framehandle part
     local string g = "|cfff4f8fc"
     local string w = "|cffe1e5eb"
+    local string b = "|cffffcf5a+|r "
     if FRAME_ShopVipPage != null then
         return
     endif
@@ -4247,16 +4440,17 @@ function ShopCreateVipPage takes nothing returns nothing
     call BlzFrameSetLevel(FRAME_ShopVipPage, 30)
     call BlzFrameSetEnable(FRAME_ShopVipPage, false)
     set part = WUI_GoldFrame("ShopVipPageEdge", FRAME_ShopVipPage, 0.0036, 0.0070)
-    set part = ShopVipText(FRAME_ShopVipPage, "|cfff4f8fcSUPPORT WAR OF SOULS  -  BECOME A VIP|r", 0.3485, 0.4695, 0.600, 0.020, 1.20)
+    // 09.12: selling layout - one clear promise, tiers that build on each other.
+    set part = ShopVipText(FRAME_ShopVipPage, "|cffffd36bBECOME A VIP|r  |cfff4f8fc-  SUPPORT WAR OF SOULS 2|r", 0.3485, 0.4705, 0.600, 0.020, 1.22)
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    set part = ShopVipText(FRAME_ShopVipPage, w + "Monthly membership on Buy Me a Coffee. Every level keeps the map growing: new heroes, balance and effects. Your perks unlock in game for your nickname.|r", 0.3485, 0.4530, 0.590, 0.014, 0.80)
+    set part = ShopVipText(FRAME_ShopVipPage, w + "Look unique in every match: auras, emotes and a golden kill mark. |cffffd36b100% cosmetic - no pay-to-win.|r" + w + " Unlocks for your nickname, keeps new heroes coming.|r", 0.3485, 0.4545, 0.600, 0.014, 0.78)
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call ShopVipCard(1, 0.1600, 0.3250, 0.172, 0.196, "|cfff4f8fcBRONZE  -  VIP I|r", "|cffffffff$5|r " + g + "/ month|r", w + "- Hero aura (Arrow Up)|n- Golden skull on enemies|n  you kill|n- 14 chat emojis|n- Discord role|r", 0.74)
-    call ShopVipCard(3, 0.3485, 0.3300, 0.198, 0.226, "|cfff4f8fcGOLD  -  VIP III|r", "|cfff4f8fc$20|r " + g + "/ month|r", "|cfff4f8fcBest value - every perk of the map:|r|n|cfff4f8fc- All auras: Panda and Sharingan|n  sets (4 styles each)|n- Arrow Up / Down / Left / Right auras|n- Emoji panel (hotkey K)|n  + exclusive emotes|n- 31 chat emojis|n- |c00FFFF00[VIP]|r|cfff4f8fc tag after your name|n- Golden skull on enemies you kill|n- Discord role|r", 0.80)
-    call ShopVipCard(2, 0.5370, 0.3250, 0.172, 0.196, "|cffdfe3eaSILVER  -  VIP II|r", "|cffffffff$10|r " + g + "/ month|r", "|cffeef2f8- 3 hero aura styles (Arrow Up)|n- Arrow Down / Right auras|n- Emoji panel (hotkey K)|n- 21 chat emojis|n- Golden skull on enemies|n  you kill|n- Discord role|r", 0.77)
+    call ShopVipCard(1, 0.1600, 0.3250, 0.172, 0.196, "|cffe6b07aBRONZE  -  VIP I|r", "|cffffffff$5|r " + g + "/ month|r", w + b + "Hero aura (Customization)|n" + b + "Golden skull on enemies|n   you kill|n" + b + "14 chat emojis|n" + b + "Discord VIP role|r", 0.76)
+    call ShopVipCard(3, 0.3485, 0.3300, 0.198, 0.226, "|cffffd36bGOLD  -  VIP III|r", "|cffffffff$20|r " + g + "/ month|r", "|cfff4f8fc" + b + "|cfff4f8fcEverything in Silver, plus:|n" + b + "|cfff4f8fcPanda + Sharingan aura sets|n   (4 styles each)|n" + b + "|cfff4f8fcEvery aura style in|n   Customization (UI - STYLES)|n" + b + "|cfff4f8fcExclusive emotes, 31 emojis|n" + b + "|c00FFFF00[VIP]|r|cfff4f8fc tag after your name|n" + b + "|cfff4f8fcx2 customization progress|n" + b + "|cfff4f8fcNeuvillette EN voice (-sound)|r", 0.80)
+    call ShopVipCard(2, 0.5370, 0.3250, 0.172, 0.196, "|cffdfe3eaSILVER  -  VIP II|r", "|cffffffff$10|r " + g + "/ month|r", "|cffeef2f8" + b + "|cffeef2f8Everything in Bronze, plus:|n" + b + "|cffeef2f83 aura styles + 2 extra auras|n" + b + "|cffeef2f8   in Customization (UI - STYLES)|n" + b + "|cffeef2f8Emoji panel (hotkey K)|n" + b + "|cffeef2f821 chat emojis|r", 0.77)
     set FRAME_ShopVipName = ShopVipText(FRAME_ShopVipPage, "", 0.3485, 0.2090, 0.200, 0.012, 0.82)
     call BlzFrameSetTextAlignment(FRAME_ShopVipName, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    set part = ShopVipText(FRAME_ShopVipPage, g + "Join here:|r", 0.3485, 0.1945, 0.560, 0.012, 0.80)
+    set part = ShopVipText(FRAME_ShopVipPage, g + "Join on Buy Me a Coffee (monthly, cancel any time):|r", 0.3485, 0.1945, 0.560, 0.012, 0.80)
     call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     set FRAME_ShopVipLink = null
     if WUI_HasFrameDefinitions() then
@@ -4271,6 +4465,9 @@ function ShopCreateVipPage takes nothing returns nothing
         call TriggerAddAction(ShopVipLinkTrigger, function ShopVipLinkEdited)
     endif
     call BlzFrameSetVisible(FRAME_ShopVipPage, false)
+    // 09.12: the page opens behind the WOS2 veil (no alpha; synchronous registration).
+    call WUI_AnimRegister(FRAME_ShopVipPage, 0)
+    call WUI_AnimSetVeil(FRAME_ShopVipPage)
     set part = null
 endfunction
 
@@ -4293,7 +4490,14 @@ function ShopShowVip takes player p, boolean open returns nothing
         return
     endif
     call WUI_ReleaseShopTextFocus()
-    call BlzFrameSetVisible(FRAME_ShopVipPage, open)
+    if open then
+        if not WUI_AnimShown(FRAME_ShopVipPage) then
+            set ShopVipFxT = 0.0
+        endif
+        call WUI_AnimSetVisible(FRAME_ShopVipPage, true)
+    else
+        call WUI_AnimHideNow(FRAME_ShopVipPage)
+    endif
     call BlzFrameSetVisible(FRAME_ShopItemList, not open)
     call BlzFrameSetVisible(FRAME_ShopItemCraft, not open)
     call BlzFrameSetVisible(FRAME_ShopItemDescription, not open)
@@ -4323,7 +4527,7 @@ function ShopCloseFor takes player p returns nothing
     if GetLocalPlayer() == p then
         if ShopUICreated and FRAME_ShopMAIN != null then
             call WUI_ReleaseShopTextFocus()
-            call BlzFrameSetVisible(FRAME_ShopMAIN, false)
+            call WUI_AnimSetVisible(FRAME_ShopMAIN, false)
         endif
     endif
 endfunction
@@ -4576,7 +4780,7 @@ if frameCode >= 100 and frameCode <= 100 + SHOP_PAGE_LAST then
     set clicked = null
     set d = null
     set p = null
-    call WUI_ReleaseClickFocus()
+    call WUI_ResetShopButtonFocus()
 endfunction
 
 // 30.11: Evolved version of an item (base + Pakkun), 0 = none. The recommended
@@ -5682,6 +5886,24 @@ function ShopInvNameFits takes string name, integer perLine, integer maxLines re
     return lines <= maxLines
 endfunction
 
+// 10.12: the name hangs on its own slot icon (right of it), not on the shop
+// anchor: a scaled TEXT pinned far from the anchor drifted off the card
+// (names above the cards / under the icon). Scale is set directly, so
+// Shop_SetScale never re-pins it to the anchor again.
+function ShopInvNamePin takes integer i, real scale returns nothing
+    local framehandle name = FRAME_ShopInventoryItemName[i]
+    if name == null or FRAME_ShopItemInventorySlot[i] == null or scale <= 0.0 then
+        set name = null
+        return
+    endif
+    call BlzFrameSetScale(name, scale)
+    call BlzFrameClearAllPoints(name)
+    call BlzFrameSetPoint(name, FRAMEPOINT_TOPLEFT, FRAME_ShopItemInventorySlot[i], FRAMEPOINT_TOPRIGHT, 0.0025 / scale, -0.0005 / scale)
+    call BlzFrameSetSize(name, ShopInvTextWidth / scale, 0.020 / scale)
+    call BlzFrameSetTextAlignment(name, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT)
+    set name = null
+endfunction
+
 // Name size of an inventory card: big by default, smaller only for long names.
 // ~.0056 of width per character at scale 1 (FRIZQT, measured on catalogue names).
 function ShopInvNameScale takes string name returns real
@@ -5772,19 +5994,15 @@ function QB_Layout takes nothing returns nothing
             call Shop_Place(FRAME_ShopItemInventorySlot[i], invX, invY, invSize, invSize)
             call BlzFrameClearAllPoints(FRAME_ShopItemInventorySlotBack[i])
             call BlzFrameSetAllPoints(FRAME_ShopItemInventorySlotBack[i], FRAME_ShopItemInventorySlot[i])
-            call BlzFrameClearAllPoints(FRAME_ShopInventoryItemName[i])
-            call Shop_SetAbsPoint(FRAME_ShopInventoryItemName[i], FRAMEPOINT_TOPLEFT, cardX + invSize + 0.004, invY + invSize * 0.50 - 0.0005)
             if ShopInvNameScaleCur[i] <= 0.0 then
                 set ShopInvNameScaleCur[i] = 0.66
             endif
-            call BlzFrameSetScale(FRAME_ShopInventoryItemName[i], ShopInvNameScaleCur[i])
-            call BlzFrameSetSize(FRAME_ShopInventoryItemName[i], textWidth / ShopInvNameScaleCur[i], 0.020 / ShopInvNameScaleCur[i])
-            call BlzFrameSetTextAlignment(FRAME_ShopInventoryItemName[i], TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_LEFT)
+            call ShopInvNamePin(i, ShopInvNameScaleCur[i])
             call BlzFrameSetVisible(FRAME_ShopInventoryItemName[i], textWidth >= 0.012)
             call BlzFrameClearAllPoints(FRAME_ShopItemInventorySlotCost[i])
             call Shop_SetAbsPoint(FRAME_ShopItemInventorySlotCost[i], FRAMEPOINT_BOTTOMLEFT, cardX + invSize + 0.004, invY - invSize * 0.50 + 0.0003)
             // 04.12c: price .62 -> .80 (was hard to read).
-            call BlzFrameSetScale(FRAME_ShopItemInventorySlotCost[i], 0.80)
+            call Shop_SetScale(FRAME_ShopItemInventorySlotCost[i], 0.80)
             call BlzFrameSetSize(FRAME_ShopItemInventorySlotCost[i], textWidth / 0.80, 0.011 / 0.80)
             call BlzFrameSetTextAlignment(FRAME_ShopItemInventorySlotCost[i], TEXT_JUSTIFY_BOTTOM, TEXT_JUSTIFY_LEFT)
             call BlzFrameSetVisible(FRAME_ShopInventoryPricePlate[i], false)
@@ -5800,7 +6018,7 @@ function QB_Layout takes nothing returns nothing
         call BlzFrameClearAllPoints(FRAME_ShopItemInventorySlotBack[i])
         call BlzFrameSetAllPoints(FRAME_ShopItemInventorySlotBack[i], FRAME_ShopItemInventorySlot[i])
         call ShopPlacePrice(FRAME_ShopItemInventorySlotCost[i], FRAME_ShopInventoryPricePlate[i], invX, invY, invSize)
-        call BlzFrameSetScale(FRAME_ShopItemInventorySlotCost[i], 0.65)
+        call Shop_SetScale(FRAME_ShopItemInventorySlotCost[i], 0.65)
         call BlzFrameSetSize(FRAME_ShopItemInventorySlotCost[i], invSize / 0.65, 0.016)
         call BlzFrameSetVisible(FRAME_ShopInventoryItemName[i], false)
         set i = i + 1
@@ -6400,12 +6618,12 @@ endfunction
 function QB_UpdateDragTarget takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
     local real dx = (BlzPixelToFrameX(BlzGetMouseScreenPosX()) - Shop_Shift()) - QB_DragX
-    local real dy = QB_DragY - BlzPixelToFrameY(BlzGetMouseScreenPosY())
+    local real dy = QB_DragY - (BlzPixelToFrameY(BlzGetMouseScreenPosY()) - SHOP_RISE_DY * WUI_AnimAway(FRAME_ShopMAIN))
     if QB_DragFrom >= 0 then
         set QB_DragTo = QB_GridDragTarget(QB_DragFrom, QB_StepCount[pid], QB_Columns, dx, dy, QB_Width / I2R(QB_Columns), 0.065)
     endif
     if REC_DragFrom >= 0 then
-        set REC_DragTo = QB_GridDragTarget(REC_DragFrom, REC_Count[pid], 7, dx, dy, 0.049, SHOP_GRID_ROW_STEP)
+        set REC_DragTo = QB_GridDragTarget(REC_DragFrom, REC_Count[pid], 7, dx - Shop_PageDX, dy, 0.049, SHOP_GRID_ROW_STEP)
     endif
     call QB_DragRender()
 endfunction
@@ -6527,7 +6745,8 @@ function QB_ButtonEvent takes nothing returns nothing
     endif
     set fr = null
     set p = null
-    if codeId >= 600 and codeId < 600 + REC_CAPACITY then
+    // The HUD's native inventory overlays are SIMPLEBUTTONs.
+    if (codeId >= 600 and codeId < 600 + REC_CAPACITY) or (Shop_Active[pid] and (codeId < 400 or codeId >= 406) and BlzGetTriggerFrameEvent() == FRAMEEVENT_CONTROL_CLICK) then
         call WUI_ResetShopButtonFocus()
     else
         call WUI_ReleaseClickFocus()
@@ -6544,7 +6763,7 @@ endfunction
 function QB_Text takes string name, framehandle parent, real size returns framehandle
     local framehandle fr = BlzCreateFrameByType("TEXT", name, parent, "", 0)
     call BlzFrameSetEnable(fr, false)
-    call BlzFrameSetScale(fr, size)
+    call Shop_SetScale(fr, size)
     call BlzFrameSetTextAlignment(fr, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     return fr
 endfunction
@@ -6610,6 +6829,7 @@ function QB_BeginRightDrag takes integer pid, real x, real y returns nothing
     local integer i = 0
     local integer k
     set x = x - Shop_Shift()
+    set y = y - SHOP_RISE_DY * WUI_AnimAway(FRAME_ShopMAIN)
     if GetLocalPlayer() != Player(pid) or not IsGamePlayerSlot(pid) then
         return
     endif
@@ -6649,6 +6869,7 @@ function QB_BeginRightDrag takes integer pid, real x, real y returns nothing
     if not REC_Active(pid) or REC_Count[pid] < 2 then
         return
     endif
+    set x = x - Shop_PageDX
     set i = 0
     loop
         exitwhen i >= REC_Count[pid]
@@ -6822,7 +7043,7 @@ function WOS_ToggleShop takes player p returns nothing
                     call BlzFrameSetEnable(FRAME_ShopItemInventorySlot[6], false)
                     call BlzFrameSetEnable(FRAME_ShopItemInventorySlot[7], false)
                 endif
-                call BlzFrameSetVisible(FRAME_ShopMAIN, true)
+                call WUI_AnimSetVisible(FRAME_ShopMAIN, true)
             endif
             call ShopRefreshGoldLabel(true)
         endif
@@ -7581,8 +7802,7 @@ function PlayerInventoryPeriodic takes nothing returns nothing
                         if SHOP_INVENTORY_CARDS then
                             // 04.12c: largest name size that fits the card (long names shrink).
                             set ShopInvNameScaleCur[slot] = ShopInvNameScale(itemName)
-                            call BlzFrameSetScale(FRAME_ShopInventoryItemName[slot], ShopInvNameScaleCur[slot])
-                            call BlzFrameSetSize(FRAME_ShopInventoryItemName[slot], ShopInvTextWidth / ShopInvNameScaleCur[slot], 0.020 / ShopInvNameScaleCur[slot])
+                            call ShopInvNamePin(slot, ShopInvNameScaleCur[slot])
                         endif
                         if id == 0 then
                             call WUI_ThemeText(FRAME_ShopInventoryTooltipText[slot], "")
@@ -7767,7 +7987,7 @@ if GetLocalPlayer() == p then
     call BlzFrameSetVisible(FRAME_ShopItemCraftSprite, true)
     call WUI_ThemeTexture(FRAME_ShopItemBack[42], iconPath, 0, false)
     call WUI_ThemeText(FRAME_ShopItemCost[42], costStr)
-    call BlzFrameSetVisible(FRAME_ShopMAIN, true)
+    call WUI_AnimSetVisible(FRAME_ShopMAIN, true)
 endif
 call ShopRefreshTrade(p, false)
 
@@ -7852,8 +8072,8 @@ function ShopCreateFastToggles takes nothing returns nothing
     // 03.12: word captions under the toggles (QB_Layout places them).
     set FRAME_FastBuyCaption = BlzCreateFrameByType("TEXT", "ShopFastBuyCaption", FRAME_ShopItemInventory, "", 0)
     set FRAME_FastSellCaption = BlzCreateFrameByType("TEXT", "ShopFastSellCaption", FRAME_ShopItemInventory, "", 0)
-    call BlzFrameSetScale(FRAME_FastBuyCaption, 0.62)
-    call BlzFrameSetScale(FRAME_FastSellCaption, 0.62)
+    call Shop_SetScale(FRAME_FastBuyCaption, 0.62)
+    call Shop_SetScale(FRAME_FastSellCaption, 0.62)
     call BlzFrameSetTextAlignment(FRAME_FastBuyCaption, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetTextAlignment(FRAME_FastSellCaption, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
     call WUI_ThemeText(FRAME_FastBuyCaption, WUI_GOLD + "Fast buy|r")
@@ -7926,20 +8146,20 @@ function WOS_LayoutShop takes nothing returns nothing
     call BlzFrameSetFont(FRAME_ShopItemDescriptionName2, "Fonts\\FRIZQT__.TTF", 0.0095, 0)
     call BlzFrameSetEnable(FRAME_ShopItemDescriptionName2, false)
     call Shop_Place(FRAME_ShopItemInventoryName, SHOP_INV_X + 0.004, 0.468, 0.104, 0.016)
-    call BlzFrameSetScale(FRAME_ShopItemInventoryName, 0.90)
+    call Shop_SetScale(FRAME_ShopItemInventoryName, 0.90)
     call BlzFrameSetTextAlignment(FRAME_ShopItemInventoryName, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
     call BlzFrameSetEnable(FRAME_ShopItemInventoryName, false)
     // Search row: gold caption | inset field with gold edge | clear (X) | Autobuy.
     // 04.12e: bigger caption, right edge .085 - a clear gap before the field (left edge .090)
     call Shop_Place(FRAME_ShopSearchLabel, 0.057, 0.165 - SHOP_GRID_SHIFT - SHOP_PAGER_SHIFT, 0.056, 0.018)
-    call BlzFrameSetScale(FRAME_ShopSearchLabel, 1.00)
+    call Shop_SetScale(FRAME_ShopSearchLabel, 1.00)
     call BlzFrameSetTextAlignment(FRAME_ShopSearchLabel, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
     call Shop_Place(FRAME_ShopSearchEditBox, 0.205, 0.165 - SHOP_GRID_SHIFT - SHOP_PAGER_SHIFT, 0.230, 0.020)
     call Shop_Place(FRAME_ShopSearchClear, 0.336, 0.165 - SHOP_GRID_SHIFT - SHOP_PAGER_SHIFT, 0.017, 0.017)
     // Page switch of the catalogue: centred under the grid, above the search.
     call Shop_Place(FRAME_ShopSearchPrevious, SHOP_LIST_X - 0.042, 0.1885 - SHOP_GRID_SHIFT - SHOP_PAGER_SHIFT, 0.018, 0.016)
     call Shop_Place(FRAME_ShopSearchPageText, SHOP_LIST_X, 0.1885 - SHOP_GRID_SHIFT - SHOP_PAGER_SHIFT, 0.050, 0.012)
-    call BlzFrameSetScale(FRAME_ShopSearchPageText, 0.85)
+    call Shop_SetScale(FRAME_ShopSearchPageText, 0.85)
     call Shop_Place(FRAME_ShopSearchNext, SHOP_LIST_X + 0.042, 0.1885 - SHOP_GRID_SHIFT - SHOP_PAGER_SHIFT, 0.018, 0.016)
     call ShopStylePageButton(FRAME_ShopSearchPrevious, FRAME_ShopSearchPreviousIcon, "UI\\WOS\\glyph-prev.blp")
     call ShopStylePageButton(FRAME_ShopSearchNext, FRAME_ShopSearchNextIcon, "UI\\WOS\\glyph-next.blp")
@@ -7952,7 +8172,7 @@ function WOS_LayoutShop takes nothing returns nothing
     call Shop_Place(FRAME_AutoBuyText, -0.40, -0.40, 0.060, 0.016)
     call BlzFrameSetVisible(FRAME_AutoBuyCheckbox, false)
     call BlzFrameSetVisible(FRAME_AutoBuyText, false)
-    call BlzFrameSetScale(FRAME_AutoBuyText, 0.85)
+    call Shop_SetScale(FRAME_AutoBuyText, 0.85)
     call BlzFrameSetTextAlignment(FRAME_AutoBuyText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
     loop
         exitwhen i >= SHOP_TAB_COUNT
@@ -7985,6 +8205,11 @@ function WOS_LayoutShop takes nothing returns nothing
             call Shop_SetAbsPoint(FRAME_ShopItemName[i], FRAMEPOINT_TOP, x, y - 0.0205)
             call BlzFrameSetSize(FRAME_ShopItemName[i], 0.048 / 0.64, 0.014 / 0.64)
         endif
+        call Shop_MarkPage(FRAME_ShopItemCard[i])
+        call Shop_MarkPage(FRAME_ShopItem[i])
+        call Shop_MarkPage(FRAME_ShopItemCost[i])
+        call Shop_MarkPage(FRAME_ShopItemPricePlate[i])
+        call Shop_MarkPage(FRAME_ShopItemName[i])
         set i = i + 1
     endloop
     // Tree rows are placed per item when shown (CraftItemCheck); only the
@@ -7994,7 +8219,7 @@ function WOS_LayoutShop takes nothing returns nothing
     call BlzFrameSetSize(FRAME_ShopItemPricePlate[42], 0.0305, 0.0105)
     set FRAME_ShopItemName[42] = BlzCreateFrameByType("TEXT", "ShopTreeItemName", FRAME_ShopItem[42], "", 42)
     call BlzFrameSetTextAlignment(FRAME_ShopItemName[42], TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(FRAME_ShopItemName[42], 0.56)
+    call Shop_SetScale(FRAME_ShopItemName[42], 0.56)
     call BlzFrameSetEnable(FRAME_ShopItemName[42], false)
     call Shop_SetAbsPoint(FRAME_ShopItemName[42], FRAMEPOINT_TOP, SHOP_TREE_X, SHOP_TREE_CENTER_Y - 0.015 - 0.0012)
     call BlzFrameSetSize(FRAME_ShopItemName[42], 0.080 / 0.56, 0.014 / 0.56)
@@ -8018,7 +8243,7 @@ function WOS_LayoutShop takes nothing returns nothing
         if FRAME_ShopItemName[branch] == null then
             set FRAME_ShopItemName[branch] = BlzCreateFrameByType("TEXT", "ShopTreeItemName", FRAME_ShopItem[branch], "", branch)
             call BlzFrameSetTextAlignment(FRAME_ShopItemName[branch], TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
-            call BlzFrameSetScale(FRAME_ShopItemName[branch], 0.56)
+            call Shop_SetScale(FRAME_ShopItemName[branch], 0.56)
             call BlzFrameSetEnable(FRAME_ShopItemName[branch], false)
             call WUI_ThemeText(FRAME_ShopItemName[branch], "")
         endif
@@ -8041,7 +8266,7 @@ function WOS_LayoutShop takes nothing returns nothing
             set FRAME_ShopInventoryItemName[i] = BlzCreateFrameByType("TEXT", "WOSShopInventoryItemName", FRAME_ShopItemInventorySlot[i], "", i)
             call Shop_SetAbsPoint(FRAME_ShopInventoryItemName[i], FRAMEPOINT_TOP, x, y - 0.0205)
             call BlzFrameSetSize(FRAME_ShopInventoryItemName[i], 0.046 / 0.64, 0.020 / 0.64)
-            call BlzFrameSetScale(FRAME_ShopInventoryItemName[i], 0.64)
+            call Shop_SetScale(FRAME_ShopInventoryItemName[i], 0.64)
             call BlzFrameSetTextAlignment(FRAME_ShopInventoryItemName[i], TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
             call BlzFrameSetEnable(FRAME_ShopInventoryItemName[i], false)
         endif
@@ -8142,6 +8367,19 @@ function WOS_CreateShopShell takes nothing returns nothing
     call WUI_ThemeTexture(FRAME_ShopMAIN, "UI\\WOS\\shop-festive.blp", 0, true)
     call BlzFrameSetVisible(FRAME_ShopMAIN, false)
     call WUI_RegisterWindowPart(0, FRAME_ShopMAIN)
+    set Shop_Anchor = BlzCreateFrameByType("FRAME", "ShopMotionAnchor", WUI_GetRoot(), "", 0)
+    set Shop_GridAnchor = BlzCreateFrameByType("FRAME", "ShopGridAnchor", Shop_Anchor, "", 0)
+    call BlzFrameSetSize(Shop_Anchor, 0.001, 0.001)
+    call BlzFrameSetSize(Shop_GridAnchor, 0.001, 0.001)
+    call BlzFrameSetEnable(Shop_Anchor, false)
+    call BlzFrameSetEnable(Shop_GridAnchor, false)
+    call WUI_AnimSetDrop(FRAME_ShopMAIN, Shop_Anchor, 3, Shop_Shift(), 0.0, 0.0, SHOP_RISE_DY, true)
+    call Shop_Recenter()
+    call Shop_GridOffset(0.0)
+    if Shop_MotionTimer == null then
+        set Shop_MotionTimer = CreateTimer()
+        call TimerStart(Shop_MotionTimer, SHOP_MOTION_STEP, true, function Shop_MotionTick)
+    endif
     // Hero overlays step aside while the shop is open (see WUI_RefreshDocks).
     call WUI_RegisterCover(FRAME_ShopMAIN)
     call WUI_RegisterModal(FRAME_ShopMAIN)
@@ -8162,6 +8400,7 @@ function WOS_CreateShopShell takes nothing returns nothing
     
     set FRAME_ShopCraftUpgradeWheelArea = BlzCreateFrameByType("BUTTON", "ShopCraftUpgradeWheelArea", FRAME_ShopItemCraft, "", 5101)
     call WUI_RegisterPassiveFocus(FRAME_ShopCraftUpgradeWheelArea)
+    call WUI_FxQuiet(FRAME_ShopCraftUpgradeWheelArea) // 09.12f: no press halo over the tree / description
     call BlzFrameSetPoint(FRAME_ShopCraftUpgradeWheelArea, FRAMEPOINT_TOPLEFT, FRAME_ShopItemCraft, FRAMEPOINT_TOPLEFT, 0.003, -0.003)
     call BlzFrameSetSize(FRAME_ShopCraftUpgradeWheelArea, 0.174, 0.090)
     call BlzFrameSetAlpha(FRAME_ShopCraftUpgradeWheelArea, 0)
@@ -8171,6 +8410,7 @@ function WOS_CreateShopShell takes nothing returns nothing
     call BlzTriggerRegisterFrameEvent(FrameCraftWheel, FRAME_ShopCraftUpgradeWheelArea, FRAMEEVENT_MOUSE_WHEEL)
     set FRAME_ShopCraftComponentWheelArea = BlzCreateFrameByType("BUTTON", "ShopCraftComponentWheelArea", FRAME_ShopItemCraft, "", 5102)
     call WUI_RegisterPassiveFocus(FRAME_ShopCraftComponentWheelArea)
+    call WUI_FxQuiet(FRAME_ShopCraftComponentWheelArea) // 09.12f: no press halo over the tree / description
     call BlzFrameSetPoint(FRAME_ShopCraftComponentWheelArea, FRAMEPOINT_BOTTOMLEFT, FRAME_ShopItemCraft, FRAMEPOINT_BOTTOMLEFT, 0.003, 0.003)
     call BlzFrameSetSize(FRAME_ShopCraftComponentWheelArea, 0.174, 0.085)
     call BlzFrameSetAlpha(FRAME_ShopCraftComponentWheelArea, 0)
@@ -8226,7 +8466,7 @@ function WOS_CreateShopShell takes nothing returns nothing
     call Shop_SetAbsPoint(FRAME_ShopSearchLabel, FRAMEPOINT_CENTER, 0.145, 0.185)
     call BlzFrameSetSize(FRAME_ShopSearchLabel, 0.050, 0.020)
     call BlzFrameSetTextAlignment(FRAME_ShopSearchLabel, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
-    call BlzFrameSetScale(FRAME_ShopSearchLabel, 1.10)
+    call Shop_SetScale(FRAME_ShopSearchLabel, 1.10)
     call WUI_ThemeText(FRAME_ShopSearchLabel, WUI_GOLD + "SEARCH|r")
     // Checkpoint 21: inset field in the UI style (the stock LMP edit template
     // drew broken edge tiles). Falls back to the stock template if needed.
@@ -8265,7 +8505,7 @@ function WOS_CreateShopShell takes nothing returns nothing
     call Shop_SetAbsPoint(FRAME_ShopSearchPageText, FRAMEPOINT_CENTER, 0.310, 0.215)
     call BlzFrameSetSize(FRAME_ShopSearchPageText, 0.038, 0.016)
     call BlzFrameSetTextAlignment(FRAME_ShopSearchPageText, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(FRAME_ShopSearchPageText, 0.90)
+    call Shop_SetScale(FRAME_ShopSearchPageText, 0.90)
     call WUI_ThemeText(FRAME_ShopSearchPageText, "")
     set FRAME_ShopSearchNext = BlzCreateFrameByType("BUTTON", "ShopSearchNext", FRAME_ShopMAIN, "WOSIconButtonTemplate", 0)
     call Shop_SetAbsPoint(FRAME_ShopSearchNext, FRAMEPOINT_CENTER, 0.342, 0.215)
@@ -8326,7 +8566,7 @@ function WOS_CreateShopShell takes nothing returns nothing
     call WUI_MinimalEdge(FRAME_ShopItemInventory)
     set FRAME_ShopRecipeTitle = BlzCreateFrameByType("TEXT", "ShopRecipeTitle", FRAME_ShopItemCraft, "", 0)
     call BlzFrameSetTextAlignment(FRAME_ShopRecipeTitle, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(FRAME_ShopRecipeTitle, 0.82)
+    call Shop_SetScale(FRAME_ShopRecipeTitle, 0.82)
     call WUI_ThemeText(FRAME_ShopRecipeTitle, WUI_GOLD + "ITEM TREE|r")
     loop
         exitwhen line >= SHOP_TREE_SLOTS * 3
@@ -8453,7 +8693,7 @@ function WOS_CreateShopTabs takes nothing returns nothing
         call BlzTriggerRegisterFrameEvent(FrameShopCheckbox, FRAME_AutoBuyToggle, FRAMEEVENT_CONTROL_CLICK)
         set FRAME_AutoBuyText = BlzCreateFrameByType("TEXT", "MyPlayerName", FRAME_ShopMAIN, "", 0)
         call BlzFrameSetSize(FRAME_AutoBuyText, 0.04, 0.01)
-        call BlzFrameSetScale(FRAME_AutoBuyText,1.5)
+        call Shop_SetScale(FRAME_AutoBuyText,1.5)
         call BlzFrameSetPoint(FRAME_AutoBuyText, FRAMEPOINT_CENTER, FRAME_ShopMAIN, FRAMEPOINT_CENTER, -0.225, -0.055)
         call WUI_ThemeText(FRAME_AutoBuyText, WUI_TEXT + "Autobuy|r")
 
@@ -8501,7 +8741,7 @@ function ShopCreateChips takes nothing returns nothing
     set ShopChipEmpty = BlzCreateFrameByType("TEXT", "WOSShopChipEmpty", FRAME_ShopItemList, "", 0)
     call BlzFrameSetEnable(ShopChipEmpty, false)
     call BlzFrameSetTextAlignment(ShopChipEmpty, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(ShopChipEmpty, 0.80)
+    call Shop_SetScale(ShopChipEmpty, 0.80)
     call Shop_Place(ShopChipEmpty, SHOP_LIST_X, SHOP_GRID_TOP_Y - 0.056, 0.300 / 0.80, 0.016 / 0.80)
     call WUI_ThemeText(ShopChipEmpty, WUI_TEXT + "No active items here - untick Actives|r")
     call BlzFrameSetVisible(ShopChipEmpty, false)
@@ -8547,7 +8787,7 @@ function WOS_CreateShopCatalogue takes nothing returns nothing
         set FRAME_ShopItemTooltipBox[i] = BlzFrameGetParent(FRAME_ShopItemTooltipText[i])
         set FRAME_ShopItemName[i] = BlzCreateFrameByType("TEXT", "ShopItemName", FRAME_ShopItem[i], "", i)
         call BlzFrameSetTextAlignment(FRAME_ShopItemName[i], TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetScale(FRAME_ShopItemName[i], 0.64)
+        call Shop_SetScale(FRAME_ShopItemName[i], 0.64)
         call BlzFrameSetEnable(FRAME_ShopItemName[i], false)
         set FRAME_ShopItemPricePlate[i] = BlzCreateFrameByType("BACKDROP", "ShopPricePlate", FRAME_ShopItem[i], "", i)
         call WUI_ThemeTexture(FRAME_ShopItemPricePlate[i], "UI\\WOS\\price-plate.blp", 0, true)
@@ -8771,8 +9011,8 @@ function WOS_CreateShopInventory takes nothing returns nothing
     call BlzFrameSetEnable(ShopSellNote, false)
     call BlzFrameSetTextAlignment(ShopBuyNote, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
     call BlzFrameSetTextAlignment(ShopSellNote, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(ShopBuyNote, 0.76)
-    call BlzFrameSetScale(ShopSellNote, 0.76)
+    call Shop_SetScale(ShopBuyNote, 0.76)
+    call Shop_SetScale(ShopSellNote, 0.76)
     call WUI_ThemeText(ShopBuyNote, WUI_TEXT + "Select a catalogue or recipe item to buy|r")
     call WUI_ThemeText(ShopSellNote, WUI_TEXT + "Select an inventory slot|r")
     set ShopBuyLeft = ShopTradeSideText("ShopBuyLeft", FRAME_ShopItemInventorySlot[6], true)

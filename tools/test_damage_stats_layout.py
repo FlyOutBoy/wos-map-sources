@@ -44,6 +44,8 @@ class LayoutFixture:
             BlzFrameSetVisible=lambda f,v:self.set(f,'visible',v),
             BlzFrameIsVisible=self.visible,GetHandleId=lambda f:f,
             BlzFrameSetTooltip=lambda f,t:self.set(f,'tooltip',t),
+            WUI_AnimSetDrop=lambda *_:None,
+            WUI_AnimPlaceAt=lambda f,x,y:(self.clear(f),self.abs_point(f,self.g.get('FRAMEPOINT_TOPLEFT','FRAMEPOINT_TOPLEFT'),x,y)),
             WUI_EnterExclusiveWindow=lambda *_:None,WUI_ResetClickedButtonFocus=lambda:None,WUI_CreateFill=self.fill,WUI_SetValue=self.value,WUI_ScreenRight=lambda:.933333,
             WUI_TextButton=self.button,WUI_SetButtonMinimal=lambda *_:None,
             WUI_SetButtonTextScale=lambda f,s:self.set(f,'scale',s),

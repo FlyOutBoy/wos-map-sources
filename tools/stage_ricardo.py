@@ -55,7 +55,7 @@ def g(value):
 COOLDOWN = {'Q': lambda l: 8., 'W': lambda l: 10., 'E': lambda l: 14., 'R': lambda l: lv(30., -2, l),
             'T': lambda l: 90., 'T2': lambda l: 1., 'G': lambda l: 18.}
 MANA = {'Q': lambda l: lv(80, 10, l), 'W': lambda l: lv(90, 10, l), 'E': lambda l: lv(100, 10, l),
-        'R': lambda l: lv(150, 15, l), 'T': lambda l: 250, 'T2': lambda l: 0, 'G': lambda l: 100}
+        'R': lambda l: lv(150, 15, l), 'T': lambda l: 200, 'T2': lambda l: 200, 'G': lambda l: 100}
 RANGE = {'Q': 350., 'W': 350., 'E': 350., 'R': 700., 'T': 700., 'T2': 800., 'G': 0.}
 AREA = {'T': 450.}
 BLEED = ('Bleed: a bleeding enemy takes 0.5 x Ricardo\'s Strength + 30 physical damage every time it casts a spell '

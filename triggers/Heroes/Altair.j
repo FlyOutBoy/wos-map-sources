@@ -74,7 +74,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairW_Speed = 3000.0 // скорость рывка
         real AltairW_Decor = 20.0
         real AltairW_ContactRange = 90.0 // на этой дистанции до цели — прибытие
-        real AltairW_MaxDashTime = 1.2 // рывок обрывается, если не догнал за это время
+        real AltairW_MaxDashTime = 0.93 // 08.12b: ~2750 (31x90); before 1.0 // 08.12: ~3000 (33 тика x 90), было 1.2 (~3600); рывок обрывается, если не догнал за это время
         real AltairW_Duration = 3.0 // блок союзника + лечение во времени: 3/4/5/6/7 с
         real AltairW_DurationStep = 1.0
         real AltairW_HealIntBase = 1.0 // лечение за всё время: Int x (1 + 0.25/ур.)
@@ -145,6 +145,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairE_TrainPush = 15.0
         real AltairE_TrainBlastAoe = 650.0 // взрыв в конце тоннеля / при сходе
         real AltairE_TrainEndCheck = 580.0 // впереди непроходимо на этой дистанции — конец тоннеля
+        integer AltairE_TrainCallLevel = 35 // 09.12: с этого уровня героя E у конца рельсов вызывает поезд
+        real AltairE_TrainCallRange = 900.0 // 09.12: до точки спавна поезда RoundEnd (центр прямоугольника)
         // Сломанный декор, найденный в круге E (заполняет AltairE.AltairE_CollectDeadDecor).
         private destructable array AltairEDead
         private integer AltairEDeadCount = 0
@@ -241,6 +243,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         private string array AltairDecorModel
         private real array AltairDecorScale
         private integer array AltairDecorClass
+        private string array AltairDecorIcon
+        private integer array AltairDecorIconGroup
         private integer AltairDecorCount = 0
         // Кандидаты 1-го каста (заполняет AltairR_CollectDecorInMarker).
         private destructable array AltairRCandidate
@@ -252,7 +256,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
 
         // ==================== T: Fate Reconstruction (Holopsicon) ====================
         integer AltairT_ID = 'A122'
-        real AltairT_Aoe = 575.0 // радиус, из которого портал затягивает при открытии (16.11: было 425; 06.12: 525 -> 575, = AoE объекта A122)
+        real AltairT_Aoe = 525.0 // радиус, в котором портал тянет и замедляет врагов (16.11: было 425; 06.12: 525 -> 575; 09.12: 450; 09.12e: 525, = AoE объекта A122)
         real AltairT_Decor = 50.0 // урон по декору в секунду вокруг открытого портала
         real AltairT_EnterRadius = 150.0 // 15.11: не используется — ручной вход убран, только втягивание
         integer AltairT_MaxMembers = 4
@@ -266,19 +270,27 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real AltairT_JumpEscape = 30.0 // за тик отдалился от портала больше чем на это (рывок/прыжок/блинк) — вырвался
         real AltairT_EscapeGrace = 1.5 // вырвавшегося столько секунд не втягивает снова
         real AltairT_AllyWalkAway = 3.0 // 16.11: не используется с 24.11 (союзники больше не втягиваются)
-        real AltairT_NearRadius = 250.0 // 24.11: вход — стоит впритык к порталу (ближе этого) ...
-        real AltairT_NearTime = 0.5 // ... столько секунд подряд — сразу в реалме (03.12: было 0.75; без баффа — и союзник, и враг)
-        real AltairT_EnemyDragStep = 4.0 // 24.11: врага в AltairT_Aoe медленно тянет к порталу (~133/с) — пешком можно уйти
+        real AltairT_NearRadius = 275.0 // 24.11: вход — стоит у портала (ближе этого) ... (09.12: было 250)
+        real AltairT_NearTime = 0.51 // ... столько секунд подряд — сразу в реалме (03.12: было 0.75; 09.12e: 0.51 = 17 тиков; без баффа — и союзник, и враг; неуязвимых не берёт — CanPull)
+        real AltairT_EnemyDragStep = 5.0 // 24.11: врага в AltairT_Aoe тянет к порталу (09.12: было 4 = ~133/с, стало ~167/с) ...
+        real AltairT_EnemyDragStepMax = 14.0 // 09.12: ... и тяга растёт, пока враг в зоне: до 14 за тик (~467/с) ...
+        real AltairT_DragRampTime = 1.0 // ... за столько секунд: уйти пешком можно только сразу, дальше — рывком/блинком. Неуязвимых не тянет (CanPull)
+        // 09.12: тянет всех врагов в AltairT_Aoe без всякого баффа; сала больше нет — только замедление AltairT_SlowPercent на AltairT_SlowTime
         real AltairT_PulsePeriod = 0.15 // открытый портал каждые 0.15 с перенакладывает сало + замедление (1 с) врагам в AltairT_Aoe без сала
         real AltairT_EscapeRadius = 550.0 // 16.11: было 450. Втягивает юнитов под салом/замедлением в этом радиусе; ушёл дальше — телепорт отменён, дебаффы сняты
         real AltairT_PullStep = 20.0 // шаг втягивания за тик (~670 в секунду)
         real AltairT_SilenceTime = 0.8 // 15.11: было 1.0
         integer AltairT_SlowPercent = 40
-        integer AltairT_SlowTime = 1
+        integer AltairT_SlowTime = 2 // 09.12: было 1 (вместе с салом); перенакладывается импульсом, когда истекает
         integer AltairT_AllyPullSpell_ID = 'A18B' // 15.11: даммик (Bloodlust без бонусов): союзникам вместо сала и замедления — бафф втягивания B07F на 1 с
         integer AltairT_AllyPull_ID = 'B07F' // бафф союзника «Fate Reconstruction»: пока висит — втягивается в реалм
         integer AltairT2_ID = 'A169' // T2 «Relocate Portal»: на месте T, пока реалм открыт (своя иконка BTNHero_Altair_T2)
         real AltairT2_StartCooldown = 0.0 // 16.11: было 10 — T2 доступна сразу (КД объекта A169 = 0, дальность 999999; цель только внутри gg_rct_Arena)
+        // 10.12: T and T2 are channels (A122 / A169 follow-through 1.5 s). Broken channel:
+        // T - no portal, T goes on AltairT_InterruptCooldown; T2 - the portal stays where it was.
+        real AltairT_InterruptCooldown = 10.0
+        string AltairT_ChannelOrder = "earthquake" // = base order of A122
+        string AltairT2_ChannelOrder = "blizzard" // = base order of A169
         real AltairT2_AppearTime = 1.5 // перенос: старый портал гаснет за AltairT_RelocateFade (0.5), новый проявляется 1.5 с
         real AltairT_RealmSpread = 380.0 // разброс точек появления в реалме вокруг центра
         real AltairT_PortalScale = 9.6 // портал на арене: x3 от прежних 3.2
@@ -308,6 +320,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairF_BuffSpell_ID = 'A166' // способность-даммик (Bloodlust без бонусов): вешает бафф на Altair
         integer AltairF_Buff_ID = 'B075' // бафф F: пока он висит, F работает
         real AltairF_Duration = 5.0 // бафф снимается кодом через 4 с (15.11; было 6). КД 25, мана 125 — объект A123
+        real AltairF_Cooldown35 = 20.0 // 09.12c: с 35 уровня героя КД F 20 вместо 25 (LvlUpCheck, BlzSetUnitAbilityCooldown)
         constant real AltairF_MinDamage = 150.0
         constant real AltairF_Reflect = 1.0
         constant real AltairF_DamagePerSword = 35.0
@@ -452,7 +465,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer AltairSF_StackStartLevel = 12 // до этого уровня (G ещё нет) стаки не копятся вовсе
         integer AltairSF_DeathStacks = 10 // +10 стаков за смерть любого героя, врага или союзника (было 8)
         integer AltairSF_UnitDeathStacks = 5 // +5 за смерть не героя или иллюзии
-        real AltairSF_AttackTaken = 0.8 // тоггл: входящие атаки -15%...
+        real AltairSF_AttackTaken = 0.8 // тоггл: входящий урон -20%...
+        real AltairSF_TakenPerSE = 0.02 // 09.12c: ...и ещё -2% за каждый активный стак SE (кольцо мечей, до 6 -> -32%)
         integer AltairSF_AttackCost = 2 // ...и каждая стоит 2 стака
         integer AltairSF_GuardBlades = 6 // сабли вокруг Altair, ровно по углу
         real AltairSF_GuardRadius = 110.0
@@ -503,7 +517,14 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     endfunction
 
     // Таблица копируемого декора R (вызывается только из Init).
-    private function AltairDecor takes integer id, string model, real scale, integer decorClass returns nothing
+    private function AltairDecor takes integer id, string model, real scale, integer decorClass, string icon returns nothing
+        local integer groupIndex = 0
+        loop
+            exitwhen groupIndex >= AltairDecorCount or AltairDecorIcon[groupIndex] == icon
+            set groupIndex = groupIndex + 1
+        endloop
+        set AltairDecorIconGroup[AltairDecorCount] = groupIndex
+        set AltairDecorIcon[AltairDecorCount] = icon
         set AltairDecorId[AltairDecorCount] = id
         set AltairDecorModel[AltairDecorCount] = model
         set AltairDecorScale[AltairDecorCount] = scale
@@ -1344,6 +1365,12 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 elseif not dashDone then
                     // КОНЕЦ РЫВКА: герой снова управляем.
                     set dashDone = true
+                    // 09.12e: Charge — не догнала (время вышло / цель погибла; прибытие ставит r = 9999):
+                    // возврат WOS_CHASE_REFUND_CD % КД и всей маны W.
+                    if r < 9998.0 then
+                        call GearChaseWhiff(c, AltairW_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
@@ -1388,6 +1415,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set lvl = IMaxBJ(1, GetUnitAbilityLevel(c, AltairW_ID))
             set r = 0.0
             set rmax = AltairW_MaxDashTime // 1.2
+            // 09.12e: Charge — лимит рывка не меньше «стартовая дистанция + WOS_CHASE_SLACK» (90 за тик)
+            set rmax = GearChaseTime(c, td, rmax, 0.0, AltairW_Speed*0.03)
+            call GearChaseBegin(c)
             set dashDone = false
             // Эффекты считаются от цели в сторону Altair (a = от цели к герою).
             set tx = GetUnitX(c)
@@ -1764,6 +1794,63 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endif
         endmethod
 
+        // 09.12, импульс E с AltairE_TrainCallLevel (35) уровня: Altair у конца рельсов (точка спавна поезда
+        // RoundEnd в радиусе AltairE_TrainCallRange) — из ближайшей точки выезжает ОДИН поезд к другому концу
+        // путей (слева -> вправо, справа -> влево) с надписью «Train coming» и звуком поезда.
+        static method AltairTrain_CallAtRailEnd takes unit c, real x, real y returns boolean
+            local real best = AltairE_TrainCallRange * AltairE_TrainCallRange
+            local real bx = 0.0
+            local real by = 0.0
+            local real ba = 0.0
+            local boolean found = false
+            local real dx
+            local real dy
+            local integer k = 0
+            local rect spawn
+            local integer kind = AltairR_TrainMetroID
+            if GetHeroLevel(c) < AltairE_TrainCallLevel then
+                return false
+            endif
+            static if not LIBRARY_WOSTestMinimalRuntime then
+                loop
+                    exitwhen k > 3
+                    if k == 0 then
+                        set spawn = gg_rct_TrainLeftUp
+                    elseif k == 1 then
+                        set spawn = gg_rct_TrainLeftBottom
+                    elseif k == 2 then
+                        set spawn = gg_rct_TrainRightUp
+                    else
+                        set spawn = gg_rct_TrainRightBottom
+                    endif
+                    set dx = GetRectCenterX(spawn) - x
+                    set dy = GetRectCenterY(spawn) - y
+                    if dx*dx + dy*dy <= best then
+                        set best = dx*dx + dy*dy
+                        set bx = GetRectCenterX(spawn)
+                        set by = GetRectCenterY(spawn)
+                        if k <= 1 then
+                            set ba = 0.0 // слева: едет вправо
+                        else
+                            set ba = bj_PI // справа: едет влево
+                        endif
+                        set found = true
+                    endif
+                    set k = k + 1
+                endloop
+            endif
+            set spawn = null
+            if not found then
+                return false
+            endif
+            if GetRandomInt(1, 2) == 2 then
+                set kind = AltairR_TrainThomasID
+            endif
+            call thistype.AltairTrain_Start(kind, bx, by, ba) // + звук TrainSound
+            call PlayersMsg("|c00FF0303Author:|r Train coming.", 3)
+            return true
+        endmethod
+
         // Импульс E: все обломки в круге — снова поезда.
         static method AltairTrain_RestoreNear takes real x, real y, real radius returns nothing
             local integer k = 0
@@ -1969,6 +2056,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                         call thistype.AltairE_RestoreDecor.execute()
                         // Сошедший поезд RoundEnd в круге снова едет к концу своего тоннеля (AltairTrain).
                         call AltairTrain.AltairTrain_RestoreNear(x, y, AltairE_Aoe) // AltairE_Aoe = 747.5
+                        // 09.12: с 35 уровня у конца рельсов E вызывает поезд из ближайшей точки спавна.
+                        call AltairTrain.AltairTrain_CallAtRailEnd(c, x, y)
                         // 15.11: без NoDecor_Cond — он отсекает Avul, а -КД нужен и неуязвимым героям (союзникам, самой Altair).
                         call GroupEnumUnitsInRange(AltairGroup, x, y, AltairE_Aoe, null) // AltairE_Aoe = 747.5
                         loop
@@ -2039,7 +2128,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set rmax = AltairE_EndTime // 0.6
             set e = null
             set paused = true
-            set dmg = GetHeroInt(c, true)*(AltairE_DamageIntBase + AltairE_DamageIntStep*(lvl - 1)) // Int x (1.5 + 0.4/ур.)
+            set dmg = GetHeroInt(c, true)*(AltairE_DamageIntBase + AltairE_DamageIntStep*(lvl - 1)) + HeroE_StaticDamage // Int x (1.5 + 0.4/ур.) + 100 (08.12b)
             call StartSpellUnit2(c)
             call SetAnimIndex(c, 0.03, 11)
             call SetUnitTimeScale(c, AltairE_AnimSpeed) // AltairE_AnimSpeed = 1.6
@@ -2727,6 +2816,41 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         real r // сколько ещё ждёт 2-й каст
         real cooldown
 
+        // Повторы одного типа складываются. Деревья и ограды имеют по одному общему слоту.
+        method ShowStoredIcons takes real duration returns nothing
+            local integer array count
+            local integer grp = 0
+            local integer slot = 0
+            loop
+                exitwhen grp >= AltairDecorCount
+                set count[grp] = 0
+                set grp = grp + 1
+            endloop
+            if duration > 0.0 then
+                loop
+                    exitwhen slot >= stored
+                    set grp = AltairDecorIconGroup[kind[slot]]
+                    set count[grp] = count[grp] + 1
+                    set slot = slot + 1
+                endloop
+            endif
+            set slot = 1
+            set grp = 0
+            loop
+                exitwhen grp >= AltairDecorCount
+                if count[grp] > 0 then
+                    call MyFrameTimedText(c, duration, AltairDecorIcon[grp], slot, "|cffffd36b" + I2S(count[grp]) + "|r")
+                    set slot = slot + 1
+                endif
+                set grp = grp + 1
+            endloop
+            loop
+                exitwhen slot > 8
+                call MyFrameTimedText(c, 0.0, AltairDecorIcon[0], slot, "")
+                set slot = slot + 1
+            endloop
+        endmethod
+
         // ---------- R1 ПОГЛОЩЕНИЕ (1-й каст) ----------
         // Ломает разрешённый уровнем декор в круге — ближний первым — и запоминает копии. false = копировать нечего.
         static method Stage1_AbsorbDecor takes unit NewC, real NewX, real NewY returns boolean
@@ -2838,6 +2962,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set decor = null
             set train = null
             call SaveInteger(AltairTable, GetHandleId(c), 2, this)
+            call this.ShowStoredIcons(AltairR_Window) // AltairR_Window = 30
             call AltairVoice.AltairVoice_Start("war3mapImported\\Hero_Altair_R1", 0.81, 2.42) // «Holopsicon, Twentieth Movement: Factor Mimic» (R1a 0.81 с, R1b 1.61 с)
             if MUI_AltairR == 0 then
                 call AltairTick_On(8)
@@ -2958,6 +3083,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     call WUI_HeroProgressText(c, AltairR_ID, "Factor Mimic", r, AltairR_Window, true, "Copies: " + I2S(stored) + "  " + R2SW(r, 1, 0)) // AltairR_Window = 30
                 endif
                 if stored == 0 or r <= 0.0 or c == null or not AltairAlive(c) then
+                    if c != null then
+                        call this.ShowStoredIcons(0.0)
+                    endif
                     set stored = 0
                     if LoadInteger(AltairTable, GetHandleId(c), 2) == this then
                         call RemoveSavedInteger(AltairTable, GetHandleId(c), 2)
@@ -3078,6 +3206,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         integer memberCount // участники + втягиваемые
         real decorTimer
         real cooldown
+        integer channel // 10.12: 0 none, 1 = T opening channel, 2 = T2 relocation channel
+        real oldX // T2: portal place before the relocation (restored if the channel breaks)
+        real oldY
 
         private method CanPull takes unit u returns boolean
             return AltairAlive(u) and SpellBool(u) and not BlzIsUnitInvulnerable(u) and not GearCCProtected(u)
@@ -3088,7 +3219,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         // 16.11: только основные герои игроков (Hero[pid]) — крипы, клоны, иллюзии и призывы в реалм не входят.
         method CanEnter takes unit u returns boolean
             local integer pid = GetPlayerId(GetOwningPlayer(u))
-            if pid >= 10 or Hero[pid] != u then
+            // 09.12e: TEST dummies (TestUnit / TestAllyUnit) count as heroes too — before they were
+            // neither dragged nor pulled in (the drag sits behind CanEnter as well).
+            if (pid >= 10 or Hero[pid] != u) and not TestUnit_IsDummy(u) then
                 return false
             endif
             return (u != c or AltairT_SelfCanEnter) and CanPull(u) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(u, 'Aloc') == 0 and not IsUnitInGroup(u, members) and not IsUnitInGroup(u, pulling) and not CheckCoordsInRect(realm, GetUnitX(u), GetUnitY(u))
@@ -3175,17 +3308,15 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                 set u = FirstOfGroup(AltairGroup)
                 exitwhen u == null
                 call GroupRemoveUnit(AltairGroup, u)
-                if CanPull(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, members) and GetUnitAbilityLevel(u, 'BNsi') == 0 and not EscapeGrace(u) then
-                    // SilenceUnit шагает по 0.5 с: накладываем 1 с и снимаем сало сами через AltairT_SilenceTime (0.8).
-                    call SilenceUnit(c, u, 1.0)
-                    call SaveReal(AltairTable, GetHandleId(u), 12, TimerGetElapsed(HealRegenClock) + AltairT_SilenceTime) // 0.8
-                    call GroupAddUnit(silenced, u)
-                    call SlowUnit(c, u, AltairT_SlowPercent, AltairT_SlowTime) // 40% на 1 с
-                elseif memberCount < AltairT_MaxMembers and (u == c or IsUnitAlly(u, GetOwningPlayer(c))) and CanEnter(u) and GetUnitAbilityLevel(u, AltairT_AllyPull_ID) == 0 and not EscapeGrace(u) then
-                    // 15.11: союзник — без сала и замедления, только бафф втягивания B07F (1 с, перенакладывается импульсом).
-                    // 16.11: все места заняты (memberCount >= AltairT_MaxMembers = 4) — бафф не накладывается.
-                    call BuffUnit01(c, u, AltairT_AllyPullSpell_ID, "bloodlust", 1)
+                if CanPull(u) and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, members) and not EscapeGrace(u) then
+                    // 09.12: сала больше нет. Замедление 40% на 2 с; перенакладывается, когда истекло
+                    // (AltairTable[юнит][19] = когда истекает наше замедление).
+                    if LoadReal(AltairTable, GetHandleId(u), 19) <= TimerGetElapsed(HealRegenClock) then
+                        call SlowUnit(c, u, AltairT_SlowPercent, AltairT_SlowTime) // 40% на 2 с
+                        call SaveReal(AltairTable, GetHandleId(u), 19, TimerGetElapsed(HealRegenClock) + I2R(AltairT_SlowTime) - 0.05)
+                    endif
                 endif
+                // 09.12e: союзникам (и самой Altair) бафф B07F больше не вешается — вход и так без баффа (NearEnterTick).
             endloop
             // 24.11: быстрого втягивания (0.5 с рывком к порталу) больше нет — вход только через NearEnterTick.
             set u = null
@@ -3216,9 +3347,17 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     elseif IsUnitEnemy(u, GetOwningPlayer(c)) and not EscapeGrace(u) then
                         set ok = true
                         set d = SR3(u, x, y)
-                        // медленно тянет к порталу только врага под салом/замедлением портала
-                        if d > AltairT_PullStop and (GetUnitAbilityLevel(u, 'BNsi') > 0 or GetUnitAbilityLevel(u, 'Bslo') > 0) then
-                            call MoveUnit(u, RMinBJ(AltairT_EnemyDragStep, d - AltairT_PullStop), Atan2(y - GetUnitY(u), x - GetUnitX(u)))
+                        // тянет к порталу только врага под салом/замедлением портала.
+                        // 09.12: тяга растёт со временем в зоне (AltairTable[юнит][17] = сколько тянет, [18] = последний тик;
+                        // вышел из зоны или вырвался — отсчёт заново): AltairT_EnemyDragStep -> AltairT_EnemyDragStepMax за AltairT_DragRampTime.
+                        if d > AltairT_PullStop then // 09.12: без условия на сало/замедление — тянет всегда
+                            set h = GetHandleId(u)
+                            if LoadReal(AltairTable, h, 18) < now - 0.07 then
+                                call SaveReal(AltairTable, h, 17, 0.0)
+                            endif
+                            call SaveReal(AltairTable, h, 18, now)
+                            call SaveReal(AltairTable, h, 17, LoadReal(AltairTable, h, 17) + 0.03)
+                            call MoveUnit(u, RMinBJ(AltairT_EnemyDragStep + (AltairT_EnemyDragStepMax - AltairT_EnemyDragStep)*RMinBJ(1.0, LoadReal(AltairTable, h, 17)/AltairT_DragRampTime), d - AltairT_PullStop), Atan2(y - GetUnitY(u), x - GetUnitX(u)))
                         endif
                     endif
                 endif
@@ -3324,6 +3463,60 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             endif
         endmethod
 
+        // 10.12: the T button turns into T2 only after the opening channel ends
+        // (hiding the channeled ability at once would break the channel itself).
+        private method ChannelOpened takes nothing returns nothing
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairT_ID, false)
+            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairT2_ID, true)
+            call BlzEndUnitAbilityCooldown(c, AltairT2_ID)
+            if AltairT2_StartCooldown > 0.0 then
+                call BlzStartUnitAbilityCooldown(c, AltairT2_ID, AltairT2_StartCooldown)
+            endif
+        endmethod
+
+        // 10.12: T2 broken -> the new portal fades, the old one is back at once (already open).
+        private method RelocateRevert takes nothing returns nothing
+            call FadeGates(0.2)
+            call PlacePortal(oldX, oldY, 0.03)
+            call PlaceGates()
+            set formTime = AltairT_GrowTime
+        endmethod
+
+        // 10.12: per tick while a channel runs. true = the realm was closed (T broken).
+        private method ChannelTick takes nothing returns boolean
+            local integer order
+            local real need = AltairT_GrowTime
+            if channel == 0 then
+                return false
+            endif
+            if channel == 1 then
+                set order = OrderId(AltairT_ChannelOrder)
+            else
+                set order = OrderId(AltairT2_ChannelOrder)
+                set need = AltairT2_AppearTime
+            endif
+            if GetUnitCurrentOrder(c) == order and formTime < need then
+                return false // still channeling
+            endif
+            if formTime >= need - 0.10 then
+                // Channel completed (its order ends together with the 1.5 s).
+                if channel == 1 then
+                    call ChannelOpened()
+                endif
+                set channel = 0
+                return false
+            endif
+            if channel == 1 then
+                set channel = 0
+                set cooldown = AltairT_InterruptCooldown // 10 s instead of the full T cooldown
+                call AltairT_Close()
+                return true
+            endif
+            set channel = 0
+            call RelocateRevert()
+            return false
+        endmethod
+
         static method AltairT_Loop takes nothing returns nothing
             local thistype this
             local integer i = 0
@@ -3340,6 +3533,8 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
                     set r = r - 0.03
                     if r <= 0.0 or not AltairAlive(c) then
                         call AltairT_Close()
+                    elseif this.ChannelTick() then
+                        // 10.12: opening channel broken - realm closed, T on 10 s CD.
                     else
                         // РОСТ: портал растёт AltairT_GrowTime (1.5 с); только потом салит, втягивает и пускает.
                         if formTime >= AltairT_GrowTime then
@@ -3508,13 +3703,9 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             // Пока реалм открыт, на месте G — кнопка «закрыть реалм» (G требует стаки мечей).
             call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairG_ID, false)
             call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairTClose_ID, true)
-            // На месте T — T2 «перенести портал» (стартовый КД AltairT2_StartCooldown = 10).
-            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairT_ID, false)
-            call SetPlayerAbilityAvailable(GetOwningPlayer(c), AltairT2_ID, true)
-            call BlzEndUnitAbilityCooldown(c, AltairT2_ID)
-            if AltairT2_StartCooldown > 0.0 then
-                call BlzStartUnitAbilityCooldown(c, AltairT2_ID, AltairT2_StartCooldown) // AltairT2_StartCooldown = 0
-            endif
+            // На месте T — T2 «перенести портал»: 10.12 — только после ченнела (ChannelOpened),
+            // иначе скрытие T сразу обрывает сам ченнел.
+            set channel = 1
             call SaveInteger(AltairTable, GetHandleId(c), 3, this)
             if MUI_AltairT == 0 then
                 call AltairTick_On(9)
@@ -3535,6 +3726,10 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             set memberCount = memberCount - BlzGroupGetSize(pulling) // втягивание прерывается: места освобождаются
             call GroupClear(pulling)
             set pullTime = 0.0
+            // 10.12: channel 1.5 s; broken -> RelocateRevert puts the portal back here.
+            set oldX = x
+            set oldY = y
+            set channel = 2
             call FadeGates(AltairT_RelocateFade) // 0.5
             call PlacePortal(NewX, NewY, AltairT2_AppearTime) // 1.5
             call PlaceGates()
@@ -5054,6 +5249,7 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
     function Altair_IncomingDamage takes unit source, unit target, real damage, integer damageType returns real
         local AltairHero h
         local boolean enemy
+        local integer se
         if damage <= 0.0 or source == null or target == null then
             return damage
         endif
@@ -5069,7 +5265,13 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
             return LustSin(source, target, damage, damage)
         endif
         if h.swordToggle then
-            set damage = damage*AltairSF_AttackTaken // AltairSF_AttackTaken = 0.85
+            // 09.12c: -20% (AltairSF_AttackTaken = 0.8) and -2% per active SE stack (ring 1..6).
+            set se = LoadInteger(AltairTable, GetHandleId(target), 5)
+            if se != 0 then
+                set damage = damage*RMaxBJ(0.0, AltairSF_AttackTaken - AltairSF_TakenPerSE*AltairSE(se).stacks)
+            else
+                set damage = damage*AltairSF_AttackTaken
+            endif
             call h.AddStacks(-AltairSF_AttackCost) // AltairSF_AttackCost = 2
         endif
         // GE (кольцо SE крутится): враг, ударивший Altair атакой, — атака -30..70% на 3 с (A189 -> B07E).
@@ -5307,51 +5509,51 @@ library AltairSpells initializer InitAltairSpells uses GearSystems, AAADest
         set AltairR_ClassStun[4] = 0.7
         set AltairR_ClassStun[5] = 1.0
         // Копируемый декор (модели/размеры как в object-data; B016/B017/B018 исключены), класс 1-4.
-        call AltairDecor('B000', "land_wos\\000_Trees1.mdl", 3.0, 2)
-        call AltairDecor('B001', "land_wos\\Wood Fence 1.mdl", 3.2, 1)
-        call AltairDecor('B002', "land_wos\\Wood Fence 2.mdl", 3.2, 1)
-        call AltairDecor('B003', "land_wos\\ironfencec1_2.mdl", 1.25, 1)
-        call AltairDecor('B004', "land_wos\\ironfencec1_1.mdl", 1.25, 1)
-        call AltairDecor('B005', "land_wos\\naruto_house1-1.mdl", 1.25, 3)
-        call AltairDecor('B006', "land_wos\\ironfencec.mdl", 2.0, 1)
-        call AltairDecor('B007', "land_wos\\000_Trees2.mdl", 3.0, 2)
-        call AltairDecor('B008', "land_wos\\Pack Targets 1.mdl", 0.8, 1)
-        call AltairDecor('B009', "land_wos\\000_Trees3.mdl", 3.0, 2)
-        call AltairDecor('B00A', "land_wos\\Poneglyph.mdl", 0.85, 2)
-        call AltairDecor('B00B', "land_wos\\naruto_house2.mdl", 1.25, 3)
-        call AltairDecor('B00C', "land_wos\\naruto_house3.mdl", 1.25, 3)
-        call AltairDecor('B00D', "land_wos\\naruto_house5-1.mdl", 1.5, 4)
-        call AltairDecor('B00E', "land_wos\\naruto_house5-2.mdl", 1.5, 4)
-        call AltairDecor('B00F', "land_wos\\000_Trees0.mdl", 3.0, 2)
-        call AltairDecor('B00G', "land_wos\\Wood Fence 4.mdl", 3.2, 1)
-        call AltairDecor('B00H', "land_wos\\Wood Fence 3.mdl", 3.2, 1)
-        call AltairDecor('B00I', "land_wos\\biwutai.mdl", 3.0, 3)
-        call AltairDecor('B00J', "land_wos\\city_abandonedbuilding_11.mdl", 5.0, 4)
-        call AltairDecor('B00K', "land_wos\\city_abandonedbuilding_13.mdl", 5.0, 4)
-        call AltairDecor('B00L', "land_wos\\city_abandonedbuilding_15.mdl", 4.5, 4)
-        call AltairDecor('B00M', "land_wos\\city_abandonedbuilding_17.mdl", 9.0, 4)
-        call AltairDecor('B00N', "land_wos\\city_abandonedbuilding_15_01.mdl", 4.5, 4)
-        call AltairDecor('B00O', "land_wos\\Barrel Explosive.mdl", 2.0, 1)
-        call AltairDecor('B00P', "land_wos\\Barrel.mdl", 2.0, 1)
-        call AltairDecor('B00Q', "land_wos\\Opdef17 (450).mdl", 2.4, 3)
-        call AltairDecor('B00R', "land_wos\\Pirate island house.mdl", 0.75, 3)
-        call AltairDecor('B00S', "land_wos\\ZS-798.mdl", 1.0, 1)
-        call AltairDecor('B00T', "land_wos\\ZS-804.mdl", 1.5, 1)
-        call AltairDecor('B00U', "land_wos\\DBObox2.mdl", 0.5, 1)
-        call AltairDecor('B00V', "land_wos\\DBORRbox.mdl", 0.8, 1)
-        call AltairDecor('B00W', "land_wos\\ArcheryRange.mdl", 2.0, 1)
-        call AltairDecor('B00X', "land_wos\\ZS-797.mdl", 1.25, 1)
-        call AltairDecor('B00Y', "land_wos\\ZS-796.mdl", 1.25, 1)
-        call AltairDecor('B00Z', "land_wos\\plastic table.mdl", 1.0, 1)
-        call AltairDecor('B010', "land_wos\\plastic chair.mdl", 0.95, 1)
-        call AltairDecor('B011', "land_wos\\huachi1.mdl", 1.25, 1)
-        call AltairDecor('B012', "land_wos\\huachi4.mdl", 1.1, 1)
-        call AltairDecor('B013', "land_wos\\File00006677.mdl", 1.5, 1)
-        call AltairDecor('B014', "land_wos\\ZS-129.mdl", 1.5, 2)
-        call AltairDecor('B015', "war3mapImported\\wos_Model Thomas.mdl", 1.0, 4)
-        call AltairDecor('B019', "war3mapImported\\wos_jiejin.mdl", 0.55, 1)
-        call AltairDecor('B01A', "war3mapImported\\Wos_InoriCrystall.mdl", 0.55, 1)
-        call AltairDecor('B01B', "land_wos\\city_abandonedbuilding_15_02.mdl", 4.5, 4)
+        call AltairDecor('B000', "land_wos\\000_Trees1.mdl", 3.0, 2, "BTNAltairPropB000")
+        call AltairDecor('B001', "land_wos\\Wood Fence 1.mdl", 3.2, 1, "BTNAltairPropB001")
+        call AltairDecor('B002', "land_wos\\Wood Fence 2.mdl", 3.2, 1, "BTNAltairPropB001")
+        call AltairDecor('B003', "land_wos\\ironfencec1_2.mdl", 1.25, 1, "BTNAltairPropB001")
+        call AltairDecor('B004', "land_wos\\ironfencec1_1.mdl", 1.25, 1, "BTNAltairPropB001")
+        call AltairDecor('B005', "land_wos\\naruto_house1-1.mdl", 1.25, 3, "BTNAltairPropB005")
+        call AltairDecor('B006', "land_wos\\ironfencec.mdl", 2.0, 1, "BTNAltairPropB001")
+        call AltairDecor('B007', "land_wos\\000_Trees2.mdl", 3.0, 2, "BTNAltairPropB000")
+        call AltairDecor('B008', "land_wos\\Pack Targets 1.mdl", 0.8, 1, "BTNAltairPropB008")
+        call AltairDecor('B009', "land_wos\\000_Trees3.mdl", 3.0, 2, "BTNAltairPropB000")
+        call AltairDecor('B00A', "land_wos\\Poneglyph.mdl", 0.85, 2, "BTNAltairPropB00A")
+        call AltairDecor('B00B', "land_wos\\naruto_house2.mdl", 1.25, 3, "BTNAltairPropB00B")
+        call AltairDecor('B00C', "land_wos\\naruto_house3.mdl", 1.25, 3, "BTNAltairPropB00C")
+        call AltairDecor('B00D', "land_wos\\naruto_house5-1.mdl", 1.5, 4, "BTNAltairPropB00D")
+        call AltairDecor('B00E', "land_wos\\naruto_house5-2.mdl", 1.5, 4, "BTNAltairPropB00E")
+        call AltairDecor('B00F', "land_wos\\000_Trees0.mdl", 3.0, 2, "BTNAltairPropB000")
+        call AltairDecor('B00G', "land_wos\\Wood Fence 4.mdl", 3.2, 1, "BTNAltairPropB001")
+        call AltairDecor('B00H', "land_wos\\Wood Fence 3.mdl", 3.2, 1, "BTNAltairPropB001")
+        call AltairDecor('B00I', "land_wos\\biwutai.mdl", 3.0, 3, "BTNAltairPropB00I")
+        call AltairDecor('B00J', "land_wos\\city_abandonedbuilding_11.mdl", 5.0, 4, "BTNAltairPropB00J")
+        call AltairDecor('B00K', "land_wos\\city_abandonedbuilding_13.mdl", 5.0, 4, "BTNAltairPropB00K")
+        call AltairDecor('B00L', "land_wos\\city_abandonedbuilding_15.mdl", 4.5, 4, "BTNAltairPropB00L")
+        call AltairDecor('B00M', "land_wos\\city_abandonedbuilding_17.mdl", 9.0, 4, "BTNAltairPropB00M")
+        call AltairDecor('B00N', "land_wos\\city_abandonedbuilding_15_01.mdl", 4.5, 4, "BTNAltairPropB00N")
+        call AltairDecor('B00O', "land_wos\\Barrel Explosive.mdl", 2.0, 1, "BTNAltairPropB00O")
+        call AltairDecor('B00P', "land_wos\\Barrel.mdl", 2.0, 1, "BTNAltairPropB00P")
+        call AltairDecor('B00Q', "land_wos\\Opdef17 (450).mdl", 2.4, 3, "BTNAltairPropB00Q")
+        call AltairDecor('B00R', "land_wos\\Pirate island house.mdl", 0.75, 3, "BTNAltairPropB00R")
+        call AltairDecor('B00S', "land_wos\\ZS-798.mdl", 1.0, 1, "BTNAltairPropB00S")
+        call AltairDecor('B00T', "land_wos\\ZS-804.mdl", 1.5, 1, "BTNAltairPropB00T")
+        call AltairDecor('B00U', "land_wos\\DBObox2.mdl", 0.5, 1, "BTNAltairPropB00U")
+        call AltairDecor('B00V', "land_wos\\DBORRbox.mdl", 0.8, 1, "BTNAltairPropB00V")
+        call AltairDecor('B00W', "land_wos\\ArcheryRange.mdl", 2.0, 1, "BTNAltairPropB00W")
+        call AltairDecor('B00X', "land_wos\\ZS-797.mdl", 1.25, 1, "BTNAltairPropB00X")
+        call AltairDecor('B00Y', "land_wos\\ZS-796.mdl", 1.25, 1, "BTNAltairPropB00Y")
+        call AltairDecor('B00Z', "land_wos\\plastic table.mdl", 1.0, 1, "BTNAltairPropB00Z")
+        call AltairDecor('B010', "land_wos\\plastic chair.mdl", 0.95, 1, "BTNAltairPropB010")
+        call AltairDecor('B011', "land_wos\\huachi1.mdl", 1.25, 1, "BTNAltairPropB011")
+        call AltairDecor('B012', "land_wos\\huachi4.mdl", 1.1, 1, "BTNAltairPropB012")
+        call AltairDecor('B013', "land_wos\\File00006677.mdl", 1.5, 1, "BTNAltairPropB013")
+        call AltairDecor('B014', "land_wos\\ZS-129.mdl", 1.5, 2, "BTNAltairPropB014")
+        call AltairDecor('B015', "war3mapImported\\wos_Model Thomas.mdl", 1.0, 4, "BTNAltairPropB015")
+        call AltairDecor('B019', "war3mapImported\\wos_jiejin.mdl", 0.55, 1, "BTNAltairPropB019")
+        call AltairDecor('B01A', "war3mapImported\\Wos_InoriCrystall.mdl", 0.55, 1, "BTNAltairPropB01A")
+        call AltairDecor('B01B', "land_wos\\city_abandonedbuilding_15_02.mdl", 4.5, 4, "BTNAltairPropB01B")
         // Реалм T. TEST: свой угол арены с оградой и декором (строится после таблицы декора — берёт из неё мелкий декор).
         // MAIN: готовый регион карты gg_rct_Cage, ничего не строится.
         // TEST: AltairT_BuildRealm зовёт Altair_Register (первая регистрация Altair), не Init.

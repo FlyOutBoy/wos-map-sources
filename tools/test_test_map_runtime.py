@@ -38,6 +38,21 @@ class MinimalRuntime(unittest.TestCase):
         self.assertNotIn('TimerStart(',adapter)
         self.assertNotIn('BlzLoadTOCFile(',adapter)
 
+    def test_ui_adapter_declares_every_own_function_before_use(self):
+        # JASS has no forward declarations: copied MAIN bar helpers must not call
+        # stubs generated later (07.12: WUI_ThemeTexture broke the Chen TEST build).
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'MinimalUI.j'
+            runtime.minimal_ui(ROOT, path)
+            adapter = path.read_text()
+        code = runtime.mask(adapter)
+        declared = {m[1]: m.start() for m in re.finditer(r'(?m)^[ \t]*(?:private |public )?function (\w+)', code)}
+        for use in re.finditer(r'\b(\w+)\s*\(', code):
+            if use[1] in declared:
+                self.assertLess(declared[use[1]], use.start(), use[1])
+        # Shared hpset ("-remove") calls this WoS_Pick_Init entry, which TEST does not compile.
+        self.assertIn('function TestUnit_RemoveSelected takes player controller returns nothing\nendfunction', adapter)
+
     def test_gameplay_initializers_remain_active_and_only_ui_owners_are_guarded(self):
         source = ('library OtherSpells initializer Init\n'
                   'private function Init takes nothing returns nothing\n'

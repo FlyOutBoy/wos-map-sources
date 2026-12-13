@@ -104,7 +104,9 @@ class Checkpoint24(unittest.TestCase):
 
     def test_native_tooltip_is_pinned_and_damage_bonus_has_no_plus(self):
         wui = read('WOSUI.j')
-        self.assertIn('call BlzFrameSetSize(WUI_NativeTooltip, 0.300, 0.050)', wui)
+        # 09.12: wider/lower native tooltip (long item descriptions).
+        self.assertIn('call BlzFrameSetSize(WUI_NativeTooltip, WUI_NATIVE_TIP_WIDTH, 0.050)', wui)
+        self.assertIn('constant real WUI_NATIVE_TIP_WIDTH = 0.420', wui)
         hud = read('DefaultArmorChangeStable_Copy.j')
         self.assertNotIn('|cff7cd67c+" + R2SW', hud)
         self.assertIn('function UNITSTAT_Pct', hud)

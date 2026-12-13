@@ -287,17 +287,18 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'TEST editor trigger synchronization failed' }
         & (Join-Path $PSScriptRoot 'test-map-archive.ps1') -Mode Update -Map $builtMap -Directory $editorStage -Library (Join-Path (Split-Path -Parent $jassHelper) 'sfmpq.dll')
     }
-    $sourceDirectory = Split-Path -Parent $source
-    $jassHelperArguments = @(
-        "`"$commonJ`"",
-        "`"$blizzardJ`"",
-        "`"$source`"",
-        "`"$builtMap`""
-    )
-    if ($Target -eq 'Main') {
-        $jassHelperArguments = @('--scriptonly', "`"$commonJ`"", "`"$blizzardJ`"", "`"$source`"", "`"$compiledMainScript`"")
-        $sourceDirectory = Split-Path -Parent $jassHelper
+    # Map mode can exit successfully with the previous war3map.j still in the MPQ.
+    # Compile the complete source explicitly, just as for MAIN.
+    if ($Target -eq 'Test') {
+        $compiledScript = Join-Path $editorStage 'war3map.j'
+    } else {
+        $compiledScript = $compiledMainScript
     }
+    if ($Target -eq 'Test' -and (Test-Path -LiteralPath $compiledScript)) {
+        Remove-Item -LiteralPath $compiledScript -Force
+    }
+    $jassHelperArguments = @('--scriptonly', "`"$commonJ`"", "`"$blizzardJ`"", "`"$source`"", "`"$compiledScript`"")
+    $sourceDirectory = Split-Path -Parent $jassHelper
 
     Write-Host "Running JassHelper..." -ForegroundColor Cyan
     $jassHelperProcess = Start-Process `
@@ -316,7 +317,6 @@ try {
         exit $jassHelperExitCode
     }
 
-    Write-Host "BUILD OK" -ForegroundColor Green
     if ($Target -eq 'Main' -and (Test-Path -LiteralPath $originalMap -PathType Container)) {
         if (Get-Process -Name 'World Editor','WorldEditorTESH' -ErrorAction SilentlyContinue) {
             throw "Close World Editor before updating MAIN's compiled script. Compiled copy: $builtMap"
@@ -357,6 +357,18 @@ try {
         }
         & python (Join-Path $workspaceRoot 'tools/test_map_identity.py') --hero $testHero --archive $builtMap
         if ($LASTEXITCODE -ne 0) { throw 'TEST lobby header naming failed' }
+        Require-File -Path $compiledScript -Name 'Compiled TEST mapscript'
+        $scriptNames = Join-Path $buildDir 'test-compiled-script-names.json'
+        [IO.File]::WriteAllText($scriptNames, '["war3map.j"]', [Text.UTF8Encoding]::new($false))
+        $archiveTool = Join-Path $PSScriptRoot 'test-map-archive.ps1'
+        $library = Join-Path (Split-Path -Parent $jassHelper) 'sfmpq.dll'
+        & $archiveTool -Mode Update -Map $builtMap -Directory $editorStage -Library $library -NamesFile $scriptNames -CompiledScriptOnly | Out-Host
+        $packedStage = Join-Path $buildDir 'test-packed-script-verify'
+        & $archiveTool -Mode Extract -Map $builtMap -Directory $packedStage -Library $library -NamesFile $scriptNames | Out-Host
+        if ((Get-MapScriptHash -Path (Join-Path $packedStage 'war3map.j')) -ne (Get-MapScriptHash -Path $compiledScript)) {
+            throw 'Packed TEST script differs from the compiled script. Original map unchanged.'
+        }
+        Write-Host "TEST compiled script verified in MPQ."
         $backupDirectory = Join-Path $workspaceRoot "backups/test-maps/$testHero"
         New-Item -ItemType Directory -Path $backupDirectory -Force | Out-Null
         $backupMap = Join-Path $backupDirectory ((Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '.w3x')
@@ -364,6 +376,7 @@ try {
         Copy-Item -LiteralPath $builtMap -Destination $originalMap -Force
         Write-Host "Heroes map updated: $originalMap"
     }
+    Write-Host "BUILD OK" -ForegroundColor Green
     if ($NoLaunch) { Write-Host "Game launch skipped."; exit 0 }
     Ensure-BattleNetSession -Config $config
 

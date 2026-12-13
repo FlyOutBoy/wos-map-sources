@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3t",
-  "source_sha256": "90986c7cfea3a116a78e06e1d224840a7e311c34a08751602b7de25c1e739bd0",
+  "source_sha256": "3100d74118013a9430aac1be3ac18b299e03ff6479c1fc89f199a8d25b9d694c",
   "kind": "items",
   "record_mode": "simple",
   "format_version": 3,
@@ -1965,12 +1965,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_075",
-            "_original_value": "TRIGSTR_075",
+            "value": "TRIGSTR_408",
+            "_original_value": "TRIGSTR_408",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8wNzU=",
-            "resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 2x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 2x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80MDg=",
+            "resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 1.5x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 1.5x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -1985,12 +1985,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_105",
-            "_original_value": "TRIGSTR_105",
+            "value": "TRIGSTR_465",
+            "_original_value": "TRIGSTR_465",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDU=",
-            "resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 2x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 2x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80NjU=",
+            "resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 1.5x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+5 allstats\n+1 mp regen\nActive: Throws a barrel at the target point. It explodes, dealing 175 + 1.5x main stat magic damage, and burns enemies for 30 damage per second.\nDuration: 4 sec.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -5067,12 +5067,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7906",
-            "_original_value": "TRIGSTR_7906",
+            "value": "TRIGSTR_516",
+            "_original_value": "TRIGSTR_516",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83OTA2",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl81MTY=",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage in 600 range, slowing by 50% for 1 sec, revealing invisible units for 10 sec (Dust of Appearance) and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage in 600 range, slowing by 50% for 1 sec, revealing invisible units for 10 sec (Dust of Appearance) and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -5087,12 +5087,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7907",
-            "_original_value": "TRIGSTR_7907",
+            "value": "TRIGSTR_517",
+            "_original_value": "TRIGSTR_517",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83OTA3",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl81MTc=",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage in 600 range, slowing by 50% for 1 sec, revealing invisible units for 10 sec (Dust of Appearance) and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: After a short delay, a lightning bolt strikes the target point, dealing 5x Agility damage in 600 range, slowing by 50% for 1 sec, revealing invisible units for 10 sec (Dust of Appearance) and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -5199,12 +5199,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7908",
-            "_original_value": "TRIGSTR_7908",
+            "value": "TRIGSTR_860",
+            "_original_value": "TRIGSTR_860",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83OTA4",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage and applying the Water debuff.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage and applying the Water debuff.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl84NjA=",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage (+10% for each enemy it passes on the way) with your attack on-hit effects, and applying the Water debuff.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage (+10% for each enemy it passes on the way) with your attack on-hit effects, and applying the Water debuff.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -5219,12 +5219,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7909",
-            "_original_value": "TRIGSTR_7909",
+            "value": "TRIGSTR_888",
+            "_original_value": "TRIGSTR_888",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83OTA5",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage and applying the Water debuff.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage and applying the Water debuff.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl84ODg=",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage (+10% for each enemy it passes on the way) with your attack on-hit effects, and applying the Water debuff.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: Summons a shark that attacks an enemy, dealing 7x Agility physical damage (+10% for each enemy it passes on the way) with your attack on-hit effects, and applying the Water debuff.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -7191,12 +7191,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_777",
-            "_original_value": "TRIGSTR_777",
+            "value": "TRIGSTR_889",
+            "_original_value": "TRIGSTR_889",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83Nzc=",
-            "resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy reduces the cooldown by 50%.\nAlly: Restores 200 MP to both the ally and the caster; cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 7.5) sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy reduces the cooldown by 50%.\nAlly: Restores 200 MP to both the ally and the caster; cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 7.5) sec."
+            "_raw_base64": "VFJJR1NUUl84ODk=",
+            "resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy sets the cooldown to 9 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP); cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 9) sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy sets the cooldown to 9 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP); cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 9) sec."
           },
           "sanity_check": {
             "text": "",
@@ -7211,12 +7211,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_868",
-            "_original_value": "TRIGSTR_868",
+            "value": "TRIGSTR_901",
+            "_original_value": "TRIGSTR_901",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84Njg=",
-            "resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy reduces the cooldown by 50%.\nAlly: Restores 200 MP to both the ally and the caster; cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 7.5) sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy reduces the cooldown by 50%.\nAlly: Restores 200 MP to both the ally and the caster; cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 7.5) sec."
+            "_raw_base64": "VFJJR1NUUl85MDE=",
+            "resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy sets the cooldown to 9 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP); cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 9) sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\n+70 ms\n+10 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and places a mark. Recasting Hiraishin on a marked enemy sets the cooldown to 9 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP); cooldown 10 sec.\nMark duration: 25 sec.\nCooldown: 15 (ally 10, marked enemy 9) sec."
           },
           "sanity_check": {
             "text": "",
@@ -7833,12 +7833,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8873",
-            "_original_value": "TRIGSTR_8873",
+            "value": "TRIGSTR_916",
+            "_original_value": "TRIGSTR_916",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84ODcz",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl85MTY=",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -7853,12 +7853,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8907",
-            "_original_value": "TRIGSTR_8907",
+            "value": "TRIGSTR_934",
+            "_original_value": "TRIGSTR_934",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84OTA3",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl85MzQ=",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Creates a water tornado that pushes enemies away, applies the Water debuff and deals 5x Intelligence physical damage.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -8079,12 +8079,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_8908",
-            "_original_value": "TRIGSTR_8908",
+            "value": "TRIGSTR_984",
+            "_original_value": "TRIGSTR_984",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl84OTA4",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl85ODQ=",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff. Removes all positive buffs from the target; if it had any, deals +1x Intelligence damage.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff. Removes all positive buffs from the target; if it had any, deals +1x Intelligence damage.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -8099,12 +8099,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9003",
-            "_original_value": "TRIGSTR_9003",
+            "value": "TRIGSTR_1488",
+            "_original_value": "TRIGSTR_1488",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85MDAz",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8xNDg4",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff. Removes all positive buffs from the target; if it had any, deals +1x Intelligence damage.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: Fires 2 lightning missiles at an enemy, dealing 7x Intelligence magic damage and applying the Lightning debuff. Removes all positive buffs from the target; if it had any, deals +1x Intelligence damage.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -10425,12 +10425,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7435",
-            "_original_value": "TRIGSTR_7435",
+            "value": "TRIGSTR_1493",
+            "_original_value": "TRIGSTR_1493",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDM1",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 40% of shields for 3 sec.\nCooldown: 21 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 40% of shields for 3 sec.\nCooldown: 21 sec."
+            "_raw_base64": "VFJJR1NUUl8xNDkz",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 60% of shields for 3 sec.\nCooldown: 21 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 60% of shields for 3 sec.\nCooldown: 21 sec."
           },
           "sanity_check": {
             "text": "",
@@ -10445,12 +10445,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7467",
-            "_original_value": "TRIGSTR_7467",
+            "value": "TRIGSTR_1857",
+            "_original_value": "TRIGSTR_1857",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NDY3",
-            "resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 40% of shields for 3 sec.\nCooldown: 21 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 40% of shields for 3 sec.\nCooldown: 21 sec."
+            "_raw_base64": "VFJJR1NUUl8xODU3",
+            "resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 60% of shields for 3 sec.\nCooldown: 21 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nPassive: Hitting an enemy shield with 100+ damage grants +10 allstats, +50 ms and +50% attack speed for 3 sec (refreshed by each such hit).\nActive: Bypass 60% of shields for 3 sec.\nCooldown: 21 sec."
           },
           "sanity_check": {
             "text": "",
@@ -11373,12 +11373,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9549",
-            "_original_value": "TRIGSTR_9549",
+            "value": "TRIGSTR_1916",
+            "_original_value": "TRIGSTR_1916",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NTQ5",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 15 sec (up to +35).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 15 sec (up to +35).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8xOTE2",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 20 sec (up to +35). Radius: 750.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 20 sec (up to +35). Radius: 750.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -11411,12 +11411,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_9631",
-            "_original_value": "TRIGSTR_9631",
+            "value": "TRIGSTR_1932",
+            "_original_value": "TRIGSTR_1932",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85NjMx",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 15 sec (up to +35).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 15 sec (up to +35).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8xOTMy",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 20 sec (up to +35). Radius: 750.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: Strikes the target point with a divine axe, dealing 5x Strength physical damage and applying the Fire debuff. Each enemy hit grants +5 Strength for 20 sec (up to +35). Radius: 750.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -17223,12 +17223,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10059",
-            "_original_value": "TRIGSTR_10059",
+            "value": "TRIGSTR_2455",
+            "_original_value": "TRIGSTR_2455",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA1OQ==",
-            "resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "_raw_base64": "VFJJR1NUUl8yNDU1",
+            "resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive.",
+            "_original_resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -17243,12 +17243,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10060",
-            "_original_value": "TRIGSTR_10060",
+            "value": "TRIGSTR_2502",
+            "_original_value": "TRIGSTR_2502",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA2MA==",
-            "resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "_raw_base64": "VFJJR1NUUl8yNTAy",
+            "resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive.",
+            "_original_resolved_value": "+13 allstats\n+350 hp\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 1 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -17355,12 +17355,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7668",
-            "_original_value": "TRIGSTR_7668",
+            "value": "TRIGSTR_2613",
+            "_original_value": "TRIGSTR_2613",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NjY4",
-            "resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "_raw_base64": "VFJJR1NUUl8yNjEz",
+            "resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive.",
+            "_original_resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -17375,12 +17375,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7688",
-            "_original_value": "TRIGSTR_7688",
+            "value": "TRIGSTR_2694",
+            "_original_value": "TRIGSTR_2694",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83Njg4",
-            "resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "_raw_base64": "VFJJR1NUUl8yNjk0",
+            "resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive.",
+            "_original_resolved_value": "+65 atk\n+13 allstats\n+350 hp\nPassive: Attacks make the target bleed for 5 sec, dealing 0.35x ATK physical damage every second. Each further attack on a bleeding target adds 0.175x ATK to the next tick.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -17601,12 +17601,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10065",
-            "_original_value": "TRIGSTR_10065",
+            "value": "TRIGSTR_2696",
+            "_original_value": "TRIGSTR_2696",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA2NQ==",
-            "resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nHealing from creeps is reduced by 50%.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nHealing from creeps is reduced by 50%."
+            "_raw_base64": "VFJJR1NUUl8yNjk2",
+            "resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nHealing from creeps is reduced by 50%.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nHealing from creeps is reduced by 50%."
           },
           "sanity_check": {
             "text": "",
@@ -17621,12 +17621,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10066",
-            "_original_value": "TRIGSTR_10066",
+            "value": "TRIGSTR_2700",
+            "_original_value": "TRIGSTR_2700",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDA2Ng==",
-            "resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nHealing from creeps is reduced by 50%.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nHealing from creeps is reduced by 50%."
+            "_raw_base64": "VFJJR1NUUl8yNzAw",
+            "resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nHealing from creeps is reduced by 50%.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nHealing from creeps is reduced by 50%."
           },
           "sanity_check": {
             "text": "",
@@ -19305,12 +19305,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10148",
-            "_original_value": "TRIGSTR_10148",
+            "value": "TRIGSTR_2702",
+            "_original_value": "TRIGSTR_2702",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE0OA==",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.25% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.25% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type."
+            "_raw_base64": "VFJJR1NUUl8yNzAy",
+            "resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.75% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type.",
+            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.75% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type."
           },
           "sanity_check": {
             "text": "",
@@ -19325,12 +19325,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10149",
-            "_original_value": "TRIGSTR_10149",
+            "value": "TRIGSTR_2943",
+            "_original_value": "TRIGSTR_2943",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE0OQ==",
-            "resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.25% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type.",
-            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.25% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type."
+            "_raw_base64": "VFJJR1NUUl8yOTQz",
+            "resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.75% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type.",
+            "_original_resolved_value": "+19 allstats\n+450 hp\nPassive: Physical and magic damage from abilities, items and periodic effects grants a stack of that damage type. Attacks and clones do not grant stacks.\nEach stack: +4.75% damage of its type; up to 5 stacks.\nDuration: 4 sec, refreshed by further hits of that type."
           },
           "sanity_check": {
             "text": "",
@@ -19437,12 +19437,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1046",
-            "_original_value": "TRIGSTR_1046",
+            "value": "TRIGSTR_2945",
+            "_original_value": "TRIGSTR_2945",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ2",
-            "resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and does not run out while you are paused.\nCooldown: 10 sec.",
-            "_original_resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 1 sec.\nCooldown: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8yOTQ1",
+            "resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you (one negative effect).\nCooldown: 13 sec.",
+            "_original_resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and always lasts 4 sec (pauses do not extend it).\nCooldown: 13 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19457,12 +19457,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1078",
-            "_original_value": "TRIGSTR_1078",
+            "value": "TRIGSTR_2948",
+            "_original_value": "TRIGSTR_2948",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDc4",
-            "resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and does not run out while you are paused.\nCooldown: 10 sec.",
-            "_original_resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 1 sec.\nCooldown: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8yOTQ4",
+            "resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you (one negative effect).\nCooldown: 13 sec.",
+            "_original_resolved_value": "+10 allstats\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and always lasts 4 sec (pauses do not extend it).\nCooldown: 13 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19569,12 +19569,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1080",
-            "_original_value": "TRIGSTR_1080",
+            "value": "TRIGSTR_3223",
+            "_original_value": "TRIGSTR_3223",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDgw",
-            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and does not run out while you are paused.\nCooldown: 10 sec.",
-            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 3 sec.\nCooldown: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8zMjIz",
+            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and always lasts 4 sec (pauses do not extend it).\nCooldown: 14 sec.",
+            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and always lasts 4 sec (pauses do not extend it).\nCooldown: 14 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19589,12 +19589,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1281",
-            "_original_value": "TRIGSTR_1281",
+            "value": "TRIGSTR_3249",
+            "_original_value": "TRIGSTR_3249",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMjgx",
-            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and does not run out while you are paused.\nCooldown: 10 sec.",
-            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 3 sec.\nCooldown: 10 sec."
+            "_raw_base64": "VFJJR1NUUl8zMjQ5",
+            "resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and always lasts 4 sec (pauses do not extend it).\nCooldown: 14 sec.",
+            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Blocks the next debuff or crowd control applied to you, removes all debuffs and grants debuff immunity for 4 sec. The buff cannot be dispelled and always lasts 4 sec (pauses do not extend it).\nCooldown: 14 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19797,12 +19797,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10156",
-            "_original_value": "TRIGSTR_10156",
+            "value": "TRIGSTR_3350",
+            "_original_value": "TRIGSTR_3350",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE1Ng==",
-            "resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 40% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 35 sec.",
-            "_original_resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 40% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 35 sec."
+            "_raw_base64": "VFJJR1NUUl8zMzUw",
+            "resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 50% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 40 sec.",
+            "_original_resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 50% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 40 sec."
           },
           "sanity_check": {
             "text": "",
@@ -19835,12 +19835,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10162",
-            "_original_value": "TRIGSTR_10162",
+            "value": "TRIGSTR_3474",
+            "_original_value": "TRIGSTR_3474",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDE2Mg==",
-            "resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 40% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 35 sec.",
-            "_original_resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 40% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 35 sec."
+            "_raw_base64": "VFJJR1NUUl8zNDc0",
+            "resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 50% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 40 sec.",
+            "_original_resolved_value": "+35 int\n+10 agi\n+250 hp\nActive: Curses an enemy hero for 9 sec: it cannot restore HP (healing and HP regeneration -100%) and is slowed by 15%. While cursed, 50% of the healing it would receive is dealt to it as damage by you. |cffff0000Cannot be dispelled|r; reapplied if removed.\nCooldown: 40 sec."
           },
           "sanity_check": {
             "text": "",
@@ -20029,7 +20029,7 @@
             "_original_value": "TRIGSTR_10167",
             "_encoding": "utf-8",
             "_raw_base64": "VFJJR1NUUl8xMDE2Nw==",
-            "resolved_value": "+12 allstats\n+350 hp\n+30 hp regen\nActive: Hardens the body: blocks basic attack damage and all on-hit effects for 4 sec.\nCooldown: 20 sec.",
+            "resolved_value": "+12 allstats\n+350 hp\n+30 hp regen\nActive: Hardens the body: blocks basic attack damage and all on-hit effects for 4 sec. Also triggers by itself after you take 200 basic attack damage while it is ready, then goes on cooldown.\nCooldown: 20 sec.",
             "_original_resolved_value": "+12 allstats\n+350 hp\n+30 hp regen\nActive: Hardens the body: blocks basic attack damage and all on-hit effects for 4 sec.\nCooldown: 20 sec."
           },
           "sanity_check": {
@@ -20067,7 +20067,7 @@
             "_original_value": "TRIGSTR_10168",
             "_encoding": "utf-8",
             "_raw_base64": "VFJJR1NUUl8xMDE2OA==",
-            "resolved_value": "+12 allstats\n+350 hp\n+30 hp regen\nActive: Hardens the body: blocks basic attack damage and all on-hit effects for 4 sec.\nCooldown: 20 sec.",
+            "resolved_value": "+12 allstats\n+350 hp\n+30 hp regen\nActive: Hardens the body: blocks basic attack damage and all on-hit effects for 4 sec. Also triggers by itself after you take 200 basic attack damage while it is ready, then goes on cooldown.\nCooldown: 20 sec.",
             "_original_resolved_value": "+12 allstats\n+350 hp\n+30 hp regen\nActive: Hardens the body: blocks basic attack damage and all on-hit effects for 4 sec.\nCooldown: 20 sec."
           },
           "sanity_check": {
@@ -20157,12 +20157,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7729",
-            "_original_value": "TRIGSTR_7729",
+            "value": "TRIGSTR_3477",
+            "_original_value": "TRIGSTR_3477",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzI5",
-            "resolved_value": "+50 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.",
-            "_original_resolved_value": "+50 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits."
+            "_raw_base64": "VFJJR1NUUl8zNDc3",
+            "resolved_value": "+65 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 6% of your max MP and drains 6% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 3% mana restored, 3% mana drained, and 7.5% mana suppression.",
+            "_original_resolved_value": "+65 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 8% of your max MP and drains 8% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 4% mana restored, 4% mana drained, and 7.5% mana suppression."
           },
           "sanity_check": {
             "text": "",
@@ -20177,12 +20177,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7730",
-            "_original_value": "TRIGSTR_7730",
+            "value": "TRIGSTR_3484",
+            "_original_value": "TRIGSTR_3484",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzMw",
-            "resolved_value": "+50 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.",
-            "_original_resolved_value": "+50 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits."
+            "_raw_base64": "VFJJR1NUUl8zNDg0",
+            "resolved_value": "+65 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 6% of your max MP and drains 6% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 3% mana restored, 3% mana drained, and 7.5% mana suppression.",
+            "_original_resolved_value": "+65 atk\n+20% attack speed\n+13 allstats\n+350 hp\nPassive: Once per 0.50 sec, a basic attack restores 8% of your max MP and drains 8% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 4% mana restored, 4% mana drained, and 7.5% mana suppression."
           },
           "sanity_check": {
             "text": "",
@@ -20517,12 +20517,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_619",
-            "_original_value": "TRIGSTR_619",
+            "value": "TRIGSTR_3700",
+            "_original_value": "TRIGSTR_3700",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl82MTk=",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec."
+            "_raw_base64": "VFJJR1NUUl8zNzAw",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2.75 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2.75 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec."
           },
           "sanity_check": {
             "text": "",
@@ -20555,12 +20555,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1222",
-            "_original_value": "TRIGSTR_1222",
+            "value": "TRIGSTR_3849",
+            "_original_value": "TRIGSTR_3849",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMjIy",
-            "resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec."
+            "_raw_base64": "VFJJR1NUUl8zODQ5",
+            "resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2.75 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\nActive: Seals the hero in ice for 2.75 sec: the hero is stunned (the stun cannot be dispelled) and invulnerable. Restores 8% of max HP.\nCooldown: 35 sec."
           },
           "sanity_check": {
             "text": "",
@@ -21405,12 +21405,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10258",
-            "_original_value": "TRIGSTR_10258",
+            "value": "TRIGSTR_3981",
+            "_original_value": "TRIGSTR_3981",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDI1OA==",
-            "resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nActive: For 3 sec, restores an additional 18% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%.",
-            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nActive: For 3 sec, restores an additional 18% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%."
+            "_raw_base64": "VFJJR1NUUl8zOTgx",
+            "resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nActive: For 3 sec, restores an additional 20% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%.",
+            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nActive: For 3 sec, restores an additional 20% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%."
           },
           "sanity_check": {
             "text": "",
@@ -21425,12 +21425,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10259",
-            "_original_value": "TRIGSTR_10259",
+            "value": "TRIGSTR_3984",
+            "_original_value": "TRIGSTR_3984",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDI1OQ==",
-            "resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nActive: For 3 sec, restores an additional 18% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%.",
-            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 18% of the damage dealt.\nActive: For 3 sec, restores an additional 18% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%."
+            "_raw_base64": "VFJJR1NUUl8zOTg0",
+            "resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nActive: For 3 sec, restores an additional 20% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%.",
+            "_original_resolved_value": "+16 allstats\n+450 hp\nPassive: Dealing damage to enemies restores HP equal to 20% of the damage dealt.\nActive: For 3 sec, restores an additional 20% of the damage dealt.\nCooldown: 25 sec.\nHealing from creeps is reduced by 50%."
           },
           "sanity_check": {
             "text": "",
@@ -21519,12 +21519,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10309",
-            "_original_value": "TRIGSTR_10309",
+            "value": "TRIGSTR_3993",
+            "_original_value": "TRIGSTR_3993",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDMwOQ==",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 200-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 3 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 200-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 3 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl8zOTkz",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 600-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 7 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 600-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 7 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -21557,12 +21557,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10310",
-            "_original_value": "TRIGSTR_10310",
+            "value": "TRIGSTR_4031",
+            "_original_value": "TRIGSTR_4031",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDMxMA==",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 200-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 3 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 200-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 3 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80MDMx",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 600-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 7 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4x STR physical damage, Fire and a 600-unit push. Burns for 3x STR magic damage over 4 sec.\nFor 7 sec, the target's first hit on you deals 1.5x STR magic damage back. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -21633,12 +21633,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1413",
-            "_original_value": "TRIGSTR_1413",
+            "value": "TRIGSTR_4032",
+            "_original_value": "TRIGSTR_4032",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xNDEz",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target 450 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 60% of damage dealt, with no cap.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target 450 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 60% of damage dealt, with no cap.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80MDMy",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target up to 800 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 100% of damage dealt, with no cap.\nCooldown: 15 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target up to 800 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 100% of damage dealt, with no cap.\nCooldown: 15 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -21671,12 +21671,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1766",
-            "_original_value": "TRIGSTR_1766",
+            "value": "TRIGSTR_4212",
+            "_original_value": "TRIGSTR_4212",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xNzY2",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target 450 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 60% of damage dealt, with no cap.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target 450 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 60% of damage dealt, with no cap.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80MjEy",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target up to 800 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 100% of damage dealt, with no cap.\nCooldown: 15 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4.5x STR physical damage and Water. Pulls the target up to 800 units towards you over 0.5 sec, then deals 2.5x STR physical damage.\nHeals you for 100% of damage dealt, with no cap.\nCooldown: 15 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -21747,12 +21747,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10406",
-            "_original_value": "TRIGSTR_10406",
+            "value": "TRIGSTR_4213",
+            "_original_value": "TRIGSTR_4213",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQwNg==",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 500 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 500 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80MjEz",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 650 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 650 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -21785,12 +21785,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10407",
-            "_original_value": "TRIGSTR_10407",
+            "value": "TRIGSTR_4431",
+            "_original_value": "TRIGSTR_4431",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQwNw==",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 500 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 500 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80NDMx",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 650 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 3 impacts, one every 0.6 sec, each deal 2.25x STR physical damage within 650 range and apply Water. Impact centres: cast point, 80 units behind, 80 ahead. Between impacts, pulls enemies 300 units/sec; slows by 40%. Each enemy is disarmed for 2 sec on its first impact.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -21975,12 +21975,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1901",
-            "_original_value": "TRIGSTR_1901",
+            "value": "TRIGSTR_4872",
+            "_original_value": "TRIGSTR_4872",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xOTAx",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 475 range and apply Lightning.\nEach hero hit grants 1 counter for 5 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 475 range and apply Lightning.\nEach hero hit grants 1 counter for 5 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80ODcy",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 625 range and apply Lightning.\nEach hero hit grants 1 counter for 20 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 625 range and apply Lightning.\nEach hero hit grants 1 counter for 20 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22013,12 +22013,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1947",
-            "_original_value": "TRIGSTR_1947",
+            "value": "TRIGSTR_4898",
+            "_original_value": "TRIGSTR_4898",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xOTQ3",
-            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 475 range and apply Lightning.\nEach hero hit grants 1 counter for 5 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 475 range and apply Lightning.\nEach hero hit grants 1 counter for 5 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80ODk4",
+            "resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 625 range and apply Lightning.\nEach hero hit grants 1 counter for 20 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 str\n+15 allstats\n+350 hp\nActive: 4 pulses over 1.4 sec deal 6.5x STR magic damage in 625 range and apply Lightning.\nEach hero hit grants 1 counter for 20 sec (max 3). Incoming hits trigger 1.5x STR magic damage and a 20% slow for 1 sec; once per 0.8 sec. Counters can be dispelled.\nCooldown: 20 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22107,12 +22107,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1970",
-            "_original_value": "TRIGSTR_1970",
+            "value": "TRIGSTR_4901",
+            "_original_value": "TRIGSTR_4901",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xOTcw",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTAx",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 6 sec. Within 8.5 sec, your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 6 sec. Within 8.5 sec, your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22127,12 +22127,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1974",
-            "_original_value": "TRIGSTR_1974",
+            "value": "TRIGSTR_4921",
+            "_original_value": "TRIGSTR_4921",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xOTc0",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 3.5 sec. Your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTIx",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 6 sec. Within 8.5 sec, your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4.5x AGI physical damage and Fire, then up to 3 ricochets for 2.5x AGI each.\nTargets cannot restore HP or MP for 6 sec. Within 8.5 sec, your next attack or ability hit adds 2.5x AGI physical damage. The mark persists through cleansing.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22221,12 +22221,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3724",
-            "_original_value": "TRIGSTR_3724",
+            "value": "TRIGSTR_4924",
+            "_original_value": "TRIGSTR_4924",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zNzI0",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTI0",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 350.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 16 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 350.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 16 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22241,12 +22241,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3727",
-            "_original_value": "TRIGSTR_3727",
+            "value": "TRIGSTR_4927",
+            "_original_value": "TRIGSTR_4927",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zNzI3",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 200.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTI3",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 350.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 16 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 3 fire shuriken fly 1800 units and return. Each enemy takes 4.5x AGI physical damage and Fire on the way out, then 3.5x AGI on return. Each enemy can be hit once per cast. Shuriken hit radius: 350.\nIf the shuriken cause an elemental reaction (e.g. Fire + Water or Lightning), the cooldown is reduced by 5 sec (once per cast).\nCooldown: 16 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22335,12 +22335,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_1997",
-            "_original_value": "TRIGSTR_1997",
+            "value": "TRIGSTR_4930",
+            "_original_value": "TRIGSTR_4930",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xOTk3",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (350-525 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 4 sec, any damage hit above 100 on a marked target fires a 2x AGI physical ricochet at a random nearby enemy within 800 range; once per 0.1 sec, max 4. Clones are valid targets. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (350-525 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 4 sec, any damage hit above 100 on a marked target fires a 2x AGI physical ricochet at a random nearby enemy within 800 range; once per 0.1 sec, max 4. Clones are valid targets. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTMw",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (500-750 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 5 sec, every second a marked target fires a ricochet at a random allied unit of it within 800 range: 0.9x AGI physical damage and a 0.4 sec stun. Clones are valid targets. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (500-750 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 5 sec, every second a marked target fires a ricochet at a random allied unit of it within 800 range: 0.9x AGI physical damage and a 0.4 sec stun. Clones are valid targets. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22355,12 +22355,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2004",
-            "_original_value": "TRIGSTR_2004",
+            "value": "TRIGSTR_4933",
+            "_original_value": "TRIGSTR_4933",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMDA0",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (350-525 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 4 sec, any damage hit above 100 on a marked target fires a 2x AGI physical ricochet at a random nearby enemy within 800 range; once per 0.1 sec, max 4. Clones are valid targets. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (350-525 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 4 sec, any damage hit above 100 on a marked target fires a 2x AGI physical ricochet at a random nearby enemy within 800 range; once per 0.1 sec, max 4. Clones are valid targets. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTMz",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (500-750 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 5 sec, every second a marked target fires a ricochet at a random allied unit of it within 800 range: 0.9x AGI physical damage and a 0.4 sec stun. Clones are valid targets. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: A growing wave (500-750 radius) deals 6x AGI physical damage, applies Water and pushes enemies 250 units.\nFor 5 sec, every second a marked target fires a ricochet at a random allied unit of it within 800 range: 0.9x AGI physical damage and a 0.4 sec stun. Clones are valid targets. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22449,12 +22449,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10420",
-            "_original_value": "TRIGSTR_10420",
+            "value": "TRIGSTR_4937",
+            "_original_value": "TRIGSTR_4937",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQyMA==",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTM3",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 17 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 17 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22469,12 +22469,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10423",
-            "_original_value": "TRIGSTR_10423",
+            "value": "TRIGSTR_4940",
+            "_original_value": "TRIGSTR_4940",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQyMw==",
-            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl80OTQw",
+            "resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 17 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 agi\n+15 allstats\n+350 hp\nActive: 4x AGI magic damage and Lightning. Links you to the target for 5 sec.\nEvery second: 0.65x AGI to the target; 1.25x AGI to other enemies within 300 of the thread. Your third attack adds 3x AGI and a 20% slow for 1 sec. Dispel the mark to break the thread.\nCooldown: 17 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22563,12 +22563,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2014",
-            "_original_value": "TRIGSTR_2014",
+            "value": "TRIGSTR_5963",
+            "_original_value": "TRIGSTR_5963",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMDE0",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage. Both marks can be dispelled.\nCooldown: 21 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage. Both marks can be dispelled.\nCooldown: 21 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl81OTYz",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage and a 2 sec silence. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage and a 2 sec silence. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22583,12 +22583,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2027",
-            "_original_value": "TRIGSTR_2027",
+            "value": "TRIGSTR_6235",
+            "_original_value": "TRIGSTR_6235",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMDI3",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage. Both marks can be dispelled.\nCooldown: 21 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage. Both marks can be dispelled.\nCooldown: 21 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MjM1",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage and a 2 sec silence. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.3 sec, 4.75x INT magic damage and Fire; burns for 1.25x INT over 3 sec.\nCasting a hero ability within 3 sec triggers 2.5x INT magic damage and a 2 sec silence. Both marks can be dispelled.\nCooldown: 20 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22677,12 +22677,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10426",
-            "_original_value": "TRIGSTR_10426",
+            "value": "TRIGSTR_6244",
+            "_original_value": "TRIGSTR_6244",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQyNg==",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 450 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 450 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MjQ0",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 600 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 600 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22697,12 +22697,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10427",
-            "_original_value": "TRIGSTR_10427",
+            "value": "TRIGSTR_6245",
+            "_original_value": "TRIGSTR_6245",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQyNw==",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 450 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 450 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MjQ1",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 600 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: After 0.6 sec, a rune erupts in 600 range for 4x INT magic damage and Fire. The ground deals 4x INT over 1.2 sec in 6 pulses.\nCooldown: 25 sec.\nShared CD: Fire items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22791,12 +22791,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2047",
-            "_original_value": "TRIGSTR_2047",
+            "value": "TRIGSTR_6246",
+            "_original_value": "TRIGSTR_6246",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMDQ3",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MjQ2",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22811,12 +22811,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2136",
-            "_original_value": "TRIGSTR_2136",
+            "value": "TRIGSTR_6247",
+            "_original_value": "TRIGSTR_6247",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMTM2",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 25 sec.\nShared CD: Water items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MjQ3",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: 6.5x INT magic damage and Water. Drains 3x INT mana over 2 sec, limited by remaining mana. Restores 100% of the mana actually drained. Dispellable mark.\nCooldown: 20 sec.\nShared CD: Water items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22905,12 +22905,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10430",
-            "_original_value": "TRIGSTR_10430",
+            "value": "TRIGSTR_6325",
+            "_original_value": "TRIGSTR_6325",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQzMA==",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 35% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-625 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 35% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-625 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MzI1",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A fast projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 45% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-725 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A fast projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 45% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-725 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -22925,12 +22925,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10433",
-            "_original_value": "TRIGSTR_10433",
+            "value": "TRIGSTR_6342",
+            "_original_value": "TRIGSTR_6342",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQzMw==",
-            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 35% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-625 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
-            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 35% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-625 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
+            "_raw_base64": "VFJJR1NUUl82MzQy",
+            "resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A fast projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 45% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-725 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element.",
+            "_original_resolved_value": "+10 int\n+15 allstats\n+350 hp\nActive: A fast projectile flies 1800 units. Each enemy within 250 of its path takes 4.5x INT magic damage once, receives Lightning, is dragged along and slowed by 45% for 2 sec. After the first hit, flies another 0.3 sec (up to max range), then spins for 2 sec: 1x INT magic damage every 0.5 sec and Lightning in an expanding 250-725 radius.\nCooldown: 25 sec.\nShared CD: Lightning items. Only one active per element."
           },
           "sanity_check": {
             "text": "",
@@ -23001,12 +23001,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7107",
-            "_original_value": "TRIGSTR_7107",
+            "value": "TRIGSTR_6457",
+            "_original_value": "TRIGSTR_6457",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83MTA3",
-            "resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 400 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec.",
-            "_original_resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 400 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec."
+            "_raw_base64": "VFJJR1NUUl82NDU3",
+            "resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 250 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec.",
+            "_original_resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 250 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec."
           },
           "sanity_check": {
             "text": "",
@@ -23039,12 +23039,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7108",
-            "_original_value": "TRIGSTR_7108",
+            "value": "TRIGSTR_6738",
+            "_original_value": "TRIGSTR_6738",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83MTA4",
-            "resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 400 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec.",
-            "_original_resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 400 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec."
+            "_raw_base64": "VFJJR1NUUl82NzM4",
+            "resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 250 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec.",
+            "_original_resolved_value": "+15 str\n+250 hp\nActive: Sacrifices 250 HP (cannot kill you) to restore 400 mana.\nCooldown: 12 sec."
           },
           "sanity_check": {
             "text": "",
@@ -23775,12 +23775,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10448",
-            "_original_value": "TRIGSTR_10448",
+            "value": "TRIGSTR_6745",
+            "_original_value": "TRIGSTR_6745",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ0OA==",
-            "resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl82NzQ1",
+            "resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Mana costs are reduced by 50% while active. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Mana costs are reduced by 50% while active. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -23813,12 +23813,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10449",
-            "_original_value": "TRIGSTR_10449",
+            "value": "TRIGSTR_6969",
+            "_original_value": "TRIGSTR_6969",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ0OQ==",
-            "resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec.",
-            "_original_resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec."
+            "_raw_base64": "VFJJR1NUUl82OTY5",
+            "resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Mana costs are reduced by 50% while active. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec.",
+            "_original_resolved_value": "+12 allstats\n+350 hp\n+250 mp\nActive: For 5 sec, restores mana to at least 25% of maximum and prevents it from falling below that value. Mana costs are reduced by 50% while active. Five Elements Seal blocks this restoration and protection.\nCooldown: 20 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24039,12 +24039,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10452",
-            "_original_value": "TRIGSTR_10452",
+            "value": "TRIGSTR_7068",
+            "_original_value": "TRIGSTR_7068",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ1Mg==",
-            "resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "_raw_base64": "VFJJR1NUUl83MDY4",
+            "resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive.",
+            "_original_resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -24059,12 +24059,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10453",
-            "_original_value": "TRIGSTR_10453",
+            "value": "TRIGSTR_7119",
+            "_original_value": "TRIGSTR_7119",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ1Mw==",
-            "resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive.",
-            "_original_resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 75% of this passive."
+            "_raw_base64": "VFJJR1NUUl83MTE5",
+            "resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive.",
+            "_original_resolved_value": "+17 allstats\n+450 hp\n+35% attack speed\nPassive: Attacks trigger an additional hit after 0.5 sec, dealing 1x ATK as attack damage.\nCooldown: 0.75 sec.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 50% of this passive."
           },
           "sanity_check": {
             "text": "",
@@ -24285,12 +24285,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3865",
-            "_original_value": "TRIGSTR_3865",
+            "value": "TRIGSTR_7132",
+            "_original_value": "TRIGSTR_7132",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zODY1",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
+            "_raw_base64": "VFJJR1NUUl83MTMy",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 2.5 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 2.5 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24305,12 +24305,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3902",
-            "_original_value": "TRIGSTR_3902",
+            "value": "TRIGSTR_7170",
+            "_original_value": "TRIGSTR_7170",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zOTAy",
-            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 3 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
+            "_raw_base64": "VFJJR1NUUl83MTcw",
+            "resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 2.5 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\nActive: Sweeps the target into a cyclone, making it invulnerable but fully disabled. On an ally, also removes debuffs and lets that ally steer the cyclone: it slowly moves (500 speed) to the point the ally clicks. Enemies cannot be steered. Removing the cyclone buff ends it early.\nKairoseki ends the cyclone.\nDuration: 2.5 sec.\nCast range: 1600\nMana cost: 100\nCooldown: 30 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24549,12 +24549,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_917",
-            "_original_value": "TRIGSTR_917",
+            "value": "TRIGSTR_7173",
+            "_original_value": "TRIGSTR_7173",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85MTc=",
-            "resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1350 range.\nCooldown: 15 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1350 range.\nCooldown: 15 sec."
+            "_raw_base64": "VFJJR1NUUl83MTcz",
+            "resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1250 range.\nCooldown: 15 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1250 range.\nCooldown: 15 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24569,12 +24569,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_918",
-            "_original_value": "TRIGSTR_918",
+            "value": "TRIGSTR_7175",
+            "_original_value": "TRIGSTR_7175",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85MTg=",
-            "resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1350 range.\nCooldown: 15 sec.",
-            "_original_resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1350 range.\nCooldown: 15 sec."
+            "_raw_base64": "VFJJR1NUUl83MTc1",
+            "resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1250 range.\nCooldown: 15 sec.",
+            "_original_resolved_value": "+15 allstats\n+350 hp\n+100 ms\n+8 mp regen\nActive: Blinks up to 1250 range.\nCooldown: 15 sec."
           },
           "sanity_check": {
             "text": "",
@@ -24795,12 +24795,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2137",
-            "_original_value": "TRIGSTR_2137",
+            "value": "TRIGSTR_7211",
+            "_original_value": "TRIGSTR_7211",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMTM3",
-            "resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Restores 200 MP to both the ally and the caster.\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 7.5 sec after blinking to an already marked enemy. 2 sec between blinks.",
-            "_original_resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Restores 200 MP to both the ally and the caster.\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 7.5 sec after blinking to an already marked enemy. 2 sec between blinks."
+            "_raw_base64": "VFJJR1NUUl83MjEx",
+            "resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP).\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 9 sec after blinking to an already marked enemy. 2 sec between blinks.",
+            "_original_resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP).\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 9 sec after blinking to an already marked enemy. 2 sec between blinks."
           },
           "sanity_check": {
             "text": "",
@@ -24815,12 +24815,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2163",
-            "_original_value": "TRIGSTR_2163",
+            "value": "TRIGSTR_7249",
+            "_original_value": "TRIGSTR_7249",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMTYz",
-            "resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Restores 200 MP to both the ally and the caster.\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 7.5 sec after blinking to an already marked enemy. 2 sec between blinks.",
-            "_original_resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1350).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Restores 200 MP to both the ally and the caster.\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 7.5 sec after blinking to an already marked enemy. 2 sec between blinks."
+            "_raw_base64": "VFJJR1NUUl83MjQ5",
+            "resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP).\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 9 sec after blinking to an already marked enemy. 2 sec between blinks.",
+            "_original_resolved_value": "+18 allstats\n+350 hp\n+100 ms\n+20 hp regen\nActive: The hero instantly jumps behind the target (range: 1275).\nEnemy: Deals 100 + 1.25x main stat as physical ability damage and marks the target for 25 sec.\nAlly: Gives the ally the mana Hiraishin cost (110 MP).\nCharges: 2. Each recharges in 15 sec, 10 sec after blinking to an ally, or 9 sec after blinking to an already marked enemy. 2 sec between blinks."
           },
           "sanity_check": {
             "text": "",
@@ -25305,12 +25305,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_215",
-            "_original_value": "TRIGSTR_215",
+            "value": "TRIGSTR_7264",
+            "_original_value": "TRIGSTR_7264",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMTU=",
-            "resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.",
-            "_original_resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec."
+            "_raw_base64": "VFJJR1NUUl83MjY0",
+            "resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 10 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec.",
+            "_original_resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 10 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec."
           },
           "sanity_check": {
             "text": "",
@@ -25325,12 +25325,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_226",
-            "_original_value": "TRIGSTR_226",
+            "value": "TRIGSTR_7276",
+            "_original_value": "TRIGSTR_7276",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMjY=",
-            "resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.",
-            "_original_resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec."
+            "_raw_base64": "VFJJR1NUUl83Mjc2",
+            "resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 10 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec.",
+            "_original_resolved_value": "+15 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 10 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec."
           },
           "sanity_check": {
             "text": "",
@@ -25437,12 +25437,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_933",
-            "_original_value": "TRIGSTR_933",
+            "value": "TRIGSTR_7285",
+            "_original_value": "TRIGSTR_7285",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85MzM=",
-            "resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 2 sec.",
-            "_original_resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 0.75x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 1 sec."
+            "_raw_base64": "VFJJR1NUUl83Mjg1",
+            "resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 2 sec.",
+            "_original_resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 2 sec."
           },
           "sanity_check": {
             "text": "",
@@ -25457,12 +25457,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_968",
-            "_original_value": "TRIGSTR_968",
+            "value": "TRIGSTR_7344",
+            "_original_value": "TRIGSTR_7344",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl85Njg=",
-            "resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 2 sec.",
-            "_original_resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 45% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 0.75x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 1 sec."
+            "_raw_base64": "VFJJR1NUUl83MzQ0",
+            "resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 2 sec.",
+            "_original_resolved_value": "+20 allstats\nPassive: Your Dendro reduces the target's magic resistance by up to 15 percentage points, to a minimum of 0%, and cuts HP and mana restoration and regeneration by 40% for up to 5 sec.\nDoes not stack with Deepwood Memories.\nPassive: Your elemental reactions deal 1x main stat bonus magic damage. Bloom adds that damage to the Dendro Core.\nCooldown: 2 sec."
           },
           "sanity_check": {
             "text": "",
@@ -25701,12 +25701,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2688",
-            "_original_value": "TRIGSTR_2688",
+            "value": "TRIGSTR_7356",
+            "_original_value": "TRIGSTR_7356",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNjg4",
-            "resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy.",
-            "_original_resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy."
+            "_raw_base64": "VFJJR1NUUl83MzU2",
+            "resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1x from you, 2.5x from an ally).\nCooldown: 5 sec per enemy.",
+            "_original_resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1x from you, 2.5x from an ally).\nCooldown: 5 sec per enemy."
           },
           "sanity_check": {
             "text": "",
@@ -25721,12 +25721,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2717",
-            "_original_value": "TRIGSTR_2717",
+            "value": "TRIGSTR_7415",
+            "_original_value": "TRIGSTR_7415",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNzE3",
-            "resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy.",
-            "_original_resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1.5x from you, 3x from an ally).\nCooldown: 5 sec per enemy."
+            "_raw_base64": "VFJJR1NUUl83NDE1",
+            "resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1x from you, 2.5x from an ally).\nCooldown: 5 sec per enemy.",
+            "_original_resolved_value": "+15 int\n+10 allstats\nPassive: Your elements mark an enemy for 6 sec. A different element consumes the mark for magic damage over 2 sec based on your main stat (1x from you, 2.5x from an ally).\nCooldown: 5 sec per enemy."
           },
           "sanity_check": {
             "text": "",
@@ -26097,12 +26097,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2637",
-            "_original_value": "TRIGSTR_2637",
+            "value": "TRIGSTR_7421",
+            "_original_value": "TRIGSTR_7421",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNjM3",
-            "resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 22% max HP and MP.\nCooldown: 60 sec.",
-            "_original_resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 15% max HP and MP.\nCooldown: 60 sec."
+            "_raw_base64": "VFJJR1NUUl83NDIx",
+            "resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 22% max HP and MP.\nCooldown: 50 sec.",
+            "_original_resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 22% max HP and MP.\nCooldown: 50 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26117,12 +26117,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2652",
-            "_original_value": "TRIGSTR_2652",
+            "value": "TRIGSTR_7442",
+            "_original_value": "TRIGSTR_7442",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNjUy",
-            "resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 22% max HP and MP.\nCooldown: 60 sec.",
-            "_original_resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 15% max HP and MP.\nCooldown: 60 sec."
+            "_raw_base64": "VFJJR1NUUl83NDQy",
+            "resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 22% max HP and MP.\nCooldown: 50 sec.",
+            "_original_resolved_value": "+20 int\n+500 hp\n+500 mp\nPassive: Taking damage that would bring you below 20% HP opens a 3 sec window. The first lethal hit is prevented, including the triggering hit, and restores 22% max HP and MP.\nCooldown: 50 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26343,12 +26343,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2742",
-            "_original_value": "TRIGSTR_2742",
+            "value": "TRIGSTR_7623",
+            "_original_value": "TRIGSTR_7623",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yNzQy",
-            "resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
-            "_original_resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec."
+            "_raw_base64": "VFJJR1NUUl83NjIz",
+            "resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 6 sec.",
+            "_original_resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 6 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26381,12 +26381,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2840",
-            "_original_value": "TRIGSTR_2840",
+            "value": "TRIGSTR_7625",
+            "_original_value": "TRIGSTR_7625",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yODQw",
-            "resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
-            "_original_resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 5 sec."
+            "_raw_base64": "VFJJR1NUUl83NjI1",
+            "resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 6 sec.",
+            "_original_resolved_value": "+10 str\n+25 agi\n+25 int\nPassive: +20% magic ability damage. A magic hit dealing at least 200 damage to an enemy triggers bonus magic damage equal to 3% of their max HP.\nProc cooldown: 6 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26475,12 +26475,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_2992",
-            "_original_value": "TRIGSTR_2992",
+            "value": "TRIGSTR_7629",
+            "_original_value": "TRIGSTR_7629",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yOTky",
-            "resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
-            "_original_resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec."
+            "_raw_base64": "VFJJR1NUUl83NjI5",
+            "resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 6 sec.",
+            "_original_resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 6 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26495,12 +26495,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3123",
-            "_original_value": "TRIGSTR_3123",
+            "value": "TRIGSTR_7723",
+            "_original_value": "TRIGSTR_7723",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zMTIz",
-            "resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec.",
-            "_original_resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 5 sec."
+            "_raw_base64": "VFJJR1NUUl83NzIz",
+            "resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 6 sec.",
+            "_original_resolved_value": "+15 str\n+25 agi\n+25 int\nPassive: +20% physical ability damage. A physical ability hit dealing at least 200 damage to an enemy triggers bonus physical damage equal to 3% of their max HP.\nProc cooldown: 6 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26589,12 +26589,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7761",
-            "_original_value": "TRIGSTR_7761",
+            "value": "TRIGSTR_7785",
+            "_original_value": "TRIGSTR_7785",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83NzYx",
-            "resolved_value": "+65 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 10% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nCooldown: 25 sec.",
-            "_original_resolved_value": "+65 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 10% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nCooldown: 25 sec."
+            "_raw_base64": "VFJJR1NUUl83Nzg1",
+            "resolved_value": "+90 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 8% of your max MP and drains 8% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 4% mana restored, 4% mana drained, 7.5% mana suppression, and 1.25% max HP as bonus damage. Healing follows the damage dealt.\nCooldown: 25 sec.",
+            "_original_resolved_value": "+90 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 8% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 4% mana restored, 4.5% mana drained, 7.5% mana suppression, and 1.25% max HP as bonus damage. Healing follows the damage dealt.\nCooldown: 25 sec."
           },
           "sanity_check": {
             "text": "",
@@ -26609,12 +26609,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_7816",
-            "_original_value": "TRIGSTR_7816",
+            "value": "TRIGSTR_7790",
+            "_original_value": "TRIGSTR_7790",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl83ODE2",
-            "resolved_value": "+65 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 10% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nCooldown: 25 sec.",
-            "_original_resolved_value": "+65 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 9% of your max MP and drains 10% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nCooldown: 25 sec."
+            "_raw_base64": "VFJJR1NUUl83Nzkw",
+            "resolved_value": "+90 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 8% of your max MP and drains 8% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 4% mana restored, 4% mana drained, 7.5% mana suppression, and 1.25% max HP as bonus damage. Healing follows the damage dealt.\nCooldown: 25 sec.",
+            "_original_resolved_value": "+90 atk\n+35% attack speed\n+18 allstats\n+450 hp\nPassive: Once per 0.50 sec, a basic attack restores 8% of your max MP and drains 9% of the target's max MP. The target receives 15% less mana restoration and regeneration for 3 sec. Does not work with or against clones. Starrk: triggers on the attack that fires Cero, not on Cero hits.\nActive: Instantly buffs the holder for 5 sec. A basic attack can deal bonus physical damage equal to 2.5% of the enemy target’s max HP and heal for the damage dealt. This buff can be dispelled. The passive and active share the 0.50 sec trigger cooldown.\nRanged heroes (Alucard, Inori, Ainz, Frostnova, Frieren): 4% mana restored, 4.5% mana drained, 7.5% mana suppression, and 1.25% max HP as bonus damage. Healing follows the damage dealt.\nCooldown: 25 sec."
           },
           "sanity_check": {
             "text": "",

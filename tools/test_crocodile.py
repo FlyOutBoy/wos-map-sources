@@ -72,6 +72,14 @@ class _ThemeAliasGlobals(dict):
             return self[native]
         if name == "WOS_ProbeNote":
             return lambda *_: None
+        # 08.12 window fade: WUI_AnimSetVisible/Shown/HideNow resolve to the
+        # visibility natives the fixture mocked (the fade itself is in-game only).
+        if name == "WUI_AnimSetVisible":
+            return lambda f, v: self["BlzFrameSetVisible"](f, v)
+        if name == "WUI_AnimHideNow":
+            return lambda f: self["BlzFrameSetVisible"](f, False)
+        if name == "WUI_AnimShown":
+            return lambda f: self["BlzFrameIsVisible"](f)
         raise KeyError(name)
 
 

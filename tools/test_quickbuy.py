@@ -6,6 +6,7 @@ import test_wos_ui as ui
 class QuickBuy(unittest.TestCase):
  def setUp(self):
   self.vm=ui.load_source('WoS_Shop_Init.j');g=self.vm.g
+  g['WUI_ResetShopButtonFocus'] = lambda: None
   # 03.12: Buy/Sell captions are painted by ShopRefreshTrade (own test in test_round_purchase_survival);
   # these fixtures exercise selection/purchase flows, not the button paint.
   g.update(ShopRefreshTrade=lambda *_:None,SHOP_SELL_GLOW_W=0.229,SHOP_SELL_GLOW_H=0.021,ShopSellGlowScale=1.0,FRAMEPOINT_LEFT='left',BlzFrameSetPoint=lambda *_:None)

@@ -23,7 +23,7 @@ globals
     private constant real WSM_LINE_TOP = 0.132
     private constant real WSM_LINE = 0.017
     private constant real WSM_COL_B = -0.148
-    private constant integer WSM_TOGGLES = 11
+    private constant integer WSM_TOGGLES = 13
     // Right column: left edge, centre and width (window-centre coordinates).
     private constant real WSM_RIGHT_L = -0.025
     private constant real WSM_RIGHT_C = 0.110
@@ -227,6 +227,12 @@ private function WSM_ToggleOn takes integer pid, integer i returns boolean
         return ShopFastBuy[pid]
     elseif i == 9 then
         return ShopFastSell[pid]
+    elseif i == 11 then
+        // 10.12: "No animations" (replaces "-anim"), synced per player, saved ("T" record).
+        return WUI_NoAnimOf[pid]
+    elseif i == 12 then
+        // 10.12: round transition, ON by default.
+        return not WUI_RoundWipeOffOf[pid]
     endif
     return MultiSelect_TogetherOf(pid)
 endfunction
@@ -328,7 +334,7 @@ endfunction
 private function WSM_ShowLocal takes boolean opened returns nothing
     local integer i = 0
     set WSM_LocalOpen = opened
-    call BlzFrameSetVisible(WSM_Panel, opened)
+    call WUI_AnimSetVisible(WSM_Panel, opened)
     call WUI_SetButtonSelected(WSM_TopButton, opened)
     if opened then
         // Force a full repaint on every open.
@@ -410,6 +416,14 @@ endfunction
 private function WSM_ToggleClick takes player p, integer i returns nothing
     local integer pid = GetPlayerId(p)
     local boolean on = not WSM_ToggleOn(pid, i)
+    if i == 11 then
+        // Synced flag; WUI_Motion of the owner's client follows it.
+        call WUI_ApplyMotionPrefs(pid, on, WUI_RoundWipeOffOf[pid])
+        return
+    elseif i == 12 then
+        call WUI_ApplyMotionPrefs(pid, WUI_NoAnimOf[pid], not on)
+        return
+    endif
     if i == 2 then
         // Same as the Common Info header toggle: collapses at once.
         call WUI_SetCommonInfoHidden(pid, not on)
@@ -585,10 +599,11 @@ endfunction
 // Switch row: caption on the left, ON/OFF pill on the right (no check boxes).
 private function WSM_BuildToggle takes integer i, string caption, string tipTitle, string tip returns nothing
     local framehandle part
-    local integer col = i / 6
-    local integer row = i - col * 6
+    // 10.12: 7 rows per column (13 switches), step 0.017 so row 7 stays above "Stats columns".
+    local integer col = i / 7
+    local integer row = i - col * 7
     set WSM_Toggle[i] = BlzCreateFrameByType("BUTTON", "WOSSettingsSwitch", WSM_Panel, "", i)
-    call WUI_Pin(WSM_Toggle[i], WSM_Panel, WSM_RIGHT_L + 0.0645 + I2R(col) * 0.141, 0.046 - I2R(row) * 0.0195, 0.129, 0.017)
+    call WUI_Pin(WSM_Toggle[i], WSM_Panel, WSM_RIGHT_L + 0.0645 + I2R(col) * 0.141, 0.046 - I2R(row) * 0.017, 0.129, 0.0155)
     set part = BlzCreateFrameByType("BACKDROP", "WOSSettingsSwitchBack", WSM_Toggle[i], "", i)
     call BlzFrameSetAllPoints(part, WSM_Toggle[i])
     call WUI_ThemeTexture(part, WUI_FILL_NORMAL, 0, true)
@@ -635,6 +650,7 @@ private function WSM_Build takes nothing returns nothing
     // Top-right row button.
     set WSM_TopButton = WUI_TextButton("WOSSettingsMenuButton", root, "Settings", WUI_TOP_ROW_W, 0.015)
     call WUI_PlaceRight(WSM_TopButton, WUI_TOP_ROW_X3, 0.5495, WUI_TOP_ROW_W, 0.015)
+    call BlzFrameSetLevel(WSM_TopButton, WUI_TOP_STRIP_LEVEL + 1) // 09.12c: drawers pass under the strip
     call WUI_SetButtonTextScale(WSM_TopButton, WUI_TOP_ROW_TEXT)
     call WUI_SetButtonMinimal(WSM_TopButton)
     call WUI_RegisterTopControl(WSM_TopButton)
@@ -648,6 +664,9 @@ private function WSM_Build takes nothing returns nothing
     call BlzFrameSetLevel(WSM_Panel, 170)
     set text = WUI_OrnateBorder("WOSSettingsMetal", WSM_Panel, 0.022)
     call WUI_RegisterWindowPart(15, WSM_Panel)
+    // Drops in from slightly above while it fades (content is pinned to the panel).
+    // 08.12b: drawer from the right screen edge, no fade.
+    call WUI_AnimSetMotionEx(WSM_Panel, WSM_X, WSM_Y, 0.60, 0.0, true)
     call WUI_RegisterRangeCover(WSM_Panel)
     set text = WSM_Text("WOSSettingsTitle", WSM_Panel, 0.0, 0.168, 0.300, 0.022, 0.0160, false)
     call WUI_ThemeText(text, WSM_TITLE + "SETTINGS|r")
@@ -720,6 +739,8 @@ private function WSM_Build takes nothing returns nothing
     call WSM_BuildToggle(8, "Fast Buy", "FAST BUY", "Double-click an item in the shop list or tree to buy it. Changes between rounds.")
     call WSM_BuildToggle(9, "Fast Sell", "FAST SELL", "Double-click an item of your inventory to sell it.")
     call WSM_BuildToggle(10, "Group move", "GROUP MOVE", "On: an order to the focused unit of the group panel goes to the whole group. Also the button left of ~ (default key N).")
+    call WSM_BuildToggle(11, "No animations", "NO ANIMATIONS", "On: windows, shop and F2 open and close instantly, without slides and fades. Only for you. Kept by Save.")
+    call WSM_BuildToggle(12, "Round transition", "ROUND TRANSITION", "On (default): the WOS2 sweep and a short camera flight when a round moves you between base and arena. Off: the camera jumps at once. Kept by Save.")
     set text = WSM_Text("WOSSettingsColumns", WSM_Panel, WSM_RIGHT_L + 0.050, -0.080, 0.100, 0.016, 0.0084, true)
     call WUI_ThemeText(text, WUI_TEXT + "Stats columns|r")
     set i = 0

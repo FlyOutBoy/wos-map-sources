@@ -103,7 +103,7 @@ library KiritoSpells uses GearSystems
         
         real KiritoE_DamageAgiBase2 = 1 // base number x Agi damage for 1 level
         real KiritoE_DamageAgiStep2 = 0.5 // additional number x Agi damage for each next level
-        real KiritoE_Damage2StaticBase = 0 // base static damage for 1 level
+        real KiritoE_Damage2StaticBase = 100 // 08.12b: was 0; base static damage for 1 level
         real KiritoE_Damage2StaticStep = 0 // additional static damage for each next level
         real KiritoE_DamageAoe = 330
         real KiritoE_CloneMoveRangeBase = 1300
@@ -115,6 +115,7 @@ library KiritoSpells uses GearSystems
         integer KiritoE_DummyId2 = 'h025'
         real KiritoE_PickCloneAoe = 450 // in which aoe around dummy rmb would activate tp
         real KiritoE_Duration = 5 // in seconds , how long clone would live 10 = 10 sec
+        real KiritoE_DurationStep = 1 // 09.12: +1 сек за уровень E (5/6/7/8/9)
         integer KiritoE_Teleports = 1 // dashes to clones per cast
         integer KiritoE_Teleports35 = 2 // from hero level 35
 //---------------R ability-----------------------------------------------------
@@ -888,7 +889,7 @@ library KiritoSpells uses GearSystems
             set dmg = KiritoE_Damage2StaticBase + (KiritoE_Damage2StaticStep * (GetUnitAbilityLevel(c, KiritoE_ID) - 1))
             set dmg = dmg + GetHeroAgi(c, true) * (KiritoE_DamageAgiBase + (KiritoE_DamageAgiStep * (GetUnitAbilityLevel(c, KiritoE_ID) - 1)))
             set r5 = 0.03
-            set rmax = KiritoE_Duration + r5 + r4 //r5 + r4 ( r5 - prepate time, r4 - shadows walk all way by this time)
+            set rmax = KiritoE_Duration + KiritoE_DurationStep * (GetUnitAbilityLevel(c, KiritoE_ID) - 1) + r5 + r4 // 09.12: +шаг по уровню;r5 + r4 ( r5 - prepate time, r4 - shadows walk all way by this time)
                         call MyFrame(c,rmax,"BTNHero_Kirito_E",false,0)
             if GetUnitAbilityLevel(c, KiritoR_AS) == 0 then
                 call SetUnitAnimationByIndex(c, 8)

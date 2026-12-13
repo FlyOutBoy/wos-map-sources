@@ -166,8 +166,8 @@ library InoriSpells uses GearSystems
         real InoriQ_DamageIntStep = 1 // additional number x Int damage for each next level
         real InoriQ_Damage2StaticBase = 175 // base static damage for 1 level
         real InoriQ_Damage2StaticStep = 0 // additional static damage for each next level
-        real InoriQ_Range = 1400
-        real InoriQ_RangeADD = 125
+        real InoriQ_Range = 1225 // 09.12: ranged -12% (was 1400 / +125)
+        real InoriQ_RangeADD = 110
         real InoriQ_DamageAoe = 190
         real InoriFQ_DamageIntBase = 1 // base number x Int damage for 1 level
         real InoriFQ_DamageIntStep = 1 // additional number x Int damage for each next level
@@ -184,10 +184,12 @@ library InoriSpells uses GearSystems
         real InoriEQ_Damage2StaticBase = 175 // 04.12: 125 -> 175, same static as Support Q
         real InoriEQ_Damage2StaticStep = 0 // additional static damage for each next level
         real InoriEQ_DamageAoe = 185 // Crystal aoe
-        real InoriEQ_Range = 1550 // 04.12: 1700 -> 1550 (A067 cast range 1750)
+        real InoriEQ_Range = 1450 // 09.12: ranged -12% (A067 cast 1550); 04.12: 1700 -> 1550 (A067 cast range 1750)
         real InoriEQ_Delay = 0.33 // 03.12b: launch delay 0.45 -> 0.33
         real InoriEQ_Step = 40 // 03.12b: crystal step x3 per tick (30 -> 40 = 4000/sec)
         real InoriEQ_Stun = 0.5
+        real InoriEQ_PushMaxBase = 50.0 // 09.12c: цель отталкивается не дальше этого % от InoriEQ_Range, считая от точки запуска (ур. 1)
+        real InoriEQ_PushMaxStep = 7.5 // +% за уровень (50/57.5/65/72.5/80)
 //---------------TQ ability-----------------------------------------------------
         integer InoriQ3_ID = 'A068'
         real InoriTQ_DamageIntBase = 7 // base number x Int damage for 1 level
@@ -200,7 +202,7 @@ library InoriSpells uses GearSystems
         private constant real InoriEQ_TravelTimeScale = 1.15
         private constant string InoriTW_PinkFlash = "war3mapImported\\wos_FantasyBattle (1644).mdx"
         private constant string InoriTW_ChestHit = "Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl"
-        real InoriTQ_Range = 1700
+        real InoriTQ_Range = 1500 // 09.12: ranged -12% (was 1700)
 //---------------W ability-----------------------------------------------------
         integer InoriW_ID = 'A060'
         unit array InoriW_Dummy[10]
@@ -224,6 +226,7 @@ library InoriSpells uses GearSystems
         real InoriEW_DamageStaticBase = 100 // base static damage for 1 level per second
         real InoriEW_DamageStaticStep = 0 // additional static damage for each next level per second
         real InoriEW_Stun = 1
+        real InoriEW_Windup = 0.57 // 09.12: подготовка оффенсив W +0.15 (было 0.42)
 //---------------W3 ability-----------------------------------------------------
         integer InoriW3_ID = 'A06A'
         real InoriTW_DamageIntBase = 7 // base number x Int damage for 1 level
@@ -280,13 +283,13 @@ library InoriSpells uses GearSystems
         integer InoriCastSource = 0
         private constant integer InoriR_ImmunityAbility = 'A06F' // B00J is checked by DebuffImmune_Start
         constant real InoriR_ImmunityDuration = 1.5
-        real InoriR_HealIntBase = 0.6 // base number x Int damage for 1 level .dmg per sec
-        real InoriR_HealIntStep = 0.1 // additional number x Int damage for each next level .dmg per sec
-        real InoriR_HealStaticBase = 4 // base number x Int damage for 1 level .dmg per sec
-        real InoriR_HealStaticStep = 4 // additional number x Int damage for each next level .dmg per sec
+        real InoriR_HealIntBase = 0.8 // 09.12: heal buff (was 0.6 / +0.1, static 4 / +4). Heal per sec: Int x 1.0..1.6 + 15..55
+        real InoriR_HealIntStep = 0.1 // additional number x Int heal for each next level, per sec
+        real InoriR_HealStaticBase = 10 // static heal per sec, level 1
+        real InoriR_HealStaticStep = 5 // additional static heal per sec for each next level
         string InoriR_Order = "tranquility" // A062 base order (channel check, unique among Inori abilities)
-        real InoriR_CastRangeBase = 2000 // A062 cast range 2000/2200/2400/2600/2800 (03.12b: +300)
-        real InoriR_CastRangeStep = 200
+        real InoriR_CastRangeBase = 1750 // 09.12: ranged -12% -> A062 cast range 1750/1925/2100/2275/2450 (was 2000/+200; 03.12b: +300)
+        real InoriR_CastRangeStep = 175
         real InoriR_HealAoe = 1000
         real InoriR_HealAoeAdd = 250
         real InoriR_BlueVoidStartTime = 5.01 // should be divided by 0.03
@@ -311,7 +314,7 @@ library InoriSpells uses GearSystems
         real InoriR2_DamageAoe = 400
         real InoriR2_DamageAoeAdd = 100
         real InoriR2_Stun = 1
-        real InoriR2_MaxRange = 2000
+        real InoriR2_MaxRange = 1750 // 09.12: ranged -12% (was 2000)
         real InoriER_DamageIntBase = 4 // base number x Int damage for 1 level
         real InoriER_DamageIntStep = 1 // additional number x Int damage for each next level
         real InoriER_DamageAoe = 750 // 03.12b: 600 -> 750 (A06B aare too)
@@ -361,6 +364,7 @@ library InoriSpells uses GearSystems
         boolean InoriT_WaveVisual = false // OFF-0312d INORI-RING: летящее кольцо кристаллов выключено (убого выглядело); рут волной остаётся
         constant real InoriT_CastTime = 3.0
         real InoriT2_Duration = 25
+        real InoriT2_ExitWindow = 5 // 08.12: the exit button (T3) is locked until the last 5 sec of T2
         
 //--------------------------------------Inori--------------------------------------------------------------
     endglobals
@@ -518,7 +522,13 @@ library InoriSpells uses GearSystems
                                            
                                         call GroupAddUnit( g2 , u )
                                     endif
-                                    call MoveUnit(u, move * 4.5, a)
+                                    // 09.12c: цель не дальше InoriEQ_PushMax % дальности от точки запуска
+                                    // (x1 - r5 * Cos(a) = точка запуска); раньше ограничивался путь толчка,
+                                    // и цель у Инори улетала до ~95% дальности на макс. уровне.
+                                    set r6 = (InoriEQ_PushMaxBase + InoriEQ_PushMaxStep * (GetUnitAbilityLevel(c, InoriQ_ID) - 1)) / 100.0 * InoriEQ_Range - ((GetUnitX(u) - x1 + r5 * Cos(a)) * Cos(a) + (GetUnitY(u) - y1 + r5 * Sin(a)) * Sin(a))
+                                    if r6 > 0.0 then
+                                        call MoveUnit(u, RMinBJ(move * 4.5, r6), a)
+                                    endif
                                 endif
                                 call GroupRemoveUnit( g , u )
                             endloop
@@ -928,13 +938,21 @@ library InoriSpells uses GearSystems
                     elseif check == 1 or check == 2 then
                         call DebugUnit2(c)
                         if r == 0.3 then
-                            call SetUnitAnimationByIndex( c , 1)
+                            if check == 1 then
+                                call SetUnitAnimationByIndex( c , 1)
+                            endif
                             if check == 2 then
                                 set move = 80
                                 call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_BY_Wood_Eff_Ord_YeYe_Wid_KuoSan_3.mdl", x, y, GetRandomReal(0, 359), 1.15, 2.35, 1, 255, 255, 255, 90))
                             endif
                         endif
-                        if r > 0.42 or (check == 1 and r > 0.30) then // 04.12: Support Form dash starts 0.12 sec earlier
+                        if check == 2 and r > InoriEW_Windup and check3 == 0 then
+                            // 09.12c: offensive W dash animation 12 at half speed
+                            set check3 = 1
+                            call SetUnitAnimationByIndex( c , 12)
+                            call SetUnitTimeScale(c, 0.5)
+                        endif
+                        if (check == 2 and r > InoriEW_Windup) or (check == 1 and r > 0.30) then // 04.12: Support Form dash starts 0.12 sec earlier; 09.12: EW InoriEW_Windup
                             if SR2(c, td) > 120 then
                                 call MoveUnit(c, move, a)
                                 if check == 2 then
@@ -994,6 +1012,11 @@ library InoriSpells uses GearSystems
                     endif
                 else
                     if check > 0 then
+                        // 09.12: Charge на W по врагу (обе формы): не догнала — возврат КД/маны
+                        if r < 999999 then
+                            call GearChaseWhiff(c, src)
+                        endif
+                        call GearChaseEnd(c)
                         call StopSpellUnit2(c)
                     else
                         call StopSound(gg_snd_Hero_Inori_W_2, false, false)
@@ -1044,14 +1067,16 @@ library InoriSpells uses GearSystems
             set a = GAngle( c , td ) // Angle Between points
             set dmg = GetHeroInt( c , true) * ( InoriW_DamageIntBase + ( InoriW_DamageIntStep * ( GetUnitAbilityLevel( c , InoriW_ID) - 1 ) ) )
             set dmg = dmg + InoriW_DamageStaticBase + ( InoriW_DamageStaticStep * ( GetUnitAbilityLevel( c , InoriW_ID) - 1 ) )
-            set rmax = 2
+            set rmax = 1.47 // 08.12b: ~2750 (0.30 + 39x70); before 1.80 // 08.12: погоня ~3500 (по врагу: после 0.30 50 тиков x 70), было 2 (~4000)
             if LoadInteger(hs, GetHandleId(c), SH_INORI_E_ACTIVE) == 1 then
                 set check = 2
+                set rmax = 1.44 + (InoriEW_Windup - 0.42) // 09.12: +подготовка; 08.12b: ~2750 (0.42 + 34x80); before 1.74 // 08.12: с E — после 0.42 44 тика x 80 (~3500), было 2 (~4240)
                 set dmg = GetHeroInt( c , true) * ( InoriEW_DamageIntBase + ( InoriEW_DamageIntStep * ( GetUnitAbilityLevel( c , InoriW_ID) - 1 ) ) )
                 set dmg = dmg + InoriEW_DamageStaticBase + ( InoriEW_DamageStaticStep * ( GetUnitAbilityLevel( c , InoriW_ID) - 1 ) )
                 call MakeSound("war3mapimported\\Hero_Inori_W2 2")
-                call SetUnitAnimationByIndex( c , 10)
-                call SetUnitTimeScale(c, 0.25)
+                // 09.12c: wind-up animation 7 (dash: 12 at 0.5 speed, see Loop_InoriW)
+                call SetUnitAnimationByIndex( c , 7)
+                call SetUnitTimeScale(c, 1.0)
             elseif IsUnitEnemy(td, GetOwningPlayer(c)) then
                 set check = 1
                 call StartSpellUnit2(c)
@@ -1077,6 +1102,14 @@ library InoriSpells uses GearSystems
             endif
             call SetUnitFacing(c, a * bj_RADTODEG)
             set move = 70
+            // 09.12: Charge (погоня) на W по врагу в обеих формах
+            if check == 1 then
+                set rmax = GearChaseTime(c, td, rmax, 0.30, 70)
+                call GearChaseBegin(c)
+            elseif check == 2 then
+                set rmax = GearChaseTime(c, td, rmax, InoriEW_Windup, 80)
+                call GearChaseBegin(c)
+            endif
             if MUI_InoriW == 0 then
                 call InoriTick_On(2)
             endif
@@ -2175,6 +2208,7 @@ library InoriSpells uses GearSystems
         effect e
         effect e2
         real rmax
+        boolean exitLocked // 08.12: T3 disabled (BlzUnitDisableAbility) until InoriT2_ExitWindow
         static method Loop_InoriT2 takes nothing returns nothing
             local integer this
             local integer i = 0
@@ -2250,6 +2284,10 @@ library InoriSpells uses GearSystems
                             call UnitAddAbility(c, InoriE2_ID)
                             call UnitAddAbility(c, InoriR2_ID)
                             call UnitAddAbility(c, InoriT3_ID)
+                            if not exitLocked then
+                                set exitLocked = true
+                                call BlzUnitDisableAbility(c, InoriT3_ID, true, false)
+                            endif
                             call SetUnitAbilityLevel(c, InoriQ3_ID, GetUnitAbilityLevel(c, InoriQ_ID))
                             call SetUnitAbilityLevel(c, InoriW3_ID, GetUnitAbilityLevel(c, InoriW_ID))
                             call SetUnitAbilityLevel(c, InoriE2_ID, GetUnitAbilityLevel(c, InoriE_ID))
@@ -2302,6 +2340,10 @@ library InoriSpells uses GearSystems
                             set r = 99999
                         endif
                         set r = RoundReal(r, 3)
+                        if exitLocked and rmax - r <= InoriT2_ExitWindow then
+                            set exitLocked = false
+                            call BlzUnitDisableAbility(c, InoriT3_ID, false, false)
+                        endif
                         if rmax - r >= 0 then
                             call WUI_HeroProgress(c, InoriT2_ID, "Mana Ascension", rmax - r, rmax, true)
                         endif
@@ -2317,6 +2359,10 @@ library InoriSpells uses GearSystems
                                 call InoriE_SetBaseHidden(c, false)
                     call BlzEndUnitAbilityCooldown(c, InoriE_ID)
                     call SaveInteger(hs, GetHandleId(c), SH_CANCEL_T, 0)
+                    if exitLocked then
+                        set exitLocked = false
+                        call BlzUnitDisableAbility(c, InoriT3_ID, false, false)
+                    endif
                     call BlzSetAbilityIcon(Inori_ID, "ReplaceableTextures\\CommandButtons\\BTNHero_Inori_Icon.blp")
                     call SetPlayerAbilityAvailable(Player(k2), InoriE_ID, true)
                     call SetPlayerAbilityAvailable(Player(k2), InoriQ3_ID, false)
@@ -2378,6 +2424,7 @@ library InoriSpells uses GearSystems
             set r2 = 10
             set check2 = 0
             set rmax = InoriT2_Duration
+            set exitLocked = false
             // T3 (A06E) is also Eternity in T form and sets the cancel flag there; clear any stale flag
             call SaveInteger(hs, GetHandleId(c), SH_CANCEL_T, 0)
             set dmg = InoriT2_DamageIntBase * GetHeroInt(c, true)

@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3h",
-  "source_sha256": "64db3df9ceb4292b3112580b7744674f5fab41ee632d8c2b19b1f55f41d2f940",
+  "source_sha256": "69fb4352508eec54b57801c6a1b4530d3c2d70d666acf382e0b080af5bd9c190",
   "kind": "buffs",
   "record_mode": "simple",
   "format_version": 3,
@@ -5556,7 +5556,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "orc"
+            "value": "orc",
+            "_original_value": "orc",
+            "_encoding": "utf-8",
+            "_raw_base64": "b3Jj"
           },
           "sanity_check": {
             "text": "B09D",
@@ -5565,6 +5568,21 @@
         }
       ],
       "display_name": "Gacha - Nahida - E - Akasha Link"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B0A0",
+        "hex": "42304130"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [],
+      "display_name": ""
     }
   ]
 }

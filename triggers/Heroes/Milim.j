@@ -929,7 +929,7 @@ endstruct
             set g2 = CreateGroup()
             set u = null
             set aoe = MilimE_DamageAoe
-            set dmg = GetHeroAgi( c , true) * ( MilimE_DamageAgiBase + ( MilimE_DamageAgiStep * ( GetUnitAbilityLevel( c , MilimE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( MilimE_DamageAgiBase + ( MilimE_DamageAgiStep * ( GetUnitAbilityLevel( c , MilimE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             if LoadInteger(hs,GetHandleId(c),SH_MODE_T) == 1 then
                 set dmg = dmg + MilimT_DmgAdd * GetHeroAgi( c , true)
             endif

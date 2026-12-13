@@ -125,7 +125,7 @@ library KyorakuSpells uses GearSystems
         integer KyorakuE2_ID = 'A058'
         real KyorakuE_DamageAgiBase = 2 // base number x Agi damage for 1 level
         real KyorakuE_DamageAgiStep = 1 // additional number x Agi damage for each next level
-        real KyorakuE_Damage2StaticBase = 00 // base static damage for 1 level
+        real KyorakuE_Damage2StaticBase = 100 // 08.12b: was 0 (split over ticks); base static damage for 1 level
         real KyorakuE_Damage2StaticStep = 0 // additional static damage for each next level
         real KyorakuE_DamageAoe = 625
         real KyorakuE_DurationBase =1.5

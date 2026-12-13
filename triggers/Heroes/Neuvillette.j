@@ -525,7 +525,7 @@ library NeuvilletteSpells initializer InitNeuvilletteSpells uses GearSystems
 
             set slowPercent = NeuvilletteE_SlowBase + NeuvilletteE_SlowAdd * (level - 1)
             set fullAoe = NeuvilletteE_DamageAoeBase + NeuvilletteE_DamageAoeStep * (level - 1)
-            set dmg = GetHeroInt(c, true) * (NeuvilletteE_DamageIntBase + NeuvilletteE_DamageIntStep * (level - 1))
+            set dmg = GetHeroInt(c, true) * (NeuvilletteE_DamageIntBase + NeuvilletteE_DamageIntStep * (level - 1)) + HeroE_StaticDamage // 08.12b: E static +100 (split over ticks below)
             set dmg = dmg / (NeuvilletteE_Duration * 2.0)
             set rmax = NeuvilletteE_Duration + 0.60
 

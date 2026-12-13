@@ -1,0 +1,16 @@
+{
+  "hero": "H02P",
+  "Q": "A1C7",
+  "W": "A1C8",
+  "W2": "A1C9",
+  "E": "A1CA",
+  "R": "A1CB",
+  "R2": "A1CC",
+  "T": "A1CD",
+  "F": "A1CE",
+  "G": "A1CF",
+  "RegenSpell": "A1CG",
+  "GuardSpell": "A1CH",
+  "Regen": "B09E",
+  "Guard": "B09F"
+}

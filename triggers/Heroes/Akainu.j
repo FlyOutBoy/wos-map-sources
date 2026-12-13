@@ -18,7 +18,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         real AkainuQ_PushRange = 100.00
         real AkainuQ_PushDuration = 0.21
         real AkainuQ_Move = 75.00
-        real AkainuQ_MaxDuration = 2.10
+        real AkainuQ_MaxDuration = 1.56 // 08.12b: ~2750 (37x75 after 0.45); before 1.86 ~3500 // 08.12: погоня ~3500 (после CastTime 0.45: 47 тиков x 75), было 2.10 (~4200)
         real AkainuQ_CastTime = 0.45
         boolean AkainuQ_IsInvul = false
         real AkainuQ_DecorDamage = 25.00
@@ -212,6 +212,10 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
                 if remove then
                     if c != null and GetUnitTypeId(c) != 0 then
+                        if r < 99999.00 then
+                            call GearChaseWhiff(c, AkainuQ_ID)
+                        endif
+                        call GearChaseEnd(c)
                         call StopSpellUnit2(c)
                         call SetUnitTimeScale(c, 1.00)
                     endif
@@ -270,6 +274,8 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
             set dmg = GetHeroAgi(c, true) * (AkainuQ_DamageAgiBase + AkainuQ_DamageAgiStep * (lvl - 1))
             set dmg = dmg + AkainuQ_Damage2StaticBase + AkainuQ_Damage2StaticStep * (lvl - 1)
             set rmax = AkainuQ_MaxDuration
+            set rmax = GearChaseTime(c, td, rmax, AkainuQ_CastTime, move)
+            call GearChaseBegin(c)
 
             call SetUnitAnimationByIndex(c, 9)
             call SetUnitTimeScale(c, 0.40)
@@ -730,7 +736,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                 set lvl = 1
             endif
 
-            set dmg = GetHeroAgi(c, true) * (AkainuE_DamageAgiBase + AkainuE_DamageAgiStep * (lvl - 1))
+            set dmg = GetHeroAgi(c, true) * (AkainuE_DamageAgiBase + AkainuE_DamageAgiStep * (lvl - 1)) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = AkainuE_MaxDuration
 
             call SetUnitAnimationByIndex(c, 2)

@@ -235,6 +235,17 @@ private function GT_SetEdit takes integer amount returns nothing
     endif
 endfunction
 
+// 08.12 local: closing the window forgets the picked allies, so the next
+// open starts with nobody selected and the recipient must be chosen again.
+private function GT_ClearPicked takes nothing returns nothing
+    local integer i = 0
+    loop
+        exitwhen i >= 10
+        set GT_Picked[i] = false
+        set i = i + 1
+    endloop
+endfunction
+
 // Local presentation only: reads the synced limits, never changes them.
 private function GT_Render takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
@@ -251,15 +262,17 @@ private function GT_Render takes nothing returns nothing
         set GT_ButtonState = GT_State(show)
         call BlzFrameSetVisible(GT_Button, show)
     endif
-    if not show then
+    // 09.12b: Vote kick / FF opened over Send Gold closes it.
+    if not show or (GT_View and not WUI_TopPeerIs(2)) then
         if GT_View then
             call BlzFrameSetFocus(GT_Edit, false)
+            call GT_ClearPicked()
         endif
         set GT_View = false
     endif
     if GT_PanelState != GT_State(GT_View) then
         set GT_PanelState = GT_State(GT_View)
-        call BlzFrameSetVisible(GT_Panel, GT_View)
+        call WUI_AnimSetVisible(GT_Panel, GT_View)
         // 03.12: opening puts the cursor straight into the amount strip.
         call BlzFrameSetFocus(GT_Edit, GT_View)
     endif
@@ -379,8 +392,11 @@ private function GT_Click takes nothing returns nothing
             set GT_View = not GT_View
             set GT_Amount = 0
             call GT_SetEdit(0)
+            call GT_ClearPicked()
             if not GT_View then
                 call GT_FocusEdit(false)
+            else
+                call WUI_TopPeerClaim(2)
             endif
         elseif f == GT_Edit then
             if BlzGetTriggerFrameEvent() == FRAMEEVENT_EDITBOX_ENTER then
@@ -390,6 +406,7 @@ private function GT_Click takes nothing returns nothing
             endif
         elseif f == GT_Close then
             set GT_View = false
+            call GT_ClearPicked()
             call GT_FocusEdit(false)
         elseif f == GT_Add50 then
             call GT_Add(50)
@@ -431,9 +448,10 @@ endfunction
 private function GT_Escape takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() and GT_View then
         set GT_View = false
+        call GT_ClearPicked()
         set GT_PanelState = 1
         call BlzFrameSetFocus(GT_Edit, false)
-        call BlzFrameSetVisible(GT_Panel, false)
+        call WUI_AnimSetVisible(GT_Panel, false)
     endif
 endfunction
 
@@ -467,6 +485,10 @@ private function GT_Build takes nothing returns nothing
     call BlzFrameSetVisible(GT_Button, false)
     // Window (same chassis as Vote kick).
     set GT_Panel = WUI_Window("WOSGoldSend", root, 0, 0)
+    // 09.12b: drops in like the shop; one top window at a time with Vote kick / FF.
+    call WUI_AnimRegister(GT_Panel, 400)
+    call WUI_AnimSetDrop(GT_Panel, null, 0, 0.400, 0.358, 0.0, 0.32, true)
+    call WUI_TopPeerRegister(2, GT_Panel)
     call WUI_Place(GT_Panel, 0.400, 0.358, 0.294, 0.230)
     set part = WUI_GoldFrame("WOSGoldSendEdge", GT_Panel, 0.004, 0.009)
     set GT_Title = BlzCreateFrameByType("TEXT", "WOSGoldTitle", GT_Panel, "", 0)

@@ -1,0 +1,220 @@
+wos_Chen.mdx 2796 -> 1387 KB; keys 134504 -> 52942; dropped sequences ['QQ:1179298123/978549919']
+    0:Stand 1:Walk 2:Attack 3:Spell 1 4:Spell 2-1 5:Spell 2-2 6:Spell 3-1 7:Spell 3-2 8:Spell 4 9:Spell 5 10:Spell 6-1 11:Spell 6-2 12:Death 13:Spell 7-1 14:Spell 7-2 15:Spell 8
+wos_Chen_T_Dragon.mdx <- fx/T_Dragon/DragonTobirama.mdx 97 KB (azure)
+    tex godboy_SPE-2.blp -> wos_Chen_T_Dragon_godboy_SPE_2.blp 256x256 34 KB
+    tex godboy_SPE03.blp -> wos_Chen_T_Dragon_godboy_SPE03.blp 256x256 45 KB
+    tex godboy_SPE04.blp -> wos_Chen_T_Dragon_godboy_SPE04.blp 256x256 47 KB
+    -> 87 KB; triangles 3430 -> 2998; bone keys 165 -> 161
+wos_Chen_T_Impact.mdx <- fx/T_Impact/a017.mdx 494 KB (azure)
+    tex [tx]_8_15_3_1.blp -> wos_Chen_T_Impact_tx_8_15_3_1.blp 128x256 24 KB
+    tex [tx]_8_15_3_2.blp -> wos_Chen_T_Impact_tx_8_15_3_2.blp 256x256 144 KB
+    tex YC_Circle4.blp -> wos_Chen_T_Impact_YC_Circle4.blp 256x256 43 KB
+    tex [tx]_8_15_3_13.blp -> wos_Chen_T_Impact_tx_8_15_3_13.blp 256x256 19 KB
+    tex YC_ZapLightningYellow1X44.blp -> wos_Chen_T_Impact_YC_ZapLightningYellow1X44.blp 256x256 55 KB
+    tex YC_ZapLightningYellow4X42.blp -> wos_Chen_T_Impact_YC_ZapLightningYellow4X42.blp 256x256 69 KB
+    tex YC_GlowYellow.blp -> wos_Chen_T_Impact_YC_GlowYellow.blp 128x128 6 KB
+    tex YC_ZapSmoke.blp -> wos_Chen_T_Impact_YC_ZapSmoke.blp 256x128 17 KB
+    tex YC_LightingYellowGround2.blp -> wos_Chen_T_Impact_YC_LightingYellowGround2.blp 256x256 34 KB
+    tex YC_LightingYellowGround1.blp -> wos_Chen_T_Impact_YC_LightingYellowGround1.blp 256x256 41 KB
+    -> 214 KB; triangles 14962 -> 4272
+wos_Chen_T_Rise.mdx <- fx/T_Rise/5_tx_shenglong.mdx 132 KB (azure)
+    tex AZ_HeroCoCoGuanyu92.blp -> wos_Chen_T_Rise_AZ_HeroCoCoGuanyu92.blp 256x128 38 KB
+    tex Flare.blp -> wos_Chen_T_Rise_Flare.blp 32x32 3 KB
+    tex Shockwave10.blp -> wos_Chen_T_Rise_Shockwave10.blp 128x128 10 KB
+    tex Shockwave11.blp -> wos_Chen_T_Rise_Shockwave11.blp 128x128 11 KB
+    tex star4_32.blp -> wos_Chen_T_Rise_star4_32.blp 32x32 3 KB
+    tex GenericGlow2_64.blp -> wos_Chen_T_Rise_GenericGlow2_64.blp 64x64 5 KB
+    tex GenericGlow64.blp -> wos_Chen_T_Rise_GenericGlow64.blp 64x64 3 KB
+    tex GenericGlowX.blp -> wos_Chen_T_Rise_GenericGlowX.blp 32x32 3 KB
+    tex AZ_HeroCoCoGuanyu1.blp -> wos_Chen_T_Rise_AZ_HeroCoCoGuanyu1.blp 256x256 19 KB
+    tex Smoke.blp -> wos_Chen_T_Rise_Smoke.blp 32x32 3 KB
+    tex AZ_HeroCoCoGuanyu5.blp -> wos_Chen_T_Rise_AZ_HeroCoCoGuanyu5.blp 64x64 6 KB
+    tex fM_fire4x433.blp -> wos_Chen_T_Rise_fM_fire4x433.blp 256x256 50 KB
+    tex fM_fire4x222222.blp -> wos_Chen_T_Rise_fM_fire4x222222.blp 256x128 29 KB
+    tex AZ_lightnings15.blp -> wos_Chen_T_Rise_AZ_lightnings15.blp 256x256 101 KB
+    tex AZ_ShockwaveBlue1.blp -> wos_Chen_T_Rise_AZ_ShockwaveBlue1.blp 256x256 26 KB
+    -> 98 KB; dropped sequences ['model by az(QQ£º3358167564)']; triangles 2754 -> 1654; particles x0.55 peak 453 -> 261
+wos_Chen_T_Missile.mdx <- fx/T_Missile/file00003281.mdx 163 KB (azure)
+    tex star2.blp -> wos_Chen_T_Missile_star2.blp 128x128 9 KB
+    tex flareshot01_bw.blp -> wos_Chen_T_Missile_flareshot01_bw.blp 128x256 12 KB
+    stock Textures\Ice.blp
+    stock Textures\Frost2.blp
+    tex snowflake.blp -> wos_Chen_T_Missile_snowflake.blp 128x128 14 KB
+    tex MG_flare2.blp -> wos_Chen_T_Missile_MG_flare2.blp 128x128 6 KB
+    tex MG_Flare.blp -> wos_Chen_T_Missile_MG_Flare.blp 256x256 11 KB
+    tex AZ_Ribbonred1.blp -> wos_Chen_T_Missile_AZ_Ribbonred1.blp 128x128 13 KB
+    -> 107 KB; triangles 4606 -> 2384
+wos_Chen_T_Final.mdx <- fx/T_Final/file00006763.mdx 704 KB (azure)
+    tex fm_sclccst.blp -> wos_Chen_T_Final_fm_sclccst.blp 256x128 48 KB
+    tex BTNtempW.blp -> wos_Chen_T_Final_BTNtempW.blp 64x64 2 KB
+    tex fm_sqqqqqxxx_2x2.blp -> wos_Chen_T_Final_fm_sqqqqqxxx_2x2.blp 256x256 41 KB
+    tex dimianwenld4x4.blp -> wos_Chen_T_Final_dimianwenld4x4.blp 256x256 55 KB
+    tex diyanhuowelid4x4.blp -> wos_Chen_T_Final_diyanhuowelid4x4.blp 256x256 56 KB
+    tex tex_eff_mgjn110_01_11.blp -> wos_Chen_T_Final_tex_eff_mgjn110_01_11.blp 64x64 6 KB
+    tex tex_eff_fn4x4.blp -> wos_Chen_T_Final_tex_eff_fn4x4.blp 256x256 74 KB
+    tex z_nd_skills2_t14.blp -> wos_Chen_T_Final_z_nd_skills2_t14.blp 256x256 29 KB
+    -> 476 KB; dropped sequences ['·èÄ§£º515404390']; triangles 14236 -> 7764; bone keys 7224 -> 3828; particles x0.40 peak 2168 -> 875
+wos_Chen_E_Glaive.mdx <- fx/E_Glaive/tx_qinglongjineng.mdx 283 KB (azure)
+    tex GH_qinglongjineng_01.blp -> wos_Chen_E_Glaive_GH_qinglongjineng_01.blp 256x256 51 KB
+    tex GH_qinglongjineng_02.blp -> wos_Chen_E_Glaive_GH_qinglongjineng_02.blp 256x128 45 KB
+    tex Flare.blp -> wos_Chen_E_Glaive_Flare.blp 32x32 3 KB
+    tex Shockwave10.blp -> wos_Chen_E_Glaive_Shockwave10.blp 128x128 10 KB
+    stock Textures\Shockwave11.blp
+    stock Textures\star4_32.blp
+    stock Textures\GenericGlow2_64.blp
+    tex GenericGlow64.blp -> wos_Chen_E_Glaive_GenericGlow64.blp 64x64 4 KB
+    stock Textures\Smoke.blp
+    tex GH_qinglongjineng_04.blp -> wos_Chen_E_Glaive_GH_qinglongjineng_04.blp 64x64 6 KB
+    tex GH_qinglongjineng_05.blp -> wos_Chen_E_Glaive_GH_qinglongjineng_05.blp 128x128 11 KB
+    tex GH_qinglongjineng_06.blp -> wos_Chen_E_Glaive_GH_qinglongjineng_06.blp 256x256 42 KB
+    -> 185 KB; triangles 6360 -> 3020; particles x0.42 peak 589 -> 252
+wos_Chen_E_Dash.mdx <- fx/E_Dash/file00003674.mdx 114 KB (azure)
+    tex AZ_Knife_light2j.blp -> wos_Chen_E_Dash_AZ_Knife_light2j.blp 128x64 7 KB
+    tex AZ_ribbon1x2.blp -> wos_Chen_E_Dash_AZ_ribbon1x2.blp 256x128 18 KB
+    tex AZ_texdragon2.blp -> wos_Chen_E_Dash_AZ_texdragon2.blp 256x128 44 KB
+    tex AZ_RibbonA1.blp -> wos_Chen_E_Dash_AZ_RibbonA1.blp 256x128 28 KB
+    stock Textures\GenericGlow2_64_blue.blp
+    stock Textures\Flare.blp
+    stock Textures\GenericGlow64.blp
+    stock Textures\GenericGlow2_64.blp
+    tex AZ_Knife_light6.blp -> wos_Chen_E_Dash_AZ_Knife_light6.blp 128x64 7 KB
+    -> 92 KB; triangles 2274 -> 1550
+wos_Chen_W_Dash.mdx <- fx/W_Dash/dragon-daoguang.mdx 110 KB (azure)
+    tex AZ_Knife_light2S.blp -> wos_Chen_W_Dash_AZ_Knife_light2S.blp 128x64 12 KB
+    stock Textures\GenericGlow2_32.blp
+    stock Textures\RibbonNE1.blp
+    tex star2x2.blp -> wos_Chen_W_Dash_star2x2.blp 64x64 6 KB
+    tex AZ_Smoke1E.blp -> wos_Chen_W_Dash_AZ_Smoke1E.blp 256x256 34 KB
+    tex Flare.blp -> wos_Chen_W_Dash_Flare.blp 32x32 2 KB
+    tex AZ_Smoke4.blp -> wos_Chen_W_Dash_AZ_Smoke4.blp 256x256 25 KB
+    tex AZ_Knife_light2T.blp -> wos_Chen_W_Dash_AZ_Knife_light2T.blp 256x128 10 KB
+    tex AZ_Knife_light3T.blp -> wos_Chen_W_Dash_AZ_Knife_light3T.blp 256x128 10 KB
+    tex AZ_Knife_light2j.blp -> wos_Chen_W_Dash_AZ_Knife_light2j.blp 128x64 7 KB
+    tex az_texdragon2.blp -> wos_Chen_W_Dash_az_texdragon2.blp 256x128 45 KB
+    -> 96 KB; triangles 1958 -> 1542; bone keys 28 -> 27
+wos_Chen_F_Guard.mdx <- fx/F_Guard/guanghuansj01.mdx 687 KB (azure)
+    tex ABC_bailong_zly_d_01.blp -> wos_Chen_F_Guard_ABC_bailong_zly_d_01.blp 256x256 49 KB
+    tex CBA_bailong_zly_d_02.blp -> wos_Chen_F_Guard_CBA_bailong_zly_d_02.blp 256x256 37 KB
+    tex A1A_clyb_tpose.blp -> wos_Chen_F_Guard_A1A_clyb_tpose.blp 256x256 18 KB
+    tex B2B_fire4x4.blp -> wos_Chen_F_Guard_B2B_fire4x4.blp 256x256 32 KB
+    tex C3C_fire4x422.blp -> wos_Chen_F_Guard_C3C_fire4x422.blp 256x256 42 KB
+    tex D4D_fire4x433.blp -> wos_Chen_F_Guard_D4D_fire4x433.blp 256x256 39 KB
+    tex E5E_fire4x22222.blp -> wos_Chen_F_Guard_E5E_fire4x22222.blp 256x128 22 KB
+    tex eff_lightning_008.blp -> wos_Chen_F_Guard_eff_lightning_008.blp 256x256 53 KB
+    tex lightning021.blp -> wos_Chen_F_Guard_lightning021.blp 256x256 38 KB
+    tex tx_shandian_13007.blp -> wos_Chen_F_Guard_tx_shandian_13007.blp 256x256 43 KB
+    tex QQ-136183818-tx_tuxing_1043.blp -> wos_Chen_F_Guard_QQ_136183818_tx_tuxing_1043.blp 256x256 76 KB
+    tex QQ-136183818-tx_tuxing_01981.blp -> wos_Chen_F_Guard_QQ_136183818_tx_tuxing_01981.blp 256x256 38 KB
+    tex QQ-136183818-tx_tuxing_9330.blp -> wos_Chen_F_Guard_QQ_136183818_tx_tuxing_9330.blp 256x128 31 KB
+    tex QQ-136183818-tx_tuxing_16095.blp -> wos_Chen_F_Guard_QQ_136183818_tx_tuxing_16095.blp 256x256 30 KB
+    tex QQ-136183818-tx_tuxing_16096.blp -> wos_Chen_F_Guard_QQ_136183818_tx_tuxing_16096.blp 256x256 46 KB
+    tex QQ-136183818-tx_xuanzhuan_2005.blp -> wos_Chen_F_Guard_QQ_136183818_tx_xuanzhuan_2005.blp 256x256 21 KB
+    tex QQ-136183818-tx_xuanzhuan_2007.blp -> wos_Chen_F_Guard_QQ_136183818_tx_xuanzhuan_2007.blp 256x256 16 KB
+    tex QQ-136183818-tx_xuanzhuan_20095.blp -> wos_Chen_F_Guard_QQ_136183818_tx_xuanzhuan_20095.blp 128x128 13 KB
+    tex QQ-136183818-tx_xulie_12003.blp -> wos_Chen_F_Guard_QQ_136183818_tx_xulie_12003.blp 128x128 21 KB
+    tex QQ-136183818-tx_yanwu_00941.blp -> wos_Chen_F_Guard_QQ_136183818_tx_yanwu_00941.blp 256x256 28 KB
+    tex QQ-136183818-tx_yanwu_15007.blp -> wos_Chen_F_Guard_QQ_136183818_tx_yanwu_15007.blp 256x64 12 KB
+    tex QQ-136183818-tx_yanwu_20031.blp -> wos_Chen_F_Guard_QQ_136183818_tx_yanwu_20031.blp 128x128 22 KB
+    tex QQ-136183818-tx_zheshe_0017.blp -> wos_Chen_F_Guard_QQ_136183818_tx_zheshe_0017.blp 128x128 9 KB
+    -> 415 KB; triangles 10292 -> 3142; bone keys 20448 -> 14929
+wos_Chen_G_Phys.mdx <- fx/G_Slash/file00004321.mdx 4 KB (white)
+    tex 1_0.blp -> wos_Chen_G_white_1_0.blp 256x256 25 KB
+    tex 1_1.blp -> wos_Chen_G_white_1_1.blp 256x256 35 KB
+    tex 1_2.blp -> wos_Chen_G_white_1_2.blp 256x256 42 KB
+    tex 1_3.blp -> wos_Chen_G_white_1_3.blp 256x256 40 KB
+    tex 1_4.blp -> wos_Chen_G_white_1_4.blp 256x256 34 KB
+    tex 1_5.blp -> wos_Chen_G_white_1_5.blp 256x256 33 KB
+    tex 1_6.blp -> wos_Chen_G_white_1_6.blp 256x256 36 KB
+    tex 1_7.blp -> wos_Chen_G_white_1_7.blp 256x256 28 KB
+    tex 1_8.blp -> wos_Chen_G_white_1_8.blp 256x256 18 KB
+    tex 1_9.blp -> wos_Chen_G_white_1_9.blp 256x256 9 KB
+    -> 4 KB; 
+wos_Chen_G_Mag.mdx <- fx/G_Slash/file00004321.mdx 4 KB (azure)
+    tex 1_0.blp -> wos_Chen_G_azure_1_0.blp 256x256 25 KB
+    tex 1_1.blp -> wos_Chen_G_azure_1_1.blp 256x256 37 KB
+    tex 1_2.blp -> wos_Chen_G_azure_1_2.blp 256x256 43 KB
+    tex 1_3.blp -> wos_Chen_G_azure_1_3.blp 256x256 40 KB
+    tex 1_4.blp -> wos_Chen_G_azure_1_4.blp 256x256 34 KB
+    tex 1_5.blp -> wos_Chen_G_azure_1_5.blp 256x256 33 KB
+    tex 1_6.blp -> wos_Chen_G_azure_1_6.blp 256x256 36 KB
+    tex 1_7.blp -> wos_Chen_G_azure_1_7.blp 256x256 28 KB
+    tex 1_8.blp -> wos_Chen_G_azure_1_8.blp 256x256 19 KB
+    tex 1_9.blp -> wos_Chen_G_azure_1_9.blp 256x256 9 KB
+    -> 4 KB; 
+wos_Chen_G_Pure.mdx <- fx/G_Slash/file00004321.mdx 4 KB (crimson)
+    tex 1_0.blp -> wos_Chen_G_crimson_1_0.blp 256x256 25 KB
+    tex 1_1.blp -> wos_Chen_G_crimson_1_1.blp 256x256 37 KB
+    tex 1_2.blp -> wos_Chen_G_crimson_1_2.blp 256x256 43 KB
+    tex 1_3.blp -> wos_Chen_G_crimson_1_3.blp 256x256 40 KB
+    tex 1_4.blp -> wos_Chen_G_crimson_1_4.blp 256x256 33 KB
+    tex 1_5.blp -> wos_Chen_G_crimson_1_5.blp 256x256 33 KB
+    tex 1_6.blp -> wos_Chen_G_crimson_1_6.blp 256x256 35 KB
+    tex 1_7.blp -> wos_Chen_G_crimson_1_7.blp 256x256 28 KB
+    tex 1_8.blp -> wos_Chen_G_crimson_1_8.blp 256x256 18 KB
+    tex 1_9.blp -> wos_Chen_G_crimson_1_9.blp 256x256 9 KB
+    -> 4 KB; 
+wos_Chen_SlashCross.mdx <- altair/wos_ZK_ZS_LXY_XZ.mdx 10 KB (colours kept)
+    stock Textures\white.blp
+    tex wos_ZK_light_75.blp -> wos_Chen_SlashCross_ZK_light_75.blp 128x128 10 KB
+    tex wos_ZK_light_12_gai.blp -> wos_Chen_SlashCross_ZK_light_12_gai.blp 256x256 16 KB
+    tex wos_ZK_thunder_49.blp -> wos_Chen_SlashCross_ZK_thunder_49.blp 128x256 41 KB
+    tex wos_ZK_light_53.blp -> wos_Chen_SlashCross_ZK_light_53.blp 256x256 89 KB
+    tex wos_ZK_light_191.BLP -> wos_Chen_SlashCross_ZK_light_191.blp 256x256 60 KB
+    tex wos_ZK_thunder_22_gai.blp -> wos_Chen_SlashCross_ZK_thunder_22_gai.blp 256x256 37 KB
+    -> 10 KB; 
+wos_Chen_SlashDiag.mdx <- altair/wos_ZK_ZS_LXY_XZ8.mdx 12 KB (colours kept)
+    stock Textures\white.blp
+    tex wos_ZK_light_184_gai1.blp -> wos_Chen_SlashDiag_ZK_light_184_gai1.blp 256x64 14 KB
+    tex wos_ZK_light_184_gai2.blp -> wos_Chen_SlashDiag_ZK_light_184_gai2.blp 256x64 12 KB
+    tex wos_ZK_flame_35_gai2.blp -> wos_Chen_SlashDiag_ZK_flame_35_gai2.blp 256x256 142 KB
+    tex wos_ZK_light_103.blp -> wos_Chen_SlashDiag_ZK_light_103.blp 256x256 15 KB
+    tex wos_ZK_light_121.blp -> wos_Chen_SlashDiag_ZK_light_121.blp 256x256 83 KB
+    tex wos_ZK_light_116.blp -> wos_Chen_SlashDiag_ZK_light_116.blp 256x256 31 KB
+    tex wos_ZK_light_186.BLP -> wos_Chen_SlashDiag_ZK_light_186.blp 256x256 87 KB
+    tex wos_ZK_light_187.BLP -> wos_Chen_SlashDiag_ZK_light_187.blp 256x256 99 KB
+    -> 12 KB; 
+wos_Chen_SlashArc.mdx <- altair/wos_ZK_BL_DG_R.mdx 44 KB (colours kept)
+    tex wos_white.blp -> wos_Chen_SlashArc_white.blp 8x8 1 KB
+    tex wos_ZK-Knife light84.blp -> wos_Chen_SlashArc_ZK_Knife_light84.blp 256x256 19 KB
+    tex wos_ZK-Knife light20_gai1.blp -> wos_Chen_SlashArc_ZK_Knife_light20_gai1.blp 256x256 62 KB
+    tex wos_ZK-Knife light16_gai1.blp -> wos_Chen_SlashArc_ZK_Knife_light16_gai1.blp 256x256 18 KB
+    tex wos_ZK-Knife light37_gai2.blp -> wos_Chen_SlashArc_ZK_Knife_light37_gai2.blp 256x128 38 KB
+    tex wos_ZK-Knife light50_gai1_1.blp -> wos_Chen_SlashArc_ZK_Knife_light50_gai1_1.blp 128x256 49 KB
+    tex wos_ZK_water_37.blp -> wos_Chen_SlashArc_ZK_water_37.blp 256x128 60 KB
+    -> 44 KB; bone keys 34 -> 31
+wos_Chen_SlashLine.mdx <- altair/wos_YC_CartethyiaSlash2.mdx 10 KB (colours kept)
+    tex wos_YC_Slash2.blp -> wos_Chen_SlashLine_YC_Slash2.blp 256x64 10 KB
+    tex wos_YC_Shock2.blp -> wos_Chen_SlashLine_YC_Shock2.blp 128x64 6 KB
+    tex wos_YC_Shock4.blp -> wos_Chen_SlashLine_YC_Shock4.blp 256x256 28 KB
+    tex wos_YC_CartethyiaSlash21.blp -> wos_Chen_SlashLine_YC_CartethyiaSlash21.blp 256x128 17 KB
+    tex wos_YC_CartethyiaSlash23.blp -> wos_Chen_SlashLine_YC_CartethyiaSlash23.blp 256x128 19 KB
+    tex wos_YC_ZapSparkBlue.blp -> wos_Chen_SlashLine_YC_ZapSparkBlue.blp 64x64 4 KB
+    -> 9 KB; dropped sequences ['QQ£º565452160']
+wos_Chen_SlashCrescent.mdx <- altair/wos_YC_HiyukiSlash.mdx 37 KB (colours kept)
+    tex wos_YC_YeShunguangSlash2.blp -> wos_Chen_SlashCrescent_YC_YeShunguangSlash2.blp 256x64 11 KB
+    tex wos_YC_HiyukiSlash.blp -> wos_Chen_SlashCrescent_YC_HiyukiSlash.blp 256x64 18 KB
+    tex wos_YC_YeShunguangSlash.blp -> wos_Chen_SlashCrescent_YC_YeShunguangSlash.blp 256x64 22 KB
+    tex wos_YC_RibbonRed.blp -> wos_Chen_SlashCrescent_YC_RibbonRed.blp 128x32 4 KB
+    tex wos_YC_Sakura4x4Pink.blp -> wos_Chen_SlashCrescent_YC_Sakura4x4Pink.blp 128x128 21 KB
+    tex wos_YC_Glass2x3.blp -> wos_Chen_SlashCrescent_YC_Glass2x3.blp 256x256 37 KB
+    -> 37 KB; 
+wos_Chen_SlashLines.mdx <- altair/wos_YC_PentagramSlash.mdx 21 KB (colours kept)
+    tex wos_YC_Shock.blp -> wos_Chen_SlashLines_YC_Shock.blp 128x64 5 KB
+    tex wos_YC_Shock3.blp -> wos_Chen_SlashLines_YC_Shock3.blp 256x256 27 KB
+    tex wos_YC_Zap.blp -> wos_Chen_SlashLines_YC_Zap.blp 128x64 8 KB
+    tex wos_YC_ZapSparkBlue2.blp -> wos_Chen_SlashLines_YC_ZapSparkBlue2.blp 64x64 4 KB
+    -> 21 KB; particles x0.85 peak 295 -> 250
+wos_Chen_SlashBurst.mdx <- altair/wos_YC_YeShunguangSlash.mdx 81 KB (colours kept)
+    tex wos_YC_ZapSparkWhite.blp -> wos_Chen_SlashBurst_YC_ZapSparkWhite.blp 64x64 4 KB
+    tex wos_YC_CircleDisolve.blp -> wos_Chen_SlashBurst_YC_CircleDisolve.blp 256x256 28 KB
+    tex wos_YC_ShockwaveColorful.blp -> wos_Chen_SlashBurst_YC_ShockwaveColorful.blp 256x256 50 KB
+    tex wos_YC_Shockwave2Colorful.blp -> wos_Chen_SlashBurst_YC_Shockwave2Colorful.blp 256x256 38 KB
+    tex wos_YC_Smoke8x83.blp -> wos_Chen_SlashBurst_YC_Smoke8x83.blp 256x256 111 KB
+    tex wos_YC_Sword2.blp -> wos_Chen_SlashBurst_YC_Sword2.blp 256x64 17 KB
+    tex wos_YC_CrossFlash.blp -> wos_Chen_SlashBurst_YC_CrossFlash.blp 256x256 33 KB
+    -> 71 KB; triangles 2207 -> 1767; bone keys 15 -> 14; particles x0.61 peak 410 -> 250
+wos_Chen_Ranbu.mdx <- altair/wos_Effect Blue Ranbu.mdx 12 KB (colours kept)
+    tex wos_Effect Blue Ranbu1.blp -> wos_Chen_Ranbu_Effect_Blue_Ranbu1.blp 256x256 18 KB
+    tex wos_Effect Blue Ranbu2.blp -> wos_Chen_Ranbu_Effect_Blue_Ranbu2.blp 64x64 4 KB
+    -> 12 KB; 
+ChenTest: 230 files, 9.76 MB -> C:\Users\Gear\Desktop\WOS\VS WOS\assets\ChenTest

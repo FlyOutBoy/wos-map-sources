@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Directory,
     [Parameter(Mandatory = $true)][string]$Library,
     [string]$NamesFile,
+    [switch]$CompiledScriptOnly,
     [switch]$Lenient
 )
 $ErrorActionPreference = 'Stop'
@@ -17,6 +18,7 @@ if ($Mode -eq 'Update') {
 if ([IntPtr]::Size -ne 4) {
     $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-Mode', $Mode, '-Map', $Map, '-Directory', $Directory, '-Library', $Library)
     if ($NamesFile) { $arguments += @('-NamesFile', $NamesFile) }
+    if ($CompiledScriptOnly) { $arguments += '-CompiledScriptOnly' }
     if ($Lenient) { $arguments += '-Lenient' }
     & "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" @arguments
     if ($LASTEXITCODE -ne 0) { throw "MPQ $Mode failed ($LASTEXITCODE)" }
@@ -132,6 +134,11 @@ try {
     # require an explicit NamesFile supplied by a separate, authorized operation.
     if ($Mode -eq 'Extract') { $names += 'war3map.wts' }
     if ($NamesFile) { $names = Get-Content -LiteralPath $NamesFile -Raw -Encoding UTF8 | ConvertFrom-Json }
+    if ($CompiledScriptOnly) {
+        if ($Mode -ne 'Update' -or -not $NamesFile -or @($names).Count -ne 1 -or $names -ne 'war3map.j') {
+            throw 'CompiledScriptOnly requires an explicit war3map.j update'
+        }
+    }
     foreach ($name in $names) {
         # SFmpq hashes Windows archive paths; JSON lists may use forward slashes.
         $name = ([string]$name).Replace('/', '\')
@@ -140,8 +147,8 @@ try {
         $path = [IO.Path]::GetFullPath($path)
         if (-not $path.StartsWith($destinationRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "Unsafe archive entry: $name" }
         if ($Mode -eq 'Update') {
-            # The compiler replaces war3map.j after this step.
-            if ($name -ne 'war3map.j' -and (Test-Path -LiteralPath $path -PathType Leaf)) {
+            # Never push a cached script during a normal native update.
+            if (($name -ne 'war3map.j' -or $CompiledScriptOnly) -and (Test-Path -LiteralPath $path -PathType Leaf)) {
                 $payload = [IO.File]::ReadAllBytes($path)
                 if (-not [TestMpq]::MpqAddFileFromBuffer($handle, $payload, $payload.Length, (Get-MpqNameBytes $name), 1)) { throw "Cannot replace $name in $Map" }
             }

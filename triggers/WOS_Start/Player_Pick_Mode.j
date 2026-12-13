@@ -28,7 +28,7 @@ globals
     integer array PlayerScoreVote
     integer array PlayerScoreOwn
     integer TimeToPickCaptain = 15
-    integer TimeToPickPlayer = 10
+    integer TimeToPickPlayer = 15 // 08.12: +5 sec per pick iteration
     integer TimeToPrepareHeroPick = 3
     timer FrameCapTimer = CreateTimer()
     timer FrameCapTimer2 = CreateTimer()

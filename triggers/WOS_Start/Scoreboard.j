@@ -90,6 +90,9 @@ globals
     private boolean WOS_STATS_TimerRunning = false
 
     private framehandle WOS_STATS_Main = null
+    // 09.12b: every window part hangs on this anchor (BOTTOMLEFT at 0, 0 = the old
+    // absolute coordinates), so the whole F2 window slides with one frame.
+    private framehandle WOS_STATS_Anchor = null
     private framehandle WOS_STATS_Inner = null
     private framehandle WOS_STATS_OpaqueBack = null
     private framehandle WOS_STATS_Title = null
@@ -535,10 +538,11 @@ endfunction
 private function WOS_STATS_CreateText takes framehandle parent, real x, real y, real width, real height, real scale, textaligntype horizontal, string value, integer context returns framehandle
     local framehandle textFrame = BlzCreateFrameByType("TEXT", "WosStatsText", parent, "", context)
 
-    call BlzFrameSetAbsPoint(textFrame, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    // 09.12c: scale first, then the scale-aware anchor point (text no longer drifts).
+    call WUI_AnchoredSetScale(textFrame, scale * WOS_STATS_GetUIScale())
+    call WUI_AnchoredAt(textFrame, WOS_STATS_Anchor, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(textFrame, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
     call BlzFrameSetTextAlignment(textFrame, TEXT_JUSTIFY_MIDDLE, horizontal)
-    call BlzFrameSetScale(textFrame, scale * WOS_STATS_GetUIScale())
     call WOS_STATS_Text(textFrame, value)
     return textFrame
 endfunction
@@ -546,7 +550,7 @@ endfunction
 private function WOS_STATS_CreateBackdrop takes framehandle parent, string texture, real x, real y, real width, real height, integer alpha, integer context returns framehandle
     local framehandle back = BlzCreateFrameByType("BACKDROP", "WosStatsBackdrop", parent, "", context)
 
-    call BlzFrameSetAbsPoint(back, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    call BlzFrameSetPoint(back, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(back, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
     call WOS_STATS_Tex(back, texture, 0, true)
     call WOS_STATS_Alpha(back, alpha)
@@ -557,7 +561,7 @@ private function WOS_STATS_CreateHoverArea takes framehandle parent, real x, rea
     local framehandle hover = BlzCreateFrameByType("BUTTON", "WosStatsHoverArea", parent, "", context)
 
     call WUI_RegisterPassiveFocus(hover)
-    call BlzFrameSetAbsPoint(hover, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    call BlzFrameSetPoint(hover, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(hover, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
     call WOS_STATS_Alpha(hover, 0)
     call BlzFrameSetLevel(hover, 20)
@@ -1089,22 +1093,20 @@ endfunction
 // фактическое количество героев.
 //===========================================================================
 private function WOS_STATS_MoveFrame takes framehandle whichFrame, real x, real y returns nothing
-    call BlzFrameClearAllPoints(whichFrame)
-    call BlzFrameSetAbsPoint(whichFrame, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    call WUI_AnchoredAt(whichFrame, WOS_STATS_Anchor, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
 endfunction
 
 // A frame centred on the panel: its left edge follows the final squeeze.
 private function WOS_STATS_PlaceSpan takes framehandle whichFrame, real y, real width, real height returns nothing
     local real left = WOS_STATS_FinalX(WOS_STATS_PANEL_X - width * 0.50)
     local real right = WOS_STATS_FinalX(WOS_STATS_PANEL_X + width * 0.50)
-    call BlzFrameClearAllPoints(whichFrame)
-    call BlzFrameSetAbsPoint(whichFrame, FRAMEPOINT_CENTER, WOS_STATS_PANEL_X + ((left + right) * 0.50 - WOS_STATS_PANEL_X) * WOS_STATS_GetUIScale(), WOS_STATS_ScaleY(y))
+    call WUI_AnchoredAt(whichFrame, WOS_STATS_Anchor, WOS_STATS_PANEL_X + ((left + right) * 0.50 - WOS_STATS_PANEL_X) * WOS_STATS_GetUIScale(), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(whichFrame, WOS_STATS_ScaleSize(right - left), WOS_STATS_ScaleSize(height))
 endfunction
 
 private function WOS_STATS_ResizeText takes framehandle whichFrame, real width, real height, real scale returns nothing
     call BlzFrameSetSize(whichFrame, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
-    call BlzFrameSetScale(whichFrame, scale * WOS_STATS_GetUIScale())
+    call WUI_AnchoredSetScale(whichFrame, scale * WOS_STATS_GetUIScale())
 endfunction
 
 private function WOS_STATS_MoveRow takes integer row, real y, boolean expanded returns nothing
@@ -1663,7 +1665,7 @@ function WOS_STATS_ShowFinal takes nothing returns nothing
         if GetLocalPlayer() == Player(pid) then
             // Удаляет с экрана чат и сообщения DisplayTimedTextToPlayer.
             call ClearTextMessages()
-                call BlzFrameSetVisible(WOS_STATS_Main, true)
+            call WUI_AnimSetVisible(WOS_STATS_Main, true)
             call BlzFrameSetVisible(WOS_STATS_Inner, true)
             call WOS_STATS_UpdateForPlayer(pid)
             call WOS_STATS_Alpha(WOS_STATS_OpaqueBack, 255)
@@ -1696,11 +1698,11 @@ private function WOS_STATS_SetOpen takes player whichPlayer, boolean open return
         if open then
             // Checkpoint 25: F2 closes the Menu dropdown.
             call WUI_CloseMenuDrop()
-            call BlzFrameSetVisible(WOS_STATS_Main, true)
+            call WUI_AnimSetVisible(WOS_STATS_Main, true)
             call BlzFrameSetVisible(WOS_STATS_Inner, true)
             call WOS_STATS_UpdateForPlayer(pid)
         else
-            call BlzFrameSetVisible(WOS_STATS_Main, false)
+            call WUI_AnimSetVisible(WOS_STATS_Main, false)
             call WOS_STATS_ParkSwap(pid, false)
         endif
     endif
@@ -1926,13 +1928,13 @@ private function WOS_STATS_CreateRow takes integer row returns nothing
         // Содержимое является соседним слоем, а не ребёнком полупрозрачной полосы.
         // Поэтому alpha RowBack больше не затрагивает портрет, текст и предметы.
         set WOS_STATS_RowContent[row] = BlzCreateFrameByType("FRAME", "WosStatsRowContent", WOS_STATS_Inner, "", 650 + row)
-        call BlzFrameSetAbsPoint(WOS_STATS_RowContent[row], FRAMEPOINT_CENTER, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(y))
+        call BlzFrameSetPoint(WOS_STATS_RowContent[row], FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(y))
         call BlzFrameSetSize(WOS_STATS_RowContent[row], WOS_STATS_ScaleSize(WOS_STATS_ROW_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_ROW_HEIGHT))
         call BlzFrameSetLevel(WOS_STATS_RowContent[row], 10)
         call WOS_STATS_Alpha(WOS_STATS_RowContent[row], 255)
 
         set WOS_STATS_HeroIcon[row] = BlzCreateFrameByType("BACKDROP", "WosStatsHeroIcon", WOS_STATS_RowContent[row], "", 700 + row)
-        call BlzFrameSetAbsPoint(WOS_STATS_HeroIcon[row], FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.233), WOS_STATS_ScaleY(y))
+        call BlzFrameSetPoint(WOS_STATS_HeroIcon[row], FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.233), WOS_STATS_ScaleY(y))
         call BlzFrameSetSize(WOS_STATS_HeroIcon[row], WOS_STATS_ScaleSize(WOS_STATS_HERO_ICON_SIZE), WOS_STATS_ScaleSize(WOS_STATS_HERO_ICON_SIZE))
         call WOS_STATS_Tex(WOS_STATS_HeroIcon[row], WOS_STATS_TEX_EMPTY, 0, false)
 
@@ -1965,7 +1967,7 @@ private function WOS_STATS_CreateRow takes integer row returns nothing
             set itemX = 0.527 + I2R(slot) * WOS_STATS_ITEM_STEP
             set WOS_STATS_ItemButton[itemIndex] = BlzCreateFrameByType("BUTTON", "WosStatsItemButton", WOS_STATS_RowContent[row], "WOSIconButtonTemplate", 1000 + itemIndex)
             call WUI_RegisterPassiveFocus(WOS_STATS_ItemButton[itemIndex])
-            call BlzFrameSetAbsPoint(WOS_STATS_ItemButton[itemIndex], FRAMEPOINT_CENTER, WOS_STATS_ScaleX(itemX), WOS_STATS_ScaleY(y))
+            call BlzFrameSetPoint(WOS_STATS_ItemButton[itemIndex], FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(itemX), WOS_STATS_ScaleY(y))
             call BlzFrameSetSize(WOS_STATS_ItemButton[itemIndex], WOS_STATS_ScaleSize(WOS_STATS_ITEM_ICON_SIZE), WOS_STATS_ScaleSize(WOS_STATS_ITEM_ICON_SIZE))
             call BlzFrameSetLevel(WOS_STATS_ItemButton[itemIndex], 25)
 
@@ -1997,13 +1999,20 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
 
     // Компактная рамка ListBoxWar3: тоньше EscMenuBackdrop и не подрезает
     // верхнюю строку интерфейса толстой каменной кромкой.
+    set WOS_STATS_Anchor = BlzCreateFrameByType("FRAME", "WOSScoreboardAnchor", gameUI, "", 4699)
+    call BlzFrameSetSize(WOS_STATS_Anchor, 0.001, 0.001)
+    call BlzFrameSetAbsPoint(WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, 0.000, 0.000)
+    call BlzFrameSetEnable(WOS_STATS_Anchor, false)
     set WOS_STATS_Main = BlzCreateFrameByType("FRAME", "WOSScoreboardWindow", gameUI, "", 4700)
     call BlzFrameSetVisible(WOS_STATS_Main, false)
     call WUI_RegisterRangeCover(WOS_STATS_Main)
     call WUI_RegisterWindowPart(1, WOS_STATS_Main)
+    // 09.12b: F2 slides in from the left screen edge into the centre and back out
+    // (shop ease, no alpha: the alpha fade left the zebra rows white).
+    call WUI_AnimSetDrop(WOS_STATS_Main, WOS_STATS_Anchor, 3, 0.000, 0.000, -0.860, 0.000, true)
     // Above the top strip and its repick/swap dock.
     call BlzFrameSetLevel(WOS_STATS_Main, 70)
-    call BlzFrameSetAbsPoint(WOS_STATS_Main, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
+    call BlzFrameSetPoint(WOS_STATS_Main, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
     call BlzFrameSetSize(WOS_STATS_Main, WOS_STATS_ScaleSize(WOS_STATS_PANEL_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_PANEL_HEIGHT))
     set WOS_STATS_OpaqueBack = WOS_STATS_CreateBackdrop(WOS_STATS_Main, WOS_STATS_TEX_PANEL_FILL, WOS_STATS_PANEL_X, WOS_STATS_PANEL_Y, WOS_STATS_CONTENT_WIDTH, WOS_STATS_CONTENT_HEIGHT, 255, 4709)
     call BlzFrameSetLevel(WOS_STATS_OpaqueBack, 1)
@@ -2013,7 +2022,7 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
     // Невидимый контейнер: он не закрывает текстуру ListBoxWar3 у Main.
     // Чёрный фон остаётся только у WOS_STATS_RowBack каждой строки игрока.
     set WOS_STATS_Inner = BlzCreateFrameByType("FRAME", "WosStatsInner", WOS_STATS_Main, "", 4701)
-    call BlzFrameSetAbsPoint(WOS_STATS_Inner, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
+    call BlzFrameSetPoint(WOS_STATS_Inner, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
     call BlzFrameSetSize(WOS_STATS_Inner, WOS_STATS_ScaleSize(WOS_STATS_CONTENT_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_CONTENT_HEIGHT))
     call BlzFrameSetLevel(WOS_STATS_Inner, 2)
 
@@ -2026,7 +2035,7 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
 
     // Обычный BUTTON без шаблона: hitbox совпадает с визуальной позицией.
     set WOS_STATS_CloseButton = BlzCreateFrameByType("BUTTON", "WosStatsCloseButton", WOS_STATS_Main, "", 4704)
-    call BlzFrameSetAbsPoint(WOS_STATS_CloseButton, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.598), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetPoint(WOS_STATS_CloseButton, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.598), WOS_STATS_ScaleY(0.492))
     call BlzFrameSetSize(WOS_STATS_CloseButton, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018))
     call BlzFrameSetLevel(WOS_STATS_CloseButton, 60)
     set WOS_STATS_CloseIcon = BlzCreateFrameByType("BACKDROP", "WosStatsCloseIcon", WOS_STATS_CloseButton, "", 4705)
@@ -2044,7 +2053,7 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
     call WOS_STATS_Tex(WOS_STATS_CloseIcon, WOS_STATS_TEX_CLOSE, 0, true)
 
     set WOS_STATS_OpacityButton = BlzCreateFrameByType("BUTTON", "WosStatsOpacityButton", WOS_STATS_Main, "", 4710)
-    call BlzFrameSetAbsPoint(WOS_STATS_OpacityButton, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.558), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetPoint(WOS_STATS_OpacityButton, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.558), WOS_STATS_ScaleY(0.492))
     call BlzFrameSetSize(WOS_STATS_OpacityButton, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018))
     call BlzFrameSetLevel(WOS_STATS_OpacityButton, 60)
     set WOS_STATS_OpacityIcon = BlzCreateFrameByType("BACKDROP", "WosStatsOpacityIcon", WOS_STATS_OpacityButton, "", 4711)
@@ -2054,7 +2063,7 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
     call WOS_STATS_Tex(WOS_STATS_OpacityIcon, WOS_STATS_TEX_OPACITY_OFF, 0, true)
 
     set WOS_STATS_ExpandButton = BlzCreateFrameByType("BUTTON", "WosStatsExpandButton", WOS_STATS_Main, "", 4712)
-    call BlzFrameSetAbsPoint(WOS_STATS_ExpandButton, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.578), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetPoint(WOS_STATS_ExpandButton, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.578), WOS_STATS_ScaleY(0.492))
     call BlzFrameSetSize(WOS_STATS_ExpandButton, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018))
     call BlzFrameSetLevel(WOS_STATS_ExpandButton, 60)
     set WOS_STATS_ExpandIcon = BlzCreateFrameByType("BACKDROP", "WosStatsExpandIcon", WOS_STATS_ExpandButton, "", 4713)

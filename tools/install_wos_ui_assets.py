@@ -57,6 +57,7 @@ ASSET_NAMES.update(['glyph-pause-stock-off', 'glyph-pause-stock-on', 'ability-pa
 ASSET_NAMES.update(['silence-label', 'discord-qr'])
 ASSET_NAMES.update(['autobuy-on', 'autobuy-off'])  # tools/build_autobuy_fills.py
 ASSET_NAMES.update(['slot-frame', 'shop-card', 'shop-card-wide', 'sell-fill'])  # tools/build_shop_slot_textures.py (04.12)
+ASSET_NAMES.update(['press-halo-h', 'press-halo-v', 'vip-sheen', 'vip-ribbon'])  # tools/build_ui_motion_assets.py (09.12, BLP since 09.12b)
 CONSOLE_MODEL = 'UI/WOS/empty-clock.mdx'
 CURSOR_MODEL = 'UI/Cursor/HumanCursor.mdx'
 # 03.12: shop Sell full-refund glow (tools/build_refund_glow_model.py; textures already imported).

@@ -152,9 +152,13 @@ class TimersAndRounds(unittest.TestCase):
         s=source('WOS_Start/WoS_Pick_Init.j');start=s.index('            if TestMode == false and ((TimeMove < Time_Sukuna')
         block=s[start:s.index('            set i = 0',s.index('            endif',start))]
         vm=JassState('function Tick takes nothing returns nothing\n'+block+'\nendfunction')
-        events=[];vm.g.update(TestMode=False,Time_Sukuna=120,r_train=1,i=0,TrainStart=lambda:events.append(vm.g['TimeMove']))
+        events=[];warns=[]
+        vm.g.update(TestMode=False,Time_Sukuna=120,r_train=1,i=0,TrainStart=lambda:events.append(vm.g['TimeMove']),
+                    WOS_TrainWarnTick=lambda left:warns.append((vm.g['TimeMove'],left)) if 1<=left<=10 else None)
         for tick in range(1,241):vm.g['TimeMove']=tick;vm.run('Tick')
         self.assertEqual([60,120,150,180,210,240],events)
+        # 09.12e: the train warning counts 10..1 into every spawn (TrainWarning.j).
+        self.assertEqual([(spawn-left,left) for spawn in events for left in range(10,0,-1)],warns)
         vm.g.update(TestMode=True,r_train=100,TimeMove=241);vm.run('Tick');self.assertEqual(6,len(events))
     def test_damage_game_info_matches_round_formulas(self):
         decor=source('Systems/DecorDestroy_and_Erza_Debuff.j');info=source('WOS_Start/WOSUI.j');train=source('Round_End/RoundEnd.j')

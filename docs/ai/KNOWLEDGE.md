@@ -2434,6 +2434,10 @@ Ranged base intervals staged idempotently by tools/stage_ranged_attack_timing.py
 H002/H018/H01Z/H020/H02E/H02H=1.8sec, H017=2sec; Inori H017/H018 base damage10 in both forms.
 These are the seven permanent ranged hero/form objects, excluding Hblm menu unit
 and summons; temporary range extensions keep the hero's own attack timing.
+Those same seven forms use half-strength Lostvayne, Dark Repulser, Murasame
+and Samehada on-hit effects. Samehada stores the attacker's suppression tier
+on a successful application and reads it only while the native buff is present.
+Samehada Evolved healing follows the scaled damage actually dealt.
 
 Publication: _build/pause-main-result.json. MAIN compiled/source parity5493
 functions,68 focused checks pass (three previously documented stale fixtures
@@ -2937,9 +2941,11 @@ chat-triggered performance sampler. There is no diagnostic match timer,
 leave listener, whole-map sampler or log writer. The career carrier
 mutation test and the native clock-tooltip experiment were also removed.
 `-saveinfo` displays cached load status without loading or probing carriers.
-Shop clicks retain the native enable cycle for controls
-that needed it and omit the cursor warp. Closing or switching away releases
-the search and VIP edit boxes. Name formatting stays on the rendering path;
+Shop catalogue, recipe, inventory and Quick Buy clicks release native button
+focus by cycling the clicked and still-enabled button on the local client.
+Setting focus to false alone on item clicks left the first Tab available to
+native focus navigation. Closing or switching away releases the search and
+VIP edit boxes. Native Tab delivery still needs in-game verification. Name formatting stays on the rendering path;
 the save identity and build filename keys retain their existing format.
 Shop prices use a synchronized rawcode-keyed cache that also keeps zero
 prices. The key-capture pulse uses the existing shared dock tick, with only

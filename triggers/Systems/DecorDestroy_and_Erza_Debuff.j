@@ -81,15 +81,18 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         integer ErzaCore_Max = 3 // cores per player; a new one over the limit explodes the oldest
         private constant real ERZA_CORE_SPAWN_INTERVAL = 2.00
         private constant real ERZA_CORE_HIT_DELAY = 0.20
-        real ErzaCore_Life = 3.0 // sec, then explodes by itself
+        real ErzaCore_Life = 1.75 // sec, then explodes by itself (09.12: was 3.0)
+        real ErzaCore_SlowAoe = 425.0 // 09.12: built-in aura — enemies of the creator near a live core are slowed ...
+        integer ErzaCore_SlowPercent = 15 // ... by 15% (SlowUnit 1 sec, refreshed every ErzaCore_SlowPulse)
+        real ErzaCore_SlowPulse = 0.5
         real ErzaCore_Damage = 1.0 // x main stat of the creator, magic, to EVERY unit in ErzaCore_Aoe (allies and the creator too)
         real ErzaCore_Aoe = 425.0
         real ErzaCore_OffsetMin = 100.0 // random offset of a new core from the target
         real ErzaCore_OffsetMax = 185.0
         real ErzaCore_BurstRadius = 425.0 // radius of wos_Dendro_CoreBurst.mdx at scale 1 (build_nahida_g_roots_burst.py)
-        real ErzaBurgeon_DamageMult = 1.25
+        real ErzaBurgeon_DamageMult = 2.0 // 09.12: was 1.25 — Fire on a core adds +1x core damage
         real ErzaBurgeon_AoeMult = 1.15 // Fire on a core: it bursts at once, AoE +15%
-        real ErzaHyperbloom_DamageMult = 1.25 // Lightning of the creator / his ally on a core: lightning missile, 1.25 x core damage
+        real ErzaHyperbloom_DamageMult = 2.0 // Lightning of the creator / his ally on a core: lightning missile, 2 x core damage (09.12: was 1.25)
         real ErzaHyperbloom_Range = 1000.0 // random enemy of the creator around the core
         real ErzaHyperbloom_Speed = 1200.0
         integer ErzaBloom_Source = -114 // damage source of all core damage (= A03T level 14, Tri-Karma reads -101..-115)
@@ -644,9 +647,11 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         if resolved == 12 then
             // A fresh Dendro application owns the native debuff after this point.
             if HasCachedItem(source, FlowerOfParadiseLost_ID) > 0 then
+                call SaveInteger(hs, hid, SH_DEEPWOOD_FLOWER, 1)
                 call SaveReal(hs, hid, SH_DEEPWOOD_END, now + ErzaDendro_Duration)
                 call DendroItemVisual.Show(target, DEEPWOOD_VISUAL, "war3mapImported\\wos_mark_FlowerOfParadiseLost.mdx", now + ErzaDendro_Duration)
             elseif HasCachedItem(source, DeepwoodMemories_ID) > 0 then
+                call SaveInteger(hs, hid, SH_DEEPWOOD_FLOWER, 0)
                 call SaveReal(hs, hid, SH_DEEPWOOD_END, now + ErzaDendro_Duration)
                 call DendroItemVisual.Show(target, DEEPWOOD_VISUAL, "war3mapImported\\wos_mark_DeepwoodMemories.mdx", now + ErzaDendro_Duration)
             else
@@ -663,9 +668,9 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
                         call RemoveSavedReal(DendroItemMarks, hid, IRMINSUL_BRANCH_END + pid)
                         call DendroItemVisual.Clear(target, IRMINSUL_BRANCH_END + pid)
                         call DamageSource(IrminsulBranch_ID)
-                        set branchMult = 3.00
+                        set branchMult = 2.50 // 08.12: ally 3.0 -> 2.5
                         if owner == source then
-                            set branchMult = 1.50
+                            set branchMult = 1.00 // 08.12: own 1.5 -> 1.0
                         endif
                         // 02.12: the same total magic damage over 2 sec, 8 ticks (0.25 sec each).
                         call DmgPTime(owner, target, branchMult * GetMainStatValue(owner, true), 2.00, 0.25, 1)
@@ -754,6 +759,27 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
         real dmg
         boolean evicted
         real dying // > 0: Death is playing
+        real slowAt // 09.12: next pulse of the built-in slow aura
+        // 09.12: built-in aura — enemies of the creator within ErzaCore_SlowAoe are slowed ErzaCore_SlowPercent (15%).
+        private method SlowPulse takes nothing returns nothing
+            local group g
+            local unit v
+            if c == null or GetUnitTypeId(c) == 0 then
+                return
+            endif
+            set g = CreateGroup()
+            call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), ErzaCore_SlowAoe, null)
+            loop
+                set v = FirstOfGroup(g)
+                exitwhen v == null
+                call GroupRemoveUnit(g, v)
+                if GetUnitTypeId(v) != ErzaCore_UnitID and SpellBool(v) and IsUnitEnemy(v, GetOwningPlayer(c)) and not IsUnitType(v, UNIT_TYPE_STRUCTURE) then
+                    call SlowUnit(c, v, ErzaCore_SlowPercent, 1)
+                endif
+            endloop
+            call DestroyGroup(g)
+            set g = null
+        endmethod
         private method pop takes nothing returns nothing
             set dying = 0.45
             call SetUnitInvulnerable(u, true)
@@ -881,11 +907,16 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
                     set i = i - 1
                     call this.destroy()
                 else
+                    if now >= slowAt then
+                        set slowAt = now + ErzaCore_SlowPulse
+                        call this.SlowPulse()
+                    endif
+                    // 09.12: a hit locks the core — its 0.2 s window for an element is kept even if the core's life runs out.
                     if pending == 3 then
                         call this.Hyperbloom()
                     elseif pending == 2 then
                         call this.Explode(ErzaBurgeon_AoeMult, true)
-                    elseif now >= expires or (pending == 1 and now >= hitAt) then
+                    elseif (pending == 0 and now >= expires) or (pending == 1 and now >= hitAt) then
                         call this.Explode(1.0, false)
                     endif
                 endif
@@ -952,6 +983,7 @@ library AAADest initializer InitDebuffClear uses GearSystems, EnvironmentRoundRu
             set this.evicted = false
             set this.reactor = null
             set this.dying = 0.0
+            set this.slowAt = now // the aura slows on the core's first tick
             set this.dmg = ErzaCore_Damage * GetMainStatValue(c, true) * ErzaReactionMult(c, target) + reactionBonus
             // Owner = owner of the target: its team cannot attack / pop its own core, the creator's side can.
             set this.u = CreateUnit(GetOwningPlayer(target), ErzaCore_UnitID, GetUnitX(target) + r * Cos(a), GetUnitY(target) + r * Sin(a), GetRandomReal(0, 360))
@@ -2189,7 +2221,7 @@ endfunction
         // The hit that crosses the threshold can also be the lethal hit.
         if now >= LoadReal(hs, hid, SH_MEMORY_END) and life - damage < maxLife * 0.20 and (life >= maxLife * 0.20 or damage >= life - 0.405) and BlzGetUnitAbilityCooldownRemaining(target, IrminsulMemory_CD_ID) <= 0.00 then
             // 06.12: CD is the item's own A198 cooldown (a cooldown reset re-arms it), not a hashtable key
-            call BlzStartUnitAbilityCooldown(target, IrminsulMemory_CD_ID, 60.00)
+            call BlzStartUnitAbilityCooldown(target, IrminsulMemory_CD_ID, 50.00) // 08.12: 60 -> 50
             call SaveReal(hs, hid, SH_MEMORY_END, now + 3.00)
             if damage < life - 0.405 then
                 call DendroItemVisual.Show(target, MEMORY_VISUAL, "war3mapImported\\wos_mark_IrminsulMemory.mdx", now + 3.00)

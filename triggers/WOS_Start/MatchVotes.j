@@ -220,7 +220,7 @@ private function MV_OnSync takes nothing returns nothing
     if GetLocalPlayer() == Player(pid) then
         set MV_View = -1
         set MV_PanelState = 1
-        call BlzFrameSetVisible(MV_Panel, false)
+        call WUI_AnimSetVisible(MV_Panel, false)
     endif
 endfunction
 
@@ -260,12 +260,13 @@ private function MV_Render takes nothing returns nothing
         endif
         set i = i + 1
     endloop
-    if not show or (MV_View == 1 and not WOS_FF_ENABLED) then
+    // 09.12b: Send Gold opened over the vote window closes it (one top window at a time).
+    if not show or (MV_View == 1 and not WOS_FF_ENABLED) or (MV_View >= 0 and not WUI_TopPeerIs(1)) then
         set MV_View = -1
     endif
     if MV_PanelState != MV_State(MV_View >= 0) then
         set MV_PanelState = MV_State(MV_View >= 0)
-        call BlzFrameSetVisible(MV_Panel, MV_View >= 0)
+        call WUI_AnimSetVisible(MV_Panel, MV_View >= 0)
     endif
     if MV_View < 0 then
         return
@@ -379,6 +380,11 @@ private function MV_Click takes nothing returns nothing
             endif
         elseif f == MV_Close then
             set MV_View = -1
+        endif
+        if MV_View >= 0 and (f == MV_Button[0] or f == MV_Button[1]) then
+            call WUI_TopPeerClaim(1)
+        endif
+        if f == MV_Button[0] or f == MV_Button[1] or f == MV_Close then
         elseif f == MV_Start and WOS_FF_ENABLED then
             call BlzSendSyncData("WOSVOTE", "F")
         elseif f == MV_Yes or f == MV_No then
@@ -455,7 +461,7 @@ private function MV_Escape takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() and MV_View >= 0 then
         set MV_View = -1
         set MV_PanelState = 1
-        call BlzFrameSetVisible(MV_Panel, false)
+        call WUI_AnimSetVisible(MV_Panel, false)
     endif
 endfunction
 
@@ -547,6 +553,11 @@ private function MV_Build takes nothing returns nothing
     call BlzFrameSetVisible(MV_Panel, false)
     call WUI_RegisterModal(MV_Panel)
     call WUI_RegisterWindowPart(11, MV_Panel)
+    // Rises from slightly below while it fades (rows and buttons are pinned).
+    // 08.12b: drops in from the top screen edge, no fade.
+    // 09.12b: shop-style drop (ease-out-back), one top window at a time with Send Gold.
+    call WUI_AnimSetDrop(MV_Panel, null, 0, 0.400, 0.343, 0.0, 0.32, true)
+    call WUI_TopPeerRegister(1, MV_Panel)
     call TriggerAddAction(escapeKey, function MV_Escape)
     set i = 0
     loop

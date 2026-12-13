@@ -204,7 +204,7 @@ library TsunaSpells uses GearSystems
         integer TsunaR_ID = 'A086'
         real TsunaR_DamageAgiBase = 4.0
         real TsunaR_DamageAgiStep = 1.0
-        real TsunaR_DashMaxDuration = 2.4            // Максимальное время на сближение с целью
+        real TsunaR_DashMaxDuration = 0.93 // 08.12b: ~2750 (31x90); before 1.02           // Максимальное время на сближение с целью (08.12: ~3000 = 34 тика x 90, было 2.4 ~7300)
         real TsunaR_Duration = 1.2                   // Длительность атаки / вращения вокруг цели
         integer TsunaR_Ticks = 6                     // Делитель и количество тиков урона
         integer TsunaR_Slow = 65                     // Процент замедления
@@ -1226,7 +1226,7 @@ library TsunaSpells uses GearSystems
             set u = null
             set a = GAngle2( c , x , y )
             set aoe = TsunaE_DamageAoe
-            set dmg = GetHeroAgi( c , true) * ( TsunaE_DamageAgiBase + ( TsunaE_DamageAgiStep * ( GetUnitAbilityLevel( c , TsunaE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( TsunaE_DamageAgiBase + ( TsunaE_DamageAgiStep * ( GetUnitAbilityLevel( c , TsunaE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = 2.4
             call SetUnitAnimationByIndex(c, 2)
             call SetUnitTimeScale(c, 0.95)
@@ -1498,6 +1498,10 @@ library TsunaSpells uses GearSystems
                         endif
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, TsunaR_ID) // 09.12: dash missed
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     call HeightSet(c, 0.15, 0)
                     call DestroyEffect(e)
@@ -1540,6 +1544,8 @@ library TsunaSpells uses GearSystems
             set dmg = GetHeroAgi( c , true) * ( TsunaR_DamageAgiBase + ( TsunaR_DamageAgiStep * ( GetUnitAbilityLevel( c , TsunaR_ID) - 1 ) ) )
             set dmg = dmg / TsunaR_Ticks
             set rmax = TsunaR_DashMaxDuration
+            set rmax = GearChaseTime(c, td, rmax, 0.0, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 8)
             call SetUnitTimeScale(c, 1.25)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand right")

@@ -41,20 +41,23 @@ OUT = ROOT / 'assets/effects/war3mapImported'
 PREVIEW = ROOT / '_build/debuff-bars'
 IMPORTED = 'war3mapImported\\'
 
+# 09.12e: icons 10 % larger (slot spacing too, so they do not overlap) and 20 higher (was 515).
+SIZE = 1.10
+
 # type -> (slot centre on screen-right axis, stock icon)
 TYPES = {
-    'rooted': (-128.0, 'ReplaceableTextures\\CommandButtons\\BTNEntanglingRoots.blp'),
+    'rooted': (-128.0 * SIZE, 'ReplaceableTextures\\CommandButtons\\BTNEntanglingRoots.blp'),
     'stunned': (0.0, 'ReplaceableTextures\\CommandButtons\\BTNStormBolt.blp'),
-    'silenced': (128.0, 'ReplaceableTextures\\CommandButtons\\BTNSilence.blp'),
+    'silenced': (128.0 * SIZE, 'ReplaceableTextures\\CommandButtons\\BTNSilence.blp'),
 }
 
 # World units. Billboard local axes: +Y = screen right, +Z = up.
-ICON_Z = 515.0          # icon centre above origin
-ICON = 112.0            # icon side
-FRAME = 4.0             # dark frame around the icon
+ICON_Z = 535.0          # icon centre above origin
+ICON = 112.0 * SIZE     # icon side
+FRAME = 4.0 * SIZE      # dark frame around the icon
 WEDGES = 48             # multiple of 8: square corners fall on wedge edges
-DIGIT_W, DIGIT_H = 23.5, 49.0
-DOT_W = 10.0
+DIGIT_W, DIGIT_H = 23.5 * SIZE, 49.0 * SIZE
+DOT_W = 10.0 * SIZE
 
 SWEEP_SEQ = 10000
 TIMER_SEQ = 50000

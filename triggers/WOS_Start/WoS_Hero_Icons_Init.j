@@ -1,4 +1,4 @@
-library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
+library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI, optional AllyHeroAbilityUI
     globals
         // Hashed once at map load (was StringHash(...) on every call).
         private integer SH_CD_S = StringHash("cd s")
@@ -446,7 +446,8 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
             set row = 0
             loop
                 exitwhen row >= WOS_SWAP_ROWS
-                call BlzFrameSetVisible(WOS_SwapMenuRow[row], open and names[row] != "")
+                // 09.12b: rows stay while the menu slides back up (the menu hides them).
+                call BlzFrameSetVisible(WOS_SwapMenuRow[row], names[row] != "")
                 if names[row] != "" then
                     call WUI_ThemeTexture(WOS_SwapMenuIcon[row], icons[row], 0, true)
                     call WUI_ThemeText(WOS_SwapMenuName[row], WUI_TEXT + names[row] + "|r")
@@ -454,8 +455,8 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
                 set row = row + 1
             endloop
             call BlzFrameSetSize(WOS_SwapMenu, 0.150, 0.034 + I2R(IMaxBJ(1, count)) * 0.025)
-            call BlzFrameSetVisible(WOS_SwapMenuEmpty, open and count == 0)
-            call BlzFrameSetVisible(WOS_SwapMenu, open)
+            call BlzFrameSetVisible(WOS_SwapMenuEmpty, count == 0)
+            call WUI_AnimSetVisible(WOS_SwapMenu, open)
         endif
     endfunction
 
@@ -513,7 +514,7 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
             call WUI_ThemeText(WOS_SwapOfferText, text)
             call WUI_ThemeTexture(WOS_SwapOfferMine, mine, 0, true)
             call WUI_ThemeTexture(WOS_SwapOfferTheirs, theirs, 0, true)
-            call BlzFrameSetVisible(WOS_SwapOffer, true)
+            call WUI_AnimSetVisible(WOS_SwapOffer, true)
         endif
         set text = null
         set mine = null
@@ -526,7 +527,7 @@ library heroicon requires LocalMp3Player, AAINIT, GearSystems, WOSUI
         endif
         set WOS_SwapOfferFrom[target] = -1
         if GetLocalPlayer() == Player(target) then
-            call BlzFrameSetVisible(WOS_SwapOffer, false)
+            call WUI_AnimSetVisible(WOS_SwapOffer, false)
         endif
     endfunction
 
@@ -600,6 +601,11 @@ loop
 endloop
         call HeroIcon_RefreshItemCache(heroA)
         call HeroIcon_RefreshItemCache(heroB)
+        // 08.12 защита: флаги SetPlayerAbilityAvailable (скрытые подмены T2/Q2...) — у игрока,
+        // не у юнита. Переносим их вместе с героями, иначе у нового владельца подмена видна.
+        static if LIBRARY_AllyHeroAbilityUI then
+            call AHUI_SwapHeroAbilityFlags(heroA, p, heroB, p2)
+        endif
         call SetUnitOwner(heroA, p2, true)
         call SetUnitOwner(heroB, p, true)
         // После swap статистика должна ссылаться на новых героев владельцев.
@@ -775,21 +781,15 @@ endfunction
             call WUI_Show(WOS_RepickGhost, false)
             call WUI_Show(WOS_SwapTestToggle, TestMode and inGame and BlzFrameIsVisible(FRAME_Swap[pid]))
             if Round1Started != 0 then
-                if BlzFrameIsVisible(WOS_SwapOffer) then
-                    call BlzFrameSetVisible(WOS_SwapOffer, false)
+                if WUI_AnimShown(WOS_SwapOffer) then
+                    call WUI_AnimSetVisible(WOS_SwapOffer, false)
                 endif
-                if BlzFrameIsVisible(WOS_SwapMenu) then
-                    call BlzFrameSetVisible(WOS_SwapMenu, false)
+                if WUI_AnimShown(WOS_SwapMenu) then
+                    call WUI_AnimSetVisible(WOS_SwapMenu, false)
                 endif
             endif
         endif
-        if BlzFrameIsVisible(WOS_SwapOffer) then
-            // Breathing gold halo + a highlight sweeping along the top rail.
-            set wave = Sin(WOS_SwapPulse * 2.00)
-            call BlzFrameSetSize(WOS_SwapOfferGlow, 0.250 + 0.008 * wave, 0.104 + 0.008 * wave)
-            call BlzFrameClearAllPoints(WOS_SwapOfferShine)
-            call BlzFrameSetPoint(WOS_SwapOfferShine, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_TOP, 0.105 * Cos(WOS_SwapPulse), 0.000)
-        endif
+        // 08.12b: the gold halo/shine animation was replaced by the pick shine sprites (no per-tick resize).
     endfunction
 
     function WOS_SwapGhostPlate takes string name, string glyph, real x returns framehandle
@@ -876,22 +876,17 @@ endfunction
             set row = row + 1
         endloop
         call BlzFrameSetVisible(WOS_SwapMenu, false)
+        // 09.12b: the list drops out of the swap button (shop ease) and fades back up.
+        call WUI_AnimRegister(WOS_SwapMenu, 300)
+        call WUI_AnimSetDrop(WOS_SwapMenu, null, 2, WOS_REPICK_X - 0.012, WOS_SWAP_Y - 0.016, 0.0, 0.050, false)
         // Offer popup for the requested player, under the team strip.
         set WOS_SwapOffer = BlzCreateFrameByType("BACKDROP", "WOSSwapOffer", root, "", 0)
+        call WUI_AnimRegister(WOS_SwapOffer, 120)
+        call WUI_AnimSetDrop(WOS_SwapOffer, null, 0, 0.400, 0.470, 0.0, 0.30, true)
         call WUI_Place(WOS_SwapOffer, 0.400, 0.470, 0.236, 0.090)
         call WUI_ThemeTexture(WOS_SwapOffer, "UI\\WOS\\panel-soft.blp", 0, true)
         call BlzFrameSetLevel(WOS_SwapOffer, 80)
-        set WOS_SwapOfferGlow = BlzCreateFrameByType("BACKDROP", "WOSSwapOfferGlow", WOS_SwapOffer, "", 0)
-        call BlzFrameSetPoint(WOS_SwapOfferGlow, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_CENTER, 0.000, 0.000)
-        call BlzFrameSetSize(WOS_SwapOfferGlow, 0.250, 0.104)
-        call WUI_ThemeTexture(WOS_SwapOfferGlow, "UI\\WOS\\glow-gold.blp", 0, true)
-        call BlzFrameSetEnable(WOS_SwapOfferGlow, false)
         set part = WUI_OrnateBorder("WOSSwapOfferMetal", WOS_SwapOffer, 0.016)
-        set WOS_SwapOfferShine = BlzCreateFrameByType("BACKDROP", "WOSSwapOfferShine", WOS_SwapOffer, "", 0)
-        call BlzFrameSetSize(WOS_SwapOfferShine, 0.040, 0.010)
-        call BlzFrameSetPoint(WOS_SwapOfferShine, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_TOP, 0.000, 0.000)
-        call WUI_ThemeTexture(WOS_SwapOfferShine, "UI\\WOS\\shine.blp", 0, true)
-        call BlzFrameSetEnable(WOS_SwapOfferShine, false)
         set WOS_SwapOfferText = BlzCreateFrameByType("TEXT", "WOSSwapOfferText", WOS_SwapOffer, "", 0)
         call BlzFrameSetPoint(WOS_SwapOfferText, FRAMEPOINT_TOP, WOS_SwapOffer, FRAMEPOINT_TOP, 0.000, -0.009)
         call BlzFrameSetSize(WOS_SwapOfferText, 0.210, 0.026)
@@ -911,6 +906,20 @@ endfunction
         call BlzFrameSetPoint(WOS_SwapOfferTheirs, FRAMEPOINT_CENTER, WOS_SwapOffer, FRAMEPOINT_CENTER, 0.030, -0.004)
         call BlzFrameSetSize(WOS_SwapOfferTheirs, 0.024, 0.024)
         set part = WUI_GoldFrame("WOSSwapOfferTheirsEdge", WOS_SwapOfferTheirs, 0.0028, 0.0000)
+        // 08.12b: pick shine (same model/transform as the Player Pick captain slot / protect glow,
+        // scaled to the .024 icons) instead of the gold halo; children of the popup, so they hide with it.
+        set WOS_SwapOfferGlow = BlzCreateFrameByType("SPRITE", "WOSSwapOfferGlow", WOS_SwapOffer, "WarCraftIIILogo", 0)
+        call BlzFrameSetPoint(WOS_SwapOfferGlow, FRAMEPOINT_LEFT, WOS_SwapOfferMine, FRAMEPOINT_LEFT, 0.0000, 0.48)
+        call BlzFrameSetSize(WOS_SwapOfferGlow, 1.00, 1.00)
+        call BlzFrameSetScale(WOS_SwapOfferGlow, 0.72 * 0.024 / 0.026)
+        call BlzFrameSetModel(WOS_SwapOfferGlow, "Pick\\wos_IconShine1.mdx", 0)
+        call BlzFrameSetEnable(WOS_SwapOfferGlow, false)
+        set WOS_SwapOfferShine = BlzCreateFrameByType("SPRITE", "WOSSwapOfferShine", WOS_SwapOffer, "WarCraftIIILogo", 1)
+        call BlzFrameSetPoint(WOS_SwapOfferShine, FRAMEPOINT_LEFT, WOS_SwapOfferTheirs, FRAMEPOINT_LEFT, 0.0000, 0.48)
+        call BlzFrameSetSize(WOS_SwapOfferShine, 1.00, 1.00)
+        call BlzFrameSetScale(WOS_SwapOfferShine, 0.72 * 0.024 / 0.026)
+        call BlzFrameSetModel(WOS_SwapOfferShine, "Pick\\wos_IconShine1.mdx", 0)
+        call BlzFrameSetEnable(WOS_SwapOfferShine, false)
         set WOS_SwapAccept = WUI_TextButton("WOSSwapAccept", WOS_SwapOffer, "Accept", 0.090, 0.020)
         call BlzFrameClearAllPoints(WOS_SwapAccept)
         call BlzFrameSetPoint(WOS_SwapAccept, FRAMEPOINT_BOTTOMRIGHT, WOS_SwapOffer, FRAMEPOINT_BOTTOM, -0.004, 0.008)
@@ -1144,13 +1153,18 @@ endfunction
             
        
 
-        if StatusLastTeam1Round != Team1Round or StatusLastMaxRounds != MaxRounds then
-            call WUI_ThemeText(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r")
+        // 09.12b: a new score fades the old number out and pops the new one in.
+        if StatusLastTeam1Round != Team1Round then
+            call WUI_TextPop(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r", 1.80)
             set StatusLastTeam1Round = Team1Round
+        elseif StatusLastMaxRounds != MaxRounds then
+            call WUI_ThemeText(FRAME_Team1Rounds, "|cffff4040" + I2S(Team1Round) + "|r")
         endif
-        if StatusLastTeam2Round != Team2Round or StatusLastMaxRounds != MaxRounds then
-            call WUI_ThemeText(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r")
+        if StatusLastTeam2Round != Team2Round then
+            call WUI_TextPop(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r", 1.80)
             set StatusLastTeam2Round = Team2Round
+        elseif StatusLastMaxRounds != MaxRounds then
+            call WUI_ThemeText(FRAME_Team2Rounds, "|cff4080ff" + I2S(Team2Round) + "|r")
         endif
         set StatusLastMaxRounds = MaxRounds
 
@@ -1329,6 +1343,7 @@ endfunction
             call WUI_PlaceRight(FRAME_TopCheckbox, 0.034, 0.586, 0.056, 0.015)
         else
             call WUI_PlaceRight(FRAME_TopCheckbox, WUI_TOP_ROW_X2, 0.5495, WUI_TOP_ROW_W, 0.015)
+            call BlzFrameSetLevel(FRAME_TopCheckbox, WUI_TOP_STRIP_LEVEL + 1) // 09.12c
         endif
         call WUI_ShowTopControls(not hidden)
         call WUI_SetButtonSelected(FRAME_TopCheckbox, hidden)
@@ -1446,8 +1461,11 @@ function WOS_CreateDiscordUI takes nothing returns nothing
     if FRAME_LINK == null then
         set FRAME_LINK = WUI_ThemeCreate("LMPLinkEditTemplate", popup, 0, 9162)
     endif
-    call BlzFrameSetPoint(popup, FRAMEPOINT_BOTTOMRIGHT, FRAME_LINK2, FRAMEPOINT_TOPRIGHT, 0.030, 0.050)
-    call BlzFrameSetSize(popup, width, width + fieldHeight + gap)
+    // 09.12d: absolute, shift-aware place (same spot as BOTTOMRIGHT = toolbar
+    // button TOPRIGHT + (0.030, 0.050)); the popup rises from below and fades in.
+    call WUI_AnimRegister(popup, 60)
+    call WUI_AnimSetMotion(popup, 0.8225 - width * 0.5, 0.1125 + (width + fieldHeight + gap) * 0.5, -0.045)
+    call WUI_PlaceShift(popup, 0.8225 - width * 0.5, 0.1125 + (width + fieldHeight + gap) * 0.5, width, width + fieldHeight + gap)
     call BlzFrameSetLevel(popup, 20)
     call BlzFrameClearAllPoints(FRAME_LINK)
     call BlzFrameSetPoint(FRAME_LINK, FRAMEPOINT_BOTTOMLEFT, popup, FRAMEPOINT_BOTTOMLEFT, 0.0, 0.0)
@@ -1540,11 +1558,17 @@ endfunction
         // over the Game Info button and swallowed its clicks.
         call WUI_PlaceRight(FRAME_StatusHeroMain3, WUI_TOP_ROW_X2, 0.5495, WUI_TOP_ROW_W, 0.015)
         // Checkpoint 23: three equal buttons (Hide UI | Shop Key | Game Info).
-        set FRAME_TopCheckbox = WUI_TextButton("WOSHideHeroes", FRAME_StatusHeroMain3, "Hide UI", WUI_TOP_ROW_W, 0.015)
-        // Checkpoint 27: right half of the row (Game Info sits on the left).
-        call WUI_PlaceRight(FRAME_TopCheckbox, WUI_TOP_ROW_X2, 0.5495, WUI_TOP_ROW_W, 0.015)
-        call WUI_SetButtonTextScale(FRAME_TopCheckbox, WUI_TOP_ROW_TEXT)
-        call WUI_SetButtonMinimal(FRAME_TopCheckbox)
+        // 09.12e: the button itself is built by WOSUI at bootstrap next to Game
+        // Info (same recipe, level before its edge). Built here (09.12c/d: level
+        // 31, root parent) it still drew under the strip back panel (level 30).
+        set FRAME_TopCheckbox = WUI_GetHideButton()
+        if FRAME_TopCheckbox == null then
+            set FRAME_TopCheckbox = WUI_TextButton("WOSHideHeroes", WUI_GetRoot(), "Hide UI", WUI_TOP_ROW_W, 0.015)
+            call WUI_PlaceRight(FRAME_TopCheckbox, WUI_TOP_ROW_X2, 0.5495, WUI_TOP_ROW_W, 0.015)
+            call BlzFrameSetLevel(FRAME_TopCheckbox, WUI_TOP_STRIP_LEVEL + 1)
+            call WUI_SetButtonTextScale(FRAME_TopCheckbox, WUI_TOP_ROW_TEXT)
+            call WUI_SetButtonMinimal(FRAME_TopCheckbox)
+        endif
         call BlzTriggerRegisterFrameEvent(FrameBoxCheck, FRAME_TopCheckbox, FRAMEEVENT_CONTROL_CLICK)
         call TriggerAddAction(FrameBoxCheck, function CheckBoxCheck)
         set FRAME_StatusHeroMain4 = BlzCreateFrameByType("FRAME", "WOSCameraControls", WUI_GetMinimapRoot(), "", 0)

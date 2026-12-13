@@ -84,6 +84,9 @@ library OkarunSpells uses GearSystems
         real OkarunR_DamageIntStep = 1 // additional number x Int damage for each next level
         real OkarunR_Stun = 0.3 //
         real OkarunR_Range = 1200 //
+        real OkarunR_PrepTime = 0.6 // 09.12: wind-up before the dash, air gathers around Okarun (was 0.36)
+        real OkarunR_DashMove = 150 // 09.12: dash distance per 0.03 s tick (5000/s, was 100)
+        real OkarunR_HitRadius = 300 // first enemy within this radius of the dash is caught
         real OkarunR_StunFinal = 1 //
         real OkarunR_PushRange = 1200 // slow time 2, 3, 4 sec only
         real OkarunR_PushDuration = 0.6 // slow time 2, 3, 4 sec only
@@ -335,6 +338,10 @@ library OkarunSpells uses GearSystems
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_ldeff (41).mdl", x , y , GetRandomReal(0, 359), 1, 2.75, 0))
                     endif
                 else
+                    if r < 998 then
+                        call GearChaseWhiff(c, OkarunW_ID) // 09.12: target lost before the hit (hit sets r = 999)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
             call SaveInteger(hs,GetHandleId(c),SH_SPELL_P,0)
                     call SetUnitTimeScale( c , 1)
@@ -364,6 +371,7 @@ library OkarunSpells uses GearSystems
             call StartSpellUnit2(c)
             set a = GAngle( c , td ) // Angle Between points
             set rmax = 1.2
+            call GearChaseBegin(c) // 09.12 chase: W jumps at the target
             call SetUnitAnimationByIndex(c, 7)
             call SetUnitTimeScale(c, 2.95)
             call MakeSound("war3mapimported\\Hero_Okarun_W")
@@ -416,6 +424,10 @@ library OkarunSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 9998 then
+                        call GearChaseWhiff(c, OkarunE_ID) // 09.12: dash missed (contact sets r = 9999)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     if r >= 0.3 then
                         if r == 9999 then
@@ -481,9 +493,11 @@ library OkarunSpells uses GearSystems
             set a = GAngle2( c , x , y ) // Angle Between points
             set aoe = OkarunE_DamageAoe
             call SaveInteger(hs,GetHandleId(c),SH_SPELL_P,1)
-            set dmg = GetHeroInt( c , true) * ( OkarunE_DamageIntBase + ( OkarunE_DamageIntStep * ( GetUnitAbilityLevel( c , OkarunE_ID) - 1 ) ) )
+            set dmg = GetHeroInt( c , true) * ( OkarunE_DamageIntBase + ( OkarunE_DamageIntStep * ( GetUnitAbilityLevel( c , OkarunE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             set dmg = dmg + (LoadReal(hs, GetHandleId(c), SH_CURRENT_SPEED1) * (OkarunE_DamageSpeedBonus/100))
-            set rmax = 2.4
+            set rmax = 0.3 + 2750.0 / move * 0.03 // 08.12b: ~2750, before 3000 // 08.12: погоня ~3000 при любой скорости бега (было 2.4: ~5700-7250)
+            set rmax = GearChaseTime(c, td, rmax, 0.3, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 4)
             call SetUnitTimeScale(c, 0.15)
             call MakeSound("war3mapimported\\Hero_Okarun_E")
@@ -495,7 +509,7 @@ library OkarunSpells uses GearSystems
         endmethod
     endstruct
 
-    // Invulnerability: only the combo phase (after the dash catches a target) is Avul.
+    // Invulnerability (09.12): wind-up Avul, dash hittable, combo phase (after the dash catches a target) Avul again.
     private struct OkarunR_KS
         private static integer array m_OkarunR
         private static integer MUI_OkarunR = -1
@@ -506,6 +520,7 @@ library OkarunSpells uses GearSystems
         real r2
         real r4
         real r5
+        real r6
         group g
         unit u
         real dmg
@@ -526,45 +541,60 @@ library OkarunSpells uses GearSystems
                     if check2 == 0 then
                     // Dash: paused but hittable; invulnerability returns with the combo.
                     call DebugUnit2(c)
-                            if r> 0.36 then 
-                            call MoveUnit(c, move, a)
-                            if r4<OkarunR_Range then 
-                        set r4 = r4 + move
+                        if r <= OkarunR_PrepTime then
+                            // 09.12: wind-up - air gathers around Okarun, then a fast forward dash.
+                            if r6 > 0.05 then
+                                set r6 = 0
+                                set r5 = GetRandomReal(0, 360) * bj_DEGTORAD
+                                set x = GetUnitX(c) + GetRandomReal(90, 330) * Cos(r5)
+                                set y = GetUnitY(c) + GetRandomReal(90, 330) * Sin(r5)
+                                call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_gnaden_air.mdl", x, y, GetRandomReal(0, 359), 0.6, GetRandomReal(0.9, 1.6), GetRandomReal(20, 140), 255, 255, 255, 190))
+                                call DestroyEffect(EffectSpawnColor("war3mapImported\\wos_dustwave222.mdx", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 0.75, 1.4, 0, 255, 255, 255, 65))
+                            else
+                                set r6 = r6 + 0.03
+                            endif
                         else
-                            set r = 9999
-                        endif
-                            if r2 > 0.00 then
-                                set r2 = 0
-                                call GroupClear(g)
-                                set x = GetUnitX(c)
-                                set y = GetUnitY(c)
-                                call DecorRemove(c,x,y,300,25)
-                        call GroupEnumUnitsInRange( g , x, y , 300 , NoDecor_Cond)
-                        loop
-                            set u = FirstOfGroup( g )
-                            exitwhen u == null or td != null 
-                            if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
-                                set td = u
-                                set r = 0
-                                set check2 = 1
-                                call UnitAddAbility(c, 'Avul')
-                                set x = GetUnitX(td)
-                                set y = GetUnitY(td)                                
+                            if r4 == 0.0 then
+                                // first dash tick: strike animation
+                                call UnitRemoveAbility(c, 'Avul') // 09.12: во время вылета уязвим (неуязвим только подготовка и комбо)
+                                call SetUnitAnimationByIndex(c, 12)
+                                call SetUnitTimeScale(c, 1.6)
+                                call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_Mdx_Effect_05 Mikoto AZ_Dust Rush 01.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1, 1.1, 1, 255, 255, 255, 115))
+                                call DestroyEffect(EffectSpawnColor("war3mapimported\\wos_gnaden_air.mdl", GetUnitX(c), GetUnitY(c), GetRandomReal(0, 359), 0.4, 2.5, 60, 255, 255, 255, 205))
+                            endif
+                            call MoveUnit(c, move, a)
+                            if r4 < OkarunR_Range then
+                                set r4 = r4 + move
+                            else
+                                set r = 9999
+                            endif
+                            call GroupClear(g)
+                            set x = GetUnitX(c)
+                            set y = GetUnitY(c)
+                            call DecorRemove(c,x,y,OkarunR_HitRadius,25)
+                            call GroupEnumUnitsInRange( g , x, y , OkarunR_HitRadius , NoDecor_Cond)
+                            loop
+                                set u = FirstOfGroup( g )
+                                exitwhen u == null or td != null
+                                if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
+                                    set td = u
+                                    set r = 0
+                                    set r2 = 0
+                                    set check2 = 1
+                                    call UnitAddAbility(c, 'Avul')
+                                    set x = GetUnitX(td)
+                                    set y = GetUnitY(td)
             call SaveInteger(hs,GetHandleId(c),SH_SPELL_P,0)
-                                   call MakeSound("war3mapimported\\Hero_Okarun_R")
-                                call SetUnitAnimationByIndex(c, 3)
+                                    call MakeSound("war3mapimported\\Hero_Okarun_R")
+                                    call SetUnitAnimationByIndex(c, 3)
             call BlinkEff2(c)
             call PosUnit(c, x - 100 * Cos(a), y - 100 * Sin(a))
-                            endif
-                            call GroupRemoveUnit( g , u )
-                        endloop
-                        set u = null
-                                call DestroyEffect(EffectSpawn("war3mapimported\\wos_0780red.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1, 1.35, 50))
-                            else
-                                set r2 = r2 + 0.03
-                            endif
-                            endif
-                        
+                                endif
+                                call GroupRemoveUnit( g , u )
+                            endloop
+                            set u = null
+                            call DestroyEffect(EffectSpawn("war3mapimported\\wos_0780red.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1, 1.35, 50))
+                        endif
                     else
                     if SpellBoolCaster(td) == false then 
                     set r = 99999
@@ -679,21 +709,24 @@ library OkarunSpells uses GearSystems
             set r2 = 50
             set check = 0
             set check2 = 0
-            set move = 100
+            set move = OkarunR_DashMove // 09.12: was 100
+            set r6 = 10 // 09.12: first wind-up effect at once
             call StartSpellUnit2(c)
+            call UnitAddAbility(c, 'Avul') // 09.12: неуязвим на подготовке перед вылетом
             set u = null
             set g = CreateGroup()
-            set r4 = 0            
+            set r4 = 0
             call SaveInteger(hs,GetHandleId(c),SH_SPELL_P,1)
             set r5 = OkarunR_DamageSpeedBonusBase + OkarunR_DamageSpeedBonusStep*(GetUnitAbilityLevel(c,OkarunR_ID)-1)
             set a = GAngle2( c , x , y ) // Angle Between points
+            call BlzSetUnitFacingEx(c, a * bj_RADTODEG) // 09.12: face the dash during the wind-up
             set dmg = GetHeroInt( c , true) * ( OkarunR_DamageIntBase + ( OkarunR_DamageIntStep * ( GetUnitAbilityLevel( c , OkarunR_ID) - 1 ) ) )
             set dmg = dmg + (LoadReal(hs, GetHandleId(c), SH_CURRENT_SPEED1) * (r5/100))
             set dmg = dmg / 8.5
             set rmax = 7.2
             call MakeSound("war3mapimported\\Hero_Okarun_F")
-            call SetUnitAnimationByIndex(c, 3)
-            call SetUnitTimeScale(c, 1)            
+            call SetUnitAnimationByIndex(c, 4) // 09.12: wind-up pose (as E), strike animation on the dash
+            call SetUnitTimeScale(c, 0.15)
                         call DestroyEffect(EffectSpawn("war3mapimported\\wos_mh_tx-ba-symh-hit11Red.mdx", GetUnitX(c) ,GetUnitY(c), a * bj_RADTODEG, 0.9, 2, 116))
             if MUI_OkarunR == 0 then
                 call OkarunTick_On(3)

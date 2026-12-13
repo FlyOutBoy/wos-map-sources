@@ -1,0 +1,1849 @@
+{
+ "imports": [
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNChen_Guard.blp",
+   "bytes": 9447,
+   "sha256": "00e04d5b7cd388e8265afbf64e392d6d3a6055fd13ad16af7bfe860c9dc604db"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNChen_Regen.blp",
+   "bytes": 9211,
+   "sha256": "feda60b5c9849a46ccb11d40cfa5346c1ae33281015fb2f3cfd0d2d621b017af"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_E.blp",
+   "bytes": 6300,
+   "sha256": "9492be8844c103b906aa0ff51283d21075176ec35b5be156c4c89d2e6af2bbc7"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_F.blp",
+   "bytes": 2936,
+   "sha256": "9aadf72896d02ebd3242f5f808f02f8f17be7ab42bbd45802fb98b6815669b62"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_G.blp",
+   "bytes": 3125,
+   "sha256": "3073e2478d8aa0350ca8b2b12ecbfc2fafa34410456931e045f051bdaac2086c"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_Icon.blp",
+   "bytes": 10331,
+   "sha256": "c8c827aecde71c6629823f7602796958ce1fd9dcef3b9f42025360c32836f2f9"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_Q.blp",
+   "bytes": 6300,
+   "sha256": "ad69b0df8d12c85caaf93133a94a179c636c3994be68557e716ec20cd39b951c"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_R.blp",
+   "bytes": 3304,
+   "sha256": "65c9aba791ed1b3b226613f56b8c6d8c8522acf0e749dee6e8df00bb0e9e7046"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_R2.blp",
+   "bytes": 3063,
+   "sha256": "e21347a83cfd92d82f7e9c63fc428241dd6447759c417dc3efe14e9fe2455daa"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_T.blp",
+   "bytes": 2680,
+   "sha256": "9aad4efd40c07a715728f911548ce349f06c98efdb7fdfcd665645c7d946044a"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_W.blp",
+   "bytes": 6300,
+   "sha256": "b6a1cdbb6463f965350ffbee586782ddc3c73bb10bb8204997581c337fe4b468"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtonsDisabled\\DISBTNHero_Chen_W2.blp",
+   "bytes": 6300,
+   "sha256": "a5df1b7bb3e75e4655397468af29290a2f5160184396ae705b24cc255ca9e789"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNChen_Guard.blp",
+   "bytes": 11336,
+   "sha256": "b3c7a29235bcd82c090647056c701d392d3975d613e94d52e22b7b9ab3226388"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNChen_Regen.blp",
+   "bytes": 10722,
+   "sha256": "92656a2753b0ad11f30700c622f939f46e2b5da97180c387213a4ac12e28c2c8"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_E.blp",
+   "bytes": 3644,
+   "sha256": "1fde6fa1dbf9df5cb6210eea67d44b2b00df7497a2d04360f2504853797b7d30"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_F.blp",
+   "bytes": 4927,
+   "sha256": "f23eb688c7ed498c8d0c5690b84ad82b47693433c4d33c8d4b11c58968313854"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_G.blp",
+   "bytes": 5260,
+   "sha256": "29a85024caf19c2c7a722793604e28f94b1cccbe1fc5a0d27b778a86e5f80533"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_Icon.blp",
+   "bytes": 93948,
+   "sha256": "daab83811fffbfc1ba14fe335eeaaa7f53e7f670b42040f2eb14c1d87c92f09e"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_Q.blp",
+   "bytes": 4379,
+   "sha256": "724d33af7a713b0c64000aacbc8d7b1dcac98f868f0f3e4c894451a671ac5ff7"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_R.blp",
+   "bytes": 4896,
+   "sha256": "5a5b3f736ba36a5b19501bf3fa9c3b111a723df398232ff08ccd25f35817785d"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_R2.blp",
+   "bytes": 4807,
+   "sha256": "bc0609a276e903e7db3edafabbd7e164fee1a7613c8fa92bd4a0222ad4121b63"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_T.blp",
+   "bytes": 5211,
+   "sha256": "0e903d2f953bae77e1abbf3bf6cfb7ab061e387cb234ad61455db374b604416c"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_W.blp",
+   "bytes": 4890,
+   "sha256": "1d99d3e3ea1ae8ba315987badac2a8a079afac0ce2f84ac69e1f9c39f278e430"
+  },
+  {
+   "path": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_W2.blp",
+   "bytes": 4299,
+   "sha256": "cee63986106dad8872b6b2a4c97b22fd420786b4f2bdb6ca0dfae491b0f79dc0"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Death.mp3",
+   "bytes": 64408,
+   "sha256": "5340cb2f1d9252a59cd4291478272d83e8d741a992a42e813c076aa055084f7c"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_E1.mp3",
+   "bytes": 11745,
+   "sha256": "150574f4d0e0f83989b86f2193ca64498e8a6e8c3f2beb3fcd16ec7a312ce880"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_E2.mp3",
+   "bytes": 20941,
+   "sha256": "199e8392552300e121e794b40676e928e406fcb640c585cc1992c4291e6acb24"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_F1.mp3",
+   "bytes": 29300,
+   "sha256": "28cab8854aa3f1713918066ca17fdb8d531e673e49b3c07cc8cfe91e3fc630d3"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Pick1.mp3",
+   "bytes": 15925,
+   "sha256": "438d343a72e1e4dae7a470982b58f02077e2c656806d93553b9dba2f625f16ba"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Pick2.mp3",
+   "bytes": 17597,
+   "sha256": "235b519fae268928f5a1a5a656d3c737bdf94c2c443b9be8f2deb79cefa95808"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Pick3.mp3",
+   "bytes": 17179,
+   "sha256": "2f32d03fa3732cd3a6393b40c95f6011d4d649d5152202189c370ec0edf4bd9e"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Pick4.mp3",
+   "bytes": 29300,
+   "sha256": "536f1cf62fb8c9eb572adc934af5f02eed28c99b80894fe1d8fdd6a46a30c5ac"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Pick5.mp3",
+   "bytes": 31390,
+   "sha256": "47e2daf9eed7aca10cdee51db0364fb37242876536fc425978a415112eecc27f"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_Q1.mp3",
+   "bytes": 10074,
+   "sha256": "99ee21aeeee5e0f188fb4c2a426d6c1caaa7bfc984f15fe0840127d0f4c5e575"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_R1.mp3",
+   "bytes": 20105,
+   "sha256": "c5edd93ce6a9abccbba53f795327c48907f745b4e3fc7df51ebf54e7f12fff9c"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_T1.mp3",
+   "bytes": 76111,
+   "sha256": "1a4f41d1435f47dfd86f12730e988b4083eef3481f86def007d173ed6a121c3e"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_T2.mp3",
+   "bytes": 46436,
+   "sha256": "a17b226fcfb5171e767c110e14ac318c453acc392dde89bc0d7fa7c68e7cff88"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_W1.mp3",
+   "bytes": 10910,
+   "sha256": "615f0990b5c8b8559f1a244771699721037c122b20e5105aeba2555fe6858020"
+  },
+  {
+   "path": "war3mapImported\\Hero_Chen_W2.mp3",
+   "bytes": 17597,
+   "sha256": "ef9d8fd54bd3e844302f18e5adabd3817199829aeb34690867e9c57e1dbabced"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen.mdx",
+   "bytes": 1420545,
+   "sha256": "17a749f7ed776663ff5c26d72ddab81028ba6d0019dad6df54f2d9afbe5e8ae6"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Body.blp",
+   "bytes": 298562,
+   "sha256": "84f23d145347bf5c2831e0e3227d2f21d46335cde1b51f9101a2780d4e7adf79"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_ChiXiao.blp",
+   "bytes": 180211,
+   "sha256": "a4006fb7a43e2cb1a0ce8a4337f91e692d46cf3662310d6b0882a542c075df74"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Coat.blp",
+   "bytes": 107017,
+   "sha256": "799c7c80e7e54a71d8e42ae594bb8fa9f575d11adb483d7286f742345ceb0a9b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Dash.mdx",
+   "bytes": 94685,
+   "sha256": "23ef428a0ad029585e80888a6e222f167ea9e3c41f5dd722bfee8f27c0b74ab6"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Dash_AZ_Knife_light2j.blp",
+   "bytes": 7577,
+   "sha256": "127578106f4e7e3e9a4bfed11f565e96875804f48e4edbd6a67d5b233ee922ba"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Dash_AZ_Knife_light6.blp",
+   "bytes": 7895,
+   "sha256": "bd26788a394a75000b626c78c414013d94181c03347a15fee6ad9f38570c66ce"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Dash_AZ_RibbonA1.blp",
+   "bytes": 28783,
+   "sha256": "47528284f87d7b3a5a915400d867f3fe6677163c61b8f93fc3bc981424fc58b6"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Dash_AZ_ribbon1x2.blp",
+   "bytes": 19233,
+   "sha256": "64fcf256251266cb6f02876e81563fa0950e41617d5d85e3d3e4d8da55fbcd1f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Dash_AZ_texdragon2.blp",
+   "bytes": 45697,
+   "sha256": "99ebe55dad01449b8b5e6c6db4a6c0321fa5759412c6043e5f10d4700db7efca"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive.mdx",
+   "bytes": 190424,
+   "sha256": "48945ecf4305d7d8627310ffbe93154582d4765bf532548c1c6a14777a92d332"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_Flare.blp",
+   "bytes": 3338,
+   "sha256": "b669ebcaea79166bc998bf1dd3ced440825a3939b402f9b9179902bb0bfc28e3"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_GH_qinglongjineng_01.blp",
+   "bytes": 52822,
+   "sha256": "3ca83fa014886481a1ad9ced5c99131b637351f655646fe327b848d5408a0bf6"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_GH_qinglongjineng_02.blp",
+   "bytes": 46555,
+   "sha256": "944c87206a1078f523fe242411e22f576c875b9a4d1f5b43dd3e8f8ab2281b06"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_GH_qinglongjineng_04.blp",
+   "bytes": 6293,
+   "sha256": "01fd36e988bab423389a212824ca67e0a3998d06a7517436e2012005a3c12930"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_GH_qinglongjineng_05.blp",
+   "bytes": 12006,
+   "sha256": "16fef7353e859c190a870eeaebd9a8a34b5f62c8e05037e4b18dd6c3846b55a8"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_GH_qinglongjineng_06.blp",
+   "bytes": 43068,
+   "sha256": "b9e24fd3bc9f5c86111125ffe94c5f5ab3efc308c261a0da586c7d11e177e27d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_GenericGlow64.blp",
+   "bytes": 4683,
+   "sha256": "2fa4b4fb0d2a20af2888206b386c8378beb51b2567f34f561c8758421cb54f0c"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_E_Glaive_Shockwave10.blp",
+   "bytes": 10788,
+   "sha256": "76b05e68d83033079a02c35b50cbcac1cdd02d6803041f1d4c94cc315a1b7fd3"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard.mdx",
+   "bytes": 425530,
+   "sha256": "4140877baed03d85e78bf67ec03e13b8a5173b8044637ce0b3f401c9eb4a7759"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_A1A_clyb_tpose.blp",
+   "bytes": 19294,
+   "sha256": "67bb28004437c49b0f7b225bd2510f1ff2c01e23a9ed8103efa18dfb8cc89990"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_ABC_bailong_zly_d_01.blp",
+   "bytes": 51054,
+   "sha256": "41d1f0b25ec71d9a5d4dfa6545536774b703e480858656029999d9574fa86f40"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_B2B_fire4x4.blp",
+   "bytes": 33705,
+   "sha256": "a50bd0de2053d1c366cfd198c65d3d0bbf5a64de309883632483af3b5130ffa5"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_C3C_fire4x422.blp",
+   "bytes": 43986,
+   "sha256": "5fddfffa04d241b0a1f18fb4485044bee612633c26493f7415504cc9e67bcf9c"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_CBA_bailong_zly_d_02.blp",
+   "bytes": 38828,
+   "sha256": "afacbec89bf3ef7d0e78ca51cfd35566b261ba13e22fc4103c1763d96cd36475"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_D4D_fire4x433.blp",
+   "bytes": 40130,
+   "sha256": "7ea5a8080c3af21f10a785505568ebf4a535ca9ca59448355384c72a311125b3"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_E5E_fire4x22222.blp",
+   "bytes": 22966,
+   "sha256": "a9b6cabae21c3d3d3a891790ab505488b9351b4bc803335c04e17781e718fa89"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_tuxing_01981.blp",
+   "bytes": 39454,
+   "sha256": "7a4b3107ba57266d118412612cfaf94238450bf7438cad28be38a78fe1318014"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_tuxing_1043.blp",
+   "bytes": 78192,
+   "sha256": "d50d459434e8a4ed7dbaafa00ef7029c0cc99d37723f95cc5d60f5a3771a908a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_tuxing_16095.blp",
+   "bytes": 31519,
+   "sha256": "1a82480101b6f73ce105a0d8fb86a5975555cf14acfcd9ebfa4f3ab1d44c215a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_tuxing_16096.blp",
+   "bytes": 47813,
+   "sha256": "8ee6b0d781fdbb0c6a04fda9ec762087534d420b73aac56399e91fe2853edf17"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_tuxing_9330.blp",
+   "bytes": 32024,
+   "sha256": "0f63a197dc8c3c4a36ff7d849eeb07acd06d6aa81b2146d7127c7c87dce354f5"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_xuanzhuan_2005.blp",
+   "bytes": 22314,
+   "sha256": "5c09d7860ddc94d4b3e440cd2b2741a5a4cc17638bdd177061252ddbdaddef4f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_xuanzhuan_2007.blp",
+   "bytes": 16757,
+   "sha256": "982c18b11acc8dd4fb69d432574c4296c3476d357d609ff2939e203e5df41625"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_xuanzhuan_20095.blp",
+   "bytes": 14262,
+   "sha256": "602c268e1e6098ebebf987817785cb5c05d077eefa73e3ee34c8d740ce4560ac"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_xulie_12003.blp",
+   "bytes": 21742,
+   "sha256": "b99f2974424a0f71143b299d4b2f7678d66d97569c79549569266d76ef238a74"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_yanwu_00941.blp",
+   "bytes": 29303,
+   "sha256": "a394e364a87910f07837d98e0f8735f093e6b3084f30bfa6c1c04ed6b5eb742b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_yanwu_15007.blp",
+   "bytes": 12387,
+   "sha256": "1168362def0eef869e39c9aa0626c327b2d797baa0fe078c93bcb16bf61e7440"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_yanwu_20031.blp",
+   "bytes": 22926,
+   "sha256": "14e4ed7a09bed430d3d3ddbee9dff7071d8af5c724485a751449eabd65f84da8"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_QQ_136183818_tx_zheshe_0017.blp",
+   "bytes": 10114,
+   "sha256": "e5cc3cebff163b28adb07ef0c334dc10da6701abf35609c6c5c5b6b6c72883e7"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_eff_lightning_008.blp",
+   "bytes": 54783,
+   "sha256": "c611ff51afad440dca78f3c17f5a764992ceebc0a87642938a98404047d67bda"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_lightning021.blp",
+   "bytes": 39158,
+   "sha256": "fcd4867dfe07bcc1d461fd4593aeeee6b96a698ca772a65ac98ca448306c950a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_F_Guard_tx_shandian_13007.blp",
+   "bytes": 44571,
+   "sha256": "4c3a15b08e14a5bdf3aa5ef95d69c7923993184a5d72f370725cb83226bfbacd"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_Mag.mdx",
+   "bytes": 4204,
+   "sha256": "f23cce0f2b5055e6254ae73bc46edee6ace222765bead19e0b5d8597ba9c83aa"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_Phys.mdx",
+   "bytes": 4204,
+   "sha256": "e47a44097449520671b809ab3c3946d097449d9abaeebd354a4234b8cf8c6b45"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_Pure.mdx",
+   "bytes": 4204,
+   "sha256": "f02446938d37f8b27d3d99e4afe0e61040f37a1bf06d2c80a4b1f38524792339"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_0.blp",
+   "bytes": 26335,
+   "sha256": "16a9d7ef771e5063dc91998fce5b74e4c490272fb4899d7686f3846fb7d06033"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_1.blp",
+   "bytes": 38069,
+   "sha256": "151f54f7b3611aba7027f79b27327a74910df04ba67b8cd0e319dcfb1af85620"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_2.blp",
+   "bytes": 44853,
+   "sha256": "49b071e2f9bf4884ebd973ba3d10969e31fb247dd7d8f95288b27c58d2121d6b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_3.blp",
+   "bytes": 41564,
+   "sha256": "362ac39c437eb25d642daaf89b717198fd3189203b1bf6f29e78fd1a59aa51f9"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_4.blp",
+   "bytes": 35298,
+   "sha256": "eca2cea4ba7378108e2b86170b930690baa78f4d1a356aca346504e88e642e76"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_5.blp",
+   "bytes": 34335,
+   "sha256": "08c98824a279b2c0591f7896b8ae4bd29877962035584d881209f48712fedd54"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_6.blp",
+   "bytes": 37198,
+   "sha256": "bb225f9e790ec1de5d5b67201b180a7c0ead45be55bdf65521ce3dcef1b8c946"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_7.blp",
+   "bytes": 28985,
+   "sha256": "28288f3eb31ba9406bf4f01ecc26de1bfe85cd90271ad3949ef598ad15cd1b1a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_8.blp",
+   "bytes": 19485,
+   "sha256": "f05a3cc36fc18e6bcee9ce0fb10d7a3115b883afd4035a0096b852bed2587483"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_azure_1_9.blp",
+   "bytes": 10088,
+   "sha256": "fd87442ff025addc15932f4728be1f9701d6606450525b7d80ad9b1f418d2c56"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_0.blp",
+   "bytes": 25937,
+   "sha256": "0c99b75e719466ffff9bec7d83928193a54b056dd24e7324bd1cbf95caafd515"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_1.blp",
+   "bytes": 38151,
+   "sha256": "77679ff2ed36d25092157adb4b2fc378aea99d38ebf4829c8e9bb8f13d3ea252"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_2.blp",
+   "bytes": 44615,
+   "sha256": "85e0de55adc7c143dd848f1e29ab734233baaaa84d6964a3601b6823f8e42daa"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_3.blp",
+   "bytes": 41014,
+   "sha256": "c7c13ea902cb0d8df9d5654a3e860d5333b0ce195eeb3e1832ca981fba999e6d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_4.blp",
+   "bytes": 34765,
+   "sha256": "3ff75a5689f43caf857645475a7a40d6728a803f6b3bf0e1c01dac275582f44b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_5.blp",
+   "bytes": 34080,
+   "sha256": "9f30fb1d0f58747682c9473be96f65c9b67b891544f4543edac646e67cbacf3f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_6.blp",
+   "bytes": 36792,
+   "sha256": "4ff151464535bfbd3a87d98ba89282121056daecd47d4c1d53ef4b77a4d49ecd"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_7.blp",
+   "bytes": 28735,
+   "sha256": "76ac17a926598537facb6de2897a26e7c8db227f00a5820e4052fb23c613be36"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_8.blp",
+   "bytes": 19057,
+   "sha256": "50345dfeac828fa16c2a62f0c6e71f5b31e8f4fde3f66a3c2bfcb672715c2a80"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_crimson_1_9.blp",
+   "bytes": 10057,
+   "sha256": "968a6ba051f5c193c2ddf7abd8a05269490a799fc34bf81e07a48d1d5e15c469"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_0.blp",
+   "bytes": 25602,
+   "sha256": "808add0613cbb6eab6e38095fba072267c5403507da79d1331d1c53d831e0e4b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_1.blp",
+   "bytes": 36284,
+   "sha256": "fc77fa7543a0c35a2e294c315f91ac0429d1cf69227239ce17ea5e40e12c26d2"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_2.blp",
+   "bytes": 43853,
+   "sha256": "7956352b22a2a04d60b874916563140b68a38521db3ebe86cba974415c613b65"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_3.blp",
+   "bytes": 41147,
+   "sha256": "a091dceb9cd2e698edc1f19a0479efccd8800ce4c81cca28a16be197f5e10c8c"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_4.blp",
+   "bytes": 35554,
+   "sha256": "a080f4065844ff373faae83c177c391044905f660ae15407a96fd474e4b99095"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_5.blp",
+   "bytes": 33922,
+   "sha256": "71b81527a02b807d19bffc1f39f7f958e8deee14566912d7517d302c96cb46ca"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_6.blp",
+   "bytes": 37034,
+   "sha256": "70e777469abba08cc78f9bb5350f3aaba87a4c80b87a356d6a74687839eb0f5d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_7.blp",
+   "bytes": 29043,
+   "sha256": "beb776ab5b71470873ae28c950075da1097fa3978919389ea3d385d87940ffee"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_8.blp",
+   "bytes": 19334,
+   "sha256": "8f75ec14999ac19ecb758fa6905587657ef463fd6586262144904019d4a685b1"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_G_white_1_9.blp",
+   "bytes": 9637,
+   "sha256": "f48d6c43c19774a4b598287d92128b263d22dc005663dcae7fe613ffd059ea92"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Gear.blp",
+   "bytes": 163860,
+   "sha256": "f7b7f3a6c97f558da00ca4894874f2a529069c213595253f69f4a6ccd38a508e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Portrait.mdx",
+   "bytes": 1284,
+   "sha256": "b08aa7367ec85dd26343bde7e0ff2131247000683d20631a53fbd47fa51d159c"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Ranbu.mdx",
+   "bytes": 12903,
+   "sha256": "4e9297ac164bf31d77299da3ece673dee97fafb16ed3602ed47ec36d95e1d524"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Ranbu_Effect_Blue_Ranbu1.blp",
+   "bytes": 19002,
+   "sha256": "30f9cd4afbefc68aa5171899593f281380bc4ddedc2a8338e80f00480c1a2e46"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Ranbu_Effect_Blue_Ranbu2.blp",
+   "bytes": 4402,
+   "sha256": "c1a302721c030d72acbcc61db3059d8bb5e0f326bd973842eb235eaea55eac62"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_Sheath.blp",
+   "bytes": 96777,
+   "sha256": "3b47e775dfa01c7968b212fe00cf46f72eb9e87b25a4b519824ce940c2165722"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc.mdx",
+   "bytes": 45222,
+   "sha256": "f64417e81f11dddfaa5d0bf8161521da37649bd38988ae5611f57d6022588239"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_ZK_Knife_light16_gai1.blp",
+   "bytes": 19011,
+   "sha256": "ebe3585739d8c4bd36e4f39b4704a0d23fd4a3b03fd4955785cf468ab02649ab"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_ZK_Knife_light20_gai1.blp",
+   "bytes": 63648,
+   "sha256": "9b01e19e4809e1734c66475017e091ea88c5e5d0182c0c81777fda231ff41f5f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_ZK_Knife_light37_gai2.blp",
+   "bytes": 39502,
+   "sha256": "e3a5aaba520a7a69098c792ee8b506cf1574c095dd17fb025ac2d29a75e7af15"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_ZK_Knife_light50_gai1_1.blp",
+   "bytes": 50551,
+   "sha256": "a2db707344b3ccb3f4dff7ad7ce16b519308e945d0909af81906a874c797b87b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_ZK_Knife_light84.blp",
+   "bytes": 20328,
+   "sha256": "2905544ed8853e67bf649d004784f75ead65808cfc740bfb28acc91998338b66"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_ZK_water_37.blp",
+   "bytes": 61466,
+   "sha256": "927c24f67ebf3ef240714a2de37ae3457e49100c8b3633d47927cb099b516af7"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashArc_white.blp",
+   "bytes": 1500,
+   "sha256": "57e651c3425b3be9988751e7aad586cfc136bcaf626993a5f0a36760c8bacd8b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst.mdx",
+   "bytes": 73563,
+   "sha256": "e7419934df9cc9ad47a08ccfd9f710311f7a03f328d5a81e212f4fab92aebea2"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_CircleDisolve.blp",
+   "bytes": 28861,
+   "sha256": "16bbbe3c5a034bd6f0ef52cbc836fbfa7300356304cdbe657a2a45e2e6e20d36"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_CrossFlash.blp",
+   "bytes": 34599,
+   "sha256": "82abec612d3f9339928b16cf5a4fc1ed63b31ce9e271b8a1da8f9604ec21ad0b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_Shockwave2Colorful.blp",
+   "bytes": 39177,
+   "sha256": "59b21156e9b8c7073e9ef03d178d3f331728fb19fc3dc3069ac58f9ac353dff9"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_ShockwaveColorful.blp",
+   "bytes": 52119,
+   "sha256": "6bda7e5235a30054350d6cfe1c0662af6613aca4170fd7c4e5736c09ef63772b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_Smoke8x83.blp",
+   "bytes": 114494,
+   "sha256": "f34f930599829df262cfbf7deb678040341f3b902ae18b995c8ed8dc6b28bd9a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_Sword2.blp",
+   "bytes": 17998,
+   "sha256": "e6f934016b88842604c7018278021c7578d82238f9b8559e2329487710b554a7"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashBurst_YC_ZapSparkWhite.blp",
+   "bytes": 4987,
+   "sha256": "2e3359cac2109de720beb100281fe2c0d09e431a3b3b5a620c808866ad21084a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent.mdx",
+   "bytes": 37944,
+   "sha256": "138cd5d3b3ab161da4620137aada6b011a6342fd0c85a867b0290fb816550970"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent_YC_Glass2x3.blp",
+   "bytes": 37979,
+   "sha256": "e639655b8b6508b9de892a26a375a62385756e364183fb54fd35c83664847b03"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent_YC_HiyukiSlash.blp",
+   "bytes": 18439,
+   "sha256": "15c4685ef681aaba9f81699f79eba530d4a92c42b86748c176dbfd22e6205d6e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent_YC_RibbonRed.blp",
+   "bytes": 4719,
+   "sha256": "1e1fd7b869ace8dc49d014cb773c66a2bcd83014d4695ea58878a48eba19f819"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent_YC_Sakura4x4Pink.blp",
+   "bytes": 21653,
+   "sha256": "feb4be31676c36877dc96fb6a987740a4e166830ad939d6ee2bb7793c9a080b0"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent_YC_YeShunguangSlash.blp",
+   "bytes": 22943,
+   "sha256": "a28b209bb924994069feac9eb209f3d39ae379cf660052d496091b62b1ad4f82"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCrescent_YC_YeShunguangSlash2.blp",
+   "bytes": 11367,
+   "sha256": "fc81dce2b89ded233f03e0bf1c1681f89852a29eb7ec174465781270a1f75bc8"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross.mdx",
+   "bytes": 10617,
+   "sha256": "e39acb83d03f987f03e5e33f4a358789b38f9ed0bfd65bded302ba2315792a80"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross_ZK_light_12_gai.blp",
+   "bytes": 16871,
+   "sha256": "270715a55b9e8963a7113cab8607995bba0dc5a80013149f5c1bc4e9dd23911f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross_ZK_light_191.blp",
+   "bytes": 61957,
+   "sha256": "87cf3226a8be19a291267bf16ab7fc4d34e07f9c9eeb22d82daa9e3c54e54464"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross_ZK_light_53.blp",
+   "bytes": 91617,
+   "sha256": "8d189c19a86291034954d119f3d57d92ad19f33abf512f3b3a7d33e07697dd2f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross_ZK_light_75.blp",
+   "bytes": 10429,
+   "sha256": "aca5435ead01b3860d0350863dfe42466b5524987c387b9333b349d929950cf2"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross_ZK_thunder_22_gai.blp",
+   "bytes": 38844,
+   "sha256": "0640a65a100d01d50a69769d686c65680889201d09418fd87894ac5c3d7b1c66"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashCross_ZK_thunder_49.blp",
+   "bytes": 42864,
+   "sha256": "8907dce6c395a52cf6ad9e47e82e2803389a8b18c1d8717e1fe46e62e3da101e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag.mdx",
+   "bytes": 12409,
+   "sha256": "ef86e99ef74b4b8b4999ccd0c6811110d21480b2e071499f3d2d5ac494a39693"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_flame_35_gai2.blp",
+   "bytes": 145644,
+   "sha256": "a9a6e227a0c2b9fc3200f8aa7d3ce21860c03bfc4b2020d815517079abe5f359"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_103.blp",
+   "bytes": 15788,
+   "sha256": "449074c4482d042cab4836478ef4527d4860c138abb07cabb62a77e6b0d754e1"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_116.blp",
+   "bytes": 32657,
+   "sha256": "ba3137f6c26e3a639953397de407a4039bd2289b037094df219f89f371d5a30e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_121.blp",
+   "bytes": 85379,
+   "sha256": "d3250b1392dfe2b00f545b20c24ab007edbd3f07c3babbac767cbbd06b1017a2"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_184_gai1.blp",
+   "bytes": 14969,
+   "sha256": "a779b9dde47a743a80791e9dfb02a5e06f61ed263343135b0d6eb693587122df"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_184_gai2.blp",
+   "bytes": 12654,
+   "sha256": "23fc5f035eb971a1f0872c873b361029d346a4de278bd65844dfdf648c299bac"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_186.blp",
+   "bytes": 89893,
+   "sha256": "30e8748c906f659777af3c1a006685714b37b7d13bfc1f3987d645fda6a15be6"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashDiag_ZK_light_187.blp",
+   "bytes": 102257,
+   "sha256": "ae02f08f5ec1f5f2a928bba78c2eda9987f427fc0383ccc002a63e2f1e71634c"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine.mdx",
+   "bytes": 10152,
+   "sha256": "779d566edebb8525c6eb5e701ffec363ee7dd518518691157c2832ce6f6e2d5e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine_YC_CartethyiaSlash21.blp",
+   "bytes": 17424,
+   "sha256": "eb0933ca4069dc14a9c8baf7796fc28ca33a374cd2f17957d2e030c9dcc1ce76"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine_YC_CartethyiaSlash23.blp",
+   "bytes": 19506,
+   "sha256": "6a6b7536485fc628de88511099130aa81975a97a36edfcf755fd621dfdf52d73"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine_YC_Shock2.blp",
+   "bytes": 7105,
+   "sha256": "fc8cafe1409973de320b5424691a8c3ddbb010580d443fdf57d687cbd6ecfa92"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine_YC_Shock4.blp",
+   "bytes": 28979,
+   "sha256": "29f6f48fa1c2c9e8925e0c4313a43295db1e204bc928565e9400294a303cd5ff"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine_YC_Slash2.blp",
+   "bytes": 10385,
+   "sha256": "acbfce38aaf2737510fd5c040a987d3f75c6f7c25b5b1b4d81922bf89d3b4d6e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLine_YC_ZapSparkBlue.blp",
+   "bytes": 4475,
+   "sha256": "4adde10b8b3e7031bf3134a0eaa52c0e87423be93922481003454b694d051172"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLines.mdx",
+   "bytes": 22238,
+   "sha256": "83a4f538dc45e008ee84567c6310750559eb43bc1acd487faba64250b33b6c57"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLines_YC_Shock.blp",
+   "bytes": 5802,
+   "sha256": "4ec728b0237d9ac516f009b911cfdca84f81af904fefcfd6f5bdd294f3e3be57"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLines_YC_Shock3.blp",
+   "bytes": 27881,
+   "sha256": "22d4af09dbb1294efc3dddc790ccf23cc8a9b73845d4e0ae0ee13648753d10a7"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLines_YC_Zap.blp",
+   "bytes": 8213,
+   "sha256": "cb13adb81cc385a0f19367c263fcfe170f44f5670017ce0ec91cb89fe3159d23"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_SlashLines_YC_ZapSparkBlue2.blp",
+   "bytes": 4630,
+   "sha256": "61ce2ee76d2ef2b225e22a7ad3ef7f8f5a88d63703139efc7e013c69480ee21d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Dragon.mdx",
+   "bytes": 89750,
+   "sha256": "03804797dd1d6031b808f96c5f5dfd0f2a87e65b9e8d5b1eaabd1cb6dce24d37"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Dragon_godboy_SPE03.blp",
+   "bytes": 46666,
+   "sha256": "a7150015296c294454b644e2f53bb273811896918799b2d3b67fcfe28ebd916c"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Dragon_godboy_SPE04.blp",
+   "bytes": 48791,
+   "sha256": "7b945cd8e2f56309ba7fcbbc48eddc4bfbb07505e2419497a5070f63053d6c95"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Dragon_godboy_SPE_2.blp",
+   "bytes": 34991,
+   "sha256": "114c06e3e784afc81076692c3a8faec08e49fe8427bb91c0533ceef1d2b1be87"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final.mdx",
+   "bytes": 487894,
+   "sha256": "636f9afa115fef328e6882d24f403f2f707cb481182021061a31862821d451dd"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_BTNtempW.blp",
+   "bytes": 2895,
+   "sha256": "340d10fca132c1dd22190ffad102c5c85c46b854b632024f9f6dd17187ca1cf2"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_dimianwenld4x4.blp",
+   "bytes": 57120,
+   "sha256": "f162264d19343db7a1f880c7ca92dd5b18f8963bfc1bfbf76cd981d3ddddb74a"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_diyanhuowelid4x4.blp",
+   "bytes": 57576,
+   "sha256": "67cdedd68e7fb550f385150634b1bbf44109e63413563c7d3d9a132bcaef5b8b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_fm_sclccst.blp",
+   "bytes": 49380,
+   "sha256": "94a5a1cb03f6aeb689acac30b91aa82bf3465621267e9805d38c01e3fddbe048"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_fm_sqqqqqxxx_2x2.blp",
+   "bytes": 42780,
+   "sha256": "66e4f592c6df28f3d3e6350e7ec1515ca8701d5c901cbcc6a8ff321e17a36719"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_tex_eff_fn4x4.blp",
+   "bytes": 76405,
+   "sha256": "4d647b23ab09a0a94f72e0f44152f5778ff05baf898414609919b8d189fbe118"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_tex_eff_mgjn110_01_11.blp",
+   "bytes": 6712,
+   "sha256": "bd70f04dfd9196e78e1474b5b44f15fbd05fe72749af300eec6c52ff91a4b0df"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Final_z_nd_skills2_t14.blp",
+   "bytes": 29731,
+   "sha256": "f671313d2cae33116a3a3663da844615021fb14ee0248629d842e6eea90675a9"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact.mdx",
+   "bytes": 219517,
+   "sha256": "3a07cc7ae0cda5c58a679e94a7686891fcd4cdba00b2d0fe6e46f04e30f131ff"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_Circle4.blp",
+   "bytes": 44474,
+   "sha256": "e51e58f6f85e976e3e3869b83a9721fbcbe58b3c8bcded192a68a25359adbb4f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_GlowYellow.blp",
+   "bytes": 6617,
+   "sha256": "59a77cf75b5d0a5827d6ba8f914aa36219feba4f72fd79e84d6cc0ac364fae0f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_LightingYellowGround1.blp",
+   "bytes": 42243,
+   "sha256": "c843786ea6430c5a5a14ff01ea59f563434a7c7aecfa938acaa1a9f77362c1c7"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_LightingYellowGround2.blp",
+   "bytes": 35430,
+   "sha256": "aefb3b8a52a31c7460561910568487fd55837f632867922e05389dc154252d83"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_ZapLightningYellow1X44.blp",
+   "bytes": 56381,
+   "sha256": "23005a531cc4d29e2354b2f5ef4173544fc8c59373ae3c8d839b640669e91371"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_ZapLightningYellow4X42.blp",
+   "bytes": 70938,
+   "sha256": "5fd2c7711aef6e5eacb4b1ed8138d2fe50390503017168e557ecf9e27e160087"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_YC_ZapSmoke.blp",
+   "bytes": 18009,
+   "sha256": "8fcc364738a15591cb6c8479aa4a92485ae3ed5796c098ed0a1c248f0794d8d9"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_tx_8_15_3_1.blp",
+   "bytes": 25321,
+   "sha256": "01644965bb777b1f99313b5a41eb675e50e93fc840125e3fa5271ff71e5beecc"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_tx_8_15_3_13.blp",
+   "bytes": 20087,
+   "sha256": "1743d1f9c19a39f1f9879faac086e3db43dc7fa2233a49d07ecbf426e8a5c878"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Impact_tx_8_15_3_2.blp",
+   "bytes": 148243,
+   "sha256": "6da164ccf36b73da9c943983caeab6e49bd72a439c93fe0e7f11792ed2e72083"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile.mdx",
+   "bytes": 110033,
+   "sha256": "0741bf92061e0999cdf87d0fd2d63309fb5907081eebab5abb369fabbeb3ec78"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile_AZ_Ribbonred1.blp",
+   "bytes": 14155,
+   "sha256": "90c252cd0cf4bb4c0e5aae1722d21a706b157a1c4200d43a7f7852f18e02a859"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile_MG_Flare.blp",
+   "bytes": 12023,
+   "sha256": "81e560d4bcd9c2e5d6a0c3a63edc0f5ceecd43ef6b6d0e9cfb211f89abca09cd"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile_MG_flare2.blp",
+   "bytes": 6701,
+   "sha256": "e7156cc9ed276176c38279b69f10d2b1c3ae738080f58ba482c80c45aea57824"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile_flareshot01_bw.blp",
+   "bytes": 13215,
+   "sha256": "7d43582232e3ee4c2049a77b3df81f3f2313470f8ec2291f4dff73bfa338a61b"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile_snowflake.blp",
+   "bytes": 14943,
+   "sha256": "361427942c97a82ce8cb36178464e2a738f1bf54b092acf483f866c6513b1c06"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Missile_star2.blp",
+   "bytes": 9846,
+   "sha256": "4e36db5d4cdcd2bf9639ec648c881f6f3e81108e6b9dc3e51579542ea8c2095d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise.mdx",
+   "bytes": 101108,
+   "sha256": "a54ac2bd283f2e5be13ef0c9752c77ccde907450152c7c026917a01f2a21975f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_AZ_HeroCoCoGuanyu1.blp",
+   "bytes": 19569,
+   "sha256": "276be3abea56979c8d00d03185c10226258992c54e65858554492d9023626093"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_AZ_HeroCoCoGuanyu5.blp",
+   "bytes": 6292,
+   "sha256": "a3351204b2014626de7aa001e44fb0fa88b37bb62c4424b5987b1042a144e090"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_AZ_HeroCoCoGuanyu92.blp",
+   "bytes": 39520,
+   "sha256": "710b65a65886b9c0623209e0ff07c608399c5ec59c10c69afbf631218db3b333"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_AZ_ShockwaveBlue1.blp",
+   "bytes": 27147,
+   "sha256": "c9bfb94b6be43ccd3f72e8926d9030619fb560907b730822dd7ceb41acf5ac83"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_AZ_lightnings15.blp",
+   "bytes": 104414,
+   "sha256": "1011c065d44bafa8b5864fcece9945ee8b19b5d739f58860adcec8fb844e17a1"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_Flare.blp",
+   "bytes": 3338,
+   "sha256": "b669ebcaea79166bc998bf1dd3ced440825a3939b402f9b9179902bb0bfc28e3"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_GenericGlow2_64.blp",
+   "bytes": 5219,
+   "sha256": "be0b874df700dfb56f2b15e76e69c5338d4935cfaf6a1972f5a25ac0602726ac"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_GenericGlow64.blp",
+   "bytes": 3686,
+   "sha256": "dd6d12b5ba82af506a64c4f1d8ba7059b363fb11f1503fb2e6d049444a426496"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_GenericGlowX.blp",
+   "bytes": 3167,
+   "sha256": "ce9608e0cff220e3732e9a84130c1649cc6f217e225192fc58e9d58b76484418"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_Shockwave10.blp",
+   "bytes": 10788,
+   "sha256": "76b05e68d83033079a02c35b50cbcac1cdd02d6803041f1d4c94cc315a1b7fd3"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_Shockwave11.blp",
+   "bytes": 11495,
+   "sha256": "5532abe5452de3eb3eb1de1a069f361c1743714c24b791405c60868a1cde9669"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_Smoke.blp",
+   "bytes": 3476,
+   "sha256": "50b0f3e7ad34c449b163f4432aad2f307f6335a6fb92cbf530b51e9832872dd4"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_fM_fire4x222222.blp",
+   "bytes": 30540,
+   "sha256": "ea73f19ef9469bfdcc841e2e59e1a1d72644c088e2b36a93204911c3f8af45fb"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_fM_fire4x433.blp",
+   "bytes": 51395,
+   "sha256": "70fa41ccae5f0128554a26d2cfc7712e00ef306ae4c60fd7ac9a30750d30d987"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_T_Rise_star4_32.blp",
+   "bytes": 3227,
+   "sha256": "99b4728188d9f5f3afc8047d8b7868cb1db3237498d103bf3773d79b6d32d1b4"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash.mdx",
+   "bytes": 98600,
+   "sha256": "e8ff5161ad7dd432e6846e063e96a62801d075202ef69d6b804cc4741de011ff"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_AZ_Knife_light2S.blp",
+   "bytes": 12492,
+   "sha256": "68f9f2205491812df399b761e9229962a960a4994ab381685e37e8c8a8a7d5d7"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_AZ_Knife_light2T.blp",
+   "bytes": 10464,
+   "sha256": "e8fc980bde69387498b10cc90dd534ce0cfb62c745f4c3dc82f9eaa8d0ab54e9"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_AZ_Knife_light2j.blp",
+   "bytes": 7601,
+   "sha256": "11649af7a7092b87ddc622d17cf022ad134bcfc49ed0355579d5688e2b295b31"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_AZ_Knife_light3T.blp",
+   "bytes": 10474,
+   "sha256": "0ec752e56418e949bb4e533cdbffc38f869874ff973c48b8331c8909fd6a9b0d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_AZ_Smoke1E.blp",
+   "bytes": 35682,
+   "sha256": "15a46a67ac2061f858c1a2d6d24bb35e6094413cd97b873e09efb0c3cf20f59f"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_AZ_Smoke4.blp",
+   "bytes": 25837,
+   "sha256": "f5052ef63dbd98173151b36232f696b4014b37d436089bf8de48635829f7d15e"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_Flare.blp",
+   "bytes": 2956,
+   "sha256": "b840b0c78b26f0dc5ea6a8c392f7c971528fa7685df6775460383da53d1b1bea"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_az_texdragon2.blp",
+   "bytes": 46219,
+   "sha256": "3caf652a1bd6fa2f37693949d53b8b29adb7c40ab668283d545fcdcb6036692d"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_W_Dash_star2x2.blp",
+   "bytes": 6581,
+   "sha256": "fcb9a594f365abd0d7b1fd0bcedd63989c1552cf6ac68f3cd5152223b5cdfbf4"
+  },
+  {
+   "path": "war3mapImported\\wos_Chen_port.blp",
+   "bytes": 207641,
+   "sha256": "57ff4ca115f3eaaaefa6fdf0ef8e20be2dd592897013185a8b063bcb19979bac"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_BladeRing.blp",
+   "bytes": 286761,
+   "sha256": "746eabbc06b5a4e8a55a401f9d5e7e003d6910b601331c2361ccd75c3de05b6f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_CrackGlow.blp",
+   "bytes": 183212,
+   "sha256": "27c6d52fbffd0ad4eaaae9c7303d1a45c734ed801183b3b3955d45f9d956e5ce"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Cross.blp",
+   "bytes": 37622,
+   "sha256": "77a9d00df03439115309a839a66a78cdef87aa73c823cfd9e1d3968079577370"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Dark.blp",
+   "bytes": 1857,
+   "sha256": "01793116fa69d04d7bc885686fdd4b64c6dc80135664e0fb57bcc2f3b509e7a3"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Dust.blp",
+   "bytes": 212791,
+   "sha256": "29a5eef9a95a26a4258b4ff489c75c2f4e4801e5daf0571dfb770a887070b05a"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_AirborneMark.mdx",
+   "bytes": 4079,
+   "sha256": "41d54b46a4994e767fdcef2e227148e75e7a37442c2798c2698fced205b0cf3c"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_AscendingStrike.mdx",
+   "bytes": 196625,
+   "sha256": "b396b0323a5a117e9dc6e7ff8598e8ed7aa3dbcfa4cb3f79c5a2786078faa3c3"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_DashCross.mdx",
+   "bytes": 208667,
+   "sha256": "efff5a6cbbbe6eb777e7bd906f10c9ab3235bca7da1420a5ccfa72238ffbac0b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_DashTrail.mdx",
+   "bytes": 122145,
+   "sha256": "f1eaaa4b492f843c2a1f57dfa43a7b7e6be6122346cd81e7690ea9e23e06bc37"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_Focus.mdx",
+   "bytes": 51390,
+   "sha256": "42b45930ddec093a12ae6e30662243a73bb8190fd46f078a1f773d340f989de9"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_LandingImpact.mdx",
+   "bytes": 10634,
+   "sha256": "5e12d9c0f013adb4c3f3e7f3f3ce89b481d7ea911f79b3b7e02a0def5ffa6220"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_Updraft.mdx",
+   "bytes": 113300,
+   "sha256": "8121555bf5db40e75da44d6177bbd4c081b9c5929fe9b8dd86f27a6e8d63535d"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Edge.blp",
+   "bytes": 95764,
+   "sha256": "98c022a9ef63248e69fdd57bd61a63a267cfaad12c6e508b63e470776be2ea9c"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_EnergyFlow.blp",
+   "bytes": 358682,
+   "sha256": "e4c039184016dacc33b8168daf2df497b5283d8c8e058a449a398db47fbf4d21"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_EyeSigil.blp",
+   "bytes": 316857,
+   "sha256": "89c9ae9022e6c5460c37a0e86dad1f31955390499a26c2cb031d3e8464b546f2"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_F_GuardActivate.mdx",
+   "bytes": 11744,
+   "sha256": "52d1421d1981c8d754578c2e1f6c5d16ae01e9866b37ef6308237481a97cc18e"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_F_GuardBlock.mdx",
+   "bytes": 49494,
+   "sha256": "15e8e3f762f81252f554e5032ae03d40a958a9bb09caec69ac6e3c825517175a"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_F_GuardShell.mdx",
+   "bytes": 19423,
+   "sha256": "0cfaf3b9527a6378e6d4f04a8e551b626851bc6c87a4b4b50c632c6e359b9f3e"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_F_Heal.mdx",
+   "bytes": 141118,
+   "sha256": "b61977aa42a8d9290b66855e7c1efb4902a6f05d395715b5714f9fc01b5c2fb5"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_F_Regen.mdx",
+   "bytes": 33234,
+   "sha256": "5f0b4b2ab6d2233c77291404fd384e01e27d51d4900b9e2e10bea6c5dff21770"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_F_UnwaveringMark.mdx",
+   "bytes": 5551,
+   "sha256": "c4102a75689d1d0f9916d8c0c363e36d7c20993abbbc23e107a4148b8ee515f2"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_FlareStar.blp",
+   "bytes": 59018,
+   "sha256": "e22183aa6c648cc1e26c51fea0dacd6a06f5443174c8f969db0f742d4439cc5f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Frost.blp",
+   "bytes": 102586,
+   "sha256": "aa165c573c29de31d988e88504c7ead8b2f9847b4ef93ab5854fa27bcacb2990"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_EmpoweredHit.mdx",
+   "bytes": 100088,
+   "sha256": "307169f8891d97901e97417d2ec4f69f813d23b989f8ed8b29de65ae5a011af1"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_EyeMark.mdx",
+   "bytes": 7503,
+   "sha256": "0295a242275c2bb0bf242f046f61977328f5533d4e7c26f687906353a0a9a2ee"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_PierceHit.mdx",
+   "bytes": 9174,
+   "sha256": "97d23b958ce4f2b0a232006ca7f159d091f51312d7e8975c307b477674ce0880"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_ShieldShatter.mdx",
+   "bytes": 23995,
+   "sha256": "7534ca56b46e8ad103b68fde055af63df2b5eb179ff20ee00e9fe7a9e9ad42b4"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Garnet.blp",
+   "bytes": 76398,
+   "sha256": "fc7bc57e3e640b61cf13966e8135c0d1583beefbe9dd467d32c93f7dea3a28f9"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_GlowCrimson.blp",
+   "bytes": 43106,
+   "sha256": "6b019d7410275c84f5b2bb6f23c36aa7e3d68f9ed30bf971285b2bc5648dd17b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_GlowNight.blp",
+   "bytes": 45362,
+   "sha256": "300fca72cb49150c333fec2557b0c50a99e5b87bf4d67ac38348f49045e0767e"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_GlowSteel.blp",
+   "bytes": 47366,
+   "sha256": "a82d89d6da6ced9984d8c418bf432815d6d108022db02b3b92c4979b0c0aa65b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Gold.blp",
+   "bytes": 1857,
+   "sha256": "1250b676107118952352c408af31c3e57bb4159770b77064eb97e533dc874f67"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceCrackGlow.blp",
+   "bytes": 243906,
+   "sha256": "e51609b7f15aa54235ee22ff80961d25a8e6969a9d9715552ab22840951d42cd"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceFlareStar.blp",
+   "bytes": 97646,
+   "sha256": "0e45553509e1b15a8a79944878490f04dd17a8eadc18047c17487efd19b90114"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceGlowCrimson.blp",
+   "bytes": 72972,
+   "sha256": "016402a42e29e6e64891025a54d048aca24785deb1d5bc28772052471fc77144"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceRingThin.blp",
+   "bytes": 252729,
+   "sha256": "ccb918e256997d55c5463fa28dc334891b51c20e5d87b25e49a2695ba93bf488"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceShockwave.blp",
+   "bytes": 221274,
+   "sha256": "d4e42d5fec487aad2e8f627b852edca8d4e63f83f44004f9b19b3428308bdc13"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceSlashLine.blp",
+   "bytes": 103714,
+   "sha256": "4fb8e2e570ffbdc644d66a1699c52c02c51ef0856affff4a58d278491202351a"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceSpark.blp",
+   "bytes": 103542,
+   "sha256": "a71f91804d6c87faf93ea18fdeb7c1039710c613d2b1c8715d3f94710b0571d2"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_IceWindStreaks.blp",
+   "bytes": 812437,
+   "sha256": "30b501eda32118b050f807ff1ca1bc8b5c63fbf84bd68973f98aaa3f52a39680"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_InkDrops.blp",
+   "bytes": 39990,
+   "sha256": "e05d90821760f38fac585411b2edd12215604eb39e56d80081eff0ed2be4360f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_InkSmoke.blp",
+   "bytes": 133652,
+   "sha256": "88794529d47efd5cd63a8b24acbd27c80b2950c53c4a7d7a1e7dd688e4b67f41"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_InkSplat.blp",
+   "bytes": 84456,
+   "sha256": "6182ae030d813f1f4c80b948839354c3229394a29a7ca7d37bfebf5b4807f7f6"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Ivory.blp",
+   "bytes": 1857,
+   "sha256": "5f0d03da092cc77c8837b8484837ee14cfd1ed1fbcbc198582d92a1cbb68f2a3"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Lightning.blp",
+   "bytes": 183201,
+   "sha256": "a04b4ce3bcc4cfbebed88a01a1b14cf21a648ab1dccfe50098ad956ae23685ee"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlEnergyFlow.blp",
+   "bytes": 511805,
+   "sha256": "d15f3d304d99e674f223b9edb516ec63d640581f56b7cfad562d9716d2768e12"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlFlareStar.blp",
+   "bytes": 105699,
+   "sha256": "7a02ae8d78179738c7c3209dfd84f7f645761da09f3c8ca77b70c609d8da8d3f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlGlowCrimson.blp",
+   "bytes": 78839,
+   "sha256": "4546adcb5466af54ce82911aab8785999df2fb71e3d7ac3052bfeceae3003693"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlRingThin.blp",
+   "bytes": 259205,
+   "sha256": "b939ab99c9f49511d20480c84a4085f9f8a43c8304f415816613e04242a553cf"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlSealSilence.blp",
+   "bytes": 308273,
+   "sha256": "c380d6ac25871cd34ef1252c93f2db3a9af26a71177d30086cad74c9b2b62050"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlShockwave.blp",
+   "bytes": 222919,
+   "sha256": "982fd8a456c25c2b4a9ac65d509713ee680fed74b629ff383836214eb581dbe8"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlSlashLine.blp",
+   "bytes": 109604,
+   "sha256": "74923fd76022785f18317f2edefa08f8cc4c63d10b86e8f61f544ddbfefa57a4"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlSpark.blp",
+   "bytes": 110361,
+   "sha256": "f2abc0a0c158c4f3d5224310948bed1bee9c0ee0e9e15a05470d1f2c8a8b67be"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlSwordGhost.blp",
+   "bytes": 80336,
+   "sha256": "67fa79de40841a69fcc34901e51efbcd747ae17b413d94308dba89bcb0f514f9"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_PearlTimeDial.blp",
+   "bytes": 519147,
+   "sha256": "1e6661c433860e2c64497de7b4b514bf215014e18b0107407721c85edf52db37"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Q_CutTrace.mdx",
+   "bytes": 7355,
+   "sha256": "996f25bbaf153a08dbb8d6d69f34d1d0022e478a9e114901861f05e80da05061"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Q_DrawFlash.mdx",
+   "bytes": 24793,
+   "sha256": "91da87b4b4b3ab9caa986d04aff6b181d5e37d070d2a836ce9993fe29ce8fe7c"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Q_SlashHit.mdx",
+   "bytes": 48002,
+   "sha256": "91616b9e81e141db33baf97077fa1278fbf366e9c3d7d4bd6d1a067f75baecdf"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Q_Unsheath.mdx",
+   "bytes": 124771,
+   "sha256": "d0cc5cc6110ef5fe9714efb2f825a3840d5d2bff4c77b9a2ced0541f34c44ca0"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Afterimage.mdx",
+   "bytes": 6211,
+   "sha256": "2a9df9fa11e6997f92cd586217e29db0f8fd335b62848203979f826509789a78"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Anchor.mdx",
+   "bytes": 4271,
+   "sha256": "10d17707a452f288002f4633163899236248a51cfe44c311662dba60e0d98583"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_ChaseA.mdx",
+   "bytes": 76819,
+   "sha256": "0dfb5a8b4cb8ec5d5b655043af26f3b8824fd910fb2e6f747aefe3e6fbb6745d"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_ChaseB.mdx",
+   "bytes": 76819,
+   "sha256": "304aa0eca6d0d000b2248799d9d2f618ee714956ae666edd4c59e42b34c5d57d"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_ChaseC.mdx",
+   "bytes": 76819,
+   "sha256": "83d57634291a32ea01d3aa68afcdd4d5860469b8836f6dd1263ad68758860496"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_ChaseEntry.mdx",
+   "bytes": 94590,
+   "sha256": "159f930a2847abc09d8891b58f059dbe22203718f33f4084c7ad029b1cacbeea"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_DomainField.mdx",
+   "bytes": 165274,
+   "sha256": "0762477db9579a8e8554119e33c1d8159f104839fbd9a49b6e2f2dfa6f1668f3"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Entry.mdx",
+   "bytes": 103986,
+   "sha256": "dd26f8c448da8c65e58619f5e7fa6457f4c8486e83143dc84dcf042a39371b8f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Final.mdx",
+   "bytes": 130039,
+   "sha256": "8e0e095f008835a5e07269076cd3d5ee8e223d026c89cf9986c5b84d0199c8b1"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Flurry.mdx",
+   "bytes": 371225,
+   "sha256": "f54e412dadded03a6655a22f7d84eb6cf86c4bb7ce1f5e9b3cebae3d2a3f37ed"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Return.mdx",
+   "bytes": 51938,
+   "sha256": "ca53384d6e4988042773c82c96a5d7cdd5543b0265ceb479e3c7f23c3992b0e5"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_SlashA.mdx",
+   "bytes": 75684,
+   "sha256": "c322add6d2601dff03f39e06269af2f69750fd4ff3016e45689c6f53ec787b5a"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_SlashB.mdx",
+   "bytes": 75684,
+   "sha256": "bdb78ccb24675e8c8275954d3aa3ec8c9d78aba47608e676806b41dd74b16126"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_SlashC.mdx",
+   "bytes": 75684,
+   "sha256": "e42fb0e640d50e04e5f6a900c931ef086e87be2cd47eace78d68937157bd650e"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_RingThin.blp",
+   "bytes": 177844,
+   "sha256": "80adcca57a8214ae1d889adcc2e3911d79b7c00a33bad455a2c2f88aaae47bb9"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Rose.blp",
+   "bytes": 1857,
+   "sha256": "a4a426341b5a9ccdef12f4db767ad37820798c11c6cc450802d9806ea40b8f44"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Scale.blp",
+   "bytes": 207125,
+   "sha256": "005ed5607cec75a8615f9804f539f7962572b2b27d4f543694d825875275ebd8"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Shards.blp",
+   "bytes": 119781,
+   "sha256": "b4adff457de35ce7d9ec26578300e84d2030f7e25668252d98a73c1da9dd4b42"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Shockwave.blp",
+   "bytes": 158881,
+   "sha256": "daabae6b8012700a5e9ab7e27c864fce442efcb5747964afa1384c87a85ec86c"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_SlashArcSteel.blp",
+   "bytes": 111721,
+   "sha256": "fca4e913b233005ea3cda1c7ae92d0e0b63a034f5b4cbcee1c72fb9408b73dca"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_SlashLine.blp",
+   "bytes": 99465,
+   "sha256": "2f4d43376b59e05c013b85ec11d76910b1f9cb44fe0fb5e1041509d06089eab4"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Spark.blp",
+   "bytes": 52437,
+   "sha256": "c8bc9e00d24eaadd9c2a0dec96262d4b7c55d69ea6f83ed9ddfd87dd5a8fc2ed"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Sumi.blp",
+   "bytes": 65982,
+   "sha256": "21281032e2f8be7ca61d16517af4234117728aab277e3b93d4f24a05424c5811"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Sun.blp",
+   "bytes": 102968,
+   "sha256": "cf576c227fb72d4dbb54154e3ef758a8b6fd52d8ea1fe949d73aff0a50521347"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_SwordGhost.blp",
+   "bytes": 60667,
+   "sha256": "95b8248281f4a734077c3fdcbe46f720875255a1b1e5421eadc0428f37c3ba21"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Blade.mdx",
+   "bytes": 44953,
+   "sha256": "4678743a8ea1c30d6dc79663a2a820e9ff1654b03806b9ac0db10498b6af4bc7"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Bounce.mdx",
+   "bytes": 98592,
+   "sha256": "849d73c19d2a3f548c740f598d6be174a5b05f8506406a18724da2a43b4da44a"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Coil.mdx",
+   "bytes": 250305,
+   "sha256": "9e0d8c70d3b462b94e282972860f83c3c8e7017bbf4eb216c1cebca5e21884ca"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Dragon.mdx",
+   "bytes": 243243,
+   "sha256": "27b4b23075b4849073aeb1cab6f50852a00111f1cfc9469019299b329fe3d64b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Empower.mdx",
+   "bytes": 45445,
+   "sha256": "5cabfe971c6f20126c223d5bbc62c4ed0ed040f18cb92571f60bff51b1b3f000"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Finale.mdx",
+   "bytes": 454991,
+   "sha256": "428de774c111f261da960525f52fba8617a488339e07cadb4c94ae9e65c83d93"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Impact.mdx",
+   "bytes": 79552,
+   "sha256": "11a13d2f4b1c92cf82c57253d512f33dd4c19aae6546a989889283502b5123f8"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Return.mdx",
+   "bytes": 125573,
+   "sha256": "e6244c2ba21dd241fe7e354b86522c06661be05a73ca82848f5ca89aae9cbeba"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Summon.mdx",
+   "bytes": 128751,
+   "sha256": "570f156bf78606d1f64cc75a7a81faf3ac1d4c4ecde278ee84c8776874134131"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Wake.mdx",
+   "bytes": 48827,
+   "sha256": "7affc89dd98b4db45cba2f315dcf53c167fe2d927219c99fd73351c18cc795e5"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_ChargeStart.mdx",
+   "bytes": 5443,
+   "sha256": "cdfe9dfd9c427f5c35f52320d3526a7097b91fe1bb4aeec0b6f17408e91803e6"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_ChargeTrail.mdx",
+   "bytes": 122145,
+   "sha256": "27b0bd729b12514386a2f8be64260bcd40b64667cf9edbbaa15943d892a9973b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_NightCrescent.mdx",
+   "bytes": 110821,
+   "sha256": "09f410c044b4e3f34e10afc8c78ca1e0e52b0791c7543eff7a2e87c96bb1becc"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_NightHit.mdx",
+   "bytes": 53145,
+   "sha256": "006897f092da0d8963ac5ed381508ae7142df5dca6907f2f057e9fda64d9fdae"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_NightReturn.mdx",
+   "bytes": 74866,
+   "sha256": "604b497e7b338101018d339c0d5850df4bab64e926b46212fed82277d39d8b91"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_NightTrail.mdx",
+   "bytes": 122145,
+   "sha256": "a99367f11399c7b8a78287e1a0651de914c24b8439ec47b8876f81aeb77e6ab3"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_SheathImpact.mdx",
+   "bytes": 39795,
+   "sha256": "6da0f58f7adfabd26bf80a2bda317c2507eb49dc67aac47a45b2c8f7118be0a4"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_SheathedArc.mdx",
+   "bytes": 71010,
+   "sha256": "3b25a05b53c6ec9ccf415730da9c7610cad1d3f4a92ebdd368466e5031c26954"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_SilenceMark.mdx",
+   "bytes": 8323,
+   "sha256": "2487d27da928713e1f0c72d718ed0dbe5128dd8290372295ebf7a9a6c8102ae8"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_W_StunMark.mdx",
+   "bytes": 8451,
+   "sha256": "3db9c4de8a52b47560eb76b56d6b2f84e7f32e5309af6fa4491d2e46efc3d82c"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_E_SkyCut.mdx",
+   "bytes": 93103,
+   "sha256": "e35954ec9f951ab09b681bdc982f6a724266645f6b250cd43effe92b4b083cca"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_TouchA.mdx",
+   "bytes": 49419,
+   "sha256": "d7dd7988f3116ed0ade6717617e81440d8a1bea29fc77ba1cda432f6294a95db"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_TouchB.mdx",
+   "bytes": 46697,
+   "sha256": "a2eb80538e68e3597c9ac4f140a911ffeb758fc1b62fc63df41a0db620b0fc30"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_G_TouchC.mdx",
+   "bytes": 95531,
+   "sha256": "3d5dd58153d7c3ee99aa5c32684ee6754b5395cc80185093a35753bc161a40e0"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Hairline.blp",
+   "bytes": 370562,
+   "sha256": "dc95f91383038b3bb8a88a2d3eb12ce54bce1d35c7892d81eb9a45f7cc1f4341"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Fork.mdx",
+   "bytes": 143103,
+   "sha256": "2c14b8c4fc5d7e4365e929fb6b3b49f7f334dda7abf57e752668384e81ee95ef"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Perimeter.mdx",
+   "bytes": 2795,
+   "sha256": "93d25efc752a0306c791cacc9c1cd96a9fcf4c185464a383536b3859cb8299ee"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Plume.mdx",
+   "bytes": 212561,
+   "sha256": "922a93d0a7ea6a0aece17caab655e615eb1f277f6d408999426ff3e398384076"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Reap.mdx",
+   "bytes": 94612,
+   "sha256": "fcc3149916cb9529b9cdb57617cf68e20275d04fcbcb600dd2574bff778e8e81"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Split.mdx",
+   "bytes": 143139,
+   "sha256": "e18fa2b5b6de12a30b42ce9b77144f7d08535901ffbca17e8a8f07260c0069c3"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_BiteA.mdx",
+   "bytes": 146332,
+   "sha256": "eb960173d56caa85aa32b92667cf73ab67372bfde9d2cc8b6348bc575bdb6350"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_BiteB.mdx",
+   "bytes": 217356,
+   "sha256": "24842547030bee848f3b2948d8f2dfc20ce9b19d332629b36e224c259bbe3811"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_BiteC.mdx",
+   "bytes": 196802,
+   "sha256": "43fb9b94e6cec15d8b38672a7718f7b57d9b5f0e283b800a7b2802871168645b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Vermilion.blp",
+   "bytes": 39497,
+   "sha256": "0f3a1a72f4875ccf1d632e2943e43ca47caff1b78c87bffe69a4fdc8a238366a"
+  },
+  {
+   "path": "war3mapImported\\wos_HakkeStart.mdx",
+   "bytes": 4972,
+   "sha256": "f5b8115a9fb6b6f6af6756b3289214113edbe1b5321f2a7629b19c9bb5e308f0"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Claw.mp3",
+   "bytes": 17807,
+   "sha256": "599ea6d2093892a8745ca0b34a568b3dccdb324ea5d02df12099b1fe39881ceb"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Kick.mp3",
+   "bytes": 13627,
+   "sha256": "48a90bb25749c76efc2dce7a28124105a8b6948743b3bd5c09c78b1c568897f1"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Obsidian.blp",
+   "bytes": 102040,
+   "sha256": "3df460ed61add371461634b9607fb81453269b2cb5b196dbbb1bf67cd7c9a4e8"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Q_DashTrail.mdx",
+   "bytes": 118145,
+   "sha256": "7c78aea3100d15a96a198224240b2983bf4f10a16d659287fe8caf6c5e249059"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Shade.mdx",
+   "bytes": 4111,
+   "sha256": "c17abd34e0cef9a74a52ff01bf19ae3ddc1d61541091d575681b19f05fd1d056"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Roar.mp3",
+   "bytes": 40795,
+   "sha256": "1118df1e163c99b65a271a3aa09d44259d535b2e7ba17c4412057df620d53d1f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Slice1.mp3",
+   "bytes": 12060,
+   "sha256": "4e6965a6f8a2b297befbbc59149e478846eccc94ff4507048abc3a203bc70d4b"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Slice2.mp3",
+   "bytes": 11015,
+   "sha256": "7b522e81262261cb790e2e75a1d31c6076a553374f49df9b73cea14b8faf169f"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Slice3.mp3",
+   "bytes": 12060,
+   "sha256": "ab56dbcbae816c09d6617841543acc068865e3c544143dfb780aee3f6744fed0"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Scarlet.mdx",
+   "bytes": 81251,
+   "sha256": "351af0fed324eba65887dcdccb0142fef6352daa010be8ce9aac585bbd607336"
+  },
+  {
+   "path": "war3mapImported\\wos_whiteakihared.mdx",
+   "bytes": 3060,
+   "sha256": "5967d1392910921299b14fde80d66ddd6d5c512dc4cc5fde81761504f9d479fb"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_R_Halo.mdx",
+   "bytes": 47082,
+   "sha256": "b86b4cad0c634829c567c2989d0a8f3a3213b13408135135a32c27734b1badbf"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_Solar.blp",
+   "bytes": 488915,
+   "sha256": "aecf4b45615bfbc0d47341f53ed7b2ea1a701480c580e1f918413caa3d0e79a1"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_ChargeHalo.mdx",
+   "bytes": 69643,
+   "sha256": "bca1cab208c773ee92ed187e202f75153ceb1e791dacfd152aa792de38662bd2"
+  },
+  {
+   "path": "war3mapImported\\wos_CX3_T_Crash.mdx",
+   "bytes": 171253,
+   "sha256": "2581232d29d27415b1ffb389f3c4dd615c8d2b7789469bb9719939ac2fda1d3f"
+  },
+  {
+   "path": "war3mapImported\\wos_animeslashfinalanother.mdx",
+   "bytes": 3636,
+   "sha256": "f67acbb90fd74746c854a5224f82ce825d039cf20bb693ab48af6a7780acdb5d"
+  },
+  {
+   "path": "war3mapImported\\wos_slashbluekojiro.mdx",
+   "bytes": 2660,
+   "sha256": "ccdb09a7b0b38dc9abd2c16c4589db2c152ac5a71bcb0e0dcd561980683aac10"
+  },
+  {
+   "path": "war3mapImported\\wos_animeslashp.blp",
+   "bytes": 21761,
+   "sha256": "0ac4a851b263a6cfa3ee71b55a0e744080da345971d7af90635f915d21e845f8"
+  },
+  {
+   "path": "war3mapImported\\wos_animeslash.blp",
+   "bytes": 38228,
+   "sha256": "565fac8e98a634552614f770208eda30367bf5bcfcb1831c12d5786158054e2b"
+  },
+  {
+   "path": "war3mapImported\\wos_diezhen.blp",
+   "bytes": 5916,
+   "sha256": "624cb4b8f490c94b393b29ae2f5676c1e8c522574b79d651c39dd2cfd1a33919"
+  }
+ ]
+}

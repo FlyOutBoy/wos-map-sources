@@ -736,6 +736,10 @@ library ErzaWSpells uses GearSystems, ErzaTSpells
                 else
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
+                    if check == 0 then
+                        call GearChaseWhiff(c, Erza2T_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     call DestroyGroup(g)
                     set g = null
@@ -773,6 +777,8 @@ library ErzaWSpells uses GearSystems, ErzaTSpells
             set dmg = GetHeroAgi(c, true) * Erza2T_DamageAgiBase
             set rmax = 5
             set move = 80
+            set rmax = GearChaseTime(c, td, rmax, 1.02, move)
+            call GearChaseBegin(c)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_aurapartred2.mdx", c, "origin")
             call SetUnitTimeScale(c, 0.65)
             call SetUnitAnimationByIndex(c, 5)

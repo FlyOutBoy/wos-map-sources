@@ -35,8 +35,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenQ3_Damage2StaticStep = 0 // additional static damage for each next level
         real FrierenQ_DamageAoe = 300
         real FrierenQ3_DamageAoe = 675
-        real FrierenQ_RangeBase = 1200 // base 
-        real FrierenQ_RangeStep = 100 // base 
+        real FrierenQ_RangeBase = 1050 // 09.12: ranged -12% (was 1200 / step 100)
+        real FrierenQ_RangeStep = 88 // base
         real FrierenQ_TimeSwap_Q2 = 4
         real FrierenQ_TimeSwap_Q3 = 5 
 //---------------W ability-----------------------------------------------------
@@ -45,7 +45,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenW2_DamageIntBase = 1.35 // base number x Str damage for 1 level
         real FrierenW2_Damage2StaticBase = 67.5 // base static damage for 1 level
         real FrierenW2_DamageAoe = 600
-        real FrierenW2_Range = 1600.00
+        real FrierenW2_Range = 1400.00 // 09.12: ranged -12% (was 1600)
         real FrierenW2_Speed = 850.00
         real FrierenW2_GrowTime = 0.5 // the orb forms first, no damage until it is grown
         real FrierenW2_HitWindow = 2.0
@@ -66,7 +66,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenE_DamageIntStep = 0.2 // additional number x Str damage for each next level
         real FrierenTE_DamageIncrease = 1 // additional number x Str damage for each next level
         real FrierenTE_DamageAoeIncrease = 25 // %
-        real FrierenE_Damage2StaticBase = 0 // base static damage for 1 level
+        real FrierenE_Damage2StaticBase = 100 // 08.12b: was 0; base static damage for 1 level
         real FrierenE_Damage2StaticStep = 0 // additional static damage for each next level
         real FrierenE_DamageAoe = 650
         integer FrierenE_Slow = 40
@@ -99,8 +99,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenT2_GrowTime = 0.84
         real FrierenT2_DamageIntBase = 8 // base number x Str damage for 1 level
         real FrierenT2_DamageAoe = 600
-        real FrierenT2_Range = 2200
-        real FrierenT2_TravelDistance = 1800
+        real FrierenT2_Range = 1925 // 09.12: ranged -12% (was 2200 / travel 1800)
+        real FrierenT2_TravelDistance = 1575
         real FrierenT2_MergeRadius = 360
         integer FrierenT2_Slow = 60
         integer FrierenT2_SlowDuration = 1
@@ -884,6 +884,13 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                         endif
                     endif
                 else
+                    // 10.12: charge rule - Frieren's own dash never reached the target.
+                    if c == statSource then
+                        if check == 0 then
+                            call GearChaseWhiff(c, FrierenQ3_ID)
+                        endif
+                        call GearChaseEnd(c)
+                    endif
                     if check == 1 then
                         call StopSpellUnit2(td)
                     endif
@@ -921,7 +928,12 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             set r2 = 0
             set check = 0
             set move = 105
-            set rmax = 3
+            set rmax = 1.23 // 08.12b: ~2750 (0.45 + 26x105); before 1.32 // 08.12: погоня ~3000 (после 0.45: 29 тиков x 105), было 3 (~9000); после касания r = 0, удар на 0.3
+            // 10.12: charge rule (start distance + slack at least); clones only follow.
+            set rmax = GearChaseTime(c, td, rmax, 0.45, move)
+            if c == statSource then
+                call GearChaseBegin(c)
+            endif
             call StartSpellUnit(c)
             set g = CreateGroup()
             set u = null

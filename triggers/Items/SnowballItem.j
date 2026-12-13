@@ -5,7 +5,7 @@
 //  * a snowball that ends up on the ground (dropped, given away and dropped, hero died) melts (removed);
 //  * active (A1C5, 0 mana, CD 8): throws a snowball up to 1600 in the aimed direction.
 //    The first target (ally or enemy) is pushed 75. No damage or item procs.
-library SnowballItem initializer Snowball_Init uses GearSystems, GearSystems2, FrostnovaSpells, ItemsSpells
+library SnowballItem initializer Snowball_Init uses GearSystems, GearSystems2, FrostnovaSpells, ItemsSpells, optional WosCareerStats
     globals
         constant integer Snowball_Spots = 10
         real Snowball_Respawn = 5.0 // сек до нового снежка на точке после подбора
@@ -160,6 +160,12 @@ library SnowballItem initializer Snowball_Init uses GearSystems, GearSystems2, F
             call BlzSetSpecialEffectAlpha(e, 0)
             call DestroyEffect(e)
             set e = null
+            // 09.12e: achievement Snowball Sniper - a hit on another player's hero (enemy or ally).
+            static if LIBRARY_WosCareerStats then
+                if td != null and c != null and IsUnitType(td, UNIT_TYPE_HERO) and not IsUnitIllusion(td) and GetOwningPlayer(td) != GetOwningPlayer(c) and GetPlayerId(GetOwningPlayer(td)) < 10 then
+                    call WCS_SnowballHit(GetOwningPlayer(c))
+                endif
+            endif
             set c = null
         endmethod
 

@@ -1,4 +1,4 @@
-library AlterSaberSpells uses GearSystems
+library AlterSaberSpells uses GearSystems, TasAbilityChargeBox
     globals
         // One hero tick replaces the per-ability 0.5 timers (runs only while any is active).
         private timer AlterSaberTick50_Timer = CreateTimer()
@@ -143,7 +143,7 @@ library AlterSaberSpells uses GearSystems
         integer AlterSaberEBuff_ID = 'B004'
         real AlterSaberE_DamageAgiBase = 2 // base number x Agi damage for 1 level
         real AlterSaberE_DamageAgiStep = 1 // additional number x Agi damage for each next level
-        real AlterSaberE_Damage2StaticBase = 0 // base static damage for 1 level
+        real AlterSaberE_Damage2StaticBase = 100 // 08.12b: was 0; base static damage for 1 level
         real AlterSaberE_Damage2StaticStep = 0 // additional static damage for each next level
         real AlterSaberE_DamageAoe = 500
         real AlterSaberE_Mag_Range = 2000
@@ -177,6 +177,10 @@ library AlterSaberSpells uses GearSystems
         integer AlterSaberF_ID = 'A02C'
         integer AlterSaberF_Active_ID = 'A115'
         integer SH_ALTERSABER_F_ACTIVE = StringHash("alter saber f active")
+        // 08.12b (test): AlterSaberF_ManaToT % of the mana burned by F is stored and added to the next T damage;
+        // the stored bonus is shown on the T button (TasAbilityChargeBox), nothing while empty.
+        real AlterSaberF_ManaToT = 60 // 09.12: было 50
+        integer SH_ALTERSABER_T_BANK = StringHash("alter saber t bank")
         real AlterSaberF_DamageFromCurrentMana = 5 // % current mana as bonus damage per atk, always (On and Off)
         real AlterSaberF_ManaBurnBase = 6 // On: % current mana burned per atk
         real AlterSaberF_ManaBurnMorph = 6 // On, R form: % current mana burned per atk
@@ -866,6 +870,10 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
                         endif
                     endif
                 else
+                    if k3 != 1 and r < 99999 then
+                        call GearChaseWhiff(c, AlterSaberE_ID) // 09.12: melee E dash missed (contact sets r = 999999)
+                    endif
+                    call GearChaseEnd(c)
                     call DestroyEffect(e)
                     call SetUnitAnimation(c, "stand")
                     call StopSpellUnit(c)
@@ -918,6 +926,10 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
             endif
             call MakeSound("war3mapimported\\Hero_AlterSaber_E3")
             call SetUnitFacing( c , a * bj_RADTODEG)
+            if k3 != 1 then // 09.12 chase: melee E dash (k3 == 1 is the laser)
+                set rmax = GearChaseTime(c, td, rmax, 0.6, 90.0)
+                call GearChaseBegin(c)
+            endif
             if MUI_AlterSaberE == 0 then
                 call AlterSaberTick_On(2)
             endif
@@ -979,6 +991,7 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
                                 call MakeSound("war3mapimported\\Hero_AlterSaber_E4")
                                 call DamageSource('A05F')
                                 call dmgphys(c, td, dmg)
+                                call GearChaseEnd(c) // 09.12: резист Charge снимается сразу после удара W, не после всей комбы
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_mei-qqsfx-5_lite.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1.25, 2.15, 120))
                                 call DestroyEffect(EffectSpawn("war3mapImported\\wos_rraiden-esfx-6.mdl", GetUnitX(td) - 235 * Cos(a), GetUnitY(td) - 235 * Sin(a), a * bj_RADTODEG , 1.25, 0.9, 125))
                             endif
@@ -1000,6 +1013,10 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
                         call SetFly(td, Parabola(550, r5, r4))
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, AlterSaberW_ID) // 09.12: W dash missed
+                    endif
+                    call GearChaseEnd(c)
                     if check == 0 or (check == 1 and r< 0.09) then
                         call StopSpellUnit2(c)
                     else
@@ -1031,7 +1048,9 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
             call StartSpellUnit2(c)
             set check = 0
             set castTime = AlterSaberW_CastTime - AlterSaber_CastRankStep * (GetUnitAbilityLevel(c, AlterSaberW_ID) - 1)
-            set rmax = 2.4
+            set rmax = castTime + 1.38 // 08.12b: ~2750 (46x60); before 1.71 // 08.12: погоня ~3500 (58 тиков x 60 после castTime), было 2.4 (~4300-4600)
+            set rmax = GearChaseTime(c, td, rmax, castTime, 60.0) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             set a = GAngle( c , td ) // Angle Between points
             set dmg = GetHeroAgi( c , true) * ( AlterSaberComboW_DamageAgiBase + ( AlterSaberComboW_DamageAgiStep * ( GetUnitAbilityLevel( c , AlterSaberW_ID) - 1 ) ) )
             set dmg = dmg + 100
@@ -1581,6 +1600,10 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
             set a = GAngle2( c , x, y ) // Angle Between points
             set aoe = AlterSaberT_DamageAoe
             set dmg = GetHeroAgi( c , true) * AlterSaberT_DamageAgiBase
+            // 08.12b (test): + stored F mana-burn bank (AlterSaberF_ManaToT %), then the bank resets.
+            set dmg = dmg + LoadReal(hs, GetHandleId(c), SH_ALTERSABER_T_BANK)
+            call SaveReal(hs, GetHandleId(c), SH_ALTERSABER_T_BANK, 0.0)
+            call TasAbilityChargeBox_ClearValue(c, AlterSaberT_ID)
             call SetUnitAnimationByIndex( c , 10)
             call SetUnitTimeScale(c, 0.5)
             call BlzSetUnitFacingEx(c,a*bj_RADTODEG)
@@ -1631,6 +1654,37 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
     13 - atk normal 1 ( for e)
     
      */ 
+    // 08.12b: T damage bank fed by F mana burn.
+    function AlterSaberT_BankShow takes unit c returns nothing
+        local real bank = LoadReal(hs, GetHandleId(c), SH_ALTERSABER_T_BANK)
+        if bank >= 1.0 then
+            call TasAbilityChargeBox_SetValue(c, AlterSaberT_ID, I2S(R2I(bank)))
+        else
+            call TasAbilityChargeBox_ClearValue(c, AlterSaberT_ID)
+        endif
+    endfunction
+
+    // 08.12b: the stored T bonus lives only until the round ends (called from the round-end block).
+    function AlterSaber_RoundEnd takes nothing returns nothing
+        local integer i = 0
+        loop
+            exitwhen i >= 10
+            if Hero[i] != null and LoadReal(hs, GetHandleId(Hero[i]), SH_ALTERSABER_T_BANK) != 0.0 then
+                call SaveReal(hs, GetHandleId(Hero[i]), SH_ALTERSABER_T_BANK, 0.0)
+                call TasAbilityChargeBox_ClearValue(Hero[i], AlterSaberT_ID)
+            endif
+            set i = i + 1
+        endloop
+    endfunction
+
+    function AlterSaberT_BankAdd takes unit c, real amount returns nothing
+        if amount <= 0.0 then
+            return
+        endif
+        call SaveReal(hs, GetHandleId(c), SH_ALTERSABER_T_BANK, LoadReal(hs, GetHandleId(c), SH_ALTERSABER_T_BANK) + amount)
+        call AlterSaberT_BankShow(c)
+    endfunction
+
     function AlterSaberF_Toggle takes unit c returns nothing
         local boolean active = not LoadBoolean(hs, GetHandleId(c), SH_ALTERSABER_F_ACTIVE)
         call SaveBoolean(hs, GetHandleId(c), SH_ALTERSABER_F_ACTIVE, active)
@@ -1673,6 +1727,7 @@ call MyFlush(GetHandleId(c),SH_SABER_W_CD,0,time)
             set burn = mana * burn / 100
             call SetUnitState(c, UNIT_STATE_MANA, RMaxBJ(0, mana - burn))
             set bonus = bonus + burn * AlterSaberF_BurnDamageMultiplier
+            call AlterSaberT_BankAdd(c, burn * AlterSaberF_ManaToT / 100.0)
         endif
         return bonus
     endfunction

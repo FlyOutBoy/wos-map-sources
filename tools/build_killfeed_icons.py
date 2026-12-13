@@ -45,8 +45,11 @@ def disc(radius, inner=0.0, size=SIZE):
 
 def table_icons():
     text = (ROOT / 'triggers/Systems/Systems1.j').read_bytes().decode('utf-8')
-    found = re.findall(r'set WOS_MiniFrom\[n\] = "([^"]+)"', text)
-    return [s.replace('\\\\', '\\') for s in found]
+    found = re.findall(r'set WOS_MiniFrom\[n\] = "([^"]+)"\s+set WOS_MiniTo\[n\] = "([^"]+)"', text)
+    # Aliases (runtime form icons -> base portrait, build_minimap_hero_icons.RUNTIME_ICON_ALIASES)
+    # reuse the base file: KillFeed.j takes the name from WOS_MiniTo.
+    return [s.replace('\\\\', '\\') for s, t in found
+            if s.rsplit('\\', 1)[-1].casefold() == t.rsplit('\\', 1)[-1].casefold()]
 
 
 def find_source(map_dir, icon):

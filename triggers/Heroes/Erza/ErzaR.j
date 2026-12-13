@@ -260,6 +260,7 @@ library ErzaRSpells uses GearSystems
                         endif
                     endif
                 else
+                    call GearChaseEnd(c) // 09.12 chase (the strike lands at the target anyway, no miss refund)
                     call StopSpellUnit2(c)
                     call DestroyGroup(g)
                     set g = null
@@ -299,6 +300,7 @@ library ErzaRSpells uses GearSystems
             set dmg = Erza4Q_Damage2StaticBase + (Erza4Q_Damage2StaticStep * (GetUnitAbilityLevel(c, Erza4Q_ID) - 1))
             set dmg = dmg + GetHeroAgi(c, true) * (Erza4Q_DamageAgiBase + (Erza4Q_DamageAgiStep * (GetUnitAbilityLevel(c, Erza4Q_ID) - 1)))
             set rmax = 0.75
+            call GearChaseBegin(c) // 09.12 chase: dash at the target
             set move = 90
             set check2 = 0
             if LoadInteger(hs, GetHandleId(c), SH_TYPE_SWORD) > 0 then
@@ -728,7 +730,7 @@ library ErzaRSpells uses GearSystems
             set a = GetUnitFacing(c) * bj_DEGTORAD // Angle Between points
             call SetUnitFacing(c, a * bj_RADTODEG)
             set aoe = Erza4E_DamageAoe
-            set dmg = GetHeroAgi(c, true) * (Erza4E_DamageAgiFastBase + (Erza4E_DamageAgiFastStep * (GetUnitAbilityLevel(c, Erza4E_ID) - 1)))
+            set dmg = GetHeroAgi(c, true) * (Erza4E_DamageAgiFastBase + (Erza4E_DamageAgiFastStep * (GetUnitAbilityLevel(c, Erza4E_ID) - 1))) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = 0.45
             if GetHeroLevel(c)>=35 then 
             set rmax = 0.3 
@@ -744,7 +746,7 @@ library ErzaRSpells uses GearSystems
             call UnitAddAbility(c,'Avul')
                 set k3 = 1
                 set rmax = 2.01
-                set dmg = GetHeroAgi(c, true) * (Erza4E_DamageAgiLongBase + (Erza4E_DamageAgiLongStep * (GetUnitAbilityLevel(c, Erza4E_ID) - 1)))
+                set dmg = GetHeroAgi(c, true) * (Erza4E_DamageAgiLongBase + (Erza4E_DamageAgiLongStep * (GetUnitAbilityLevel(c, Erza4E_ID) - 1))) + HeroE_StaticDamage // 08.12b: E static +100 (split over 6 below)
                 set dmg = dmg / 6
                 call MakeSound("war3mapImported\\Hero_Erza4_E5")
                 if GetRandomInt(1, 2) == 1 then
@@ -982,6 +984,7 @@ library ErzaRSpells uses GearSystems
                         endif
                     endif
                 else
+                    call GearChaseEnd(c) // 09.12 chase (the strike lands at the target anyway, no miss refund)
                     call StopSpellUnit2(c)
                     call DestroyGroup(g)
                     set g = null
@@ -1016,8 +1019,9 @@ library ErzaRSpells uses GearSystems
             call SetUnitFacing(c, a * bj_RADTODEG)
             set aoe = Erza4R_DamageAoe
             set dmg = GetHeroAgi(c, true) * (Erza4R_DamageAgiBase + (Erza4R_DamageAgiStep * (GetUnitAbilityLevel(c, Erza4R_ID) - 1)))
-            set rmax = 1.5 + 0.51
+            set rmax = 1.20 // 08.12b: ~2750 (0.45 + 25x110); before 1.29 // 08.12: погоня ~3000 (после 0.45: 28 тиков x 110), было 1.5 + 0.51 (~5700)
             set move = 110
+            call GearChaseBegin(c) // 09.12 chase: dash at the target
             set check2 = 0
             if LoadInteger(hs, GetHandleId(c), SH_TYPE_SWORD) > 0 then
                 set dmg = dmg + (dmg * LoadReal(hs, GetHandleId(c), SH_ADD_SPELL_DMG_ERZA4_F) )
@@ -1197,6 +1201,10 @@ library ErzaRSpells uses GearSystems
                         endif
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, Erza4T_ID) // 09.12: dash missed
+                    endif
+                    call GearChaseEnd(c)
                     call DestroyEffect(e)
                     call DestroyEffect(e2)
                     call DestroyEffect(e3)
@@ -1239,6 +1247,7 @@ library ErzaRSpells uses GearSystems
             set dmg = GetHeroAgi(c, true) * Erza4T_DamageAgiBase
             set rmax = 5
             set move = 100
+            call GearChaseBegin(c) // 09.12 chase marker (T is invulnerable; miss refund in the loop)
             set e = AddSpecialEffectTarget("war3mapimported\\wos_bdef (152).mdx", c, "origin")
             set e2 = EffectSpawn("war3mapimported\\wos_opdef (919).mdx", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 0.35, 1.25, 0)
             call SetUnitTimeScale(c, 0.65)

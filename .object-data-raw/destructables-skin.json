@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3b",
-  "source_sha256": "b1e8ed5333c5e5395486591cc6b62a2603b1621d1b08368c9a78595202b356e2",
+  "source_sha256": "c89ca9fa45cee6d7769bf1ec73d055db7a8425e00df126057fad1d0007778c71",
   "kind": "destructables",
   "record_mode": "simple",
   "format_version": 3,
@@ -4407,12 +4407,12 @@
           "field_name": "Name / Имя",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_160",
-            "_original_value": "TRIGSTR_160",
+            "value": "TRIGSTR_7791",
+            "_original_value": "TRIGSTR_7791",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xNjA=",
-            "resolved_value": "Здание_3",
-            "_original_resolved_value": "Здание_3"
+            "_raw_base64": "VFJJR1NUUl83Nzkx",
+            "resolved_value": "Здание_3_soul",
+            "_original_resolved_value": "Здание_3_soul"
           },
           "sanity_check": {
             "text": "",
@@ -4461,10 +4461,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "land_wos\\city_abandonedbuilding_15.mdl",
-            "_original_value": "land_wos\\city_abandonedbuilding_15.mdl",
+            "value": "land_wos\\city_abandonedbuilding_15_03.mdl",
+            "_original_value": "land_wos\\city_abandonedbuilding_15_03.mdl",
             "_encoding": "utf-8",
-            "_raw_base64": "bGFuZF93b3NcY2l0eV9hYmFuZG9uZWRidWlsZGluZ18xNS5tZGw="
+            "_raw_base64": "bGFuZF93b3NcY2l0eV9hYmFuZG9uZWRidWlsZGluZ18xNV8wMy5tZGw="
           },
           "sanity_check": {
             "text": "",
@@ -4621,7 +4621,7 @@
           }
         }
       ],
-      "display_name": "Здание_3"
+      "display_name": "Здание_3_soul"
     },
     {
       "old_id": {

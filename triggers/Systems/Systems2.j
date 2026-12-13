@@ -397,7 +397,7 @@ function MakeSound takes string s returns nothing
 
     function DendroRestorationFactor takes unit u returns real
         if DendroItems_DeepwoodActive(u) then
-            return 0.55
+            return 0.60 // 08.12: Deepwood / Flower regen cut 45% -> 40%
         endif
         if GetUnitAbilityLevel(u, ErzaDendro_ID) > 0 then
             return 1.00 - ErzaDendro_RegenCut / 100.00
@@ -408,6 +408,7 @@ function MakeSound takes string s returns nothing
     // Effective mana restoration modifier (SetMpCurrent and passive mana regen).
     function GetManaAmp takes unit u returns real
         local real amp = 0.00
+        local real suppression
         if GetUnitAbilityLevel(u, FrozenHeart_Buff_ID) > 0 then
             set amp = amp + FrozenHeart_ManaAmp / 100.0
         endif
@@ -415,7 +416,11 @@ function MakeSound takes string s returns nothing
             set amp = amp + FairyTailEvolved_ManaAmp / 100.0
         endif
         if GetUnitAbilityLevel(u, Samehada_Debuff_ID) > 0 then
-            set amp = (1.00 + amp) * (1.00 - Samehada_ManaReduction / 100.0) - 1.00
+            set suppression = Samehada_ManaReduction
+            if LoadBoolean(hs, GetHandleId(u), SH_SAMEHADA_RANGED_SUPPRESSION) then
+                set suppression = suppression * RangedOnHit_Factor
+            endif
+            set amp = (1.00 + amp) * (1.00 - suppression / 100.0) - 1.00
         endif
         return (1.00 + amp) * DendroRestorationFactor(u) - 1.00
     endfunction
@@ -710,6 +715,22 @@ function GearManaFloorApply takes unit c returns nothing
     set floor = GetUnitState(c,UNIT_STATE_MAX_MANA) * LoadReal(hs,h,SH_MANA_FLOOR_FRACTION)
     if before < floor then
         call SetUnitState(c,UNIT_STATE_MANA,floor)
+        call GearManaScriptChange(c,before)
+    endif
+endfunction
+
+// 08.12: Blood Pact Ring Evolved - while its mana floor is active, every cast refunds
+// BloodPactRingEvolved_ManaCut % of the ability's mana cost (CastCheck, at SPELL_EFFECT).
+function GearManaFloorRefund takes unit c, integer id returns nothing
+    local real before
+    local real refund
+    if c == null or LoadReal(hs,GetHandleId(c),SH_MANA_FLOOR_END) <= TimerGetElapsed(HealRegenClock) then
+        return
+    endif
+    set refund = BlzGetUnitAbilityManaCost(c, id, GetUnitAbilityLevel(c, id) - 1) * BloodPactRingEvolved_ManaCut / 100.0
+    if refund > 0.0 then
+        set before = GetUnitState(c,UNIT_STATE_MANA)
+        call SetUnitState(c,UNIT_STATE_MANA,before + refund)
         call GearManaScriptChange(c,before)
     endif
 endfunction
@@ -4405,6 +4426,7 @@ else
         integer count
         unit c
         real drawn // last redrawn value: the bar / text repaint every 0.25 s, the clock stays 0.1 s
+        string stackText // 09.12: non-empty — the label shows this text (stack number) instead of the seconds left
 
         public static method Loop_MyBuffTime takes nothing returns nothing
             local thistype this
@@ -4424,7 +4446,9 @@ else
                     if r - drawn >= 0.249 or r >= rmax then
                         set drawn = r
                         call WUI_FrameSetValue(frame0_pas3[k2], r)
-                        call BlzFrameSetText(frame0_pas4[k2], R2SW(rmax+0.1-r,0,1))
+                        if stackText == null or stackText == "" then
+                            call BlzFrameSetText(frame0_pas4[k2], R2SW(rmax+0.1-r,0,1))
+                        endif
                     endif
                     endif
                     if check != 0 then 
@@ -4477,6 +4501,42 @@ else
             endif
         endmethod
 
+        // 09.12: label text instead of the seconds left (stack number on the icon); "" returns the seconds.
+        public static method SetText takes unit caster, integer slot, string text returns nothing
+            local integer i = 0
+            local thistype this
+            loop
+                exitwhen i > MUI_28
+                set this = m_28[i]
+                if c == caster and k3 == slot and check2 == 1 then
+                    set stackText = text
+                    if text != "" then
+                        call BlzFrameSetText(frame0_pas4[k2], text)
+                        call BlzFrameSetScale(frame0_pas4[k2], 1.25) // 09.12: stack number larger than the seconds (0.66)
+                    else
+                        call BlzFrameSetScale(frame0_pas4[k2], 0.66)
+                    endif
+                    return
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
+        // 09.12: the bar stands still while the hero is paused (same rule as MyFrame(..., pauseunitcount = true)).
+        public static method SetPauseCount takes unit caster, integer slot, boolean pauseCount returns nothing
+            local integer i = 0
+            local thistype this
+            loop
+                exitwhen i > MUI_28
+                set this = m_28[i]
+                if c == caster and k3 == slot and check2 == 1 then
+                    set b = pauseCount
+                    return
+                endif
+                set i = i + 1
+            endloop
+        endmethod
+
         public static method MyBuffTime_Start takes unit NewC,integer NewId, real NewRmax, string NewS,boolean NewPauseCount, integer NewPlayerId, integer IgnoreBuff, integer NewSh, integer count  returns nothing
             local thistype this = 0
             local real tmp_x = 0
@@ -4507,6 +4567,7 @@ else
             set id = NewId
             set s = NewS
             set k3 = count
+            set stackText = ""
             set check = NewSh
             set check2 = IgnoreBuff
             set rmax = NewRmax
@@ -5737,6 +5798,17 @@ endfunction
     endfunction
     function MyFrameTimed takes unit c, real duration, string icon, integer slot returns nothing
         call KS_BuffTimer.SetDuration(c, duration, icon, slot)
+    endfunction
+    // 09.12: same timed icon, but the label shows text (e.g. a colored stack number) instead of seconds.
+    function MyFrameTimedText takes unit c, real duration, string icon, integer slot, string text returns nothing
+        call KS_BuffTimer.SetDuration(c, duration, icon, slot)
+        if duration > 0.0 then
+            call KS_BuffTimer.SetText(c, slot, text)
+        endif
+    endfunction
+    // 09.12: the icon bar stands still while the hero is paused (pair it with a script timer that also waits).
+    function MyFrameTimedPauseCount takes unit c, integer slot, boolean pauseCount returns nothing
+        call KS_BuffTimer.SetPauseCount(c, slot, pauseCount)
     endfunction
     function MyFrameBuff takes unit c,integer buff_id,real rmax, string icon_path, boolean pauseunitcount returns nothing
         call KS_BuffTimer.MyBuffTime_Start(c,buff_id,rmax,icon_path,pauseunitcount,-1,0,0,0)
