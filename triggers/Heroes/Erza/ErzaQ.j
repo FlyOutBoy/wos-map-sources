@@ -174,7 +174,7 @@ library ErzaQSpells uses GearSystems, ErzaTSpells
             set g2 = CreateGroup()
             set aoe = Erza1E_DamageAoe / 2
             set r5 = aoe / 18
-            set dmg = GetHeroAgi(c, true) * (Erza1E_DamageAgiBase + (Erza1E_DamageAgiStep * (GetUnitAbilityLevel(c, Erza1E_ID) - 1)))
+            set dmg = GetHeroAgi(c, true) * (Erza1E_DamageAgiBase + (Erza1E_DamageAgiStep * (GetUnitAbilityLevel(c, Erza1E_ID) - 1))) + HeroE_StaticDamage // 08.12b: E static +100
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_OnePiece_AiSi_DaYanJieYanDi_2.mdx", x, y, GetRandomReal(0, 359), 1, 3.5, 50))
             set k = 0
             loop
@@ -708,6 +708,7 @@ function ErzaEPas takes unit c, real x , real y returns nothing
                                 set rmax = 0.9
                                 call DestroyEffect(e)
                                 set e = null
+                                call GearChaseEnd(c)
                                 call StopSpellUnit2(c)
                                 set move = Erza1T2_BirdRange / 30
                             endif
@@ -733,6 +734,10 @@ function ErzaEPas takes unit c, real x , real y returns nothing
                         endloop
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, Erza1T_ID)
+                    endif
+                    call GearChaseEnd(c)
                     if check < 2 then
                         call DestroyEffect(e)
                         call StopSpellUnit2(c)
@@ -781,6 +786,8 @@ function ErzaEPas takes unit c, real x , real y returns nothing
             set dmg2 = GetHeroAgi(c, true) * Erza1T2_DamageAgiBase
             set rmax = 5
             set move = 120
+            set rmax = GearChaseTime(c, td, rmax, 1.0, move)
+            call GearChaseBegin(c)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_123 (1081).mdx", c, "origin")
             call SetUnitTimeScale(c, 0.65)
             call SetUnitAnimationByIndex(c, 1)

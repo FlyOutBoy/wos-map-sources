@@ -15,7 +15,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         real FrostnovaQ_DamageIntStep = 0.30
         real FrostnovaQ_DamageStatic = 75.0
         boolean FrostnovaQ_IsInvul = false
-        real FrostnovaQ_Range = 1625.0
+        real FrostnovaQ_Range = 1425.0 // 09.12: ranged -12% (was 1625)
         real FrostnovaQ_RangeStep = 50.0
         real FrostnovaQ_RangeBonus35 = 150.0
         real FrostnovaQ_Speed = 2656.5
@@ -56,7 +56,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
         boolean FrostnovaW_IsInvul = false
         boolean FrostnovaTW_IsInvul = false
         real FrostnovaW_DecorDamage = 50.0
-        real FrostnovaW_Range = 1600.0
+        real FrostnovaW_Range = 1400.0 // 09.12: ranged -12% (was 1600)
         real FrostnovaW_RangeBonus35 = 150.0
         real FrostnovaW_Speed = 1925.0
         real FrostnovaW_SpeedBonus25 = 1.20
@@ -1326,7 +1326,7 @@ library FrostnovaSpells initializer InitFrostnovaSpells uses GearSystems, AAADes
                 set fieldEffect = null
             endif
             set damageCountdown = 1.0
-            set damage = GetHeroInt(hero, true) * (FrostnovaE_DamageIntBase + FrostnovaE_DamageIntStep * (GetUnitAbilityLevel(hero, FrostnovaE_ID)-1))
+            set damage = GetHeroInt(hero, true) * (FrostnovaE_DamageIntBase + FrostnovaE_DamageIntStep * (GetUnitAbilityLevel(hero, FrostnovaE_ID)-1)) + HeroE_StaticDamage / RMaxBJ(1.0, FrostnovaE_Duration) // 08.12b: E static +100 over 1 s pulses
             set enhanced = state.winterRemaining > 0.0
             // 22.11: E also cleanses Frostnova's debuffs.
             call DebuffClear(hero)

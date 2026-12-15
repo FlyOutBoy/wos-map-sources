@@ -2,10 +2,32 @@ globals
     framehandle WOS_ModeRoot = null
     // Checkpoint 22: live countdown in the mode selector hint.
     framehandle WOS_ModeHint = null
-    integer WOS_ModeSecondsLeft = 20
+    integer WOS_ModeSecondsLeft = 35
     timer WOS_ModeCountdown = null
     boolean WOS_ModeStarted = false
-    integer WOS_ModeWaitTicks = 0 // 0.25 s waits for the startup UI before the selector
+    framehandle WOS_LoadStrip = null
+    framehandle WOS_LoadButton = null
+    constant real WOS_LOAD_TEXT_SCALE = 1.70
+    constant real WOS_LOAD_INNER = 0.188
+    constant real WOS_LOAD_ROW = 0.020
+    constant real WOS_LOAD_TEAM = 0.024
+    framehandle WOS_LoadCount = null
+    framehandle WOS_LoadFill = null
+    framehandle array WOS_LoadRow
+    framehandle array WOS_LoadStatus
+    boolean array WOS_LoadLeft
+    boolean array WOS_LoadReady
+    boolean WOS_LoadSettling = false
+    timer WOS_LoadPoll = null
+    timer WOS_LoadDeadline = null
+    timer WOS_LoadSample = null
+    // Shared sample counter. Camera readings below it are local only.
+    integer WOS_LoadSamples = 0
+    real WOS_LocalLastDepth = 0.0
+    integer WOS_LocalChanges = 0
+    integer WOS_LocalIdle = 0
+    integer WOS_LocalLongestIdle = 0
+    integer WOS_LocalStable = 0
     boolean WOS_InitialCameraSync = true
     framehandle array WOS_ModeButton
     dialog udg_ModeDialog
@@ -119,6 +141,11 @@ function HasFullShieldVisual takes unit u returns boolean
     set playerHid = GetHandleId(GetOwningPlayer(u))
     set unitId = GetUnitTypeId(u)
 
+    static if LIBRARY_ChenSpells then
+        if unitId == Chen_ID and (LoadReal(ChenTable, unitHid, 6) > TimerGetElapsed(HealRegenClock)) then
+            return true
+        endif
+    endif
     // Unit states are stored under the hero handle.
     if LoadInteger(hs, unitHid, KEY_INVUL) == 1 or LoadInteger(hs, unitHid, KEY_SHIELD) == 1 then
         return true
@@ -336,6 +363,9 @@ function WOS_SelectMode takes integer mode returns nothing
         return
     endif
     set PickedMode = mode
+    if WOS_LoadStrip != null then
+        call BlzFrameSetVisible(WOS_LoadStrip, false)
+    endif
     set TestMode = mode == 2
     call SaveSystem_RefreshUIProfile()
     set CaptainMode = mode == 3
@@ -553,6 +583,9 @@ function Regen takes nothing returns nothing
                     call SetUnitPosition(u, GetRectCenterX(gg_rct_Pick), GetRectCenterY(gg_rct_Pick))
                 endif
                 call LearnHeroSpells(u)
+                static if LIBRARY_ChenSpells then
+                    call Chen_Request(u)
+                endif
                // call DebuffClear(u)
                 if GetUnitAbilityLevel(u, 'Avul') == 0 then
                     call UnitAddAbility(u, 'Avul')
@@ -652,7 +685,9 @@ function WOS_UpdateArenaCamera takes integer pid returns nothing
         call WUI_CancelAreaWipe(pid)
     endif
     if WOS_CameraArea[pid] != area then
-        set travel = area > 0 and area <= 2 and WOS_CameraArea[pid] > 0 and WOS_CameraArea[pid] <= 2 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405
+        // 10.12: the round transition (wipe veil + camera flight) is on by default;
+        // Settings -> "Round transition" OFF (WUI_RoundWipeOffOf, synced) snaps the camera.
+        set travel = not WUI_RoundWipeOffOf[pid] and area > 0 and area <= 2 and WOS_CameraArea[pid] > 0 and WOS_CameraArea[pid] <= 2 and not IsUnitType(u, UNIT_TYPE_DEAD) and GetWidgetLife(u) > 0.405
         set WOS_CameraArea[pid] = area
         set r = WOS_CameraRect(area)
         if r != null and not CheckCoordsInRect(r, x, y) then
@@ -737,30 +772,297 @@ function CamSetup takes nothing returns nothing
     call WOS_UpdateHeroMinimap()
     set u = null
 endfunction
+// The roster stays visible through mode selection. Only synced events update
+// the totals. A leave event can precede the slot state change in the engine.
+function WOS_LoadRefresh takes nothing returns nothing
+    local integer pid = 0
+    local integer total = 0
+    local integer ready = 0
+    if WOS_LoadStrip == null or PickedMode != 0 then
+        return
+    endif
+    loop
+        exitwhen pid >= 10
+        if WOS_LoadStatus[pid] != null and not WOS_LoadLeft[pid] then
+            set total = total + 1
+            if WOS_LoadReady[pid] then
+                set ready = ready + 1
+                call WUI_ThemeText(WOS_LoadStatus[pid], "|cff80e3b1READY|r")
+            elseif WOS_ModeStarted then
+                call WUI_ThemeText(WOS_LoadStatus[pid], "|cffffb18aTIMEOUT|r")
+            else
+                call WUI_ThemeText(WOS_LoadStatus[pid], WUI_GOLD + "LOADING|r")
+            endif
+        endif
+        set pid = pid + 1
+    endloop
+    call WUI_ThemeText(WOS_LoadCount, WUI_TEXT + I2S(ready) + " / " + I2S(total) + "  READY|r")
+    call BlzFrameSetVisible(WOS_LoadFill, ready > 0)
+    if ready > 0 then
+        call BlzFrameSetSize(WOS_LoadFill, WOS_LOAD_INNER * I2R(ready) / I2R(total), 0.003)
+    endif
+    call BlzFrameSetVisible(WOS_LoadStrip, total > 0)
+endfunction
+
+function WOS_LoadMark takes integer pid returns nothing
+    if not WOS_LoadSettling or WOS_ModeStarted or not IsActivePlayerSlot(pid) or WOS_LoadReady[pid] or WOS_LoadLeft[pid] then
+        return
+    endif
+    set WOS_LoadReady[pid] = true
+    call WOS_LoadRefresh()
+    if WOS_LoadButton != null and GetLocalPlayer() == Player(pid) then
+        call BlzFrameSetVisible(WOS_LoadButton, false)
+    endif
+endfunction
+
+function WOS_LoadLeave takes nothing returns nothing
+    local integer pid = GetPlayerId(GetTriggerPlayer())
+    if WOS_LoadStatus[pid] != null and PickedMode == 0 then
+        set WOS_LoadLeft[pid] = true
+        call WUI_ThemeText(WOS_LoadStatus[pid], "|cffc1c7d1LEFT|r")
+        call BlzFrameSetAlpha(WOS_LoadRow[pid], 155)
+        call WOS_LoadRefresh()
+    endif
+endfunction
+
+function WOS_LoadSync takes nothing returns nothing
+    if BlzGetTriggerSyncData() == "1" then
+        call WOS_LoadMark(GetPlayerId(GetTriggerPlayer()))
+    endif
+endfunction
+
+// CONTROL_CLICK already arrives on every client. No mouse-move traffic.
+function WOS_LoadClick takes nothing returns nothing
+    call WOS_LoadMark(GetPlayerId(GetTriggerPlayer()))
+    call WUI_ReleaseClickFocus()
+endfunction
+
+function WOS_LoadText takes string name, framehandle parent, real x, real y, real width, real scale, string value returns framehandle
+    local framehandle text = BlzCreateFrameByType("TEXT", name, parent, "", 0)
+    call WUI_Pin(text, parent, x, y, width / scale, 0.016 / scale)
+    call BlzFrameSetScale(text, scale)
+    call BlzFrameSetTextAlignment(text, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
+    call BlzFrameSetEnable(text, false)
+    call WUI_ThemeText(text, value)
+    return text
+endfunction
+
+function WOS_LoadBand takes string name, framehandle parent, real y, real height, string texture returns framehandle
+    local framehandle band = BlzCreateFrameByType("BACKDROP", name, parent, "", 0)
+    call WUI_Pin(band, parent, 0.000, y, WOS_LOAD_INNER, height)
+    call WUI_ThemeTexture(band, texture, 0, true)
+    call BlzFrameSetEnable(band, false)
+    return band
+endfunction
+
+function WOS_LoadPlayerRow takes integer pid, integer row, real y returns nothing
+    local string texture = "UI\\WOS\\row-a.blp"
+    local string nick = GetPlayerName(Player(pid))
+    local real scale = 0.84
+    local framehandle part
+    // Same themed bindings on all clients, only the highlight varies by viewer.
+    if GetLocalPlayer() == Player(pid) then
+        set texture = "UI\\WOS\\row-self.blp"
+    elseif ModuloInteger(row, 2) == 1 then
+        set texture = "UI\\WOS\\row-b.blp"
+    endif
+    set WOS_LoadRow[pid] = WOS_LoadBand("WOSLoadRow", WOS_LoadStrip, y, WOS_LOAD_ROW - 0.001, texture)
+    set part = BlzCreateFrameByType("BACKDROP", "WOSLoadColor", WOS_LoadRow[pid], "", pid)
+    call WUI_Pin(part, WOS_LoadRow[pid], -0.089, 0.000, 0.002, 0.012)
+    call BlzFrameSetTexture(part, "ReplaceableTextures\\TeamColor\\TeamColor0" + I2S(pid) + ".blp", 0, true)
+    call BlzFrameSetEnable(part, false)
+    if GetVisualLength(nick) > 16 then
+        set scale = 0.70
+    endif
+    set part = WOS_LoadText("WOSLoadName", WOS_LoadRow[pid], -0.019, 0.000, 0.128, scale, WUI_TEXT + nick + "|r")
+    set WOS_LoadStatus[pid] = WOS_LoadText("WOSLoadStatus", WOS_LoadRow[pid], 0.068, 0.000, 0.042, 0.68, "")
+    call BlzFrameSetTextAlignment(WOS_LoadStatus[pid], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
+    set part = null
+endfunction
+
+function WOS_CreateLoadStrip takes nothing returns nothing
+    local integer pid = 0
+    local integer team = 0
+    local integer rows = 0
+    local real height = 0.039
+    local real y
+    local framehandle part
+    local trigger clicks = CreateTrigger()
+    // Reserve a header only for teams with players. The tallest roster fits
+    // beside the mode panel even at 4:3 (x .014-.218, y .193-.480).
+    loop
+        exitwhen pid >= 10
+        if ModuloInteger(pid, 5) == 0 then
+            set rows = 0
+        endif
+        if IsActivePlayerSlot(pid) then
+            if rows == 0 then
+                set height = height + WOS_LOAD_TEAM
+            endif
+            set rows = rows + 1
+            set height = height + WOS_LOAD_ROW
+        endif
+        set pid = pid + 1
+    endloop
+    set WOS_LoadStrip = WUI_Window("WOSLoadStrip", WUI_GetRoot(), 28, 0)
+    call WUI_Place(WOS_LoadStrip, 0.116, 0.480 - height * 0.50, 0.204, height)
+    call BlzFrameSetEnable(WOS_LoadStrip, false)
+    set part = WUI_OrnateBorder("WOSLoadMetal", WOS_LoadStrip, 0.022)
+    set y = height * 0.50
+    set part = WOS_LoadText("WOSLoadTitle", WOS_LoadStrip, -0.047, y - 0.015, 0.088, 0.94, WUI_GOLD + "PLAYERS|r")
+    set WOS_LoadCount = WOS_LoadText("WOSLoadCount", WOS_LoadStrip, 0.046, y - 0.007, 0.090, 0.79, "")
+    call BlzFrameSetTextAlignment(WOS_LoadCount, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_RIGHT)
+    set part = WOS_LoadBand("WOSLoadTrack", WOS_LoadStrip, y - 0.028, 0.003, "UI\\WOS\\bar-back.blp")
+    set WOS_LoadFill = BlzCreateFrameByType("BACKDROP", "WOSLoadFill", part, "", 0)
+    call BlzFrameSetPoint(WOS_LoadFill, FRAMEPOINT_LEFT, part, FRAMEPOINT_LEFT, 0.000, 0.000)
+    call WUI_ThemeTexture(WOS_LoadFill, "UI\\WOS\\bar-dmg.blp", 0, true)
+    call BlzFrameSetEnable(WOS_LoadFill, false)
+    set y = y - 0.043
+    loop
+        exitwhen team >= 2
+        set pid = team * 5
+        set rows = 0
+        loop
+            exitwhen pid >= team * 5 + 5
+            if IsActivePlayerSlot(pid) then
+                if rows == 0 then
+                    if team == 0 then
+                        set part = WOS_LoadBand("WOSLoadTeamRed", WOS_LoadStrip, y, 0.018, "UI\\WOS\\team-red.blp")
+                        set part = WOS_LoadText("WOSLoadTeam", part, 0.000, 0.000, 0.178, 0.76, "|cffff8989TEAM 1|r   " + WUI_TEXT + "Wos Enjoyers|r")
+                    else
+                        set part = WOS_LoadBand("WOSLoadTeamBlue", WOS_LoadStrip, y, 0.018, "UI\\WOS\\team-blue.blp")
+                        set part = WOS_LoadText("WOSLoadTeam", part, 0.000, 0.000, 0.178, 0.76, "|cff87bbffTEAM 2|r   " + WUI_TEXT + "Wos Haters|r")
+                    endif
+                    set y = y - WOS_LOAD_TEAM
+                endif
+                call WOS_LoadPlayerRow(pid, rows, y)
+                set rows = rows + 1
+                set y = y - WOS_LOAD_ROW
+            endif
+            set pid = pid + 1
+        endloop
+        set team = team + 1
+    endloop
+    call WOS_LoadRefresh()
+    if PickedMode != 0 then
+        call BlzFrameSetVisible(WOS_LoadStrip, false)
+    endif
+    // 15.12: plate twice the old 0.105 x 0.028, caption scaled to match.
+    set WOS_LoadButton = WUI_TextButton("WOSLoadReady", WUI_GetRoot(), "LOADING...", 0.210, 0.056)
+    call WUI_Place(WOS_LoadButton, 0.400, 0.315, 0.210, 0.056)
+    call WUI_SetButtonTextScale(WOS_LoadButton, WOS_LOAD_TEXT_SCALE)
+    call BlzFrameSetLevel(WOS_LoadButton, 28)
+    call BlzFrameSetEnable(WOS_LoadButton, false)
+    call BlzTriggerRegisterFrameEvent(clicks, WOS_LoadButton, FRAMEEVENT_CONTROL_CLICK)
+    call TriggerAddAction(clicks, function WOS_LoadClick)
+    if not IsActivePlayerSlot(GetPlayerId(GetLocalPlayer())) or WOS_ModeStarted or WOS_LoadReady[GetPlayerId(GetLocalPlayer())] then
+        call BlzFrameSetVisible(WOS_LoadButton, false)
+    endif
+    set part = null
+    set clicks = null
+endfunction
+
+// JASS has no native FPS counter. Sample progress of a short local camera
+// interpolation beyond the map, without touching zoom, target or orientation.
+// Only the sender's sync message can affect shared readiness.
+function WOS_SampleLoad takes nothing returns nothing
+    local integer pid = GetPlayerId(GetLocalPlayer())
+    local real depth = GetCameraField(CAMERA_FIELD_FARZ)
+    local real pulse
+    set WOS_LoadSamples = WOS_LoadSamples + 1
+    // 15.12: READY breathes (alpha + caption size, ~1.2 s period) so the player
+    // sees it is the button to press. Presentation only, no handles created.
+    if WOS_LoadButton != null then
+        set pulse = 0.5 + 0.5 * Sin(WOS_LoadSamples * 0.1653)
+        call BlzFrameSetAlpha(WOS_LoadButton, 150 + R2I(105.0 * pulse))
+        call WUI_SetButtonTextScale(WOS_LoadButton, WOS_LOAD_TEXT_SCALE + 0.18 * pulse)
+    endif
+    if RAbsBJ(depth - WOS_LocalLastDepth) > 0.01 then
+        set WOS_LocalChanges = WOS_LocalChanges + 1
+        set WOS_LocalIdle = 0
+    else
+        set WOS_LocalIdle = WOS_LocalIdle + 1
+        set WOS_LocalLongestIdle = IMaxBJ(WOS_LocalLongestIdle, WOS_LocalIdle)
+    endif
+    set WOS_LocalLastDepth = depth
+    if ModuloInteger(WOS_LoadSamples, 32) != 0 then
+        return
+    endif
+    if WOS_LocalChanges >= 18 and WOS_LocalLongestIdle <= 5 then
+        set WOS_LocalStable = WOS_LocalStable + 1
+    else
+        set WOS_LocalStable = 0
+    endif
+    // 15.12: no "flat camera" fallback any more. A freeze also leaves the far
+    // plane unchanged, so it used to count as ready. Readiness is now only two
+    // smooth seconds in a row, the READY click, or the shared 60 s deadline.
+    if IsActivePlayerSlot(pid) and not WOS_LoadReady[pid] and WOS_LocalStable >= 2 then
+        call BlzSendSyncData("WOSRDY", "1")
+    endif
+    set WOS_LocalChanges = 0
+    set WOS_LocalIdle = 0
+    set WOS_LocalLongestIdle = 0
+    if ModuloInteger(WOS_LoadSamples, 64) == 0 then
+        call SetCameraField(CAMERA_FIELD_FARZ, 50128.0, 1.0)
+    else
+        call SetCameraField(CAMERA_FIELD_FARZ, 50000.0, 1.0)
+    endif
+endfunction
+
 // Required mode/pick timers must not depend on optional camera/UI setup.
 function WOS_BeginModeSelection takes nothing returns nothing
     if WOS_ModeStarted then
         return
     endif
     set WOS_ModeStarted = true
-    call TimerStart(CreateTimer(), 20.00, false, function CheckPickedMode)
+    call PauseTimer(WOS_LoadPoll)
+    call DestroyTimer(WOS_LoadPoll)
+    call PauseTimer(WOS_LoadDeadline)
+    call DestroyTimer(WOS_LoadDeadline)
+    if WOS_LoadSample != null then
+        call PauseTimer(WOS_LoadSample)
+        call DestroyTimer(WOS_LoadSample)
+        call SetCameraField(CAMERA_FIELD_FARZ, 50000.0, 0.0)
+    endif
+    if WOS_LoadButton != null then
+        call BlzFrameSetVisible(WOS_LoadButton, false)
+    endif
+    call TimerStart(CreateTimer(), 35.00, false, function CheckPickedMode)
     set WOS_ModeCountdown = CreateTimer()
     call TimerStart(WOS_ModeCountdown, 1.00, true, function WOS_ModeCountdownTick)
     call WUI_OnReady(function WOS_CreateModeSelector)
+    call WOS_LoadRefresh()
 endfunction
 
-// Shared startup delay; the selector still gets its full 20-second choice window.
 function WOS_ModeDelayExpired takes nothing returns nothing
-    // The selector appears only after the UI owners, scoreboard/stat rows and tooltips
-    // are built (synced counters), so choosing a mode never meets a startup stall.
-    // Safety cap: 15 extra seconds.
-    if not WUI_StartupComplete() and WOS_ModeWaitTicks < 60 then
-        set WOS_ModeWaitTicks = WOS_ModeWaitTicks + 1
-        call TimerStart(GetExpiredTimer(), 0.25, false, function WOS_ModeDelayExpired)
+    local integer pid = 0
+    local boolean everyone = true
+    if WOS_ModeStarted or not WOS_PickPrebuilt or not WUI_StartupComplete() then
         return
     endif
-    call DestroyTimer(GetExpiredTimer())
-    call WOS_BeginModeSelection()
+    if not WOS_LoadSettling then
+        set WOS_LoadSettling = true
+        if WOS_LoadButton != null then
+            call WUI_SetButtonText(WOS_LoadButton, "READY")
+            call BlzFrameSetEnable(WOS_LoadButton, true)
+        endif
+        set WOS_LocalLastDepth = GetCameraField(CAMERA_FIELD_FARZ)
+        call SetCameraField(CAMERA_FIELD_FARZ, 50128.0, 1.0)
+        set WOS_LoadSample = CreateTimer()
+        call TimerStart(WOS_LoadSample, 0.03125, true, function WOS_SampleLoad)
+    endif
+    loop
+        exitwhen pid >= 10
+        if IsActivePlayerSlot(pid) then
+            if not WOS_LoadReady[pid] then
+                set everyone = false
+            endif
+        endif
+        set pid = pid + 1
+    endloop
+    if everyone then
+        call WOS_BeginModeSelection()
+    endif
 endfunction
 
 function InitTrig_ModeDialog takes nothing returns nothing
@@ -777,7 +1079,7 @@ local real a = 270 *bj_DEGTORAD
 local real fly = 300
 local real scale = 20
     // 10 s: the pick window and status bar are now prebuilt before the selector.
-    call TimerStart(CreateTimer(), 10.00, false, function WOS_ModeDelayExpired)
+    call TimerStart(WOS_LoadPoll, 0.25, true, function WOS_ModeDelayExpired)
     call WOS_PickPrebuild()
                 set main_frame = BlzCreateFrameByType("BACKDROP", "SS", WUI_GetRoot(), "", 0)
                 call WUI_RegisterHeroLayer(main_frame)
@@ -824,17 +1126,32 @@ endloop
      set NoDecor_Cond = Condition(function NoDecor_Filter)
      set DecorAliveCond = Condition(function DecorAlive_Filter)
      call CreateKeys()
-     call Preload(FullShieldEffectModel)
-     call Preload(OutsideBaseInvulEffectModel)
      set FullShieldEffectTimer = CreateTimer()
      set FullShieldFollowTimer = CreateTimer()
      call TimerStart(FullShieldEffectTimer, 0.10, true, function UpdateFullShieldEffects)
      call InitCloneVisualCleanup()
-     call InitTransformVisualOptimization()
+     call InitTransformCloneFilter()
      set t = null
 endfunction
 //===========================================================================
 function InitTrig_Starts takes nothing returns nothing
+    local trigger sync = CreateTrigger()
+    local trigger leaveEvent = CreateTrigger()
+    local integer pid = 0
+    set WOS_LoadPoll = CreateTimer()
+    set WOS_LoadDeadline = CreateTimer()
+    call TimerStart(WOS_LoadDeadline, 60.00, false, function WOS_BeginModeSelection)
+    loop
+        exitwhen pid >= 10
+        call BlzTriggerRegisterPlayerSyncEvent(sync, Player(pid), "WOSRDY", false)
+        call TriggerRegisterPlayerEvent(leaveEvent, Player(pid), EVENT_PLAYER_LEAVE)
+        set pid = pid + 1
+    endloop
+    call TriggerAddAction(sync, function WOS_LoadSync)
+    call TriggerAddAction(leaveEvent, function WOS_LoadLeave)
+    set leaveEvent = null
+    set sync = null
+    call WUI_OnReady(function WOS_CreateLoadStrip)
     set gg_trg_Starts = CreateTrigger(  )
     call TriggerRegisterTimerEvent(gg_trg_Starts, 10, false)
     call TriggerAddAction( gg_trg_Starts, function InitTrig_ModeDialog )

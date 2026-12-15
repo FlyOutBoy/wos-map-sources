@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3t",
-  "source_sha256": "8eebcd3e625fafa9901ca3be01081c4bb8506893a3d2232fba71d47489a78180",
+  "source_sha256": "2c93cebfbc231f7cf90f6b671144883b1048e3288b88bae1e20d7fdd4fac541e",
   "kind": "items",
   "record_mode": "simple",
   "format_version": 3,
@@ -11390,10 +11390,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A0HT,A174,A16E",
-            "_original_value": "A0HT,A174,A16E",
+            "value": "A0HT,A174,A16E,A1D3",
+            "_original_value": "A0HT,A174,A16E,A1D3",
             "_encoding": "utf-8",
-            "_raw_base64": "QTBIVCxBMTc0LEExNkU="
+            "_raw_base64": "QTBIVCxBMTc0LEExNkUsQTFEMw=="
           },
           "sanity_check": {
             "text": "",
@@ -16564,10 +16564,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "A164,A170,A165,A16F",
-            "_original_value": "A164,A170,A165,A16F",
+            "value": "A164,A170,A165,A16F,A1D2",
+            "_original_value": "A164,A170,A165,A16F,A1D2",
             "_encoding": "utf-8",
-            "_raw_base64": "QTE2NCxBMTcwLEExNjUsQTE2Rg=="
+            "_raw_base64": "QTE2NCxBMTcwLEExNjUsQTE2RixBMUQy"
           },
           "sanity_check": {
             "text": "",

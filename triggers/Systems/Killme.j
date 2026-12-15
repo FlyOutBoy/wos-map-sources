@@ -213,7 +213,8 @@ endfunction
 
 private function KM_CreateBar takes nothing returns nothing
     set KM_Panel = BlzCreateFrameByType("BACKDROP", "WOSKillmeProgress", WUI_GetRoot(), "", 0)
-    call WUI_PlaceShift(KM_Panel, 0.479, WUI_CHASSIS_TOP + 0.030, 0.220, 0.014)
+    // PlaceShift takes the HUD layout space (13.12 UI Modern, WUI_HudY): .030 above the drawn top.
+    call WUI_PlaceShift(KM_Panel, 0.5145, WUI_HUD_LAYOUT_TOP + 0.030, 0.220, 0.014)
     call BlzFrameSetTexture(KM_Panel, "UI\\WOS\\bar-back.blp", 0, true)
     call BlzFrameSetEnable(KM_Panel, false)
     call BlzFrameSetLevel(KM_Panel, 50)

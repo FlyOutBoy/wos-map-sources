@@ -109,11 +109,12 @@ library AlucardSpells uses GearSystems
         real AlucardQ2_Damage2StaticBase = 150 // base static damage for 1 level
         real AlucardQ2_Damage2StaticStep = 0 // additional static damage for each next level
         real AlucardQ_DamageAoe = 215 // bullet aoe
-        real AlucardQ_RangeBase = 1300
+        real AlucardQ_RangeBase = 1300 // 09.12: kept as is (range is already modest), not part of the -12% cut
         real AlucardQ_RangeStep = 100
+        real AlucardQ_RangePerHeroLevel = 10 // 09.12: пассивно +дальность Q за каждый уровень героя
         real AlucardQ_TimeBeforeQ2Expire = 3 // in seconds , how much time alucard have to cast q2 after succefull q
         real AlucardQ2_StunTime = 1 // in seconds , stun time
-        real AlucardRQ_Range = 1600
+        constant real AlucardRQ_RangeBonus = 100.0
         real AlucardRQ_HpToAddDamageCondition = 50 // in % , under which percentage of hp alucard will deal more damage
         real AlucardRQ_AddDamageFromMissedHp = 5 // in % additional damage from enemy missed hp
         real AlucardRQ_DamageAoe = 400 // wave aoe
@@ -142,8 +143,8 @@ library AlucardSpells uses GearSystems
         real AlucardRE_DamageAgiIncrease = 1 // increased str dmg in Morph 
         real AlucardE_DamageStatic = 00 // static damage for all lvls
         real AlucardE_DamageAoe = 235 // for both variants of e
-        real AlucardE_RangeBase = 1600
-        real AlucardE_RangeStep = 100
+        real AlucardE_RangeBase = 1550.0
+        real AlucardE_RangeStep = 88
         integer AlucardE_Slow = 40 // in % , 40 = 40% slow ms as
         integer AlucardE_Duration = 3 // from 2 to 4, 2..3...4
 //---------------R ability-----------------------------------------------------
@@ -161,7 +162,7 @@ library AlucardSpells uses GearSystems
         real AlucardT2_DamageAgiBase = 9 // base number x Str 
         real AlucardT2_DamageAoe = 675 // base aoe
         real AlucardT2_DamageAoeStep = 300 // increase aoe each time (8 times)
-        real AlucardT2_Range = 1800
+        real AlucardT2_Range = 1575 // 09.12: ranged -12% (was 1800)
         real AlucardT2_HpCost = 10 // 25 = 25% of current hp
         real AlucardT2_PercentageCrumwell = 50 // how much in % he will gain bonuses from default T, like additional damage to target and damage resistance, 25 = 25% of normal T value
         real AlucardT_AdditionalDamageToTarget = 20 // in % how much any damage would be increased to target of spell
@@ -199,7 +200,8 @@ library AlucardSpells uses GearSystems
             call ReduceCooldown(c, baseAbil, cd * AlucardT_CDReduce / 100)
         endif
     endfunction
-    private struct AlucardSpells_Utility
+
+        private struct AlucardSpells_Utility
         private static integer array m_AlucardPas
         private static integer MUI_AlucardPas = -1
         private static integer array m_AlucardPas2
@@ -547,7 +549,7 @@ library AlucardSpells uses GearSystems
                                 set y1 = GetUnitY(c) + 150 * Sin(a)
                             endif
                         elseif check == 1 then
-                            if r5 >= AlucardRQ_Range then
+                            if r5 >= r7 then
                                 set r = 9999
                             endif
                             set k = 0
@@ -665,7 +667,8 @@ library AlucardSpells uses GearSystems
                     set check3 = 1
                 endif
             endif
-            set r7 = AlucardQ_RangeBase + ( AlucardQ_RangeStep * ( GetUnitAbilityLevel( c , AlucardQ_ID) - 1 ) )
+            set r7 = AlucardQ_GetFormRange(c, GetUnitAbilityLevel(c, AlucardQ_ID))
+            call AlucardQ_SyncCastRange(c)
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Alucard_ALUCARDQ_ID, 0)
             set rmax = 2
             if LoadInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_MORPH_R) == 1 then
@@ -964,6 +967,7 @@ library AlucardSpells uses GearSystems
                         endif
                     endif
                 else
+                    call GearChaseEnd(c) // 09.12
                     call StopSpellUnit2(c)
                    // call StopSpellUnit2(td)
                     call DestroyGroup(g)
@@ -1002,6 +1006,7 @@ library AlucardSpells uses GearSystems
             set dmg = dmg + AlucardW_Damage2StaticBase + ( AlucardW_Damage2StaticStep * ( GetUnitAbilityLevel( c , AlucardW_ID) - 1 ) )
             set rmax = 0.6
             call StartSpellUnit2(c)
+            call GearChaseBegin(c) // 09.12: защитный Charge на W (телепорт к цели, возврата КД нет)
           //  call StartSpellUnit2(td)
             set r5 = ( AlucardW_SelfHealAgiBase  + ( AlucardW_SelfHealAgiStep  * ( GetUnitAbilityLevel( c , AlucardW_ID) - 1 ) ) )*GetHeroAgi(c,true)
             if GetHeroLevel(c) >= 35 then
@@ -1437,7 +1442,7 @@ library AlucardSpells uses GearSystems
             set a = GAngle2( c , x, y ) // Angle Between points
             set x1 = GetUnitX(c) + 400 * Cos(a)
             set y1 = GetUnitX(c) + 400 * Sin(a)
-            set dmg = GetHeroAgi( c , true) * ( AlucardE_DamageAgiBase + ( AlucardE_DamageAgiStep * ( GetUnitAbilityLevel( c , AlucardE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( AlucardE_DamageAgiBase + ( AlucardE_DamageAgiStep * ( GetUnitAbilityLevel( c , AlucardE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = 2
             set r7 = AlucardE_RangeBase + ( AlucardE_RangeStep * ( GetUnitAbilityLevel( c , AlucardE_ID) - 1 ) )
             call SetUnitFacing(c, a * bj_RADTODEG)
@@ -1543,6 +1548,7 @@ library AlucardSpells uses GearSystems
                             call SetUnitVertexColor(c, 255, 255, 255, 255)
                             call StopSpellUnit2(c)
                             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_MORPH_R, 1)
+                            call AlucardQ_SyncCastRange(c)
                             call AAUniversalTooltips_UpdateHeroTooltips(c) // range preview/tooltip follow the new state
                             set r = 0
                             set rmax = AlucardR_DurationBase + (AlucardR_DurationStep * ( GetUnitAbilityLevel( c , AlucardR_ID) - 1 )) + 0.2
@@ -1602,6 +1608,7 @@ library AlucardSpells uses GearSystems
                   //  call BlzSetUnitMaxHP(c, BlzGetUnitMaxHP(c) - (AlucardR_HpAddBase + AlucardR_HpAddStep * (GetUnitAbilityLevel(c, AlucardR_ID) - 1)))
                   //  call SetUnitState(c, UNIT_STATE_LIFE, GetUnitState(c, UNIT_STATE_MAX_LIFE) * r5)
                     call SaveInteger(hs, GetHandleId(Player(k2)), SH_MORPH_R, 0)
+                    call AlucardQ_SyncCastRange(c)
                     call SetPlayerAbilityAvailable(GetOwningPlayer(c), AlucardR_ID, true)
                   //  call UnitRemoveAbility(c, AlucardR2_ID)
                     call BlzSetAbilityIcon(AlucardQ_ID, "ReplaceableTextures\\CommandButtons\\BTNHero_Alucard_Q.blp")

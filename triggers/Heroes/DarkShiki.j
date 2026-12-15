@@ -98,13 +98,16 @@ library DarkShikiSpells uses GearSystems
 //---------------E ability-----------------------------------------------------
         integer DarkShikiE_ID = 'A09G'
         real DarkShikiE_Stun = 0.8 // from 0.1 to 3
+        real DarkShikiE_Windup = 0.27 // 09.12: задержка перед вылетом E (было 0.21, +0.06)
         real DarkShikiE_DamageAgiBase = 2 // base number x Agi damage for 1 level
         real DarkShikiE_DamageAgiStep = 1 // additional number x Agi damage for each next level
 //---------------R ability-----------------------------------------------------
         integer DarkShikiR_ID = 'A09H'
-        real DarkShikiR_DamageAgiBase = 4 // base number x Agi damage per 1 second
-        real DarkShikiR_DamageAgiStep = 1 // additional number x Agi damage for each next level per second
+        real DarkShikiR_DamageAgiBase = 4 // base number x Agi damage (total of all hits)
+        real DarkShikiR_DamageAgiStep = 1 // additional number x Agi damage for each next level (total of all hits)
         real DarkShikiR_DamageAoe = 600
+        integer DarkShikiR_Hits = 7 // 09.12: total damage is split into this many fast hits (was 1 hit)
+        real DarkShikiR_HitInterval = 0.06 // 09.12: seconds between hits (multiple of 0.03)
         real DarkShikiR_Stun = 0 // from 0.1 to 3
 //---------------T ability-----------------------------------------------------
         integer DarkShikiT_ID = 'A09I'
@@ -113,6 +116,7 @@ library DarkShikiSpells uses GearSystems
         real DarkShikiF_KnifeEvolvedBonus = 5.0 // % урона F
         real DarkShikiT_KnifeEvolvedCdr = 3.0 // секунд КД T
         real DarkShikiT_Stun = 0 // from 0.1 to 3
+        real DarkShikiT_Windup = 0.30 // 09.12: каст T до вылета ножа (было 0.21, +0.09)
         real DarkShikiT_DamageAgiBase = 10 // base number x Agi damage for 1 level (05.12: was 11)
         real DarkShikiT_ProjectileOffset = 140 // initial projectile offset from caster
         real DarkShikiT_Range = 2400 // base number x Agi damage for 1 level
@@ -120,6 +124,7 @@ library DarkShikiSpells uses GearSystems
 //---------------G ability-----------------------------------------------------
         integer DarkShikiG_ID = 'A0CO'
         real DarkShikiG_Stun = 0 // from 0.1 to 3
+        real DarkShikiG_CastTime = 0.48 // 09.12: анимация и урон G позже на 0.21 (было 0.27)
         real DarkShikiG_DamageAoe = 500
         real DarkShikiG_DamageAgiBase = 5 // base number x Agi damage for 1 level
     endglobals
@@ -648,6 +653,7 @@ library DarkShikiSpells uses GearSystems
                     endif
                 else
                     call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 0)
+                    call GearChaseEnd(c) // 09.12: защитный Charge W
                     call PauseUnit(c, false)
                     call StopSpellUnit2(c)
                     set td = null
@@ -682,6 +688,7 @@ library DarkShikiSpells uses GearSystems
             set dmg = dmg + DarkShikiW_Damage2StaticBase + ( DarkShikiW_Damage2StaticStep * ( GetUnitAbilityLevel( c , DarkShikiW_ID) - 1 ) )
             set k = GetRandomInt(1, 2)
             call PauseUnit( c , true)
+            call GearChaseBegin(c) // 09.12: защитный Charge (резист) на время W; W — телепорт, возврата КД нет
             call BlzSetUnitFacingEx(c, a * bj_RADTODEG)
             call SetUnitTimeScale(c, 1.1)
             if k == 1 then
@@ -723,17 +730,17 @@ library DarkShikiSpells uses GearSystems
                 exitwhen i > MUI_DarkShikiE
                 set this = m_DarkShikiE[i]
                 if SpellBoolCaster(c) and r <= rmax then
-                    set r = r + 0.03
+                    set r = RoundReal(r + 0.03, 3)
                     call DebugUnit2(c)
                     call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 1)
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
                     set a = GAngle(c, td)
-                    if r == 0.21 then
+                    if RAbsBJ(r - DarkShikiE_Windup) < 0.001 then
                         call SetUnitAnimationByIndex(c, 14)
                         set r5 = 0
                     endif
-                    if r > 0.21 then
+                    if r > DarkShikiE_Windup + 0.001 then
                         if SR2(c, td) > 110 then
                             call ShikiClone(c, 14, r5, 2)
                             set r5 = r5 + 0.015
@@ -746,6 +753,10 @@ library DarkShikiSpells uses GearSystems
                         endif
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, DarkShikiE_ID) // 09.12: dash missed
+                    endif
+                    call GearChaseEnd(c)
                     call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 0)
                     call StopSpellUnit2(c)
                     set x = GetUnitX(td)
@@ -784,16 +795,19 @@ library DarkShikiSpells uses GearSystems
             set m_DarkShikiE[MUI_DarkShikiE] = this
             set c = NewC
             set td = NewTd
-            set dmg = GetHeroAgi( c , true) * ( DarkShikiE_DamageAgiBase + ( DarkShikiE_DamageAgiStep * ( GetUnitAbilityLevel( c , DarkShikiE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( DarkShikiE_DamageAgiBase + ( DarkShikiE_DamageAgiStep * ( GetUnitAbilityLevel( c , DarkShikiE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             set r = 0
             set check2 = 0
             set check = 0
-            set rmax = 2
+            set rmax = 1.05 // 08.12b: ~2750 (0.21 + 28x100); before 1.11 // 08.12: погоня ~3000 (после 0.21: 30 тиков x 100), было 2 (~6000)
             set move = 100
+            set rmax = rmax + (DarkShikiE_Windup - 0.21) // 09.12: +задержка
+            set rmax = GearChaseTime(c, td, rmax, DarkShikiE_Windup, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call StartSpellUnit2(c)
             call SetUnitAnimationByIndex(c, 13)
             call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 1)
-            call SetUnitTimeScale(c, 0.25)
+            call SetUnitTimeScale(c, 0.25 * 0.21 / DarkShikiE_Windup) // 09.12: анимация растянута под задержку
             set a = GAngle(c, td)
             call BlzSetUnitFacingEx(c, a * bj_RADTODEG)
             set k = GetRandomInt(1, 2)
@@ -884,9 +898,10 @@ library DarkShikiSpells uses GearSystems
                             set r5 = r5 + r6
                         else
                             set check = 1
-                            set rmax = 0.3
+                            set rmax = RMaxBJ(0.3, DarkShikiR_Hits * DarkShikiR_HitInterval + 0.06) // 09.12: room for all hits (+запас на округление)
                             set r = 0
                             set r2 = 10
+                            set k3 = 0
                     call SetFly(c, 0)
                             call MakeSound("war3mapimported\\Hero_DarkShiki_R3")      
                         endif
@@ -908,19 +923,26 @@ library DarkShikiSpells uses GearSystems
                         else
                             set r3 = r3 + 0.03
                         endif
-                        if r2 > 0.1 then
+                        // 09.12: R deals its damage as DarkShikiR_Hits fast hits (dmg / hits each) to every enemy in the area;
+                        // the passive mark is applied once per cast, to the first hero hit (check2).
+                        if r2 >= DarkShikiR_HitInterval - 0.031 and k3 < DarkShikiR_Hits then // r2 grows only on ticks without a hit
                             set r2 = 0
+                            set k3 = k3 + 1
                             call GroupClear( g )
                             call GroupEnumUnitsInRange( g , x, y , aoe , NoDecor_Cond)
                             loop
                                 set u = FirstOfGroup( g )
                                 exitwhen u == null
-                                if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and IsUnitInGroup(u, g2) == false then
-                                    if DarkShikiAbilityHit(c, u, dmg, 'A09H', check2 == 0) then
+                                if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
+                                    if DarkShikiAbilityHit(c, u, dmg / I2R(IMaxBJ(1, DarkShikiR_Hits)), 'A09H', check2 == 0) then
                                         set check2 = 1
                                     endif
-                                    call GroupAddUnit(g2, u)
-                                    call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.35, 3, 145))
+                                    if IsUnitInGroup(u, g2) == false then
+                                        call GroupAddUnit(g2, u)
+                                        call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", x, y, a * bj_RADTODEG, 0.35, 3, 145))
+                                    else
+                                        call DestroyEffect( EffectSpawn("war3mapimported\\wos_A_[doft]hero_skeletonking_n2s_e_star.mdx", GetUnitX(u), GetUnitY(u), GetRandomReal(0, 359), 0.35, 1.5, 100))
+                                    endif
                                 endif
                                 call GroupRemoveUnit( g , u )
                             endloop
@@ -930,6 +952,21 @@ library DarkShikiSpells uses GearSystems
                         endif
                     endif
                 else
+                    // 09.12: страховка — если серия оборвалась раньше, недобитые удары R наносятся разом
+                    if check == 1 and k3 < DarkShikiR_Hits and GetUnitTypeId(c) != 0 and GetWidgetLife(c) > 0.405 then
+                        call GroupClear( g )
+                        call GroupEnumUnitsInRange( g , x, y , aoe , NoDecor_Cond)
+                        loop
+                            set u = FirstOfGroup( g )
+                            exitwhen u == null
+                            if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
+                                call DarkShikiAbilityHit(c, u, dmg * I2R(DarkShikiR_Hits - k3) / I2R(IMaxBJ(1, DarkShikiR_Hits)), 'A09H', check2 == 0)
+                            endif
+                            call GroupRemoveUnit( g , u )
+                        endloop
+                        set u = null
+                        set k3 = DarkShikiR_Hits
+                    endif
                     call SetFly(c, 0)
                             call StopSpellUnit(c)
                         call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 0)
@@ -1029,17 +1066,17 @@ library DarkShikiSpells uses GearSystems
                     set r = r + 0.03
                     set r = RoundReal(r, 3)
                     call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 1)
-                    if r< 0.21 then 
+                    if r < DarkShikiT_Windup - 0.001 then // 09.12: DarkShikiT_Windup (было 0.21)
                     call DebugUnit2(c)
                     endif
                     if check == 0 then
-                        if r == 0.12 then
+                        if RAbsBJ(r - (DarkShikiT_Windup - 0.09)) < 0.001 then // нож появляется за 0.09 до вылета
                             call StopSpellUnit2(c)
                             call MakeSound("war3mapimported\\Hero_DarkShiki_T1")
                             set e = EffectSpawn("war3mapimported\\wos_mh_nanaya_xd.mdl", GetUnitX(c) + DarkShikiT_ProjectileOffset * Cos(a), GetUnitY(c) + DarkShikiT_ProjectileOffset * Sin(a), a * bj_RADTODEG, 1, 2, 195)
                             set e2 = EffectSpawn("war3mapimported\\wos_redstart2.mdl", GetUnitX(c) + DarkShikiT_ProjectileOffset * Cos(a), GetUnitY(c) + DarkShikiT_ProjectileOffset * Sin(a), a * bj_RADTODEG, 1.5, 0.85, 195)
                         endif
-                        if r > 0.21 then
+                        if r > DarkShikiT_Windup + 0.001 then
                              call MoveEff2(e, move, a)
                              call MoveEff2(e2, move, a)
                             set r3 = r3 + move
@@ -1170,9 +1207,9 @@ library DarkShikiSpells uses GearSystems
                 call MakeSound("war3mapimported\\Hero_DarkShiki_T01")
             call MakeSound("war3mapimported\\Hero_DarkShiki_T4")
            // call VisionTimed(GetOwningPlayer(c), GetUnitX(td), GetUnitY(td), 1200, 3)
-            set rmax = 2.01
+            set rmax = 2.01 + (DarkShikiT_Windup - 0.21)
             call SetUnitAnimationByIndex(c, 1)
-            call SetUnitTimeScale(c, 0.7)
+            call SetUnitTimeScale(c, 0.7 * 0.21 / DarkShikiT_Windup) // 09.12: каст медленнее
             if MUI_DarkShikiT == 0 then
                 call DarkShikiTick_On(4)
             endif
@@ -1211,7 +1248,7 @@ library DarkShikiSpells uses GearSystems
                     set r = RoundReal(r, 3)
                         call SaveInteger(hs, GetHandleId(c), SH_SHIKI_SPELL_PAUSE, 1)
                         call DebugUnit(c)
-                    if r == rmax then 
+                    if RAbsBJ(r - rmax) < 0.001 then 
                     set x = GetUnitX(c)
                     set y = GetUnitY(c)
                     
@@ -1279,13 +1316,13 @@ library DarkShikiSpells uses GearSystems
             set aoe = DarkShikiG_DamageAoe
             call StartSpellUnit(c)
             call SetUnitAnimationByIndex(c, 27)
-            call SetUnitTimeScale(c, 3.2)
+            call SetUnitTimeScale(c, 3.2 * 0.27 / DarkShikiG_CastTime) // 09.12: анимация медленнее вместе с уроном
             call BlzSetUnitFacingEx(c, a * bj_RADTODEG)
                 call MakeSound("war3mapimported\\Hero_DarkShiki_T")
             call MakeSound("war3mapimported\\Hero_DarkShiki_G1")
             call VisionTimed(GetOwningPlayer(c),x,y, 1200, 2)
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_HakkeStart.mdx", x, y, 0, 0.6, 1.25, 5))
-            set rmax = 0.27
+            set rmax = DarkShikiG_CastTime
             if MUI_DarkShikiG == 0 then
                 call DarkShikiTick_On(5)
             endif

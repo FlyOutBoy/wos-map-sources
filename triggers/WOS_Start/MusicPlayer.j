@@ -47,8 +47,9 @@ globals
     private constant real LMP_LINK_X = 0.729
     private constant real LMP_LINK_Y = 0.548
     private constant real LMP_LINK_SIZE = 0.022
-    private constant real LMP_LINK_EDIT_X = 0.525
-    private constant real LMP_LINK_EDIT_Y = 0.535
+    // Centre distance from the right screen edge (strip 0.180 + gap 0.006 + half width).
+    private constant real LMP_LINK_EDIT_RIGHT = 0.236
+    private constant real LMP_LINK_EDIT_Y = 0.578
     private constant real LMP_LINK_EDIT_WIDTH = 0.1
     private constant real LMP_LINK_EDIT_HEIGHT = 0.026
 
@@ -193,24 +194,11 @@ globals
     private timer lmpUpdateTimer = CreateTimer()
     // Scan local MP3 files after map startup in small batches.
     // Local scan state. Music\N.mp3 are each player's own files (any length);
-    // GetSoundFileDuration parses a whole MP3 synchronously, so the scan is phased:
-    // phase 1 = files 1..LMP_SCAN_FIRST as soon as the UI exists (before mode selection),
-    // phase 2 = one file when the next track starts, or while the hero is dead / in base,
-    // at least LMP_SCAN_GAP_TICKS apart and never in the last seconds of a playing track.
-    private constant integer LMP_SCAN_FIRST = 20
-    private constant real LMP_SCAN_PERIOD = 0.25
-    private constant integer LMP_SCAN_GAP_TICKS = 8 // phase 2: >= 2 s between files
-    private constant integer LMP_SCAN_TAIL_MS = 3000 // no file in the last 3 s of a track
-    private timer lmpScanTimer = CreateTimer()
-    private integer lmpScanLimit = LMP_SCAN_FIRST // local
-    private integer lmpScanGap = 0 // local: ticks since the last phase-2 file
-    private boolean lmpScanNow = false // local: a track just started
-    private boolean lmpScanDone = false // local: all LMP_SCAN_FILE_COUNT files read
-    private integer array lmpSavedCurrent // saved track waiting for the local scan
+    // Session cache. Never probe a local MP3 while the playlist is closed.
+    private integer lmpScanGap = 0
+    private boolean lmpScanDone = false
+    private integer array lmpSavedCurrent
     private integer lmpScanTrack = 1
-    // Три файла за короткий тик: весь диапазон завершается примерно за 0,5 с,
-    // но не складывает все 30 синхронных чтений в один зависший кадр.
-    private constant integer LMP_SCAN_BATCH = 1
 endglobals
 
 //===========================================================================
@@ -553,6 +541,8 @@ private function LMP_UpdateHeader takes player whichPlayer returns nothing
         elseif lmpTrackCount > 0 then
             call WUI_ThemeText(lmpNowPlaying, "|cffaaaaaaChoose a track|r")
             call WUI_ThemeText(lmpTimeText, "0:00 / 0:00")
+        elseif not lmpScanDone then
+            call WUI_ThemeText(lmpNowPlaying, "|cff90d9ffScanning " + I2S(lmpScanTrack) + " / " + I2S(LMP_SCAN_FILE_COUNT) + "|r")
         else
             call WUI_ThemeText(lmpNowPlaying, "|cffaaaaaaNo local tracks found|r")
             call WUI_ThemeText(lmpTimeText, "0:00 / 0:00")
@@ -604,6 +594,9 @@ endfunction
 private function LMP_SetVisible takes player whichPlayer, boolean flag returns nothing
     local integer pid = GetPlayerId(whichPlayer)
 
+    if not lmpFramesReady then
+        return
+    endif
     set lmpVisible[pid] = flag
     if flag then
         call WUI_EnterExclusiveWindow(2, whichPlayer)
@@ -617,14 +610,10 @@ private function LMP_SetVisible takes player whichPlayer, boolean flag returns n
     endif
 
     if GetLocalPlayer() == whichPlayer then
-        // Local: opening the player allows phase 2 (dead / in base only).
-        if flag then
-            set lmpScanLimit = LMP_SCAN_FILE_COUNT
-        endif
-        call BlzFrameSetVisible(lmpPanel, flag)
-        call BlzFrameSetVisible(lmpSeek, flag)
-        call BlzFrameSetVisible(lmpSeekBlocker, flag)
-        call BlzFrameSetVisible(lmpVolumeSlider, flag)
+        call WUI_AnimSetVisible(lmpPanel, flag)
+        call WUI_AnimSetVisible(lmpSeek, flag)
+        call WUI_AnimSetVisible(lmpSeekBlocker, flag)
+        call WUI_AnimSetVisible(lmpVolumeSlider, flag)
         call BlzFrameSetVisible(lmpOpenButton, WUI_TopShown())
     endif
 
@@ -693,12 +682,6 @@ private function LMP_PlayTrack takes player whichPlayer, integer trackIndex retu
     local integer pid = GetPlayerId(whichPlayer)
     local integer orderPosition
 
-    // Local: starting a track allows phase 2 and reads one more file right now.
-    if GetLocalPlayer() == whichPlayer then
-        set lmpScanLimit = LMP_SCAN_FILE_COUNT
-        set lmpScanNow = true
-    endif
-
     if lmpTrackCount <= 0 then
         return
     endif
@@ -711,6 +694,7 @@ private function LMP_PlayTrack takes player whichPlayer, integer trackIndex retu
 
     call LMP_StartTrackMusic(whichPlayer, trackIndex, 0)
 
+    set lmpSavedCurrent[pid] = 0
     set lmpCurrent[pid] = trackIndex
     set lmpElapsed[pid] = 0.00
     set lmpUiElapsed[pid] = 0.00
@@ -737,6 +721,9 @@ endfunction
 
 // Checkpoint 27b: last chosen track for the local4 settings file (local).
 function LocalMp3Player_GetCurrent takes integer pid returns integer
+    if lmpSavedCurrent[pid] > 0 then
+        return lmpSavedCurrent[pid]
+    endif
     return lmpCurrent[pid]
 endfunction
 
@@ -1065,140 +1052,51 @@ endfunction
 //===========================================================================
 // Deferred local MP3 duration scan
 //===========================================================================
-private function LMP_FinishTrackScan takes nothing returns nothing
-    local integer pid = 0
-    local player p
-
-    set lmpScanDone = lmpScanTrack > LMP_SCAN_FILE_COUNT
-
-    loop
-        exitwhen pid >= bj_MAX_PLAYERS
-        if lmpShuffle[pid] then
-            call LMP_ShuffleOrder(pid)
-        else
-            call LMP_ResetOrder(pid)
-        endif
-        if lmpSavedCurrent[pid] > 0 and lmpSavedCurrent[pid] <= lmpTrackCount and not lmpPlaying[pid] then
-            set lmpCurrent[pid] = lmpSavedCurrent[pid]
-            set lmpElapsed[pid] = 0.00
-            set lmpSavedCurrent[pid] = 0
-        elseif lmpScanDone then
-            set lmpSavedCurrent[pid] = 0
-        endif
-
-        if lmpFramesReady then
-            set p = Player(pid)
-            set lmpListOffset[pid] = 0
-            if GetLocalPlayer() == p then
-                call WUI_FrameSetMinMaxValue(lmpScroll, 0.00, I2R(LMP_MaxOffset()))
-            endif
-            call LMP_ShowScroll(p)
-            call LMP_UpdateAll(p)
-        endif
-
-        set pid = pid + 1
-    endloop
-
-    set p = null
-endfunction
-
-private function LMP_ScanTrackTick takes nothing returns nothing
+// Local data only. Append to the existing order so a scan cannot reshuffle
+// the selected row, reset scrolling, or restart playback.
+private function LMP_ScanTrackTick takes player p, integer pid returns nothing
     local string filePath
-    local string displayName
     local integer durationMs
-    local integer batch = 0
-
-    if lmpScanTrack > lmpScanLimit then
+    local string number
+    if lmpScanDone or not lmpVisible[pid] or not BlzFrameIsVisible(lmpPanel) then
         return
     endif
-
-    // Один файл за тик ограничивает максимальный синхронный I/O-всплеск.
-    loop
-        exitwhen batch >= LMP_SCAN_BATCH or lmpScanTrack > lmpScanLimit
-
-        set filePath = "Music\\" + I2S(lmpScanTrack) + ".mp3"
+    set lmpScanGap = lmpScanGap + 1
+    if lmpScanGap < 4 then
+        return
+    endif
+    set lmpScanGap = 0
+    set number = I2S(lmpScanTrack)
+    set filePath = "Music\\" + number + ".mp3"
+    set durationMs = GetSoundFileDuration(filePath)
+    if durationMs > LMP_DURATION_CORRECTION_MS then
+        set durationMs = durationMs - LMP_DURATION_CORRECTION_MS
+    endif
+    set lmpScanDone = lmpScanTrack >= LMP_SCAN_FILE_COUNT
+    if durationMs > 0 and lmpTrackCount < LMP_MAX_TRACKS then
         if lmpScanTrack < 10 then
-            set displayName = "Track 0" + I2S(lmpScanTrack)
-        else
-            set displayName = "Track " + I2S(lmpScanTrack)
+            set number = "0" + number
         endif
-
-        // Натив читает локальный файл напрямую и не создаёт sound-handle.
-        // Поэтому локальная замена Music\\N.mp3 по-прежнему получает свою длительность.
-        set durationMs = GetSoundFileDuration(filePath)
-        if durationMs > LMP_DURATION_CORRECTION_MS then
-            set durationMs = durationMs - LMP_DURATION_CORRECTION_MS
+        set lmpTrackCount = lmpTrackCount + 1
+        set lmpPath[lmpTrackCount] = filePath
+        set lmpTitle[lmpTrackCount] = "Track " + number
+        set lmpDurationMs[lmpTrackCount] = durationMs
+        set lmpOrder[LMP_OrderKey(pid, lmpTrackCount)] = lmpTrackCount
+        if lmpSavedCurrent[pid] == lmpTrackCount and not lmpPlaying[pid] then
+            set lmpCurrent[pid] = lmpTrackCount
+            set lmpSavedCurrent[pid] = 0
         endif
-
-        if durationMs > 0 and lmpTrackCount < LMP_MAX_TRACKS then
-            set lmpTrackCount = lmpTrackCount + 1
-            set lmpPath[lmpTrackCount] = filePath
-            set lmpTitle[lmpTrackCount] = displayName
-            set lmpDurationMs[lmpTrackCount] = durationMs
-        endif
-
-        set lmpScanTrack = lmpScanTrack + 1
-        set batch = batch + 1
-    endloop
-
-    if lmpScanTrack > lmpScanLimit then
-        // End of a phase: show what was found (phase 1 = first 15, phase 2 = all).
-        call LMP_FinishTrackScan()
+        call WUI_FrameSetMinMaxValue(lmpScroll, 0.00, I2R(LMP_MaxOffset()))
+        call LMP_ShowScroll(p)
+        call LMP_UpdateList(p)
     endif
-endfunction
-
-// Local: phase 2 reads files only while a stall cannot cost a fight.
-private function LMP_ScanSafe takes integer pid returns boolean
-    local unit hero = Hero[pid]
-    local real x
-    local real y
-    local boolean safe = true
-    if lmpScanTrack <= LMP_SCAN_FIRST then
-        set hero = null
-        return true // phase 1: before mode selection
-    endif
-    if lmpScanNow then
-        set hero = null
-        return true // the next track has just started
-    endif
-    if hero != null and GetWidgetLife(hero) > 0.405 then
-        set x = GetUnitX(hero)
-        set y = GetUnitY(hero)
-        set safe = x >= GetRectMinX(gg_rct_Base) and x <= GetRectMaxX(gg_rct_Base) and y >= GetRectMinY(gg_rct_Base) and y <= GetRectMaxY(gg_rct_Base)
-    endif
-    set hero = null
-    return safe
-endfunction
-
-// Synced one-shot clock (same on every client); the file work itself is local.
-private function LMP_ScanClock takes nothing returns nothing
-    local integer pid = GetPlayerId(GetLocalPlayer())
-    local integer track
-    local boolean tail = false
+    set lmpScanTrack = lmpScanTrack + 1
     if lmpScanDone then
-        call PauseTimer(lmpScanTimer)
-        return
+        set lmpSavedCurrent[pid] = 0
     endif
-    call TimerStart(lmpScanTimer, LMP_SCAN_PERIOD, false, function LMP_ScanClock)
-    if pid >= bj_MAX_PLAYERS or lmpScanTrack > lmpScanLimit then
-        return
+    if lmpCurrent[pid] == 0 or not lmpPlaying[pid] then
+        call LMP_UpdateHeader(p)
     endif
-    if lmpScanTrack > LMP_SCAN_FIRST then
-        set lmpScanGap = lmpScanGap + 1
-        if lmpScanGap < LMP_SCAN_GAP_TICKS then
-            return
-        endif
-        set track = lmpCurrent[pid]
-        if lmpPlaying[pid] and track > 0 and track <= lmpTrackCount then
-            set tail = lmpDurationMs[track] - R2I(lmpElapsed[pid] * 1000.0) < LMP_SCAN_TAIL_MS
-        endif
-        if tail or not LMP_ScanSafe(pid) then
-            return
-        endif
-        set lmpScanGap = 0
-        set lmpScanNow = false
-    endif
-    call LMP_ScanTrackTick()
 endfunction
 
 private function LMP_OnTick takes nothing returns nothing
@@ -1213,6 +1111,7 @@ private function LMP_OnTick takes nothing returns nothing
         set p = Player(pid)
 
         call LMP_ProcessMusicSwitch(p)
+        call LMP_ScanTrackTick(p, pid)
 
         // Playback time is intentionally maintained only on the owning client.
         // При Stop/Clear/Play/Seek звук ещё не прошёл полный тик, поэтому этот
@@ -1384,35 +1283,45 @@ private function LMP_CreateFrames takes nothing returns nothing
     call BlzFrameSetVisible(lmpVolumeSlider, false)
 
     // Independent external buttons: no ResourceBar/Upkeep lookup, mutation or anchor.
-    set lmpOpenButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(4), 0.584, LMP_OPEN_SIZE, 100)
-    call WUI_PlaceRight(lmpOpenButton, WUI_TopActionOffset(4), 0.584, LMP_OPEN_SIZE, LMP_OPEN_SIZE)
+    // 14.12 UI Modern feedback 5: square tile under the glyph like every top-row icon.
+    set lmpOpenButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(4), WUI_TOP_ICON_Y, WUI_TOP_ICON_SIZE, 100)
+    call WUI_PlaceRight(lmpOpenButton, WUI_TopActionOffset(4), WUI_TOP_ICON_Y, WUI_TOP_ICON_SIZE, WUI_TOP_ICON_SIZE)
+    call WUI_TopIconTile(lmpOpenButton)
     set icon = LMP_CreateIcon(lmpOpenButton, LMP_TEX_OPEN)
+    call WUI_TopIconInset(lmpOpenButton, icon)
+    // 13.12 UI Modern: the icon row has no captions - the name is in the tooltip.
+    call WUI_TooltipBelowLeft(lmpOpenButton, "|cfff4f8fcMUSIC|r|nYour own music player: playlist, volume and track switching.")
     call BlzFrameSetLevel(lmpOpenButton, 100)
     call BlzFrameSetLevel(icon, 101)
     call BlzFrameSetVisible(lmpOpenButton,false)
-    set lmpLinkButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(3), 0.584, LMP_LINK_SIZE, 101)
-    call WUI_PlaceRight(lmpLinkButton, WUI_TopActionOffset(3), 0.584, LMP_LINK_SIZE, LMP_LINK_SIZE)
+    set lmpLinkButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(3), WUI_TOP_ICON_Y, WUI_TOP_ICON_SIZE, 101)
+    call WUI_PlaceRight(lmpLinkButton, WUI_TopActionOffset(3), WUI_TOP_ICON_Y, WUI_TOP_ICON_SIZE, WUI_TOP_ICON_SIZE)
+    call WUI_TopIconTile(lmpLinkButton)
     set lmpLinkIcon = LMP_CreateIcon(lmpLinkButton, LMP_TEX_LINK)
+    call WUI_TopIconInset(lmpLinkButton, lmpLinkIcon)
     call WUI_TooltipBelowLeft(lmpLinkButton, "|cfff4f8fcWOS APP|r|nGlobal match statistics and custom in-game music. Click to get the application link.")
     call BlzFrameSetLevel(lmpLinkButton, 100)
     call BlzFrameSetLevel(lmpLinkIcon, 101)    
     call BlzFrameSetVisible(lmpLinkButton, false)
     
-    set lmpLinkActiveButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(3), 0.584, LMP_LINK_SIZE, 102)
-    call WUI_PlaceRight(lmpLinkActiveButton, WUI_TopActionOffset(3), 0.584, LMP_LINK_SIZE, LMP_LINK_SIZE)
+    set lmpLinkActiveButton = LMP_CreateIconButton(consoleUI, WUI_TopActionX(3), WUI_TOP_ICON_Y, WUI_TOP_ICON_SIZE, 102)
+    call WUI_PlaceRight(lmpLinkActiveButton, WUI_TopActionOffset(3), WUI_TOP_ICON_Y, WUI_TOP_ICON_SIZE, WUI_TOP_ICON_SIZE)
+    call WUI_TopIconTile(lmpLinkActiveButton)
     set lmpLinkActiveIcon = LMP_CreateIcon(lmpLinkActiveButton, "UI\\WOS\\glyph-close.blp")
+    call WUI_TopIconInset(lmpLinkActiveButton, lmpLinkActiveIcon)
     call BlzFrameSetLevel(lmpLinkActiveButton, 100)
     call BlzFrameSetLevel(lmpLinkActiveIcon, 101)
     call BlzFrameSetVisible(lmpLinkActiveButton, false)
 
-    call BlzFrameSetAbsPoint(lmpLinkEdit, FRAMEPOINT_CENTER, LMP_LINK_EDIT_X, LMP_LINK_EDIT_Y)
-    call BlzFrameClearAllPoints(lmpLinkEdit)
-    call BlzFrameSetPoint(lmpLinkEdit, FRAMEPOINT_TOP, lmpLinkButton, FRAMEPOINT_BOTTOM, 0.000, -0.004)
-    call BlzFrameSetSize(lmpLinkEdit, LMP_LINK_EDIT_WIDTH, LMP_LINK_EDIT_HEIGHT)
+    // 09.12e: the link opens to the LEFT of the top-right strip, in the free
+    // space at the icon row (under the strip panel it stayed unseen even at
+    // level 32). Right edge 0.006 left of the strip (0.180 from the screen edge);
+    // right-docked, so it follows wide screens. Level set before any child.
+    call WUI_PlaceRight(lmpLinkEdit, LMP_LINK_EDIT_RIGHT, LMP_LINK_EDIT_Y, LMP_LINK_EDIT_WIDTH, LMP_LINK_EDIT_HEIGHT)
+    call BlzFrameSetLevel(lmpLinkEdit, WUI_TOP_STRIP_LEVEL + 2)
     set icon = WUI_GoldFrame("LMPLinkEditEdge", lmpLinkEdit, 0.0030, 0.0060)
     call WUI_ThemeText(lmpLinkEdit, LMP_LINK_URL)
     call BlzFrameSetEnable(lmpLinkEdit, true)
-    call BlzFrameSetLevel(lmpLinkEdit, 20)
     call BlzFrameSetVisible(lmpLinkEdit, false)
     call BlzTriggerRegisterFrameEvent(lmpLinkEditTrigger, lmpLinkEdit, FRAMEEVENT_EDITBOX_ENTER)
     call BlzTriggerRegisterFrameEvent(lmpLinkEditTrigger, lmpLinkEdit, FRAMEEVENT_CONTROL_CLICK)
@@ -1649,8 +1558,6 @@ endfunction
 
 
 private function LMP_LoadTemplates takes nothing returns nothing
-    // Phase 1 of the local track scan starts with the UI, before mode selection.
-    call TimerStart(lmpScanTimer, LMP_SCAN_PERIOD, false, function LMP_ScanClock)
     // Read the shared bootstrap result before any player music UI is built.
     if lmpTocLoaded then
         return

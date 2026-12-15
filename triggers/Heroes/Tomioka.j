@@ -85,7 +85,7 @@ library TomiokaSpells uses GearSystems
         real TomiokaQ_Damage2StaticBase = 150 // base static damage for 1 level
         real TomiokaQ_Damage2StaticStep = 0 // additional static damage for each next level
         real TomiokaQ_DamageAoe = 150
-        real TomiokaQ_Stun = 0.7
+        real TomiokaQ_Stun = 1.0
 //---------------W ability-----------------------------------------------------
         integer TomiokaW_ID = 'A022'
         constant integer TomiokaW_InvulHeroLevel = 35
@@ -118,6 +118,11 @@ library TomiokaSpells uses GearSystems
         integer TomiokaT_ID = 'A025'
         real TomiokaT_DamageAgiBase = 10 // agi number of damage
         real TomiokaT_DamageAoe = 100 // for both variants of e
+        // 09.12e: dash ends at this time (chase from 2.0 s at 65 / 0.03 s). Was 6: a target fleeing at 522
+        // escaped only beyond ~5500, now ~3500 (2.8 s x 2167 - 4.8 s x 522); stationary ~6000 (was ~8700).
+        real TomiokaT_ChaseTime = 4.8
+        // 09.12e: the dragon stays this far in front of Giyu (was +10 per tick: ~1600 ahead at the end).
+        real TomiokaT_DragonAhead = 120
 //---------------F ability-----------------------------------------------------
         integer TomiokaF_ID = 'A027'
         real TomiokaF_DamageAgiBase = 0.8 // agi number of damage
@@ -197,6 +202,10 @@ library TomiokaSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 9999 then
+                        call GearChaseWhiff(c, TomiokaQ_ID) // 09.12: dash missed (contact sets r = 99999)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     call SetUnitTimeScale( c , 1)
                     call DestroyEffect(e)
@@ -230,9 +239,9 @@ library TomiokaSpells uses GearSystems
             set g = CreateGroup()
             set u = null
             set check2 = 0
-            set r5 = 0.36
+            set r5 = 0.45
             if GetHeroLevel(c)>= 35 then 
-            set r5 = 0.18
+            set r5 = 0.21
             call SetUnitTimeScale(c, 0.47)
             else
             call SetUnitTimeScale(c, 0.24)
@@ -248,7 +257,9 @@ library TomiokaSpells uses GearSystems
             if LoadInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG) > 0 then
                 set dmg = dmg + GetHeroAgi( c , true) * ( Tomioka_G_AddDamageBase + ( Tomioka_G_AddDamageStep * ( LoadInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG) - 1 ) ) )
             endif
-            set rmax = 2.9
+            set rmax = r5 + 1.11 // 08.12b: ~2750 (37x75); before 1.41 // 08.12: погоня ~3500 (47 тиков x 75 после r5), было 2.9 (~6500-6900)
+            set rmax = GearChaseTime(c, td, rmax, r5, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 5)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_e tanjiro (4).mdl", c, "weapon")
             call MakeSound("war3mapimported\\Hero_Tomioka_Q1")
@@ -563,7 +574,7 @@ library TomiokaSpells uses GearSystems
             set u = null
             set a = GAngle2( c , x , y ) // Angle Between points
             set aoe = TomiokaE_DamageAoe
-            set dmg = GetAttack(c) * ( TomiokaE_DamageAtkBase + ( TomiokaE_DamageAtkStep * ( GetUnitAbilityLevel( c , TomiokaE_ID) - 1 ) ) )
+            set dmg = GetAttack(c) * ( TomiokaE_DamageAtkBase + ( TomiokaE_DamageAtkStep * ( GetUnitAbilityLevel( c , TomiokaE_ID) - 1 ) ) ) + HeroE_StaticDamage / I2R(TomiokaE_AtkCountBase) // 08.12b: E static +100 over the lv1 strikes
             set rmax = 15
             call SetUnitAnimationByIndex(c, 5)
             call SetUnitTimeScale(c, 0.5)
@@ -749,10 +760,8 @@ library TomiokaSpells uses GearSystems
                 if SpellBoolCaster(c) and SpellBoolCaster(td) and r <= rmax then
                     set r = r + 0.03
                     call DebugUnit(c)
-                    if r < 1.1 then
-                        set cx = cx + 13 * Cos(a)
-                        set cy = cy + 13 * Sin(a)
-                    endif
+                    // 09.12e: the dragon no longer flies in from 425 behind (cx += 13 / tick):
+                    // it spawns TomiokaT_DragonAhead in front of Giyu and stays there.
                     if r < 0.51 then
                         call SetFly(c, GetUnitFlyHeight(c) + 40)
                         call BlzSetSpecialEffectHeight(e, GetUnitFlyHeight(c) + 125)
@@ -782,14 +791,18 @@ library TomiokaSpells uses GearSystems
                         call BlzSetSpecialEffectTimeScale(e, 1.5)
                     endif
                     if r > 1.2 then
-                        set r7 = r7 + 10
+                        if r7 < TomiokaT_DragonAhead then
+                            set r7 = RMinBJ(r7 + 10, TomiokaT_DragonAhead)
+                        endif
                         set cx = GetUnitX(c) + r7 * Cos(a)
                         set cy = GetUnitY(c) + r7 * Sin(a)
                     endif
                     if r <= 1.5 then
-                        if r3 > 0.06 then // every 0.09 s (was every tick)
+                        // 09.12e: the dragon forms denser: every 0.06 s (was 0.09) and the water plays
+                        // slower (timescale 0.7, lives 0.65 s; was 1.0 / 0.45 s) so the pieces overlap.
+                        if r3 > 0.03 then
                             set r3 = 0
-                            call EffectSpawn2("war3mapImported\\wos_BY_Wood_Effect_YuZhiBoYou_Water_ShuiLongDan_2.mdl", GetEffX(e) - 10 * Cos(a), GetEffY(e) - 10 * Sin(a), 1, 1, 3, BlzGetLocalSpecialEffectZ(e), 0.45)
+                            call EffectSpawn2("war3mapImported\\wos_BY_Wood_Effect_YuZhiBoYou_Water_ShuiLongDan_2.mdl", GetEffX(e) - 10 * Cos(a), GetEffY(e) - 10 * Sin(a), 1, 0.7, 3, BlzGetLocalSpecialEffectZ(e), 0.65)
                         else
                             set r3 = r3 + 0.03
                         endif
@@ -837,6 +850,10 @@ library TomiokaSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 9999 then
+                        call GearChaseWhiff(c, TomiokaT_ID) // 09.12: dash missed (contact sets r = 99999)
+                    endif
+                    call GearChaseEnd(c)
                     call SetFly(c, 0)
                     call StopSpellUnit(c)
                     call SetUnitTimeScale( c , 1)
@@ -879,14 +896,15 @@ library TomiokaSpells uses GearSystems
             if LoadInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG) > 0 then
                 set dmg = dmg + GetHeroAgi( c , true) * ( Tomioka_G_AddDamageBase + ( Tomioka_G_AddDamageStep * ( LoadInteger(hs, GetHandleId(c), SH_TOMIOKA_ADD_DMG) - 1 ) ) )
             endif
-            set rmax = 6
+            set rmax = TomiokaT_ChaseTime // 09.12e: was 6
+            call GearChaseBegin(c) // 09.12 chase marker (T is invulnerable anyway; miss refund below)
             call SetUnitAnimationByIndex(c, 5)
             call SetUnitTimeScale(c, 0.19)
             set r5 = 300
             set r6 = 0
-            set r7 = 0
-            set cx = GetUnitX(c) - 425 * Cos(a)
-            set cy = GetUnitY(c) - 425 * Sin(a)
+            set r7 = TomiokaT_DragonAhead // 09.12e: was 0 (grew +10 / tick from 1.2 s)
+            set cx = GetUnitX(c) + TomiokaT_DragonAhead * Cos(a) // 09.12e: was 425 behind
+            set cy = GetUnitY(c) + TomiokaT_DragonAhead * Sin(a)
             set scale2 = 8
             set e = EffectSpawn("war3mapImported\\wos_DragonTobirama.mdl", cx, cy, a * bj_RADTODEG, 0.65, 0.75, 200)
             call ScaleEffDummy(e, 1.2, 0.75, 1)

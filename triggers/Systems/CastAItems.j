@@ -310,7 +310,7 @@ if id == HiraishinEvolved_Abi_ID then
     if not hiraishinEnemy then
         set cd = RMinBJ(cd, Hiraishin_AllyCooldown)
     elseif hiraishinQuick then
-        set cd = cd * 0.5
+        set cd = RMinBJ(cd, Hiraishin_MarkCooldown) // 08.12: marked enemy 9 sec (was 50% = 7.5)
     endif
     if not HiraishinEvolved_Spend(c, cd) then
         return
@@ -335,15 +335,15 @@ if hiraishinEnemy then
     call dmgphys(c, td, Hiraishin_DamageBase + Hiraishin_Damage * GetMainStatValue(c, true))
     call BuffUnit01(c, td, 'A0GC', "curse", 1)
 else
-    call SetMpCurrent(td, 200)
-    call SetMpCurrent(c, 200)
+    // 08.12: the ally gets the mana Hiraishin cost (a transfer); the caster gets nothing back.
+    call SetMpCurrent(td, BlzGetUnitAbilityManaCost(c, id, GetUnitAbilityLevel(c, id) - 1))
 endif
 if id == Hiraishin_ID and (hiraishinQuick or SacredGearBooster_Proc) then
     set cd = BlzGetUnitAbilityCooldown(c, id, GetUnitAbilityLevel(c, id) - 1)
     if not hiraishinEnemy then
         set cd = RMinBJ(cd, Hiraishin_AllyCooldown)
     elseif hiraishinQuick then
-        set cd = cd * 0.5
+        set cd = RMinBJ(cd, Hiraishin_MarkCooldown) // 08.12: marked enemy 9 sec (was 50% = 7.5)
     endif
     if SacredGearBooster_Proc then
         set cd = RMaxBJ(0.01, cd - SacredGearBooster_ItemCDReduce)

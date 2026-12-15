@@ -36,6 +36,8 @@
     "WOS_Start/KillFeed.j": true,
     "WOS_Start/MultiSelectUI.j": true,
     "WOS_Start/SettingsMenuUI.j": true,
+    "WOS_Start/TrainWarning.j": true,
+    "WOS_Start/RoundLog.j": true,
     "Round_End/RoundEnd.j": true,
     "Systems/CastAItems.j": true,
     "Systems/TasBox.j": true,
@@ -126,6 +128,7 @@
     "Heroes/Frostnova.j": true,
     "Heroes/Altair.j": true,
     "Heroes/Nahida.j": true,
-    "Heroes/Ricardo.j": true
+    "Heroes/Ricardo.j": true,
+    "Heroes/Chen.j": true
   }
 }

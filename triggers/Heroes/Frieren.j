@@ -18,7 +18,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         integer Frieren_ID = 'H02H'
 //---------------Q ability-----------------------------------------------------
         integer FrierenQ_ID = 'A0GK'
-        real FrierenQ_CastTime = 0.75
+        real FrierenQ_CastTime = 0.6
         integer FrierenQ2_ID = 'A0GL'
         integer FrierenQ3_ID = 'A0GM'
         real FrierenQ_DamageIntBase = 1 // base number x Str damage for 1 level
@@ -35,8 +35,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenQ3_Damage2StaticStep = 0 // additional static damage for each next level
         real FrierenQ_DamageAoe = 300
         real FrierenQ3_DamageAoe = 675
-        real FrierenQ_RangeBase = 1200 // base 
-        real FrierenQ_RangeStep = 100 // base 
+        real FrierenQ_RangeBase = 1100 // 09.12: ranged -12% (was 1200 / step 100)
+        real FrierenQ_RangeStep = 90 // base
         real FrierenQ_TimeSwap_Q2 = 4
         real FrierenQ_TimeSwap_Q3 = 5 
 //---------------W ability-----------------------------------------------------
@@ -45,10 +45,11 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenW2_DamageIntBase = 1.35 // base number x Str damage for 1 level
         real FrierenW2_Damage2StaticBase = 67.5 // base static damage for 1 level
         real FrierenW2_DamageAoe = 600
-        real FrierenW2_Range = 1600.00
-        real FrierenW2_Speed = 850.00
+        real FrierenW2_Range = 1400.00 // 09.12: ranged -12% (was 1600)
+        real FrierenW2_Speed = 900.00
         real FrierenW2_GrowTime = 0.5 // the orb forms first, no damage until it is grown
-        real FrierenW2_HitWindow = 2.0
+        real FrierenW2_HitWindow = 0.8 // 15.12: 2.0 -> 0.8, чтобы за жизнь сферы (4 с, удары с 0.5 с) успеть до FrierenW2_MaxHits
+        integer FrierenW2_MaxHits = 5 // 15.12: до 5 ударов по одной цели (было фактически 2)
         real FrierenW2_RepeatDamage = 0.70
         private hashtable FrierenW2_Hits = InitHashtable()
         real FrierenW_DamageIntBase = 1 // base number x Str damage for 1 level
@@ -66,17 +67,17 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenE_DamageIntStep = 0.2 // additional number x Str damage for each next level
         real FrierenTE_DamageIncrease = 1 // additional number x Str damage for each next level
         real FrierenTE_DamageAoeIncrease = 25 // %
-        real FrierenE_Damage2StaticBase = 0 // base static damage for 1 level
+        real FrierenE_Damage2StaticBase = 100 // 08.12b: was 0; base static damage for 1 level
         real FrierenE_Damage2StaticStep = 0 // additional static damage for each next level
         real FrierenE_DamageAoe = 650
-        integer FrierenE_Slow = 40
+        integer FrierenE_Slow = 50
         integer FrierenE_Duration = 2
 //---------------R ability-----------------------------------------------------
         integer FrierenR_ID = 'A0GQ' 
         integer FrierenR_SpellID = 'A0GS' // Жезл иллюзий
         integer FrierenTR_unitid = 'h02I'
-        real FrierenR_CloneDamageMultiplier1 = 40 // %
-        real FrierenR_CloneDamageMultiplier2 = 60 // %
+        real FrierenR_CloneDamageMultiplier1 = 45 // %
+        real FrierenR_CloneDamageMultiplier2 = 65 // %
         constant real FrierenR_SpellDamageBase = 25.0
         constant real FrierenR_SpellDamageStep = 5.0
         constant real FrierenTR_SpellDamageBonus = 20.0
@@ -99,8 +100,8 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
         real FrierenT2_GrowTime = 0.84
         real FrierenT2_DamageIntBase = 8 // base number x Str damage for 1 level
         real FrierenT2_DamageAoe = 600
-        real FrierenT2_Range = 2200
-        real FrierenT2_TravelDistance = 1800
+        real FrierenT2_Range = 1925 // 09.12: ranged -12% (was 2200 / travel 1800)
+        real FrierenT2_TravelDistance = 1575
         real FrierenT2_MergeRadius = 360
         integer FrierenT2_Slow = 60
         integer FrierenT2_SlowDuration = 1
@@ -884,6 +885,13 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                         endif
                     endif
                 else
+                    // 10.12: charge rule - Frieren's own dash never reached the target.
+                    if c == statSource then
+                        if check == 0 then
+                            call GearChaseWhiff(c, FrierenQ3_ID)
+                        endif
+                        call GearChaseEnd(c)
+                    endif
                     if check == 1 then
                         call StopSpellUnit2(td)
                     endif
@@ -921,7 +929,12 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             set r2 = 0
             set check = 0
             set move = 105
-            set rmax = 3
+            set rmax = 1.23 // 08.12b: ~2750 (0.45 + 26x105); before 1.32 // 08.12: погоня ~3000 (после 0.45: 29 тиков x 105), было 3 (~9000); после касания r = 0, удар на 0.3
+            // 10.12: charge rule (start distance + slack at least); clones only follow.
+            set rmax = GearChaseTime(c, td, rmax, 0.45, move)
+            if c == statSource then
+                call GearChaseBegin(c)
+            endif
             call StartSpellUnit(c)
             set g = CreateGroup()
             set u = null
@@ -1171,6 +1184,7 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
             local real rr2
             local real nextHit
             local real hitDamage
+            local integer hits
             loop
                 exitwhen i > MUI_FrierenW2
                 set this = m_FrierenW2[i]
@@ -1235,12 +1249,14 @@ library FrierenSpells initializer InitFrierenSpells uses GearSystems
                             set u = FirstOfGroup(g)
                             exitwhen u == null
                             set nextHit = LoadReal(FrierenW2_Hits, this, GetHandleId(u))
-                            if r >= nextHit and SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
+                            set hits = R2I(LoadReal(FrierenW2_Hits, this, -GetHandleId(u)) + 0.5) // счётчик ударов по цели (ключ -hid)
+                            if hits < FrierenW2_MaxHits and r >= nextHit and SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
                                 set hitDamage = dmg
                                 if nextHit > 0.0 then
                                     set hitDamage = hitDamage * FrierenW2_RepeatDamage
                                 endif
                                 call SaveReal(FrierenW2_Hits, this, GetHandleId(u), r + FrierenW2_HitWindow)
+                                call SaveReal(FrierenW2_Hits, this, -GetHandleId(u), hits + 1)
                                 call DamageSource('A0GO')
                                 call dmgmag(c, u, hitDamage)
                                 if GetHeroLevel(c)>=1 then 

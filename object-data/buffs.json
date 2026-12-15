@@ -204,7 +204,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Turbo Speed",
-    "extended_tooltip": "Movement speed is fixed at 1200 without decay.",
+    "extended_tooltip": "Movement speed is fixed at 1200 without decay. Rams nearby enemies aside (350 AoE, Int x 2 magic damage).",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Okarun_T.blp",
     "target_art": "war3mapImported\\wos_aurafbred.mdx",
     "editor_suffix": "Okarun",
@@ -1744,7 +1744,7 @@
     "name": "Samehada: Mana Suppression",
     "base_id": "BHds",
     "tooltip": "Samehada: Mana Suppression",
-    "extended_tooltip": "Mana restoration and regeneration reduced by 15%.",
+    "extended_tooltip": "Mana restoration and regeneration reduced by 15%, or by 7.5% when applied by a ranged hero.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_Samehada.blp",
     "target_art": "",
     "target_attachment_point_1": "overhead",
@@ -1859,7 +1859,7 @@
     "name": "",
     "base_id": "BHds",
     "tooltip": "Samehada Evolved",
-    "extended_tooltip": "A basic attack restores mana, drains the target’s mana and deals magic damage equal to 2.5% of the target’s maximum HP. A qualifying hit also grants healing.",
+    "extended_tooltip": "Basic attacks can deal 2.5% of the target’s maximum HP as bonus physical damage (1.25% for ranged heroes) and heal for the damage dealt.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp",
     "target_art": ""
   },
@@ -1884,7 +1884,7 @@
     "name": "Ricardo - Vendetta Mark 1",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 1/10",
-    "extended_tooltip": "Ricardo deals 2% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 2% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta1.blp",
     "target_art": "",
     "race": "orc"
@@ -1971,7 +1971,7 @@
     "name": "Ricardo - Vendetta Mark 2",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 2/10",
-    "extended_tooltip": "Ricardo deals 4% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 4% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta2.blp",
     "target_art": "",
     "race": "orc"
@@ -1980,7 +1980,7 @@
     "name": "Ricardo - Vendetta Mark 3",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 3/10",
-    "extended_tooltip": "Ricardo deals 6% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 6% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta3.blp",
     "target_art": "",
     "race": "orc"
@@ -1989,7 +1989,7 @@
     "name": "Ricardo - Vendetta Mark 4",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 4/10",
-    "extended_tooltip": "Ricardo deals 8% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 8% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta4.blp",
     "target_art": "",
     "race": "orc"
@@ -1998,7 +1998,7 @@
     "name": "Ricardo - Vendetta Mark 5",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 5/10",
-    "extended_tooltip": "Ricardo deals 10% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 10% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta5.blp",
     "target_art": "",
     "race": "orc"
@@ -2007,7 +2007,7 @@
     "name": "Ricardo - Vendetta Mark 6",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 6/10",
-    "extended_tooltip": "Ricardo deals 12% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 12% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta6.blp",
     "target_art": "",
     "race": "orc"
@@ -2016,7 +2016,7 @@
     "name": "Ricardo - Vendetta Mark 7",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 7/10",
-    "extended_tooltip": "Ricardo deals 14% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 14% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta7.blp",
     "target_art": "",
     "race": "orc"
@@ -2025,7 +2025,7 @@
     "name": "Ricardo - Vendetta Mark 8",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 8/10",
-    "extended_tooltip": "Ricardo deals 16% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 16% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta8.blp",
     "target_art": "",
     "race": "orc"
@@ -2034,7 +2034,7 @@
     "name": "Ricardo - Vendetta Mark 9",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 9/10",
-    "extended_tooltip": "Ricardo deals 18% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 18% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta9.blp",
     "target_art": "",
     "race": "orc"
@@ -2043,7 +2043,7 @@
     "name": "Ricardo - Vendetta Mark 10",
     "base_id": "Bcri",
     "tooltip": "Vendetta Mark: 10/10",
-    "extended_tooltip": "Ricardo deals 20% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+    "extended_tooltip": "Ricardo's abilities deal 20% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
     "icon": "ReplaceableTextures\\CommandButtons\\BTNRicardo_Vendetta10.blp",
     "target_art": "",
     "race": "orc"
@@ -2057,6 +2057,42 @@
     "target_art": "",
     "editor_suffix": "(Gacha - Nahida - E)",
     "race": "orc"
+  },
+  "B09E": {
+    "name": "Altair F",
+    "base_id": "BHds",
+    "tooltip": "Percepting Heart",
+    "extended_tooltip": "Regenerates health until struck.",
+    "icon": "ReplaceableTextures\\PassiveButtons\\PASBTNHero_Chen_F.blp",
+    "target_art": "",
+    "race": "orc"
+  },
+  "B09F": {
+    "name": "Altair F",
+    "base_id": "BHds",
+    "tooltip": "Unwavered by Surroundings",
+    "extended_tooltip": "Protected by a full damage shield for 1 second.",
+    "icon": "ReplaceableTextures\\PassiveButtons\\PASBTNChen_Guard.blp",
+    "target_art": "",
+    "race": "orc"
+  },
+  "B0A0": {
+    "name": "",
+    "base_id": "BHds",
+    "tooltip": "Charge",
+    "extended_tooltip": "Dashing at a target: incoming damage is reduced. If resistance is below 50%, it gains up to +30 points before resistance penetration, capped at 50%.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNBarkSkin.blp",
+    "target_art": ""
+  },
+  "B0A1": {
+    "name": "Akainu F - Magma (Buff)",
+    "base_id": "BHds",
+    "tooltip": "Magma",
+    "extended_tooltip": "Burns every second. Reduces current physical and magic resistance by 30% (50% becomes 35%).",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Akainu_F.blp",
+    "target_art": "",
+    "editor_suffix": "Akainu F - Magma (Buff)",
+    "target_attachment_point_1": "chest"
   },
   "B0F0": {
     "name": "Frostnova E - Frozen Shelter",
@@ -2082,6 +2118,15 @@
     "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Frostnova_T.blp",
     "target_art": "",
     "target_attachments": "origin"
+  },
+  "BcGB": {
+    "name": "All-Seeing Eye",
+    "base_id": "BHds",
+    "tooltip": "All-Seeing Eye",
+    "extended_tooltip": "For 7 sec, gains movement speed, attack speed and shield penetration. At hero level 35, the other form of Shadowless can be cast during cooldown for 15% of current HP.",
+    "icon": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_G.blp",
+    "target_art": "",
+    "race": "orc"
   },
   "BEer": {
     "name": "",

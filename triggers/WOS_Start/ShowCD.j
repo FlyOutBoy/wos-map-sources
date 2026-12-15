@@ -228,6 +228,59 @@ private function AHUI_IsAbilityAvailable takes player owner, integer abilityId r
     return true
 endfunction
 
+// 08.12 свап героев (SwapActions, вызывается вручную ДО SetUnitOwner).
+// SetPlayerAbilityAvailable — флаг ИГРОКА, а не юнита: у нового владельца
+// скрытые подмены (T2 Рикардо, Q2 Махораги после SwapAbility и т.п.) по
+// умолчанию разрешены и вылезают в слот вместо основной кнопки. Здесь флаги
+// всех способностей героя переносятся от старого владельца к новому.
+// Сначала читаются оба героя, потом записываются — общие rawcode меняются местами.
+function AHUI_SwapHeroAbilityFlags takes unit heroA, player ownerA, unit heroB, player ownerB returns nothing
+    local integer array idA
+    local boolean array onA
+    local integer array idB
+    local boolean array onB
+    local integer countA = 0
+    local integer countB = 0
+    local integer i
+    local ability spell
+    if heroA == null or heroB == null or ownerA == null or ownerB == null then
+        return
+    endif
+    set i = 0
+    loop
+        exitwhen i >= 64
+        set spell = BlzGetUnitAbilityByIndex(heroA, i)
+        exitwhen spell == null
+        set idA[countA] = BlzGetAbilityId(spell)
+        set onA[countA] = AHUI_IsAbilityAvailable(ownerA, idA[countA])
+        set countA = countA + 1
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= 64
+        set spell = BlzGetUnitAbilityByIndex(heroB, i)
+        exitwhen spell == null
+        set idB[countB] = BlzGetAbilityId(spell)
+        set onB[countB] = AHUI_IsAbilityAvailable(ownerB, idB[countB])
+        set countB = countB + 1
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= countA
+        call SetPlayerAbilityAvailable(ownerB, idA[i], onA[i])
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= countB
+        call SetPlayerAbilityAvailable(ownerA, idB[i], onB[i])
+        set i = i + 1
+    endloop
+    set spell = null
+endfunction
+
 
 
 
@@ -321,6 +374,13 @@ private function AHUI_InitReqLevels takes nothing returns nothing
     call SaveInteger(AHUI_ReqLevel, 'A0EY', 0, 25) // Laxus F: LaxusFCheck_Start needs 25
     call SaveInteger(AHUI_ReqLevel, 'A0CN', 0, 25) // Mahoraga G: Loop_MahoragaG works from 25
     call SaveInteger(AHUI_ReqLevel, 'A18I', 0, 35) // Nahida G: NahidaG_Level
+    static if LIBRARY_ChenSpells then
+        call SaveInteger(AHUI_ReqLevel, ChenG_ID, 0, ChenG_Level)
+        call SaveInteger(AHUI_ReqLevel, ChenF_ID, 0, ChenF_Level12)
+        call SaveInteger(AHUI_ReqLevel, ChenR_ID, 0, ChenR_RequiredLevel)
+        call SaveInteger(AHUI_ReqLevel, ChenE_ID, 0, 6)
+        call SaveInteger(AHUI_ReqLevel, ChenT_ID, 0, 25)
+    endif
     static if LIBRARY_RicardoSpells then
         call SaveInteger(AHUI_ReqLevel, RicardoG_ID, 0, RicardoG_Level)
     endif
@@ -588,6 +648,23 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, NahidaT_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, NahidaF_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, NahidaG_ID)
+    elseif heroId == 'H02P' then
+        static if LIBRARY_ChenSpells then
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, ChenQ_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, ChenQ2_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, ChenQ3_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, ChenW_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, ChenW2_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_W, ChenAirW_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_E, ChenE_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, ChenR_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, ChenRCost_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, ChenAirR_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, ChenAirRCost_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, ChenT_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, ChenF_ID)
+            call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, ChenG_ID)
+        endif
     elseif heroId == 'H02O' then
         static if LIBRARY_RicardoSpells then
             call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, RicardoQ_ID)
@@ -944,10 +1021,12 @@ private function AHUI_ConfigureHeroAbilities takes unit whichHero returns nothin
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, TakeshiR2_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_R, TakeshiGR_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_T, TakeshiT_ID)
+        // 09.12e: Cambio swaps F (A08Y) -> GF Attacco di Squalo (A099, hotkey F) and
+        // G style (A08X) -> GG Rain Vongola Flame (A09A, hotkey G); was registered crosswise.
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, TakeshiG_ID)
-        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, TakeshiG2_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_F, TakeshiGF_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, TakeshiF_ID)
-        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, TakeshiGF_ID)
+        call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_G, TakeshiG2_ID)
     elseif heroId == DarkShiki_ID then
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, DarkShikiQ_ID)
         call AHUI_AddHeroAbility(whichHero, AHUI_SLOT_Q, DarkShikiQ2_ID)
@@ -1081,6 +1160,16 @@ endfunction
 private function AHUI_RequiredHeroLevel takes integer abilityId, integer level returns integer
     local integer required = 1
     local integer skip = AHUI_DEFAULT_LEVEL_SKIP
+    static if LIBRARY_ChenSpells then
+        if abilityId == ChenG_ID then
+            if level >= 3 then
+                return ChenG_Level3
+            elseif level == 2 then
+                return Chen_UpgradeLevel
+            endif
+            return ChenG_Level
+        endif
+    endif
     if HaveSavedInteger(HeroSkillLevelData, abilityId, 1) then
         set required = IMaxBJ(1, LoadInteger(HeroSkillLevelData, abilityId, 1))
         if LoadInteger(HeroSkillLevelData, abilityId, 2) > 0 then
@@ -1131,6 +1220,15 @@ private function AHUI_LevelSchedule takes unit hero, integer abilityId returns s
 endfunction
 
 // Synced: runs on every client from a frame click. Uses only global state.
+// Permanent level-25 forms continue to train their underlying W/R.
+private function AHUI_ChenUpgrade takes integer slot returns boolean
+    static if LIBRARY_ChenSpells then
+        return AHUI_CurrentAbility[slot] == ChenW2_ID or AHUI_CurrentAbility[slot] == ChenRCost_ID
+    else
+        return false
+    endif
+endfunction
+
 private function AHUI_TryLearn takes unit hero, integer slot returns nothing
     local integer abilityId = 0
     if hero == null or slot < 0 or slot >= AHUI_LEARN_SLOTS or HeroSkill_Points(hero) <= 0 then
@@ -1140,7 +1238,7 @@ private function AHUI_TryLearn takes unit hero, integer slot returns nothing
     set AHUI_AllowCooldownRead = false
     call AHUI_ConfigureHeroAbilities(hero)
     set abilityId = AHUI_BaseAbility[slot]
-    if AHUI_CurrentAbility[slot] != abilityId and GetUnitTypeId(hero) != Rimuru_ID and GetUnitTypeId(hero) != Inori_ID then
+    if AHUI_CurrentAbility[slot] != abilityId and GetUnitTypeId(hero) != Rimuru_ID and GetUnitTypeId(hero) != Inori_ID and not AHUI_ChenUpgrade(slot) then
         return
     endif
     if AHUI_CanLearn(hero, abilityId) then
@@ -1154,12 +1252,7 @@ private function AHUI_OnLearnClick takes nothing returns nothing
     local integer pid = GetPlayerId(whichPlayer)
     local integer slot = 0
     local unit hero = Hero[pid]
-    local integer mouseX = 0
-    local integer mouseY = 0
-    if GetLocalPlayer() == whichPlayer then
-        set mouseX = BlzGetMouseScreenPosX()
-        set mouseY = BlzGetMouseScreenPosY()
-    endif
+    // 09.12: the OS cursor is never moved after a click (BlzSetMousePos made it jump).
     if hero != null and GetOwningPlayer(hero) == whichPlayer then
         loop
             exitwhen slot >= AHUI_LEARN_SLOTS
@@ -1173,9 +1266,6 @@ private function AHUI_OnLearnClick takes nothing returns nothing
     set clicked = null
     set hero = null
     call WUI_ResetClickedButtonFocus()
-    if GetLocalPlayer() == whichPlayer then
-        call BlzSetMousePos(mouseX, mouseY)
-    endif
     set whichPlayer = null
 endfunction
 
@@ -1233,7 +1323,7 @@ private function AHUI_RefreshLearning takes integer pid returns nothing
             set abilityId = AHUI_CurrentAbility[slot]
         elseif AHUI_CurrentAbility[slot] != 0 and AHUI_CurrentAbility[slot] != abilityId then
             // A temporary replacement occupies the slot: no learning until it returns.
-            set replaced = GetUnitTypeId(hero) != Inori_ID
+            set replaced = GetUnitTypeId(hero) != Inori_ID and not AHUI_ChenUpgrade(slot)
         endif
         set level = 0
         set maximum = 0
@@ -1272,7 +1362,7 @@ private function AHUI_RefreshLearning takes integer pid returns nothing
                 if AHUI_PipTexture[index] != texture then
                     if AHUI_PipTexture[index] == null then
                         call BlzFrameClearAllPoints(AHUI_Pip[index])
-                        call BlzFrameSetAbsPoint(AHUI_Pip[index], FRAMEPOINT_CENTER, WUI_AbilityX(slot) + (I2R(k) - I2R(maximum - 1) * 0.50) * AHUI_PIP_STEP, WUI_PIP_Y)
+                        call BlzFrameSetAbsPoint(AHUI_Pip[index], FRAMEPOINT_CENTER, WUI_AbilityX(slot) + (I2R(k) - I2R(maximum - 1) * 0.50) * AHUI_PIP_STEP, WUI_HudY(WUI_PIP_Y))
                         call WUI_Show(AHUI_Pip[index], true)
                     endif
                     call WUI_ThemeTexture(AHUI_Pip[index], texture, 0, true)
@@ -1354,8 +1444,8 @@ private function AHUI_ShowSlotKeyLabel takes integer index, integer slot, string
     if BlzFrameGetText(AHUI_KeyText[index]) != text then
         if slot >= AHUI_SLOT_F then
             set length = StringLength(key)
-            call BlzFrameSetSize(AHUI_KeyBox[index], RMinBJ(AHUI_ICON_SIZE - 0.003, 0.0092 + 0.0038 * I2R(IMaxBJ(0, length - 1))), 0.0092)
-            call BlzFrameSetScale(AHUI_KeyText[index], RMinBJ(0.72, 6.0 / I2R(IMaxBJ(1, length))))
+            call BlzFrameSetSize(AHUI_KeyBox[index], RMinBJ(AHUI_ICON_SIZE - 0.003, 0.0075 + 0.0038 * I2R(IMaxBJ(0, length - 1))), 0.0068)
+            call BlzFrameSetScale(AHUI_KeyText[index], RMinBJ(0.62, 6.0 / I2R(IMaxBJ(1, length))))
         endif
         call WUI_ThemeText(AHUI_KeyText[index], text)
     endif
@@ -1823,7 +1913,7 @@ if slot < AHUI_LEARN_SLOTS and AHUI_IsLearnableSkill(AHUI_BaseAbility[slot]) the
         set description = AHUI_LevelSchedule(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot])
         // Checkpoint 26: say plainly that the strip itself is the upgrade button.
         if AHUI_SelectedHero[pid] == Hero[pid] then
-            if AHUI_CurrentAbility[slot] != AHUI_BaseAbility[slot] and GetUnitTypeId(AHUI_SelectedHero[pid]) != Rimuru_ID and GetUnitTypeId(AHUI_SelectedHero[pid]) != Inori_ID then
+            if AHUI_CurrentAbility[slot] != AHUI_BaseAbility[slot] and GetUnitTypeId(AHUI_SelectedHero[pid]) != Rimuru_ID and GetUnitTypeId(AHUI_SelectedHero[pid]) != Inori_ID and not AHUI_ChenUpgrade(slot) then
                 // Replacement shown: learning waits for the base skill.
             elseif AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) then
                 set description = description + "|n|cff7ee870Click the level strip below the ability to upgrade|r |cff9aa0a8(skill points: " + I2S(skillPoints) + ")|r"
@@ -1834,7 +1924,7 @@ if slot < AHUI_LEARN_SLOTS and AHUI_IsLearnableSkill(AHUI_BaseAbility[slot]) the
         set manaCost = 0
     else
         set description = description + "|n|n" + AHUI_LevelSchedule(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot])
-        if AHUI_SelectedHero[pid] == Hero[pid] and AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) and (AHUI_CurrentAbility[slot] == AHUI_BaseAbility[slot] or GetUnitTypeId(AHUI_SelectedHero[pid]) == Rimuru_ID or GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID) then
+        if AHUI_SelectedHero[pid] == Hero[pid] and AHUI_CanLearn(AHUI_SelectedHero[pid], AHUI_BaseAbility[slot]) and (AHUI_CurrentAbility[slot] == AHUI_BaseAbility[slot] or GetUnitTypeId(AHUI_SelectedHero[pid]) == Rimuru_ID or GetUnitTypeId(AHUI_SelectedHero[pid]) == Inori_ID or AHUI_ChenUpgrade(slot)) then
             set description = description + "|n|cff7ee870To upgrade, click the level strip below the ability.|r"
         endif
     endif
@@ -1853,10 +1943,12 @@ static if LIBRARY_NahidaSpells then
     endif
 endif
 // Flame Dash [Level 5] (Q)
-if AHUI_SelectedHero[pid] == Hero[pid] and GetOwningPlayer(Hero[pid]) == Player(pid) then
-    set title = title + " (|cffffcc00" + WUI_SlotShownKey(pid, slot) + "|r)"
-else
-    set title = title + " (|cffffcc00" + AHUI_GetKeyText(slot) + "|r)"
+if heroType != 'H02P' then
+    if AHUI_SelectedHero[pid] == Hero[pid] and GetOwningPlayer(Hero[pid]) == Player(pid) then
+        set title = title + " (|cffffcc00" + WUI_SlotShownKey(pid, slot) + "|r)"
+    else
+        set title = title + " (|cffffcc00" + AHUI_GetKeyText(slot) + "|r)"
+    endif
 endif
 
     set AHUI_TCHero[cacheIndex] = AHUI_SelectedHero[pid]
@@ -1995,7 +2087,7 @@ function AHUI_CooldownPingCommandAt takes integer pid, real x, real y returns in
     loop
         exitwhen slot >= AHUI_SLOT_COUNT
         set centre = AHUI_GetSlotCenterX(slot)
-        if AHUI_PipMax[slot] > 0 and RAbsBJ(x - centre) <= AHUI_ICON_SIZE * 0.50 and y >= WUI_PIP_Y - 0.010 and y < AHUI_GetSlotCenterY(slot) - AHUI_ICON_SIZE * 0.50 then
+        if AHUI_PipMax[slot] > 0 and RAbsBJ(x - centre) <= AHUI_ICON_SIZE * 0.50 and y >= WUI_HudY(WUI_PIP_Y) - 0.010 and y < WUI_HudY(AHUI_GetSlotCenterY(slot)) - AHUI_ICON_SIZE * 0.50 then
             return AHUI_GetOriginSlot(slot)
         endif
         set slot = slot + 1
@@ -2054,7 +2146,7 @@ private function AHUI_PollQuickBuyIntent takes integer pid, real x, real y retur
     // Geometry first: RMB is sampled only over a shown preview cell.
     loop
         exitwhen i >= 6 or hit >= 0
-        if QB_PreviewStep[i] >= 0 and RAbsBJ(x - WUI_ItemX(i)) <= WUI_ITEM_SIZE * 0.50 and RAbsBJ(y - WUI_ItemY(i)) <= WUI_ITEM_SIZE * 0.50 then
+        if QB_PreviewStep[i] >= 0 and RAbsBJ(x - WUI_ItemX(i)) <= WUI_ITEM_SIZE * 0.50 and RAbsBJ(y - WUI_HudY(WUI_ItemY(i))) <= WUI_ITEM_SIZE * 0.50 then
             set hit = i
         endif
         set i = i + 1
@@ -2129,7 +2221,7 @@ private function AHUI_UpdateHoveredSlot takes integer pid returns nothing
     if GetOwningPlayer(AHUI_SelectedHero[pid]) == Player(pid) then
         loop
             exitwhen slot >= 6
-            if RAbsBJ(mouseX - WUI_ItemX(slot)) <= WUI_ITEM_SIZE * 0.50 and RAbsBJ(mouseY - WUI_ItemY(slot)) <= WUI_ITEM_SIZE * 0.50 and WUI_RangeNativeItemVisible(slot) then
+            if RAbsBJ(mouseX - WUI_ItemX(slot)) <= WUI_ITEM_SIZE * 0.50 and RAbsBJ(mouseY - WUI_HudY(WUI_ItemY(slot))) <= WUI_ITEM_SIZE * 0.50 and WUI_RangeNativeItemVisible(slot) then
                 if BlzFrameIsVisible(AHUI_TooltipRoot[pid]) then
                     call AHUI_HideTooltip(pid)
                 endif
@@ -2145,7 +2237,8 @@ private function AHUI_UpdateHoveredSlot takes integer pid returns nothing
         exitwhen slot >= AHUI_SLOT_COUNT
         set index = AHUI_FrameIndex(pid, slot)
         set centerX = AHUI_GetSlotCenterX(slot)
-        set centerY = AHUI_GetSlotCenterY(slot)
+        // Screen y: the HUD layout is squashed (13.12 UI Modern, WUI_HudY).
+        set centerY = WUI_HudY(AHUI_GetSlotCenterY(slot))
         if mouseX >= centerX - halfSize and mouseX <= centerX + halfSize then
             // Learned own abilities use native buttons, with no custom tooltip.
             if AHUI_NativeCommandShown[index] and GetOwningPlayer(AHUI_SelectedHero[pid]) == Player(pid) and mouseY >= centerY - halfSize and mouseY <= centerY + halfSize and WUI_RangeNativeSlotVisible(slot) then
@@ -2172,7 +2265,7 @@ private function AHUI_UpdateHoveredSlot takes integer pid returns nothing
             endif
             // Pip strip under QWERT: level schedule (also for learned skills,
             // whose icon tooltip is the native one).
-            if slot < AHUI_LEARN_SLOTS and AHUI_PipMax[slot] > 0 and mouseY >= WUI_PIP_Y - 0.010 and mouseY < centerY - halfSize then
+            if slot < AHUI_LEARN_SLOTS and AHUI_PipMax[slot] > 0 and mouseY >= WUI_HudY(WUI_PIP_Y) - 0.010 and mouseY < centerY - halfSize then
                 set AHUI_HoveredSlot[pid] = slot
                 set AHUI_HoverPips[pid] = true
                 set AHUI_PingHoverGrace[pid] = AHUI_TOOLTIP_LEAVE_TICKS
@@ -2483,7 +2576,11 @@ private function AHUI_CreateSlotFrames takes nothing returns nothing
 
             set AHUI_KeyBox[index] = BlzCreateFrameByType("BACKDROP", "AHUIKeyBox", AHUI_Root[index], "", index)
             call BlzFrameSetPoint(AHUI_KeyBox[index], FRAMEPOINT_TOPLEFT, AHUI_Root[index], FRAMEPOINT_TOPLEFT, 0.0015, -0.0015)
-            call BlzFrameSetSize(AHUI_KeyBox[index], 0.0092, 0.0092)
+            if slot >= AHUI_SLOT_F then
+                call BlzFrameSetSize(AHUI_KeyBox[index], 0.0075, 0.0068)
+            else
+                call BlzFrameSetSize(AHUI_KeyBox[index], 0.0092, 0.0092)
+            endif
             call WUI_ThemeTexture(AHUI_KeyBox[index], AHUI_KEY_BOX_TEXTURE, 0, true)
             call BlzFrameSetAlpha(AHUI_KeyBox[index], 215)
             call BlzFrameSetLevel(AHUI_KeyBox[index], 110)
@@ -2498,7 +2595,11 @@ private function AHUI_CreateSlotFrames takes nothing returns nothing
             call BlzFrameClearAllPoints(AHUI_KeyText[index])
             call BlzFrameSetAllPoints(AHUI_KeyText[index], AHUI_KeyBox[index])
             call BlzFrameSetTextAlignment(AHUI_KeyText[index], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-            call BlzFrameSetScale(AHUI_KeyText[index], 0.72)
+            if slot >= AHUI_SLOT_F then
+                call BlzFrameSetScale(AHUI_KeyText[index], 0.62)
+            else
+                call BlzFrameSetScale(AHUI_KeyText[index], 0.72)
+            endif
             call WUI_ThemeText(AHUI_KeyText[index], "|cffffffff" + AHUI_GetKeyText(slot) + "|r")
             call BlzFrameSetAlpha(AHUI_KeyText[index], 255)
             call BlzFrameSetLevel(AHUI_KeyText[index], 111)
@@ -2617,7 +2718,7 @@ private function AHUI_CreateLearnFrames takes nothing returns nothing
             exitwhen k >= AHUI_MAX_PIPS
             set index = slot * AHUI_MAX_PIPS + k
             set AHUI_Pip[index] = BlzCreateFrameByType("BACKDROP", "AHUIPip", root, "", index)
-            call WUI_Place(AHUI_Pip[index], WUI_AbilityX(slot), WUI_PIP_Y, AHUI_PIP_SIZE, AHUI_PIP_SIZE)
+            call WUI_Place(AHUI_Pip[index], WUI_AbilityX(slot), WUI_HudY(WUI_PIP_Y), AHUI_PIP_SIZE, AHUI_PIP_SIZE)
             call WUI_ThemeTexture(AHUI_Pip[index], "UI\\WOS\\pip-empty.blp", 0, true)
             call BlzFrameSetLevel(AHUI_Pip[index], 125)
             call BlzFrameSetEnable(AHUI_Pip[index], false)

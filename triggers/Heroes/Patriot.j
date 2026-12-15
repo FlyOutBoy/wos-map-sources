@@ -134,6 +134,9 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems, optional W
         real PatriotT_CastTime = 0.97
         boolean PatriotT_IsInvul = false
         real PatriotT_DecorDamage = 50.0
+        real PatriotT_Interval = 0.75 // 09.12: damage interval of the barrier
+        real PatriotT_AttackPct35 = 100.0 // Lv 35: barrier hit adds this % of attack damage
+        real PatriotF_Push = 250.0 // 09.12: F knockback distance
 
         real PatriotT2_DamageAgiBase = 10.0
         real PatriotT2_DamageAoe = 750.0
@@ -1359,7 +1362,7 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems, optional W
                         else
                             set r2 = r2 + 0.03
                         endif
-                        if r4 > 0.75 then
+                        if r4 > PatriotT_Interval then
                           
                             set check2 = 0
                             set r4 = 0.0
@@ -1380,7 +1383,7 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems, optional W
                                         if check2 == 0 then
                                             if GetHeroLevel(c) >= 35 then
                                                 call DamageSource('A0EB')
-                                                call NextDmg(c, u, GetAttack(c), 2, 0.36)
+                                                call NextDmg(c, u, GetAttack(c) * PatriotT_AttackPct35 / 100.0, 2, 0.36)
                                             endif
                                             call DamageSource('A0EB')
                                             call dmgphys(c, u, dmg)
@@ -1884,8 +1887,8 @@ library PatriotSpells initializer InitPatriotSpells uses GearSystems, optional W
                         loop
                             set u = FirstOfGroup(g)
                             exitwhen u == null
-                            if IsUnitEnemy(u, GetOwningPlayer(c)) and SpellBool(u) and SR2(c, u) < 250.0 then
-                                call MUE(u, 250.0, 0.30, a)
+                            if IsUnitEnemy(u, GetOwningPlayer(c)) and SpellBool(u) and SR2(c, u) < PatriotF_Push then
+                                call MUE(u, PatriotF_Push, 0.30, a)
                             endif
                             if GetHeroLevel(c) >= 35 then
                                 if IsUnitAlly(u, GetOwningPlayer(c)) and SpellBool(u) and GetUnitAbilityLevel(u, PatriotF_Buff1_ID) == 0 and GetUnitAbilityLevel(u, PatriotF_Buff2_ID) == 0 then

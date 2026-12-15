@@ -96,7 +96,10 @@ library TakeshiSpells uses GearSystems
         real TakeshiW_DamageAgiStep = 1 // additional number x Agi damage for each next level
         real TakeshiW_Damage2StaticBase = 175 // base static damage for 1 level
         real TakeshiW_Damage2StaticStep = 0 // additional static damage for each next level
-        real TakeshiW_Range = 1800
+        real TakeshiW_Range = 1800 // 09.12: level 1; + TakeshiW_RangeStep per level (1800..2100)
+        real TakeshiW_RangeStep = 75
+        real TakeshiW_EndShare = 0.3 // last 30% of the path the sword flies slower
+        real TakeshiW_EndSpeedMult = 0.7 // speed on that part: -30%
         real TakeshiW_PushRange = 250 // slow time 2, 3, 4 sec only
         real TakeshiW_PushDuration = 0.3 // slow time 2, 3, 4 sec only
         real TakeshiW_DamageAoe = 255
@@ -163,6 +166,7 @@ library TakeshiSpells uses GearSystems
         real TakeshiG_Duration = 20
         real TakeshiG_TakenDamageToEnter = 5000
         real TakeshiG_ReduceCD = 15
+        real TakeshiG_Resist = 10 // 09.12e: % points added to physical AND magic resistance in Cambio (Systems1 DamageBlock formRes; was 15% less damage on top)
         real TakeshiG_ExtendPerCast = 1 // with a full gauge: sec added to the next Cambio form per damaging cast
         real TakeshiG_ExtendMax = 15 // max extra seconds
 //---------------G2 ability-----------------------------------------------------
@@ -195,6 +199,21 @@ library TakeshiSpells uses GearSystems
         real TakeshiGF_Root = 1
 //--------------------------------------------------------------------------------        
     endglobals
+    // 09.12e: Cambio cooldown transfer. Starting a cooldown with 0 or a negative time (Q left - 15 on
+    // enter, GQ left = 0 on exit) left the dark cooldown overlay stuck on the button; such values now
+    // end the cooldown instead. The remaining time is taken from both style variants (Q / Q2 ...).
+    private function TakeshiG_CdLeft takes unit c, integer a, integer b returns real
+        return RMaxBJ(BlzGetUnitAbilityCooldownRemaining(c, a), BlzGetUnitAbilityCooldownRemaining(c, b))
+    endfunction
+    private function TakeshiG_CdSet takes unit c, integer id, real cd, boolean items returns nothing
+        if cd <= 0.05 then
+            call BlzEndUnitAbilityCooldown(c, id)
+        elseif items then
+            call OkarunEggCd(c, id, cd)
+        else
+            call BlzStartUnitAbilityCooldown(c, id, cd)
+        endif
+    endfunction
     function TakeshiGAdd_Start takes unit c, real dmg returns nothing
         local real dmg2 = LoadReal(hs, GetHandleId(c), SH_TAKESHI_DMG) + dmg
         local real rmax = TakeshiG_TakenDamageToEnter
@@ -635,6 +654,7 @@ library TakeshiSpells uses GearSystems
         effect e3
         real a
         real rmax
+        real wRange
 
         static method Loop_TakeshiW takes nothing returns nothing
             local integer this
@@ -659,7 +679,10 @@ library TakeshiSpells uses GearSystems
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_BY_Wood_Effect_Kula_2_YiYingCun0.mdl", GetUnitX(c) + 230 * Cos(a), GetUnitY(c) + 230 * Sin(a), a * bj_RADTODEG, 1, 1.85, 105))
                     endif
                     if r >= 0.6 then
-                        if r5 < TakeshiW_Range then
+                        if r5 >= wRange * (1.0 - TakeshiW_EndShare) then
+                            set move = 120 * TakeshiW_EndSpeedMult
+                        endif
+                        if r5 < wRange then
                             set r5 = r5 + move
                         else
                             set r = 9999
@@ -748,6 +771,7 @@ library TakeshiSpells uses GearSystems
             set td = null
             set move = 120
             set r5 = 0
+            set wRange = TakeshiW_Range + TakeshiW_RangeStep * (IMaxBJ(1, GetUnitAbilityLevel(c, TakeshiW_ID)) - 1)
             call StartSpellUnit2(c)
             set g = CreateGroup()
             set u = null
@@ -818,6 +842,10 @@ library TakeshiSpells uses GearSystems
                         endif
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, TakeshiW2_ID) // 09.12: dash missed
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(td)
                     call StopSpellUnit2(c)
                     call DestroyEffect(e)
@@ -855,7 +883,9 @@ library TakeshiSpells uses GearSystems
             if GetUnitAbilityLevel(c, TakeshiT_Buff_ID) > 0 then
                 set dmg = dmg + GetHeroAgi(c, true) * TakeshiT_AddDmg
             endif
-            set rmax = 1.5
+            set rmax = 1.11 // 08.12b: ~2750 (37x75); before 1.38 // 08.12: погоня ~3500 (47 тиков x 75), было 1.5 (~3800)
+            set rmax = GearChaseTime(c, td, rmax, 0.0, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 11)
             call SetUnitTimeScale(c, 1.95)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Blue Soul.mdx", c, "weapon")
@@ -1023,7 +1053,7 @@ library TakeshiSpells uses GearSystems
             set a = GAngle2( c , x , y ) // Angle Between points
             set check = 0
             set aoe = TakeshiE_DamageAoe
-            set dmg = GetHeroAgi( c , true) * ( TakeshiE_DamageAgiBase + ( TakeshiE_DamageAgiStep * ( GetUnitAbilityLevel( c , TakeshiE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( TakeshiE_DamageAgiBase + ( TakeshiE_DamageAgiStep * ( GetUnitAbilityLevel( c , TakeshiE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             if GetUnitAbilityLevel(c, TakeshiT_Buff_ID) > 0 then
                 set dmg = dmg + GetHeroAgi(c, true) * TakeshiT_AddDmg
             endif
@@ -1183,6 +1213,10 @@ library TakeshiSpells uses GearSystems
                             set k = k + 1
                         endloop
                     endif
+                    if r < 9999 then
+                        call GearChaseWhiff(c, TakeshiR_ID) // 09.12: dash missed (contact sets r = 99999)
+                    endif
+                    call GearChaseEnd(c)
                     call DestroyEffect(e3)
                     call ColorEffDummy3(e2, 0, 255, 255, 255, 0.3)
                     call StopSpellUnit(c)
@@ -1225,7 +1259,9 @@ library TakeshiSpells uses GearSystems
             set a = GAngle2( c , x , y ) // Angle Between points
             set aoe = TakeshiR_DamageAoe
             set dmg = GetHeroAgi( c , true) * ( TakeshiR_DamageAgiBase + ( TakeshiR_DamageAgiStep * ( GetUnitAbilityLevel( c , TakeshiR_ID) - 1 ) ) )
-            set rmax = 2.2
+            set rmax = 1.97 // 08.12b: ~2750 (0.8 + 39x70); before 2.08 // 08.12: погоня ~3000 после 0.8 (43 тика x 70), было 2.2 (~3360)
+            set rmax = GearChaseTime(c, td, rmax, 0.8, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 3)
             call SetUnitTimeScale(c, 0.4)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Blue Soul.mdl", c, "weapon")
@@ -1587,7 +1623,7 @@ library TakeshiSpells uses GearSystems
         set g = CreateGroup()
         set g2 = CreateGroup()
         set r2 = 10
-        set move = 70
+        set move = 140 // 10.12: flight to the point x2 (was 70 per tick)
         set check = 0
         set check2 = 0
         call StartSpellUnit2(c)        
@@ -1676,6 +1712,7 @@ library TakeshiSpells uses GearSystems
         local integer this
         local integer i = 0
         local real tmp_y = 0.0375
+        local real rk = 0.0 // 09.12e: Cambio cooldown transfer on exit
         loop
             exitwhen i > MUI_TakeshiG
             set this = m_TakeshiG[i]
@@ -1722,10 +1759,10 @@ library TakeshiSpells uses GearSystems
                         call UnitAddAbility(c, TakeshiGR_ID)
                         call UnitAddAbility(c, TakeshiGF_ID)
                         call SetUnitAbilityLevel(c, TakeshiT_ID, 2)
-                        call OkarunEggCd(c,TakeshiGQ_ID,BlzGetUnitAbilityCooldownRemaining(c, TakeshiQ_ID) - TakeshiG_ReduceCD)
-                        call OkarunEggCd(c,TakeshiGW_ID,BlzGetUnitAbilityCooldownRemaining(c, TakeshiW_ID) - TakeshiG_ReduceCD)
-                        call OkarunEggCd(c,TakeshiGE_ID,BlzGetUnitAbilityCooldownRemaining(c, TakeshiE_ID) - TakeshiG_ReduceCD)
-                        call OkarunEggCd(c,TakeshiGR_ID,BlzGetUnitAbilityCooldownRemaining(c, TakeshiR_ID) - TakeshiG_ReduceCD)
+                        call TakeshiG_CdSet(c, TakeshiGQ_ID, RMaxBJ(TakeshiG_CdLeft(c, TakeshiQ_ID, TakeshiQ2_ID), BlzGetUnitAbilityCooldownRemaining(c, TakeshiQ3_ID)) - TakeshiG_ReduceCD, true)
+                        call TakeshiG_CdSet(c, TakeshiGW_ID, TakeshiG_CdLeft(c, TakeshiW_ID, TakeshiW2_ID) - TakeshiG_ReduceCD, true)
+                        call TakeshiG_CdSet(c, TakeshiGE_ID, TakeshiG_CdLeft(c, TakeshiE_ID, TakeshiE2_ID) - TakeshiG_ReduceCD, true)
+                        call TakeshiG_CdSet(c, TakeshiGR_ID, TakeshiG_CdLeft(c, TakeshiR_ID, TakeshiR2_ID) - TakeshiG_ReduceCD, true)
                         call BlzSetUnitSkin(c, Takeshi2_ID)
                         // wos_Takeshiaura.mdl is not imported: the call only leaked an invisible effect per Cambio.
                         call FixAura(c)
@@ -1769,10 +1806,19 @@ library TakeshiSpells uses GearSystems
                     call SetPlayerAbilityAvailable(GetOwningPlayer(c), TakeshiE2_ID, true)
                     call SetPlayerAbilityAvailable(GetOwningPlayer(c), TakeshiR2_ID, true)
                 endif
-                 call BlzStartUnitAbilityCooldown(c, TakeshiQ_ID, BlzGetUnitAbilityCooldownRemaining(c, TakeshiGQ_ID))
-                 call BlzStartUnitAbilityCooldown(c, TakeshiW_ID, BlzGetUnitAbilityCooldownRemaining(c, TakeshiGW_ID))
-                 call BlzStartUnitAbilityCooldown(c, TakeshiE_ID, BlzGetUnitAbilityCooldownRemaining(c, TakeshiGE_ID))
-                 call BlzStartUnitAbilityCooldown(c, TakeshiR_ID, BlzGetUnitAbilityCooldownRemaining(c, TakeshiGR_ID))
+                // 09.12e: both style variants get the Cambio cooldown (was Q/W/E/R only, also with 0 left).
+                set rk = BlzGetUnitAbilityCooldownRemaining(c, TakeshiGQ_ID)
+                call TakeshiG_CdSet(c, TakeshiQ_ID, rk, false)
+                call TakeshiG_CdSet(c, TakeshiQ2_ID, rk, false)
+                set rk = BlzGetUnitAbilityCooldownRemaining(c, TakeshiGW_ID)
+                call TakeshiG_CdSet(c, TakeshiW_ID, rk, false)
+                call TakeshiG_CdSet(c, TakeshiW2_ID, rk, false)
+                set rk = BlzGetUnitAbilityCooldownRemaining(c, TakeshiGE_ID)
+                call TakeshiG_CdSet(c, TakeshiE_ID, rk, false)
+                call TakeshiG_CdSet(c, TakeshiE2_ID, rk, false)
+                set rk = BlzGetUnitAbilityCooldownRemaining(c, TakeshiGR_ID)
+                call TakeshiG_CdSet(c, TakeshiR_ID, rk, false)
+                call TakeshiG_CdSet(c, TakeshiR2_ID, rk, false)
                 call BlzSetUnitSkin(c, Takeshi_ID)
                     call WUI_HeroProgress(c, TakeshiG_ID, "Cambio Forma Vongola Gear Version", 0.00, 0.00, true)
                 call IssueImmediateOrder(c, "stop")
@@ -2704,6 +2750,10 @@ library TakeshiSpells uses GearSystems
                     endif
                 endif
             else
+                if check == 0 then
+                    call GearChaseWhiff(c, TakeshiGF_ID) // 09.12: dash missed
+                endif
+                call GearChaseEnd(c)
                 call StopSpellUnit2(td)
                 call StopSpellUnit2(c)
                 call DestroyEffect(e)
@@ -2739,7 +2789,9 @@ library TakeshiSpells uses GearSystems
         if GetUnitAbilityLevel(c, TakeshiT_Buff_ID) > 0 then
             set dmg = dmg + GetHeroAgi(c, true) * TakeshiT_AddDmg
         endif
-        set rmax = 1.5
+        set rmax = 1.17 // 08.12b: ~2750 (39x70); before 1.47 // 08.12: погоня ~3500 (50 тиков x 70), было 1.5 (~3570)
+        set rmax = GearChaseTime(c, td, rmax, 0.0, move) // 09.12 chase: at least start distance + 1200
+        call GearChaseBegin(c)
         call SetUnitAnimationByIndex(c, 16)
         call SetUnitTimeScale(c, 1.95)
         set e = AddSpecialEffectTarget("war3mapImported\\wos_Windwalk Blue Soul.mdx", c, "hand right")

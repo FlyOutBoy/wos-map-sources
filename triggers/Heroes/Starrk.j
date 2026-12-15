@@ -653,7 +653,7 @@ library StarrkSpells uses GearSystems
                                     if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and IsUnitInGroup( u , g2 ) == false then
                                         call DamageSource(src)
                                         call dmgmag(c, u, dmg)
-                                        call StunUnit(c, u, StarrkTQ_Stun)
+                                        // 09.12e: no mini-stun in Wolf State (StarrkTQ_Stun was 0 but still ran DebuffImmune / Witch Sin proc)
                                         call GroupAddUnit( g2 , u )
                                     endif
                                     call GroupRemoveUnit( g , u )
@@ -979,6 +979,11 @@ library StarrkSpells uses GearSystems
                     endif
                     call ColorEffDummy3(e3, 0, 255, 255, 255, 0.06)
                     call SetUnitVertexColor(c, 255, 255, 255, 255)
+                    // 09.12: Charge (погоня). Обычный W не догнал цель (r < 99999) — возврат КД/маны
+                    if check == 0 and r < 99999 then
+                        call GearChaseWhiff(c, StarrkW_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     call StunUnit(c, td, StarrkW_StunDuration)
                     call SetUnitAnimation(c, "stand")
@@ -1028,7 +1033,7 @@ library StarrkSpells uses GearSystems
             set a = GAngle( c , td ) // Angle Between points
             set dmg = GetHeroAgi( c , true) * ( StarrkW_DamageAgiBase + ( StarrkW_DamageAgiStep * ( GetUnitAbilityLevel( c , StarrkW_ID) - 1 ) ) )
             set dmg = dmg + StarrkW_Damage2StaticBase + ( StarrkW_Damage2StaticStep * ( GetUnitAbilityLevel( c , StarrkW_ID) - 1 ) )
-            set rmax = 6
+            set rmax = 1.37 // 08.12b: ~2750 (0.35 + 34x80); before 1.67 // 08.12: базовый W — погоня ~3500 (после 0.35: 44 тика x 80), было 6 (~15000). EW/TW ставят свой rmax ниже
             call SetUnitFacing(c, a * bj_RADTODEG)
             if LoadInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_MORPH_E) == 0 then
                 call StartSpellUnit2(c)
@@ -1040,6 +1045,7 @@ library StarrkSpells uses GearSystems
                 set scale = 1
                 set scale2 = 0.25
                 set move = 70
+                set rmax = GearChaseTime(c, td, rmax, 0.35, 80) // 09.12: лимит погони = max(база, старт + 1200)
             elseif LoadInteger(hs, GetHandleId(c), SH_STARK_T) == 0 then
                 set r4 = 999
                 set check = 1
@@ -1071,6 +1077,7 @@ library StarrkSpells uses GearSystems
                 set e2 = AddSpecialEffectTarget("war3mapimported\\wos_ChuShou_BY_Wood_Effect_Glow_GuiPaiQiGong_XuLiblue.mdx", c, "hand right")
             endif
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_W_SKILL, 1)
+            call GearChaseBegin(c) // 09.12: Charge во всех формах (W, EW, TW), держится до конца серии
             if MUI_StarrkW == 0 then
                 call StarrkTick_On(2)
             endif
@@ -1460,7 +1467,7 @@ library StarrkSpells uses GearSystems
                     call SetUnitVertexColor(c, 255, 255, 255, 255)
                     call StopSpellUnit(c)
                     call StopSpellUnit2(td)
-                    call StunUnit(c, td, StarrkR_StunDuration)
+                    // 09.12e: R mini-stun removed (StarrkR_StunDuration was 0)
                     call SetUnitAnimation(c, "stand")
                     call SetFly(c, 0)
                     call SetFly(td, 0)
@@ -1719,9 +1726,7 @@ library StarrkSpells uses GearSystems
                                     if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and IsUnitInGroup( u , g2 ) == false then
                                         call DamageSource('A0BP')
                                         call dmgmag(c, u, dmg)
-                                        if r >= StarrkR2_StunAppearTime and GetHeroLevel(c) >= 35 then
-                                            call StunUnit(c, u, StarrkR2_Stun)
-                                        endif
+                                        // 09.12e: lv. 35 mini-stun of ER removed (StarrkR2_Stun was 0)
                                         //call MUE(u, 60, 0.3, a)
                                         call SlowUnit(c, u, StarrkR2_Slow, StarrkR2_SlowDuration)
                                         call GroupAddUnit( g2 , u )
@@ -1920,7 +1925,7 @@ library StarrkSpells uses GearSystems
                             call GroupAddUnit(g3, u)
                             call DamageSource('A0BM')
                             call dmgmag(c, u, dmg)
-                            call StunUnit(c, u, StarrkT_Stun)
+                            // 09.12e: wolves do not stun (StarrkT_Stun call removed)
                         endif
                         call GroupRemoveUnit(g, u)
                     endloop

@@ -1,21 +1,21 @@
 {
   "format": 1,
   "source_files": {
-    "wtg": "C:\\Users\\Gear\\Documents\\Warcraft III\\Maps\\WoS\\Anime_WOS2_0.32.w3x\\war3map.wtg",
-    "wct": "C:\\Users\\Gear\\Documents\\Warcraft III\\Maps\\WoS\\Anime_WOS2_0.32.w3x\\war3map.wct"
+    "wtg": "C:\\Users\\Gear\\Documents\\Codex\\2026-12-15\\new-chat-3\\work\\rls038\\war3map.wtg",
+    "wct": "C:\\Users\\Gear\\Documents\\Codex\\2026-12-15\\new-chat-3\\work\\rls038\\war3map.wct"
   },
   "wtg": {
     "magic_number": "0x80000004",
     "format_version": 7,
     "trigger_definition_version": 2,
-    "object_count": 138,
-    "custom_text_object_count": 125
+    "object_count": 141,
+    "custom_text_object_count": 128
   },
   "wct": {
     "magic_number": "0x80000004",
     "format_version": 1,
     "header_comment": "",
-    "source_count": 125
+    "source_count": 128
   },
   "sources": [
     {
@@ -148,8 +148,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/ShowCD.j",
-      "source_bytes": 143793,
-      "sha256": "12d2aedde288803668984129359efb126816261fa699116964e4b697e57822dd",
+      "source_bytes": 148715,
+      "sha256": "e8be7271ede1d1cc57f9fb748a5250e90cf54238dc5c2763125237d933e06057",
       "declarations": {
         "libraries": [
           "AllyHeroAbilityUI"
@@ -230,8 +230,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/UniversalTooltips.j",
-      "source_bytes": 407655,
-      "sha256": "3701edaa9151ad3b5b43f94bea1066c82bcebfddcb2a91187bc0475f34ce6d98",
+      "source_bytes": 427250,
+      "sha256": "20b52c9b7c431f323f13171c95af5d7d50bac91ffc372879dd2bc46ffdc1f2d2",
       "declarations": {
         "libraries": [
           "AAUniversalTooltips"
@@ -276,8 +276,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/UI_CAREER.j",
-      "source_bytes": 80518,
-      "sha256": "42e06e6972a0abe0dc6fa98d78935e838d750f6a42111d965ecd4b0e091396f3",
+      "source_bytes": 117591,
+      "sha256": "2dbd97f3888e049fea3e76135e4bf8fb338421a26559506d3b570185b36a278b",
       "declarations": {
         "libraries": [
           "WosCareerStats"
@@ -302,6 +302,11 @@
           "name": "WOSUI",
           "optional": false,
           "keyword": "requires"
+        },
+        {
+          "name": "GearSystems",
+          "optional": false,
+          "keyword": "requires"
         }
       ]
     },
@@ -319,8 +324,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/DefaultArmorChangeStable_Copy.j",
-      "source_bytes": 66323,
-      "sha256": "b865288330306268db95a3431ef5b837888f18f92ae3e85b3e1b11dd377e42da",
+      "source_bytes": 71714,
+      "sha256": "84cfcc6ee0884162c3ad3cf369c3d81314ed8ee687ff0cc41db1536a06f6b4fa",
       "declarations": {
         "libraries": [
           "HeroUnitPanelStats"
@@ -372,8 +377,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Save2.j",
-      "source_bytes": 10607,
-      "sha256": "2ff6fa67d23db381cff24092227a51a613154e3fa2091a8c0b894bc98b9ed9a6",
+      "source_bytes": 14397,
+      "sha256": "ade9ab15ed534925345d5672cde3eced1ae980fcbe085c14c7c1f94039fdc779",
       "declarations": {
         "libraries": [
           "WOS2BotCodec"
@@ -399,8 +404,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/SaveLoad.j",
-      "source_bytes": 190693,
-      "sha256": "db08d9eef3fad6b43242cfdbd3103bfa105dab1cf22ebe34c51f1f8fb5c260fc",
+      "source_bytes": 196884,
+      "sha256": "2da0dca0b3367924357532c43d26539d9685a997ceb7c91715abc301318f7613",
       "declarations": {
         "libraries": [
           "AAINIT"
@@ -447,8 +452,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/MusicPlayer.j",
-      "source_bytes": 71416,
-      "sha256": "ad71723e44921c2afdee039042cfc8b35464dbab4ec340bd348da15c8df1f384",
+      "source_bytes": 68024,
+      "sha256": "2635d38b562f1bfb798604236e400cd5af6bdcc9f0d39f4e1ae1fd21986a735e",
       "declarations": {
         "libraries": [
           "LocalMp3Player"
@@ -480,8 +485,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Scoreboard.j",
-      "source_bytes": 115620,
-      "sha256": "05f02943f99497714686630f2466fc8629d97146b228d3985c286e4d47e61362",
+      "source_bytes": 132708,
+      "sha256": "07cd5cfd9cf29ba88f8a3ec68111e0d800ac680bd67239e8eb50e0a072e6f263",
       "declarations": {
         "libraries": [
           "WosScoreboard"
@@ -604,8 +609,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Player_Pick_Mode.j",
-      "source_bytes": 93258,
-      "sha256": "8cfbe14dcecb0f3cc9f11de8e1bf820868ad0dfb3468161259c441e219a1e231",
+      "source_bytes": 93294,
+      "sha256": "26cdfdc5997cada803a017eec8ae6082725901463377d7cf6961ecf322c477da",
       "declarations": {
         "libraries": [
           "WOSTeamMembership"
@@ -631,8 +636,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Captain_Draft.j",
-      "source_bytes": 63605,
-      "sha256": "416ca9c30fad6a397ea090140e2cc8da70fd734741e841834c44ed1148de420f",
+      "source_bytes": 63691,
+      "sha256": "04a099d7d7ea241a02ddf2adc233f87072da62e199ee3eb4867f66749d634e4d",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -656,8 +661,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WoS_Shop_Init.j",
-      "source_bytes": 399877,
-      "sha256": "19c6758d3674f86bfe9e5054fd9da576fa2bb400f4a260e949e0f1ebc67348d2",
+      "source_bytes": 419874,
+      "sha256": "70215f81ed3caf216e4ae864c3d7e27c6a6b6b5daa04b63bf7e70ce3b6bf5775",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -681,8 +686,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WoS_Pick_Init.j",
-      "source_bytes": 351928,
-      "sha256": "6c1baf459fdf5a273ab824e9e9a48e36878df2ac16c2fe2a87812ddcfcd99aee",
+      "source_bytes": 378144,
+      "sha256": "7debdf90fe9bb1146568c4572375a6ff4d8239f860e27ffbd1ec5b69876eb306",
       "declarations": {
         "libraries": [
           "WOSPickBans"
@@ -719,8 +724,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/Starts.j",
-      "source_bytes": 33497,
-      "sha256": "f2235abfd57977a80e3c7abbf41328b5c4257d66cb66bbc27159bc650af1de40",
+      "source_bytes": 47356,
+      "sha256": "3740cf9f5da47e23e83cef553bdd53b213d773bd4bbc81c3553bc995f0a0fd6b",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -769,8 +774,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/BuildsForChars.j",
-      "source_bytes": 25396,
-      "sha256": "dc6d12741ecf2c0f0c4ed3e1ae856aee1000e23221d983b0028e3ba9ca5957ee",
+      "source_bytes": 26079,
+      "sha256": "7fc961b62fc3ce2463e1c0a4b9e3ed797a28bcef893b3a39e07c6ca08f742c1b",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -819,8 +824,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WoS_Hero_Icons_Init.j",
-      "source_bytes": 97318,
-      "sha256": "105eaae4e9ed26ab64357b9a8935de63302d2bc48bc689482c0b896e61c18ee4",
+      "source_bytes": 100489,
+      "sha256": "111146ca92680a10b8ed4aed45f38202113d4ff608a4df457b0ab60a9c7c820c",
       "declarations": {
         "libraries": [
           "heroicon"
@@ -849,6 +854,11 @@
         {
           "name": "WOSUI",
           "optional": false,
+          "keyword": "requires"
+        },
+        {
+          "name": "AllyHeroAbilityUI",
+          "optional": true,
           "keyword": "requires"
         }
       ]
@@ -910,8 +920,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/TeamMapPings.j",
-      "source_bytes": 38728,
-      "sha256": "5b9efa5d3132e156b041dbbd79b8d36f5af3f40e105a1372af4dd7dc9cb29c8e",
+      "source_bytes": 38989,
+      "sha256": "24d4f8307666a1890d96c6880c9775a30f4326c22686317cdc48e1226ab60738",
       "declarations": {
         "libraries": [
           "TeamMapPings"
@@ -948,8 +958,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/WOSUI.j",
-      "source_bytes": 397919,
-      "sha256": "440f41f71382a8c8b9d2fbd1f6f884bb1032e081933cde24f1042f8efccc1c6a",
+      "source_bytes": 510752,
+      "sha256": "6e9e3dd78a8bec267c24c4812797882232ffc67d9c87084427fb49c783f3aad3",
       "declarations": {
         "libraries": [
           "WOSUI"
@@ -1059,8 +1069,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/MatchVotes.j",
-      "source_bytes": 25138,
-      "sha256": "8c55f281050dc005317ecb7e43f4cff8832fe7f0ca4bb529f946066b7f795da9",
+      "source_bytes": 26963,
+      "sha256": "6741ec7f10195a49ff03c21deb2242d192a6024934108aced5e8f687a51d1402",
       "declarations": {
         "libraries": [
           "WOSMatchVotes"
@@ -1112,8 +1122,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/DamageStats.j",
-      "source_bytes": 115633,
-      "sha256": "9316f0b79d72a691d893987daf3e2043eb5c3f8987ac705f841694e2fc66072e",
+      "source_bytes": 131607,
+      "sha256": "a8a93866f0fdc60b070dedd6d903093ff44f2f8a06db1de6c9c54256f30d2d57",
       "declarations": {
         "libraries": [
           "DamageStats"
@@ -1155,8 +1165,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/GoldTransfer.j",
-      "source_bytes": 26673,
-      "sha256": "5e66df8123cd57cdc3d760ceb2e3d54ad6ce3401e281f59a653bd9404d33c2b3",
+      "source_bytes": 27638,
+      "sha256": "f93d2913e7293ba31b1589f0fc27cb6b768c8b67d65e964a41153dc355c64a05",
       "declarations": {
         "libraries": [
           "WOSGoldTransfer"
@@ -1279,8 +1289,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "WOS_Start/SettingsMenuUI.j",
-      "source_bytes": 38111,
-      "sha256": "93179cadf6a37757dd7987e298bec70406640432387e196d24b9c59d17af338f",
+      "source_bytes": 40222,
+      "sha256": "b2362220e513ef7610ae826af5d21bc9bf996a592fd96cbb36a4fe41d569f351",
       "declarations": {
         "libraries": [
           "WOSSettingsMenu"
@@ -1321,7 +1331,93 @@
     {
       "order": 35,
       "wct_index": 34,
+      "object_order": 36,
+      "object_id": "0x0300007D",
+      "object_type": "trigger",
+      "category": "WOS Start",
+      "category_id": "0x02000007",
+      "trigger_name": "TrainWarning",
+      "comment": "",
+      "enabled": true,
+      "initially_off": false,
+      "run_on_map_init": false,
+      "path": "WOS_Start/TrainWarning.j",
+      "source_bytes": 5466,
+      "sha256": "697a8a6107e76218936d42e49bac7ed38494dc427516d02d482be6865e7e9689",
+      "declarations": {
+        "libraries": [
+          "WosTrainWarning"
+        ],
+        "scopes": [],
+        "structs": [],
+        "modules": [],
+        "textmacros": []
+      },
+      "dependencies": [
+        {
+          "name": "WOSUI",
+          "optional": false,
+          "keyword": "requires"
+        }
+      ]
+    },
+    {
+      "order": 36,
+      "wct_index": 35,
       "object_order": 37,
+      "object_id": "0x0300007E",
+      "object_type": "trigger",
+      "category": "WOS Start",
+      "category_id": "0x02000007",
+      "trigger_name": "RoundLog",
+      "comment": "",
+      "enabled": true,
+      "initially_off": false,
+      "run_on_map_init": false,
+      "path": "WOS_Start/RoundLog.j",
+      "source_bytes": 24367,
+      "sha256": "8e2bbd899290de8dd9f5f57c3be57d93b3dc1228d7954b719081cd523fe05b4e",
+      "declarations": {
+        "libraries": [
+          "RoundLog"
+        ],
+        "scopes": [],
+        "structs": [],
+        "modules": [],
+        "textmacros": []
+      },
+      "dependencies": [
+        {
+          "name": "WOS2BotCodec",
+          "optional": false,
+          "keyword": "requires"
+        },
+        {
+          "name": "AAINIT",
+          "optional": false,
+          "keyword": "requires"
+        },
+        {
+          "name": "GearSystems",
+          "optional": false,
+          "keyword": "requires"
+        },
+        {
+          "name": "WOSTeamMembership",
+          "optional": false,
+          "keyword": "requires"
+        },
+        {
+          "name": "DamageStats",
+          "optional": true,
+          "keyword": "requires"
+        }
+      ]
+    },
+    {
+      "order": 37,
+      "wct_index": 36,
+      "object_order": 39,
       "object_id": "0x03000031",
       "object_type": "trigger",
       "category": "Round End",
@@ -1369,9 +1465,9 @@
       ]
     },
     {
-      "order": 36,
-      "wct_index": 35,
-      "object_order": 39,
+      "order": 38,
+      "wct_index": 37,
+      "object_order": 41,
       "object_id": "0x03000037",
       "object_type": "trigger",
       "category": "Systems",
@@ -1382,8 +1478,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/CastAItems.j",
-      "source_bytes": 17235,
-      "sha256": "d8d2c1be4f0fcc0070a01ce7491b75d68f562c03f8c5969ac8bcea59fdc4f7ee",
+      "source_bytes": 17504,
+      "sha256": "45c25f3cbf451bf15e26a7130ab60417c1a0e9ba45b180a80c161f2284d978b9",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1394,9 +1490,9 @@
       "dependencies": []
     },
     {
-      "order": 37,
-      "wct_index": 36,
-      "object_order": 40,
+      "order": 39,
+      "wct_index": 38,
+      "object_order": 42,
       "object_id": "0x0300006E",
       "object_type": "trigger",
       "category": "Systems",
@@ -1432,9 +1528,9 @@
       ]
     },
     {
-      "order": 38,
-      "wct_index": 37,
-      "object_order": 41,
+      "order": 40,
+      "wct_index": 39,
+      "object_order": 43,
       "object_id": "0x03000045",
       "object_type": "trigger",
       "category": "Systems",
@@ -1445,8 +1541,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/CastCheck.j",
-      "source_bytes": 60908,
-      "sha256": "8ab50323046cd146b028e503b2b82cb445bf5f24c7f99740717ee45bc1dee22c",
+      "source_bytes": 64030,
+      "sha256": "7d2d10f03079502f8514db36ab605157c42c3ab5052bc76b06cda14e6d0f47d3",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1457,9 +1553,9 @@
       "dependencies": []
     },
     {
-      "order": 39,
-      "wct_index": 38,
-      "object_order": 42,
+      "order": 41,
+      "wct_index": 40,
+      "object_order": 44,
       "object_id": "0x0300002C",
       "object_type": "trigger",
       "category": "Systems",
@@ -1482,9 +1578,9 @@
       "dependencies": []
     },
     {
-      "order": 40,
-      "wct_index": 39,
-      "object_order": 43,
+      "order": 42,
+      "wct_index": 41,
+      "object_order": 45,
       "object_id": "0x0300004E",
       "object_type": "trigger",
       "category": "Systems",
@@ -1507,9 +1603,9 @@
       "dependencies": []
     },
     {
-      "order": 41,
-      "wct_index": 40,
-      "object_order": 44,
+      "order": 43,
+      "wct_index": 42,
+      "object_order": 46,
       "object_id": "0x0300004D",
       "object_type": "trigger",
       "category": "Systems",
@@ -1520,8 +1616,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/DecorDestroy_and_Erza_Debuff.j",
-      "source_bytes": 146687,
-      "sha256": "269bbcae825e68a8f22b974ed2ef819f1962bc315a7b736a41c3e31a2b352c81",
+      "source_bytes": 148883,
+      "sha256": "de414873eef98ff4a930fbaaf2adc3df11cc8796f3451b3985e8badaba85dfd6",
       "declarations": {
         "libraries": [
           "AAADest"
@@ -1550,9 +1646,9 @@
       ]
     },
     {
-      "order": 42,
-      "wct_index": 41,
-      "object_order": 46,
+      "order": 44,
+      "wct_index": 43,
+      "object_order": 48,
       "object_id": "0x03000048",
       "object_type": "trigger",
       "category": "Systems",
@@ -1563,8 +1659,8 @@
       "initially_off": false,
       "run_on_map_init": true,
       "path": "Systems/Systems1.j",
-      "source_bytes": 285836,
-      "sha256": "4a00825d4a32cce25ba565780d704729b2207d055e91495674b887358c4eb764",
+      "source_bytes": 300550,
+      "sha256": "5d875ebd2cd690fd2b6d195e322406e10ca989f5d898a2412a364dd0ebc7dacd",
       "declarations": {
         "libraries": [
           "GearSystems"
@@ -1588,9 +1684,9 @@
       ]
     },
     {
-      "order": 43,
-      "wct_index": 42,
-      "object_order": 47,
+      "order": 45,
+      "wct_index": 44,
+      "object_order": 49,
       "object_id": "0x0300006F",
       "object_type": "trigger",
       "category": "Systems",
@@ -1601,8 +1697,8 @@
       "initially_off": false,
       "run_on_map_init": true,
       "path": "Systems/Systems2.j",
-      "source_bytes": 272450,
-      "sha256": "1c79e5e8454b617a7c55797881681b7209411e97c736c7e60c0ca27270a8b1be",
+      "source_bytes": 277920,
+      "sha256": "a4807a3e8db9ca8ace9dcda8083985aeedcceaf3010f497c97bda2697a59b5c9",
       "declarations": {
         "libraries": [
           "GearSystems2"
@@ -1660,9 +1756,9 @@
       ]
     },
     {
-      "order": 44,
-      "wct_index": 43,
-      "object_order": 49,
+      "order": 46,
+      "wct_index": 45,
+      "object_order": 51,
       "object_id": "0x0300004F",
       "object_type": "trigger",
       "category": "Systems",
@@ -1673,8 +1769,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/DmgSys.j",
-      "source_bytes": 73065,
-      "sha256": "a92471febf6ff662806ca7106db45cf734b2b20486b7f8460ed182aef1d49211",
+      "source_bytes": 78376,
+      "sha256": "1ff36493e09638fb7edf9f54531bd6ee80bdbc242210f1604373e9da62e7493f",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1685,9 +1781,9 @@
       "dependencies": []
     },
     {
-      "order": 45,
-      "wct_index": 44,
-      "object_order": 50,
+      "order": 47,
+      "wct_index": 46,
+      "object_order": 52,
       "object_id": "0x03000055",
       "object_type": "trigger",
       "category": "Systems",
@@ -1710,9 +1806,9 @@
       "dependencies": []
     },
     {
-      "order": 46,
-      "wct_index": 45,
-      "object_order": 51,
+      "order": 48,
+      "wct_index": 47,
+      "object_order": 53,
       "object_id": "0x03000051",
       "object_type": "trigger",
       "category": "Systems",
@@ -1735,9 +1831,9 @@
       "dependencies": []
     },
     {
-      "order": 47,
-      "wct_index": 46,
-      "object_order": 52,
+      "order": 49,
+      "wct_index": 48,
+      "object_order": 54,
       "object_id": "0x03000029",
       "object_type": "trigger",
       "category": "Systems",
@@ -1748,8 +1844,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/Death.j",
-      "source_bytes": 12275,
-      "sha256": "a77a35e25704b33f03855a29de250306465010ff920730d0523fabb06a0f9066",
+      "source_bytes": 12841,
+      "sha256": "4a5648f8e8854f023297229ca574d3c0a9054f725b68548425772ff85f56cb87",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1760,9 +1856,9 @@
       "dependencies": []
     },
     {
-      "order": 48,
-      "wct_index": 47,
-      "object_order": 53,
+      "order": 50,
+      "wct_index": 49,
+      "object_order": 55,
       "object_id": "0x0300002F",
       "object_type": "trigger",
       "category": "Systems",
@@ -1785,9 +1881,9 @@
       "dependencies": []
     },
     {
-      "order": 49,
-      "wct_index": 48,
-      "object_order": 54,
+      "order": 51,
+      "wct_index": 50,
+      "object_order": 56,
       "object_id": "0x0300004B",
       "object_type": "trigger",
       "category": "Systems",
@@ -1798,8 +1894,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/LvlUpCheck.j",
-      "source_bytes": 21126,
-      "sha256": "f9c35728f49324c57d776d76138ae43e79b66463b3acec7348ff8fc20bde4753",
+      "source_bytes": 21883,
+      "sha256": "68e2e0d2a7b48bc4fd7ee556052a6d72799dca44da4be1ca43d610a26a8e5233",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -1810,9 +1906,9 @@
       "dependencies": []
     },
     {
-      "order": 50,
-      "wct_index": 49,
-      "object_order": 55,
+      "order": 52,
+      "wct_index": 51,
+      "object_order": 57,
       "object_id": "0x03000044",
       "object_type": "trigger",
       "category": "Systems",
@@ -1835,9 +1931,9 @@
       "dependencies": []
     },
     {
-      "order": 51,
-      "wct_index": 50,
-      "object_order": 56,
+      "order": 53,
+      "wct_index": 52,
+      "object_order": 58,
       "object_id": "0x03000020",
       "object_type": "trigger",
       "category": "Systems",
@@ -1860,9 +1956,9 @@
       "dependencies": []
     },
     {
-      "order": 52,
-      "wct_index": 51,
-      "object_order": 57,
+      "order": 54,
+      "wct_index": 53,
+      "object_order": 59,
       "object_id": "0x03000021",
       "object_type": "trigger",
       "category": "Systems",
@@ -1885,9 +1981,9 @@
       "dependencies": []
     },
     {
-      "order": 53,
-      "wct_index": 52,
-      "object_order": 58,
+      "order": 55,
+      "wct_index": 54,
+      "object_order": 60,
       "object_id": "0x0300003D",
       "object_type": "trigger",
       "category": "Systems",
@@ -1910,9 +2006,9 @@
       "dependencies": []
     },
     {
-      "order": 54,
-      "wct_index": 53,
-      "object_order": 59,
+      "order": 56,
+      "wct_index": 55,
+      "object_order": 61,
       "object_id": "0x03000006",
       "object_type": "trigger",
       "category": "Systems",
@@ -1935,9 +2031,9 @@
       "dependencies": []
     },
     {
-      "order": 55,
-      "wct_index": 54,
-      "object_order": 60,
+      "order": 57,
+      "wct_index": 56,
+      "object_order": 62,
       "object_id": "0x03000011",
       "object_type": "trigger",
       "category": "Systems",
@@ -1960,9 +2056,9 @@
       "dependencies": []
     },
     {
-      "order": 56,
-      "wct_index": 55,
-      "object_order": 61,
+      "order": 58,
+      "wct_index": 57,
+      "object_order": 63,
       "object_id": "0x03000012",
       "object_type": "trigger",
       "category": "Systems",
@@ -1985,9 +2081,9 @@
       "dependencies": []
     },
     {
-      "order": 57,
-      "wct_index": 56,
-      "object_order": 62,
+      "order": 59,
+      "wct_index": 58,
+      "object_order": 64,
       "object_id": "0x03000030",
       "object_type": "trigger",
       "category": "Systems",
@@ -1998,8 +2094,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/sukuna_spawn.j",
-      "source_bytes": 1260,
-      "sha256": "bf1046a7a74cb184b305056ebd91c5f33b77d977d2590583a1e53b504bcfac98",
+      "source_bytes": 2437,
+      "sha256": "042a50713671387ece2976e2b531f7dd9c5353b5ad8e4d87fecfdb9b5f5a4682",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2010,9 +2106,9 @@
       "dependencies": []
     },
     {
-      "order": 58,
-      "wct_index": 57,
-      "object_order": 63,
+      "order": 60,
+      "wct_index": 59,
+      "object_order": 65,
       "object_id": "0x0300003F",
       "object_type": "trigger",
       "category": "Systems",
@@ -2035,9 +2131,9 @@
       "dependencies": []
     },
     {
-      "order": 59,
-      "wct_index": 58,
-      "object_order": 64,
+      "order": 61,
+      "wct_index": 60,
+      "object_order": 66,
       "object_id": "0x03000041",
       "object_type": "trigger",
       "category": "Systems",
@@ -2048,8 +2144,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/Killme.j",
-      "source_bytes": 9729,
-      "sha256": "5a2551448c6bfcb450b91ea761c2210e83e111baab461315b4bfad542b1a2c4d",
+      "source_bytes": 9834,
+      "sha256": "e6e79e2942397acca723206181d31c7bd30454f8de7efaeb1eb126683300b14a",
       "declarations": {
         "libraries": [
           "KillmeProgress"
@@ -2073,9 +2169,9 @@
       ]
     },
     {
-      "order": 60,
-      "wct_index": 59,
-      "object_order": 65,
+      "order": 62,
+      "wct_index": 61,
+      "object_order": 67,
       "object_id": "0x03000043",
       "object_type": "trigger",
       "category": "Systems",
@@ -2098,9 +2194,9 @@
       "dependencies": []
     },
     {
-      "order": 61,
-      "wct_index": 60,
-      "object_order": 66,
+      "order": 63,
+      "wct_index": 62,
+      "object_order": 68,
       "object_id": "0x0300000D",
       "object_type": "trigger",
       "category": "Systems",
@@ -2123,9 +2219,9 @@
       "dependencies": []
     },
     {
-      "order": 62,
-      "wct_index": 61,
-      "object_order": 67,
+      "order": 64,
+      "wct_index": 63,
+      "object_order": 69,
       "object_id": "0x03000014",
       "object_type": "trigger",
       "category": "Systems",
@@ -2148,9 +2244,9 @@
       "dependencies": []
     },
     {
-      "order": 63,
-      "wct_index": 62,
-      "object_order": 68,
+      "order": 65,
+      "wct_index": 64,
+      "object_order": 70,
       "object_id": "0x0300003E",
       "object_type": "trigger",
       "category": "Systems",
@@ -2161,58 +2257,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Systems/ArrowLeft.j",
-      "source_bytes": 3453,
-      "sha256": "a1cc1e6acbc95ffc5117ee5ee3882c0ad5aacd89d9369a3cb1bca1b57804da4a",
-      "declarations": {
-        "libraries": [],
-        "scopes": [],
-        "structs": [],
-        "modules": [],
-        "textmacros": []
-      },
-      "dependencies": []
-    },
-    {
-      "order": 64,
-      "wct_index": 63,
-      "object_order": 69,
-      "object_id": "0x0300003B",
-      "object_type": "trigger",
-      "category": "Systems",
-      "category_id": "0x0200000B",
-      "trigger_name": "ArrowUp",
-      "comment": "",
-      "enabled": true,
-      "initially_off": false,
-      "run_on_map_init": false,
-      "path": "Systems/ArrowUp.j",
-      "source_bytes": 3499,
-      "sha256": "c8789be170c79decf02c86cdd347bbc244a8569d3e3b786ae821155622132db7",
-      "declarations": {
-        "libraries": [],
-        "scopes": [],
-        "structs": [],
-        "modules": [],
-        "textmacros": []
-      },
-      "dependencies": []
-    },
-    {
-      "order": 65,
-      "wct_index": 64,
-      "object_order": 70,
-      "object_id": "0x03000001",
-      "object_type": "trigger",
-      "category": "Systems",
-      "category_id": "0x0200000B",
-      "trigger_name": "ArrowDown",
-      "comment": "",
-      "enabled": true,
-      "initially_off": false,
-      "run_on_map_init": false,
-      "path": "Systems/ArrowDown.j",
-      "source_bytes": 1613,
-      "sha256": "753e09574c2883ebd1799615cc1d78eea053751903fbdbb25b03008dbacb0d5f",
+      "source_bytes": 1070,
+      "sha256": "eaee6c5dc5e2464afa65f9f027cf178dc06b91062a6e80aebdb83b8bb17db653",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2226,18 +2272,18 @@
       "order": 66,
       "wct_index": 65,
       "object_order": 71,
-      "object_id": "0x03000056",
+      "object_id": "0x0300003B",
       "object_type": "trigger",
       "category": "Systems",
       "category_id": "0x0200000B",
-      "trigger_name": "ArrowRight",
+      "trigger_name": "ArrowUp",
       "comment": "",
       "enabled": true,
       "initially_off": false,
       "run_on_map_init": false,
-      "path": "Systems/ArrowRight.j",
-      "source_bytes": 3274,
-      "sha256": "afe7def235019222aaaf03bfefd1243a7aa6e588b39c09447ed4f83a2d5b25b8",
+      "path": "Systems/ArrowUp.j",
+      "source_bytes": 1281,
+      "sha256": "06db49eeec759a93ae4d08a36d8c9f3b6fd756892a31488a83ad015a760a3898",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2250,7 +2296,57 @@
     {
       "order": 67,
       "wct_index": 66,
-      "object_order": 74,
+      "object_order": 72,
+      "object_id": "0x03000001",
+      "object_type": "trigger",
+      "category": "Systems",
+      "category_id": "0x0200000B",
+      "trigger_name": "ArrowDown",
+      "comment": "",
+      "enabled": true,
+      "initially_off": false,
+      "run_on_map_init": false,
+      "path": "Systems/ArrowDown.j",
+      "source_bytes": 812,
+      "sha256": "28009135bc9a9a1996a1d55110269076c58af659c000c82746b64ae032f88302",
+      "declarations": {
+        "libraries": [],
+        "scopes": [],
+        "structs": [],
+        "modules": [],
+        "textmacros": []
+      },
+      "dependencies": []
+    },
+    {
+      "order": 68,
+      "wct_index": 67,
+      "object_order": 73,
+      "object_id": "0x03000056",
+      "object_type": "trigger",
+      "category": "Systems",
+      "category_id": "0x0200000B",
+      "trigger_name": "ArrowRight",
+      "comment": "",
+      "enabled": true,
+      "initially_off": false,
+      "run_on_map_init": false,
+      "path": "Systems/ArrowRight.j",
+      "source_bytes": 1080,
+      "sha256": "f4eb4393d32514a0ba949eaeac4fbfbef3280bf567aadec6709020e8123dc5e8",
+      "declarations": {
+        "libraries": [],
+        "scopes": [],
+        "structs": [],
+        "modules": [],
+        "textmacros": []
+      },
+      "dependencies": []
+    },
+    {
+      "order": 69,
+      "wct_index": 68,
+      "object_order": 76,
       "object_id": "0x03000054",
       "object_type": "trigger",
       "category": "Systems",
@@ -2273,9 +2369,9 @@
       "dependencies": []
     },
     {
-      "order": 68,
-      "wct_index": 67,
-      "object_order": 75,
+      "order": 70,
+      "wct_index": 69,
+      "object_order": 77,
       "object_id": "0x0300001F",
       "object_type": "trigger",
       "category": "Systems",
@@ -2298,9 +2394,9 @@
       "dependencies": []
     },
     {
-      "order": 69,
-      "wct_index": 68,
-      "object_order": 76,
+      "order": 71,
+      "wct_index": 70,
+      "object_order": 78,
       "object_id": "0x03000016",
       "object_type": "trigger",
       "category": "Systems",
@@ -2323,9 +2419,9 @@
       "dependencies": []
     },
     {
-      "order": 70,
-      "wct_index": 69,
-      "object_order": 78,
+      "order": 72,
+      "wct_index": 71,
+      "object_order": 80,
       "object_id": "0x0300001C",
       "object_type": "trigger",
       "category": "Systems",
@@ -2348,9 +2444,9 @@
       "dependencies": []
     },
     {
-      "order": 71,
-      "wct_index": 70,
-      "object_order": 79,
+      "order": 73,
+      "wct_index": 72,
+      "object_order": 81,
       "object_id": "0x03000027",
       "object_type": "trigger",
       "category": "Systems",
@@ -2362,7 +2458,7 @@
       "run_on_map_init": false,
       "path": "Systems/EnterRegion.j",
       "source_bytes": 13375,
-      "sha256": "3f40d9f97a7f7d8241211e519fa49d34c90806e0ab0a7e2f4af5d18add2bf2e5",
+      "sha256": "cba4d837e8ed4ef1fb24a831e9aa98908ca4d5cd5830f5d644828232985f3f94",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2373,9 +2469,9 @@
       "dependencies": []
     },
     {
-      "order": 72,
-      "wct_index": 71,
-      "object_order": 80,
+      "order": 74,
+      "wct_index": 73,
+      "object_order": 82,
       "object_id": "0x0300001D",
       "object_type": "trigger",
       "category": "Systems",
@@ -2398,9 +2494,9 @@
       "dependencies": []
     },
     {
-      "order": 73,
-      "wct_index": 72,
-      "object_order": 81,
+      "order": 75,
+      "wct_index": 74,
+      "object_order": 83,
       "object_id": "0x03000026",
       "object_type": "trigger",
       "category": "Systems",
@@ -2412,7 +2508,7 @@
       "run_on_map_init": false,
       "path": "Systems/LeavesRegion.j",
       "source_bytes": 989,
-      "sha256": "3f3189dedcdd85ed79e86ce079123e3e87fc8a00a3fc9b28f157160e8956b505",
+      "sha256": "4763b4975a00b33e93d5f8752900e14f8bf860545ae81a3cc9b5747ced469b45",
       "declarations": {
         "libraries": [],
         "scopes": [],
@@ -2423,9 +2519,9 @@
       "dependencies": []
     },
     {
-      "order": 74,
-      "wct_index": 73,
-      "object_order": 83,
+      "order": 76,
+      "wct_index": 75,
+      "object_order": 85,
       "object_id": "0x03000007",
       "object_type": "trigger",
       "category": "Systems",
@@ -2448,9 +2544,9 @@
       "dependencies": []
     },
     {
-      "order": 75,
-      "wct_index": 74,
-      "object_order": 84,
+      "order": 77,
+      "wct_index": 76,
+      "object_order": 86,
       "object_id": "0x03000039",
       "object_type": "trigger",
       "category": "Systems",
@@ -2473,9 +2569,9 @@
       "dependencies": []
     },
     {
-      "order": 76,
-      "wct_index": 75,
-      "object_order": 85,
+      "order": 78,
+      "wct_index": 77,
+      "object_order": 87,
       "object_id": "0x03000038",
       "object_type": "trigger",
       "category": "Systems",
@@ -2498,9 +2594,9 @@
       "dependencies": []
     },
     {
-      "order": 77,
-      "wct_index": 76,
-      "object_order": 86,
+      "order": 79,
+      "wct_index": 78,
+      "object_order": 88,
       "object_id": "0x0300007C",
       "object_type": "trigger",
       "category": "Systems",
@@ -2525,9 +2621,9 @@
       "dependencies": []
     },
     {
-      "order": 78,
-      "wct_index": 77,
-      "object_order": 88,
+      "order": 80,
+      "wct_index": 79,
+      "object_order": 90,
       "object_id": "0x0300003A",
       "object_type": "trigger",
       "category": "Items",
@@ -2538,8 +2634,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Items/Items.j",
-      "source_bytes": 322919,
-      "sha256": "0d1ffeb3f42b38394d8f2f84411e9fce96784c8adb9aa5112f072835c46ee3e4",
+      "source_bytes": 337209,
+      "sha256": "18703954d4f456bc0c400f06eb3784d0fe1ecf2b075d98f9f9e3ba57fe94de54",
       "declarations": {
         "libraries": [
           "ItemsSpells"
@@ -2586,9 +2682,9 @@
       ]
     },
     {
-      "order": 79,
-      "wct_index": 78,
-      "object_order": 89,
+      "order": 81,
+      "wct_index": 80,
+      "object_order": 91,
       "object_id": "0x0300005E",
       "object_type": "trigger",
       "category": "Items",
@@ -2611,9 +2707,9 @@
       "dependencies": []
     },
     {
-      "order": 80,
-      "wct_index": 79,
-      "object_order": 90,
+      "order": 82,
+      "wct_index": 81,
+      "object_order": 92,
       "object_id": "0x03000072",
       "object_type": "trigger",
       "category": "Items",
@@ -2636,9 +2732,9 @@
       "dependencies": []
     },
     {
-      "order": 81,
-      "wct_index": 80,
-      "object_order": 91,
+      "order": 83,
+      "wct_index": 82,
+      "object_order": 93,
       "object_id": "0x03000063",
       "object_type": "trigger",
       "category": "Items",
@@ -2649,8 +2745,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Items/SnowballItem.j",
-      "source_bytes": 14888,
-      "sha256": "488c95e40e5ce68f370db5a13b748884c9a37f9201042d7fd516e0493cae1078",
+      "source_bytes": 15370,
+      "sha256": "3e90eaf3d515def752a7e73c8ec2dd29f91f79b96b91a88094486f778a33c412",
       "declarations": {
         "libraries": [
           "SnowballItem"
@@ -2682,13 +2778,18 @@
           "name": "ItemsSpells",
           "optional": false,
           "keyword": "uses"
+        },
+        {
+          "name": "WosCareerStats",
+          "optional": true,
+          "keyword": "uses"
         }
       ]
     },
     {
-      "order": 82,
-      "wct_index": 81,
-      "object_order": 93,
+      "order": 84,
+      "wct_index": 83,
+      "object_order": 95,
       "object_id": "0x03000070",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2699,8 +2800,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Toji.j",
-      "source_bytes": 111530,
-      "sha256": "dd15d7320fa6d1bb2e3de1e4d5259357863cc294314c23d6b0fa61f5ad34d7f6",
+      "source_bytes": 113251,
+      "sha256": "7ca9a1d37ad95fdac9a9f28f6a5974986230caaed8c1b6ce47cd1097979ac2f6",
       "declarations": {
         "libraries": [
           "TojiSpells"
@@ -2728,9 +2829,9 @@
       ]
     },
     {
-      "order": 83,
-      "wct_index": 82,
-      "object_order": 94,
+      "order": 85,
+      "wct_index": 84,
+      "object_order": 96,
       "object_id": "0x0300001E",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2741,8 +2842,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Raiden.j",
-      "source_bytes": 120757,
-      "sha256": "47f67c8e42fe45fd5535aff1b4ef5947cdc72c224ec7106e4ed73509fe69edc0",
+      "source_bytes": 121888,
+      "sha256": "0a524d911d9448177249c6c574d8623f6d6c2a95225f549210e8bbd37e8fe28a",
       "declarations": {
         "libraries": [
           "RaidenSpells"
@@ -2773,9 +2874,9 @@
       ]
     },
     {
-      "order": 84,
-      "wct_index": 83,
-      "object_order": 95,
+      "order": 86,
+      "wct_index": 85,
+      "object_order": 97,
       "object_id": "0x0300006C",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2786,8 +2887,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Frieren.j",
-      "source_bytes": 131602,
-      "sha256": "a6b4c3d37f4f4d46ff97030c6486adbb6c7077657128f5e682d5ca7e656bde8c",
+      "source_bytes": 133088,
+      "sha256": "f3953bea86019ad9ed3331f88d9e42c31f7636a98f14e0800cc19402f3e3b1cd",
       "declarations": {
         "libraries": [
           "FrierenSpells"
@@ -2821,9 +2922,9 @@
       ]
     },
     {
-      "order": 85,
-      "wct_index": 84,
-      "object_order": 96,
+      "order": 87,
+      "wct_index": 86,
+      "object_order": 98,
       "object_id": "0x03000066",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2834,8 +2935,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Ainz.j",
-      "source_bytes": 163916,
-      "sha256": "0257f409a2a7c4960199d3a35450a09125f6271227831c9d1ad3ae3392349e3f",
+      "source_bytes": 165695,
+      "sha256": "0c2ba7069b57b317fbad4bd03e44b0124c4ce1a900320c02eadeaf6f88822faa",
       "declarations": {
         "libraries": [
           "AinzSpells"
@@ -2868,9 +2969,9 @@
       ]
     },
     {
-      "order": 86,
-      "wct_index": 85,
-      "object_order": 97,
+      "order": 88,
+      "wct_index": 87,
+      "object_order": 99,
       "object_id": "0x03000040",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2881,8 +2982,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Laxus.j",
-      "source_bytes": 115070,
-      "sha256": "1b9d494c37b2b72576455ea5f86067eb8ae7909e9d81ae45483f0c9243acab01",
+      "source_bytes": 116485,
+      "sha256": "cde9ab13cfe4734993689c7abfe41404f5f71faf6d553c51ce8e289100db4cc5",
       "declarations": {
         "libraries": [
           "LaxusSpells"
@@ -2916,9 +3017,9 @@
       ]
     },
     {
-      "order": 87,
-      "wct_index": 86,
-      "object_order": 98,
+      "order": 89,
+      "wct_index": 88,
+      "object_order": 100,
       "object_id": "0x03000060",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2958,9 +3059,9 @@
       ]
     },
     {
-      "order": 88,
-      "wct_index": 87,
-      "object_order": 99,
+      "order": 90,
+      "wct_index": 89,
+      "object_order": 101,
       "object_id": "0x0300005F",
       "object_type": "trigger",
       "category": "Heroes",
@@ -2971,8 +3072,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Patriot.j",
-      "source_bytes": 98804,
-      "sha256": "05a8c07121efa8ee87ec76b7cdb2f4584d12245bb6dc4b84c65ad3470a858f69",
+      "source_bytes": 99105,
+      "sha256": "a64431606352ecc6c0354d7d4efd5ef43588f5773dfc5a84bbe83805ccfd348d",
       "declarations": {
         "libraries": [
           "PatriotSpells"
@@ -3005,9 +3106,9 @@
       ]
     },
     {
-      "order": 89,
-      "wct_index": 88,
-      "object_order": 100,
+      "order": 91,
+      "wct_index": 90,
+      "object_order": 102,
       "object_id": "0x03000059",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3018,8 +3119,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Asta.j",
-      "source_bytes": 96056,
-      "sha256": "f7173c1ce28817fca8bd2bc274c15fcf38b030ccc4a873194a2dbf557412035d",
+      "source_bytes": 98505,
+      "sha256": "a619664b23c0ba13dda4517fd7992d5411b5359eccef63925991ddd8b8865853",
       "declarations": {
         "libraries": [
           "AstaSpells"
@@ -3046,9 +3147,9 @@
       ]
     },
     {
-      "order": 90,
-      "wct_index": 89,
-      "object_order": 101,
+      "order": 92,
+      "wct_index": 91,
+      "object_order": 103,
       "object_id": "0x0300003C",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3085,9 +3186,9 @@
       ]
     },
     {
-      "order": 91,
-      "wct_index": 90,
-      "object_order": 102,
+      "order": 93,
+      "wct_index": 92,
+      "object_order": 104,
       "object_id": "0x03000058",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3098,8 +3199,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Bambietta.j",
-      "source_bytes": 109332,
-      "sha256": "e5555b3002a743fd801e0f81c1a787eca908aefc365c462fe6a704c49393891a",
+      "source_bytes": 109378,
+      "sha256": "fc1b88ec06c4a102d8b4daaf72d3a08ce2fe0c476116aceacb47047b020a1114",
       "declarations": {
         "libraries": [
           "BambiettaSpells"
@@ -3124,9 +3225,9 @@
       ]
     },
     {
-      "order": 92,
-      "wct_index": 91,
-      "object_order": 103,
+      "order": 94,
+      "wct_index": 93,
+      "object_order": 105,
       "object_id": "0x03000057",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3137,8 +3238,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Kirito.j",
-      "source_bytes": 94103,
-      "sha256": "77786092e254ca9f045a9669eb3f8a6a687c743a2c4413a52960155d8be52fb0",
+      "source_bytes": 94313,
+      "sha256": "1c8e925bea3ed891ad472b75ee18eb14967601d56c8995abdae3473e3095be80",
       "declarations": {
         "libraries": [
           "KiritoSpells"
@@ -3166,9 +3267,9 @@
       ]
     },
     {
-      "order": 93,
-      "wct_index": 92,
-      "object_order": 104,
+      "order": 95,
+      "wct_index": 94,
+      "object_order": 106,
       "object_id": "0x03000009",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3179,8 +3280,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Alucard.j",
-      "source_bytes": 107574,
-      "sha256": "d31cfb90242f543fd93e012a1486b07797ef39770b523c9935d4ced9528613fe",
+      "source_bytes": 108189,
+      "sha256": "21ab0e5e71a30992d86a338f655b166d7e604f8fb9de48e49c7216b54ccbd2de",
       "declarations": {
         "libraries": [
           "AlucardSpells"
@@ -3208,9 +3309,9 @@
       ]
     },
     {
-      "order": 94,
-      "wct_index": 93,
-      "object_order": 105,
+      "order": 96,
+      "wct_index": 95,
+      "object_order": 107,
       "object_id": "0x03000004",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3221,8 +3322,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Starrk.j",
-      "source_bytes": 151009,
-      "sha256": "253b86aa4b7ccf4db615f6bdf30b940f523afa761388edf630bec253b3a59ebf",
+      "source_bytes": 151788,
+      "sha256": "e865378a359d3ae6913a88e23b3ad3a9b6544a06bc89562dbfb28e884a918e44",
       "declarations": {
         "libraries": [
           "StarrkSpells"
@@ -3251,9 +3352,9 @@
       ]
     },
     {
-      "order": 95,
-      "wct_index": 94,
-      "object_order": 106,
+      "order": 97,
+      "wct_index": 96,
+      "object_order": 108,
       "object_id": "0x03000003",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3264,8 +3365,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Takeshi.j",
-      "source_bytes": 151885,
-      "sha256": "0b2b823c20a9108660e40cbd61481df1aca5a3b29f53e5b3fab52208e65b7abd",
+      "source_bytes": 155556,
+      "sha256": "9d3b01345cf847adbeec687f4736988a49186ecfa414c9ed3c803b4391e46780",
       "declarations": {
         "libraries": [
           "TakeshiSpells"
@@ -3293,9 +3394,9 @@
       ]
     },
     {
-      "order": 96,
-      "wct_index": 95,
-      "object_order": 107,
+      "order": 98,
+      "wct_index": 97,
+      "object_order": 109,
       "object_id": "0x03000015",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3335,9 +3436,9 @@
       ]
     },
     {
-      "order": 97,
-      "wct_index": 96,
-      "object_order": 108,
+      "order": 99,
+      "wct_index": 98,
+      "object_order": 110,
       "object_id": "0x03000017",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3348,8 +3449,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Mahoraga.j",
-      "source_bytes": 98825,
-      "sha256": "519337b264beb6a980b2d8dc1674d3f9128f0a24aa12d09ebc3ae3bfde4dcb97",
+      "source_bytes": 100410,
+      "sha256": "ab4b72e5207a3dbac49686a6ddf6a3f891f54efd3bbd2f6b093cbec247039e17",
       "declarations": {
         "libraries": [
           "MahoragaSpells"
@@ -3377,9 +3478,9 @@
       ]
     },
     {
-      "order": 98,
-      "wct_index": 97,
-      "object_order": 109,
+      "order": 100,
+      "wct_index": 99,
+      "object_order": 111,
       "object_id": "0x03000013",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3390,8 +3491,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Harribel.j",
-      "source_bytes": 80448,
-      "sha256": "a02ef82f4617e8f589464693c0ddc0126f42c352ee1622d45f149f3277dcbd31",
+      "source_bytes": 81329,
+      "sha256": "873b556d96ea8efef652be76d32b46008f3f53dc83952de5014bf7e46bcef339",
       "declarations": {
         "libraries": [
           "HarribelSpells"
@@ -3421,9 +3522,9 @@
       ]
     },
     {
-      "order": 99,
-      "wct_index": 98,
-      "object_order": 110,
+      "order": 101,
+      "wct_index": 100,
+      "object_order": 112,
       "object_id": "0x03000062",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3434,8 +3535,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Tsuna.j",
-      "source_bytes": 163501,
-      "sha256": "c5649e9ba55416d5ffda1ca1a33a1c7d2ad9a8b066ace5dadf05171ac3e6f739",
+      "source_bytes": 164018,
+      "sha256": "2cf1ef41b9b0e7068764c62eac887a195dc54fa52dc115f361380645c766db76",
       "declarations": {
         "libraries": [
           "TsunaSpells"
@@ -3472,9 +3573,9 @@
       ]
     },
     {
-      "order": 100,
-      "wct_index": 99,
-      "object_order": 111,
+      "order": 102,
+      "wct_index": 101,
+      "object_order": 113,
       "object_id": "0x0300000E",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3485,8 +3586,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Rimuru.j",
-      "source_bytes": 202737,
-      "sha256": "9138576d8a02c1f7e02db9647ac4d43cca28ce986ed0fab2a4fed53fdf32d342",
+      "source_bytes": 204308,
+      "sha256": "d74375f71542a6f42235898daa643b2ed59bc1f5d91e45a2d15c92188465306b",
       "declarations": {
         "libraries": [
           "RimuruSpells"
@@ -3528,9 +3629,9 @@
       ]
     },
     {
-      "order": 101,
-      "wct_index": 100,
-      "object_order": 112,
+      "order": 103,
+      "wct_index": 102,
+      "object_order": 114,
       "object_id": "0x0300000C",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3541,8 +3642,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/DarkShiki.j",
-      "source_bytes": 68816,
-      "sha256": "54dd0e3304243b8786a32e29ddd6b973696c611286cced7aafbb2a43a9ea43c9",
+      "source_bytes": 72755,
+      "sha256": "917822f220a4afb9e9494ffe79c39a74bdbd99281603dd38364014d2552e097d",
       "declarations": {
         "libraries": [
           "DarkShikiSpells"
@@ -3572,9 +3673,9 @@
       ]
     },
     {
-      "order": 102,
-      "wct_index": 101,
-      "object_order": 113,
+      "order": 104,
+      "wct_index": 103,
+      "object_order": 115,
       "object_id": "0x0300000B",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3585,8 +3686,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/BazzB.j",
-      "source_bytes": 48960,
-      "sha256": "5a9aac9180565b8ab6243847f0a66c4d1963c8280794dac189fd435ca0e006bf",
+      "source_bytes": 49612,
+      "sha256": "a2d3d332a0941432a9167f8dd84861baf07a38829919759acc3e7f3eed41a663",
       "declarations": {
         "libraries": [
           "BazzBSpells"
@@ -3611,9 +3712,9 @@
       ]
     },
     {
-      "order": 103,
-      "wct_index": 102,
-      "object_order": 114,
+      "order": 105,
+      "wct_index": 104,
+      "object_order": 116,
       "object_id": "0x03000005",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3624,8 +3725,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Neuvillette.j",
-      "source_bytes": 46095,
-      "sha256": "f3aead3570a56610d093507181e2ed208c0fd364eb42b3cb7c9a790eecf5163d",
+      "source_bytes": 46166,
+      "sha256": "db16059449fd0bc8f3ed3fdf2c27b113b08413a83e7a44e72870fde77375d147",
       "declarations": {
         "libraries": [
           "NeuvilletteSpells"
@@ -3650,9 +3751,9 @@
       ]
     },
     {
-      "order": 104,
-      "wct_index": 103,
-      "object_order": 115,
+      "order": 106,
+      "wct_index": 105,
+      "object_order": 117,
       "object_id": "0x03000002",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3663,8 +3764,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Okarun.j",
-      "source_bytes": 58733,
-      "sha256": "00136a42b87d14ee5e40341cb1eb63dc4b5b471a3ed7ffe92988f6dfd5c6388c",
+      "source_bytes": 62038,
+      "sha256": "1ceb413ce48676c5412fce24a71679f8a39402b6bd97d8ce87629f7dd53bd4c0",
       "declarations": {
         "libraries": [
           "OkarunSpells"
@@ -3692,9 +3793,9 @@
       ]
     },
     {
-      "order": 105,
-      "wct_index": 104,
-      "object_order": 116,
+      "order": 107,
+      "wct_index": 106,
+      "object_order": 118,
       "object_id": "0x03000000",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3705,14 +3806,15 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Akainu.j",
-      "source_bytes": 51667,
-      "sha256": "92df0d75a592c592c2225564774ec6959810387c6301b2b9900895098961a06b",
+      "source_bytes": 57062,
+      "sha256": "0a66570dd593823f87ae50c2cbc7dd1b8a46eca8c37e8657bcb95d6b7f5c4ac1",
       "declarations": {
         "libraries": [
           "AkainuSpells"
         ],
         "scopes": [],
         "structs": [
+          "AkainuMagma",
           "AkainuSpells_Q",
           "AkainuSpells_W2",
           "AkainuSpells_W",
@@ -3733,9 +3835,9 @@
       ]
     },
     {
-      "order": 106,
-      "wct_index": 105,
-      "object_order": 117,
+      "order": 108,
+      "wct_index": 107,
+      "object_order": 119,
       "object_id": "0x03000050",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3746,14 +3848,15 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Inori.j",
-      "source_bytes": 160819,
-      "sha256": "ba85a1493954661d3ceddb9c18958a0fc02c198ee66280ce76348cfd0e7067b7",
+      "source_bytes": 170133,
+      "sha256": "caa8e2602bfb2a95493d1d23257c8a66d1986c25dff61fefe599488f27eae177",
       "declarations": {
         "libraries": [
           "InoriSpells"
         ],
         "scopes": [],
         "structs": [
+          "InoriSpearPush",
           "InoriQ_KS",
           "InoriQ2_KS",
           "InoriW_KS",
@@ -3781,9 +3884,9 @@
       ]
     },
     {
-      "order": 107,
-      "wct_index": 106,
-      "object_order": 118,
+      "order": 109,
+      "wct_index": 108,
+      "object_order": 120,
       "object_id": "0x03000047",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3794,8 +3897,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Kenjaku.j",
-      "source_bytes": 124949,
-      "sha256": "d927ed0555238c1ebf0a7712ef782438649f83d6010b795041434c80e30cf5f0",
+      "source_bytes": 125632,
+      "sha256": "7cadd4d18ab649d7cbc34c7a4bed5f32e91ca3bfade834448eec76ab6511fb87",
       "declarations": {
         "libraries": [
           "KenjakuSpells"
@@ -3830,9 +3933,9 @@
       ]
     },
     {
-      "order": 108,
-      "wct_index": 107,
-      "object_order": 119,
+      "order": 110,
+      "wct_index": 109,
+      "object_order": 121,
       "object_id": "0x03000034",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3843,8 +3946,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/AlterSaber.j",
-      "source_bytes": 99356,
-      "sha256": "47a69097f0aeb0c4bdb77562a813a089bc37d3db47a67fdd7d9e57a4f1da7145",
+      "source_bytes": 102591,
+      "sha256": "92a8b95a399f70b7b8f90ecdc00295c6832175ca525927229a9b9e637e1b6643",
       "declarations": {
         "libraries": [
           "AlterSaberSpells"
@@ -3872,13 +3975,18 @@
           "name": "GearSystems",
           "optional": false,
           "keyword": "uses"
+        },
+        {
+          "name": "TasAbilityChargeBox",
+          "optional": false,
+          "keyword": "uses"
         }
       ]
     },
     {
-      "order": 109,
-      "wct_index": 108,
-      "object_order": 120,
+      "order": 111,
+      "wct_index": 110,
+      "object_order": 122,
       "object_id": "0x03000042",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3889,8 +3997,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Natsu.j",
-      "source_bytes": 120140,
-      "sha256": "bd192b83f6fec0c0b7523ca4a30fb6f87392b6b96c3243aa2ac911eea38accaf",
+      "source_bytes": 121676,
+      "sha256": "6e5f88bb26407060e6cff242aac89501f7602917d6d18a47e2a122aa2a6da669",
       "declarations": {
         "libraries": [
           "NatsuSpells"
@@ -3922,9 +4030,9 @@
       ]
     },
     {
-      "order": 110,
-      "wct_index": 109,
-      "object_order": 121,
+      "order": 112,
+      "wct_index": 111,
+      "object_order": 123,
       "object_id": "0x0300004C",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3935,8 +4043,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Kyoraku.j",
-      "source_bytes": 140910,
-      "sha256": "91a68834ebbdcf4a1615d3be5f07d6cfcadbacbdb336e375ccdabee84acab6c4",
+      "source_bytes": 140945,
+      "sha256": "e36aceadf92d18e1ef41202dfdf63234c6c8b11feafd1844fbeb04c6e924c48d",
       "declarations": {
         "libraries": [
           "KyorakuSpells"
@@ -3970,9 +4078,9 @@
       ]
     },
     {
-      "order": 111,
-      "wct_index": 110,
-      "object_order": 122,
+      "order": 113,
+      "wct_index": 112,
+      "object_order": 124,
       "object_id": "0x03000033",
       "object_type": "trigger",
       "category": "Heroes",
@@ -3983,8 +4091,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Tomioka.j",
-      "source_bytes": 62636,
-      "sha256": "dbfb5dcb215210f73dad8b571439d2f8dab855295765bd291293bd4509911bb9",
+      "source_bytes": 64433,
+      "sha256": "45074ee7702f4f68d44b7ac322c252d023c8d77ddaa9502270a99c0df4bf7a1f",
       "declarations": {
         "libraries": [
           "TomiokaSpells"
@@ -4013,9 +4121,9 @@
       ]
     },
     {
-      "order": 112,
-      "wct_index": 111,
-      "object_order": 124,
+      "order": 114,
+      "wct_index": 113,
+      "object_order": 126,
       "object_id": "0x0300002B",
       "object_type": "trigger",
       "category": "Erza",
@@ -4026,8 +4134,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Erza/ErzaQ.j",
-      "source_bytes": 39046,
-      "sha256": "3f5ad585a58129da0580455d0c6e21e8a8c38cfe7b14f267693ac4add55a3e1c",
+      "source_bytes": 39412,
+      "sha256": "acea6b102ed1e5190213c872ba05e3cc466d9ec6edd5aa6c34066e853083797a",
       "declarations": {
         "libraries": [
           "ErzaQSpells"
@@ -4060,9 +4168,9 @@
       ]
     },
     {
-      "order": 113,
-      "wct_index": 112,
-      "object_order": 125,
+      "order": 115,
+      "wct_index": 114,
+      "object_order": 127,
       "object_id": "0x03000052",
       "object_type": "trigger",
       "category": "Erza",
@@ -4073,8 +4181,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Erza/ErzaW.j",
-      "source_bytes": 38993,
-      "sha256": "f0ec24b3dfc869319a14acc3ea1edc681b2c6a9ac6cd482ac889a2191f7a2fe1",
+      "source_bytes": 39260,
+      "sha256": "ef11302ef11f8d2251556bef60dff681ceb8713f627b13906599b0f8a2bd3270",
       "declarations": {
         "libraries": [
           "ErzaWSpells"
@@ -4106,9 +4214,9 @@
       ]
     },
     {
-      "order": 114,
-      "wct_index": 113,
-      "object_order": 126,
+      "order": 116,
+      "wct_index": 115,
+      "object_order": 128,
       "object_id": "0x03000035",
       "object_type": "trigger",
       "category": "Erza",
@@ -4153,9 +4261,9 @@
       ]
     },
     {
-      "order": 115,
-      "wct_index": 114,
-      "object_order": 127,
+      "order": 117,
+      "wct_index": 116,
+      "object_order": 129,
       "object_id": "0x03000036",
       "object_type": "trigger",
       "category": "Erza",
@@ -4166,8 +4274,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Erza/ErzaR.j",
-      "source_bytes": 86589,
-      "sha256": "5f6f271f1c92eb8db66fa335e830e476a6247159d176cc69ec4077c21242ecac",
+      "source_bytes": 87500,
+      "sha256": "16c044cf7c23ff47338465cfe7757b33e1baa3e3dcec13ec1c14c735645398e5",
       "declarations": {
         "libraries": [
           "ErzaRSpells"
@@ -4196,9 +4304,9 @@
       ]
     },
     {
-      "order": 116,
-      "wct_index": 115,
-      "object_order": 128,
+      "order": 118,
+      "wct_index": 117,
+      "object_order": 130,
       "object_id": "0x03000032",
       "object_type": "trigger",
       "category": "Erza",
@@ -4209,8 +4317,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Erza/ErzaT.j",
-      "source_bytes": 99518,
-      "sha256": "dea2804332cd77d7fb456465653a0c07b79cde9de287f1167b0f9614251fd802",
+      "source_bytes": 100231,
+      "sha256": "0163257a67a53b9a03b3cff58b613f56c8dd5c663bbd35ebdfb98ce8d14c1c4c",
       "declarations": {
         "libraries": [
           "ErzaTSpells"
@@ -4240,9 +4348,9 @@
       ]
     },
     {
-      "order": 117,
-      "wct_index": 116,
-      "object_order": 129,
+      "order": 119,
+      "wct_index": 118,
+      "object_order": 131,
       "object_id": "0x0300002E",
       "object_type": "trigger",
       "category": "Erza",
@@ -4283,9 +4391,9 @@
       ]
     },
     {
-      "order": 118,
-      "wct_index": 117,
-      "object_order": 130,
+      "order": 120,
+      "wct_index": 119,
+      "object_order": 132,
       "object_id": "0x03000025",
       "object_type": "trigger",
       "category": "Erza",
@@ -4296,8 +4404,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Erza/ErzaG2_Fairy.j",
-      "source_bytes": 41184,
-      "sha256": "181008d87c7593ccdc4348664fb0fb5ee5da2000ed091231d2eb5eda6158d3d8",
+      "source_bytes": 41340,
+      "sha256": "e426b8d70b0a21fbf7fd91891114f773f4aa67ae2515ace36abe13f522860d06",
       "declarations": {
         "libraries": [
           "ErzaG2Spells"
@@ -4324,9 +4432,9 @@
       ]
     },
     {
-      "order": 119,
-      "wct_index": 118,
-      "object_order": 131,
+      "order": 121,
+      "wct_index": 120,
+      "object_order": 133,
       "object_id": "0x03000023",
       "object_type": "trigger",
       "category": "Erza",
@@ -4337,8 +4445,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Erza/ErzaBase.j",
-      "source_bytes": 32716,
-      "sha256": "f05f8079f4f64cac18bbdebb1b52a59bc6cf32a0a23bc7bfe125f04db46b8ffc",
+      "source_bytes": 47813,
+      "sha256": "2eaeaef94091b018a63f439d1271d092309c8b60f900a116dfb3df23da631538",
       "declarations": {
         "libraries": [
           "ErzaBase"
@@ -4362,9 +4470,9 @@
       ]
     },
     {
-      "order": 120,
-      "wct_index": 119,
-      "object_order": 132,
+      "order": 122,
+      "wct_index": 121,
+      "object_order": 134,
       "object_id": "0x0300007A",
       "object_type": "trigger",
       "category": "Heroes",
@@ -4375,8 +4483,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Milim.j",
-      "source_bytes": 96746,
-      "sha256": "38d83d77fbe710d082a9841d620032cecdb4b677cf8d7ebb59b4e1aaf0e2eb07",
+      "source_bytes": 96792,
+      "sha256": "5d59f03eac6db21f5ecac89ccac443f90285727ba21abb261a1104cb837df411",
       "declarations": {
         "libraries": [
           "MilimSpells"
@@ -4405,9 +4513,9 @@
       ]
     },
     {
-      "order": 121,
-      "wct_index": 120,
-      "object_order": 133,
+      "order": 123,
+      "wct_index": 122,
+      "object_order": 135,
       "object_id": "0x03000064",
       "object_type": "trigger",
       "category": "Heroes",
@@ -4418,8 +4526,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Crocodile.j",
-      "source_bytes": 188858,
-      "sha256": "55ebb573e5d71238de51fedb5a317fd71b693c4f76fa2d4ad49d3db99db92e18",
+      "source_bytes": 189333,
+      "sha256": "cdaf5d852a3772bf4607de825656ea02f11b803f93216763b3d8e7aa23e355df",
       "declarations": {
         "libraries": [
           "CrocodileSpells"
@@ -4473,9 +4581,9 @@
       ]
     },
     {
-      "order": 122,
-      "wct_index": 121,
-      "object_order": 134,
+      "order": 124,
+      "wct_index": 123,
+      "object_order": 136,
       "object_id": "0x03000067",
       "object_type": "trigger",
       "category": "Heroes",
@@ -4486,8 +4594,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Frostnova.j",
-      "source_bytes": 91359,
-      "sha256": "74d6524835159670ca5ab4bee2b4c4a3b73739f69eb2aa5d25c682ecda65acea",
+      "source_bytes": 91522,
+      "sha256": "169bf1a6c5cb365b6bbc0e9bb860fa9ecf1e3720d6550c85d5378b0069f6f4d6",
       "declarations": {
         "libraries": [
           "FrostnovaSpells"
@@ -4519,9 +4627,9 @@
       ]
     },
     {
-      "order": 123,
-      "wct_index": 122,
-      "object_order": 135,
+      "order": 125,
+      "wct_index": 124,
+      "object_order": 137,
       "object_id": "0x03000018",
       "object_type": "trigger",
       "category": "Heroes",
@@ -4532,8 +4640,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Altair.j",
-      "source_bytes": 337527,
-      "sha256": "429218bb0cc3951abda77bdd89ba350ec67ba3ca4ceee3920a31cfc94a2ba039",
+      "source_bytes": 349854,
+      "sha256": "75e59e30b4cf9fd6bfa0c6c9df77cb5ac8d9e23650a397365e36b394277188d1",
       "declarations": {
         "libraries": [
           "AltairSpells"
@@ -4582,9 +4690,9 @@
       ]
     },
     {
-      "order": 124,
-      "wct_index": 123,
-      "object_order": 136,
+      "order": 126,
+      "wct_index": 125,
+      "object_order": 138,
       "object_id": "0x0300001B",
       "object_type": "trigger",
       "category": "Heroes",
@@ -4595,8 +4703,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Nahida.j",
-      "source_bytes": 88642,
-      "sha256": "57a9ecf464fdbbbb4e79813307a81a7d4b92115632e510cadfc71c468528ee2a",
+      "source_bytes": 90412,
+      "sha256": "9f2a8aeca45d172a342cfacdea6169ad44dc343ab32f96643595a98673d6e1eb",
       "declarations": {
         "libraries": [
           "NahidaSpells"
@@ -4626,9 +4734,9 @@
       ]
     },
     {
-      "order": 125,
-      "wct_index": 124,
-      "object_order": 137,
+      "order": 127,
+      "wct_index": 126,
+      "object_order": 139,
       "object_id": "0x03000073",
       "object_type": "trigger",
       "category": "Heroes",
@@ -4639,8 +4747,8 @@
       "initially_off": false,
       "run_on_map_init": false,
       "path": "Heroes/Ricardo.j",
-      "source_bytes": 213694,
-      "sha256": "fa62f675d11748b98c0494adf0841ae585c87a54e046c7c14f140fdc8385598e",
+      "source_bytes": 216893,
+      "sha256": "ef325b799afa560a9ba0dd2b5a1167826d29937aeb6d87819300ecf1f53025de",
       "declarations": {
         "libraries": [
           "RicardoSpells"
@@ -4657,6 +4765,56 @@
           "RicardoT2",
           "RicardoG",
           "RicardoTick_Loop"
+        ],
+        "modules": [],
+        "textmacros": []
+      },
+      "dependencies": [
+        {
+          "name": "GearSystems",
+          "optional": false,
+          "keyword": "uses"
+        },
+        {
+          "name": "AAADest",
+          "optional": false,
+          "keyword": "uses"
+        }
+      ]
+    },
+    {
+      "order": 128,
+      "wct_index": 127,
+      "object_order": 140,
+      "object_id": "0x0300007F",
+      "object_type": "trigger",
+      "category": "Heroes",
+      "category_id": "0x0200000F",
+      "trigger_name": "Chen",
+      "comment": "",
+      "enabled": true,
+      "initially_off": false,
+      "run_on_map_init": false,
+      "path": "Heroes/Chen.j",
+      "source_bytes": 164588,
+      "sha256": "ae18f281d06b7c23f1986294e017172423de8fdbbcfa7ca19110e5a22593120f",
+      "declarations": {
+        "libraries": [
+          "ChenSpells"
+        ],
+        "scopes": [],
+        "structs": [
+          "ChenCrack",
+          "ChenOrbit",
+          "ChenLaunch",
+          "ChenAir",
+          "ChenQ",
+          "ChenW",
+          "ChenE",
+          "ChenR",
+          "ChenT",
+          "ChenF",
+          "ChenTick_Loop"
         ],
         "modules": [],
         "textmacros": []

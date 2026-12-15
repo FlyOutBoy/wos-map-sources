@@ -187,6 +187,10 @@ private function WBC_Encrypt takes string plain, integer seq returns string
     local integer shift
     local integer value
     local string result = ""
+    // Склейка кусками по 16 символов: каждая промежуточная строка навсегда остаётся в таблице
+    // строк игры; посимвольно 200 символов оставляли ~20 КБ, кусками ~3 КБ. Шифротекст тот же.
+    local string chunk = ""
+    local integer chunkLength = 0
     loop
         exitwhen i >= length
         set index = WBC_PlainIndex(SubString(plain, i, i + 1))
@@ -197,10 +201,16 @@ private function WBC_Encrypt takes string plain, integer seq returns string
         set stream = WBC_PosMod(stream*109 + 1021 + i*17 + seq*13, WBC_MOD1)
         set shift = WBC_PosMod(stream + wbc_KeyD, WBC_RADIX)
         set value = WBC_PosMod(index + shift, WBC_RADIX)
-        set result = result + SubString(WBC_CIPHER, value, value + 1)
+        set chunk = chunk + SubString(WBC_CIPHER, value, value + 1)
+        set chunkLength = chunkLength + 1
+        if chunkLength >= 16 then
+            set result = result + chunk
+            set chunk = ""
+            set chunkLength = 0
+        endif
         set i = i + 1
     endloop
-    return result
+    return result + chunk
 endfunction
 
 function WOS2BotCodec_Begin takes string matchId returns nothing
@@ -265,6 +275,86 @@ function WOS2BotCodec_EndLine takes nothing returns string
     set finalB = WBC_PosMod(wbc_ChainB*163 + finalA + wbc_Seq*59 + wbc_KeyD, WBC_MOD2)
     set result = "Z|n=" + I2S(wbc_Seq) + "|t=" + WBC_Base36Fixed4(finalA) + WBC_Base36Fixed4(finalB)
     set wbc_Started = false
+    return result
+endfunction
+
+//==============================================================================
+// Второй независимый поток (пораундовый лог RoundLog, файл WOS2_rounds_<id>.txt).
+// Ключи одинаковы для всех потоков; своё у потока только id/seq/context/chain.
+// Состояние подменяется лишь на время одного синхронного вызова, поэтому экспорт
+// матча (основной поток) может идти параллельно и не меняется.
+//==============================================================================
+globals
+    private string  wbc_AltMatchId = ""
+    private integer wbc_AltSeq = 0
+    private integer wbc_AltContext = 0
+    private integer wbc_AltChainA = 0
+    private integer wbc_AltChainB = 0
+    private boolean wbc_AltStarted = false
+endglobals
+
+private function WBC_SwapStream takes nothing returns nothing
+    local string text = wbc_MatchId
+    local integer value = wbc_Seq
+    local boolean flag = wbc_Started
+    set wbc_MatchId = wbc_AltMatchId
+    set wbc_AltMatchId = text
+    set wbc_Seq = wbc_AltSeq
+    set wbc_AltSeq = value
+    set value = wbc_Context
+    set wbc_Context = wbc_AltContext
+    set wbc_AltContext = value
+    set value = wbc_ChainA
+    set wbc_ChainA = wbc_AltChainA
+    set wbc_AltChainA = value
+    set value = wbc_ChainB
+    set wbc_ChainB = wbc_AltChainB
+    set wbc_AltChainB = value
+    set wbc_Started = wbc_AltStarted
+    set wbc_AltStarted = flag
+endfunction
+
+// Итоговая строка для текущего числа записей; поток не закрывается, поэтому
+// файл можно перезаписывать после каждого раунда.
+private function WBC_PeekFinalLine takes nothing returns string
+    local integer finalA = WBC_PosMod(wbc_ChainA*157 + wbc_Seq*53 + wbc_KeyC, WBC_MOD1)
+    local integer finalB = WBC_PosMod(wbc_ChainB*163 + finalA + wbc_Seq*59 + wbc_KeyD, WBC_MOD2)
+    return "Z|n=" + I2S(wbc_Seq) + "|t=" + WBC_Base36Fixed4(finalA) + WBC_Base36Fixed4(finalB)
+endfunction
+
+function WOS2RoundCodec_Begin takes string streamId returns nothing
+    call WBC_SwapStream()
+    call WOS2BotCodec_Begin(streamId)
+    call WBC_SwapStream()
+endfunction
+
+function WOS2RoundCodec_IsStarted takes nothing returns boolean
+    return wbc_AltStarted
+endfunction
+
+function WOS2RoundCodec_Header takes nothing returns string
+    local string result
+    call WBC_SwapStream()
+    set result = WOS2BotCodec_Header()
+    call WBC_SwapStream()
+    return result
+endfunction
+
+function WOS2RoundCodec_SealLine takes string plain returns string
+    local string result
+    call WBC_SwapStream()
+    set result = WOS2BotCodec_SealLine(plain)
+    call WBC_SwapStream()
+    return result
+endfunction
+
+function WOS2RoundCodec_FinalLine takes nothing returns string
+    local string result = ""
+    call WBC_SwapStream()
+    if wbc_Started then
+        set result = WBC_PeekFinalLine()
+    endif
+    call WBC_SwapStream()
     return result
 endfunction
 

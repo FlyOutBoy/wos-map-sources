@@ -57,6 +57,10 @@ ASSET_NAMES.update(['glyph-pause-stock-off', 'glyph-pause-stock-on', 'ability-pa
 ASSET_NAMES.update(['silence-label', 'discord-qr'])
 ASSET_NAMES.update(['autobuy-on', 'autobuy-off'])  # tools/build_autobuy_fills.py
 ASSET_NAMES.update(['slot-frame', 'shop-card', 'shop-card-wide', 'sell-fill'])  # tools/build_shop_slot_textures.py (04.12)
+ASSET_NAMES.update(['press-halo-h', 'press-halo-v', 'vip-sheen', 'vip-ribbon'])  # tools/build_ui_motion_assets.py (09.12, BLP since 09.12b)
+# 13.12 UI Modern (F2): rows, team plaques, damage share bar, tabs, header accent (textures_extra m-*.tga).
+ASSET_NAMES.update(['row-a', 'row-b', 'row-self', 'team-red', 'team-blue', 'bar-dmg', 'tab-active', 'tab-idle', 'accent-h'])
+ASSET_NAMES.add('glyph-help')  # 14.12 UI Modern feedback 5: Game Info "?" (scratchpad make_glyph_help.py)
 CONSOLE_MODEL = 'UI/WOS/empty-clock.mdx'
 CURSOR_MODEL = 'UI/Cursor/HumanCursor.mdx'
 # 03.12: shop Sell full-refund glow (tools/build_refund_glow_model.py; textures already imported).

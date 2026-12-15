@@ -196,7 +196,7 @@ library TsunaSpells uses GearSystems
         real TsunaE2_DamageAgiBase = 7.0
         real TsunaE2_Range = 2540.0                  // Полная длина луча
         real TsunaE2_DamageAoe = 200.0               // Ширина зоны поражения
-        real TsunaE2_CastTime = 0.90                 // Задержка перед залпом
+        real TsunaE2_CastTime = 0.55                 // Задержка перед залпом
         real TsunaE2_StunDuration = 1.25             // Длительность оглушения
         real TsunaE2_DecorDamage = 100.0             // Урон по декорациям лучом
 
@@ -204,7 +204,7 @@ library TsunaSpells uses GearSystems
         integer TsunaR_ID = 'A086'
         real TsunaR_DamageAgiBase = 4.0
         real TsunaR_DamageAgiStep = 1.0
-        real TsunaR_DashMaxDuration = 2.4            // Максимальное время на сближение с целью
+        real TsunaR_DashMaxDuration = 0.93 // 08.12b: ~2750 (31x90); before 1.02           // Максимальное время на сближение с целью (08.12: ~3000 = 34 тика x 90, было 2.4 ~7300)
         real TsunaR_Duration = 1.2                   // Длительность атаки / вращения вокруг цели
         integer TsunaR_Ticks = 6                     // Делитель и количество тиков урона
         integer TsunaR_Slow = 65                     // Процент замедления
@@ -1226,7 +1226,7 @@ library TsunaSpells uses GearSystems
             set u = null
             set a = GAngle2( c , x , y )
             set aoe = TsunaE_DamageAoe
-            set dmg = GetHeroAgi( c , true) * ( TsunaE_DamageAgiBase + ( TsunaE_DamageAgiStep * ( GetUnitAbilityLevel( c , TsunaE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( TsunaE_DamageAgiBase + ( TsunaE_DamageAgiStep * ( GetUnitAbilityLevel( c , TsunaE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = 2.4
             call SetUnitAnimationByIndex(c, 2)
             call SetUnitTimeScale(c, 0.95)
@@ -1291,20 +1291,20 @@ library TsunaSpells uses GearSystems
                         set y = GetUnitY(c) - 50 * Sin(a)
                     endif
                     call WUI_FrameSetValue(frame0_pas3[k2], r)
-                    if r == 0.45 then
+                    if r == 0.35 then
                         set check2 = 0
                         set e6 = AddSpecialEffectTarget("war3mapimported\\wos_ChuShou_BY_Wood_Effect_Glow_GuiPaiQiGong_XuLiRed.mdx", c, "hand right")
                         set check2 = 0
                         call MakeSound("war3mapimported\\Hero_Tsuna_T4")
-                        call SetUnitTimeScale(c, 2.25)
+                        call SetUnitTimeScale(c, 2.85)
                         set x = GetUnitX(c) + 50 * Cos(a)
                         set y = GetUnitY(c) + 50 * Sin(a)
                     endif
-                    if r == 0.7 then
+                    if r == 0.45 then
                         call EMUE(EffectSpawn2("war3mapImported\\wos_summon3missle.mdl", GetUnitX(c) + 45 * Cos(a), GetUnitY(c) + 45 * Sin(a), a * bj_RADTODEG, 2, 4, 100, 0.21), 2100, 0.21, a)
                         call ScaleEffDummy(e3, 0.21, 8, 4)
                     endif
-                    if r == 0.85 then
+                    if r == 0.5 then
                         set e2 = EffectSpawn("war3mapImported\\wos_file00000491.mdl", GetUnitX(c) + 115 * Cos(a), GetUnitY(c) + 115 * Sin(a), a * bj_RADTODEG, 0.5, 2.25, 0)
                         set e5 = EffectSpawn("war3mapImported\\wos_file00000491.mdl", GetUnitX(c) + 115 * Cos(a), GetUnitY(c) + 115 * Sin(a), a * bj_RADTODEG, 0.4, 2.25, 0)
                         call MakeSound("war3mapimported\\Hero_Tsuna_TT4")
@@ -1409,6 +1409,7 @@ library TsunaSpells uses GearSystems
             set g = CreateGroup()
             set g2 = CreateGroup()
             call SetUnitAnimationByIndex(c, 16)
+            call SetUnitTimeScale(c, 1.25)
             set r5 = 0
             set k2 = GetPlayerId(GetOwningPlayer(c))
             call MakeSound("war3mapimported\\Hero_Tsuna_TE")
@@ -1498,6 +1499,10 @@ library TsunaSpells uses GearSystems
                         endif
                     endif
                 else
+                    if check == 0 then
+                        call GearChaseWhiff(c, TsunaR_ID) // 09.12: dash missed
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     call HeightSet(c, 0.15, 0)
                     call DestroyEffect(e)
@@ -1540,6 +1545,8 @@ library TsunaSpells uses GearSystems
             set dmg = GetHeroAgi( c , true) * ( TsunaR_DamageAgiBase + ( TsunaR_DamageAgiStep * ( GetUnitAbilityLevel( c , TsunaR_ID) - 1 ) ) )
             set dmg = dmg / TsunaR_Ticks
             set rmax = TsunaR_DashMaxDuration
+            set rmax = GearChaseTime(c, td, rmax, 0.0, move) // 09.12 chase: at least start distance + 1200
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 8)
             call SetUnitTimeScale(c, 1.25)
             set e = AddSpecialEffectTarget("war3mapImported\\wos_summon3missle.mdl", c, "hand right")

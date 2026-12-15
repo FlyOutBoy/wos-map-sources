@@ -478,6 +478,8 @@ library HarribelSpells uses GearSystems
                         endif
                         if GetUnitCurrentOrder(c) != OrderId("acidbomb") or r > HarribelEW_MaxCastDuration + 0.12 or SR2(c,td)>=HarribelEW_MaxRange then
                             set r4 = r
+                            set rmax = r + 0.78 // 08.12b: ~2750 (26x105); before 0.87 // 08.12: погоня после отпускания ~3000 (29 тиков x 105), было до r = 8
+                            set rmax = GearChaseTime(c, td, rmax, r, move) // 09.12 chase: at least distance + 1200
                             call StartSpellUnit(c)
                             call SetUnitAnimationByIndex(c, 0)
                         endif
@@ -532,6 +534,10 @@ library HarribelSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 998 then
+                        call GearChaseWhiff(c, HarribelW_ID) // 09.12: dash missed (contact sets r = 999)
+                    endif
+                    call GearChaseEnd(c)
                     call MakeSound("war3mapImported\\Hero_Harribel_W3")
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
@@ -611,15 +617,16 @@ library HarribelSpells uses GearSystems
             set dmg = GetHeroAgi( c , true) * ( HarribelW_DamageAgiBase + ( HarribelW_DamageAgiStep * ( GetUnitAbilityLevel( c , HarribelW_ID) - 1 ) ) )
             set dmg = dmg+ HarribelW_Damage2StaticBase + (HarribelW_Damage2StaticStep * (GetUnitAbilityLevel(c, HarribelW_ID) - 1))
             set chargeBase = dmg
-            set rmax = 4.12
+            set rmax = 1.47 // 08.12b: ~2750 (0.45 + 34x80); before 1.77 // 08.12: погоня ~3500 (0.45..1.77 = 44 тика x 80), было 4.12 (~9900)
             call SetUnitFacing(c, a * bj_RADTODEG)
             if LoadInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_MORPH_E) == 0 then            
                 call StartSpellUnit2(c)
                 call MakeSound("war3mapImported\\Hero_Harribel_W")
                // call SetUnitAnimationByIndex( c , 11)
                 call SetUnitTimeScale( c , 1)
-                set r4 = 0.45                
+                set r4 = 0.45
             set move = 80
+                set rmax = GearChaseTime(c, td, rmax, 0.45, move) // 09.12 chase: at least start distance + 1200
             else
                 set r4 = 999
                 set check = 1
@@ -630,6 +637,7 @@ library HarribelSpells uses GearSystems
             set move = 105
             endif
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_W_SKILL, 1)
+            call GearChaseBegin(c) // 09.12 chase: W / charged EW dash at the target
             set e2 = AddSpecialEffectTarget("war3mapImported\\wos_ChuShou_BY_Wood_yellow_XuLi.mdl", c, "weapon")
             if MUI_HarribelW == 0 then
                 call HarribelTick_On(1)
@@ -908,7 +916,7 @@ library HarribelSpells uses GearSystems
             set aoe = HarribelEE_DamageAoe 
                 call SaveInteger(hs,GetHandleId(c),SH_ESC,0)
             set u = null
-            set dmg = GetHeroAgi( c , true) * ( HarribelEE_DamageAgiBase + ( HarribelEE_DamageAgiStep * ( GetUnitAbilityLevel( c , HarribelE_ID) - 1 ) ) )
+            set dmg = GetHeroAgi( c , true) * ( HarribelEE_DamageAgiBase + ( HarribelEE_DamageAgiStep * ( GetUnitAbilityLevel( c , HarribelE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             call SaveInteger(hs,GetHandleId(c),SH_INVUL,1)
             set a = GetUnitFacing(c) * bj_DEGTORAD // Angle Between points
             call BlzSetUnitFacingEx(c,a*bj_RADTODEG)

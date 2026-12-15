@@ -14,8 +14,17 @@ globals
     // shield penetration, regeneration). The HUD right of the stats moves.
     private framehandle UNITSTAT_DividerB = null
     private framehandle UNITSTAT_DividerC = null
+    // 14.12 UI Modern feedback 4: the stats plate sits right of the minimap,
+    // left of the portrait. Its drawn width per mode: simple / two / three
+    // columns. The portrait and the HUD right of it move by width - TWO.
+    private framehandle UNITSTAT_StatsBox = null
+    private constant real UNITSTAT_BOX_LEFT = 0.1635
+    // 14.12 feedback 5: the attack is one number now - narrower simple plate (was .068).
+    private constant real UNITSTAT_BOX_SIMPLE = 0.051
+    private constant real UNITSTAT_BOX_TWO = 0.090
     private framehandle UNITSTAT_ModeButton = null
     private real array UNITSTAT_BaseWidth
+    private framehandle array UNITSTAT_StatIcon
     private framehandle array UNITSTAT_Value
     private string array UNITSTAT_Help
     private framehandle array UNITSTAT_Bar
@@ -189,30 +198,52 @@ endfunction
 // hover target for its explanatory tooltip.
 private function UNITSTAT_WidgetCreate takes integer index, string texture, real x, real y, real width, trigger events returns nothing
     local framehandle icon
-    // Icon (0.0105) + one space before the number. Narrowest column (0.040) still
-    // leaves 0.0225 = room for "-250%" / "0.96s" / "100%" at scale 0.76.
-    local real valueInset = 0.0170
+    // Icon (0.0098) + a small gap before the number. 14.12: narrowest column (0.038)
+    // still leaves 0.0240 = room for "-250%" / "0.96s" / "100%" at scale 0.73.
+    local real valueInset = 0.0135
     set UNITSTAT_Widget[index] = BlzCreateFrameByType("BUTTON", "WOSStatWidget", UNITSTAT_Root, "", index)
     call WUI_RegisterPassiveFocus(UNITSTAT_Widget[index])
     set UNITSTAT_WidgetLeft[index] = x - width * 0.50
     set UNITSTAT_WidgetY[index] = y
     set UNITSTAT_WidgetWidth[index] = width
-    set UNITSTAT_WidgetHeight[index] = 0.0125
-    call WUI_PlaceShiftLeft(UNITSTAT_Widget[index], x, y, width, 0.0125)
+    // 13.12 UI Modern: rows are .011 apart on the .078 chassis (layout step .0133).
+    set UNITSTAT_WidgetHeight[index] = 0.011
+    call WUI_PlaceShiftLeft(UNITSTAT_Widget[index], x, y, width, 0.011)
     set icon = BlzCreateFrameByType("BACKDROP", "WOSStatIcon", UNITSTAT_Widget[index], "", index)
+    set UNITSTAT_StatIcon[index] = icon
     call BlzFrameSetPoint(icon, FRAMEPOINT_LEFT, UNITSTAT_Widget[index], FRAMEPOINT_LEFT, 0.001, 0.00)
-    call BlzFrameSetSize(icon, 0.0105, 0.0105)
+    call BlzFrameSetSize(icon, 0.0098, 0.0098)
     call WUI_ThemeTexture(icon, texture, 0, true)
     call BlzFrameSetEnable(icon, false)
     set UNITSTAT_Value[index] = BlzCreateFrameByType("TEXT", "WOSStatValue", UNITSTAT_Widget[index], "", index)
     call BlzFrameSetPoint(UNITSTAT_Value[index], FRAMEPOINT_LEFT, UNITSTAT_Widget[index], FRAMEPOINT_LEFT, valueInset, 0.00)
     // Size is expressed before scale: use all physical space up to the divider.
     // Keep the icon, left anchor and font unchanged. Never extend past the widget.
-    call BlzFrameSetSize(UNITSTAT_Value[index], (width - valueInset - 0.0005) / 0.76, 0.012)
+    call BlzFrameSetSize(UNITSTAT_Value[index], (width - valueInset - 0.0005) / 0.73, 0.012)
     call BlzFrameSetTextAlignment(UNITSTAT_Value[index], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_LEFT)
-    call BlzFrameSetScale(UNITSTAT_Value[index], 0.76)
+    call BlzFrameSetScale(UNITSTAT_Value[index], 0.73)
     call BlzFrameSetEnable(UNITSTAT_Value[index], false)
     set icon = null
+endfunction
+
+// Places one of the six stat controls (with its hover region) in the plate.
+private function UNITSTAT_PlaceStat takes integer index, real x, real y, real width returns nothing
+    local real inset = 0.0135
+    local real size = 0.0098
+    local real scale = 0.73
+    local real height = 0.011
+    call WUI_PlaceShiftLeft(UNITSTAT_Widget[index], x, y, width, height)
+    set UNITSTAT_WidgetLeft[index] = x - width * 0.50
+    set UNITSTAT_WidgetY[index] = y
+    set UNITSTAT_WidgetHeight[index] = height
+    set UNITSTAT_WidgetWidth[index] = width
+    set UNITSTAT_BaseWidth[index] = width
+    call BlzFrameSetLevel(UNITSTAT_Widget[index], 25)
+    call BlzFrameSetSize(UNITSTAT_StatIcon[index], size, size)
+    call BlzFrameClearAllPoints(UNITSTAT_Value[index])
+    call BlzFrameSetPoint(UNITSTAT_Value[index], FRAMEPOINT_LEFT, UNITSTAT_Widget[index], FRAMEPOINT_LEFT, inset, 0.0)
+    call BlzFrameSetScale(UNITSTAT_Value[index], scale)
+    call BlzFrameSetSize(UNITSTAT_Value[index], (width - inset - 0.0005) / scale, 0.012)
 endfunction
 
 // Short percent: one decimal below 100, whole numbers from 100 on
@@ -303,22 +334,23 @@ private function UNITSTAT_LayoutGold takes nothing returns nothing
     set UNITSTAT_GoldFolded = folded
     // Gold stays outside the folding Info root. Children follow this owner.
     if WUI_InfoShown() then
-        call WUI_Place(UNITSTAT_Widget[7], 0.7795 + WUI_HudShift, 0.0795, 0.094, 0.020)
+        call WUI_Place(UNITSTAT_Widget[7], 0.7795 + WUI_HudShift, WUI_HudY(0.0795), 0.094, 0.020)
         call BlzFrameSetScale(UNITSTAT_Gold, 0.90)
         call BlzFrameSetPoint(UNITSTAT_GoldIcon, FRAMEPOINT_LEFT, UNITSTAT_Widget[7], FRAMEPOINT_LEFT, 0.00175, 0.00)
         set UNITSTAT_WidgetLeft[7] = 0.7325
         set UNITSTAT_WidgetY[7] = 0.0795
         set UNITSTAT_WidgetWidth[7] = 0.094
     else
-        call WUI_Place(UNITSTAT_Widget[7], WUI_ITEM_X + 0.0215 + WUI_HudShift, 0.0835, 0.056, 0.013)
-        set textScale = 0.68
-        set textWidth = 0.044
-        set iconSize = 0.010
+        // 15.12: narrower item grid - right edge just inside the HUD edge, clear of AUTOBUY.
+        call WUI_Place(UNITSTAT_Widget[7], WUI_ITEM_X + 0.0163 + WUI_HudShift, WUI_HudY(0.0855), 0.047, 0.013)
+        set textScale = 0.64
+        set textWidth = 0.0375
+        set iconSize = 0.0095
         call BlzFrameSetScale(UNITSTAT_Gold, textScale)
         call BlzFrameSetPoint(UNITSTAT_GoldIcon, FRAMEPOINT_LEFT, UNITSTAT_Widget[7], FRAMEPOINT_LEFT, 0.000, 0.00)
-        set UNITSTAT_WidgetLeft[7] = WUI_ITEM_X + 0.0215 - 0.028
-        set UNITSTAT_WidgetY[7] = 0.0835
-        set UNITSTAT_WidgetWidth[7] = 0.056
+        set UNITSTAT_WidgetLeft[7] = WUI_ITEM_X + 0.0163 - 0.0235
+        set UNITSTAT_WidgetY[7] = 0.0855
+        set UNITSTAT_WidgetWidth[7] = 0.047
     endif
     call BlzFrameSetSize(UNITSTAT_GoldIcon, iconSize, iconSize)
     call BlzFrameClearAllPoints(UNITSTAT_Gold)
@@ -436,8 +468,30 @@ endfunction
 // Runs only when the mode button is clicked (and once at creation).
 private function UNITSTAT_ApplyMode takes nothing returns nothing
     local integer i = 8
-    local boolean showB = WUI_HudMode >= 2
-    local boolean showC = WUI_HudMode >= 3
+    local boolean showB = WUI_HudMode == 2 or WUI_HudMode == 3
+    local boolean showC = WUI_HudMode == 3
+    local real boxWidth = UNITSTAT_BOX_TWO
+    // Keep room for "103 +125" in A and "-250%" in B/C.
+    local real columnX = 0.1890
+    local real columnWidth = 0.047
+    local real attackX = 0.2085
+    local real attackWidth = 0.086
+    if WUI_HudMode == 1 then
+        set boxWidth = UNITSTAT_BOX_SIMPLE
+        set attackX = columnX
+        set attackWidth = columnWidth
+    elseif WUI_HudMode == 3 then
+        set boxWidth = UNITSTAT_BOX_TWO + WUI_STATS_COLUMN
+    endif
+    // 15.12: the portrait layout (mode 4) was removed; the stats plate is always shown.
+    call BlzFrameSetVisible(UNITSTAT_StatsBox, true)
+    call UNITSTAT_PlaceStat(0, attackX, 0.0825, attackWidth)
+    call UNITSTAT_PlaceStat(1, columnX, 0.0692, columnWidth)
+    call UNITSTAT_PlaceStat(2, columnX, 0.0559, columnWidth)
+    call UNITSTAT_PlaceStat(3, columnX, 0.0426, columnWidth)
+    call UNITSTAT_PlaceStat(4, columnX, 0.0293, columnWidth)
+    call UNITSTAT_PlaceStat(5, columnX, 0.0160, columnWidth)
+    call WUI_PlaceShiftLeft(UNITSTAT_StatsBox, UNITSTAT_BOX_LEFT + boxWidth * 0.50, 0.0488, boxWidth, 0.072)
     loop
         exitwhen i > 17
         if UNITSTAT_BaseWidth[i] == 0.00 then
@@ -454,15 +508,9 @@ private function UNITSTAT_ApplyMode takes nothing returns nothing
     endloop
     call BlzFrameSetVisible(UNITSTAT_DividerB, showB)
     call BlzFrameSetVisible(UNITSTAT_DividerC, showC)
-    if WUI_HudMode == 1 then
-        call WUI_SetHud(-WUI_STATS_COLUMN, 0.00)
-    elseif WUI_HudMode == 3 then
-        call WUI_SetHud(WUI_STATS_COLUMN, 0.00)
-    else
-        call WUI_SetHud(0.00, 0.00)
-    endif
+    // Portrait, bars, abilities and items follow the plate's right edge.
+    call WUI_SetHud(boxWidth - UNITSTAT_BOX_TWO, 0.00)
     set UNITSTAT_WidgetLeft[7] = 0.7325 + WUI_HudShift
-    // One glyph per mode: 1, 2 or 3 stat columns.
     call WUI_SetToggleGlyph(UNITSTAT_ModeButton, "UI\\WOS\\glyph-cols" + I2S(WUI_HudMode) + ".blp")
 endfunction
 
@@ -606,6 +654,8 @@ private function UNITSTAT_SetCamFollow takes integer pid, boolean enabled return
     static if LIBRARY_WOSTestMinimalRuntime then
         set enabled = false
     endif
+    set WUI_CamFollowPref[pid] = enabled
+    set WUI_CamFollowPending[pid] = false
     if UNITSTAT_CamFollow[pid] == enabled then
         return
     endif
@@ -669,6 +719,8 @@ function UNITSTAT_CamFollowRoundEnd takes nothing returns nothing
         exitwhen pid >= 10
         if UNITSTAT_CamFollow[pid] then
             call UNITSTAT_SetCamFollow(pid, false)
+            // Round cleanup releases the live camera, retaining the profile choice.
+            set WUI_CamFollowPref[pid] = true
         endif
         set pid = pid + 1
     endloop
@@ -691,6 +743,9 @@ function UNITSTAT_ApplySaved takes nothing returns nothing
         set UNITSTAT_VoiceOn[i] = not WUI_VoiceOff[i]
         if i < 10 then
             call UNITSTAT_SetAutoSelect(i, WUI_AutoSelectHero[i])
+            if WUI_CamFollowPending[i] then
+                call UNITSTAT_SetCamFollow(i, WUI_CamFollowPref[i])
+            endif
         endif
         set i = i + 1
     endloop
@@ -760,10 +815,13 @@ private function UNITSTAT_PollHover takes nothing returns nothing
     loop
         exitwhen i >= 18
         set left = UNITSTAT_WidgetLeft[i]
-        if i != 7 then
+        // 14.12: the portrait level plate (6) moves with the right HUD part.
+        if i == 6 then
+            set left = left + WUI_HudShift
+        elseif i != 7 then
             set left = left + WUI_HudLeft
         endif
-        if ((i == 7 and WUI_InfoShown()) or (i != 7 and readable)) and UNITSTAT_WidgetWidth[i] > 0.0 and x >= left and x <= left + UNITSTAT_WidgetWidth[i] and y >= UNITSTAT_WidgetY[i] - UNITSTAT_WidgetHeight[i] * 0.5 and y <= UNITSTAT_WidgetY[i] + UNITSTAT_WidgetHeight[i] * 0.5 then
+        if ((i == 7 and WUI_InfoShown()) or (i != 7 and readable)) and UNITSTAT_WidgetWidth[i] > 0.0 and x >= left and x <= left + UNITSTAT_WidgetWidth[i] and y >= WUI_HudY(UNITSTAT_WidgetY[i]) - UNITSTAT_WidgetHeight[i] * 0.5 and y <= WUI_HudY(UNITSTAT_WidgetY[i]) + UNITSTAT_WidgetHeight[i] * 0.5 then
             set UNITSTAT_Hover = i
             exitwhen true
         endif
@@ -968,7 +1026,7 @@ private function UNITSTAT_Render takes unit selected, integer pid returns nothin
     if UNITSTAT_Hover == 12 then
         set UNITSTAT_Help[12] = "|cff9fb0ffATTACK RANGE|r|n" + I2S(R2I(BlzGetUnitWeaponRealField(selected, UNIT_WEAPON_RF_ATTACK_RANGE, 0)))
     endif
-    if WUI_HudMode >= 3 then
+    if WUI_HudMode == 3 then
         call UNITSTAT_UpdateColumnC(selected)
     endif
     set i = 3
@@ -1086,17 +1144,26 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set i = 0
     // The graphite chassis is native (WOSUI); this owner adds only presentation.
     set UNITSTAT_Root = WUI_Passive("WOSSelectedUnitHUD", WUI_GetRoot())
-    // Portrait column: .160-.2285. Larger portrait with a flush gold frame and a
-    // separate level plate below it (no badge covering the portrait art).
+    // 14.12 UI Modern feedback 4: stats plate first (right of the minimap, drawn
+    // .1335 + simple .068 / two .100 / three .142), the portrait right of it.
+    set UNITSTAT_StatsBox = BlzCreateFrameByType("BACKDROP", "WOSStatsBox", UNITSTAT_Root, "", 0)
+    call WUI_ThemeTexture(UNITSTAT_StatsBox, "UI\\WOS\\panel-soft.blp", 0, true)
+    call BlzFrameSetAlpha(UNITSTAT_StatsBox, 150)
+    call BlzFrameSetEnable(UNITSTAT_StatsBox, false)
+    call WUI_PlaceShiftLeft(UNITSTAT_StatsBox, UNITSTAT_BOX_LEFT + UNITSTAT_BOX_TWO * 0.50, 0.0488, UNITSTAT_BOX_TWO, 0.072)
+    set back = WUI_GoldFrame("WOSStatsBoxEdge", UNITSTAT_StatsBox, 0.0030, 0.0070)
+    // Portrait: right HUD part (group 0, drawn .2465-.2965 with two columns), so
+    // it follows the plate's right edge. Flush gold frame, level plate below it.
     set UNITSTAT_Widget[6] = WUI_Passive("WOSSelectedUnitIcon", UNITSTAT_Root)
     call BlzFrameSetEnable(UNITSTAT_Widget[6], true)
     // Checkpoint 25: portrait a little lower, level plate right under it,
     // the hero voice toggle above it.
-    call WUI_PlaceShiftLeft(UNITSTAT_Widget[6], 0.1945, 0.0550, 0.05125, 0.05125)
+    // 14.12 UI Modern feedback 3: back to a .050 portrait (fits under the toggle row).
+    call WUI_PlaceShift(UNITSTAT_Widget[6], 0.3655, 0.0494, 0.050, 0.050)
     set UNITSTAT_Portrait = WUI_BindNativePortrait(UNITSTAT_Widget[6])
     set back = WUI_GoldFrame("WOSSelectedUnitBorder", UNITSTAT_Widget[6], 0.0045, 0.0090)
     set UNITSTAT_LevelBadge = BlzCreateFrameByType("BACKDROP", "WOSSelectedUnitLevelBadge", UNITSTAT_Root, "", 0)
-    call WUI_PlaceShiftLeft(UNITSTAT_LevelBadge, 0.1945, 0.0192, 0.050, 0.019)
+    call WUI_PlaceShift(UNITSTAT_LevelBadge, 0.3655, 0.0108, 0.046, 0.013)
     // Lock + chains over the portrait while the unit is paused.
     set UNITSTAT_Lock = BlzCreateFrameByType("BACKDROP", "WOSSelectedUnitLock", UNITSTAT_Widget[6], "", 0)
     call BlzFrameSetAllPoints(UNITSTAT_Lock, UNITSTAT_Widget[6])
@@ -1110,45 +1177,44 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set UNITSTAT_Level = BlzCreateFrameByType("TEXT", "WOSSelectedUnitLevel", UNITSTAT_LevelBadge, "", 0)
     call BlzFrameSetAllPoints(UNITSTAT_Level, UNITSTAT_LevelBadge)
     call BlzFrameSetTextAlignment(UNITSTAT_Level, TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(UNITSTAT_Level, 0.86)
+    call BlzFrameSetScale(UNITSTAT_Level, 0.80)
     call BlzFrameSetEnable(UNITSTAT_Level, false)
-    // Stats column: .2285-.3035, six equal rows.
-    // Checkpoint 25b: stats column .2285-.3355. Left: attack (full width),
+    // Stats plate (drawn): A .1365-.1885 | B .1925-.2305 | C .2345-.2725.
+    // Checkpoint 25b: left: attack (full width),
     // resistances, attributes; right of ONE divider: damage bonuses, attack
     // speed, move speed and attack range.
-    call UNITSTAT_WidgetCreate(0, "UI\\WOS\\icon-attack.blp", 0.2840, 0.0825, 0.103, events)
-    // Resistances end at .2785; damage bonuses sit to their right on the same
+    call UNITSTAT_WidgetCreate(0, "UI\\WOS\\icon-attack.blp", 0.2085, 0.0825, 0.086, events)
+    // Resistances end at .1885 (drawn); damage bonuses sit to their right on the same
     // rows (physical above, magical below) behind a thin vertical divider.
-    call UNITSTAT_WidgetCreate(1, "UI\\WOS\\icon-phys.blp", 0.2615, 0.0692, 0.058, events)
-    call UNITSTAT_WidgetCreate(2, "UI\\WOS\\icon-magic.blp", 0.2615, 0.0559, 0.058, events)
-    call UNITSTAT_WidgetCreate(8, "UI\\WOS\\icon-physdmg.blp", 0.3140, 0.0692, 0.040, events)
-    call UNITSTAT_WidgetCreate(9, "UI\\WOS\\icon-magdmg.blp", 0.3140, 0.0559, 0.040, events)
-    set UNITSTAT_DividerB = WUI_Divider("WOSStatColumnDivider", UNITSTAT_Root, 0.2925, 0.0425, 0.066, true)
-    call WUI_PlaceShiftLeft(UNITSTAT_DividerB, 0.2925, 0.0425, 0.004, 0.066)
-    // Column C (mode 3) occupies .3355-.3795; the HUD to its right moves by
+    call UNITSTAT_WidgetCreate(1, "UI\\WOS\\icon-phys.blp", 0.1890, 0.0692, 0.047, events)
+    call UNITSTAT_WidgetCreate(2, "UI\\WOS\\icon-magic.blp", 0.1890, 0.0559, 0.047, events)
+    call UNITSTAT_WidgetCreate(8, "UI\\WOS\\icon-physdmg.blp", 0.2330, 0.0692, 0.038, events)
+    call UNITSTAT_WidgetCreate(9, "UI\\WOS\\icon-magdmg.blp", 0.2330, 0.0559, 0.038, events)
+    set UNITSTAT_DividerB = WUI_Divider("WOSStatColumnDivider", UNITSTAT_Root, 0.21325, 0.0425, 0.056, true)
+    call WUI_PlaceShiftLeft(UNITSTAT_DividerB, 0.21325, 0.0425, 0.004, 0.056)
+    // Column C (mode 3) occupies .2345-.2725 (drawn); the HUD to its right moves by
     // WUI_STATS_COLUMN while it is shown.
-    set UNITSTAT_DividerC = WUI_Divider("WOSStatColumnDivider", UNITSTAT_Root, 0.3355, 0.0425, 0.066, true)
-    call WUI_PlaceShiftLeft(UNITSTAT_DividerC, 0.3355, 0.0425, 0.004, 0.066)
-    call UNITSTAT_WidgetCreate(13, "UI\\WOS\\icon-physpen.blp", 0.3580, 0.0692, 0.040, events)
-    call UNITSTAT_WidgetCreate(14, "UI\\WOS\\icon-magpen.blp", 0.3580, 0.0559, 0.040, events)
-    call UNITSTAT_WidgetCreate(15, "UI\\WOS\\icon-shieldpen.blp", 0.3580, 0.0426, 0.040, events)
-    call UNITSTAT_WidgetCreate(16, "UI\\WOS\\icon-hpregen.blp", 0.3580, 0.0293, 0.040, events)
-    call UNITSTAT_WidgetCreate(17, "UI\\WOS\\icon-mpregen.blp", 0.3580, 0.0160, 0.040, events)
-    // Attribute rows end at .2765: the voice / hotkey toggles use the free
-    // right part of this column.
-    call UNITSTAT_WidgetCreate(3, "UI\\WOS\\stat-str.blp", 0.2615, 0.0426, 0.058, events)
-    call UNITSTAT_WidgetCreate(4, "UI\\WOS\\stat-agi.blp", 0.2615, 0.0293, 0.058, events)
-    call UNITSTAT_WidgetCreate(5, "UI\\WOS\\stat-int.blp", 0.2615, 0.0160, 0.058, events)
+    set UNITSTAT_DividerC = WUI_Divider("WOSStatColumnDivider", UNITSTAT_Root, 0.2525, 0.0425, 0.056, true)
+    call WUI_PlaceShiftLeft(UNITSTAT_DividerC, 0.2525, 0.0425, 0.004, 0.056)
+    call UNITSTAT_WidgetCreate(13, "UI\\WOS\\icon-physpen.blp", 0.2720, 0.0692, 0.038, events)
+    call UNITSTAT_WidgetCreate(14, "UI\\WOS\\icon-magpen.blp", 0.2720, 0.0559, 0.038, events)
+    call UNITSTAT_WidgetCreate(15, "UI\\WOS\\icon-shieldpen.blp", 0.2720, 0.0426, 0.038, events)
+    call UNITSTAT_WidgetCreate(16, "UI\\WOS\\icon-hpregen.blp", 0.2720, 0.0293, 0.038, events)
+    call UNITSTAT_WidgetCreate(17, "UI\\WOS\\icon-mpregen.blp", 0.2720, 0.0160, 0.038, events)
+    // Attribute rows: column A, under the resistances.
+    call UNITSTAT_WidgetCreate(3, "UI\\WOS\\stat-str.blp", 0.1890, 0.0426, 0.047, events)
+    call UNITSTAT_WidgetCreate(4, "UI\\WOS\\stat-agi.blp", 0.1890, 0.0293, 0.047, events)
+    call UNITSTAT_WidgetCreate(5, "UI\\WOS\\stat-int.blp", 0.1890, 0.0160, 0.047, events)
     // Checkpoint 25: attack speed / move speed / attack range opposite the
     // attributes, behind a thin divider.
-    call UNITSTAT_WidgetCreate(10, "UI\\WOS\\icon-attackspeed.blp", 0.3140, 0.0426, 0.040, events)
-    call UNITSTAT_WidgetCreate(11, "UI\\WOS\\icon-movespeed.blp", 0.3140, 0.0293, 0.040, events)
-    call UNITSTAT_WidgetCreate(12, "UI\\WOS\\icon-range.blp", 0.3140, 0.0160, 0.040, events)
+    call UNITSTAT_WidgetCreate(10, "UI\\WOS\\icon-attackspeed.blp", 0.2330, 0.0426, 0.038, events)
+    call UNITSTAT_WidgetCreate(11, "UI\\WOS\\icon-movespeed.blp", 0.2330, 0.0293, 0.038, events)
+    call UNITSTAT_WidgetCreate(12, "UI\\WOS\\icon-range.blp", 0.2330, 0.0160, 0.038, events)
     loop
         exitwhen i >= 3
         // Under the value's first digits; drawn inside the stat row button.
         set UNITSTAT_PrimaryMark[i] = BlzCreateFrameByType("BACKDROP", "WOSStatPrimaryMark", UNITSTAT_Widget[3 + i], "", i)
-        call BlzFrameSetPoint(UNITSTAT_PrimaryMark[i], FRAMEPOINT_LEFT, UNITSTAT_Widget[3 + i], FRAMEPOINT_LEFT, 0.0120, -0.0060)
+        call BlzFrameSetPoint(UNITSTAT_PrimaryMark[i], FRAMEPOINT_LEFT, UNITSTAT_Widget[3 + i], FRAMEPOINT_LEFT, 0.0140, -0.0060)
         call BlzFrameSetSize(UNITSTAT_PrimaryMark[i], 0.026, 0.0058)
         call BlzFrameSetLevel(UNITSTAT_PrimaryMark[i], 6)
         call WUI_ThemeTexture(UNITSTAT_PrimaryMark[i], "UI\\WOS\\stat-underline.blp", 0, true)
@@ -1162,11 +1228,11 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     // Camera/voice clicks live only on the separate level plate; hover still
     // covers only the level plate via the existing coordinate poll.
     set UNITSTAT_PortraitHit = BlzCreateFrameByType("BUTTON", "WOSPortraitHit", WUI_GetRoot(), "", 0)
-    call WUI_PlaceShiftLeft(UNITSTAT_PortraitHit, 0.1945, 0.0192, 0.050, 0.019)
-    set UNITSTAT_WidgetLeft[6] = 0.1695
-    set UNITSTAT_WidgetY[6] = 0.0192
-    set UNITSTAT_WidgetWidth[6] = 0.050
-    set UNITSTAT_WidgetHeight[6] = 0.019
+    call WUI_PlaceShift(UNITSTAT_PortraitHit, 0.3655, 0.0108, 0.046, 0.013)
+    set UNITSTAT_WidgetLeft[6] = 0.3425
+    set UNITSTAT_WidgetY[6] = 0.0108
+    set UNITSTAT_WidgetWidth[6] = 0.046
+    set UNITSTAT_WidgetHeight[6] = 0.013
     call BlzFrameSetLevel(UNITSTAT_PortraitHit, 50)
     call BlzTriggerRegisterFrameEvent(UNITSTAT_PortraitClick, UNITSTAT_PortraitHit, FRAMEEVENT_CONTROL_CLICK)
     set UNITSTAT_PortraitTip = WUI_TooltipBox(WUI_GetRoot(), 0.112, 0.025)
@@ -1181,8 +1247,8 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     call BlzFrameSetEnable(UNITSTAT_PortraitTipText, false)
     call BlzFrameSetVisible(UNITSTAT_PortraitTip, false)
     call TriggerAddAction(UNITSTAT_PortraitClick, function UNITSTAT_OnPortraitClick)
-    set UNITSTAT_VoiceToggle = WUI_ToggleButton("WOSVoiceToggle", 0.18725, 0.0870, 0.012, "UI\\WOS\\glyph-voice.blp")
-    call WUI_PlaceShiftLeft(UNITSTAT_VoiceToggle, 0.18725, 0.0870, 0.012, 0.012)
+    set UNITSTAT_VoiceToggle = WUI_ToggleButton("WOSVoiceToggle", 0.3515, 0.0875, 0.011, "UI\\WOS\\glyph-voice.blp")
+    call WUI_PlaceShift(UNITSTAT_VoiceToggle, 0.3515, 0.0875, 0.011, 0.011)
     // Hero voice is on by default.
     set i = 0
     loop
@@ -1195,15 +1261,15 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set voiceClick = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_VoiceToggle, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(voiceClick, function UNITSTAT_OnVoiceToggle)
-    set UNITSTAT_ModeButton = WUI_ToggleButton("WOSStatsMode", 0.20125, 0.0870, 0.012, "UI\\WOS\\glyph-cols2.blp")
+    set UNITSTAT_ModeButton = WUI_ToggleButton("WOSStatsMode", 0.3655, 0.0875, 0.011, "UI\\WOS\\glyph-cols2.blp")
     call WUI_RegisterHelpTarget(2, UNITSTAT_ModeButton)
-    call WUI_PlaceShiftLeft(UNITSTAT_ModeButton, 0.20125, 0.0870, 0.012, 0.012)
-    call WUI_TooltipSized(UNITSTAT_ModeButton, "|cfff4f8fcSTATS COLUMNS|r|nClick: 1 column / 2 columns / 3 columns.|nThe third column shows penetration and regeneration; the rest of the HUD moves with it.", 0.190, 0.070, 0.007, 0.007, 0.018)
+    call WUI_PlaceShift(UNITSTAT_ModeButton, 0.3655, 0.0875, 0.011, 0.011)
+    call WUI_TooltipSized(UNITSTAT_ModeButton, "|cfff4f8fcSTATS LAYOUT|r|nCycle through one, two or three columns of hero stats.", 0.190, 0.070, 0.007, 0.007, 0.018)
     set voiceClick = CreateTrigger()
     call BlzTriggerRegisterFrameEvent(voiceClick, UNITSTAT_ModeButton, FRAMEEVENT_CONTROL_CLICK)
     call TriggerAddAction(voiceClick, function UNITSTAT_OnModeClick)
-    set UNITSTAT_AutoSelectToggle = WUI_ToggleButton("WOSAutoSelectHero", 0.21525, 0.0870, 0.012, "UI\\WOS\\glyph-hero-lock.blp")
-    call WUI_PlaceShiftLeft(UNITSTAT_AutoSelectToggle, 0.21525, 0.0870, 0.012, 0.012)
+    set UNITSTAT_AutoSelectToggle = WUI_ToggleButton("WOSAutoSelectHero", 0.3795, 0.0875, 0.011, "UI\\WOS\\glyph-hero-lock.blp")
+    call WUI_PlaceShift(UNITSTAT_AutoSelectToggle, 0.3795, 0.0875, 0.011, 0.011)
     static if LIBRARY_WOSTestMinimalRuntime then
         call BlzFrameSetVisible(UNITSTAT_AutoSelectToggle, false)
     endif
@@ -1231,22 +1297,23 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     call UNITSTAT_ApplyMode()
     set voiceClick = null
     // Vitals: two equal bars over the ability row (15.11b: .349-.615; .337-.348 = stock pause + camera toggles).
+    // 14.12 UI Modern feedback 3: as wide as the tighter ability row, HP and MP pulled together.
     loop
         exitwhen i >= 2
-        set y = 0.0835 - I2R(i) * 0.0138
+        set y = 0.0850 - I2R(i) * 0.0120
         set back = BlzCreateFrameByType("BACKDROP", "WOSVitalsBack", UNITSTAT_Root, "", i)
-        call WUI_PlaceShift(back, 0.482, y, 0.266, 0.011)
+        call WUI_PlaceShift(back, 0.5183, y, 0.225, 0.011)
         call WUI_ThemeTexture(back, "UI\\WOS\\bar-back.blp", 0, true)
         call BlzFrameSetEnable(back, false)
         if i == 0 then
-            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsHp", UNITSTAT_Root, 0.264, 0.009, 100.00, "UI\\WOS\\hp-dark.blp")
+            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsHp", UNITSTAT_Root, 0.223, 0.009, 100.00, "UI\\WOS\\hp-dark.blp")
         else
-            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsMp", UNITSTAT_Root, 0.264, 0.009, 100.00, "UI\\WOS\\mp-dark.blp")
+            set UNITSTAT_Bar[i] = WUI_CreateFill("WOSVitalsMp", UNITSTAT_Root, 0.223, 0.009, 100.00, "UI\\WOS\\mp-dark.blp")
         endif
         call BlzFrameSetPoint(UNITSTAT_Bar[i], FRAMEPOINT_LEFT, back, FRAMEPOINT_LEFT, 0.001, 0.000)
         set back = WUI_GoldFrame("WOSVitalsEdge", back, 0.0030, 0.0000)
-        set UNITSTAT_BarText[i] = UNITSTAT_Text("WOSVitalsNumber", UNITSTAT_Root, 0.482, y, 0.160)
-        call WUI_PlaceShift(UNITSTAT_BarText[i], 0.482, y, 0.160, 0.012)
+        set UNITSTAT_BarText[i] = UNITSTAT_Text("WOSVitalsNumber", UNITSTAT_Root, 0.5183, y, 0.160)
+        call WUI_PlaceShift(UNITSTAT_BarText[i], 0.5183, y, 0.160, 0.012)
         call BlzFrameSetScale(UNITSTAT_BarText[i], 0.74)
         set UNITSTAT_Regen[i] = BlzCreateFrameByType("TEXT", "WOSVitalsRegen", UNITSTAT_Root, "", i)
         call BlzFrameSetPoint(UNITSTAT_Regen[i], FRAMEPOINT_RIGHT, back, FRAMEPOINT_RIGHT, -0.003, 0.00)
@@ -1294,8 +1361,36 @@ private function UNITSTAT_CreateUI takes nothing returns nothing
     set initTimer = null
 endfunction
 
+// 14.12 UI Modern feedback 5: one fixed attack value for every hero (no random
+// dice spread; the stats plate shows one number). Balance kept: the mean of the
+// dice goes into the base damage and the dice become 1d1 (2d6: base + 6, +1).
+// Synced: enter-map filter of every hero, illusions included (an illusion that
+// already copies 1d1 is skipped).
+private function UNITSTAT_FlattenAttack takes nothing returns boolean
+    local unit u = GetFilterUnit()
+    local integer dice
+    local integer sides
+    if IsUnitType(u, UNIT_TYPE_HERO) then
+        set dice = BlzGetUnitDiceNumber(u, 0)
+        set sides = BlzGetUnitDiceSides(u, 0)
+        if dice > 0 and sides > 0 and (dice != 1 or sides != 1) then
+            call BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, 0) + (dice * (sides + 1) + 1) / 2 - 1, 0)
+            call BlzSetUnitDiceNumber(u, 1, 0)
+            call BlzSetUnitDiceSides(u, 1, 0)
+        endif
+    endif
+    set u = null
+    return false
+endfunction
+
 private function HeroUnitPanelStats_Init takes nothing returns nothing
+    local trigger enter = CreateTrigger()
+    local region world = CreateRegion()
+    call RegionAddRect(world, GetWorldBounds())
+    call TriggerRegisterEnterRegion(enter, world, Condition(function UNITSTAT_FlattenAttack))
     call WUI_OnReady(function UNITSTAT_CreateUI)
+    set enter = null
+    set world = null
 endfunction
 
 endlibrary

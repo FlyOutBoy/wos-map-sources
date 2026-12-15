@@ -92,7 +92,7 @@ library MahoragaSpells uses GearSystems
 //---------------Q2 ability-----------------------------------------------------
         integer MahoragaQ2_ID = 'A0CE'
         real MahoragaQ2_DamageAgiBase = 6 // base number x Agi damage for 1 level (06.12: was 4)
-        integer MahoragaQ2_UnlockLevel = 5 // 06.12: Q hit unlocks Q2 from this hero level (was 35)
+        integer MahoragaQ2_UnlockLevel = 5 // 08.12: Q hit unlocks Q2 from this Q ABILITY level (was hero level 5, before 06.12 — 35)
         real MahoragaQ2_DamageAoe = 525
         real MahoragaQ2_Stun = 0.1
         real MahoragaQ2_TimeSwap = 3 // how long q2 will be after q end
@@ -157,6 +157,7 @@ library MahoragaSpells uses GearSystems
         real MahoragaT_StackICD35 = 3 // same from hero level 35 (-1 sec)
         real MahoragaT_ReduceCDAfterDone = 1
         real MahoragaT_DamageReductionPerStack = 4.5 // %, up to 36% at eight stacks (26.11: was 3.75 / 30%)
+        integer MahoragaW2_RequiredStacks = 3 // 09.12: Adaptation stacks on the target that unlock W2
         constant integer MahoragaE3_RequiredStacks = 3 // 06.12: was 6 (could not be stacked in practice)
         real MahoragaT_DamageBonusPerStack = 2 // % more ability damage per adaptation debuff on the target
         real MahoragaT_CD = 5
@@ -182,8 +183,10 @@ library MahoragaSpells uses GearSystems
         local integer key = GetHandleId(c)
         local integer cooldownOwner = LoadInteger(hs, key, SH_E3_COOLDOWN_OWNER)
         local real remaining
+        // 09.12: после подброса W2 (id == E3) E3 даётся всегда: без стаков Адаптации и без КД E3.
+        local boolean fromW2 = id == MahoragaE3_ID
         // Hit eligibility was checked before damage. A reaction can grant Avul before this offer.
-        if SpellBoolCaster(td) and MahoragaT_GetStacks(td) >= MahoragaE3_RequiredStacks and not HaveSavedHandle(hs, key, SH_E3_CAPTURED) then
+        if SpellBoolCaster(td) and (fromW2 or MahoragaT_GetStacks(td) >= MahoragaE3_RequiredStacks) and not HaveSavedHandle(hs, key, SH_E3_CAPTURED) then
             call SetPlayerAbilityAvailable(owner, MahoragaE2_ID, false)
             if id == MahoragaE3_ID then
                 call SetPlayerAbilityAvailable(owner, MahoragaGE2_ID, false)
@@ -193,7 +196,9 @@ library MahoragaSpells uses GearSystems
             call SaveUnitHandle(hs, GetHandleId(c), SH_E3_TARGET, td)
             call SaveInteger(hs, GetHandleId(owner), SH_Mahoraga_MAHORAGAE_ID, 0)
             call SwapAbility(c, duration, id, MahoragaE_ID)
-            if cooldownOwner != 0 and cooldownOwner != id then
+            if fromW2 then
+                call BlzEndUnitAbilityCooldown(c, MahoragaE3_ID)
+            elseif cooldownOwner != 0 and cooldownOwner != id then
                 set remaining = BlzGetUnitAbilityCooldownRemaining(c, cooldownOwner)
                 call BlzEndUnitAbilityCooldown(c, cooldownOwner)
                 if remaining > 0.0 then
@@ -279,7 +284,7 @@ library MahoragaSpells uses GearSystems
                             set y = GetUnitY(td)
                             call PosUnit(c, x - 160 * Cos(a), y - 160 * Sin(a))
                             set r = 99999
-                            if GetHeroLevel(c) >= MahoragaQ2_UnlockLevel then
+                            if GetUnitAbilityLevel(c, MahoragaQ_ID) >= MahoragaQ2_UnlockLevel then
                                 call SwapAbility(c, MahoragaQ2_TimeSwap, MahoragaQ2_ID, MahoragaQ_ID)
                                 call MyFrame(c, MahoragaQ2_TimeSwap, "BTNHero_Mahoraga_Q2", false, 0)
                             endif
@@ -306,6 +311,10 @@ library MahoragaSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 99999 then
+                        call GearChaseWhiff(c, MahoragaQ_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit2(c)
                     call SetUnitTimeScale( c , 1)
                     call DestroyGroup( g )
@@ -345,7 +354,9 @@ library MahoragaSpells uses GearSystems
             set aoe = MahoragaQ_DamageAoe
             set dmg = GetHeroStr( c , true) * ( MahoragaQ_DamageAgiBase + ( MahoragaQ_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaQ_ID) - 1 ) ) )
             set dmg = dmg + MahoragaQ_Damage2StaticBase + ( MahoragaQ_Damage2StaticStep * ( GetUnitAbilityLevel( c , MahoragaQ_ID) - 1 ) )
-            set rmax = 2.9
+            set rmax = 1.38 // 08.12b: ~2750 (0.54 + 28x100); before 1.44 // 08.12: Q погоня ~3000 (после 0.54: 30 тиков x 100), было 2.9 (~7900)
+            set rmax = GearChaseTime(c, td, rmax, 0.54, move)
+            call GearChaseBegin(c)
             call SetUnitAnimationByIndex(c, 10)
             call SetUnitTimeScale(c, 1.01)
             call MakeSound("war3mapimported\\Hero_Mahoraga_Q")
@@ -833,7 +844,7 @@ library MahoragaSpells uses GearSystems
             set g = CreateGroup()
             call MakeSound("war3mapimported\\Hero_Mahoraga_E 1")
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
-            set dmg = GetHeroStr( c , true) * ( MahoragaE_DamageAgiBase + ( MahoragaE_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaE_ID) - 1 ) ) )
+            set dmg = GetHeroStr( c , true) * ( MahoragaE_DamageAgiBase + ( MahoragaE_DamageAgiStep * ( GetUnitAbilityLevel( c , MahoragaE_ID) - 1 ) ) ) + HeroE_StaticDamage // 08.12b: E static +100
             set move = 150
             call MouseOn(GetOwningPlayer(c))
             set MouseX[GetPlayerId(GetOwningPlayer(c))] = x
@@ -1051,6 +1062,7 @@ library MahoragaSpells uses GearSystems
                                 set e = AddSpecialEffectTarget("war3mapimported\\wos_Windwalk.mdx", td, "chest")
                                 set r6 = r5 / 50
                                 call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
+                                call GearChaseEnd(c)
                                 call StopSpellUnit2(c)
                                 set offerE3 = SpellBool(td)
                                 call StunUnit(c, td, MahoragaW2_Stun)
@@ -1083,6 +1095,8 @@ library MahoragaSpells uses GearSystems
                     endif
                 else
                     if check == 0 then
+                        call GearChaseWhiff(c, MahoragaW2_ID)
+                        call GearChaseEnd(c)
                         call StopSpellUnit2(c)
                         call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 0)
                     else
@@ -1121,7 +1135,9 @@ library MahoragaSpells uses GearSystems
             set r2 = 10
             call StartSpellUnit2(c)
             set check = 0
-            set rmax = 2.4
+            set rmax = 1.38 // 08.12b: ~2750 (0.45 + 31x90); before 1.47 // 08.12: W2 погоня ~3000 (после 0.45: 34 тика x 90), было 2.4 (~5900); на касании rmax = 1.5 и r = 0
+            set rmax = GearChaseTime(c, td, rmax, 0.45, 90.0)
+            call GearChaseBegin(c)
             call SaveInteger(hs, GetHandleId(GetOwningPlayer(c)), SH_Mahoraga_MAHORAGAE_ID, 1)
             set a = GAngle( c , td ) // Angle Between points
             set dmg = GetHeroStr( c , true) * MahoragaW2_DamageAgiBase
@@ -1282,6 +1298,7 @@ library MahoragaSpells uses GearSystems
                     endif
                 elseif check == 1 then
                     set offerE3 = SpellBool(td)
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     set x = GetUnitX(td)
                     set y = GetUnitY(td)
@@ -1303,6 +1320,10 @@ library MahoragaSpells uses GearSystems
                             call MahoragaE3_Offer(c, td, MahoragaGE2_ID, MahoragaGE2_Window)
                         endif
                     else
+                        if check == 0 then
+                            call GearChaseWhiff(c, MahoragaG_ID)
+                        endif
+                        call GearChaseEnd(c)
                         call StopSpellUnit(c)
                     endif
                     call DestroyEffect(e)
@@ -1335,8 +1356,10 @@ library MahoragaSpells uses GearSystems
             set r = 0
             set offerE3 = false
             set check = 0
-            set rmax = 2
+            set rmax = 1.38 // 08.12b: ~2750 (0.45 + 31x90); before 1.47 // 08.12: погоня ~3000 (после 0.45: 34 тика x 90), было 2 (~4700)
             set move = 90
+            set rmax = GearChaseTime(c, td, rmax, 0.45, move)
+            call GearChaseBegin(c)
             call StartSpellUnit(c) // G: invulnerable (Avul) during the dash
             call SetUnitAnimationByIndex(c, 8)
             call SetUnitTimeScale(c, 1.3)
@@ -1575,7 +1598,7 @@ library MahoragaSpells uses GearSystems
                             loop
                                 set u = FirstOfGroup( g )
                                 exitwhen u == null
-                                if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and (GetUnitAbilityLevel(u, MahoragaT_Abi_ID3) > 0 or GetUnitAbilityLevel(u, MahoragaT_Abi_ID4) > 0 or GetUnitAbilityLevel(u, MahoragaT_Abi_ID5) > 0 or GetUnitAbilityLevel(u, MahoragaT_Abi_ID6) > 0 or GetUnitAbilityLevel(u, MahoragaT_Abi_ID7) > 0 or GetUnitAbilityLevel(u, MahoragaT_Abi_ID8) > 0) then
+                                if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) and MahoragaT_GetStacks(u) >= MahoragaW2_RequiredStacks then
                                     set k = 1
                                 endif
                                 call GroupRemoveUnit( g , u )

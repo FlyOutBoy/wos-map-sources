@@ -17,7 +17,7 @@ globals
     framehandle FRAME_BanLockNotice = null
 endglobals
 globals
-    constant string MAP_VERSION = "0.37a"
+    constant string MAP_VERSION = "0.38"
 endglobals
 globals
     integer MaxHeroBans = 4          // Р РЋР С“Р В РЎвЂќР В РЎвЂўР В Р’В»Р РЋР Р‰Р В РЎвЂќР В РЎвЂў Р В РЎвЂ“Р В Р’ВµР РЋР вЂљР В РЎвЂўР В Р’ВµР В Р вЂ  Р В Р’В±Р В Р’В°Р В Р вЂ¦Р В РЎвЂР РЋРІР‚С™Р РЋР С“Р РЋР РЏ Р В Р’В·Р В Р’В° Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР РЋРЎвЂњ Р Р†Р вЂљРІР‚Сњ Р В РЎВР В Р’ВµР В Р вЂ¦Р РЋР РЏР В РІвЂћвЂ“ Р РЋРІР‚С™Р РЋРЎвЂњР РЋРІР‚С™
@@ -25,7 +25,7 @@ globals
     // BAN IMMUNITY: put the three protected hero rawcodes here.
     // Example: integer BanImmuneHero1 = 'H00A'
     // Leave a slot equal to 0 when it is not used.
-    integer BanImmuneHero1 = Ricardo_ID
+    integer BanImmuneHero1 = Chen_ID // New hero
     integer BanImmuneHero2 = 0
     integer BanImmuneHero3 = 0
     // =========================================================================
@@ -164,7 +164,7 @@ integer array TestPrimaryDeadTicks
     timer IntroStart1
     timer TojiZeroManaTimer = null
     integer TimeMove = 0
-    integer PrePickTime = 20 // shared Normal / Player Pick ban countdown
+    integer PrePickTime = 25 // 08.12b: was 20 (+5 sec to ban); shared Normal / Player Pick ban countdown
     boolean PickPhaseActive = false
     real BaseCam = 3800
     integer TimeRound = 120
@@ -910,6 +910,19 @@ function WOS_HeroVoicePath takes integer heroId, integer i returns string
         elseif i == 4 then
             return "war3mapimported\\Hero_Ricardo_Pick5"
         endif
+    // HERO TRANSFER: Chen / OnClick sounds
+    elseif heroId == Chen_ID then
+        if i == 0 then
+            return "war3mapimported\\Hero_Chen_Pick1"
+        elseif i == 1 then
+            return "war3mapimported\\Hero_Chen_Pick2"
+        elseif i == 2 then
+            return "war3mapimported\\Hero_Chen_Pick3"
+        elseif i == 3 then
+            return "war3mapimported\\Hero_Chen_Pick4"
+        elseif i == 4 then
+            return "war3mapimported\\Hero_Chen_Pick5"
+        endif
     endif
     return ""
 endfunction
@@ -1001,17 +1014,18 @@ function WOS_PickStatsInit takes nothing returns nothing
     call WOS_PickStatRow('H000', 15, 30, 15, 165, 185, 175, 3, 1, 20, 0, 310, 140, 145)
     call WOS_PickStatRow('H01C', 15, 15, 30, 185, 175, 160, 2, 1, 20, 0, 310, 160, 125)
     call WOS_PickStatRow('H02A', 10, 32, 18, 210, 175, 150, 3, 1, 20, 0, 280, 160, 135)
-    call WOS_PickStatRow('H002', 15, 15, 30, 120, 185, 185, 2, 0, 10, 0, 290, 180, 700)
-    call WOS_PickStatRow('H005', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 200, 700)
-    call WOS_PickStatRow('H02O', 26, 16, 14, 240, 150, 120, 1, 1, 20, 0, 320, 150, 125)
-    call WOS_PickStatRow('H00U', 15, 35, 10, 190, 150, 150, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H002', 15, 15, 30, 120, 185, 185, 2, 0, 10, 0, 290, 180, 550)
+    call WOS_PickStatRow('H005', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 200, 550)
+    call WOS_PickStatRow('H02O', 26, 16, 14, 220, 160, 130, 1, 1, 20, 0, 320, 150, 125)
+    call WOS_PickStatRow('H02P', 15, 30, 15, 175, 215, 165, 3, 1, 20, 400, 325, 140, 125)
+    call WOS_PickStatRow('H00U', 15, 35, 10, 190, 150, 150, 3, 1, 20, 400, 325, 140, 125)
     call WOS_PickStatRow('H01G', 20, 25, 15, 190, 245, 115, 3, 1, 20, 0, 270, 160, 125)
-    call WOS_PickStatRow('H01P', 15, 25, 20, 180, 240, 120, 3, 1, 20, 0, 290, 140, 125)
+    call WOS_PickStatRow('H01P', 15, 25, 20, 180, 240, 120, 3, 1, 20, 400, 315, 140, 125)
     call WOS_PickStatRow('H01R', 20, 15, 25, 175, 150, 180, 2, 1, 20, 0, 300, 160, 145)
     call WOS_PickStatRow('H01X', 15, 30, 15, 175, 200, 150, 3, 1, 20, 0, 290, 170, 125)
     call WOS_PickStatRow('H026', 15, 23, 22, 170, 185, 150, 3, 1, 20, 0, 280, 160, 135)
-    call WOS_PickStatRow('H001', 17, 28, 15, 185, 250, 120, 3, 1, 20, 0, 290, 140, 125)
-    call WOS_PickStatRow('H00H', 20, 25, 15, 180, 180, 160, 3, 1, 20, 0, 280, 140, 125)
+    call WOS_PickStatRow('H001', 17, 28, 15, 185, 250, 120, 3, 1, 20, 400, 315, 140, 125)
+    call WOS_PickStatRow('H00H', 20, 25, 15, 180, 180, 160, 3, 1, 20, 400, 305, 140, 125)
     call WOS_PickStatRow('H02B', 15, 20, 25, 175, 125, 210, 2, 1, 20, 0, 300, 160, 125)
     call WOS_PickStatRow('H02C', 22, 21, 17, 215, 185, 170, 1, 1, 20, 0, 290, 160, 125)
     call WOS_PickStatRow('H01A', 20, 30, 10, 195, 190, 130, 3, 1, 20, 0, 280, 160, 125)
@@ -1020,20 +1034,20 @@ function WOS_PickStatsInit takes nothing returns nothing
     call WOS_PickStatRow('H010', 10, 10, 40, 140, 175, 210, 2, 1, 20, 0, 300, 160, 125)
     call WOS_PickStatRow('H021', 25, 20, 15, 185, 180, 165, 1, 1, 20, 0, 300, 160, 125)
     call WOS_PickStatRow('H02J', 20, 30, 0, 240, 250, 0, 3, 1, 20, 0, 330, 160, 125)
-    call WOS_PickStatRow('H00A', 15, 25, 20, 175, 185, 175, 3, 1, 20, 0, 310, 140, 125)
-    call WOS_PickStatRow('H00B', 15, 30, 15, 205, 180, 120, 3, 1, 20, 0, 300, 140, 145)
-    call WOS_PickStatRow('H017', 16, 20, 24, 180, 160, 180, 2, 0, 10, 0, 300, 200, 600)
-    call WOS_PickStatRow('H01B', 15, 15, 30, 160, 155, 180, 2, 1, 20, 0, 300, 140, 125)
-    call WOS_PickStatRow('H01D', 15, 30, 15, 175, 215, 165, 3, 1, 20, 0, 300, 140, 125)
-    call WOS_PickStatRow('H01H', 18, 30, 12, 190, 195, 140, 3, 1, 20, 0, 300, 140, 125)
-    call WOS_PickStatRow('H01K', 15, 25, 20, 190, 200, 135, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H00A', 15, 25, 20, 175, 185, 175, 3, 1, 20, 400, 335, 140, 125)
+    call WOS_PickStatRow('H00B', 15, 30, 15, 205, 180, 120, 3, 1, 20, 400, 325, 140, 145)
+    call WOS_PickStatRow('H017', 16, 20, 24, 180, 160, 180, 2, 0, 10, 0, 300, 200, 550)
+    call WOS_PickStatRow('H01B', 15, 15, 30, 160, 155, 180, 2, 1, 20, 400, 325, 140, 125)
+    call WOS_PickStatRow('H01D', 15, 30, 15, 175, 215, 165, 3, 1, 20, 400, 325, 140, 125)
+    call WOS_PickStatRow('H01H', 18, 30, 12, 190, 195, 140, 3, 1, 20, 400, 325, 140, 125)
+    call WOS_PickStatRow('H01K', 15, 25, 20, 190, 200, 135, 3, 1, 20, 400, 325, 140, 125)
     call WOS_PickStatRow('H01M', 15, 15, 30, 180, 180, 180, 2, 1, 20, 0, 275, 160, 135)
-    call WOS_PickStatRow('H01Z', 18, 30, 12, 185, 195, 145, 3, 0, 20, 0, 280, 180, 625)
-    call WOS_PickStatRow('H023', 15, 25, 20, 185, 175, 165, 3, 1, 20, 0, 300, 140, 125)
+    call WOS_PickStatRow('H01Z', 18, 30, 12, 185, 195, 145, 3, 0, 20, 0, 280, 180, 550)
+    call WOS_PickStatRow('H023', 15, 25, 20, 185, 175, 165, 3, 1, 20, 400, 325, 140, 125)
     call WOS_PickStatRow('H028', 20, 30, 10, 192, 190, 140, 3, 1, 20, 0, 280, 140, 165)
-    call WOS_PickStatRow('H02E', 13, 15, 30, 145, 185, 160, 2, 0, 10, 0, 290, 180, 625)
-    call WOS_PickStatRow('H02H', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 180, 700)
-    call WOS_PickStatRow('H02K', 20, 25, 15, 185, 190, 160, 3, 1, 20, 0, 280, 140, 125)
+    call WOS_PickStatRow('H02E', 13, 15, 30, 145, 185, 160, 2, 0, 10, 0, 290, 180, 550)
+    call WOS_PickStatRow('H02H', 15, 15, 30, 145, 185, 185, 2, 0, 10, 0, 290, 180, 550)
+    call WOS_PickStatRow('H02K', 20, 25, 15, 185, 190, 160, 3, 1, 20, 400, 305, 140, 125)
     call WOS_PickStatRow('H004', 15, 15, 30, 145, 185, 185, 2, 1, 10, 0, 290, 170, 125)
     // END GENERATED PICK STATS
 endfunction
@@ -1252,6 +1266,10 @@ globals
     boolean WOS_PriorityWindow = false     // last pre-pick second: buyers may confirm early
     integer array WOS_PriorityGranted      // pid -> hero granted by the new-hero buyer line in PrepareStart
     integer array WOS_ProtectHero          // pid -> hero protected from bans by Uriska/Zesu/ThunderGear (0 = none)
+    timer WOS_ProtectClock = null          // 08.12: game clock for the protect cooldown
+    real array WOS_ProtectLast             // pid -> clock time of the last protect / unprotect
+    boolean array WOS_ProtectUsed
+    real WOS_ProtectCooldown = 7.0
     framehandle WOS_ProtectButton = null
     framehandle WOS_ProtectButtonIcon = null
     framehandle array WOS_ProtectGlow      // grid slot -> gold shine (protected hero)
@@ -1310,7 +1328,7 @@ function WOS_HasBoughtPick takes integer pid, integer heroId returns boolean
     elseif n == "luxun" then
         return heroId == BazzB_ID or heroId == Takeshi_ID or heroId == Bambietta_ID
     elseif n == "soldierpl" or n == "soldierspl" then
-        return heroId == Frostnova_ID or heroId == Patriot_ID
+        return heroId == Frostnova_ID or heroId == Patriot_ID or heroId == Chen_ID
     elseif n == "chungabunga" then
         return heroId == Mahoraga_ID
     elseif n == "dspk" then
@@ -1335,7 +1353,8 @@ function WOS_IsProtectBuyer takes integer pid returns boolean
         return false
     endif
     set n = StringCase(FramePlayerFirstName[pid], false)
-    if n == "c130" or n == "demetriusbr" or n == "knox0x1" or n == "kn0x0x1" or n == "cruia" or n == "voteee" then
+    // 08.12: Ricardo-only buyers (DemetriusBR, Knox, Cruia, voteee) keep the early pick but no protection.
+    if n == "c130" then
         return true
     endif
     return n == "soul" or n == "mato" or n == "head" or n == "luxun" or n == "soldierpl" or n == "soldierspl" or n == "chungabunga" or n == "dspk" or n == "hansel" or n == "dizmus"
@@ -1347,6 +1366,15 @@ endfunction
 
 
 function WOS_CanProtectHero takes integer pid, integer heroId returns boolean
+    local string n
+    // 08.12: Ricardo - only C130 and Zesu may protect him (other Ricardo buyers: early pick only).
+    if heroId == Ricardo_ID then
+        if pid < 0 or pid >= 10 then
+            return false
+        endif
+        set n = StringCase(FramePlayerFirstName[pid], false)
+        return n == "c130" or n == "zesu" or n == "soul" // 08.12b: Soul = Zesu perks
+    endif
     if WOS_PriorityAnyHero(pid) then
         return heroId != 0 and heroId != 12
     endif
@@ -1521,22 +1549,45 @@ function WOS_PreviewData takes integer heroId, integer form, string title, strin
     call SaveInteger(WOS_PreviewTable, heroId, key + 16, g)
 endfunction
 
+// Per form (stride 32): title/portrait 0..1, formula form 2, ability IDs 10..16,
+// key captions 17..23, explicit icons for reused ability IDs 24..30.
+function WOS_PreviewLabels takes integer heroId, integer form, string a, string b, string c, string d, string e, string f, string g returns nothing
+    local integer key = form * 32
+    call SaveStr(WOS_PreviewTable, heroId, key + 17, a)
+    call SaveStr(WOS_PreviewTable, heroId, key + 18, b)
+    call SaveStr(WOS_PreviewTable, heroId, key + 19, c)
+    call SaveStr(WOS_PreviewTable, heroId, key + 20, d)
+    call SaveStr(WOS_PreviewTable, heroId, key + 21, e)
+    call SaveStr(WOS_PreviewTable, heroId, key + 22, f)
+    call SaveStr(WOS_PreviewTable, heroId, key + 23, g)
+endfunction
+
+// Local presentation only. No unit mutation, frame creation or trigger dispatch.
 function WOS_PreviewRender takes nothing returns nothing
     local integer i = 0
     local integer count = LoadInteger(WOS_PreviewTable, WOS_PreviewHero, -1)
     local integer key = WOS_PreviewForm * 32
+    local integer guide = LoadInteger(WOS_PreviewTable, WOS_PreviewHero, key + 2)
     local integer abilityId
     local string label
     local string title
     local string details
+    local string icon
+    local string variant
     if not WOS_PreviewReady then
         return
     endif
     loop
         exitwhen i >= 8
-        call BlzFrameSetVisible(WOS_PreviewButton[i], i < count)
-        if i < count then
-            call WUI_SetButtonCaption(WOS_PreviewButton[i], LoadStr(WOS_PreviewTable, WOS_PreviewHero, i * 32))
+        call BlzFrameSetVisible(WOS_PreviewButton[i], count > 1 and i < count)
+        if count > 1 and i < count then
+            set title = LoadStr(WOS_PreviewTable, WOS_PreviewHero, i * 32)
+            call WUI_SetButtonCaption(WOS_PreviewButton[i], title)
+            if title == "Alternative" then
+                call WUI_SetButtonTextScale(WOS_PreviewButton[i], 0.47)
+            else
+                call WUI_SetButtonTextScale(WOS_PreviewButton[i], 0.62)
+            endif
             call WUI_SetToggleState(WOS_PreviewButton[i], i == WOS_PreviewForm)
         endif
         set i = i + 1
@@ -1547,36 +1598,41 @@ function WOS_PreviewRender takes nothing returns nothing
     set i = 0
     loop
         exitwhen i >= 7
-        set label = SubString("QWERTFG", i, i + 1)
-        if WOS_PreviewHero == Toji_ID and WOS_PreviewForm == 1 and i < 3 then
-            set label = "Q" + I2S(i + 1)
+        set label = LoadStr(WOS_PreviewTable, WOS_PreviewHero, key + 17 + i)
+        if label == null or label == "" then
+            set label = SubString("QWERTFG", i, i + 1)
         endif
         call WUI_ThemeText(FRAME_AbiText[i], label)
         set abilityId = LoadInteger(WOS_PreviewTable, WOS_PreviewHero, key + 10 + i)
         call BlzFrameSetVisible(FRAME_ICON5[i], count == 0 or abilityId != 0)
-        if count > 0 then
-            call BlzFrameSetEnable(FRAME_ICON5[i], abilityId != 0)
-            if abilityId != 0 then
-                // Actual rawcode icons fix Rimuru R/T's inverted filename suffixes.
-                call WUI_ThemeTexture(FRAME_ICON6[i], BlzGetAbilityIcon(abilityId), 0, true)
-                set title = BlzGetAbilityResearchTooltip(abilityId, 0)
-                set details = BlzGetAbilityResearchExtendedTooltip(abilityId, 0)
-                if title == null or title == "" or title == "Tool tip missing!" then
-                    set title = BlzGetAbilityTooltip(abilityId, 0)
-                endif
-                if details == null or details == "" or details == "Tool tip missing!" then
-                    set details = BlzGetAbilityExtendedTooltip(abilityId, 0)
-                endif
-                if WOS_PreviewHero == Starrk_ID and WOS_PreviewForm == 1 and i < 2 then
-                    if i == 0 then
-                        call WUI_ThemeTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TQ.blp", 0, true)
-                    else
-                        call WUI_ThemeTexture(FRAME_ICON6[i], "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TW.blp", 0, true)
-                    endif
-                    set details = AAUniversalTooltips_GetFormGuide(abilityId, 2)
-                endif
-                call WUI_ThemeText(FRAME_AbilityTooltipText[i], title + "|n|n" + details)
+        call BlzFrameSetEnable(FRAME_ICON5[i], count == 0 or abilityId != 0)
+        if abilityId != 0 then
+            set icon = LoadStr(WOS_PreviewTable, WOS_PreviewHero, key + 24 + i)
+            if icon == null or icon == "" then
+                set icon = BlzGetAbilityIcon(abilityId)
             endif
+            call WUI_ThemeTexture(FRAME_ICON6[i], icon, 0, true)
+            set title = BlzGetAbilityResearchTooltip(abilityId, 0)
+            set details = BlzGetAbilityResearchExtendedTooltip(abilityId, 0)
+            if title == null or title == "" or title == "Tool tip missing!" then
+                set title = BlzGetAbilityTooltip(abilityId, 0)
+            endif
+            // Ch'en's non-learnable forms retain legacy research text in the editor.
+            if details == null or details == "" or details == "Tool tip missing!" or (WOS_PreviewHero == 'H02P' and WOS_PreviewForm > 0) then
+                set details = BlzGetAbilityExtendedTooltip(abilityId, 0)
+            endif
+            if guide > 0 then
+                set variant = AAUniversalTooltips_GetFormGuide(abilityId, guide)
+                if variant != null and variant != "" then
+                    set details = variant
+                endif
+            endif
+            if abilityId == GojoRCancel_ID then
+                set details = "End the active domain early."
+            endif
+            call WUI_ThemeText(FRAME_AbilityTooltipText[i], title + "|n|n" + details)
+        elseif count > 0 then
+            call WUI_ThemeText(FRAME_AbilityTooltipText[i], "")
         endif
         set i = i + 1
     endloop
@@ -2061,6 +2117,9 @@ function TestUnit_CreateSelectedHero takes player controller, integer heroId, in
     call SetHeroLevel(created, 35, false)
     call SetFlyInit(created)
     call LearnHeroSpells(created)
+    static if LIBRARY_ChenSpells then
+        call Chen_Request(created)
+    endif
     call TojiStartZeroMana(created)
     call BlzSetUnitMaxHP(created, 100000)
     if heroId != Toji_ID then
@@ -2174,10 +2233,6 @@ function RandomPick takes player p returns nothing
         endloop
         if k2 == 0 then
             call DisplayTimedTextToPlayer(p, 0, 0, 2, "No heroes available for random pick")
-            return
-        endif
-        if not IsHeroAvailableForPick(k2) then
-            call RandomPick(p)
             return
         endif
         set PlayerFrameCurrentPage_ID[pid] = FindHeroPage(k2)
@@ -2302,6 +2357,10 @@ function RandomPick takes player p returns nothing
         elseif k2 == Hero_ID0[5] then
             set FRAME_PlayerPickString[pid] = "Ricardo"
             call MakeSoundLocal("war3mapimported\\Hero_Ricardo_Pick1", p)
+        // HERO TRANSFER: Chen / RandomPick
+        elseif k2 == Hero_ID0[6] then
+            set FRAME_PlayerPickString[pid] = "Chen"
+            call MakeSoundLocal("war3mapimported\\Hero_Chen_Pick1", p)
         endif
         call MakeSoundLocal("Pick\\PickPick2",p)
         set PickedOnce[pid] = PickedOnce[pid] + 1
@@ -2316,6 +2375,9 @@ call BlzFrameSetVisible(EmojiToggle, true)
         call SetHeroLevel(Hero[pid], 2, false)
         call SetFlyInit(Hero[pid])
         call LearnHeroSpells(Hero[pid])
+        static if LIBRARY_ChenSpells then
+            call Chen_Request(Hero[pid])
+        endif
         call TojiStartZeroMana(Hero[pid])
         call WUI_ThemeTexture(FRAME_PlayerPickBack[pid], BlzGetAbilityIcon(PlayerFrameCurrent_ID[pid]), 0, false)
        
@@ -2453,7 +2515,7 @@ endfunction
 function WOS_ProposeHeroBan takes player p returns nothing
     local integer pid = GetPlayerId(p)
     local integer id = PlayerFrameCurrent_ID[pid]
-    if IsObserverSlot(pid) or PickPhaseActive or BanPhaseActive or BanPhaseTriggered then
+    if TestMode or IsObserverSlot(pid) or PickPhaseActive or BanPhaseActive or BanPhaseTriggered then
         return
     endif
     if BanSelectionLocked and BanProposalHero[pid] != 0 then
@@ -2528,11 +2590,31 @@ function WOS_ProtectHeroClick takes player p returns nothing
         return
     endif
     // 03.12b: buyers protect only one of their own heroes (not Ricardo); the 3 VIPs - any hero
+    if WOS_ProtectHero[pid] != id and IsHeroBanImmune(id) then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060This hero is already protected from bans.|r")
+        return
+    endif
     if WOS_ProtectHero[pid] != id and not WOS_CanProtectHero(pid, id) then
         call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060You can protect only a hero you own.|r")
         return
     endif
+    // 08.12: one protected hero per player - remove the current one before protecting another.
+    if WOS_ProtectHero[pid] != 0 and WOS_ProtectHero[pid] != id then
+        call DisplayTimedTextToPlayer(p, 0, 0, 3, "|cffff6060You already protect|r |cffffd36b" + GetObjectName(WOS_ProtectHero[pid]) + "|r|cffff6060. Remove that protection first.|r")
+        return
+    endif
+    // 08.12: protect / unprotect (and its chat message) at most once per 7 sec.
+    if WOS_ProtectClock == null then
+        set WOS_ProtectClock = CreateTimer()
+        call TimerStart(WOS_ProtectClock, 100000.0, false, null)
+    endif
+    if WOS_ProtectUsed[pid] and TimerGetElapsed(WOS_ProtectClock) - WOS_ProtectLast[pid] < WOS_ProtectCooldown then
+        call DisplayTimedTextToPlayer(p, 0, 0, 2, "|cffff6060Protection can be changed again in " + I2S(R2I(WOS_ProtectCooldown - (TimerGetElapsed(WOS_ProtectClock) - WOS_ProtectLast[pid])) + 1) + " sec.|r")
+        return
+    endif
     if WOS_ProtectHero[pid] == id then
+        set WOS_ProtectUsed[pid] = true
+        set WOS_ProtectLast[pid] = TimerGetElapsed(WOS_ProtectClock)
         set WOS_ProtectHero[pid] = 0
         call MakeSoundLocal("Pick\\PickCount5", p)
         call DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 4, "|cffffd36b" + FramePlayerFirstName[pid] + "|r removed the protection from |cffffd36b" + GetObjectName(id) + "|r.")
@@ -2548,6 +2630,8 @@ function WOS_ProtectHeroClick takes player p returns nothing
         return
     endif
     set WOS_ProtectHero[pid] = id
+    set WOS_ProtectUsed[pid] = true
+    set WOS_ProtectLast[pid] = TimerGetElapsed(WOS_ProtectClock)
     loop
         exitwhen j >= 10
         if BanProposalHero[j] == id then
@@ -2603,7 +2687,7 @@ function WOS_HeroAnime takes string hero returns string
         return "Genshin Impact"
     elseif hero == "Ricardo" then
         return "Limbus Company"
-    elseif hero == "Patriot" or hero == "Frostnova" then
+    elseif hero == "Chen" or hero == "Patriot" or hero == "Frostnova" then
         return "Arknights"
     elseif hero == "AlterSaber" then
         return "Fate/stay night [Heaven's Feel]"
@@ -2636,7 +2720,7 @@ function WOS_PreviewClick takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() then
         loop
             exitwhen i >= 8
-            if BlzGetTriggerFrame() == WOS_PreviewButton[i] then
+            if BlzGetTriggerFrame() == WOS_PreviewButton[i] and i < LoadInteger(WOS_PreviewTable, WOS_PreviewHero, -1) then
                 set WOS_PreviewForm = i
                 call WOS_PreviewRender()
             endif
@@ -2653,55 +2737,209 @@ function WOS_PreviewInit takes nothing returns nothing
     if WOS_PreviewReady then
         return
     endif
-    call WOS_PreviewData(Rimuru_ID, 0, "Form1", "war3mapImported\\wos_Rimuru_port.blp", RimuruQ_ID, RimuruW_ID, RimuruE_ID, RimuruR_ID, RimuruT_ID, RimuruF_ID, RimuruG_ID)
+    call WOS_PreviewData(Rimuru_ID, 0, "Base", "war3mapImported\\wos_Rimuru_port.blp", RimuruQ_ID, RimuruW_ID, RimuruE_ID, RimuruR_ID, RimuruT_ID, RimuruF_ID, RimuruG_ID)
     call WOS_PreviewData(Rimuru_ID, 1, "Form2", "war3mapImported\\wos_Rimuru2_port.blp", RimuruQ2_ID, RimuruW2_ID, RimuruE2_ID, RimuruR2_ID, RimuruT2_ID, RimuruF2_ID, RimuruG2_ID)
     call WOS_PreviewData(Rimuru_ID, 2, "Form3", "war3mapImported\\wos_Rimuru3_port.blp", RimuruQ3_ID, RimuruW3_ID, RimuruE3_ID, RimuruR3_ID, RimuruT3_ID, RimuruF3_ID, RimuruG3_ID)
-    call WOS_PreviewData(Erza_ID, 0, "Form1", "war3mapImported\\wos_Erza_port.blp", ErzaQ_ID, ErzaW_ID, ErzaE_ID, ErzaR_ID, ErzaT_ID, ErzaF_ID, ErzaG_ID)
+    call WOS_PreviewData(Rimuru_ID, 3, "Alternative", "war3mapImported\\wos_Rimuru_port.blp", RimuruE4_ID, RimuruE5_ID, RimuruG3_2_ID, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Rimuru_ID, 3, "E4", "E5", "G3", "", "", "", "")
+    call WOS_PreviewData(Erza_ID, 0, "Base", "war3mapImported\\wos_Erza_port.blp", ErzaQ_ID, ErzaW_ID, ErzaE_ID, ErzaR_ID, ErzaT_ID, ErzaF_ID, ErzaG_ID)
     call WOS_PreviewData(Erza_ID, 1, "Q Form", "war3mapImported\\wos_ErzaQ_port.blp", Erza1Q_ID, Erza1W_ID, Erza1E_ID, Erza1R_ID, Erza1T_ID, ErzaF_ID, ErzaG_ID)
     call WOS_PreviewData(Erza_ID, 2, "W Form", "war3mapImported\\wos_ErzaW_port.blp", Erza2Q_ID, Erza2W_ID, Erza2E_ID, Erza2R_ID, Erza2T_ID, ErzaF_ID, ErzaG_ID)
     call WOS_PreviewData(Erza_ID, 3, "E Form", "war3mapImported\\wos_ErzaE_port.blp", Erza3Q_ID, Erza3W_ID, Erza3E_ID, Erza3R_ID, Erza3T_ID, ErzaF_ID, ErzaG_ID)
-    call WOS_PreviewData(Erza_ID, 4, "R Form", "war3mapImported\\wos_ErzaR_port.blp", Erza4Q_ID, Erza4W_ID, Erza4E_ID, Erza4R_ID, Erza4T_ID, Erza4F_ID, ErzaG_ID)
-    call WOS_PreviewData(Erza_ID, 5, "T Form", "war3mapImported\\wos_ErzaT_port.blp", Erza5Q_ID, Erza5W_ID, Erza5E_ID, Erza5R_ID, Erza5T_ID, Erza5F_ID, ErzaG_ID)
-    call WOS_PreviewData(Erza_ID, 6, "G1 Form", "war3mapImported\\wos_ErzaNakagami_port.blp", Erza6Q_ID, Erza6W_ID, Erza6E_ID, Erza6R_ID, Erza6T_ID, ErzaF_ID, ErzaG_ID)
-    call WOS_PreviewData(Erza_ID, 7, "G2 Form", "war3mapImported\\wos_ErzaFairy_port.blp", Erza7Q_ID, Erza7W_ID, Erza7E_ID, Erza7R_ID, Erza7T_ID, ErzaF_ID, ErzaG_ID)
+    call WOS_PreviewData(Erza_ID, 4, "R Form", "war3mapImported\\wos_ErzaR_port.blp", Erza4Q_ID, Erza4W_ID, Erza4E_ID, Erza4R_ID, Erza4T_ID, ErzaF_ID, Erza4F_ID)
+    call WOS_PreviewData(Erza_ID, 5, "T Form", "war3mapImported\\wos_ErzaT_port.blp", Erza5Q_ID, Erza5W_ID, Erza5E_ID, Erza5R_ID, Erza5T_ID, ErzaF_ID, Erza5F_ID)
+    call WOS_PreviewData(Erza_ID, 6, "G1 Form", "war3mapImported\\wos_ErzaNakagami_port.blp", Erza6Q_ID, Erza6W_ID, Erza6E_ID, Erza6R_ID, Erza6T_ID, ErzaF_ID, ErzaG2_ID)
+    call WOS_PreviewLabels(Erza_ID, 6, "Q", "W", "E", "R", "T", "F", "G2")
+    call WOS_PreviewData(Erza_ID, 7, "G2 Form", "war3mapImported\\wos_ErzaFairy_port.blp", Erza7Q_ID, Erza7W_ID, Erza7E_ID, Erza7R_ID, Erza7T_ID, ErzaF_ID, ErzaG2_ID)
+    call WOS_PreviewLabels(Erza_ID, 7, "Q", "W", "E", "R", "T", "F", "G2")
     call WOS_PreviewData(Altair_ID, 0, "Kit1", "war3mapImported\\wos_Altair_port.blp", AltairQ_ID, AltairW_ID, AltairE_ID, AltairR_ID, AltairT_ID, AltairF_ID, AltairG_ID)
     call WOS_PreviewData(Altair_ID, 1, "Kit2", "war3mapImported\\wos_Altair_port.blp", AltairSQ_ID, AltairSW_ID, AltairSE_ID, AltairSR_ID, AltairST_ID, AltairSF_ID, AltairSG_ID)
+    call WOS_PreviewData(Altair_ID, 2, "Alternative", "war3mapImported\\wos_Altair_port.blp", AltairT2_ID, AltairTClose_ID, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Altair_ID, 2, "T2", "G", "", "", "", "", "")
     call WOS_PreviewData(Takeshi_ID, 0, "Kit1", "war3mapImported\\wos_Takeshi_port.blp", TakeshiQ_ID, TakeshiW_ID, TakeshiE_ID, TakeshiR_ID, TakeshiT_ID, TakeshiF_ID, TakeshiG_ID)
     call WOS_PreviewData(Takeshi_ID, 1, "Kit2", "war3mapImported\\wos_Takeshi_port.blp", TakeshiQ2_ID, TakeshiW2_ID, TakeshiE2_ID, TakeshiR2_ID, TakeshiT_ID, TakeshiF_ID, TakeshiG_ID)
     call WOS_PreviewData(Takeshi_ID, 2, "Cambio", "war3mapImported\\wos_Takeshi2_port.blp", TakeshiGQ_ID, TakeshiGW_ID, TakeshiGE_ID, TakeshiGR_ID, TakeshiT_ID, TakeshiGF_ID, TakeshiG2_ID)
-    call WOS_PreviewData(Tsuna_ID, 0, "Form1", "war3mapImported\\wos_Tsuna_port.blp", TsunaQ_ID, TsunaW_ID, TsunaE_ID, TsunaR_ID, TsunaT_ID, TsunaF_ID, TsunaG_ID)
+    call WOS_PreviewData(Takeshi_ID, 3, "Alternative", "war3mapImported\\wos_Takeshi_port.blp", TakeshiQ3_ID, 0, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Takeshi_ID, 3, "Q3", "", "", "", "", "", "")
+    call WOS_PreviewData(Tsuna_ID, 0, "Base", "war3mapImported\\wos_Tsuna_port.blp", TsunaQ_ID, TsunaW_ID, TsunaE_ID, TsunaR_ID, TsunaT_ID, TsunaF_ID, TsunaG_ID)
     call WOS_PreviewData(Tsuna_ID, 1, "Form2", "war3mapImported\\wos_Tsuna2_port.blp", TsunaQ2_ID, TsunaW3_ID, TsunaE2_ID, TsunaR2_ID, TsunaT3_ID, TsunaF_ID, TsunaG3_ID)
-    call WOS_PreviewData(Ainz_ID, 0, "Form1", "war3mapImported\\wos_Ainz_port.blp", AinzQ_ID, AinzW_ID, AinzE_ID, AinzR_ID, AinzT_ID, AinzF_ID, AinzG_ID)
+    call SaveInteger(WOS_PreviewTable, Tsuna_ID, 34, 1)
+    call WOS_PreviewData(Tsuna_ID, 2, "Alternative", "war3mapImported\\wos_Tsuna_port.blp", TsunaW2_ID, TsunaT2_ID, TsunaG2_ID, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Tsuna_ID, 2, "W2", "T2", "G2", "", "", "", "")
+    call WOS_PreviewData(Ainz_ID, 0, "Base", "war3mapImported\\wos_Ainz_port.blp", AinzQ_ID, AinzW_ID, AinzE_ID, AinzR_ID, AinzT_ID, AinzF_ID, AinzG_ID)
     call WOS_PreviewData(Ainz_ID, 1, "T Form", "war3mapImported\\wos_Ainz_port.blp", AinzQ3_ID, AinzW4_ID, AinzE3_ID, AinzR2_ID, AinzT_ID, AinzF_ID, AinzG_ID)
+    call WOS_PreviewData(Ainz_ID, 2, "Alternative", "war3mapImported\\wos_Ainz_port.blp", AinzQ2_ID, AinzW2_ID, AinzW3_ID, AinzE2_ID, 0, 0, 0)
+    call WOS_PreviewLabels(Ainz_ID, 2, "Q2", "W2", "W3", "E2", "", "", "")
     call WOS_PreviewData(Kenjaku_ID, 0, "Kit1", "war3mapImported\\wos_Kenjaku_port.blp", KenjakuQ_ID, KenjakuW_ID, KenjakuE_ID, KenjakuR_ID, KenjakuT_ID, KenjakuF_ID, KenjakuG_ID)
     call WOS_PreviewData(Kenjaku_ID, 1, "Kit2", "war3mapImported\\wos_Kenjaku_port.blp", KenjakuQ2_ID, KenjakuW2_ID, KenjakuE2_ID, KenjakuR2_ID, KenjakuT_ID, KenjakuF2_ID, KenjakuG_ID)
-    call WOS_PreviewData(Kenjaku_ID, 2, "Summon Abilities", "war3mapImported\\wos_Kenjaku_port.blp", KenjakuQ3_ID, KenjakuW3_ID, KenjakuE3_ID, 0, 0, 0, 0)
-    call WOS_PreviewData(Kyoraku_ID, 0, "Form1", "war3mapImported\\wos_Kyoraku_port.blp", KyorakuQ_ID, KyorakuW_ID, KyorakuE_ID, KyorakuR_ID, KyorakuT_ID, KyorakuF_ID, 0)
-    call WOS_PreviewData(Kyoraku_ID, 1, "W Kit", "war3mapImported\\wos_Kyoraku_port.blp", KyorakuQ2_ID, KyorakuW2_ID, KyorakuE2_ID, 0, 0, 0, 0)
-    call WOS_PreviewData(Toji_ID, 0, "Form1", "war3mapImported\\wos_Toji_port.blp", TojiQ_ID, TojiW_ID, TojiE_ID, TojiR_ID, TojiT_ID, TojiF_ID, TojiG_ID)
-    call WOS_PreviewData(Toji_ID, 1, "Q variants", "war3mapImported\\wos_Toji_port.blp", TojiQ_ID, TojiQ2_ID, TojiQ3_ID, 0, 0, 0, 0)
-    // 06.12: G forms - Support (base) / Offensive (EQ/EW/ER, T = Mana Ascension) / Mana Ascension
-    call WOS_PreviewData(Inori_ID, 0, "Support Form", "war3mapImported\\wos_Inori_port.blp", InoriQ_ID, InoriW_ID, InoriE_ID, InoriR_ID, InoriT_ID, InoriF_ID, InoriG_ID)
-    call WOS_PreviewData(Inori_ID, 1, "Offensive Form", "war3mapImported\\wos_Inori_port.blp", InoriQ2_ID, InoriW2_ID, InoriE_ID, InoriER_ID, InoriT2_ID, InoriF_ID, InoriG_ID)
-    call WOS_PreviewData(Inori_ID, 2, "Mana Ascension","war3mapImported\\wos_Inori_port2.blp", InoriQ3_ID, InoriW3_ID, InoriE2_ID, InoriR2_ID, InoriT3_ID, InoriF_ID, InoriG_ID)
-    call WOS_PreviewData(Frieren_ID, 0, "Form1", "war3mapImported\\wos_Frieren_port.blp", FrierenQ_ID, FrierenW_ID, FrierenE_ID, FrierenR_ID, FrierenT_ID, FrierenF_ID, FrierenG_ID)
+    call WOS_PreviewData(Kenjaku_ID, 2, "Summons", "war3mapImported\\wos_Kenjaku_port.blp", KenjakuQ3_ID, KenjakuW3_ID, KenjakuE3_ID, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Kenjaku_ID, 2, "Q3", "W3", "E3", "", "", "", "")
+    call WOS_PreviewData(Kyoraku_ID, 0, "Base", "war3mapImported\\wos_Kyoraku_port.blp", KyorakuQ_ID, KyorakuW_ID, KyorakuE_ID, KyorakuR_ID, KyorakuT_ID, KyorakuF_ID, 0)
+    call WOS_PreviewData(Kyoraku_ID, 1, "W Kit", "war3mapImported\\wos_Kyoraku_port.blp", KyorakuQ2_ID, KyorakuW2_ID, KyorakuE2_ID, KyorakuE4_ID, 0, 0, 0)
+    call WOS_PreviewLabels(Kyoraku_ID, 1, "Q2", "W2", "E2", "E4", "", "", "")
+    call WOS_PreviewData(Kyoraku_ID, 2, "Bankai", "war3mapImported\\wos_Kyoraku_port.blp", KyorakuT0_ID, KyorakuT1_ID, KyorakuT2_ID, KyorakuT3_ID, KyorakuT4_ID, KyorakuT5_ID, KyorakuTSkip_ID)
+    call WOS_PreviewLabels(Kyoraku_ID, 2, "T0", "T1", "T2", "T3", "G4", "T5", "Skip")
+    call WOS_PreviewData(Toji_ID, 0, "Base", "war3mapImported\\wos_Toji_port.blp", TojiQ_ID, TojiW_ID, TojiE_ID, TojiR_ID, TojiT_ID, TojiF_ID, TojiG_ID)
+    call WOS_PreviewData(Toji_ID, 1, "Q Chain", "war3mapImported\\wos_Toji_port.blp", TojiQ_ID, TojiQ2_ID, TojiQ3_ID, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Toji_ID, 1, "Q1", "Q2", "Q3", "", "", "", "")
+    call WOS_PreviewData(Toji_ID, 2, "Alternative", "war3mapImported\\wos_Toji_port.blp", TojiW2_ID, TojiG2_ID, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Toji_ID, 2, "W2", "G2", "", "", "", "", "")
+    call WOS_PreviewData(Inori_ID, 0, "Support", "war3mapImported\\wos_Inori_port.blp", InoriQ_ID, InoriW_ID, InoriE_ID, InoriR_ID, InoriT_ID, InoriF_ID, InoriG_ID)
+    call WOS_PreviewData(Inori_ID, 1, "Offense", "war3mapImported\\wos_Inori_port.blp", InoriQ2_ID, InoriW2_ID, InoriE_ID, InoriER_ID, InoriT2_ID, InoriF_ID, InoriG_ID)
+    call WOS_PreviewData(Inori_ID, 2, "Mana", "war3mapImported\\wos_Inori_port2.blp", InoriQ3_ID, InoriW3_ID, InoriE2_ID, InoriR2_ID, InoriT3_ID, InoriF_ID, InoriG_ID)
+    call WOS_PreviewData(Inori_ID, 3, "Alternative", "war3mapImported\\wos_Inori_port.blp", InoriEAlt2_ID, InoriEE_ID, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Inori_ID, 3, "E", "EE", "", "", "", "", "")
+    call WOS_PreviewData(Frieren_ID, 0, "Base", "war3mapImported\\wos_Frieren_port.blp", FrierenQ_ID, FrierenW_ID, FrierenE_ID, FrierenR_ID, FrierenT_ID, FrierenF_ID, FrierenG_ID)
     call WOS_PreviewData(Frieren_ID, 1, "T Form", "war3mapImported\\wos_Frieren_port.blp", FrierenQ_ID, FrierenW2_ID, FrierenE_ID, FrierenR_ID, FrierenT2_ID, FrierenTF_ID, FrierenG_ID)
-    call WOS_PreviewData(Natsu_ID, 0, "Form1", "war3mapImported\\Wos_Natsu_port.blp", NatsuQ_ID, NatsuW_ID, NatsuE_ID, NatsuR_ID, NatsuT_ID, NatsuF_ID, NatsuG_ID)
+    call SaveInteger(WOS_PreviewTable, Frieren_ID, 34, 1)
+    call WOS_PreviewData(Frieren_ID, 2, "Alternative", "war3mapImported\\wos_Frieren_port.blp", FrierenQ2_ID, FrierenQ3_ID, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Frieren_ID, 2, "Q2", "Q3", "", "", "", "", "")
+    call WOS_PreviewData(Natsu_ID, 0, "Base", "war3mapImported\\Wos_Natsu_port.blp", NatsuQ_ID, NatsuW_ID, NatsuE_ID, NatsuR_ID, NatsuT_ID, NatsuF_ID, NatsuG_ID)
     call WOS_PreviewData(Natsu_ID, 1, "F Kit", "war3mapImported\\Wos_Natsu_port.blp", 0, 0, 0, NatsuFR_ID, NatsuFT_ID, 0, 0)
-    call WOS_PreviewData(Starrk_ID, 0, "Form1", "war3mapImported\\wos_Starrk_Port.blp", StarrkQ_ID, StarrkW_ID, StarrkE_ID, StarrkR_ID, StarrkT_ID, 0, StarrkG_ID)
+    call WOS_PreviewLabels(Natsu_ID, 1, "", "", "", "FR", "FT", "", "")
+    call WOS_PreviewData(Natsu_ID, 2, "G Kit", "war3mapImported\\wos_Natsu_port.blp", NatsuQ_ID, NatsuW_ID, NatsuE_ID, NatsuR_ID, NatsuT_ID, NatsuF_ID, NatsuG2_ID)
+    call WOS_PreviewLabels(Natsu_ID, 2, "GQ", "GW", "GE", "GR", "GT", "F", "G2")
+    call SaveStr(WOS_PreviewTable, Natsu_ID, 88, "ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_GQ.blp")
+    call SaveStr(WOS_PreviewTable, Natsu_ID, 89, "ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_GW.blp")
+    call SaveStr(WOS_PreviewTable, Natsu_ID, 90, "ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_GE.blp")
+    call SaveStr(WOS_PreviewTable, Natsu_ID, 91, "ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_GR.blp")
+    call SaveStr(WOS_PreviewTable, Natsu_ID, 92, "ReplaceableTextures\\CommandButtons\\BTNHero_Natsu_GT.blp")
+    call WOS_PreviewData(Starrk_ID, 0, "Base", "war3mapImported\\wos_Starrk_Port.blp", StarrkQ_ID, StarrkW_ID, StarrkE_ID, StarrkR_ID, StarrkT_ID, 0, StarrkG_ID)
     call WOS_PreviewData(Starrk_ID, 1, "T Kit", "war3mapImported\\wos_Starrk2_Port.blp", StarrkQ_ID, StarrkW_ID, StarrkE2_ID, StarrkR3_ID, StarrkT2_ID, StarrkF_ID, StarrkG_ID)
-    call WOS_PreviewData(Gojo_ID, 0, "Form1", "war3mapImported\\wos_Gojo_port.blp", GojoQ_ID, GojoW_ID, GojoE_ID, GojoR_ID, GojoT_ID, GojoF_ID, 0)
-    call WOS_PreviewData(Gojo_ID, 1, "R Kit", "war3mapImported\\wos_Gojo_port.blp", GojoRQ_ID, GojoRW_ID, GojoE_ID, GojoRR_ID, GojoT_ID, GojoF_ID, 0)
+    call WOS_PreviewLabels(Starrk_ID, 1, "TQ", "TW", "E2", "R3", "T2", "F", "G")
+    call SaveInteger(WOS_PreviewTable, Starrk_ID, 34, 2)
+    call SaveStr(WOS_PreviewTable, Starrk_ID, 56, "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TQ.blp")
+    call SaveStr(WOS_PreviewTable, Starrk_ID, 57, "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_TW.blp")
+    call WOS_PreviewData(Starrk_ID, 2, "E Kit", "war3mapImported\\wos_Starrk_port.blp", StarrkQ_ID, StarrkW_ID, StarrkE_ID, StarrkR2_ID, StarrkT_ID, 0, StarrkG_ID)
+    call WOS_PreviewLabels(Starrk_ID, 2, "EQ", "EW", "E", "R2", "T", "", "G")
+    call SaveInteger(WOS_PreviewTable, Starrk_ID, 66, 1)
+    call SaveStr(WOS_PreviewTable, Starrk_ID, 88, "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_EQ.blp")
+    call SaveStr(WOS_PreviewTable, Starrk_ID, 89, "ReplaceableTextures\\CommandButtons\\BTNHero_Starrk_EW.blp")
+    call WOS_PreviewData(Gojo_ID, 0, "Base", "war3mapImported\\wos_Gojo_port.blp", GojoQ_ID, GojoW_ID, GojoE_ID, GojoR_ID, GojoT_ID, GojoF_ID, 0)
+    call WOS_PreviewData(Gojo_ID, 1, "R Kit", "war3mapImported\\wos_Gojo_port.blp", GojoRQ_ID, GojoRW_ID, GojoE_ID, GojoRR_ID, GojoT_ID, GojoF_ID, GojoRCancel_ID)
+    call WOS_PreviewLabels(Gojo_ID, 1, "RQ", "RW", "E", "RR", "T", "", "G")
+    call WOS_PreviewData(Gojo_ID, 2, "Alternative", "war3mapImported\\wos_Gojo_port.blp", GojoQ2_ID, GojoW2_ID, GojoE2_ID, GojoT2_ID, 0, 0, 0)
+    call WOS_PreviewLabels(Gojo_ID, 2, "Q2", "W2", "E2", "T2", "", "", "")
+    static if LIBRARY_ChenSpells then
+        call WOS_PreviewData(Chen_ID, 0, "Base", "war3mapImported\\wos_Chen_port.blp", ChenQ_ID, ChenW_ID, ChenE_ID, ChenR_ID, ChenT_ID, ChenF_ID, ChenG_ID)
+        call WOS_PreviewData(Chen_ID, 1, "Alternative", "war3mapImported\\wos_Chen_port.blp", ChenQ2_ID, ChenQ3_ID, ChenW2_ID, ChenAirR_ID, ChenAirW_ID, 0, 0)
+        call WOS_PreviewLabels(Chen_ID, 1, "Q2", "Q3", "W2", "R2", "EW", "", "")
+    endif
     static if LIBRARY_RicardoSpells then
         call WOS_PreviewData(Ricardo_ID, 0, "Base", "war3mapImported\\wos_Ricardo_port.blp", RicardoQ_ID, RicardoW_ID, RicardoE_ID, RicardoR_ID, RicardoT_ID, RicardoF_ID, RicardoG_ID)
         call WOS_PreviewData(Ricardo_ID, 1, "T2", "war3mapImported\\wos_Ricardo_port.blp", RicardoQ_ID, RicardoW_ID, RicardoE_ID, RicardoR_ID, RicardoT2_ID, RicardoF_ID, RicardoG_ID)
     endif
+    call WOS_PreviewData(Nahida_ID, 0, "Base", "war3mapImported\\wos_Nahida_port.blp", NahidaQ_ID, NahidaW_ID, NahidaE_ID, NahidaR_ID, NahidaT_ID, NahidaF_ID, NahidaG_ID)
+    call WOS_PreviewData(Frostnova_ID, 0, "Base", "war3mapImported\\wos_Frostnova_port.blp", FrostnovaQ_ID, FrostnovaW_ID, FrostnovaE_ID, FrostnovaR_ID, FrostnovaT_ID, FrostnovaF_ID, 0)
+    call WOS_PreviewData(Crocodile_ID, 0, "Base", "war3mapImported\\wos_Crocodile_port.blp", CrocodileQ_ID, CrocodileW_ID, CrocodileE_ID, CrocodileR_ID, CrocodileT_ID, CrocodileF_ID, CrocodileG_ID)
+    call WOS_PreviewData(Crocodile_ID, 1, "Alternative", "war3mapImported\\wos_Crocodile_port.blp", CrocodileT2_ID, 0, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Crocodile_ID, 1, "T2", "", "", "", "", "", "")
+    call WOS_PreviewData(Raiden_ID, 0, "Base", "war3mapImported\\wos_Raiden_port.blp", RaidenQ_ID, RaidenW_ID, RaidenE_ID, RaidenR_ID, RaidenT_ID, RaidenF_ID, RaidenG_ID)
+    call WOS_PreviewData(Raiden_ID, 1, "T Kit", "war3mapImported\\wos_Raiden_port.blp", RaidenQ_ID, RaidenW_ID, RaidenE_ID, RaidenR_ID, RaidenTT_ID, RaidenF_ID, RaidenG_ID)
+    call WOS_PreviewLabels(Raiden_ID, 1, "TQ", "TW", "TE", "TR", "TT", "F", "G")
+    call SaveInteger(WOS_PreviewTable, Raiden_ID, 34, 1)
+    call WOS_PreviewData(Raiden_ID, 2, "TT Kit", "war3mapImported\\wos_Raiden_port.blp", RaidenQ_ID, RaidenW_ID, RaidenE_ID, RaidenR_ID, 0, RaidenF_ID, RaidenG_ID)
+    call WOS_PreviewLabels(Raiden_ID, 2, "Q", "W", "E", "R", "", "F", "G")
+    call SaveInteger(WOS_PreviewTable, Raiden_ID, 66, 2)
+    call WOS_PreviewData(Neuvillette_ID, 0, "Base", "war3mapImported\\wos_Neuvillette_port.blp", NeuvilletteQ_ID, NeuvilletteW_ID, NeuvilletteE_ID, NeuvilletteR_ID, NeuvilletteT_ID, NeuvilletteF_ID, 0)
+    call WOS_PreviewData(Patriot_ID, 0, "Base", "war3mapImported\\wos_Patriot_port.blp", PatriotQ_ID, PatriotW_ID, PatriotE_ID, PatriotR_ID, PatriotT_ID, PatriotF_ID, PatriotG_ID)
+    call WOS_PreviewData(Patriot_ID, 1, "E Kit", "war3mapImported\\wos_Patriot_port.blp", PatriotQ_ID, PatriotW_ID, PatriotE_ID, PatriotR_ID, PatriotT2_ID, PatriotF2_ID, PatriotG_ID)
+    call WOS_PreviewLabels(Patriot_ID, 1, "Q", "W", "E", "R", "T2", "F2", "G")
+    call SaveInteger(WOS_PreviewTable, Patriot_ID, 34, 1)
+    call SaveStr(WOS_PreviewTable, Patriot_ID, 58, "ReplaceableTextures\\CommandButtons\\BTNHero_Patriot_E2.blp")
+    call WOS_PreviewData(Patriot_ID, 2, "EE Kit", "war3mapImported\\wos_Patriot_port.blp", PatriotQ_ID, PatriotW_ID, PatriotE_ID, PatriotR_ID, PatriotT2_ID, PatriotF2_ID, PatriotG_ID)
+    call WOS_PreviewLabels(Patriot_ID, 2, "Q", "W", "E", "R", "T2", "F2", "G")
+    call SaveInteger(WOS_PreviewTable, Patriot_ID, 66, 2)
+    call SaveStr(WOS_PreviewTable, Patriot_ID, 90, "ReplaceableTextures\\CommandButtons\\BTNHero_Patriot_E2.blp")
+    call WOS_PreviewData(BazzB_ID, 0, "Base", "war3mapImported\\wos_BazzB_port.blp", BazzBQ_ID, BazzBW_ID, BazzBE_ID, BazzBR_ID, BazzBT_ID, 0, BazzBG_ID)
+    call WOS_PreviewData(Harribel_ID, 0, "Base", "war3mapImported\\wos_Harribel_port.blp", HarribelQ_ID, HarribelW_ID, HarribelE_ID, HarribelR_ID, HarribelT_ID, 0, HarribelG_ID)
+    call WOS_PreviewData(Harribel_ID, 1, "E Kit", "war3mapImported\\wos_Harribel2_port.blp", HarribelQ_ID, HarribelW_ID, HarribelE2_ID, HarribelR2_ID, HarribelT_ID, 0, HarribelG_ID)
+    call WOS_PreviewLabels(Harribel_ID, 1, "EQ", "EW", "E2", "R2", "T", "", "G")
+    call SaveInteger(WOS_PreviewTable, Harribel_ID, 34, 1)
+    call SaveStr(WOS_PreviewTable, Harribel_ID, 56, "ReplaceableTextures\\CommandButtons\\BTNHero_Harribel_EQ.blp")
+    call SaveStr(WOS_PreviewTable, Harribel_ID, 57, "ReplaceableTextures\\CommandButtons\\BTNHero_Harribel_EW.blp")
+    call WOS_PreviewData(Barragan_ID, 0, "Base", "war3mapImported\\wos_Barragan_port.blp", BarraganQ_ID, BarraganW_ID, BarraganE_ID, BarraganR_ID, BarraganT_ID, 0, BarraganG_ID)
+    call WOS_PreviewData(Barragan_ID, 1, "E Kit", "war3mapImported\\wos_Barragan2_port.blp", BarraganQ_ID, BarraganW_ID, BarraganE2_ID, BarraganR_ID, BarraganT_ID, 0, BarraganG_ID)
+    call WOS_PreviewLabels(Barragan_ID, 1, "EQ", "EW", "E2", "ER", "T", "", "G")
+    call SaveInteger(WOS_PreviewTable, Barragan_ID, 34, 1)
+    call SaveStr(WOS_PreviewTable, Barragan_ID, 56, "ReplaceableTextures\\CommandButtons\\BTNHero_Barragan_EQ.blp")
+    call SaveStr(WOS_PreviewTable, Barragan_ID, 57, "ReplaceableTextures\\CommandButtons\\BTNHero_Barragan_EW.blp")
+    call SaveStr(WOS_PreviewTable, Barragan_ID, 59, "ReplaceableTextures\\CommandButtons\\BTNHero_Barragan_ER.blp")
+    call WOS_PreviewData(Barragan_ID, 2, "ET Kit", "war3mapImported\\wos_Barragan2_port.blp", BarraganQ_ID, BarraganW2_ID, BarraganE2_ID, BarraganR_ID, BarraganT2_ID, 0, BarraganG_ID)
+    call WOS_PreviewLabels(Barragan_ID, 2, "ETQ", "W2", "E2", "R", "T2", "", "G")
+    call SaveInteger(WOS_PreviewTable, Barragan_ID, 66, 2)
+    call SaveStr(WOS_PreviewTable, Barragan_ID, 88, "ReplaceableTextures\\CommandButtons\\BTNHero_Barragan_ETQ.blp")
+    call WOS_PreviewData(Bambietta_ID, 0, "Base", "war3mapImported\\wos_Bambietta_port.blp", BambiettaQ_ID, BambiettaW_ID, BambiettaE_ID, BambiettaR_ID, BambiettaT_ID, 0, BambiettaG_ID)
+    call WOS_PreviewData(Bambietta_ID, 1, "T Kit", "war3mapImported\\wos_Bambietta2_port.blp", BambiettaQ_ID, BambiettaW_ID, BambiettaE_ID, BambiettaR_ID, BambiettaT2_ID, 0, BambiettaG_ID)
+    call WOS_PreviewLabels(Bambietta_ID, 1, "TQ", "TW", "TE", "TR", "T2", "", "G")
+    call SaveInteger(WOS_PreviewTable, Bambietta_ID, 34, 1)
+    call SaveStr(WOS_PreviewTable, Bambietta_ID, 56, "ReplaceableTextures\\CommandButtons\\BTNHero_Bambietta_TQ.blp")
+    call SaveStr(WOS_PreviewTable, Bambietta_ID, 57, "ReplaceableTextures\\CommandButtons\\BTNHero_Bambietta_TW.blp")
+    call SaveStr(WOS_PreviewTable, Bambietta_ID, 58, "ReplaceableTextures\\CommandButtons\\BTNHero_Bambietta_TE.blp")
+    call SaveStr(WOS_PreviewTable, Bambietta_ID, 59, "ReplaceableTextures\\CommandButtons\\BTNHero_Bambietta_TR.blp")
+    call WOS_PreviewData(Brandish_ID, 0, "Base", "war3mapImported\\wos_Brandish_port.blp", BrandishQ_ID, BrandishW_ID, BrandishE_ID, BrandishR_ID, BrandishT_ID, BrandishF_ID, 0)
+    call WOS_PreviewData(Laxus_ID, 0, "Base", "war3mapImported\\wos_Laxus_port.blp", LaxusQ_ID, LaxusW_ID, LaxusE_ID, LaxusR_ID, LaxusT_ID, LaxusF_ID, LaxusG_ID)
+    call WOS_PreviewData(Laxus_ID, 1, "Alternative", "war3mapImported\\wos_Laxus_port.blp", LaxusQ2_ID, LaxusW2_ID, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Laxus_ID, 1, "Q2", "W2", "", "", "", "", "")
+    call WOS_PreviewData(Laxus_ID, 2, "G1", "war3mapImported\\wos_Laxus_port.blp", LaxusQ2_ID, LaxusW_ID, LaxusW2_ID, LaxusE_ID, LaxusR_ID, LaxusF_ID, LaxusG_ID)
+    call WOS_PreviewLabels(Laxus_ID, 2, "GQ", "GW", "GW2", "GE", "GR", "GF", "G")
+    call SaveInteger(WOS_PreviewTable, Laxus_ID, 66, 1)
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 88, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GQ.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 89, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GW.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 90, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GW2.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 91, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GE.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 92, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GR.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 93, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GF.blp")
+    call WOS_PreviewData(Laxus_ID, 3, "G2", "war3mapImported\\wos_Laxus_port.blp", LaxusQ2_ID, LaxusW_ID, LaxusW2_ID, LaxusE_ID, LaxusR_ID, LaxusF_ID, LaxusG_ID)
+    call WOS_PreviewLabels(Laxus_ID, 3, "GQ", "GW", "GW2", "GE", "GR", "GF", "G")
+    call SaveInteger(WOS_PreviewTable, Laxus_ID, 98, 2)
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 120, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GQ.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 121, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GW.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 122, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GW2.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 123, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GE.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 124, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GR.blp")
+    call SaveStr(WOS_PreviewTable, Laxus_ID, 125, "ReplaceableTextures\\CommandButtons\\BTNHero_Laxus_GF.blp")
+    call WOS_PreviewData(Akainu_ID, 0, "Base", "war3mapImported\\wos_Akainu_port.blp", AkainuQ_ID, AkainuW_ID, AkainuE_ID, AkainuR_ID, AkainuT_ID, AkainuF_ID, 0)
+    call WOS_PreviewData(Mahoraga_ID, 0, "Base", "war3mapImported\\wos_Mahoraga_port.blp", MahoragaQ_ID, MahoragaW_ID, MahoragaE_ID, MahoragaR_ID, MahoragaT_ID, MahoragaF_ID, MahoragaG_ID)
+    call WOS_PreviewData(Mahoraga_ID, 1, "Alternative", "war3mapImported\\wos_Mahoraga_port.blp", MahoragaQ2_ID, MahoragaW2_ID, MahoragaE2_ID, MahoragaE3_ID, MahoragaGE2_ID, 0, 0)
+    call WOS_PreviewLabels(Mahoraga_ID, 1, "Q2", "W2", "E2", "E3", "GE2", "", "")
+    call WOS_PreviewData(Tomioka_ID, 0, "Base", "war3mapImported\\wos_Tomioka_port.blp", TomiokaQ_ID, TomiokaW_ID, TomiokaE_ID, TomiokaR_ID, TomiokaT_ID, TomiokaF_ID, TomiokaG_ID)
+    call WOS_PreviewData(AlterSaber_ID, 0, "Base", "war3mapImported\\wos_AlterSaber_port.blp", AlterSaberQ_ID, AlterSaberW_ID, AlterSaberE_ID, AlterSaberR_ID, AlterSaberT_ID, AlterSaberF_ID, AlterSaberG_ID)
+    call WOS_PreviewData(AlterSaber_ID, 1, "Alternative", "war3mapImported\\wos_AlterSaber_port.blp", AlterSaberComboE_ID, AlterSaberW2_ID, AlterSaberRR_ID, AlterSaberF_Active_ID, AlterSaberG_On_ID, AlterSaberG_Off_ID, 0)
+    call WOS_PreviewLabels(AlterSaber_ID, 1, "W", "W2", "RR", "F", "G+", "G-", "")
+    call WOS_PreviewData(AlterSaber_ID, 2, "R Kit", "war3mapImported\\wos_AlterSaber2_port.blp", AlterSaberQ_ID, AlterSaberW2_ID, AlterSaberE_ID, AlterSaberRR_ID, AlterSaberT_ID, AlterSaberF_Active_ID, AlterSaberG_ID)
+    call WOS_PreviewLabels(AlterSaber_ID, 2, "RQ", "W2", "E", "RR", "T", "F", "G")
+    call SaveStr(WOS_PreviewTable, AlterSaber_ID, 88, "ReplaceableTextures\\CommandButtons\\BTNHero_AlterSaber_RQ.blp")
+    call WOS_PreviewData(Okarun_ID, 0, "Base", "war3mapImported\\wos_Okarun_port.blp", OkarunQ_ID, OkarunW_ID, OkarunE_ID, OkarunR_ID, OkarunT_ID, OkarunF_ID, 0)
+    call WOS_PreviewData(DarkShiki_ID, 0, "Base", "war3mapImported\\wos_DarkShiki_port.blp", DarkShikiQ_ID, DarkShikiW_ID, DarkShikiE_ID, DarkShikiR_ID, DarkShikiT_ID, DarkShikiF_ID, DarkShikiG_ID)
+    call WOS_PreviewData(DarkShiki_ID, 1, "Alternative", "war3mapImported\\wos_DarkShiki_port.blp", DarkShikiQ2_ID, 0, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(DarkShiki_ID, 1, "Q2", "", "", "", "", "", "")
+    call WOS_PreviewData(Alucard_ID, 0, "Base", "war3mapImported\\wos_Alucard_port.blp", AlucardQ_ID, AlucardW_ID, AlucardE_ID, AlucardR_ID, AlucardT_ID, AlucardF_ID, AlucardG_ID)
+    call WOS_PreviewData(Alucard_ID, 1, "Alternative", "war3mapImported\\wos_Alucard_port.blp", AlucardQ2_ID, AlucardW2_ID, AlucardT2_ID, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Alucard_ID, 1, "Q2", "R2", "T2", "", "", "", "")
+    call WOS_PreviewData(Alucard_ID, 2, "R Kit", "war3mapImported\\wos_Alucard_port.blp", AlucardQ_ID, AlucardW_ID, AlucardE_ID, AlucardW2_ID, AlucardT_ID, AlucardF_ID, AlucardG_ID)
+    call WOS_PreviewLabels(Alucard_ID, 2, "RQ", "W", "RE", "R2", "T", "F", "G")
+    call SaveInteger(WOS_PreviewTable, Alucard_ID, 66, 1)
+    call SaveStr(WOS_PreviewTable, Alucard_ID, 88, "ReplaceableTextures\\CommandButtons\\BTNHero_Alucard_RQ.blp")
+    call SaveStr(WOS_PreviewTable, Alucard_ID, 90, "ReplaceableTextures\\CommandButtons\\BTNHero_Alucard_RE.blp")
+    call WOS_PreviewData(Kirito_ID, 0, "Base", "war3mapImported\\wos_Kirito_port.blp", KiritoQ_ID, KiritoW_ID, KiritoE_ID, KiritoR_ID, KiritoT_ID, KiritoF_ID, KiritoG_ID)
+    call WOS_PreviewData(Kirito_ID, 1, "Alternative", "war3mapImported\\wos_Kirito_port.blp", KiritoE2_ID, KiritoR2_ID, KiritoT2_ID, KiritoG2_ID, 0, 0, 0)
+    call WOS_PreviewLabels(Kirito_ID, 1, "E2", "R2", "T2", "G2", "", "", "")
+    call WOS_PreviewData(Asta_ID, 0, "Base", "war3mapImported\\wos_Asta_port.blp", AstaQ_ID, AstaW_ID, AstaE_ID, AstaR_ID, AstaT_ID, AstaF_ID, AstaG_ID)
+    call WOS_PreviewData(Asta_ID, 1, "Alternative", "war3mapImported\\wos_Asta_port.blp", AstaQ2_ID, AstaW2_ID, AstaR2_ID, AstaT2_ID, 0, 0, 0)
+    call WOS_PreviewLabels(Asta_ID, 1, "Q2", "W2", "R2", "T2", "", "", "")
+    call WOS_PreviewData(Asta_ID, 2, "T Kit", "war3mapImported\\wos_Asta_port.blp", AstaQ_ID, AstaW_ID, AstaE_ID, AstaR2_ID, AstaT_ID, AstaF_ID, AstaG_ID)
+    call WOS_PreviewLabels(Asta_ID, 2, "Q", "W", "E", "R2", "T", "F", "G")
+    call SaveInteger(WOS_PreviewTable, Asta_ID, 66, 1)
+    call WOS_PreviewData(Milim_ID, 0, "Base", "war3mapImported\\wos_Milim_port.blp", MilimQ_ID, MilimW_ID, MilimE_ID, MilimR_ID, MilimT_ID, MilimF_ID, MilimG_ID)
+    call WOS_PreviewData(Milim_ID, 1, "Alternative", "war3mapImported\\wos_Milim_port.blp", MilimW2_ID, MilimT2_ID, 0, 0, 0, 0, 0)
+    call WOS_PreviewLabels(Milim_ID, 1, "W2", "T2", "", "", "", "", "")
     set clicks = CreateTrigger()
     call TriggerAddAction(clicks, function WOS_PreviewClick)
     loop
         exitwhen i >= 8
-        set WOS_PreviewButton[i] = WUI_TextButton("WOSHeroForm", FRAME_MAIN3, "", 0.030, 0.018)
-        call WUI_Place(WOS_PreviewButton[i], 0.714, 0.481 - I2R(i) * 0.020, 0.030, 0.018)
+        set WOS_PreviewButton[i] = WUI_TextButton("WOSHeroForm", FRAME_MAIN3, "", 0.032, 0.018)
+        call WUI_Place(WOS_PreviewButton[i], 0.714, 0.481 - I2R(i) * 0.020, 0.032, 0.018)
         call WUI_SetButtonTextScale(WOS_PreviewButton[i], 0.62)
         set edge = WUI_GoldFrame("WOSHeroFormEdge", WOS_PreviewButton[i], 0.002, 0.000)
         call BlzFrameSetLevel(WOS_PreviewButton[i], 12)
@@ -2710,6 +2948,9 @@ function WOS_PreviewInit takes nothing returns nothing
         set i = i + 1
     endloop
     set WOS_PreviewReady = true
+    if WOS_PreviewHero != 0 then
+        call WOS_PreviewRender()
+    endif
     set edge = null
     set clicks = null
 endfunction
@@ -3413,6 +3654,25 @@ function GuideRefreshAbilityTooltip takes nothing returns nothing
             elseif hoverSlot == 6 then
                 set id = RicardoG_ID
             endif
+        // HERO TRANSFER: Chen / GuideRefreshAbilityTooltip
+        elseif PlayerFrameCurrent_ID[pid] == Hero_ID0[6] then
+            set i = 6
+            set d = Hero_ID0_Dummy[i]
+            if hoverSlot == 0 then
+                set id = ChenQ_ID
+            elseif hoverSlot == 1 then
+                set id = ChenW_ID
+            elseif hoverSlot == 2 then
+                set id = ChenE_ID
+            elseif hoverSlot == 3 then
+                set id = ChenR_ID
+            elseif hoverSlot == 4 then
+                set id = ChenT_ID
+            elseif hoverSlot == 5 then
+                set id = ChenF_ID
+            elseif hoverSlot == 6 then
+                set id = ChenG_ID
+            endif
         endif
         if id != 0 then
             // Read the same global research text written by UniversalTooltips.
@@ -3480,6 +3740,10 @@ function OnClick takes nothing returns nothing
     local real BaseY
     local unit d = null
     local integer k = 0
+    // Press glow on the clicked pick control (local presentation, pooled frames).
+    if GetLocalPlayer() == p then
+        call WUI_FxPress(clicked)
+    endif
     // Observers may browse pages and hero information, but all gameplay actions
     // in the picker are read-only for player slots 11-15.
     if IsObserverSlot(pid) and (clicked == FRAME_Repick[pid] or clicked == FRAME_Swap[pid] or clicked == FRAME_Pick[2] or clicked == FRAME_Pick[3] or clicked == FRAME_Pick[4]) then
@@ -3685,6 +3949,14 @@ endif
                     set s = "Ricardo"
                     set b = 2
                     set s_name = "Ricardo"
+                    if GetLocalPlayer() == p then
+                        call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
+                    endif
+                // HERO TRANSFER: Chen / OnClick details
+                elseif GetHeroId(PlayerFrameCurrentPage_ID[pid], k3) == Chen_ID then
+                    set s = "Chen"
+                    set b = 2
+                    set s_name = "Ch'en"
                     if GetLocalPlayer() == p then
                         call WUI_ThemeText(FRAME_PlayerPickDifficultText, "|c00FFFC01Difficulty: " + "|c00FF0303Hard|r")
                     endif
@@ -4051,7 +4323,7 @@ endif
                 call WOS_PreviewSelect(PlayerFrameCurrent_ID[pid])
             endif
             // 03.12: buyer badge; in the priority second Confirm follows the previewed hero
-            set prioHero = WOS_HasPriorityPick(pid, PlayerFrameCurrent_ID[pid])
+            set prioHero = not TestMode and WOS_HasPriorityPick(pid, PlayerFrameCurrent_ID[pid])
             set prioWindow = not PickPhaseActive and not TestMode and not CaptainDraftMode and TestUnitPickMode[pid] == 0
             set prioConfirm = WOS_CanEarlyPick(pid, PlayerFrameCurrent_ID[pid])
             if GetLocalPlayer() == p then
@@ -4256,6 +4528,10 @@ endif
         elseif id == Hero_ID0[5] then
             set FRAME_PlayerPickString[pid] = "Ricardo"
             call MakeSoundLocal("war3mapimported\\Hero_Ricardo_Pick2", p)
+        // HERO TRANSFER: Chen / OnClick confirm
+        elseif id == Hero_ID0[6] then
+            set FRAME_PlayerPickString[pid] = "Chen"
+            call MakeSoundLocal("war3mapimported\\Hero_Chen_Pick2", p)
         endif
        // set Hero_ID0[0] = 12
        // call WUI_ThemeTexture(FRAME_ICON2[0], "ReplaceableTextures\\CommandButtons\\BTNCancel", 0, false) 
@@ -4286,6 +4562,9 @@ call BlzFrameSetVisible(EmojiToggle, true)
         call EUTU2_3(EffectSpawn("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl", GetUnitX(Hero[pid]), GetUnitY(Hero[pid]), 270, 0.85, 1.45, 0), 2.5, 0, Hero[pid])
         call SetHeroLevel(Hero[pid], 2, false)
         call LearnHeroSpells(Hero[pid])
+        static if LIBRARY_ChenSpells then
+            call Chen_Request(Hero[pid])
+        endif
         call TojiStartZeroMana(Hero[pid])
         
         call ReloadAfterPick(p)
@@ -4339,9 +4618,9 @@ endfunction
 
 // Square icon button (repick/swap): graphite fill, gold glyph, flush gold frame
 // and a caption below. The original BUTTON and its click owner are unchanged.
-function WOS_StylePickIconButton takes framehandle control, framehandle fill, framehandle oldText, string glyph, string caption, real x, real y returns nothing
+function WOS_StylePickIconButton takes framehandle control, framehandle fill, framehandle oldText, string glyph, integer slot returns nothing
     local framehandle part
-    call WUI_Place(control, x, y, 0.026, 0.026)
+    call WUI_DockLeftAction(control, slot)
     call WUI_ThemeTexture(fill, WUI_FILL_NORMAL, 0, true)
     call BlzFrameSetAllPoints(fill, control)
     set part = BlzCreateFrameByType("BACKDROP", "WOSPickIconGlyph", control, "", 0)
@@ -4351,14 +4630,7 @@ function WOS_StylePickIconButton takes framehandle control, framehandle fill, fr
     call BlzFrameSetEnable(part, false)
     set part = WUI_GoldFrame("WOSPickIconEdge", control, 0.0036, 0.0070)
     call WUI_ThemeTexture(oldText, WUI_EMPTY_TEXTURE, 0, true)
-    call WUI_Place(oldText, x, y - 0.020, 0.001, 0.001)
-    set part = BlzCreateFrameByType("TEXT", "WOSPickIconCaption", control, "", 0)
-    call BlzFrameSetPoint(part, FRAMEPOINT_TOP, control, FRAMEPOINT_BOTTOM, 0.00, -0.002)
-    call BlzFrameSetSize(part, 0.040, 0.010)
-    call BlzFrameSetTextAlignment(part, TEXT_JUSTIFY_TOP, TEXT_JUSTIFY_CENTER)
-    call BlzFrameSetScale(part, 0.62)
-    call WUI_ThemeText(part, WUI_GOLD + caption + "|r")
-    call BlzFrameSetEnable(part, false)
+    call BlzFrameSetVisible(oldText, false)
     set part = null
 endfunction
 
@@ -4574,8 +4846,8 @@ function WOS_LayoutHeroPick takes nothing returns nothing
         call BlzFrameSetScale(FRAME_PlayerPickText[i], 0.60)
         // Docked to the left end of the team strip; when unavailable, the
         // heroicon library shows disabled plates in the same spots.
-        call WOS_StylePickIconButton(FRAME_Repick[i], FRAME_RepickHover[i], FRAME_RepickText[i], "UI\\WOS\\glyph-repick.blp", "", WOS_REPICK_X, WOS_SWAP_Y)
-        call WOS_StylePickIconButton(FRAME_Swap[i], FRAME_SwapHover[i], FRAME_SwapText[i], "UI\\WOS\\glyph-swap.blp", "", WOS_SWAP_X, WOS_SWAP_Y)
+        call WOS_StylePickIconButton(FRAME_Repick[i], FRAME_RepickHover[i], FRAME_RepickText[i], "UI\\WOS\\glyph-repick.blp", 4)
+        call WOS_StylePickIconButton(FRAME_Swap[i], FRAME_SwapHover[i], FRAME_SwapText[i], "UI\\WOS\\glyph-swap.blp", 3)
         call WUI_TooltipBelow(FRAME_Repick[i], "|cfff4f8fcREPICK|r|nReturn to the hero selection (costs " + I2S(R2I(AddRandom / 2)) + " gold).")
         call WUI_TooltipBelow(FRAME_Swap[i], "|cfff4f8fcSWAP|r|nChoose an ally; they accept or decline.")
         set i = i + 1
@@ -5020,7 +5292,7 @@ function WOS_CreatePickAbilities takes nothing returns nothing
             call BlzFrameSetPoint(FRAME_AbiText[i], FRAMEPOINT_BOTTOM, FRAME_ICON5[i], FRAMEPOINT_BOTTOMLEFT, (x + 0.017 + 0.03) - ( -0.04 + 0.05 * I2R(i) ), (y - 0.055) - 0.0575 )// - 0.03 * i)
         endif
         call BlzFrameSetTextAlignment(FRAME_AbiText[i], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetSize(FRAME_AbiText[i], 0.01, 0.01)
+        call BlzFrameSetSize(FRAME_AbiText[i], 0.040, 0.015)
         if i == 0 then
             call WUI_ThemeText(FRAME_AbiText[i], "Q")
         elseif i == 1 then
@@ -5140,6 +5412,20 @@ endglobals
 // Mode-dependent parts of the pick window (the owners ran before the mode existed).
 function WOS_PickApplyMode takes nothing returns nothing
     local integer i = 0
+    // Catalogue controls were built with the normal ban defaults before mode selection.
+    if TestMode and not CaptainDraftMode then
+        set TimeMove = PrePickTime
+        set PickPhaseActive = true
+        set WOS_PriorityWindow = false
+        set CanPickRandom = 1
+        call BlzFrameSetEnable(FRAME_Pick[4], false)
+        call BlzFrameSetEnable(FRAME_ICON_Pick[4], false)
+        call BlzFrameSetEnable(FRAME_Pick[2], true)
+        call BlzFrameSetEnable(FRAME_Pick[3], true)
+        call WUI_ThemeTexture(FRAME_ICON_Pick[2], "UI\\WOS\\pick-confirm-wide.blp", 0, true)
+        call WUI_ThemeTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
+        call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
+    endif
     call WOS_PickGridLayout(not CaptainDraftMode)
     if CaptainDraftMode then
         loop
@@ -5159,8 +5445,21 @@ function WOS_PickApplyMode takes nothing returns nothing
 endfunction
 
 function WOS_PickShowPrebuilt takes nothing returns nothing
+    local integer i = 0
     call WOS_PickApplyMode()
     call BlzFrameSetVisible(FRAME_MAIN, true)
+    if TestMode and not CaptainDraftMode then
+        loop
+            exitwhen i >= 10
+            if IsActivePlayerSlot(i) then
+                if PlayerFrameCurrentPage_ID[i] == 0 then
+                    set PlayerFrameCurrentPage_ID[i] = 1
+                endif
+                call ReloadHeroPage(PlayerFrameCurrentPage_ID[i], Player(i))
+            endif
+            set i = i + 1
+        endloop
+    endif
 endfunction
 
 function WOS_PickPrebuildDone takes nothing returns nothing
@@ -5193,21 +5492,29 @@ function CreateUI takes nothing returns nothing
 endfunction
 
 // Map init (Starts): queue the pick window and the status bar with the other UI owners.
+function WOS_PickBuildHiddenShell takes nothing returns nothing
+    call WOS_CreatePickShell()
+    call BlzFrameSetVisible(FRAME_MAIN, false)
+endfunction
+
 function WOS_PickPrebuild takes nothing returns nothing
-    call WUI_OnReady(function WOS_CreatePickShell)
-    call WUI_OnReady(function WOS_CreatePickCatalogue)
-    call WUI_OnReady(function WOS_CreatePickCategories)
-    call WUI_OnReady(function WOS_CreatePickAbilities)
-    call WUI_OnReady(function WOS_CreatePickPlayers)
-    call WUI_OnReady(function WOS_LayoutHeroPick)
-    call WUI_OnReady(function WOS_PreviewInit)
-    call WUI_OnReady(function WOS_PickExtraCreate)
-    call WUI_OnReady(function WOS_PickExtraLayout)
-    call WUI_OnReady(function CaptainDraft_CreateUI)
-    call WUI_OnReady(function WOS_PickPrebuildDone)
+    if WOS_PickPrebuildQueued or WOS_PickPrebuilt then
+        return
+    endif
     set WOS_PickPrebuildQueued = true
+    call WUI_QueueStartup(function WOS_PickBuildHiddenShell)
+    call WUI_QueueStartup(function WOS_CreatePickCatalogue)
+    call WUI_QueueStartup(function WOS_CreatePickCategories)
+    call WUI_QueueStartup(function WOS_CreatePickAbilities)
+    call WUI_QueueStartup(function WOS_CreatePickPlayers)
+    call WUI_QueueStartup(function WOS_LayoutHeroPick)
+    call WUI_QueueStartup(function WOS_PreviewInit)
+    call WUI_QueueStartup(function WOS_PickExtraCreate)
+    call WUI_QueueStartup(function WOS_PickExtraLayout)
+    call WUI_QueueStartup(function CaptainDraft_CreateUI)
+    call WUI_QueueStartup(function WOS_PickPrebuildDone)
     // Status bar / music button do not depend on the mode (guarded, built once).
-    call WUI_OnReady(function CreateStatusHeroUI)
+    call WUI_QueueStartup(function CreateStatusHeroUI)
 endfunction
 // Captain Mode: функция SetVoteStackTexture перенесена в CaptainMode_Module.j
 // Captain Mode: функция ResetCapVotes перенесена в CaptainMode_Module.j
@@ -5387,7 +5694,7 @@ function LockBannedHero takes integer heroId returns nothing
     local integer page = 1
     local integer slot
     local boolean found = false
-    if heroId == 0 or heroId == 12 or IsHeroTypeBanned(heroId) then
+    if heroId == 0 or heroId == 12 or IsHeroTypeBanned(heroId) or IsHeroBanImmune(heroId) then
         return
     endif
     loop
@@ -5858,8 +6165,6 @@ function PrepareStart takes nothing returns nothing
         // The zero-delay repick tick reuses this timer; resume its normal cadence.
         call TimerStart(IntroStart1, 1.0, true, function PrepareStart)
     endif
-    // The final screen keeps its chat; this 1 s tick used to switch it off again.
-    call PickChat_Sync(RandomAllPlayers == 0 or PickChat_Final)
     // The Dota-style captain draft is a self-contained pre-game state machine.
     // Tick it once per second and do not let the legacy picker consume the
     // same timer while the draft is active.
@@ -5909,7 +6214,7 @@ if PickPhaseActive == false then
                 exitwhen i == 10
                 set WOS_PriorityGranted[i] = 0
                 // HERO TRANSFER: new-hero buyer (tools/hero_transfer.py rewrites this condition)
-                if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "Soul") and (PlayerFrameCurrent_ID[i] == Nahida_ID) then
+                if (FramePlayerFirstName[i] == "ThunderGear" or FramePlayerFirstName[i] == "soldiersPL") and (PlayerFrameCurrent_ID[i] == Chen_ID) then
                     set WOS_PriorityGranted[i] = PlayerFrameCurrent_ID[i]
                 endif
                 // 03.12c: the VIP's pre-chosen priority hero becomes the selected hero for this second
@@ -5958,9 +6263,6 @@ if PickPhaseActive == false then
                 call WUI_ThemeTexture(FRAME_ICON_Pick[3], "UI\\WOS\\pick-random-wide.blp", 0, true)
                 call WUI_ThemeTexture(FRAME_ICON_Pick[4], "UI\\WOS\\pick-ban-off.blp", 0, true)
                 call BlzFrameSetEnable(FRAME_Pick[3], true)
-            endif
-            if GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(i)) == MAP_CONTROL_USER then
-                call ReloadHeroPage(PlayerFrameCurrentPage_ID[i], Player(i))
             endif
             set i = i + 1
         endloop
@@ -6206,6 +6508,14 @@ endif
                 call TrainStart()
             else
                 set r_train = r_train + 1
+                // 09.12e: train warning (last 10 s) under the Train kills tab; the spawn above fires at r_train = limit + 1.
+                if TestMode == false then
+                    if TimeMove < Time_Sukuna then
+                        call WOS_TrainWarnTick(61 - R2I(r_train))
+                    else
+                        call WOS_TrainWarnTick(31 - R2I(r_train))
+                    endif
+                endif
             endif
             set i = 0
             set k1 = 0
@@ -6360,6 +6670,10 @@ endloop
                     call SaveSystem_ScheduleDeferredWrites()
                 endif
                 call DecorRestore()
+                // Пораундовый лог (источники урона + сборка) — до сброса бакета Round.
+                static if LIBRARY_RoundLog then
+                    call RoundLog_Capture(CurrentRound, Team1Round, Team2Round, Team1Round >= MaxRounds or Team2Round >= MaxRounds)
+                endif
                 static if LIBRARY_DamageStats then
                     static if DAMAGE_STATS_ENABLED then
                         call DamageStatsNextRound()
@@ -6371,6 +6685,9 @@ endloop
                 endif
                 static if LIBRARY_RicardoSpells then
                     call Ricardo_RoundEnd() // метки Vendetta живут до конца раунда
+                endif
+                static if LIBRARY_AlterSaberSpells then
+                    call AlterSaber_RoundEnd() // 08.12b: stored F -> T bonus resets every round
                 endif
                 static if LIBRARY_HeroUnitPanelStats then
                     call UNITSTAT_CamFollowRoundEnd()
@@ -6537,13 +6854,20 @@ endloop
 endfunction
 
 
+// Chat builds frames in its own timer thread, never on the round clock.
+function PickChat_Start takes nothing returns nothing
+    call DestroyTimer(GetExpiredTimer())
+    call PickChat_Sync(RandomAllPlayers == 0 or PickChat_Final)
+endfunction
+
 function initmapstart takes nothing returns nothing
     local integer i = 0 // 0 - Р В РЎвЂќР РЋР вЂљР В Р’В°Р РЋР С“Р В Р вЂ¦Р РЋРІР‚в„–Р В РІвЂћвЂ“ Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР В РЎвЂўР В РЎвЂќ
     local integer i2 = 0
-    local timer initTimer = GetExpiredTimer()
-    call PauseTimer(initTimer)
-    call DestroyTimer(initTimer)
-    set initTimer = null
+    // Reuse the mode's one-shot timer. Arm it before any optional UI work.
+    set IntroStart1 = GetExpiredTimer()
+    call TimerStart(IntroStart1, 1.0, true, function PrepareStart)
+    set TestRepickRoundEndAction = function PrepareStart
+    call TimerStart(CreateTimer(), 0.25, false, function PickChat_Start)
     loop
         exitwhen i == bj_MAX_PLAYERS
         if IsActivePlayerSlot(i) then
@@ -6594,9 +6918,6 @@ function initmapstart takes nothing returns nothing
         endif
         set i = i + 1
     endloop
-    set IntroStart1 = CreateTimer()
-    set TestRepickRoundEndAction = function PrepareStart
-    call TimerStart(IntroStart1, 1, true, function PrepareStart)
     //set Hero[6] =  CreateUnit(Player(6),'Hpal',GetRectCenterX(gg_rct_Arena),GetRectCenterY(gg_rct_Arena),1)
 endfunction
 function RemoveHashTag takes string s returns string
@@ -6796,6 +7117,7 @@ endif
     endloop
     // Replace the pick preview with the actual gameplay minimap terrain.
     call BlzChangeMinimapTerrainTex("war3mapImported\\war3mapMapTrue.blp")
+    call WUI_FitMinimap()
     // Per-player base/arena camera bounds are maintained by CamSetup.
 // 0 Red
     // Own threads (normally already done 1 sec into the game): the mode

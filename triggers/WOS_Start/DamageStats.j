@@ -29,6 +29,7 @@ globals
     private framehandle array DS_DirTab
     // Source cells per row: compact uses DS_SMALL, details one line of DS_LINE (top sources only).
     private constant integer DS_CELLS = 12
+    private constant integer DS_EMBED_CELLS = 6
     // Stored sources per bucket (Round / Game / Session / Previous, dealt and taken).
     private constant integer DS_MAX_SOURCES = 12
     private constant integer DS_LINE = 12
@@ -51,33 +52,47 @@ globals
     private boolean DS_Minimized = true
     // Hidden for the hero pick (pick chat uses the left column).
     private boolean DS_PickHidden = false
-    private boolean DS_SmallBeforePick = false
     private boolean DS_HoverDetail = false
     private real DS_SmallPitch = 0.014
     private real DS_SmallGap = 0.002
     private real DS_SmallHeight = -1.0
     private real DS_LargeHeight = -1.0
-    private trigger DS_KeyTrigger
     private timer DS_PollTimer = null
     private integer DS_Direction = 0
     private integer DS_TabPage = -1
     private integer DS_TabDirection = -1
-    private framehandle DS_Toggle
+    private framehandle DS_Toggle = null
     private framehandle array DS_Portrait
     private string array DS_PlayerTexture
     private framehandle array DS_Fill
-    private framehandle DS_Small
-    private framehandle DS_Large
-    private framehandle DS_Footer
-    private framehandle DS_Heading
-    private framehandle DS_HeadingDamage
-    private framehandle DS_HeadingRecent
-    private framehandle DS_Details
-    private framehandle DS_Back
-    private framehandle DS_Previous
-    private framehandle DS_Next
-    private framehandle DS_Tooltip
-    private framehandle DS_TooltipText
+    private framehandle DS_Small = null
+    private framehandle DS_Large = null
+    // 13.12 UI Modern: the details view is the F2 "Damage" tab. Built as a child of the
+    // F2 window (WUI_WindowPart[1]) so it hides and slides with it; no own background,
+    // outline, close button, motion or window part. Null host = old separate window.
+    private framehandle DS_Host = null
+    private real DS_EmbedWidth = 0.0
+    // First details row under the tabs: .065 standalone, .040 in F2.
+    private real DS_RowTop = 0.065
+    // Local tab request can precede completion of the incremental row builder.
+    private boolean DS_Requested = false
+    private real DS_RequestWidth = 0.0
+    private real DS_RequestHeight = 0.0
+    private real DS_RequestTop = 0.0
+    private framehandle DS_Footer = null
+    private framehandle DS_Heading = null
+    private framehandle array DS_NavFace
+    private framehandle array DS_NavText
+    private framehandle array DS_Stripe
+    private boolean array DS_Highlight
+    private framehandle DS_HeadingDamage = null
+    private framehandle DS_HeadingRecent = null
+    private framehandle DS_Details = null
+    private framehandle DS_Back = null
+    private framehandle DS_Previous = null
+    private framehandle DS_Next = null
+    private framehandle DS_Tooltip = null
+    private framehandle DS_TooltipText = null
     private framehandle array DS_Row
     private framehandle array DS_Label
     private framehandle array DS_Value
@@ -92,17 +107,20 @@ globals
     private integer array DS_SourceOrder
     private integer array DS_Recent
     private hashtable DS_Keys = null
-    private trigger DS_ClickTrigger
+    private trigger DS_ClickTrigger = null
     private timer DS_Timer = null
+    private timer DS_BuildTimer = null
+    private boolean DS_BuildCells = false
     private integer DS_BuildRow = 0
     private integer DS_Page = 0
     private integer DS_Selected = -1
     private integer DS_SourcePage = 0
     // Details player list: 5 players per page so the panel never covers the HUD.
     private integer DS_PlayerPage = 0
-    private constant integer DS_PLAYERS_PER_PAGE = 5
+    // Embedded pages fit two players per line in the Overview footprint.
+    private integer DS_PlayersPerPage = 5
     // Source view: row 0 is the player's summary bar, sources fill the other 9 rows.
-    private constant integer DS_SOURCES_PER_PAGE = 9
+    private integer DS_SourcesPerPage = 9
     private string array DS_RowBackTex
     private integer DS_LastVersion = -1
     private real DS_ScreenRight = -1.0
@@ -114,6 +132,7 @@ globals
     private real DS_LargeWidth = 0.360
     private real DS_RowWidth = 0.336
     private real DS_RowPitch = 0.0254
+    private real DS_RowStep = 0.031
     private framehandle DS_Close = null
     private integer array DS_LastHero
     private boolean array DS_LastActive
@@ -121,7 +140,7 @@ globals
     private boolean DS_Ready = false
     private boolean DS_WasSmall = false
     private boolean DS_WasLarge = false
-    // Existing .50 clock: ten ticks between damage-only redraws. UI actions force refresh.
+    // Standalone redraw and hover tooltip cooldown, in half-second ticks.
     private integer DS_DamageTicks = 0
     // Hit buffer: a hit adds to one pending sum per player and direction (pb 0..9 dealt,
     // 10..19 taken). Bounded .50 s slices fold sums into Round/Game/Session.
@@ -493,6 +512,47 @@ function DamageStatsNextRound takes nothing returns nothing
         set pid = pid+1
     endloop
     set DS_Version = DS_Version+1
+endfunction
+
+// Read-only bucket access for RoundLog (bucket = page*10+pid: 0..9 Round dealt, 40..49 Round taken).
+// Call DamageStatsFlush() first so every pending hit is folded in.
+function DamageStatsBucketCount takes integer bucket returns integer
+    return DS_Count[bucket]
+endfunction
+
+function DamageStatsBucketSource takes integer bucket, integer index returns integer
+    return LoadInteger(DS_Data,bucket,index)
+endfunction
+
+function DamageStatsBucketAmount takes integer bucket, integer sourceId returns real
+    return LoadReal(DS_Data,bucket,sourceId)
+endfunction
+
+function DamageStatsBucketTotal takes integer bucket returns real
+    return DS_Total[bucket]
+endfunction
+
+function DamageStatsBucketPhys takes integer bucket returns real
+    return DS_Phys[bucket]
+endfunction
+
+function DamageStatsBucketMag takes integer bucket returns real
+    return DS_Mag[bucket]
+endfunction
+
+// Taken-side keys (<= -1001) map back to (damage source, attacker pid); other ids are returned as is.
+function DamageStatsOriginSource takes integer key returns integer
+    if HaveSavedInteger(DS_Origins,key,0) then
+        return LoadInteger(DS_Origins,key,0)
+    endif
+    return key
+endfunction
+
+function DamageStatsOriginPid takes integer key returns integer
+    if HaveSavedInteger(DS_Origins,key,1) then
+        return LoadInteger(DS_Origins,key,1)
+    endif
+    return -1
 endfunction
 
 // UI and cached metadata follow. Everything is constructed on the shared ready path.
@@ -1062,6 +1122,9 @@ private function DS_SourceIcon takes integer sourceId returns string
     if sourceId == 'I044' then
         return "ReplaceableTextures\\CommandButtons\\BTNItem_DeathNote.blp"
     endif
+    if sourceId == 'I089' then
+        return "ReplaceableTextures\\CommandButtons\\BTNItem_SamehadaEvolved.blp"
+    endif
     // DS_ITEM_ICONS_END
     return BlzGetAbilityIcon(sourceId)
 endfunction
@@ -1329,7 +1392,15 @@ private function DS_PlaceCell takes integer slot, framehandle row, real x, real 
     call BlzFrameSetFont(DS_Number[slot],"Fonts\\FRIZQT__.TTF",font,0)
 endfunction
 
-// Details rows: 12 narrow cells per line, a second smaller line for 13-24 sources.
+// Keep the bucket and slot stride at twelve. F2 previews six sources per
+// player; the per-player drilldown still pages through the entire bucket.
+private function DS_DetailCells takes nothing returns integer
+    if DS_Host != null then
+        return DS_EMBED_CELLS
+    endif
+    return DS_CELLS
+endfunction
+
 private function DS_SetRowLines takes integer r, integer lines returns nothing
     local integer j = 0
     local real cell = 0.020
@@ -1347,7 +1418,7 @@ private function DS_SetRowLines takes integer r, integer lines returns nothing
     endif
     call BlzFrameSetSize(DS_Row[r],DS_RowWidth,0.010+I2R(lines)*cell)
     loop
-        exitwhen j >= DS_CELLS
+        exitwhen j >= DS_DetailCells()
         call DS_PlaceCell(r*DS_CELLS+j,DS_Row[r],0.0312+I2R(ModuloInteger(j,DS_LINE))*DS_RowPitch,-0.010-I2R(j/DS_LINE)*cell,DS_RowPitch,cell,size,font)
         set j = j+1
     endloop
@@ -1479,9 +1550,25 @@ private function DS_OwnerCaption takes integer sourceId returns string
 endfunction
 
 private function DS_FitLarge takes real height returns nothing
+    if DS_Host != null then
+        // Inside F2: both corners are pinned to the window (DamageStatsStatsLayout).
+        set DS_LargeHeight = height
+        return
+    endif
     if DS_LargeHeight != height then
         call BlzFrameSetSize(DS_Large,DS_LargeWidth,height)
         set DS_LargeHeight = height
+    endif
+endfunction
+
+// Match the outer F2 tabs. Only the parent BUTTON is clickable.
+private function DS_PaintTab takes integer action, string caption, boolean selected returns nothing
+    if selected then
+        call WUI_ThemeTexture(DS_NavFace[action],"UI\\WOS\\tab-active.blp",0,true)
+        call WUI_ThemeText(DS_NavText[action],"|cffffffff"+caption+"|r")
+    else
+        call WUI_ThemeTexture(DS_NavFace[action],"UI\\WOS\\tab-idle.blp",0,true)
+        call WUI_ThemeText(DS_NavText[action],"|cffb8c0cc"+caption+"|r")
     endif
 endfunction
 
@@ -1508,7 +1595,7 @@ private function DS_RenderView takes integer view, integer count returns nothing
     local string texture
     local string label
     if view == 1 then
-        set limit = DS_CELLS
+        set limit = DS_DetailCells()
     endif
     if count > 0 then
         set maximum = RMaxBJ(0.0001,DamageStatsTotal(DS_Order[0],DS_Page+DS_Direction*4))
@@ -1516,9 +1603,9 @@ private function DS_RenderView takes integer view, integer count returns nothing
     if detail then
         set bucket = DS_Direction*40+DS_Page*10+DS_Selected
         set sourceCount = DS_SortSources(bucket)
-        set DS_SourcePage = IMinBJ(DS_SourcePage,IMaxBJ(0,(sourceCount-1)/DS_SOURCES_PER_PAGE))
+        set DS_SourcePage = IMinBJ(DS_SourcePage,IMaxBJ(0,(sourceCount-1)/DS_SourcesPerPage))
     elseif view == 1 then
-        set DS_PlayerPage = IMinBJ(DS_PlayerPage,IMaxBJ(0,(count-1)/DS_PLAYERS_PER_PAGE))
+        set DS_PlayerPage = IMinBJ(DS_PlayerPage,IMaxBJ(0,(count-1)/DS_PlayersPerPage))
     endif
     loop
         exitwhen row >= 10
@@ -1530,15 +1617,15 @@ private function DS_RenderView takes integer view, integer count returns nothing
                 set pid = DS_Selected
                 set DS_Recent[0] = 0
             else
-                set sourceIndex = DS_SourcePage*DS_SOURCES_PER_PAGE+row-1
-                if sourceIndex < sourceCount then
+                set sourceIndex = DS_SourcePage*DS_SourcesPerPage+row-1
+                if row-1 < DS_SourcesPerPage and sourceIndex < sourceCount then
                     set pid = DS_Selected
                     set DS_Recent[0] = DS_SourceOrder[sourceIndex]
                 endif
             endif
         elseif view == 1 then
-            set rank = DS_PlayerPage*DS_PLAYERS_PER_PAGE+row
-            if row < DS_PLAYERS_PER_PAGE and rank < count then
+            set rank = DS_PlayerPage*DS_PlayersPerPage+row
+            if row < DS_PlayersPerPage and rank < count then
                 set pid = DS_Order[rank]
             endif
         elseif row < count then
@@ -1551,6 +1638,16 @@ private function DS_RenderView takes integer view, integer count returns nothing
         endif
         if pid >= 0 then
             set bucket = DS_Direction*40+DS_Page*10+pid
+            if view == 1 and DS_Host != null and (rowChanged or DS_Highlight[r] != (pid == GetPlayerId(GetLocalPlayer()) and not detail)) then
+                set DS_Highlight[r] = pid == GetPlayerId(GetLocalPlayer()) and not detail
+                if DS_Highlight[r] then
+                    call WUI_ThemeTexture(DS_Stripe[r],"UI\\WOS\\row-self.blp",0,true)
+                elseif ModuloInteger(row,2) == 0 then
+                    call WUI_ThemeTexture(DS_Stripe[r],"UI\\WOS\\row-a.blp",0,true)
+                else
+                    call WUI_ThemeTexture(DS_Stripe[r],"UI\\WOS\\row-b.blp",0,true)
+                endif
+            endif
             set texture = DS_PlayerTexture[pid]
             if cells and not detail then
                 if DS_Mag[bucket] > DS_Phys[bucket] then
@@ -1558,6 +1655,9 @@ private function DS_RenderView takes integer view, integer count returns nothing
                 elseif DS_Phys[bucket] > 0.0 then
                     set texture = "UI\\WOS\\damage-fill-0.blp" // red: physical
                 endif
+            endif
+            if view == 1 and DS_Host != null then
+                set texture = "UI\\WOS\\bar-dmg.blp"
             endif
             if detail and row == 0 then
                 // Summary bar: red physical part over a blue (magical) back.
@@ -1690,23 +1790,37 @@ private function DS_RenderView takes integer view, integer count returns nothing
         if detail then
             call WUI_SetText(DS_Heading,"|cfff4f8fcSOURCE|r")
             call WUI_SetText(DS_HeadingRecent,"|cff8bc5e8DAMAGE SHARE|r")
-            call WUI_SetText(DS_Footer,GetPlayerName(Player(DS_Selected))+"   Sources: "+I2S(DS_SourcePage+1)+" / "+I2S(IMaxBJ(1,(sourceCount+DS_SOURCES_PER_PAGE-1)/DS_SOURCES_PER_PAGE)))
+            call WUI_SetText(DS_Footer,GetPlayerName(Player(DS_Selected))+"   Sources: "+I2S(DS_SourcePage+1)+" / "+I2S(IMaxBJ(1,(sourceCount+DS_SourcesPerPage-1)/DS_SourcesPerPage)))
         else
             call WUI_SetText(DS_Heading,"|cfff4f8fcPLAYER|r")
             call WUI_SetText(DS_HeadingRecent,"|cff8bc5e8TOP SOURCES|r")
             if DS_Page == 1 then
                 call WUI_SetText(DS_Footer,"Game: |cfff4f8fc"+WUI_GetHotkeyName(WUI_HOTKEY_CLEAR,GetPlayerId(GetLocalPlayer()))+"|r resets your counter, |cfff4f8fc"+WUI_GetHotkeyName(WUI_HOTKEY_LOAD,GetPlayerId(GetLocalPlayer()))+"|r restores game totals.")
             else
-                call WUI_SetText(DS_Footer,"Click a player for sources.   Players: "+I2S(DS_PlayerPage+1)+" / "+I2S(IMaxBJ(1,(count+DS_PLAYERS_PER_PAGE-1)/DS_PLAYERS_PER_PAGE)))
+                call WUI_SetText(DS_Footer,"Click a player for sources.   Players: "+I2S(DS_PlayerPage+1)+" / "+I2S(IMaxBJ(1,(count+DS_PlayersPerPage-1)/DS_PlayersPerPage)))
             endif
         endif
-        call BlzFrameSetVisible(DS_Back,detail)
+        if DS_Host != null then
+            if detail then
+                call DS_PaintTab(12,"< Players",false)
+                if sourceCount == 0 then
+                    call WUI_SetText(DS_Footer,"No damage recorded for this player in this period.")
+                endif
+            else
+                call DS_PaintTab(12,"Players",true)
+                if count == 0 or maximum <= 0.0001 then
+                    call WUI_SetText(DS_Footer,"No damage yet. Select a player to inspect their sources.")
+                endif
+            endif
+        else
+            call BlzFrameSetVisible(DS_Back,detail)
+        endif
         if detail then
             call BlzFrameSetVisible(DS_Previous,DS_SourcePage > 0)
-            call BlzFrameSetVisible(DS_Next,(DS_SourcePage+1)*DS_SOURCES_PER_PAGE < sourceCount)
+            call BlzFrameSetVisible(DS_Next,(DS_SourcePage+1)*DS_SourcesPerPage < sourceCount)
         else
             call BlzFrameSetVisible(DS_Previous,DS_PlayerPage > 0)
-            call BlzFrameSetVisible(DS_Next,(DS_PlayerPage+1)*DS_PLAYERS_PER_PAGE < count)
+            call BlzFrameSetVisible(DS_Next,(DS_PlayerPage+1)*DS_PlayersPerPage < count)
         endif
     endif
 endfunction
@@ -1743,26 +1857,46 @@ private function DS_LayoutLarge takes real right returns nothing
         return
     endif
     set DS_LargeRight = right
-    if DS_LargeWidth == w and DS_RowLines[10] > 0 then
+    if DS_Host != null then
+        set w = DS_EmbedWidth
+    endif
+    if DS_Host == null and DS_LargeWidth == w and DS_RowLines[10] > 0 then
         return
     endif
     set DS_LargeWidth = w
     set DS_RowWidth = w-0.024
+    if DS_Host != null then
+        // Two equal columns, .012 side margins and a .010 gutter.
+        set DS_RowWidth = (DS_RowWidth-0.010)*0.5
+    endif
     set bw = DS_RowWidth-0.0312
-    set DS_RowPitch = bw/I2R(DS_LINE)
-    call BlzFrameSetSize(DS_Large,w,RMaxBJ(0.120,DS_LargeHeight))
-    call BlzFrameClearAllPoints(DS_Close)
-    call BlzFrameSetPoint(DS_Close,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.014,-0.012)
-    call BlzFrameClearAllPoints(DS_Back)
-    call BlzFrameSetPoint(DS_Back,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.065,-0.012)
+    set DS_RowPitch = bw/I2R(DS_DetailCells())
     call BlzFrameClearAllPoints(DS_HeadingDamage)
-    call BlzFrameSetPoint(DS_HeadingDamage,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.051,-0.058)
     call BlzFrameClearAllPoints(DS_HeadingRecent)
-    call BlzFrameSetPoint(DS_HeadingRecent,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.083,-0.036)
+    if DS_Host != null then
+        // 13.12 UI Modern, inside F2: one control line (Players | Round Game Previous ...
+        // Dealt Taken), one heading line, then the rows. No own X: F2 closes it.
+        call BlzFrameSetPoint(DS_HeadingDamage,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.051,-0.030)
+        call BlzFrameSetPoint(DS_HeadingRecent,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.140,-0.030)
+    else
+        call BlzFrameSetSize(DS_Large,w,RMaxBJ(0.120,DS_LargeHeight))
+        call BlzFrameClearAllPoints(DS_Back)
+        call BlzFrameClearAllPoints(DS_Close)
+        call BlzFrameSetPoint(DS_Close,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.014,-0.012)
+        call BlzFrameSetPoint(DS_Back,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.065,-0.012)
+        call BlzFrameSetPoint(DS_HeadingDamage,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.051,-0.058)
+        call BlzFrameSetPoint(DS_HeadingRecent,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.083,-0.036)
+    endif
     loop
         exitwhen r >= 20
         if DS_Row[r] != null then
-            call BlzFrameSetSize(DS_BarBack[r],bw,0.010)
+            if DS_Host != null then
+                call BlzFrameClearAllPoints(DS_Row[r])
+                call BlzFrameSetPoint(DS_Row[r],FRAMEPOINT_TOPLEFT,DS_Large,FRAMEPOINT_TOPLEFT,0.012+I2R(ModuloInteger(r-10,2))*(DS_RowWidth+0.010),-DS_RowTop-I2R((r-10)/2)*DS_RowStep)
+                call BlzFrameSetSize(DS_BarBack[r],bw,0.0016)
+            else
+                call BlzFrameSetSize(DS_BarBack[r],bw,0.010)
+            endif
             call WUI_SetFillWidth(DS_Fill[r],bw)
             call BlzFrameSetSize(DS_Label[r],bw-0.0658,0.010)
             call BlzFrameClearAllPoints(DS_SubLabel[r])
@@ -1788,8 +1922,11 @@ private function DS_LayoutViewport takes nothing returns nothing
     local real toggleW = 0.190
     local real toggleY = 0.598
     local boolean panelUnderToolbar = false
-    if DS_Ready then
+    if DS_Ready and (DS_Host == null or DS_EmbedWidth > 0.0) then
         call DS_LayoutLarge(right)
+    endif
+    if DS_Host != null then
+        return
     endif
     if DS_ScreenRight != right then
         set DS_ScreenRight = right
@@ -1797,7 +1934,7 @@ private function DS_LayoutViewport takes nothing returns nothing
             // 03.12: Menu / Allies / Log took the toolbar slot (level with the
             // coin / Kick / FF icons); DAMAGE STATS and its panel sit under them.
             set toggleY = WUI_MenuRowBottom()
-            set toggleW = WUI_MenuRowWidth()
+            set toggleW = RMinBJ(WUI_MenuRowWidth(), 0.080)
         elseif room < 0.190 then
             // The 0.190 panel would reach the coin: it starts under the toolbar row.
             if room >= 0.110 then
@@ -1812,16 +1949,17 @@ private function DS_LayoutViewport takes nothing returns nothing
         call BlzFrameSetSize(DS_Toggle,toggleW,0.016)
         call BlzFrameClearAllPoints(DS_Toggle)
         call BlzFrameSetAbsPoint(DS_Toggle,FRAMEPOINT_TOPLEFT,left,toggleY)
-        call BlzFrameClearAllPoints(DS_Small)
+        // 09.12b: absolute TOPLEFT (same place as under the toggle) so the compact
+        // window can drop out of the toggle row (WUI drop motion, point TOPLEFT).
         if panelUnderToolbar then
-            call BlzFrameSetAbsPoint(DS_Small,FRAMEPOINT_TOPLEFT,left,DS_ROW_BOTTOM)
+            call WUI_AnimPlaceAt(DS_Small,left,DS_ROW_BOTTOM)
         else
-            call BlzFrameSetPoint(DS_Small,FRAMEPOINT_TOPLEFT,DS_Toggle,FRAMEPOINT_BOTTOMLEFT,0.000,-0.001)
+            call WUI_AnimPlaceAt(DS_Small,left,toggleY-0.016-0.001)
         endif
     endif
 endfunction
 
-private function DS_Tick takes nothing returns nothing
+private function DS_Render takes nothing returns nothing
     local integer count
     local boolean rosterChanged = false
     local boolean active
@@ -1834,12 +1972,14 @@ private function DS_Tick takes nothing returns nothing
     if not DS_Ready then
         return
     endif
-    // Synced part: every client folds the hit buffer at the same tick, before any local check.
-    call DS_DrainSlice()
-    set DS_DamageTicks = IMaxBJ(0, DS_DamageTicks - 1)
     call DS_LayoutViewport()
     set small = WUI_TopShown() and BlzFrameIsVisible(DS_Small)
-    set large = WUI_TopShown() and BlzFrameIsVisible(DS_Large)
+    if DS_Host != null then
+        // 13.12 UI Modern: inside F2 - IsVisible already includes the F2 window.
+        set large = BlzFrameIsVisible(DS_Large)
+    else
+        set large = WUI_TopShown() and BlzFrameIsVisible(DS_Large)
+    endif
     if (small and not DS_WasSmall) or (large and not DS_WasLarge) then
         set DS_LastVersion = -1
     endif
@@ -1876,12 +2016,11 @@ private function DS_Tick takes nothing returns nothing
     if DS_LastVersion == DS_Version and not rosterChanged then
         return
     endif
-    // At most one damage-only redraw per5 seconds; opening/paging/roster stays immediate.
-    if DS_DamageTicks > 0 and not rosterChanged and DS_LastVersion >= 0 then
+    // F2 reflects the next shared half-second slice. Only standalone is throttled.
+    if DS_Host == null and DS_DamageTicks > 0 and not rosterChanged and DS_LastVersion >= 0 then
         return
     endif
     set DS_DamageTicks = 10
-    set DS_LastVersion = DS_Version
     if DS_Selected >= 0 and not DS_Active(DS_Selected) then
         set DS_Selected = -1
         set DS_SourcePage = 0
@@ -1892,7 +2031,9 @@ private function DS_Tick takes nothing returns nothing
         loop
             exitwhen i >= 7
             set mode = DS_TabMode[i]
-            if mode == DS_Page then
+            if i >= 4 and DS_Host != null then
+                call DS_PaintTab(mode+1,DS_ModeName(mode),mode == DS_Page)
+            elseif mode == DS_Page then
                 call WUI_SetButtonCaption(DS_Tab[i],"|cfff4f8fc"+DS_ModeName(mode)+"|r")
             elseif mode >= 0 then
                 call WUI_SetButtonCaption(DS_Tab[i],DS_ModeName(mode))
@@ -1903,8 +2044,12 @@ private function DS_Tick takes nothing returns nothing
     endif
     if DS_TabDirection != DS_Direction then
         set i = 0
+        if DS_Host != null then
+            call DS_PaintTab(16,"Dealt",DS_Direction == 0)
+            call DS_PaintTab(17,"Taken",DS_Direction == 1)
+        endif
         loop
-            exitwhen i >= 4
+            exitwhen i >= 4 or (i >= 2 and DS_Host != null)
             if ModuloInteger(i,2) == 0 then
                 call WUI_SetButtonCaption(DS_DirTab[i],"Dealt")
             else
@@ -1921,6 +2066,16 @@ private function DS_Tick takes nothing returns nothing
     if large then
         call DS_RenderView(1,count)
     endif
+    set DS_LastVersion = DS_Version
+endfunction
+
+// Only the shared timer may drain the synchronized damage queue.
+private function DS_Tick takes nothing returns nothing
+    call DS_DrainSlice()
+    if DS_Ready then
+        set DS_DamageTicks = IMaxBJ(0, DS_DamageTicks - 1)
+        call DS_Render()
+    endif
 endfunction
 
 // Hover without frame mouse events: those are network-synced and made the cursor
@@ -1933,7 +2088,7 @@ private function DS_ScanView takes integer view returns integer
     local integer slot
     local integer limit = DS_SMALL
     if view == 1 then
-        set limit = DS_CELLS
+        set limit = DS_DetailCells()
     endif
     loop
         exitwhen row >= 10
@@ -1970,7 +2125,7 @@ private function DS_Poll takes nothing returns nothing
         return
     endif
     set small = WUI_TopShown() and BlzFrameIsVisible(DS_Small) and not DS_Minimized
-    set large = WUI_TopShown() and BlzFrameIsVisible(DS_Large)
+    set large = BlzFrameIsVisible(DS_Large) and (DS_Host != null or WUI_TopShown())
     if slot >= 0 then
         if (slot < 10*DS_CELLS and small) or (slot >= 10*DS_CELLS and large) then
             if DS_HoverDetail then
@@ -2000,6 +2155,9 @@ private function DS_Poll takes nothing returns nothing
         // Fixed panel-side tooltip: never overlaps its source/next row.
         if slot < 10*DS_CELLS then
             call BlzFrameSetPoint(DS_Tooltip,FRAMEPOINT_TOPLEFT,DS_Small,FRAMEPOINT_TOPRIGHT,0.004,0.000)
+        elseif DS_Host != null then
+            // Inside F2 the window bottom is the F2 bottom: open above the hovered row.
+            call BlzFrameSetPoint(DS_Tooltip,FRAMEPOINT_BOTTOMLEFT,DS_Row[slot/DS_CELLS],FRAMEPOINT_TOPLEFT,0.0312,0.002)
         else
             call BlzFrameSetPoint(DS_Tooltip,FRAMEPOINT_TOPLEFT,DS_Large,FRAMEPOINT_BOTTOMLEFT,0.000,-0.004)
         endif
@@ -2008,33 +2166,20 @@ private function DS_Poll takes nothing returns nothing
     endif
 endfunction
 
-// Local: show/hide the compact panel (toggle bar click and the rebindable hotkey).
-private function DS_ToggleSmall takes nothing returns nothing
-    if DS_PickHidden then
-        return
-    endif
-    call DS_ClearHover()
-    call BlzFrameSetVisible(DS_Small,not BlzFrameIsVisible(DS_Small))
-    set DS_LastVersion = -1
-    call DS_Tick()
-endfunction
-
-private function DS_OnKey takes nothing returns nothing
-    local player p = GetTriggerPlayer()
-    if DS_Ready and GetLocalPlayer() == p and BlzGetTriggerPlayerKey() == WUI_GetHotkey(WUI_HOTKEY_DAMAGE,GetPlayerId(p)) then
-        call DS_ToggleSmall()
-    endif
-    set p = null
-endfunction
-
 private function DS_Click takes nothing returns nothing
     local integer action = LoadInteger(DS_Keys,GetHandleId(BlzGetTriggerFrame()),0)
+    local boolean largeOpen = false
     if action == 0 then
         // Source cells are not registered here. Clean unknown clicks.
         call WUI_ResetClickedButtonFocus()
         return
     endif
-    if action == 10 or (action >= 20 and action < 40) then
+    // Local read before the exclusive call below starts closing the details window.
+    if GetLocalPlayer() == GetTriggerPlayer() and DS_Large != null and DS_Host == null then
+        set largeOpen = WUI_AnimShown(DS_Large)
+    endif
+    // Inside F2 a row click only selects the player: F2 must stay open.
+    if action == 10 or (action >= 20 and action < 40 and DS_Host == null) then
         call WUI_EnterExclusiveWindow(-1,GetTriggerPlayer())
     endif
     if GetLocalPlayer() == GetTriggerPlayer() and DS_Ready then
@@ -2043,7 +2188,7 @@ private function DS_Click takes nothing returns nothing
             set DS_Page = action-1
             set DS_SourcePage = 0
         elseif action == 15 then
-            call BlzFrameSetVisible(DS_Small,not BlzFrameIsVisible(DS_Small))
+            call WUI_AnimSetVisible(DS_Small,not WUI_AnimShown(DS_Small))
         elseif action == 16 or action == 17 then
             set DS_Direction = action-16
             set DS_SourcePage = 0
@@ -2051,10 +2196,15 @@ private function DS_Click takes nothing returns nothing
             set DS_Minimized = not DS_Minimized
             call DS_LayoutSmall()
         elseif action == 10 then
-            set DS_Selected = -1
-            call BlzFrameSetVisible(DS_Large,true)
+            // 09.12c: a second click on Open details closes the window (like X).
+            if largeOpen then
+                call WUI_AnimSetVisible(DS_Large,false)
+            else
+                set DS_Selected = -1
+                call WUI_AnimSetVisible(DS_Large,true)
+            endif
         elseif action == 11 then
-            call BlzFrameSetVisible(DS_Large,false)
+            call WUI_AnimSetVisible(DS_Large,false)
         elseif action == 12 then
             set DS_Selected = -1
             set DS_SourcePage = 0
@@ -2073,17 +2223,78 @@ private function DS_Click takes nothing returns nothing
         elseif action >= 20 and action < 40 then
             set DS_Selected = DS_RowPid[action-20]
             set DS_SourcePage = 0
-            call BlzFrameSetVisible(DS_Large,true)
+            if DS_Host == null then
+                call WUI_AnimSetVisible(DS_Large,true)
+            endif
         endif
         set DS_LastVersion = -1
-        call DS_Tick()
+        call DS_Render()
     endif
     call WUI_ResetClickedButtonFocus()
+endfunction
+
+// 13.12 UI Modern: the F2 "Damage" tab. Local presentation only (called inside the
+// viewer's GetLocalPlayer block). width / height = the F2 window, top = its header.
+function DamageStatsShowInStats takes boolean show, real width, real height, real top returns nothing
+    local integer rows
+    local real room
+    local real step
+    if DS_Ready and DS_Large != null and DS_Requested == show and DS_RequestWidth == width and DS_RequestHeight == height and DS_RequestTop == top and (not show or BlzFrameIsVisible(DS_Large)) then
+        return
+    endif
+    set DS_Requested = show
+    set DS_RequestWidth = width
+    set DS_RequestHeight = height
+    set DS_RequestTop = top
+    if DS_Host == null or DS_Large == null or not DS_Ready then
+        return
+    endif
+    if not show then
+        call DS_ClearHover()
+        call BlzFrameSetVisible(DS_Large,false)
+        return
+    endif
+    call BlzFrameSetVisible(DS_Large,true)
+    call BlzFrameClearAllPoints(DS_Large)
+    call BlzFrameSetPoint(DS_Large,FRAMEPOINT_TOPLEFT,DS_Host,FRAMEPOINT_TOPLEFT,0.008,-top)
+    call BlzFrameSetPoint(DS_Large,FRAMEPOINT_BOTTOMRIGHT,DS_Host,FRAMEPOINT_BOTTOMRIGHT,-0.008,0.004)
+    set room = height-top-0.004-DS_RowTop-0.026
+    set rows = IMaxBJ(1,IMinBJ(5,R2I((room+0.0011)/0.031)))
+    set step = RMaxBJ(0.031,room/I2R(rows))
+    set DS_PlayersPerPage = rows*2
+    set DS_SourcesPerPage = DS_PlayersPerPage-1
+    if DS_EmbedWidth != width-0.016 or DS_RowStep != step then
+        set DS_RowStep = step
+        set DS_EmbedWidth = width-0.016
+        set DS_LargeRight = -1.0
+        call DS_LayoutLarge(WUI_ScreenRight())
+    endif
+    set DS_LastVersion = -1
+    call DS_Render()
+endfunction
+
+// The old "Open details" path for the separate window (F2 missing). Inside F2 the
+// Damage tab shows the view instead (DamageStatsShowInStats).
+function DamageStatsOpenDetails takes player whichPlayer returns nothing
+    if whichPlayer == null or not DS_Ready or DS_Host != null then
+        return
+    endif
+    call WUI_EnterExclusiveWindow(-1,whichPlayer)
+    if GetLocalPlayer() == whichPlayer and DS_Large != null then
+        call DS_ClearHover()
+        set DS_Selected = -1
+        set DS_SourcePage = 0
+        call WUI_AnimSetVisible(DS_Large,true)
+        set DS_LastVersion = -1
+        call DS_Render()
+    endif
 endfunction
 
 // Shared constructors only. Font size does not scale the frame's anchor/rectangle.
 private function DS_Text takes framehandle parent, real x, real y, real width, real height, real font returns framehandle
     local framehandle f = BlzCreateFrameByType("TEXT","DamageStatsText",parent,"",0)
+    // 15.12: labels never take the mouse from the tabs, rows and sensors.
+    call BlzFrameSetEnable(f,false)
     call BlzFrameSetPoint(f,FRAMEPOINT_CENTER,parent,FRAMEPOINT_TOPLEFT,x,y)
     call BlzFrameSetSize(f,width,height)
     call BlzFrameSetTextAlignment(f,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_LEFT)
@@ -2141,20 +2352,69 @@ private function DS_Background takes framehandle parent returns nothing
 endfunction
 
 private function DS_Button takes framehandle parent, string caption, real x, real y, real width, real height, integer action returns framehandle
-    local framehandle f = WUI_TextButton("DamageStatsButton",parent,caption,width,height)
+    local framehandle f
+    if parent == DS_Large and DS_Host != null and (action <= 4 or action == 12 or action == 16 or action == 17) then
+        set f = BlzCreateFrameByType("BUTTON","WosDamageTab",parent,"",action)
+        call BlzFrameSetSize(f,width,height)
+        set DS_NavFace[action] = BlzCreateFrameByType("BACKDROP","WosDamageTabFace",f,"",action)
+        call BlzFrameSetAllPoints(DS_NavFace[action],f)
+        call BlzFrameSetEnable(DS_NavFace[action],false)
+        set DS_NavText[action] = BlzCreateFrameByType("TEXT","WosDamageTabLabel",f,"",action)
+        call BlzFrameSetAllPoints(DS_NavText[action],f)
+        call BlzFrameSetTextAlignment(DS_NavText[action],TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_CENTER)
+        call BlzFrameSetFont(DS_NavText[action],"Fonts\\FRIZQT__.TTF",0.008,0)
+        call BlzFrameSetEnable(DS_NavText[action],false)
+        call DS_PaintTab(action,caption,false)
+    else
+        set f = WUI_TextButton("DamageStatsButton",parent,caption,width,height)
+        call WUI_SetButtonMinimal(f)
+        call WUI_SetButtonTextScale(f,0.80)
+    endif
     call BlzFrameSetPoint(f,FRAMEPOINT_CENTER,parent,FRAMEPOINT_TOPLEFT,x,y)
-    call WUI_SetButtonMinimal(f)
-    call WUI_SetButtonTextScale(f,0.80)
     call SaveInteger(DS_Keys,GetHandleId(f),0,action)
     call BlzTriggerRegisterFrameEvent(DS_ClickTrigger,f,FRAMEEVENT_CONTROL_CLICK)
     return f
 endfunction
 
-private function DS_CreateRow takes integer r returns nothing
+private function DS_CreateCells takes integer r returns nothing
     local integer view = r/10
     local integer j = 0
     local integer slot
     local integer cells = DS_SMALL
+    if view == 1 then
+        set cells = DS_DetailCells()
+    endif
+    loop
+        exitwhen j >= cells
+        set slot = r*DS_CELLS+j
+        // The hit area covers BOTH art and digits, with one stable thin outline.
+        set DS_Icon[slot] = BlzCreateFrameByType("GLUEBUTTON","DamageStatsSourceCell",DS_Row[r],"",0)
+        set DS_Art[slot] = BlzCreateFrameByType("BACKDROP","DamageStatsSourceArt",DS_Icon[slot],"",0)
+        call BlzFrameSetPoint(DS_Art[slot],FRAMEPOINT_TOP,DS_Icon[slot],FRAMEPOINT_TOP,0.000,0.000)
+        call BlzFrameSetEnable(DS_Art[slot],false)
+        set DS_Number[slot] = BlzCreateFrameByType("TEXT","DamageStatsText",DS_Icon[slot],"",0)
+        call BlzFrameSetTextAlignment(DS_Number[slot],TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_CENTER)
+        call BlzFrameSetLevel(DS_Number[slot],10)
+        call BlzFrameSetEnable(DS_Number[slot],false)
+        call DS_Edge(DS_Icon[slot],"UI\\WOS\\damage-icon-edge.blp")
+        // No frame mouse events here: hover is read from the engine tooltip flag.
+        set DS_Sensor[slot] = DS_CreateSensor(DS_Icon[slot])
+        if view == 0 then
+            call DS_PlaceCell(slot,DS_Row[r],0.029+I2R(j)*DS_SMALL_PITCH,-0.012,DS_SMALL_PITCH,0.0152,0.0084,0.00585)
+        endif
+        call BlzFrameSetVisible(DS_Icon[slot],false)
+        set j = j+1
+    endloop
+    if view == 1 then
+        set DS_RowLines[r] = 0
+        if DS_Host == null then
+            call DS_SetRowLines(r,1)
+        endif
+    endif
+endfunction
+
+private function DS_CreateRow takes integer r returns nothing
+    local integer view = r/10
     local real width = 0.190
     local real bx = 0.029
     local real bw = 0.161
@@ -2167,7 +2427,6 @@ private function DS_CreateRow takes integer r returns nothing
     local framehandle parent = DS_Small
     if view == 1 then
         set parent = DS_Large
-        set cells = DS_CELLS
         set width = 0.336
         set bx = 0.0312
         set bw = 0.3048
@@ -2180,20 +2439,33 @@ private function DS_CreateRow takes integer r returns nothing
     endif
     set DS_Row[r] = BlzCreateFrameByType("BUTTON","DamageStatsRow",parent,"",r)
     call BlzFrameSetSize(DS_Row[r],width,0.030)
-    if view == 1 then
+    if view == 1 and DS_Host == null then
         // Chained rows: a two-line row pushes the following rows down by itself.
         if r == 10 then
-            call BlzFrameSetPoint(DS_Row[r],FRAMEPOINT_TOPLEFT,parent,FRAMEPOINT_TOPLEFT,0.012,-0.065)
+            call BlzFrameSetPoint(DS_Row[r],FRAMEPOINT_TOPLEFT,parent,FRAMEPOINT_TOPLEFT,0.012,-DS_RowTop)
         else
             call BlzFrameSetPoint(DS_Row[r],FRAMEPOINT_TOPLEFT,DS_Row[r-1],FRAMEPOINT_BOTTOMLEFT,0.000,-0.001)
         endif
     endif
     call SaveInteger(DS_Keys,GetHandleId(DS_Row[r]),0,20+r)
     call BlzTriggerRegisterFrameEvent(DS_ClickTrigger,DS_Row[r],FRAMEEVENT_CONTROL_CLICK)
-    call DS_Edge(DS_Row[r],"UI\\WOS\\damage-row-edge.blp")
+    if view == 1 and DS_Host != null then
+        set DS_Stripe[r] = BlzCreateFrameByType("BACKDROP","WosDamageStripe",DS_Row[r],"",r)
+        call BlzFrameSetAllPoints(DS_Stripe[r],DS_Row[r])
+        call BlzFrameSetEnable(DS_Stripe[r],false)
+        call BlzFrameSetLevel(DS_Stripe[r],0)
+        set barHeight = 0.0016
+        set font = 0.0082
+    else
+        call DS_Edge(DS_Row[r],"UI\\WOS\\damage-row-edge.blp")
+    endif
     set DS_RowPid[r] = -1
     set DS_BarBack[r] = BlzCreateFrameByType("BACKDROP","DamageStatsBarBack",DS_Row[r],"",r)
     call BlzFrameSetPoint(DS_BarBack[r],FRAMEPOINT_TOPLEFT,DS_Row[r],FRAMEPOINT_TOPLEFT,bx,0.000)
+    if view == 1 and DS_Host != null then
+        call BlzFrameClearAllPoints(DS_BarBack[r])
+        call BlzFrameSetPoint(DS_BarBack[r],FRAMEPOINT_TOPLEFT,DS_Row[r],FRAMEPOINT_TOPLEFT,bx,-0.0084)
+    endif
     call BlzFrameSetSize(DS_BarBack[r],bw,barHeight)
     call WUI_ThemeTexture(DS_BarBack[r],"UI\\WOS\\bar-back.blp",0,true)
     call BlzFrameSetEnable(DS_BarBack[r],false)
@@ -2214,6 +2486,15 @@ private function DS_CreateRow takes integer r returns nothing
     call BlzFrameClearAllPoints(DS_Value[r])
     call BlzFrameSetPoint(DS_Value[r],FRAMEPOINT_RIGHT,DS_BarBack[r],FRAMEPOINT_RIGHT,-0.003,0.000)
     call BlzFrameSetTextAlignment(DS_Value[r],TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
+    if view == 1 and DS_Host != null then
+        call BlzFrameClearAllPoints(DS_Label[r])
+        call BlzFrameSetSize(DS_Label[r],nameWidth,0.010)
+        call BlzFrameSetPoint(DS_Label[r],FRAMEPOINT_LEFT,DS_Row[r],FRAMEPOINT_TOPLEFT,bx+0.001,-0.0042)
+        call BlzFrameSetTextAlignment(DS_Label[r],TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_LEFT)
+        call BlzFrameClearAllPoints(DS_Value[r])
+        call BlzFrameSetSize(DS_Value[r],numberWidth,0.010)
+        call BlzFrameSetPoint(DS_Value[r],FRAMEPOINT_RIGHT,DS_Row[r],FRAMEPOINT_TOPRIGHT,-0.003,-0.0042)
+    endif
     set DS_SubLabel[r] = DS_Text(DS_Row[r],bx+bw*0.5,-0.018,bw-0.006,0.014,0.0075)
     call BlzFrameSetVisible(DS_SubLabel[r],false)
     set DS_SourceRowIcon[r] = BlzCreateFrameByType("GLUEBUTTON","DamageStatsSourceRow",DS_Row[r],"",r)
@@ -2225,50 +2506,154 @@ private function DS_CreateRow takes integer r returns nothing
     call DS_Edge(DS_SourceRowIcon[r],"UI\\WOS\\damage-icon-edge.blp")
     set DS_RowSensor[r] = DS_CreateSensor(DS_SourceRowIcon[r])
     call BlzFrameSetVisible(DS_SourceRowIcon[r],false)
-    loop
-        exitwhen j >= cells
-        set slot = r*DS_CELLS+j
-        // The hit area covers BOTH art and digits, with one stable thin outline.
-        set DS_Icon[slot] = BlzCreateFrameByType("GLUEBUTTON","DamageStatsSourceCell",DS_Row[r],"",0)
-        set DS_Art[slot] = BlzCreateFrameByType("BACKDROP","DamageStatsSourceArt",DS_Icon[slot],"",0)
-        call BlzFrameSetPoint(DS_Art[slot],FRAMEPOINT_TOP,DS_Icon[slot],FRAMEPOINT_TOP,0.000,0.000)
-        call BlzFrameSetEnable(DS_Art[slot],false)
-        set DS_Number[slot] = BlzCreateFrameByType("TEXT","DamageStatsText",DS_Icon[slot],"",0)
-        call BlzFrameSetTextAlignment(DS_Number[slot],TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_CENTER)
-        call BlzFrameSetLevel(DS_Number[slot],10)
-        call BlzFrameSetEnable(DS_Number[slot],false)
-        call DS_Edge(DS_Icon[slot],"UI\\WOS\\damage-icon-edge.blp")
-        // No frame mouse events here: hover is read from the engine tooltip flag.
-        set DS_Sensor[slot] = DS_CreateSensor(DS_Icon[slot])
-        if view == 0 then
-            call DS_PlaceCell(slot,DS_Row[r],bx+I2R(j)*DS_SMALL_PITCH,-barHeight,DS_SMALL_PITCH,0.0152,0.0084,0.00585)
-        endif
-        call BlzFrameSetVisible(DS_Icon[slot],false)
-        set j = j+1
-    endloop
-    if view == 1 then
-        set DS_RowLines[r] = 0
-        call DS_SetRowLines(r,1)
-    endif
     call BlzFrameSetVisible(DS_Row[r],false)
     set parent = null
 endfunction
 
+// Synchronized construction. Only builds without the scoreboard use a standalone view.
+private function DS_BuildLarge takes nothing returns nothing
+    local integer i = 4
+    local integer mode
+    local real x = 0.040
+    local real y = -0.010
+    local real width = 0.059
+    local real pitch = 0.062
+    if DS_Host != null then
+        set DS_Large = BlzCreateFrameByType("FRAME","DamageStatsDetails",DS_Host,"",0)
+        call BlzFrameSetPoint(DS_Large,FRAMEPOINT_TOPLEFT,DS_Host,FRAMEPOINT_TOPLEFT,0.008,-0.030)
+        call BlzFrameSetPoint(DS_Large,FRAMEPOINT_BOTTOMRIGHT,DS_Host,FRAMEPOINT_BOTTOMRIGHT,-0.008,0.004)
+        // Over the F2 fill (1), table (2) and the full-window header container
+        // WosStatsHead (4): at 3 that container took every click and hover of the
+        // view (Round / Game / Previous / Taken, source tooltips). The header's
+        // own buttons (60) stay above; its texts do not overlap the view.
+        call BlzFrameSetLevel(DS_Large,5)
+        set DS_RowTop = 0.040
+        set x = 0.104
+        set y = -0.011
+        set width = 0.052
+        set pitch = 0.054
+    else
+        set DS_Large = BlzCreateFrameByType("FRAME","DamageStatsDetails",WUI_GetTopActionOwner(),"",0)
+        call BlzFrameSetSize(DS_Large,0.360,0.120)
+        call BlzFrameSetAbsPoint(DS_Large,FRAMEPOINT_TOP,0.400,0.550)
+        call DS_Background(DS_Large)
+        call DS_Edge(DS_Large,"UI\\WOS\\damage-window-edge.blp")
+        call BlzFrameSetLevel(DS_Large,65)
+        call WUI_RegisterModal(DS_Large)
+        call WUI_RegisterWindowPart(12,DS_Large)
+        // 09.12b: drops from above the screen like the shop and rises back.
+        call WUI_AnimSetDrop(DS_Large,null,1,0.400,0.550,0.0,0.30,true)
+    endif
+    call BlzFrameSetVisible(DS_Large,false)
+    // Details tabs: Round | Game | Previous.
+    loop
+        exitwhen i >= 7
+        set mode = i-4
+        if i == 6 then
+            set mode = 3
+        endif
+        set DS_TabMode[i] = mode
+        set DS_Tab[i] = DS_Button(DS_Large,DS_ModeName(mode),x+I2R(i-4)*pitch,y,width,0.017,mode+1)
+        if mode == 1 then
+            set DS_GameTip[i] = DS_CreateGameTip(DS_Tab[i])
+        endif
+        set i = i+1
+    endloop
+    set DS_DirTab[2] = DS_Button(DS_Large,"Dealt",0.058,-0.036,0.092,0.016,16)
+    set DS_DirTab[3] = DS_Button(DS_Large,"Taken",0.157,-0.036,0.092,0.016,17)
+    set DS_Close = DS_Button(DS_Large,"X",0.346,-0.012,0.022,0.020,11)
+    set DS_Back = DS_Button(DS_Large,"Players",0.295,-0.012,0.072,0.020,12)
+    call BlzFrameSetVisible(DS_Back,DS_Host != null)
+    set DS_Heading = DS_Text(DS_Large,0.135,-0.058,0.180,0.014,0.009)
+    if DS_Host != null then
+        // One control line: Players (source view) on the left, Dealt / Taken on the right.
+        call BlzFrameSetVisible(DS_Close,false)
+        call BlzFrameClearAllPoints(DS_Back)
+        call BlzFrameSetSize(DS_Back,0.062,0.017)
+        call BlzFrameSetPoint(DS_Back,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPLEFT,0.041,y)
+        call BlzFrameClearAllPoints(DS_DirTab[2])
+        call BlzFrameSetSize(DS_DirTab[2],0.064,0.017)
+        call BlzFrameSetPoint(DS_DirTab[2],FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.102,y)
+        call BlzFrameClearAllPoints(DS_DirTab[3])
+        call BlzFrameSetSize(DS_DirTab[3],0.064,0.017)
+        call BlzFrameSetPoint(DS_DirTab[3],FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPRIGHT,-0.036,y)
+        call BlzFrameClearAllPoints(DS_Heading)
+        call BlzFrameSetSize(DS_Heading,0.100,0.014)
+        call BlzFrameSetPoint(DS_Heading,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_TOPLEFT,0.063,-0.030)
+    endif
+    set DS_HeadingDamage = DS_Text(DS_Large,0.309,-0.058,0.070,0.014,0.009)
+    set DS_HeadingRecent = DS_Text(DS_Large,0.277,-0.036,0.140,0.014,0.008)
+    call WUI_ThemeText(DS_HeadingDamage,"|cffffdc85DAMAGE|r")
+    call BlzFrameSetTextAlignment(DS_HeadingDamage,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
+    call BlzFrameSetTextAlignment(DS_HeadingRecent,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
+    set DS_Footer = DS_Text(DS_Large,0.180,-0.120,0.300,0.016,0.008)
+    call BlzFrameSetTextAlignment(DS_Footer,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_CENTER)
+    call BlzFrameClearAllPoints(DS_Footer)
+    call BlzFrameSetPoint(DS_Footer,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_BOTTOM,0.000,0.012)
+    set DS_Previous = DS_Button(DS_Large,"<",0.018,-0.120,0.020,0.018,13)
+    set DS_Next = DS_Button(DS_Large,">",0.342,-0.120,0.020,0.018,14)
+    call BlzFrameClearAllPoints(DS_Previous)
+    call BlzFrameSetPoint(DS_Previous,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_BOTTOMLEFT,0.016,0.012)
+    call BlzFrameClearAllPoints(DS_Next)
+    call BlzFrameSetPoint(DS_Next,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_BOTTOMRIGHT,-0.016,0.012)
+    call BlzFrameSetVisible(DS_Previous,false)
+    call BlzFrameSetVisible(DS_Next,false)
+endfunction
+
 private function DS_BuildStep takes nothing returns nothing
-    // Re-armed first so a failing row cannot stop the chain; rows after all UI owners.
-    call TimerStart(DS_Timer,0.03,false,function DS_BuildStep)
-    if not WUI_OwnersDone() then
+    if DS_Ready then
         return
     endif
-    call DS_CreateRow(DS_BuildRow)
+    // Yield to the HUD, shop and pick batches, including late registrations.
+    if not WUI_OwnersDone() then
+        call TimerStart(DS_BuildTimer,0.09375,false,function DS_BuildStep)
+        return
+    endif
+    // Schedule the next allocation only after this one succeeds. A failed
+    // frame native must never retry a partially created row.
+    if DS_Large == null then
+        call DS_BuildLarge()
+        // F2 uses rows 10..19. Never allocate the hidden standalone grid there.
+        if DS_Host != null then
+            set DS_BuildRow = 10
+        endif
+        call TimerStart(DS_BuildTimer,0.09375,false,function DS_BuildStep)
+        return
+    endif
+    if not DS_BuildCells then
+        call DS_CreateRow(DS_BuildRow)
+        set DS_BuildCells = true
+        call TimerStart(DS_BuildTimer,0.09375,false,function DS_BuildStep)
+        return
+    endif
+    call DS_CreateCells(DS_BuildRow)
+    set DS_BuildCells = false
     set DS_BuildRow = DS_BuildRow+1
     if DS_BuildRow >= 20 then
-        call DS_LayoutSmall()
+        if DS_Host == null then
+            call DS_LayoutSmall()
+        endif
         set DS_Ready = true
-        call TimerStart(DS_Timer,0.50,true,function DS_Tick)
+        call DestroyTimer(DS_BuildTimer)
+        set DS_BuildTimer = null
         call TimerStart(DS_PollTimer,0.10,true,function DS_Poll)
-        call WUI_StartupEnd()
+        if DS_Requested then
+            set DS_Requested = false
+            call DamageStatsShowInStats(true,DS_RequestWidth,DS_RequestHeight,DS_RequestTop)
+        endif
+    else
+        call TimerStart(DS_BuildTimer,0.09375,false,function DS_BuildStep)
     endif
+endfunction
+
+// The synchronized F2 builder hands over a finished host once. Optional
+// damage frames neither hold up mode selection nor poll for a missing host.
+function DamageStatsAttach takes framehandle host returns nothing
+    if host == null or DS_Host != null or not DamageStatsActive then
+        return
+    endif
+    set DS_Host = host
+    call TimerStart(DS_BuildTimer,0.09375,false,function DS_BuildStep)
 endfunction
 
 private function DS_Build takes nothing returns nothing
@@ -2283,9 +2668,7 @@ private function DS_Build takes nothing returns nothing
         return
     endif
     set DS_ClickTrigger = CreateTrigger()
-    set DS_KeyTrigger = CreateTrigger()
     call TriggerAddAction(DS_ClickTrigger,function DS_Click)
-    call TriggerAddAction(DS_KeyTrigger,function DS_OnKey)
     call DS_BuildIconCatalogue()
     set DS_Small = BlzCreateFrameByType("FRAME","DamageStatsCompact",WUI_GetTopActionOwner(),"",0)
     call BlzFrameSetSize(DS_Small,0.190,0.103)
@@ -2293,52 +2676,29 @@ private function DS_Build takes nothing returns nothing
     call DS_Edge(DS_Small,"UI\\WOS\\damage-window-edge.blp")
     call BlzFrameSetVisible(DS_Small,false)
     call WUI_RegisterWindowPart(13,DS_Small)
-    set DS_Toggle = DS_Button(WUI_GetTopActionOwner(),"DAMAGE STATS  +/-",0.000,0.000,0.190,0.016,15)
+    // 09.12b: drops a little out of the DAMAGE STATS row with the shop ease.
+    call WUI_AnimSetDrop(DS_Small,null,2,0.0,0.0,0.0,0.045,false)
+    // 13.12 UI Modern: the compact panel and its "Damage +/-" button are gone from the
+    // screen (handles kept, never shown); the L key opens F2 on its Damage tab.
+    set DS_Toggle = DS_Button(WUI_GetTopActionOwner(),"Damage  +/-",0.000,0.000,0.190,0.016,15)
     call BlzFrameClearAllPoints(DS_Toggle)
     call DS_LayoutViewport()
-    if DS_PickHidden then
-        call BlzFrameSetVisible(DS_Toggle,false)
-    endif
-    // Rebindable show/hide key (default L), saved with Save Keys like other hotkeys.
-    call WUI_RegisterHotkeyEx(WUI_HOTKEY_DAMAGE,DS_KeyTrigger,OSKEY_L,"L",false,DS_Toggle,WUI_GetTopActionOwner(),true)
-    if DS_PickHidden then
-        call WUI_SetHotkeyBadgeShown(WUI_HOTKEY_DAMAGE,false)
-    endif
-    set DS_Large = BlzCreateFrameByType("FRAME","DamageStatsDetails",WUI_GetTopActionOwner(),"",0)
-    call BlzFrameSetSize(DS_Large,0.360,0.120)
-    call BlzFrameSetAbsPoint(DS_Large,FRAMEPOINT_TOP,0.400,0.550)
-    call DS_Background(DS_Large)
-    call DS_Edge(DS_Large,"UI\\WOS\\damage-window-edge.blp")
-    call BlzFrameSetLevel(DS_Large,65)
-    call WUI_RegisterModal(DS_Large)
-    call WUI_RegisterWindowPart(12,DS_Large)
-    call BlzFrameSetVisible(DS_Large,false)
-    // Compact tabs: Round | Game | Minimize/Expand | Previous. Details: Round | Game | Previous.
+    call BlzFrameSetVisible(DS_Toggle,false)
+    // Compact tabs: Round | Game | Minimize/Expand | Previous.
     loop
-        exitwhen i >= 7
-        if i < 4 then
-            set f = DS_Small
-            set width = 0.045
-            set x = 0.024+I2R(i)*0.0475
-            set mode = i
-            if i == 2 then
-                set mode = -1
-            endif
-        else
-            set f = DS_Large
-            set width = 0.059
-            set x = 0.040+I2R(i-4)*0.062
-            set mode = i-4
-            if i == 6 then
-                set mode = 3
-            endif
+        exitwhen i >= 4
+        set width = 0.045
+        set x = 0.024+I2R(i)*0.0475
+        set mode = i
+        if i == 2 then
+            set mode = -1
         endif
         set DS_TabMode[i] = mode
         if mode < 0 then
-            set DS_Tab[i] = DS_Button(f,"Expand",x,-0.010,width,0.017,18)
+            set DS_Tab[i] = DS_Button(DS_Small,"Expand",x,-0.010,width,0.017,18)
             call WUI_TooltipBelow(DS_Tab[i],"MINIMIZE / EXPAND|nMinimize: names and damage bars only.|nExpand: hero portraits and latest damage sources.")
         else
-            set DS_Tab[i] = DS_Button(f,DS_ModeName(mode),x,-0.010,width,0.017,mode+1)
+            set DS_Tab[i] = DS_Button(DS_Small,DS_ModeName(mode),x,-0.010,width,0.017,mode+1)
             if mode == 1 then
                 set DS_GameTip[i] = DS_CreateGameTip(DS_Tab[i])
             endif
@@ -2347,31 +2707,10 @@ private function DS_Build takes nothing returns nothing
     endloop
     set DS_DirTab[0] = DS_Button(DS_Small,"Dealt",0.0475,-0.030,0.089,0.016,16)
     set DS_DirTab[1] = DS_Button(DS_Small,"Taken",0.1425,-0.030,0.089,0.016,17)
-    set DS_DirTab[2] = DS_Button(DS_Large,"Dealt",0.058,-0.036,0.092,0.016,16)
-    set DS_DirTab[3] = DS_Button(DS_Large,"Taken",0.157,-0.036,0.092,0.016,17)
     set DS_Details = DS_Button(DS_Small,"Open details",0.095,-0.093,0.186,0.016,10)
     call BlzFrameClearAllPoints(DS_Details)
     call BlzFrameSetPoint(DS_Details,FRAMEPOINT_CENTER,DS_Small,FRAMEPOINT_BOTTOM,0.000,0.010)
-    set DS_Close = DS_Button(DS_Large,"X",0.346,-0.012,0.022,0.020,11)
-    set DS_Back = DS_Button(DS_Large,"Players",0.295,-0.012,0.072,0.020,12)
-    call BlzFrameSetVisible(DS_Back,false)
-    set DS_Heading = DS_Text(DS_Large,0.135,-0.058,0.180,0.014,0.009)
-    set DS_HeadingDamage = DS_Text(DS_Large,0.309,-0.058,0.070,0.014,0.009)
-    set DS_HeadingRecent = DS_Text(DS_Large,0.277,-0.036,0.140,0.014,0.008)
-    call WUI_ThemeText(DS_HeadingDamage,"|cffffdc85DAMAGE|r")
-    call BlzFrameSetTextAlignment(DS_HeadingDamage,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
-    call BlzFrameSetTextAlignment(DS_HeadingRecent,TEXT_JUSTIFY_MIDDLE,TEXT_JUSTIFY_RIGHT)
-    set DS_Footer = DS_Text(DS_Large,0.180,-0.120,0.300,0.016,0.008)
-    call BlzFrameClearAllPoints(DS_Footer)
-    call BlzFrameSetPoint(DS_Footer,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_BOTTOM,0.000,0.012)
-    set DS_Previous = DS_Button(DS_Large,"<",0.018,-0.120,0.020,0.018,13)
-    set DS_Next = DS_Button(DS_Large,">",0.342,-0.120,0.020,0.018,14)
-    call BlzFrameClearAllPoints(DS_Previous)
-    call BlzFrameSetPoint(DS_Previous,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_BOTTOMLEFT,0.016,0.012)
-    call BlzFrameClearAllPoints(DS_Next)
-    call BlzFrameSetPoint(DS_Next,FRAMEPOINT_CENTER,DS_Large,FRAMEPOINT_BOTTOMRIGHT,-0.016,0.012)
-    call BlzFrameSetVisible(DS_Previous,false)
-    call BlzFrameSetVisible(DS_Next,false)
+    // The F2 builder starts DS_BuildStep once its own rows are complete.
     set DS_Tooltip = WUI_TooltipBox(root,0.220,0.068)
     call WUI_RegisterWindowPart(14,DS_Tooltip)
     set DS_TooltipText = BlzCreateFrameByType("TEXT","DamageStatsSourceTooltip",DS_Tooltip,"",0)
@@ -2381,8 +2720,9 @@ private function DS_Build takes nothing returns nothing
     call BlzFrameSetEnable(DS_TooltipText,false)
     call BlzFrameSetLevel(DS_Tooltip,100)
     call BlzFrameSetVisible(DS_Tooltip,false)
-    call WUI_StartupBegin()
-    call TimerStart(DS_Timer,0.03,false,function DS_BuildStep)
+    static if not LIBRARY_WosScoreboard then
+        call TimerStart(DS_BuildTimer,0.09375,false,function DS_BuildStep)
+    endif
     set f = null
     set root = null
 endfunction
@@ -2398,7 +2738,10 @@ private function DS_Init takes nothing returns nothing
         set DS_Keys = InitHashtable()
         set DS_Pend = InitHashtable()
         set DS_Timer = CreateTimer()
+        set DS_BuildTimer = CreateTimer()
         set DS_PollTimer = CreateTimer()
+        // Collection is synchronized and independent of local window readiness.
+        call TimerStart(DS_Timer,0.50,true,function DS_Tick)
         call WUI_OnReady(function DS_Build)
     endif
 endfunction
@@ -2416,18 +2759,12 @@ function DamageStatsSetPickHidden takes boolean hidden returns nothing
     endif
     set DS_PickHidden = hidden
     call DS_ClearHover()
-    if hidden then
-        set DS_SmallBeforePick = BlzFrameIsVisible(DS_Small)
-        call BlzFrameSetVisible(DS_Toggle,false)
-        call BlzFrameSetVisible(DS_Small,false)
-        call BlzFrameSetVisible(DS_Large,false)
-        call WUI_SetHotkeyBadgeShown(WUI_HOTKEY_DAMAGE,false)
-    else
-        call BlzFrameSetVisible(DS_Toggle,true)
-        call WUI_SetHotkeyBadgeShown(WUI_HOTKEY_DAMAGE,true)
-        call BlzFrameSetVisible(DS_Small,DS_SmallBeforePick)
-        set DS_LastVersion = -1
+    // 13.12 UI Modern: the compact panel and its toggle are never shown any more;
+    // the details view inside F2 hides with F2, the separate window (no F2) here.
+    if hidden and DS_Large != null and DS_Host == null then
+        call WUI_AnimHideNow(DS_Large)
     endif
+    set DS_LastVersion = -1
 endfunction
 
 function DamageStatsEnableForTest takes nothing returns nothing

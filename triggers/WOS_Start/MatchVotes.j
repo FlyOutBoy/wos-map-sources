@@ -2,7 +2,7 @@ library WOSMatchVotes initializer MV_Init requires heroicon, AAINIT, WOSUI, WOSP
 globals
     // FF toolbar/window: true = available, false = hidden and disabled. Shared setting.
     boolean WOS_FF_ENABLED = true
-    private constant real MV_TIMEOUT = 30.00
+    private constant real MV_TIMEOUT = 60.00
     private constant real MV_COOLDOWN = 30.00
     private real array MV_RetryLeft
     private boolean array MV_Active
@@ -20,6 +20,7 @@ globals
     private framehandle MV_Panel
     // Last visibility written by MV_Render (0 unknown, 1 hidden, 2 shown):
     // the 0.24 s render runs all game long, the toolbar rarely changes.
+    private integer array MV_ButtonVisibility
     private integer array MV_ButtonState
     private integer array MV_GlowState
     private integer MV_PanelState = 0
@@ -160,9 +161,9 @@ private function MV_Begin takes integer pid, integer slot, integer target return
     endloop
     set MV_Choice[slot * 10 + pid] = 1
     if slot == 0 then
-        call MV_Notify(slot, MV_Name(pid) + ": Vote kick " + MV_Name(target) + " (30s)")
+        call MV_Notify(slot, MV_Name(pid) + ": Vote kick " + MV_Name(target) + " (" + I2S(R2I(MV_TIMEOUT)) + "s, type -yes to agree)")
     else
-        call MV_Notify(slot, MV_Name(pid) + ": Surrender vote (30s)")
+        call MV_Notify(slot, MV_Name(pid) + ": Surrender vote (" + I2S(R2I(MV_TIMEOUT)) + "s)")
     endif
     call MV_Notify(slot, MV_Name(pid) + ": YES")
     call MV_Evaluate(slot)
@@ -220,7 +221,7 @@ private function MV_OnSync takes nothing returns nothing
     if GetLocalPlayer() == Player(pid) then
         set MV_View = -1
         set MV_PanelState = 1
-        call BlzFrameSetVisible(MV_Panel, false)
+        call WUI_AnimSetVisible(MV_Panel, false)
     endif
 endfunction
 
@@ -237,7 +238,7 @@ private function MV_Render takes nothing returns nothing
     local integer i = 0
     local integer index
     local boolean pending
-    local boolean show = MV_Ready and MV_Human(pid) and Hero[pid] != null and END1 == 0 and WUI_TopShown()
+    local boolean show = MV_Ready and WUI_StartupComplete() and MV_Human(pid) and Hero[pid] != null and END1 == 0 and WUI_TopShown()
     local string state
     local integer yes = 0
     local integer needed = 0
@@ -250,9 +251,13 @@ private function MV_Render takes nothing returns nothing
             set slot = MV_Team(pid)
         endif
         set pending = show and (i == 0 or WOS_FF_ENABLED) and MV_Active[slot] and MV_Eligible[slot * 10 + pid] and MV_Choice[slot * 10 + pid] == 0
+        if MV_ButtonVisibility[i] != MV_State(WUI_TopShown() and (i == 0 or WOS_FF_ENABLED)) then
+            set MV_ButtonVisibility[i] = MV_State(WUI_TopShown() and (i == 0 or WOS_FF_ENABLED))
+            call BlzFrameSetVisible(MV_Button[i], WUI_TopShown() and (i == 0 or WOS_FF_ENABLED))
+        endif
         if MV_ButtonState[i] != MV_State(show and (i == 0 or WOS_FF_ENABLED)) then
             set MV_ButtonState[i] = MV_State(show and (i == 0 or WOS_FF_ENABLED))
-            call BlzFrameSetVisible(MV_Button[i], show and (i == 0 or WOS_FF_ENABLED))
+            call BlzFrameSetEnable(MV_Button[i], show and (i == 0 or WOS_FF_ENABLED))
         endif
         if MV_GlowState[i] != MV_State(pending) then
             set MV_GlowState[i] = MV_State(pending)
@@ -260,12 +265,13 @@ private function MV_Render takes nothing returns nothing
         endif
         set i = i + 1
     endloop
-    if not show or (MV_View == 1 and not WOS_FF_ENABLED) then
+    // 09.12b: Send Gold opened over the vote window closes it (one top window at a time).
+    if not show or (MV_View == 1 and not WOS_FF_ENABLED) or (MV_View >= 0 and not WUI_TopPeerIs(1)) then
         set MV_View = -1
     endif
     if MV_PanelState != MV_State(MV_View >= 0) then
         set MV_PanelState = MV_State(MV_View >= 0)
-        call BlzFrameSetVisible(MV_Panel, MV_View >= 0)
+        call WUI_AnimSetVisible(MV_Panel, MV_View >= 0)
     endif
     if MV_View < 0 then
         return
@@ -282,16 +288,16 @@ private function MV_Render takes nothing returns nothing
     if MV_Active[slot] then
         call WUI_SetText(MV_Title, "|cffffd36bVOTE  |r" + I2S(R2I(MV_Left[slot] + 0.99)) + "s")
         if slot == 0 then
-            call WUI_SetText(MV_Body, MV_Name(MV_Initiator[slot]) + " proposes removing " + MV_Name(MV_Target[slot]) + ".|nEvery other active player must agree. At least 2 YES required.")
+            call WUI_SetText(MV_Body, MV_Name(MV_Initiator[slot]) + " proposes removing " + MV_Name(MV_Target[slot]) + ".|nEvery other active player must agree. At least 2 YES required.|nType |cffffd36b-yes|r in chat = YES.")
         else
             call WUI_SetText(MV_Body, MV_Name(MV_Initiator[slot]) + " proposes surrender.|nEvery teammate must agree. Enemy gains 10 round wins.")
         endif
     elseif slot == 0 then
         call WUI_SetText(MV_Title, "|cffffd36bVOTE KICK|r")
-        call WUI_SetText(MV_Body, "Choose a player. All other active players must agree; at least 2 YES.|nA missing response after 30 seconds counts as NO.")
+        call WUI_SetText(MV_Body, "Choose a player. All other active players must agree; at least 2 YES.|nNo reply within " + I2S(R2I(MV_TIMEOUT)) + " seconds counts as NO. |cffffd36b-yes|r in chat = YES.")
     else
         call WUI_SetText(MV_Title, "|cffffd36bTEAM SURRENDER|r")
-        call WUI_SetText(MV_Body, "Requires the entire active team. Enemy gains 10 round wins.|nA missing response after 30 seconds counts as NO.")
+        call WUI_SetText(MV_Body, "Requires the entire active team. Enemy gains 10 round wins.|nNo reply within " + I2S(R2I(MV_TIMEOUT)) + " seconds counts as NO.")
     endif
     if not MV_Active[slot] and MV_RetryLeft[slot] > 0.00 then
         call WUI_SetText(MV_Title, "|cffffd36bREADY IN " + I2S(R2I(MV_RetryLeft[slot] + 0.99)) + "s|r")
@@ -379,6 +385,11 @@ private function MV_Click takes nothing returns nothing
             endif
         elseif f == MV_Close then
             set MV_View = -1
+        endif
+        if MV_View >= 0 and (f == MV_Button[0] or f == MV_Button[1]) then
+            call WUI_TopPeerClaim(1)
+        endif
+        if f == MV_Button[0] or f == MV_Button[1] or f == MV_Close then
         elseif f == MV_Start and WOS_FF_ENABLED then
             call BlzSendSyncData("WOSVOTE", "F")
         elseif f == MV_Yes or f == MV_No then
@@ -455,7 +466,7 @@ private function MV_Escape takes nothing returns nothing
     if GetLocalPlayer() == GetTriggerPlayer() and MV_View >= 0 then
         set MV_View = -1
         set MV_PanelState = 1
-        call BlzFrameSetVisible(MV_Panel, false)
+        call WUI_AnimSetVisible(MV_Panel, false)
     endif
 endfunction
 
@@ -469,32 +480,33 @@ private function MV_Build takes nothing returns nothing
     call TriggerAddAction(click, function MV_Click)
     loop
         exitwhen i >= 2
-        set MV_Button[i] = WUI_TextButton("WOSVoteButton", root, "", 0.026, 0.026)
-        call WUI_Place(MV_Button[i], WOS_REPICK_X - 0.052 + I2R(i) * 0.026, WOS_SWAP_Y, 0.026, 0.026)
-        // Exact captain-slot model/transform from Player Pick (same .026 button).
+        set MV_Button[i] = WUI_TextButton("WOSVoteButton", root, "", WUI_TOP_ICON_SIZE, WUI_TOP_ICON_SIZE)
+        call WUI_DockLeftAction(MV_Button[i], i + 1)
+        // Scale the vote shine with the smaller icon.
         // Preallocated on every client; visibility follows the unanswered ballot.
         set MV_Glow[i] = BlzCreateFrameByType("SPRITE", "WOSVoteGlow", root, "WarCraftIIILogo", i)
         call BlzFrameSetPoint(MV_Glow[i], FRAMEPOINT_LEFT, MV_Button[i], FRAMEPOINT_LEFT, 0.0000, 0.48)
         call BlzFrameSetSize(MV_Glow[i], 1.00, 1.00)
-        call BlzFrameSetScale(MV_Glow[i], 0.72)
+        call BlzFrameSetScale(MV_Glow[i], 0.55)
         call BlzFrameSetModel(MV_Glow[i], "Pick\\wos_IconShine1.mdx", 0)
         call BlzFrameSetLevel(MV_Glow[i], 8)
         call BlzFrameSetEnable(MV_Glow[i], false)
         call BlzFrameSetVisible(MV_Glow[i], false)
         set part = BlzCreateFrameByType("BACKDROP", "WOSVoteIcon", MV_Button[i], "", 0)
-        call WUI_Pin(part, MV_Button[i], 0.00, 0.00, 0.024, 0.024)
+        call WUI_Pin(part, MV_Button[i], 0.00, 0.003, 0.015, 0.015)
         call BlzFrameSetEnable(part, false)
         if i == 0 then
             call WUI_ThemeTexture(part, "UI\\WOS\\vote-kick.blp", 0, true)
-            call WUI_Tooltip(MV_Button[i], "Vote kick|nOpen a pending vote or choose a player to remove.")
+            call WUI_Tooltip(MV_Button[i], "Vote kick|nOpen a pending vote or choose a player to remove. Type -yes in chat to vote YES.")
             set part = WUI_IconCaption(MV_Button[i], "Kick")
         else
             call WUI_ThemeTexture(part, "UI\\WOS\\vote-ff.blp", 0, true)
             call WUI_Tooltip(MV_Button[i], "Surrender|nOpen a pending team vote or propose surrender.")
-            set part = WUI_IconCaption(MV_Button[i], "FF")
+            set part = WUI_IconCaption(MV_Button[i], "-FF")
         endif
         call BlzTriggerRegisterFrameEvent(click, MV_Button[i], FRAMEEVENT_CONTROL_CLICK)
-        call BlzFrameSetVisible(MV_Button[i], false)
+        call BlzFrameSetEnable(MV_Button[i], false)
+        call BlzFrameSetVisible(MV_Button[i], i == 0 or WOS_FF_ENABLED)
         set i = i + 1
     endloop
     set MV_Panel = WUI_Window("WOSMatchVote", root, 0, 0)
@@ -547,6 +559,11 @@ private function MV_Build takes nothing returns nothing
     call BlzFrameSetVisible(MV_Panel, false)
     call WUI_RegisterModal(MV_Panel)
     call WUI_RegisterWindowPart(11, MV_Panel)
+    // Rises from slightly below while it fades (rows and buttons are pinned).
+    // 08.12b: drops in from the top screen edge, no fade.
+    // 09.12b: shop-style drop (ease-out-back), one top window at a time with Send Gold.
+    call WUI_AnimSetDrop(MV_Panel, null, 0, 0.400, 0.343, 0.0, 0.32, true)
+    call WUI_TopPeerRegister(1, MV_Panel)
     call TriggerAddAction(escapeKey, function MV_Escape)
     set i = 0
     loop
@@ -580,22 +597,34 @@ private function MV_OnChatFF takes nothing returns nothing
     endif
 endfunction
 
+// Chat "-yes": same as pressing YES in a running vote kick (chat events are synced).
+private function MV_OnChatYes takes nothing returns nothing
+    local integer pid = GetPlayerId(GetTriggerPlayer())
+    if MV_Active[0] then
+        call MV_Answer(pid, 0, MV_Serial[0], 1)
+    endif
+endfunction
+
 private function MV_Init takes nothing returns nothing
     local trigger sync = CreateTrigger()
     local trigger chat = CreateTrigger()
+    local trigger chatYes = CreateTrigger()
     local integer pid = 0
     loop
         exitwhen pid >= 10
         call BlzTriggerRegisterPlayerSyncEvent(sync, Player(pid), "WOSVOTE", false)
         call TriggerRegisterPlayerChatEvent(chat, Player(pid), "-ff", true)
+        call TriggerRegisterPlayerChatEvent(chatYes, Player(pid), "-yes", true)
         set pid = pid + 1
     endloop
     call TriggerAddAction(sync, function MV_OnSync)
     call TriggerAddAction(chat, function MV_OnChatFF)
+    call TriggerAddAction(chatYes, function MV_OnChatYes)
     call TriggerAddCondition(GearTimer03Listeners, Condition(function MV_Listener03))
     call GearTimer03Acquire()
     call WUI_OnReady(function MV_Build)
     set sync = null
     set chat = null
+    set chatYes = null
 endfunction
 endlibrary

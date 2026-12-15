@@ -21,6 +21,23 @@ globals
     private constant string WOS_STATS_TEX_EXPAND = "UI\\WOS\\glyph-expand.blp"
     private constant string WOS_STATS_TEX_COLLAPSE = "UI\\WOS\\glyph-collapse.blp"
     private constant string WOS_STATS_TEX_EMPTY = "ReplaceableTextures\\CommandButtons\\BTNHero_Placeholder"
+    // 13.12 UI Modern: zebra rows (own row has the gold accent on its left edge),
+    // team plaques, damage share bar, header tabs and the gold header line.
+    private constant string WOS_STATS_TEX_ROW_A = "UI\\WOS\\row-a.blp"
+    private constant string WOS_STATS_TEX_ROW_B = "UI\\WOS\\row-b.blp"
+    private constant string WOS_STATS_TEX_ROW_SELF = "UI\\WOS\\row-self.blp"
+    private constant string WOS_STATS_TEX_TEAM_RED = "UI\\WOS\\team-red.blp"
+    private constant string WOS_STATS_TEX_TEAM_BLUE = "UI\\WOS\\team-blue.blp"
+    private constant string WOS_STATS_TEX_BAR_BACK = "UI\\WOS\\bar-back.blp"
+    private constant string WOS_STATS_TEX_BAR_DMG = "UI\\WOS\\bar-dmg.blp"
+    private constant string WOS_STATS_TEX_TAB_ACTIVE = "UI\\WOS\\tab-active.blp"
+    private constant string WOS_STATS_TEX_TAB_IDLE = "UI\\WOS\\tab-idle.blp"
+    private constant string WOS_STATS_TEX_ACCENT = "UI\\WOS\\accent-h.blp"
+    // One muted colour for every column caption; only the numbers carry colour.
+    private constant string WOS_STATS_C_CAPTION = "|cff8d96a3"
+    private constant real WOS_STATS_BAR_HEIGHT = 0.0017
+    private constant real WOS_STATS_BAR_WIDTH = 0.040
+    private constant real WOS_STATS_EXPANDED_BAR_WIDTH = 0.064
 
     //=======================================================================
     // НАСТРОЙКА РАЗМЕРА И ПЛОТНОСТИ
@@ -55,7 +72,6 @@ globals
     private constant real WOS_STATS_EXPANDED_ROW_STEP = 0.0188
     // РћС‚РґРµР»СЊРЅС‹Р№ СЃРґРІРёРі С‚РѕР»СЊРєРѕ РґР»СЏ Р±РѕР»СЊС€РѕРіРѕ РѕРєРЅР°; РєРѕРјРїР°РєС‚РЅРѕРµ РѕСЃС‚Р°С‘С‚СЃСЏ РЅР° РјРµСЃС‚Рµ.
     private constant real WOS_STATS_EXPANDED_Y_OFFSET = 0.028
-
     // true  = всегда показывать полную таблицу 5 на 5, включая пустые слоты.
     // false = рисовать только игроков, которые сейчас играют и имеют героя.
     // Это не constant: значение можно переключать во время игры через set.
@@ -90,13 +106,35 @@ globals
     private boolean WOS_STATS_TimerRunning = false
 
     private framehandle WOS_STATS_Main = null
+    // 09.12b: every window part hangs on this anchor (BOTTOMLEFT at 0, 0 = the old
+    // absolute coordinates), so the whole F2 window slides with one frame.
+    private framehandle WOS_STATS_Anchor = null
     private framehandle WOS_STATS_Inner = null
     private framehandle WOS_STATS_OpaqueBack = null
     private framehandle WOS_STATS_Title = null
     private framehandle WOS_STATS_MatchInfo = null
     private framehandle WOS_STATS_Score = null
     private framehandle WOS_STATS_ScreenshotClock = null
-    private framehandle WOS_STATS_GameClock = null
+    // 13.12 UI Modern: the game clock is gone from F2; the header shows the
+    // match-wide Train kills counter instead (moved here from the top strip).
+    private framehandle WOS_STATS_TrainKills = null
+    private framehandle WOS_STATS_TrainIcon = null
+    private framehandle WOS_STATS_HeaderLine = null
+    // 13.12 UI Modern: the header texts hang here, not on Inner, so the Damage tab can
+    // hide the table and keep the header.
+    private framehandle WOS_STATS_Head = null
+    // Per viewer, synced (tab click / F2 / L): F2 shows the Damage Stats details.
+    private boolean array WOS_STATS_DamageTab
+    // Local, from the last layout: window height and header depth for the Damage tab.
+    private boolean array WOS_STATS_PendingOpen
+    private real WOS_STATS_ViewWidth = 0.420
+    private real WOS_STATS_ViewHeight = 0.290
+    private real WOS_STATS_ViewTop = 0.0275
+    // Header tabs: 0 = Overview (this table), 1 = Damage (the Damage Stats details).
+    private framehandle array WOS_STATS_TabButton
+    private framehandle array WOS_STATS_TabBack
+    private framehandle array WOS_STATS_TabText
+    private trigger WOS_STATS_TabTrigger = null
     private framehandle WOS_STATS_CloseButton = null
     private framehandle WOS_STATS_CloseIcon = null
     private framehandle WOS_STATS_OpacityButton = null
@@ -129,6 +167,11 @@ globals
     private framehandle array WOS_STATS_TakenMagText
     private framehandle array WOS_STATS_DamageHover
     private framehandle array WOS_STATS_TakenHover
+    // Damage share bar under the damage number (local width, frames built in sync).
+    private framehandle array WOS_STATS_DamageBarBack
+    private framehandle array WOS_STATS_DamageBarFill
+    // Local: highest damage of the shown players, the full length of a bar.
+    private integer WOS_STATS_MaxDamage = 0
     private framehandle array WOS_STATS_ItemButton
     private framehandle array WOS_STATS_ItemIcon
     private framehandle array WOS_STATS_ItemTooltip
@@ -240,12 +283,6 @@ private function WOS_STATS_FormatK takes integer value returns string
     return FormatK(value)
 endfunction
 
-private function WOS_STATS_Pad2 takes integer value returns string
-    if value < 10 then
-        return "0" + I2S(value)
-    endif
-    return I2S(value)
-endfunction
 
 // The statistics source can briefly underflow while round data is reset.
 // Never let that transient value leak into the scoreboard, team total or MVP score.
@@ -279,11 +316,23 @@ private function WOS_STATS_PlayerSlotColor takes integer pid, integer alpha retu
     return BlzConvertColor(alpha, 126, 191, 241)
 endfunction
 
-private function WOS_STATS_GameTime takes nothing returns string
-    if FRAME_GameTimerHour > 0 then
-        return I2S(FRAME_GameTimerHour) + ":" + WOS_STATS_Pad2(FRAME_GameTimerMin) + ":" + WOS_STATS_Pad2(FRAME_GameTimerSec)
+// 13.12 UI Modern: header text of the match-wide Train kills counter (no game clock).
+private function WOS_STATS_TrainKillsText takes nothing returns string
+    return "|cffffd36b" + I2S(TrainKill) + "|r"
+endfunction
+
+// Team plaque caption: team name in its colour, the round wins muted after it.
+private function WOS_STATS_TeamCaption takes integer team returns string
+    local integer wins = Team1Round
+    local string caption = "|cffff5a5aWos Enjoyers|r"
+    if team == 1 then
+        set wins = Team2Round
+        set caption = "|cff5b9bffWos Haters|r"
     endif
-    return WOS_STATS_Pad2(FRAME_GameTimerMin) + ":" + WOS_STATS_Pad2(FRAME_GameTimerSec)
+    if wins == 1 then
+        return caption + "   " + WOS_STATS_C_CAPTION + "1 win|r"
+    endif
+    return caption + "   " + WOS_STATS_C_CAPTION + I2S(wins) + " wins|r"
 endfunction
 
 private function WOS_STATS_Percent takes integer part, integer total returns string
@@ -535,10 +584,11 @@ endfunction
 private function WOS_STATS_CreateText takes framehandle parent, real x, real y, real width, real height, real scale, textaligntype horizontal, string value, integer context returns framehandle
     local framehandle textFrame = BlzCreateFrameByType("TEXT", "WosStatsText", parent, "", context)
 
-    call BlzFrameSetAbsPoint(textFrame, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    // 09.12c: scale first, then the scale-aware anchor point (text no longer drifts).
+    call WUI_AnchoredSetScale(textFrame, scale * WOS_STATS_GetUIScale())
+    call WUI_AnchoredAt(textFrame, WOS_STATS_Anchor, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(textFrame, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
     call BlzFrameSetTextAlignment(textFrame, TEXT_JUSTIFY_MIDDLE, horizontal)
-    call BlzFrameSetScale(textFrame, scale * WOS_STATS_GetUIScale())
     call WOS_STATS_Text(textFrame, value)
     return textFrame
 endfunction
@@ -546,7 +596,7 @@ endfunction
 private function WOS_STATS_CreateBackdrop takes framehandle parent, string texture, real x, real y, real width, real height, integer alpha, integer context returns framehandle
     local framehandle back = BlzCreateFrameByType("BACKDROP", "WosStatsBackdrop", parent, "", context)
 
-    call BlzFrameSetAbsPoint(back, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    call BlzFrameSetPoint(back, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(back, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
     call WOS_STATS_Tex(back, texture, 0, true)
     call WOS_STATS_Alpha(back, alpha)
@@ -557,7 +607,7 @@ private function WOS_STATS_CreateHoverArea takes framehandle parent, real x, rea
     local framehandle hover = BlzCreateFrameByType("BUTTON", "WosStatsHoverArea", parent, "", context)
 
     call WUI_RegisterPassiveFocus(hover)
-    call BlzFrameSetAbsPoint(hover, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    call BlzFrameSetPoint(hover, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(hover, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
     call WOS_STATS_Alpha(hover, 0)
     call BlzFrameSetLevel(hover, 20)
@@ -892,6 +942,27 @@ private function WOS_STATS_ClearItems takes integer row returns nothing
     endloop
 endfunction
 
+// 13.12 UI Modern: damage share bar (local). Full length = top damage of the shown players.
+private function WOS_STATS_SetDamageBar takes integer row, integer damage, boolean expanded returns nothing
+    local real width = WOS_STATS_BAR_WIDTH
+    local real share = 0.0
+    if expanded then
+        set width = WOS_STATS_EXPANDED_BAR_WIDTH
+    endif
+    if WOS_STATS_MaxDamage > 0 and damage > 0 then
+        set share = I2R(damage) / I2R(WOS_STATS_MaxDamage)
+        if share > 1.0 then
+            set share = 1.0
+        elseif share < 0.04 then
+            set share = 0.04
+        endif
+    endif
+    call WOS_STATS_Show(WOS_STATS_DamageBarFill[row], share > 0.0)
+    if share > 0.0 then
+        call BlzFrameSetSize(WOS_STATS_DamageBarFill[row], WOS_STATS_ScaleSize(width * share), WOS_STATS_ScaleSize(WOS_STATS_BAR_HEIGHT))
+    endif
+endfunction
+
 private function WOS_STATS_UpdateRow takes integer row, integer viewerPid, integer mvpPid returns nothing
     local integer pid = WOS_STATS_GetDisplayPidForRow(row)
     local integer heroType
@@ -966,65 +1037,44 @@ private function WOS_STATS_UpdateRow takes integer row, integer viewerPid, integ
 
     // Р‘РµР»Р°СЏ С‚РµРєСЃС‚СѓСЂР° РѕРєСЂР°С€РёРІР°РµС‚СЃСЏ РІ С†РІРµС‚ СЃР»РѕС‚Р° РІ РѕР±РѕРёС… СЂРµР¶РёРјР°С… С„РѕРЅР°.
     // РњРµРЅСЏРµС‚СЃСЏ С‚РѕР»СЊРєРѕ Р°Р»СЊС„Р°: РЅР° РЅРµРїСЂРѕР·СЂР°С‡РЅРѕРј С„РѕРЅРµ РїРѕР»РѕСЃС‹ РЅР°СЃС‹С‰РµРЅРЅРµРµ.
-    // Transparent mode: black strips. Opaque mode: subtle slot-colored strips.
-    if opaque then
-        call WOS_STATS_Tex(WOS_STATS_RowBack[row], WOS_STATS_TEX_ROW, 0, true)
-        if playerLeft then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], "|cff777777" + playerName + "|r")
-            set rowAlpha = 8
-        elseif pid == viewerPid then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], "|cffffd36b" + playerName + "|r")
-            set rowAlpha = 35
-        elseif pid == mvpPid then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], GetPlayerColorString(Player(pid)) + playerName + "|r")
-            set rowAlpha = 28
-        elseif row - (row / 2) * 2 == 0 then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], GetPlayerColorString(Player(pid)) + playerName + "|r")
-            set rowAlpha = 18
-        else
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], GetPlayerColorString(Player(pid)) + playerName + "|r")
-            set rowAlpha = 12
-        endif
-        // В непрозрачном режиме подсветка всегда белая и полупрозрачная.
-        // Содержимое строки находится в отдельном слое и не наследует эту alpha.
-        call WOS_STATS_Vertex(WOS_STATS_RowBack[row], BlzConvertColor(255, 255, 255, 255))
-        call WOS_STATS_Alpha(WOS_STATS_RowBack[row], rowAlpha)
+    // 13.12 UI Modern: flat zebra rows (row-a / row-b), the viewer's row with the gold
+    // accent on its left edge (row-self). Content is a sibling layer, so the row alpha
+    // never touches portrait, text or items. Both opacity modes use the same strips.
+    if playerLeft then
+        call WOS_STATS_Text(WOS_STATS_PlayerName[row], "|cff777777" + playerName + "|r")
+        call WOS_STATS_Tex(WOS_STATS_RowBack[row], WOS_STATS_TEX_ROW_B, 0, true)
+        set rowAlpha = 110
+    elseif pid == viewerPid then
+        call WOS_STATS_Text(WOS_STATS_PlayerName[row], "|cffffd36b" + playerName + "|r")
+        call WOS_STATS_Tex(WOS_STATS_RowBack[row], WOS_STATS_TEX_ROW_SELF, 0, true)
+        set rowAlpha = 255
     else
-        call WOS_STATS_Tex(WOS_STATS_RowBack[row], WOS_STATS_TEX_PANEL_FILL, 0, true)
-        call WOS_STATS_Vertex(WOS_STATS_RowBack[row], BlzConvertColor(255, 255, 255, 255))
-        if playerLeft then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], "|cff777777" + playerName + "|r")
-            call WOS_STATS_Alpha(WOS_STATS_RowBack[row], 75)
-        elseif pid == viewerPid then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], "|cffffd36b" + playerName + "|r")
-            call WOS_STATS_Alpha(WOS_STATS_RowBack[row], 205)
-        elseif pid == mvpPid then
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], GetPlayerColorString(Player(pid)) + playerName + "|r")
-            call WOS_STATS_Alpha(WOS_STATS_RowBack[row], 160)
+        call WOS_STATS_Text(WOS_STATS_PlayerName[row], GetPlayerColorString(Player(pid)) + playerName + "|r")
+        if row - (row / 2) * 2 == 0 then
+            call WOS_STATS_Tex(WOS_STATS_RowBack[row], WOS_STATS_TEX_ROW_A, 0, true)
         else
-            call WOS_STATS_Text(WOS_STATS_PlayerName[row], GetPlayerColorString(Player(pid)) + playerName + "|r")
-            if row - (row / 2) * 2 == 0 then
-                call WOS_STATS_Alpha(WOS_STATS_RowBack[row], 128)
-            else
-                call WOS_STATS_Alpha(WOS_STATS_RowBack[row], 92)
-            endif
+            call WOS_STATS_Tex(WOS_STATS_RowBack[row], WOS_STATS_TEX_ROW_B, 0, true)
         endif
+        set rowAlpha = 255
     endif
+    if not opaque then
+        set rowAlpha = rowAlpha * 3 / 4
+    endif
+    call WOS_STATS_Vertex(WOS_STATS_RowBack[row], BlzConvertColor(255, 255, 255, 255))
+    call WOS_STATS_Alpha(WOS_STATS_RowBack[row], rowAlpha)
 
+    // Numbers: kills white, deaths muted, damage white (its bar carries the colour),
+    // heal green, taken light grey.
+    call WOS_STATS_Text(WOS_STATS_KillText[row], "|cffffffff" + I2S(PlayerKill[pid]) + "|r")
+    call WOS_STATS_Text(WOS_STATS_DeathText[row], "|cffa9b1bb" + I2S(PlayerDeath[pid]) + "|r")
+    call WOS_STATS_Text(WOS_STATS_DamageText[row], "|cffffffff" + WOS_STATS_FormatK(damagePhysical + damageMagical) + "|r")
+    call WOS_STATS_Text(WOS_STATS_TakenText[row], "|cffd7dce2" + WOS_STATS_FormatK(takenPhysical + takenMagical) + "|r")
     if expanded then
-        call WOS_STATS_Text(WOS_STATS_KillText[row], I2S(PlayerKill[pid]))
-        call WOS_STATS_Text(WOS_STATS_DeathText[row], I2S(PlayerDeath[pid]))
-        call WOS_STATS_Text(WOS_STATS_DamageText[row], WOS_STATS_FormatK(damagePhysical + damageMagical))
         call WOS_STATS_Text(WOS_STATS_DamageMagText[row], WOS_STATS_Breakdown(damagePhysical, damageMagical))
-        call WOS_STATS_Text(WOS_STATS_TakenText[row], WOS_STATS_FormatK(takenPhysical + takenMagical))
         call WOS_STATS_Text(WOS_STATS_TakenMagText[row], WOS_STATS_Breakdown(takenPhysical, takenMagical))
-    else
-        call WOS_STATS_Text(WOS_STATS_KillText[row], I2S(PlayerKill[pid]))
-        call WOS_STATS_Text(WOS_STATS_DeathText[row], I2S(PlayerDeath[pid]))
-        call WOS_STATS_Text(WOS_STATS_DamageText[row], WOS_STATS_FormatK(damagePhysical + damageMagical))
-        call WOS_STATS_Text(WOS_STATS_TakenText[row], WOS_STATS_FormatK(takenPhysical + takenMagical))
     endif
-    call WOS_STATS_Text(WOS_STATS_HealText[row], WOS_STATS_FormatK(WOS_STATS_GetHeal(viewerPid, pid)))
+    call WOS_STATS_SetDamageBar(row, damagePhysical + damageMagical, expanded)
+    call WOS_STATS_Text(WOS_STATS_HealText[row], "|cff63e692" + WOS_STATS_FormatK(WOS_STATS_GetHeal(viewerPid, pid)) + "|r")
     call WOS_STATS_SetDamageTooltip(row, damagePhysical, damageMagical)
     call WOS_STATS_SetTakenTooltip(row, takenPhysical, takenMagical)
     if heroType != 0 then
@@ -1089,22 +1139,20 @@ endfunction
 // фактическое количество героев.
 //===========================================================================
 private function WOS_STATS_MoveFrame takes framehandle whichFrame, real x, real y returns nothing
-    call BlzFrameClearAllPoints(whichFrame)
-    call BlzFrameSetAbsPoint(whichFrame, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
+    call WUI_AnchoredAt(whichFrame, WOS_STATS_Anchor, WOS_STATS_ScaleX(x), WOS_STATS_ScaleY(y))
 endfunction
 
 // A frame centred on the panel: its left edge follows the final squeeze.
 private function WOS_STATS_PlaceSpan takes framehandle whichFrame, real y, real width, real height returns nothing
     local real left = WOS_STATS_FinalX(WOS_STATS_PANEL_X - width * 0.50)
     local real right = WOS_STATS_FinalX(WOS_STATS_PANEL_X + width * 0.50)
-    call BlzFrameClearAllPoints(whichFrame)
-    call BlzFrameSetAbsPoint(whichFrame, FRAMEPOINT_CENTER, WOS_STATS_PANEL_X + ((left + right) * 0.50 - WOS_STATS_PANEL_X) * WOS_STATS_GetUIScale(), WOS_STATS_ScaleY(y))
+    call WUI_AnchoredAt(whichFrame, WOS_STATS_Anchor, WOS_STATS_PANEL_X + ((left + right) * 0.50 - WOS_STATS_PANEL_X) * WOS_STATS_GetUIScale(), WOS_STATS_ScaleY(y))
     call BlzFrameSetSize(whichFrame, WOS_STATS_ScaleSize(right - left), WOS_STATS_ScaleSize(height))
 endfunction
 
 private function WOS_STATS_ResizeText takes framehandle whichFrame, real width, real height, real scale returns nothing
     call BlzFrameSetSize(whichFrame, WOS_STATS_ScaleSize(width), WOS_STATS_ScaleSize(height))
-    call BlzFrameSetScale(whichFrame, scale * WOS_STATS_GetUIScale())
+    call WUI_AnchoredSetScale(whichFrame, scale * WOS_STATS_GetUIScale())
 endfunction
 
 private function WOS_STATS_MoveRow takes integer row, real y, boolean expanded returns nothing
@@ -1146,11 +1194,14 @@ private function WOS_STATS_MoveRow takes integer row, real y, boolean expanded r
         call WOS_STATS_ResizeText(WOS_STATS_TakenMagText[row], WOS_STATS_ExpandedColumnWidth(6), 0.008, 0.50)
         call WOS_STATS_MoveFrame(WOS_STATS_KillText[row], WOS_STATS_ExpandedColumnX(0), y)
         call WOS_STATS_MoveFrame(WOS_STATS_DeathText[row], WOS_STATS_ExpandedColumnX(1), y)
-        call WOS_STATS_MoveFrame(WOS_STATS_DamageText[row], WOS_STATS_ExpandedColumnX(2), y + 0.0038)
-        call WOS_STATS_MoveFrame(WOS_STATS_DamageMagText[row], WOS_STATS_ExpandedColumnX(3), y - 0.0050)
+        // 13.12 UI Modern: total on top, damage share bar, then the phys / mag line.
+        call WOS_STATS_MoveFrame(WOS_STATS_DamageText[row], WOS_STATS_ExpandedColumnX(2), y + 0.0042)
+        call WOS_STATS_MoveFrame(WOS_STATS_DamageBarBack[row], WOS_STATS_ExpandedColumnX(2), y - 0.0010)
+        call BlzFrameSetSize(WOS_STATS_DamageBarBack[row], WOS_STATS_ScaleSize(WOS_STATS_EXPANDED_BAR_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_BAR_HEIGHT))
+        call WOS_STATS_MoveFrame(WOS_STATS_DamageMagText[row], WOS_STATS_ExpandedColumnX(3), y - 0.0058)
         call WOS_STATS_MoveFrame(WOS_STATS_HealText[row], WOS_STATS_ExpandedColumnX(4), y)
-        call WOS_STATS_MoveFrame(WOS_STATS_TakenText[row], WOS_STATS_ExpandedColumnX(5), y + 0.0038)
-        call WOS_STATS_MoveFrame(WOS_STATS_TakenMagText[row], WOS_STATS_ExpandedColumnX(6), y - 0.0050)
+        call WOS_STATS_MoveFrame(WOS_STATS_TakenText[row], WOS_STATS_ExpandedColumnX(5), y + 0.0042)
+        call WOS_STATS_MoveFrame(WOS_STATS_TakenMagText[row], WOS_STATS_ExpandedColumnX(6), y - 0.0058)
         call BlzFrameSetVisible(WOS_STATS_DeathText[row], true)
         call BlzFrameSetVisible(WOS_STATS_DamageMagText[row], true)
         call BlzFrameSetVisible(WOS_STATS_TakenMagText[row], true)
@@ -1177,7 +1228,10 @@ private function WOS_STATS_MoveRow takes integer row, real y, boolean expanded r
         call WOS_STATS_ResizeText(WOS_STATS_TakenText[row], WOS_STATS_ColumnWidth(4), 0.012, 0.52)
         call WOS_STATS_MoveFrame(WOS_STATS_KillText[row], WOS_STATS_ColumnX(0), y)
         call WOS_STATS_MoveFrame(WOS_STATS_DeathText[row], WOS_STATS_ColumnX(1), y)
-        call WOS_STATS_MoveFrame(WOS_STATS_DamageText[row], WOS_STATS_ColumnX(2), y)
+        // 13.12 UI Modern: damage number a bit higher, its share bar under it.
+        call WOS_STATS_MoveFrame(WOS_STATS_DamageText[row], WOS_STATS_ColumnX(2), y + 0.0016)
+        call WOS_STATS_MoveFrame(WOS_STATS_DamageBarBack[row], WOS_STATS_ColumnX(2), y - 0.0042)
+        call BlzFrameSetSize(WOS_STATS_DamageBarBack[row], WOS_STATS_ScaleSize(WOS_STATS_BAR_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_BAR_HEIGHT))
         call WOS_STATS_MoveFrame(WOS_STATS_HealText[row], WOS_STATS_ColumnX(3), y)
         call WOS_STATS_MoveFrame(WOS_STATS_TakenText[row], WOS_STATS_ColumnX(4), y)
         call WOS_STATS_MoveFrame(WOS_STATS_DamageHover[row], WOS_STATS_ColumnX(2), y)
@@ -1208,17 +1262,20 @@ private function WOS_STATS_ConfigureHeaders takes integer team, real y, boolean 
     local integer base = team * 9
     local integer index = 0
 
+    // 13.12 UI Modern: one muted caption colour and short captions (K / D / DAMAGE /
+    // HEAL / TAKEN), never smaller than 0.60; colour stays on the numbers only.
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 0], WOS_STATS_C_CAPTION + "PLAYER|r")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 1], WOS_STATS_C_CAPTION + "K|r")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 2], WOS_STATS_C_CAPTION + "D|r")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 3], WOS_STATS_C_CAPTION + "DAMAGE|r")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 4], "")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 5], WOS_STATS_C_CAPTION + "HEAL|r")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 6], WOS_STATS_C_CAPTION + "TAKEN|r")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 7], "")
+    call WOS_STATS_Text(WOS_STATS_HeaderText[base + 8], WOS_STATS_C_CAPTION + "ITEMS|r")
     if expanded then
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 0], "|cffc6cbd1PLAYER|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 1], "|cffffd36bKILLS|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 2], "|cffd58cffDEATHS|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 3], "|cffff8a73DAMAGE DEALT|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 4], "")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 5], "|cff63e692HEAL|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 6], "|cff91b8ffDAMAGE TAKEN|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 7], "")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 8], "|cffc6cbd1ITEMS|r")
-        call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 0], 0.145, y)
+        // PLAYER starts where the nick starts (right of the portrait).
+        call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 0], 0.170, y)
         loop
             exitwhen index >= 7
             call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 1 + index], WOS_STATS_ExpandedColumnX(index), y)
@@ -1226,37 +1283,30 @@ private function WOS_STATS_ConfigureHeaders takes integer team, real y, boolean 
             set index = index + 1
         endloop
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 8], 0.671, y)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 0], 0.115, 0.020, 0.62)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 0], 0.115, 0.020, 0.64)
         call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 1], 0.040, 0.020, 0.64)
         call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 2], 0.040, 0.020, 0.64)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 3], 0.095, 0.020, 0.60)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 4], 0.055, 0.020, 0.58)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 3], 0.095, 0.020, 0.64)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 4], 0.055, 0.020, 0.64)
         call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 5], 0.045, 0.020, 0.64)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 6], 0.095, 0.020, 0.60)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 7], 0.055, 0.020, 0.58)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 8], 0.115, 0.020, 0.62)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 6], 0.095, 0.020, 0.64)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 7], 0.055, 0.020, 0.64)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 8], 0.115, 0.020, 0.64)
     else
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 0], "|cffc6cbd1PLAYER|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 1], "|cffffd36bKILLS|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 2], "|cffd58cffDEATHS|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 3], "|cffff8a73DAMAGE|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 5], "|cff63e692HEAL|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 6], "|cff91b8ffTAKEN DAMAGE|r")
-        call WOS_STATS_Text(WOS_STATS_HeaderText[base + 8], "|cffc6cbd1ITEMS|r")
-        call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 0], 0.275, y)
+        call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 0], 0.279, y)
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 1], WOS_STATS_ColumnX(0), y)
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 2], WOS_STATS_ColumnX(1), y)
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 3], WOS_STATS_ColumnX(2), y)
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 5], WOS_STATS_ColumnX(3), y)
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 6], WOS_STATS_ColumnX(4), y)
         call WOS_STATS_MoveFrame(WOS_STATS_HeaderText[base + 8], 0.560, y)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 0], 0.100, 0.015, 0.50)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 1], 0.046, 0.015, 0.42)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 2], 0.046, 0.015, 0.42)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 3], 0.075, 0.015, 0.44)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 5], 0.060, 0.015, 0.48)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 6], 0.100, 0.015, 0.40)
-        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 8], 0.080, 0.015, 0.48)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 0], 0.100, 0.015, 0.60)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 1], 0.030, 0.015, 0.60)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 2], 0.030, 0.015, 0.60)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 3], 0.060, 0.015, 0.60)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 5], 0.050, 0.015, 0.60)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 6], 0.060, 0.015, 0.60)
+        call WOS_STATS_ResizeText(WOS_STATS_HeaderText[base + 8], 0.080, 0.015, 0.60)
         call BlzFrameSetVisible(WOS_STATS_HeaderText[base + 2], true)
         call BlzFrameSetVisible(WOS_STATS_HeaderText[base + 4], false)
         call BlzFrameSetVisible(WOS_STATS_HeaderText[base + 7], false)
@@ -1283,20 +1333,23 @@ private function WOS_STATS_LayoutTeam takes integer team, real titleY, boolean e
     local real rowY
     local real totalY
 
+    // 13.12 UI Modern: the team plaque is a fading strip from the rows' left edge
+    // (bright team stripe on its left), name and round wins inside it.
     if expanded then
         set headerY = titleY - 0.016
         set rowY = headerY - 0.0165
-        call WOS_STATS_MoveFrame(WOS_STATS_TeamTitle[team], 0.145, titleY)
-        call WOS_STATS_ResizeText(WOS_STATS_TeamTitle[team], 0.140, 0.018, 0.84)
-        call WOS_STATS_MoveFrame(WOS_STATS_TeamPlaque[team], 0.112, titleY)
-        call BlzFrameSetSize(WOS_STATS_TeamPlaque[team], WOS_STATS_ScaleSize(0.092), WOS_STATS_ScaleSize(0.019))
+        // Inputs below .225 land at +.090 after the final squeeze (rows start at .153).
+        call WOS_STATS_MoveFrame(WOS_STATS_TeamTitle[team], 0.191, titleY)
+        call WOS_STATS_ResizeText(WOS_STATS_TeamTitle[team], 0.240, 0.018, 0.80)
+        call WOS_STATS_MoveFrame(WOS_STATS_TeamPlaque[team], 0.198, titleY)
+        call BlzFrameSetSize(WOS_STATS_TeamPlaque[team], WOS_STATS_ScaleSize(0.270), WOS_STATS_ScaleSize(0.019))
     else
         set headerY = titleY - 0.013
         set rowY = headerY - 0.014
-        call WOS_STATS_MoveFrame(WOS_STATS_TeamTitle[team], 0.285, titleY)
-        call WOS_STATS_ResizeText(WOS_STATS_TeamTitle[team], 0.130, 0.014, 0.72)
-        call WOS_STATS_MoveFrame(WOS_STATS_TeamPlaque[team], 0.252, titleY)
-        call BlzFrameSetSize(WOS_STATS_TeamPlaque[team], WOS_STATS_ScaleSize(0.074), WOS_STATS_ScaleSize(0.015))
+        call WOS_STATS_MoveFrame(WOS_STATS_TeamTitle[team], 0.300, titleY)
+        call WOS_STATS_ResizeText(WOS_STATS_TeamTitle[team], 0.194, 0.014, 0.68)
+        call WOS_STATS_MoveFrame(WOS_STATS_TeamPlaque[team], 0.297, titleY)
+        call BlzFrameSetSize(WOS_STATS_TeamPlaque[team], WOS_STATS_ScaleSize(0.200), WOS_STATS_ScaleSize(0.015))
     endif
     call WOS_STATS_ConfigureHeaders(team, headerY, expanded)
 
@@ -1371,11 +1424,39 @@ private function WOS_STATS_ParkSwap takes integer pid, boolean park returns noth
         return
     endif
     if park then
-        call WUI_Place(FRAME_Swap[pid], -0.40, -0.40, 0.026, 0.026)
-        call WUI_Place(FRAME_Repick[pid], -0.40, -0.40, 0.026, 0.026)
+        call WUI_Place(FRAME_Swap[pid], -0.40, -0.40, WUI_TOP_ICON_SIZE, WUI_TOP_ICON_SIZE)
+        call WUI_Place(FRAME_Repick[pid], -0.40, -0.40, WUI_TOP_ICON_SIZE, WUI_TOP_ICON_SIZE)
     else
-        call WUI_Place(FRAME_Swap[pid], WOS_SWAP_X, WOS_SWAP_Y, 0.026, 0.026)
-        call WUI_Place(FRAME_Repick[pid], WOS_REPICK_X, WOS_SWAP_Y, 0.026, 0.026)
+        call WUI_DockLeftAction(FRAME_Swap[pid], 3)
+        call WUI_DockLeftAction(FRAME_Repick[pid], 4)
+    endif
+endfunction
+
+// 13.12 UI Modern: Overview = the table, Damage = the Damage Stats details in the same
+// window (DamageStatsShowInStats). Local presentation: the viewer's GetLocalPlayer block.
+private function WOS_STATS_ApplyTab takes integer viewerPid returns nothing
+    local boolean damage = WOS_STATS_DamageTab[viewerPid] and not WOS_STATS_IsFinal[viewerPid]
+    local string key = WUI_GetHotkeyName(WUI_HOTKEY_DAMAGE, viewerPid)
+    if WOS_STATS_Main == null or WOS_STATS_TabText[1] == null then
+        return
+    endif
+    call BlzFrameSetVisible(WOS_STATS_Inner, not damage)
+    // The L badge is hidden: the tab names its key instead.
+    if key == null or key == "" then
+        set key = ""
+    else
+        set key = "  |cff8bc5e8" + key + "|r"
+    endif
+    if damage then
+        call WOS_STATS_Tex(WOS_STATS_TabBack[0], WOS_STATS_TEX_TAB_IDLE, 0, true)
+        call WOS_STATS_Text(WOS_STATS_TabText[0], WOS_STATS_C_CAPTION + "Overview|r")
+        call WOS_STATS_Tex(WOS_STATS_TabBack[1], WOS_STATS_TEX_TAB_ACTIVE, 0, true)
+        call WOS_STATS_Text(WOS_STATS_TabText[1], "|cffffffffDamage|r" + key)
+    else
+        call WOS_STATS_Tex(WOS_STATS_TabBack[0], WOS_STATS_TEX_TAB_ACTIVE, 0, true)
+        call WOS_STATS_Text(WOS_STATS_TabText[0], "|cffffffffOverview|r")
+        call WOS_STATS_Tex(WOS_STATS_TabBack[1], WOS_STATS_TEX_TAB_IDLE, 0, true)
+        call WOS_STATS_Text(WOS_STATS_TabText[1], WOS_STATS_C_CAPTION + "Damage|r" + key)
     endif
 endfunction
 
@@ -1389,6 +1470,7 @@ private function WOS_STATS_Layout takes integer viewerPid returns nothing
     local real contentWidth
     local real panelTop = WOS_STATS_PANEL_TOP
     local real yOffset = 0.0
+    local real scoreX
 
     set WOS_STATS_FinalLayout = expanded
     if expanded then
@@ -1423,6 +1505,15 @@ private function WOS_STATS_Layout takes integer viewerPid returns nothing
         set height = 0.125
         set bottom = panelTop - height
     endif
+    // Use the same physical span for both tabs, including the final squeeze.
+    set WOS_STATS_ViewWidth = WOS_STATS_ScaleSize(WOS_STATS_FinalX(WOS_STATS_PANEL_X + width * 0.50) - WOS_STATS_FinalX(WOS_STATS_PANEL_X - width * 0.50))
+    set WOS_STATS_ViewHeight = WOS_STATS_ScaleSize(height)
+    // Header strip: window top down to the gold header line, plus a small gap.
+    if expanded then
+        set WOS_STATS_ViewTop = WOS_STATS_ScaleSize(0.023) + 0.006
+    else
+        set WOS_STATS_ViewTop = WOS_STATS_ScaleSize(0.0215) + 0.006
+    endif
     set centerY = (panelTop + bottom) * 0.50
 
     call WOS_STATS_PlaceSpan(WOS_STATS_Main, centerY, width, height)
@@ -1430,45 +1521,63 @@ private function WOS_STATS_Layout takes integer viewerPid returns nothing
     // rails (their centre lies on the window edge) in both sizes.
     call WOS_STATS_PlaceSpan(WOS_STATS_OpaqueBack, centerY, width, height)
     call WOS_STATS_PlaceSpan(WOS_STATS_Inner, centerY, contentWidth, height - 0.012)
-    call WOS_STATS_MoveFrame(WOS_STATS_Score, WOS_STATS_ColumnX(2), 0.491 + yOffset)
+    // Use the actual panel edges because expanded mode squeezes columns asymmetrically.
+    set scoreX = (WOS_STATS_ScaleX(WOS_STATS_PANEL_X - width * 0.50) + WOS_STATS_ScaleX(WOS_STATS_PANEL_X + width * 0.50)) * 0.50
+    call WUI_AnchoredAt(WOS_STATS_Score, WOS_STATS_Anchor, scoreX, WOS_STATS_ScaleY(0.491 + yOffset))
     if expanded then
-        // Score stands right above the DAMAGE DEALT column.
-        call WOS_STATS_MoveFrame(WOS_STATS_Score, WOS_STATS_ExpandedColumnX(2), 0.491 + yOffset)
-        call WOS_STATS_ResizeText(WOS_STATS_Title, 0.160, 0.020, 0.72)
-        call WOS_STATS_ResizeText(WOS_STATS_Score, 0.100, 0.024, 1.35)
-        call WOS_STATS_ResizeText(WOS_STATS_MatchInfo, 0.080, 0.020, 1.05)
+        // X inputs go through the final squeeze (WOS_STATS_FinalX): below .225 they
+        // land at +.090; the right group sits in the .42-.58 squeeze bands.
+        call WOS_STATS_ResizeText(WOS_STATS_Title, 0.072, 0.020, 0.72)
+        call WOS_STATS_ResizeText(WOS_STATS_TrainKills, 0.025, 0.015, 0.70)
+        call WOS_STATS_ResizeText(WOS_STATS_Score, 0.050, 0.024, 1.20)
+        call WOS_STATS_ResizeText(WOS_STATS_MatchInfo, 0.054, 0.020, 0.86)
         call WOS_STATS_ResizeText(WOS_STATS_ScreenshotClock, 0.085, 0.020, 0.82)
-        call WOS_STATS_ResizeText(WOS_STATS_GameClock, 0.065, 0.020, 1.14)
-        if WOS_STATS_IsFinal[viewerPid] then
-            call WOS_STATS_MoveFrame(WOS_STATS_Title, 0.135, 0.492 + yOffset)
-            // Inputs of WOS_STATS_FinalX: screenshot clock lands at ~.540.
-            call WOS_STATS_MoveFrame(WOS_STATS_ScreenshotClock, 0.495, 0.492 + yOffset)
-            call WOS_STATS_MoveFrame(WOS_STATS_MatchInfo, 0.250, 0.492 + yOffset)
-            call WOS_STATS_MoveFrame(WOS_STATS_GameClock, 0.700, 0.492 + yOffset)
-        else
-            call WOS_STATS_MoveFrame(WOS_STATS_Title, 0.135, 0.492 + yOffset)
-            call WOS_STATS_MoveFrame(WOS_STATS_MatchInfo, 0.250, 0.492 + yOffset)
-            call WOS_STATS_MoveFrame(WOS_STATS_GameClock, 0.585, 0.492 + yOffset)
-        endif
+        call WOS_STATS_MoveFrame(WOS_STATS_Title, 0.101, 0.492 + yOffset)
+        call WOS_STATS_MoveFrame(WOS_STATS_TabButton[0], 0.142, 0.492 + yOffset)
+        call BlzFrameSetSize(WOS_STATS_TabButton[0], WOS_STATS_ScaleSize(0.044), WOS_STATS_ScaleSize(0.018))
+        call WUI_AnchoredSetScale(WOS_STATS_TabText[0], 0.64 * WOS_STATS_GetUIScale())
+        // Wide enough for "Damage  L" (the tab names its hotkey).
+        call WOS_STATS_MoveFrame(WOS_STATS_TabButton[1], 0.193, 0.492 + yOffset)
+        call BlzFrameSetSize(WOS_STATS_TabButton[1], WOS_STATS_ScaleSize(0.050), WOS_STATS_ScaleSize(0.018))
+        call WUI_AnchoredSetScale(WOS_STATS_TabText[1], 0.64 * WOS_STATS_GetUIScale())
+        call WOS_STATS_MoveFrame(WOS_STATS_TrainIcon, 0.680, 0.470 + yOffset)
+        call BlzFrameSetSize(WOS_STATS_TrainIcon, WOS_STATS_ScaleSize(0.026), WOS_STATS_ScaleSize(0.0117))
+        call WOS_STATS_MoveFrame(WOS_STATS_TrainKills, 0.705, 0.470 + yOffset)
+        call WUI_AnchoredAt(WOS_STATS_MatchInfo, WOS_STATS_Anchor, scoreX + WOS_STATS_ScaleSize(0.058), WOS_STATS_ScaleY(0.492 + yOffset))
+        // Final screen: the buttons are gone, the screenshot countdown takes their place.
+        call WOS_STATS_MoveFrame(WOS_STATS_ScreenshotClock, 0.690, 0.492 + yOffset)
         call BlzFrameSetVisible(WOS_STATS_ScreenshotClock, WOS_STATS_IsFinal[viewerPid])
         call WOS_STATS_MoveFrame(WOS_STATS_ClearButton, 0.648, 0.492 + yOffset)
         call WOS_STATS_MoveFrame(WOS_STATS_LoadButton, 0.676, 0.492 + yOffset)
         call WOS_STATS_MoveFrame(WOS_STATS_ExpandButton, 0.704, 0.492 + yOffset)
         call WOS_STATS_MoveFrame(WOS_STATS_CloseButton, 0.727, 0.492 + yOffset)
+        call WOS_STATS_PlaceSpan(WOS_STATS_HeaderLine, 0.482 + yOffset, WOS_STATS_EXPANDED_ROW_WIDTH, 0.0015)
     else
-        call WOS_STATS_ResizeText(WOS_STATS_Title, 0.145, 0.015, 0.62)
-        call WOS_STATS_ResizeText(WOS_STATS_Score, 0.085, 0.021, 1.20)
-        call WOS_STATS_ResizeText(WOS_STATS_MatchInfo, 0.074, 0.016, 0.90)
-        call WOS_STATS_ResizeText(WOS_STATS_GameClock, 0.058, 0.017, 1.02)
-        call WOS_STATS_MoveFrame(WOS_STATS_Title, 0.270, 0.492)
-        call WOS_STATS_MoveFrame(WOS_STATS_MatchInfo, 0.335, 0.492)
-        call WOS_STATS_MoveFrame(WOS_STATS_GameClock, 0.484, 0.492)
+        call WOS_STATS_ResizeText(WOS_STATS_Title, 0.062, 0.015, 0.62)
+        call WOS_STATS_ResizeText(WOS_STATS_TrainKills, 0.020, 0.015, 0.62)
+        call WOS_STATS_ResizeText(WOS_STATS_Score, 0.044, 0.021, 1.00)
+        call WOS_STATS_ResizeText(WOS_STATS_MatchInfo, 0.046, 0.016, 0.72)
+        call WOS_STATS_MoveFrame(WOS_STATS_Title, 0.228, 0.492)
+        call WOS_STATS_MoveFrame(WOS_STATS_TabButton[0], 0.272, 0.492)
+        call BlzFrameSetSize(WOS_STATS_TabButton[0], WOS_STATS_ScaleSize(0.038), WOS_STATS_ScaleSize(0.015))
+        call WUI_AnchoredSetScale(WOS_STATS_TabText[0], 0.58 * WOS_STATS_GetUIScale())
+        call WOS_STATS_MoveFrame(WOS_STATS_TabButton[1], 0.315, 0.492)
+        call BlzFrameSetSize(WOS_STATS_TabButton[1], WOS_STATS_ScaleSize(0.042), WOS_STATS_ScaleSize(0.015))
+        call WUI_AnchoredSetScale(WOS_STATS_TabText[1], 0.58 * WOS_STATS_GetUIScale())
+        call WOS_STATS_MoveFrame(WOS_STATS_MatchInfo, 0.444, 0.492)
+        call WOS_STATS_MoveFrame(WOS_STATS_TrainIcon, 0.478, 0.492)
+        call BlzFrameSetSize(WOS_STATS_TrainIcon, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.0081))
+        call WOS_STATS_MoveFrame(WOS_STATS_TrainKills, 0.496, 0.492)
         call BlzFrameSetVisible(WOS_STATS_ScreenshotClock, false)
         call WOS_STATS_MoveFrame(WOS_STATS_ClearButton, 0.519, 0.492)
         call WOS_STATS_MoveFrame(WOS_STATS_LoadButton, 0.547, 0.492)
         call WOS_STATS_MoveFrame(WOS_STATS_ExpandButton, 0.575, 0.492)
         call WOS_STATS_MoveFrame(WOS_STATS_CloseButton, 0.598, 0.492)
+        call WOS_STATS_PlaceSpan(WOS_STATS_HeaderLine, 0.4835, WOS_STATS_ROW_WIDTH, 0.0015)
     endif
+    // Tabs are controls of the live window; the final screen has none.
+    call BlzFrameSetVisible(WOS_STATS_TabButton[0], not WOS_STATS_IsFinal[viewerPid])
+    call BlzFrameSetVisible(WOS_STATS_TabButton[1], not WOS_STATS_IsFinal[viewerPid])
     call BlzFrameSetVisible(WOS_STATS_OpaqueBack, true)
     call BlzFrameSetVisible(WOS_STATS_OpacityButton, false)
     call WOS_STATS_ParkSwap(viewerPid, false)
@@ -1548,6 +1657,7 @@ private function WOS_STATS_DataSignature takes integer viewerPid returns integer
     set sig = WOS_STATS_SigMix(sig, Team1Round)
     set sig = WOS_STATS_SigMix(sig, Team2Round)
     set sig = WOS_STATS_SigMix(sig, END1)
+    set sig = WOS_STATS_SigMix(sig, TrainKill)
     if WOS_STATS_IsOpaque[viewerPid] then
         set sig = WOS_STATS_SigMix(sig, 5)
     endif
@@ -1556,10 +1666,29 @@ endfunction
 
 private function WOS_STATS_UpdateForPlayer takes integer viewerPid returns nothing
     local integer row = 0
+    local integer pid
+    local integer damage
     local integer layoutKey = WOS_STATS_LayoutSignature(viewerPid)
-    local integer mvpPid = WOS_STATS_GetMvpPid(viewerPid)
+    local integer mvpPid
     local integer screenshotSeconds = 20 - END2
-    set WOS_STATS_LastDataSig[viewerPid] = WOS_STATS_DataSignature(viewerPid)
+    local integer signature = WOS_STATS_DataSignature(viewerPid)
+    // Publish the data signature only after a complete paint. A partial first
+    // update must remain dirty even in the base with no new damage.
+    call WOS_STATS_Text(WOS_STATS_MatchInfo, "|cffb7c0caRound |r|cffffd36b" + I2S(CurrentRound) + "|r")
+    call WOS_STATS_Text(WOS_STATS_Score, "|cffff4040" + I2S(Team1Round) + "|r |cff8d96a3:|r |cff4080ff" + I2S(Team2Round) + "|r")
+    call WOS_STATS_Text(WOS_STATS_TrainKills, WOS_STATS_TrainKillsText())
+    if WOS_STATS_LayoutKey[viewerPid] != layoutKey then
+        call WOS_STATS_Layout(viewerPid)
+        set WOS_STATS_LayoutKey[viewerPid] = layoutKey
+    endif
+    if WOS_STATS_DamageTab[viewerPid] and not WOS_STATS_IsFinal[viewerPid] then
+        static if LIBRARY_DamageStats then
+            call DamageStatsShowInStats(true, WOS_STATS_ViewWidth, WOS_STATS_ViewHeight, WOS_STATS_ViewTop)
+        endif
+        set WOS_STATS_LastDataSig[viewerPid] = signature
+        return
+    endif
+    set mvpPid = WOS_STATS_GetMvpPid(viewerPid)
     set WOS_STATS_SvpPid = -1
     if mvpPid >= 0 then
         if IsInTeam1(mvpPid) then
@@ -1569,13 +1698,22 @@ private function WOS_STATS_UpdateForPlayer takes integer viewerPid returns nothi
         endif
     endif
 
-    if WOS_STATS_LayoutKey[viewerPid] != layoutKey then
-        set WOS_STATS_LayoutKey[viewerPid] = layoutKey
-        call WOS_STATS_Layout(viewerPid)
-    endif
-    call WOS_STATS_Text(WOS_STATS_MatchInfo, "|cffb7c0caRound |r|cffffd36b" + I2S(CurrentRound) + "|r")
-    call WOS_STATS_Text(WOS_STATS_Score, "|cffff4040" + I2S(Team1Round) + "|r |cffffffff:|r |cff4080ff" + I2S(Team2Round) + "|r")
-    call WOS_STATS_Text(WOS_STATS_GameClock, "|cffc6cbd1" + WOS_STATS_GameTime() + "|r")
+    // Local: full bar length = top damage among the shown players with a hero.
+    set WOS_STATS_MaxDamage = 0
+    loop
+        exitwhen row >= WOS_STATS_PLAYER_COUNT
+        set pid = WOS_STATS_GetDisplayPidForRow(row)
+        if WOS_STATS_ShouldDisplayPid(pid) and WOS_STATS_SnapHeroType[pid] != 0 then
+            set damage = WOS_STATS_GetDamagePhysical(viewerPid, pid) + WOS_STATS_GetDamageMagical(viewerPid, pid)
+            if damage > WOS_STATS_MaxDamage then
+                set WOS_STATS_MaxDamage = damage
+            endif
+        endif
+        set row = row + 1
+    endloop
+    set row = 0
+    call WOS_STATS_Text(WOS_STATS_TeamTitle[0], WOS_STATS_TeamCaption(0))
+    call WOS_STATS_Text(WOS_STATS_TeamTitle[1], WOS_STATS_TeamCaption(1))
     if WOS_STATS_IsFinal[viewerPid] then
         if screenshotSeconds < 0 then
             set screenshotSeconds = 0
@@ -1592,6 +1730,10 @@ private function WOS_STATS_UpdateForPlayer takes integer viewerPid returns nothi
     endloop
     call WOS_STATS_UpdateTeamTotal(viewerPid, 0, WOS_STATS_IsExpanded[viewerPid])
     call WOS_STATS_UpdateTeamTotal(viewerPid, 1, WOS_STATS_IsExpanded[viewerPid])
+    set WOS_STATS_LastDataSig[viewerPid] = signature
+    static if LIBRARY_DamageStats then
+        call DamageStatsShowInStats(false, WOS_STATS_ViewWidth, WOS_STATS_ViewHeight, WOS_STATS_ViewTop)
+    endif
 endfunction
 
 
@@ -1617,17 +1759,13 @@ private function WOS_STATS_Periodic takes nothing returns nothing
         return
     endif
     call WOS_STATS_Snapshot()
-    // Synced counter (0.5 s ticks): data is checked every 5 s (10 ticks); in the
-    // arena an unchanged window still gets a full refresh every 10 s. The clock
-    // and the final screen countdown keep the 0.5 s step.
+    // Refresh changed numbers every half-second, with a 10 s arena fallback.
     set WOS_STATS_ArenaRefreshTicks = WOS_STATS_ArenaRefreshTicks + 1
     if viewer < WOS_STATS_VIEWER_COUNT and WOS_STATS_IsOpen[viewer] then
         // No ClearTextMessages here: the final screen shows the chat on its left.
         call WOS_STATS_Show(WOS_STATS_Main,true)
-        if WOS_STATS_IsFinal[viewer] or (ModuloInteger(WOS_STATS_ArenaRefreshTicks, 10) == 0 and (WOS_STATS_LastDataSig[viewer] != WOS_STATS_DataSignature(viewer) or (CondArena != 0 and WOS_STATS_ArenaRefreshTicks >= 20))) then
+        if WOS_STATS_IsFinal[viewer] or WOS_STATS_LastDataSig[viewer] != WOS_STATS_DataSignature(viewer) or (CondArena != 0 and WOS_STATS_ArenaRefreshTicks >= 20) then
             call WOS_STATS_UpdateForPlayer(viewer)
-        else
-            call WOS_STATS_Text(WOS_STATS_GameClock, "|cffc6cbd1" + WOS_STATS_GameTime() + "|r")
         endif
     endif
     if WOS_STATS_ArenaRefreshTicks >= 20 then
@@ -1657,14 +1795,16 @@ function WOS_STATS_ShowFinal takes nothing returns nothing
         set WOS_STATS_IsExpanded[pid] = true
         set WOS_STATS_IsFinal[pid] = true
         set WOS_STATS_IsOpaque[pid] = true
+        set WOS_STATS_DamageTab[pid] = false
 
         // GetLocalPlayer используется только в условии локальной работы
         // с сообщениями и фреймами. Локальный pid нигде не сохраняется.
         if GetLocalPlayer() == Player(pid) then
             // Удаляет с экрана чат и сообщения DisplayTimedTextToPlayer.
             call ClearTextMessages()
-                call BlzFrameSetVisible(WOS_STATS_Main, true)
+            call WUI_AnimSetVisible(WOS_STATS_Main, true)
             call BlzFrameSetVisible(WOS_STATS_Inner, true)
+            call WOS_STATS_ApplyTab(pid)
             call WOS_STATS_UpdateForPlayer(pid)
             call WOS_STATS_Alpha(WOS_STATS_OpaqueBack, 255)
             call BlzFrameSetVisible(WOS_STATS_OpaqueBack, true)
@@ -1675,6 +1815,8 @@ function WOS_STATS_ShowFinal takes nothing returns nothing
             call BlzFrameSetVisible(WOS_STATS_CloseButton, false)
             call BlzFrameSetVisible(WOS_STATS_ClearButton, false)
             call BlzFrameSetVisible(WOS_STATS_LoadButton, false)
+            call BlzFrameSetVisible(WOS_STATS_TabButton[0], false)
+            call BlzFrameSetVisible(WOS_STATS_TabButton[1], false)
         endif
         set pid = pid + 1
     endloop
@@ -1696,21 +1838,60 @@ private function WOS_STATS_SetOpen takes player whichPlayer, boolean open return
         if open then
             // Checkpoint 25: F2 closes the Menu dropdown.
             call WUI_CloseMenuDrop()
-            call BlzFrameSetVisible(WOS_STATS_Main, true)
-            call BlzFrameSetVisible(WOS_STATS_Inner, true)
+            call WUI_AnimSetVisible(WOS_STATS_Main, true)
+            call WOS_STATS_ApplyTab(pid)
             call WOS_STATS_UpdateForPlayer(pid)
         else
-            call BlzFrameSetVisible(WOS_STATS_Main, false)
+            call WUI_AnimSetVisible(WOS_STATS_Main, false)
             call WOS_STATS_ParkSwap(pid, false)
         endif
     endif
 endfunction
 
+// 13.12 UI Modern: F2 / the Stats icon close F2 from any tab; L opens the Damage tab,
+// switches to it, or closes F2 when Damage is already shown.
+// 15.12: F2 / the Stats icon reopen the tab that was shown when F2 was closed
+// (the Damage view keeps its own period, direction and player as well).
+// Synced (key / click events): the tab state is written on every client.
+private function WOS_STATS_OpenTab takes player whichPlayer, boolean damage returns nothing
+    local integer pid = GetPlayerId(whichPlayer)
+    if pid < 0 or pid >= WOS_STATS_VIEWER_COUNT then
+        return
+    endif
+    if not WOS_STATS_Ready then
+        set WOS_STATS_PendingOpen[pid] = not WOS_STATS_PendingOpen[pid] or (damage and not WOS_STATS_DamageTab[pid])
+        if damage then
+            set WOS_STATS_DamageTab[pid] = true
+        endif
+        return
+    endif
+    if WOS_STATS_IsOpen[pid] then
+        if not damage or WOS_STATS_DamageTab[pid] then
+            call WOS_STATS_SetOpen(whichPlayer, false)
+            return
+        endif
+        set WOS_STATS_DamageTab[pid] = true
+        if GetLocalPlayer() == whichPlayer then
+            call WOS_STATS_ApplyTab(pid)
+            call WOS_STATS_UpdateForPlayer(pid)
+        endif
+        return
+    endif
+    if damage then
+        set WOS_STATS_DamageTab[pid] = true
+    endif
+    call WOS_STATS_SetOpen(whichPlayer, true)
+endfunction
+
 private function WOS_STATS_OnKey takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local integer pid = GetPlayerId(p)
-    if END1 == 0 and BlzGetTriggerPlayerKey() == WUI_GetHotkey(WUI_HOTKEY_STATS, pid) then
-        call WOS_STATS_SetOpen(p, not WOS_STATS_IsOpen[pid])
+    if END1 == 0 then
+        if WUI_HotkeyEventIs(WUI_HOTKEY_STATS, pid) then
+            call WOS_STATS_OpenTab(p, false)
+        elseif WUI_HotkeyEventIs(WUI_HOTKEY_DAMAGE, pid) then
+            call WOS_STATS_OpenTab(p, true)
+        endif
     endif
     set p = null
 endfunction
@@ -1718,7 +1899,7 @@ endfunction
 private function WOS_STATS_OnToggle takes nothing returns nothing
     local player p = GetTriggerPlayer()
     if END1 == 0 then
-        call WOS_STATS_SetOpen(p, not WOS_STATS_IsOpen[GetPlayerId(p)])
+        call WOS_STATS_OpenTab(p, false)
     endif
     set p = null
     call WUI_ResetClickedButtonFocus()
@@ -1824,6 +2005,49 @@ private function WOS_STATS_OnData takes nothing returns nothing
     endif
 endfunction
 
+// 13.12 UI Modern: header tabs. Overview is the table, Damage shows the Damage Stats
+// details inside this window (synced click: the tab state is written everywhere).
+private function WOS_STATS_OnTab takes nothing returns nothing
+    local player whichPlayer = GetTriggerPlayer()
+    local integer pid = GetPlayerId(whichPlayer)
+    local boolean damage = BlzGetTriggerFrame() == WOS_STATS_TabButton[1]
+    if END1 == 0 and pid >= 0 and pid < WOS_STATS_VIEWER_COUNT and WOS_STATS_IsOpen[pid] then
+        set WOS_STATS_DamageTab[pid] = damage
+        if GetLocalPlayer() == whichPlayer then
+            call WOS_STATS_ApplyTab(pid)
+            call WOS_STATS_UpdateForPlayer(pid)
+        endif
+    endif
+    set whichPlayer = null
+    call WUI_ResetClickedButtonFocus()
+endfunction
+
+// Header tab: tab-active / tab-idle strip with a centred caption (built in sync).
+private function WOS_STATS_Tab takes integer index, string caption, integer context returns nothing
+    local framehandle control = BlzCreateFrameByType("BUTTON", "WosStatsTab", WOS_STATS_Main, "", context)
+    call BlzFrameSetLevel(control, 60)
+    call BlzFrameSetPoint(control, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.272 + 0.039 * I2R(index)), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetSize(control, WOS_STATS_ScaleSize(0.038), WOS_STATS_ScaleSize(0.015))
+    set WOS_STATS_TabBack[index] = BlzCreateFrameByType("BACKDROP", "WosStatsTabBack", control, "", context)
+    call BlzFrameSetAllPoints(WOS_STATS_TabBack[index], control)
+    call BlzFrameSetEnable(WOS_STATS_TabBack[index], false)
+    set WOS_STATS_TabText[index] = BlzCreateFrameByType("TEXT", "WosStatsTabText", control, "", context)
+    call BlzFrameSetAllPoints(WOS_STATS_TabText[index], control)
+    call BlzFrameSetTextAlignment(WOS_STATS_TabText[index], TEXT_JUSTIFY_MIDDLE, TEXT_JUSTIFY_CENTER)
+    call BlzFrameSetEnable(WOS_STATS_TabText[index], false)
+    call WUI_AnchoredSetScale(WOS_STATS_TabText[index], 0.58 * WOS_STATS_GetUIScale())
+    if index == 0 then
+        call WOS_STATS_Tex(WOS_STATS_TabBack[index], WOS_STATS_TEX_TAB_ACTIVE, 0, true)
+        call WOS_STATS_Text(WOS_STATS_TabText[index], "|cffffffff" + caption + "|r")
+    else
+        call WOS_STATS_Tex(WOS_STATS_TabBack[index], WOS_STATS_TEX_TAB_IDLE, 0, true)
+        call WOS_STATS_Text(WOS_STATS_TabText[index], WOS_STATS_C_CAPTION + caption + "|r")
+    endif
+    call BlzTriggerRegisterFrameEvent(WOS_STATS_TabTrigger, control, FRAMEEVENT_CONTROL_CLICK)
+    set WOS_STATS_TabButton[index] = control
+    set control = null
+endfunction
+
 // Gold glyph button with a key badge (F3 / F4) in its corner.
 private function WOS_STATS_DataButton takes string glyph, string key, integer context returns framehandle
     local framehandle control = BlzCreateFrameByType("BUTTON", "WosStatsDataButton", WOS_STATS_Main, "", context)
@@ -1868,19 +2092,16 @@ private function WOS_STATS_CreateHeaders takes nothing returns nothing
             set totalY = 0.326
             set teamColor = "|cffff4040"
             set teamName = "Wos Enjoyers"
-            // Team plaque: dark box with the same gold divider edge as Game Info.
-            set WOS_STATS_TeamPlaque[team] = WOS_STATS_CreateBackdrop(WOS_STATS_Inner, WOS_STATS_TEX_PANEL_FILL, 0.252, 0.474, 0.074, 0.015, 200, 150 + team)
-            call WUI_MinimalEdge(WOS_STATS_TeamPlaque[team])
-            set WOS_STATS_TeamTitle[team] = WOS_STATS_CreateText(WOS_STATS_Inner, 0.285, 0.474, 0.130, 0.013, 0.64, TEXT_JUSTIFY_LEFT, teamColor + teamName + "|r", 100 + team)
+            // 13.12 UI Modern: team plaque = fading team strip (no gold edge).
+            set WOS_STATS_TeamPlaque[team] = WOS_STATS_CreateBackdrop(WOS_STATS_Inner, WOS_STATS_TEX_TEAM_RED, 0.297, 0.474, 0.200, 0.015, 255, 150 + team)
+            set WOS_STATS_TeamTitle[team] = WOS_STATS_CreateText(WOS_STATS_Inner, 0.300, 0.474, 0.194, 0.014, 0.68, TEXT_JUSTIFY_LEFT, WOS_STATS_TeamCaption(team), 100 + team)
         else
             set headerY = 0.294
             set totalY = 0.179
             set teamColor = "|cff4080ff"
             set teamName = "Wos Haters"
-            // Team plaque: dark box with the same gold divider edge as Game Info.
-            set WOS_STATS_TeamPlaque[team] = WOS_STATS_CreateBackdrop(WOS_STATS_Inner, WOS_STATS_TEX_PANEL_FILL, 0.252, 0.340, 0.074, 0.015, 200, 150 + team)
-            call WUI_MinimalEdge(WOS_STATS_TeamPlaque[team])
-            set WOS_STATS_TeamTitle[team] = WOS_STATS_CreateText(WOS_STATS_Inner, 0.285, 0.340, 0.130, 0.013, 0.64, TEXT_JUSTIFY_LEFT, teamColor + teamName + "|r", 100 + team)
+            set WOS_STATS_TeamPlaque[team] = WOS_STATS_CreateBackdrop(WOS_STATS_Inner, WOS_STATS_TEX_TEAM_BLUE, 0.297, 0.340, 0.200, 0.015, 255, 150 + team)
+            set WOS_STATS_TeamTitle[team] = WOS_STATS_CreateText(WOS_STATS_Inner, 0.300, 0.340, 0.194, 0.014, 0.68, TEXT_JUSTIFY_LEFT, WOS_STATS_TeamCaption(team), 100 + team)
         endif
 
         set index = team * 9
@@ -1913,12 +2134,7 @@ private function WOS_STATS_CreateHeaders takes nothing returns nothing
 endfunction
 
 private function WOS_STATS_CreateRow takes integer row returns nothing
-    local integer slot
-    local integer itemIndex
     local real y
-    local real itemX
-    local framehandle icon
-
         set y = WOS_STATS_RowY(row)
         set WOS_STATS_RowBack[row] = WOS_STATS_CreateBackdrop(WOS_STATS_Inner, WOS_STATS_TEX_ROW, WOS_STATS_PANEL_X, y, WOS_STATS_ROW_WIDTH, WOS_STATS_ROW_HEIGHT, 105, 600 + row)
         call BlzFrameSetLevel(WOS_STATS_RowBack[row], 3)
@@ -1926,13 +2142,13 @@ private function WOS_STATS_CreateRow takes integer row returns nothing
         // Содержимое является соседним слоем, а не ребёнком полупрозрачной полосы.
         // Поэтому alpha RowBack больше не затрагивает портрет, текст и предметы.
         set WOS_STATS_RowContent[row] = BlzCreateFrameByType("FRAME", "WosStatsRowContent", WOS_STATS_Inner, "", 650 + row)
-        call BlzFrameSetAbsPoint(WOS_STATS_RowContent[row], FRAMEPOINT_CENTER, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(y))
+        call BlzFrameSetPoint(WOS_STATS_RowContent[row], FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(y))
         call BlzFrameSetSize(WOS_STATS_RowContent[row], WOS_STATS_ScaleSize(WOS_STATS_ROW_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_ROW_HEIGHT))
         call BlzFrameSetLevel(WOS_STATS_RowContent[row], 10)
         call WOS_STATS_Alpha(WOS_STATS_RowContent[row], 255)
 
         set WOS_STATS_HeroIcon[row] = BlzCreateFrameByType("BACKDROP", "WosStatsHeroIcon", WOS_STATS_RowContent[row], "", 700 + row)
-        call BlzFrameSetAbsPoint(WOS_STATS_HeroIcon[row], FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.233), WOS_STATS_ScaleY(y))
+        call BlzFrameSetPoint(WOS_STATS_HeroIcon[row], FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.233), WOS_STATS_ScaleY(y))
         call BlzFrameSetSize(WOS_STATS_HeroIcon[row], WOS_STATS_ScaleSize(WOS_STATS_HERO_ICON_SIZE), WOS_STATS_ScaleSize(WOS_STATS_HERO_ICON_SIZE))
         call WOS_STATS_Tex(WOS_STATS_HeroIcon[row], WOS_STATS_TEX_EMPTY, 0, false)
 
@@ -1958,6 +2174,28 @@ private function WOS_STATS_CreateRow takes integer row returns nothing
         call WOS_STATS_CreateCombatTooltip(WOS_STATS_DamageHover[row], row * 2)
         call WOS_STATS_CreateCombatTooltip(WOS_STATS_TakenHover[row], row * 2 + 1)
 
+        // 13.12 UI Modern: damage share bar (track + fill from its left edge).
+        set WOS_STATS_DamageBarBack[row] = WOS_STATS_CreateBackdrop(WOS_STATS_RowContent[row], WOS_STATS_TEX_BAR_BACK, WOS_STATS_ColumnX(2), y - 0.0042, WOS_STATS_BAR_WIDTH, WOS_STATS_BAR_HEIGHT, 255, 960 + row)
+        call BlzFrameSetLevel(WOS_STATS_DamageBarBack[row], 12)
+        set WOS_STATS_DamageBarFill[row] = BlzCreateFrameByType("BACKDROP", "WosStatsDamageBarFill", WOS_STATS_DamageBarBack[row], "", 980 + row)
+        call BlzFrameSetPoint(WOS_STATS_DamageBarFill[row], FRAMEPOINT_LEFT, WOS_STATS_DamageBarBack[row], FRAMEPOINT_LEFT, 0.0, 0.0)
+        call BlzFrameSetSize(WOS_STATS_DamageBarFill[row], WOS_STATS_ScaleSize(WOS_STATS_BAR_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_BAR_HEIGHT))
+        call WOS_STATS_Tex(WOS_STATS_DamageBarFill[row], WOS_STATS_TEX_BAR_DMG, 0, true)
+        call BlzFrameSetVisible(WOS_STATS_DamageBarFill[row], false)
+
+        set WOS_STATS_LastRowPid[row] = -1
+        set WOS_STATS_LastHeroType[row] = 0
+        set WOS_STATS_LastHeroDead[row] = false
+        call BlzFrameSetVisible(WOS_STATS_RowBack[row], false)
+        call BlzFrameSetVisible(WOS_STATS_RowContent[row], false)
+endfunction
+
+private function WOS_STATS_CreateRowItems takes integer row returns nothing
+    local integer slot
+    local integer itemIndex
+    local real itemX
+    local real y = WOS_STATS_RowY(row)
+    local framehandle icon
         set slot = 0
         loop
             exitwhen slot >= WOS_STATS_ITEM_COUNT
@@ -1965,7 +2203,7 @@ private function WOS_STATS_CreateRow takes integer row returns nothing
             set itemX = 0.527 + I2R(slot) * WOS_STATS_ITEM_STEP
             set WOS_STATS_ItemButton[itemIndex] = BlzCreateFrameByType("BUTTON", "WosStatsItemButton", WOS_STATS_RowContent[row], "WOSIconButtonTemplate", 1000 + itemIndex)
             call WUI_RegisterPassiveFocus(WOS_STATS_ItemButton[itemIndex])
-            call BlzFrameSetAbsPoint(WOS_STATS_ItemButton[itemIndex], FRAMEPOINT_CENTER, WOS_STATS_ScaleX(itemX), WOS_STATS_ScaleY(y))
+            call BlzFrameSetPoint(WOS_STATS_ItemButton[itemIndex], FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(itemX), WOS_STATS_ScaleY(y))
             call BlzFrameSetSize(WOS_STATS_ItemButton[itemIndex], WOS_STATS_ScaleSize(WOS_STATS_ITEM_ICON_SIZE), WOS_STATS_ScaleSize(WOS_STATS_ITEM_ICON_SIZE))
             call BlzFrameSetLevel(WOS_STATS_ItemButton[itemIndex], 25)
 
@@ -1979,11 +2217,6 @@ private function WOS_STATS_CreateRow takes integer row returns nothing
             set slot = slot + 1
         endloop
 
-        set WOS_STATS_LastRowPid[row] = -1
-        set WOS_STATS_LastHeroType[row] = 0
-        set WOS_STATS_LastHeroDead[row] = false
-        call BlzFrameSetVisible(WOS_STATS_RowBack[row], false)
-        call BlzFrameSetVisible(WOS_STATS_RowContent[row], false)
     set icon = null
 endfunction
 
@@ -1997,13 +2230,20 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
 
     // Компактная рамка ListBoxWar3: тоньше EscMenuBackdrop и не подрезает
     // верхнюю строку интерфейса толстой каменной кромкой.
+    set WOS_STATS_Anchor = BlzCreateFrameByType("FRAME", "WOSScoreboardAnchor", gameUI, "", 4699)
+    call BlzFrameSetSize(WOS_STATS_Anchor, 0.001, 0.001)
+    call BlzFrameSetAbsPoint(WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, 0.000, 0.000)
+    call BlzFrameSetEnable(WOS_STATS_Anchor, false)
     set WOS_STATS_Main = BlzCreateFrameByType("FRAME", "WOSScoreboardWindow", gameUI, "", 4700)
     call BlzFrameSetVisible(WOS_STATS_Main, false)
     call WUI_RegisterRangeCover(WOS_STATS_Main)
     call WUI_RegisterWindowPart(1, WOS_STATS_Main)
+    // 09.12b: F2 slides in from the left screen edge into the centre and back out
+    // (shop ease, no alpha: the alpha fade left the zebra rows white).
+    call WUI_AnimSetDrop(WOS_STATS_Main, WOS_STATS_Anchor, 3, 0.000, 0.000, -0.860, 0.000, true)
     // Above the top strip and its repick/swap dock.
     call BlzFrameSetLevel(WOS_STATS_Main, 70)
-    call BlzFrameSetAbsPoint(WOS_STATS_Main, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
+    call BlzFrameSetPoint(WOS_STATS_Main, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
     call BlzFrameSetSize(WOS_STATS_Main, WOS_STATS_ScaleSize(WOS_STATS_PANEL_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_PANEL_HEIGHT))
     set WOS_STATS_OpaqueBack = WOS_STATS_CreateBackdrop(WOS_STATS_Main, WOS_STATS_TEX_PANEL_FILL, WOS_STATS_PANEL_X, WOS_STATS_PANEL_Y, WOS_STATS_CONTENT_WIDTH, WOS_STATS_CONTENT_HEIGHT, 255, 4709)
     call BlzFrameSetLevel(WOS_STATS_OpaqueBack, 1)
@@ -2013,20 +2253,29 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
     // Невидимый контейнер: он не закрывает текстуру ListBoxWar3 у Main.
     // Чёрный фон остаётся только у WOS_STATS_RowBack каждой строки игрока.
     set WOS_STATS_Inner = BlzCreateFrameByType("FRAME", "WosStatsInner", WOS_STATS_Main, "", 4701)
-    call BlzFrameSetAbsPoint(WOS_STATS_Inner, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
+    call BlzFrameSetPoint(WOS_STATS_Inner, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(WOS_STATS_PANEL_X), WOS_STATS_ScaleY(WOS_STATS_PANEL_Y))
     call BlzFrameSetSize(WOS_STATS_Inner, WOS_STATS_ScaleSize(WOS_STATS_CONTENT_WIDTH), WOS_STATS_ScaleSize(WOS_STATS_CONTENT_HEIGHT))
     call BlzFrameSetLevel(WOS_STATS_Inner, 2)
+    // 13.12 UI Modern: header container (stays on the Damage tab, where Inner hides).
+    set WOS_STATS_Head = BlzCreateFrameByType("FRAME", "WosStatsHead", WOS_STATS_Main, "", 4716)
+    call BlzFrameSetAllPoints(WOS_STATS_Head, WOS_STATS_Main)
+    call BlzFrameSetLevel(WOS_STATS_Head, 4)
+    call BlzFrameSetEnable(WOS_STATS_Head, false)
 
-    set WOS_STATS_Title = WOS_STATS_CreateText(WOS_STATS_Inner, 0.285, 0.492, 0.140, 0.014, 0.55, TEXT_JUSTIFY_LEFT, "|cffffd36bWOS2 STATISTICS|r", 4702)
-    set WOS_STATS_Score = WOS_STATS_CreateText(WOS_STATS_Inner, 0.400, 0.491, 0.085, 0.020, 1.10, TEXT_JUSTIFY_CENTER, "", 4707)
-    set WOS_STATS_MatchInfo = WOS_STATS_CreateText(WOS_STATS_Inner, 0.480, 0.492, 0.072, 0.015, 0.81, TEXT_JUSTIFY_CENTER, "", 4703)
-    set WOS_STATS_ScreenshotClock = WOS_STATS_CreateText(WOS_STATS_Inner, 0.495, 0.492, 0.085, 0.016, 0.82, TEXT_JUSTIFY_CENTER, "", 4714)
+    set WOS_STATS_Title = WOS_STATS_CreateText(WOS_STATS_Head, 0.228, 0.492, 0.062, 0.015, 0.62, TEXT_JUSTIFY_LEFT, "|cffe8ecf1MATCH STATS|r", 4702)
+    set WOS_STATS_Score = WOS_STATS_CreateText(WOS_STATS_Head, 0.360, 0.491, 0.044, 0.021, 1.00, TEXT_JUSTIFY_CENTER, "", 4707)
+    set WOS_STATS_MatchInfo = WOS_STATS_CreateText(WOS_STATS_Head, 0.405, 0.492, 0.046, 0.016, 0.72, TEXT_JUSTIFY_CENTER, "", 4703)
+    set WOS_STATS_ScreenshotClock = WOS_STATS_CreateText(WOS_STATS_Head, 0.495, 0.492, 0.085, 0.016, 0.82, TEXT_JUSTIFY_CENTER, "", 4714)
     call BlzFrameSetVisible(WOS_STATS_ScreenshotClock, false)
-    set WOS_STATS_GameClock = WOS_STATS_CreateText(WOS_STATS_Inner, 0.540, 0.492, 0.055, 0.016, 0.92, TEXT_JUSTIFY_CENTER, "", 4708)
+    // 13.12 UI Modern: Train kills (match-wide) instead of the game clock; gold header line.
+    set WOS_STATS_TrainIcon = WOS_STATS_CreateBackdrop(WOS_STATS_Head, "UI\\WOS\\glyph-train.blp", 0.478, 0.492, 0.018, 0.0081, 255, 4717)
+    call BlzFrameSetEnable(WOS_STATS_TrainIcon, false)
+    set WOS_STATS_TrainKills = WOS_STATS_CreateText(WOS_STATS_Head, 0.470, 0.492, 0.070, 0.015, 0.62, TEXT_JUSTIFY_CENTER, "", 4708)
+    set WOS_STATS_HeaderLine = WOS_STATS_CreateBackdrop(WOS_STATS_Head, WOS_STATS_TEX_ACCENT, WOS_STATS_PANEL_X, 0.4835, WOS_STATS_ROW_WIDTH, 0.0015, 255, 4715)
 
     // Обычный BUTTON без шаблона: hitbox совпадает с визуальной позицией.
     set WOS_STATS_CloseButton = BlzCreateFrameByType("BUTTON", "WosStatsCloseButton", WOS_STATS_Main, "", 4704)
-    call BlzFrameSetAbsPoint(WOS_STATS_CloseButton, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.598), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetPoint(WOS_STATS_CloseButton, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.598), WOS_STATS_ScaleY(0.492))
     call BlzFrameSetSize(WOS_STATS_CloseButton, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018))
     call BlzFrameSetLevel(WOS_STATS_CloseButton, 60)
     set WOS_STATS_CloseIcon = BlzCreateFrameByType("BACKDROP", "WosStatsCloseIcon", WOS_STATS_CloseButton, "", 4705)
@@ -2044,7 +2293,7 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
     call WOS_STATS_Tex(WOS_STATS_CloseIcon, WOS_STATS_TEX_CLOSE, 0, true)
 
     set WOS_STATS_OpacityButton = BlzCreateFrameByType("BUTTON", "WosStatsOpacityButton", WOS_STATS_Main, "", 4710)
-    call BlzFrameSetAbsPoint(WOS_STATS_OpacityButton, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.558), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetPoint(WOS_STATS_OpacityButton, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.558), WOS_STATS_ScaleY(0.492))
     call BlzFrameSetSize(WOS_STATS_OpacityButton, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018))
     call BlzFrameSetLevel(WOS_STATS_OpacityButton, 60)
     set WOS_STATS_OpacityIcon = BlzCreateFrameByType("BACKDROP", "WosStatsOpacityIcon", WOS_STATS_OpacityButton, "", 4711)
@@ -2054,7 +2303,7 @@ private function WOS_STATS_CreateShell takes nothing returns nothing
     call WOS_STATS_Tex(WOS_STATS_OpacityIcon, WOS_STATS_TEX_OPACITY_OFF, 0, true)
 
     set WOS_STATS_ExpandButton = BlzCreateFrameByType("BUTTON", "WosStatsExpandButton", WOS_STATS_Main, "", 4712)
-    call BlzFrameSetAbsPoint(WOS_STATS_ExpandButton, FRAMEPOINT_CENTER, WOS_STATS_ScaleX(0.578), WOS_STATS_ScaleY(0.492))
+    call BlzFrameSetPoint(WOS_STATS_ExpandButton, FRAMEPOINT_CENTER, WOS_STATS_Anchor, FRAMEPOINT_BOTTOMLEFT, WOS_STATS_ScaleX(0.578), WOS_STATS_ScaleY(0.492))
     call BlzFrameSetSize(WOS_STATS_ExpandButton, WOS_STATS_ScaleSize(0.018), WOS_STATS_ScaleSize(0.018))
     call BlzFrameSetLevel(WOS_STATS_ExpandButton, 60)
     set WOS_STATS_ExpandIcon = BlzCreateFrameByType("BACKDROP", "WosStatsExpandIcon", WOS_STATS_ExpandButton, "", 4713)
@@ -2101,6 +2350,20 @@ private function WOS_STATS_CreateActions takes nothing returns nothing
     call TriggerAddAction(WOS_STATS_DataKeys, function WOS_STATS_OnData)
     call BlzFrameSetVisible(WOS_STATS_OpacityButton, false)
     call WOS_STATS_CreateSimpleTooltip(WOS_STATS_ExpandButton, "|cffffffffExpand / minimize details|r", 0.095, 0.016, 5492)
+    // 13.12 UI Modern: Overview / Damage tabs in the header.
+    set WOS_STATS_TabTrigger = CreateTrigger()
+    call TriggerAddAction(WOS_STATS_TabTrigger, function WOS_STATS_OnTab)
+    call WOS_STATS_Tab(0, "Overview", 4722)
+    call WOS_STATS_Tab(1, "Damage", 4723)
+    // 13.12 UI Modern: rebindable L (was the compact damage panel's key) opens F2 on
+    // Damage. Its badge stays hidden: the Damage tab caption names the key.
+    static if LIBRARY_DamageStats then
+        static if DAMAGE_STATS_ENABLED then
+            call WUI_RegisterHotkeyEx(WUI_HOTKEY_DAMAGE, WOS_STATS_KeyTrigger, OSKEY_L, "L", false, WOS_STATS_TabButton[1], WOS_STATS_Main, false)
+            call WUI_SetHotkeyBadgeShown(WUI_HOTKEY_DAMAGE, false)
+        endif
+    endif
+    call WOS_STATS_CreateSimpleTooltip(WOS_STATS_TabButton[1], "|cffffffffDamage details|r|n|cff8d96a3Damage dealt / taken by every player|r", 0.130, 0.030, 5495)
 
 endfunction
 
@@ -2128,9 +2391,13 @@ endfunction
 // Finite shared timer: a fresh budget for input, shell, headers, data keys and each row.
 // Runtime key/click paths never create frames, triggers or timers.
 private function WOS_STATS_BuildNextRow takes nothing returns nothing
-    // Re-armed first: a failing step can no longer stop the chain (F2 stayed dead).
-    call TimerStart(GetExpiredTimer(), 0.01, false, function WOS_STATS_BuildNextRow)
-    // Rows start after every UI owner, as when all owners ran in one frame.
+    local integer pid = 0
+    // One allocation slice per callback. Wait for the HUD before binding keys.
+    if WOS_STATS_BuildRow < 0 then
+        call TimerStart(GetExpiredTimer(), 0.0625, false, function WOS_STATS_BuildNextRow)
+    else
+        call TimerStart(GetExpiredTimer(), 0.09375, false, function WOS_STATS_BuildNextRow)
+    endif
     if not WUI_OwnersDone() then
         return
     endif
@@ -2146,14 +2413,29 @@ private function WOS_STATS_BuildNextRow takes nothing returns nothing
         call WUI_RegisterHotkeyEx(WUI_HOTKEY_CLEAR, WOS_STATS_DataKeys, OSKEY_F3, "F3", false, WOS_STATS_ClearButton, WOS_STATS_ClearButton, true)
     elseif WOS_STATS_BuildRow == -1 then
         call WUI_RegisterHotkeyEx(WUI_HOTKEY_LOAD, WOS_STATS_DataKeys, OSKEY_F4, "F4", false, WOS_STATS_LoadButton, WOS_STATS_LoadButton, true)
-    elseif WOS_STATS_BuildRow < WOS_STATS_PLAYER_COUNT then
-        call WOS_STATS_CreateRow(WOS_STATS_BuildRow)
+    elseif WOS_STATS_BuildRow < WOS_STATS_PLAYER_COUNT * 2 then
+        if ModuloInteger(WOS_STATS_BuildRow, 2) == 0 then
+            call WOS_STATS_CreateRow(WOS_STATS_BuildRow / 2)
+        else
+            call WOS_STATS_CreateRowItems((WOS_STATS_BuildRow - 1) / 2)
+        endif
     else
         call WOS_STATS_BindWindow()
         set WOS_STATS_Ready = true
         call PauseTimer(GetExpiredTimer())
         call DestroyTimer(GetExpiredTimer())
         call WUI_StartupEnd()
+        static if LIBRARY_DamageStats then
+            call DamageStatsAttach(WOS_STATS_Main)
+        endif
+        loop
+            exitwhen pid >= WOS_STATS_VIEWER_COUNT
+            if WOS_STATS_PendingOpen[pid] then
+                set WOS_STATS_PendingOpen[pid] = false
+                call WOS_STATS_SetOpen(Player(pid), true)
+            endif
+            set pid = pid + 1
+        endloop
     endif
     set WOS_STATS_BuildRow = WOS_STATS_BuildRow + 1
 endfunction
@@ -2162,7 +2444,7 @@ private function WOS_STATS_CreateUI takes nothing returns nothing
     set WOS_STATS_BuildRow = -6
     set WOS_STATS_UpdateTimer = CreateTimer()
     call WUI_StartupBegin()
-    call TimerStart(CreateTimer(), 0.01, false, function WOS_STATS_BuildNextRow)
+    call TimerStart(CreateTimer(), 0.0625, false, function WOS_STATS_BuildNextRow)
 endfunction
 
 private function WOS_STATS_Init takes nothing returns nothing

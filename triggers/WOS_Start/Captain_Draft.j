@@ -10,7 +10,7 @@ globals
     integer CaptainDraftPickTotal = 10
     // Hero rawcode protected from bans only in Captain Draft. Keep 0 to
     // allow every hero (including Milim) to be banned.
-    integer CaptainDraftBanImmuneHero = 0
+    integer CaptainDraftBanImmuneHero = Chen_ID
     // Sound paths do not include the .mp3 extension. Empty string disables a sound.
     string CaptainDraftSoundTurn = "Pick\\PickCount2"
     string CaptainDraftSoundBanConfirm = "war3mapimported\\Hero_Rimuru_Death"
@@ -1208,6 +1208,9 @@ function CaptainDraft_CreateHero takes integer pid, integer heroId returns nothi
     call SetFlyInit(u)
     call SetHeroLevel(u, 2, false)
     call LearnHeroSpells(u)
+    static if LIBRARY_ChenSpells then
+        call Chen_Request(u)
+    endif
     call HideBottomUI(Player(pid), false)
     // Same as the normal pick: chat emoji buttons appear with the hero.
     if GetLocalPlayer() == Player(pid) then

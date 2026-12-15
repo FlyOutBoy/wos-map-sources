@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3mapSkin.w3h",
-  "source_sha256": "86e13ffc7976865f00596e14a020ea0630308366876f6b775a7a162aadf5e8e7",
+  "source_sha256": "652cee82551945be647d1db5ce1b070c674913e9217ae8714d125aec97af6560",
   "kind": "buffs",
   "record_mode": "simple",
   "format_version": 3,
@@ -2403,12 +2403,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_3402",
-            "_original_value": "TRIGSTR_3402",
+            "value": "TRIGSTR_9773",
+            "_original_value": "TRIGSTR_9773",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8zNDAy",
-            "resolved_value": "Movement speed is fixed at 1200 without decay.",
-            "_original_resolved_value": "Movement speed is fixed at 1200 without decay."
+            "_raw_base64": "VFJJR1NUUl85Nzcz",
+            "resolved_value": "Movement speed is fixed at 1200 without decay. Rams nearby enemies aside (350 AoE, Int x 2 magic damage).",
+            "_original_resolved_value": "Movement speed is fixed at 1200 without decay. Rams nearby enemies aside (350 AoE, Int x 2 magic damage)."
           },
           "sanity_check": {
             "text": "",
@@ -21904,12 +21904,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10721",
-            "_original_value": "TRIGSTR_10721",
+            "value": "TRIGSTR_11992",
+            "_original_value": "TRIGSTR_11992",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDcyMQ==",
-            "resolved_value": "Mana restoration and regeneration reduced by 15%.",
-            "_original_resolved_value": "Mana restoration and regeneration reduced by 15%."
+            "_raw_base64": "VFJJR1NUUl8xMTk5Mg==",
+            "resolved_value": "Mana restoration and regeneration reduced by 15%, or by 7.5% when applied by a ranged hero.",
+            "_original_resolved_value": "Mana restoration and regeneration reduced by 15%, or by 7.5% when applied by a ranged hero."
           },
           "sanity_check": {
             "text": "B07C",
@@ -23364,12 +23364,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10484",
-            "_original_value": "TRIGSTR_10484",
+            "value": "TRIGSTR_11999",
+            "_original_value": "TRIGSTR_11999",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ4NA==",
+            "_raw_base64": "VFJJR1NUUl8xMTk5OQ==",
             "resolved_value": "Every second the linked ally gains a Dendro charge for its next hit. Both partners gain spell lifesteal. Removing either buff ends the link.",
-            "_original_resolved_value": "The linked ally applies Dendro with hits over 100 damage. Both partners gain spell lifesteal. Removing either buff ends the link."
+            "_original_resolved_value": "Every second the linked ally gains a Dendro charge for its next hit. Both partners gain spell lifesteal. Removing either buff ends the link."
           },
           "sanity_check": {
             "text": "B085",
@@ -23720,12 +23720,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_10486",
-            "_original_value": "TRIGSTR_10486",
+            "value": "TRIGSTR_12000",
+            "_original_value": "TRIGSTR_12000",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMDQ4Ng==",
-            "resolved_value": "A basic attack restores mana, drains the target’s mana and deals magic damage equal to 2.5% of the target’s maximum HP. A qualifying hit also grants healing.",
-            "_original_resolved_value": "A basic attack restores mana, drains the target’s mana and deals magic damage equal to 2.5% of the target’s maximum HP. A qualifying hit also grants healing."
+            "_raw_base64": "VFJJR1NUUl8xMjAwMA==",
+            "resolved_value": "Basic attacks can deal 2.5% of the target’s maximum HP as bonus physical damage (1.25% for ranged heroes) and heal for the damage dealt.",
+            "_original_resolved_value": "Basic attacks can deal 2.5% of the target’s maximum HP as bonus physical damage (1.25% for ranged heroes) and heal for the damage dealt."
           },
           "sanity_check": {
             "text": "",
@@ -24936,12 +24936,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11102",
-            "_original_value": "TRIGSTR_11102",
+            "value": "TRIGSTR_3724",
+            "_original_value": "TRIGSTR_3724",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTEwMg==",
-            "resolved_value": "Ricardo deals 2% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 2% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl8zNzI0",
+            "resolved_value": "Ricardo's abilities deal 2% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 2% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B08B",
@@ -25272,12 +25272,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11103",
-            "_original_value": "TRIGSTR_11103",
+            "value": "TRIGSTR_3727",
+            "_original_value": "TRIGSTR_3727",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTEwMw==",
-            "resolved_value": "Ricardo deals 4% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 4% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl8zNzI3",
+            "resolved_value": "Ricardo's abilities deal 4% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 4% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B094",
@@ -25384,12 +25384,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11104",
-            "_original_value": "TRIGSTR_11104",
+            "value": "TRIGSTR_3902",
+            "_original_value": "TRIGSTR_3902",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTEwNA==",
-            "resolved_value": "Ricardo deals 6% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 6% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl8zOTAy",
+            "resolved_value": "Ricardo's abilities deal 6% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 6% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B095",
@@ -25496,12 +25496,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11105",
-            "_original_value": "TRIGSTR_11105",
+            "value": "TRIGSTR_5393",
+            "_original_value": "TRIGSTR_5393",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTEwNQ==",
-            "resolved_value": "Ricardo deals 8% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 8% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl81Mzkz",
+            "resolved_value": "Ricardo's abilities deal 8% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 8% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B096",
@@ -25608,12 +25608,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11106",
-            "_original_value": "TRIGSTR_11106",
+            "value": "TRIGSTR_6000",
+            "_original_value": "TRIGSTR_6000",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTEwNg==",
-            "resolved_value": "Ricardo deals 10% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 10% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl82MDAw",
+            "resolved_value": "Ricardo's abilities deal 10% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 10% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B097",
@@ -25720,12 +25720,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11107",
-            "_original_value": "TRIGSTR_11107",
+            "value": "TRIGSTR_6074",
+            "_original_value": "TRIGSTR_6074",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTEwNw==",
-            "resolved_value": "Ricardo deals 12% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 12% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl82MDc0",
+            "resolved_value": "Ricardo's abilities deal 12% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 12% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B098",
@@ -25832,12 +25832,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11678",
-            "_original_value": "TRIGSTR_11678",
+            "value": "TRIGSTR_6075",
+            "_original_value": "TRIGSTR_6075",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTY3OA==",
-            "resolved_value": "Ricardo deals 14% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 14% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl82MDc1",
+            "resolved_value": "Ricardo's abilities deal 14% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 14% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B099",
@@ -25944,12 +25944,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11705",
-            "_original_value": "TRIGSTR_11705",
+            "value": "TRIGSTR_6085",
+            "_original_value": "TRIGSTR_6085",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTcwNQ==",
-            "resolved_value": "Ricardo deals 16% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 16% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl82MDg1",
+            "resolved_value": "Ricardo's abilities deal 16% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 16% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B09A",
@@ -26056,12 +26056,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11706",
-            "_original_value": "TRIGSTR_11706",
+            "value": "TRIGSTR_6090",
+            "_original_value": "TRIGSTR_6090",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTcwNg==",
-            "resolved_value": "Ricardo deals 18% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 18% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl82MDkw",
+            "resolved_value": "Ricardo's abilities deal 18% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 18% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B09B",
@@ -26168,12 +26168,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "TRIGSTR_11707",
-            "_original_value": "TRIGSTR_11707",
+            "value": "TRIGSTR_6098",
+            "_original_value": "TRIGSTR_6098",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8xMTcwNw==",
-            "resolved_value": "Ricardo deals 20% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
-            "_original_resolved_value": "Ricardo deals 20% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
+            "_raw_base64": "VFJJR1NUUl82MDk4",
+            "resolved_value": "Ricardo's abilities deal 20% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks.",
+            "_original_resolved_value": "Ricardo's abilities deal 20% more damage to this hero. Each 500 damage dealt to Ricardo or an allied hero within 900 range of him adds a mark. Killing a nearby ally can grant 10 marks. 10 marks unlock T2. T2 or the round end clears the marks."
           },
           "sanity_check": {
             "text": "B09C",
@@ -26240,7 +26240,12 @@
           "field_name": "Name / Имя",
           "type": "string",
           "data": {
-            "value": "Gacha - Nahida - E - Akasha Link"
+            "value": "TRIGSTR_12001",
+            "_original_value": "TRIGSTR_12001",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjAwMQ==",
+            "resolved_value": "Gacha - Nahida - E - Akasha Link",
+            "_original_resolved_value": "Gacha - Nahida - E - Akasha Link"
           },
           "sanity_check": {
             "text": "B09D",
@@ -26255,7 +26260,12 @@
           "field_name": "Tooltip / Подсказка",
           "type": "string",
           "data": {
-            "value": "Akasha Charge"
+            "value": "TRIGSTR_12002",
+            "_original_value": "TRIGSTR_12002",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjAwMg==",
+            "resolved_value": "Akasha Charge",
+            "_original_resolved_value": "Akasha Charge"
           },
           "sanity_check": {
             "text": "B09D",
@@ -26270,7 +26280,12 @@
           "field_name": "Extended tooltip / Полная подсказка",
           "type": "string",
           "data": {
-            "value": "The next hit applies Dendro to the enemy."
+            "value": "TRIGSTR_12003",
+            "_original_value": "TRIGSTR_12003",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjAwMw==",
+            "resolved_value": "The next hit applies Dendro to the enemy.",
+            "_original_resolved_value": "The next hit applies Dendro to the enemy."
           },
           "sanity_check": {
             "text": "B09D",
@@ -26285,7 +26300,10 @@
           "field_name": "Icon / Иконка",
           "type": "string",
           "data": {
-            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp"
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Nahida_E.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX05haGlkYV9FLmJscA=="
           },
           "sanity_check": {
             "text": "B09D",
@@ -26300,7 +26318,10 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": ""
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
           },
           "sanity_check": {
             "text": "B09D",
@@ -26315,7 +26336,12 @@
           "field_name": "",
           "type": "string",
           "data": {
-            "value": "(Gacha - Nahida - E)"
+            "value": "TRIGSTR_12004",
+            "_original_value": "TRIGSTR_12004",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjAwNA==",
+            "resolved_value": "(Gacha - Nahida - E)",
+            "_original_resolved_value": "(Gacha - Nahida - E)"
           },
           "sanity_check": {
             "text": "B09D",
@@ -26324,6 +26350,584 @@
         }
       ],
       "display_name": "Gacha - Nahida - E - Akasha Link"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B0A0",
+        "hex": "42304130"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12009",
+            "_original_value": "TRIGSTR_12009",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjAwOQ==",
+            "resolved_value": "Charge",
+            "_original_resolved_value": "Charge"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_6609",
+            "_original_value": "TRIGSTR_6609",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl82NjA5",
+            "resolved_value": "Dashing at a target: incoming damage is reduced. If resistance is below 50%, it gains up to +30 points before resistance penetration, capped at 50%.",
+            "_original_resolved_value": "Dashing at a target: incoming damage is reduced. If resistance is below 50%, it gains up to +30 points before resistance penetration, capped at 50%."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNBarkSkin.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNBarkSkin.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5CYXJrU2tpbi5ibHA="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": ""
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B09E",
+        "hex": "42303945"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12287",
+            "_original_value": "TRIGSTR_12287",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjI4Nw==",
+            "resolved_value": "Percepting Heart",
+            "_original_resolved_value": "Percepting Heart"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12307",
+            "_original_value": "TRIGSTR_12307",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjMwNw==",
+            "resolved_value": "Regenerates health until struck.",
+            "_original_resolved_value": "Regenerates health until struck."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\PassiveButtons\\PASBTNHero_Chen_F.blp",
+            "_original_value": "ReplaceableTextures\\PassiveButtons\\PASBTNHero_Chen_F.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xQYXNzaXZlQnV0dG9uc1xQQVNCVE5IZXJvX0NoZW5fRi5ibHA="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12308",
+            "_original_value": "TRIGSTR_12308",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjMwOA==",
+            "resolved_value": "Altair F",
+            "_original_resolved_value": "Altair F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Altair F"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B09F",
+        "hex": "42303946"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12309",
+            "_original_value": "TRIGSTR_12309",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjMwOQ==",
+            "resolved_value": "Unwavered by Surroundings",
+            "_original_resolved_value": "Unwavered by Surroundings"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12310",
+            "_original_value": "TRIGSTR_12310",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjMxMA==",
+            "resolved_value": "Protected by a full damage shield for 1 second.",
+            "_original_resolved_value": "Protected by a full damage shield for 1 second."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\PassiveButtons\\PASBTNChen_Guard.blp",
+            "_original_value": "ReplaceableTextures\\PassiveButtons\\PASBTNChen_Guard.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xQYXNzaXZlQnV0dG9uc1xQQVNCVE5DaGVuX0d1YXJkLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12311",
+            "_original_value": "TRIGSTR_12311",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjMxMQ==",
+            "resolved_value": "Altair F",
+            "_original_resolved_value": "Altair F"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Altair F"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "B0A1",
+        "hex": "42304131"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12312",
+            "_original_value": "TRIGSTR_12312",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjMxMg==",
+            "resolved_value": "Magma",
+            "_original_resolved_value": "Magma"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_7707",
+            "_original_value": "TRIGSTR_7707",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl83NzA3",
+            "resolved_value": "Burns every second. Reduces current physical and magic resistance by 30% (50% becomes 35%).",
+            "_original_resolved_value": "Burns every second. Reduces current physical and magic resistance by 30% (50% becomes 35%)."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Akainu_F.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Akainu_F.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0FrYWludV9GLmJscA=="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnsf",
+            "hex": "666E7366"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_8693",
+            "_original_value": "TRIGSTR_8693",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl84Njkz",
+            "resolved_value": "Akainu F - Magma (Buff)",
+            "_original_resolved_value": "Akainu F - Magma (Buff)"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_8694",
+            "_original_value": "TRIGSTR_8694",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl84Njk0",
+            "resolved_value": "Akainu F - Magma (Buff)",
+            "_original_resolved_value": "Akainu F - Magma (Buff)"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fta0",
+            "hex": "66746130"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "chest",
+            "_original_value": "chest",
+            "_encoding": "utf-8",
+            "_raw_base64": "Y2hlc3Q="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "Akainu F - Magma (Buff)"
+    },
+    {
+      "old_id": {
+        "text": "BHds",
+        "hex": "42486473"
+      },
+      "new_id": {
+        "text": "BcGB",
+        "hex": "42634742"
+      },
+      "v3_unknown": [
+        0
+      ],
+      "modifications": [
+        {
+          "field": {
+            "text": "ftip",
+            "hex": "66746970"
+          },
+          "field_name": "Tooltip / Подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12609",
+            "_original_value": "TRIGSTR_12609",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjYwOQ==",
+            "resolved_value": "All-Seeing Eye",
+            "_original_resolved_value": "All-Seeing Eye"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fube",
+            "hex": "66756265"
+          },
+          "field_name": "Extended tooltip / Полная подсказка",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12610",
+            "_original_value": "TRIGSTR_12610",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjYxMA==",
+            "resolved_value": "For 7 sec, gains movement speed, attack speed and shield penetration. At hero level 35, the other form of Shadowless can be cast during cooldown for 15% of current HP.",
+            "_original_resolved_value": "For 7 sec, gains movement speed, attack speed and shield penetration. At hero level 35, the other form of Shadowless can be cast during cooldown for 15% of current HP."
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "ftat",
+            "hex": "66746174"
+          },
+          "field_name": "",
+          "type": "string",
+          "data": {
+            "value": "",
+            "_original_value": "",
+            "_encoding": "utf-8",
+            "_raw_base64": ""
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fart",
+            "hex": "66617274"
+          },
+          "field_name": "Icon / Иконка",
+          "type": "string",
+          "data": {
+            "value": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_G.blp",
+            "_original_value": "ReplaceableTextures\\CommandButtons\\BTNHero_Chen_G.blp",
+            "_encoding": "utf-8",
+            "_raw_base64": "UmVwbGFjZWFibGVUZXh0dXJlc1xDb21tYW5kQnV0dG9uc1xCVE5IZXJvX0NoZW5fRy5ibHA="
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        },
+        {
+          "field": {
+            "text": "fnam",
+            "hex": "666E616D"
+          },
+          "field_name": "Name / Имя",
+          "type": "string",
+          "data": {
+            "value": "TRIGSTR_12611",
+            "_original_value": "TRIGSTR_12611",
+            "_encoding": "utf-8",
+            "_raw_base64": "VFJJR1NUUl8xMjYxMQ==",
+            "resolved_value": "All-Seeing Eye",
+            "_original_resolved_value": "All-Seeing Eye"
+          },
+          "sanity_check": {
+            "text": "",
+            "hex": "00000000"
+          }
+        }
+      ],
+      "display_name": "All-Seeing Eye"
     }
   ]
 }

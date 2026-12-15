@@ -407,10 +407,10 @@
     "field_bvar": 1
   },
   "B00L": {
-    "name": "Здание_3",
+    "name": "Здание_3_soul",
     "base_id": "YTct",
     "field_bdsn": "",
-    "field_bfil": "land_wos\\city_abandonedbuilding_15.mdl",
+    "field_bfil": "land_wos\\city_abandonedbuilding_15_03.mdl",
     "field_bflh": 0.0,
     "field_bfvi": 1,
     "field_bfxr": -1.0,

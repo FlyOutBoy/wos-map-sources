@@ -1,5 +1,5 @@
-// Main.vj - complete MAIN map source based on release-source
-// World Editor initialization comes from release-source/war3map.j.
+// Main.vj - complete MAIN map source based on rls038
+// World Editor initialization comes from rls038/war3map.j.
 // Current external files under triggers are the source of truth.
 
 // BEGIN AUTO TRIGGER IMPORTS
@@ -35,6 +35,8 @@
 //! import "..\triggers\WOS_Start\KillFeed.j"
 //! import "..\triggers\WOS_Start\MultiSelectUI.j"
 //! import "..\triggers\WOS_Start\SettingsMenuUI.j"
+//! import "..\triggers\WOS_Start\TrainWarning.j"
+//! import "..\triggers\WOS_Start\RoundLog.j"
 //! import "..\triggers\Round_End\RoundEnd.j"
 //! import "..\triggers\Systems\CastAItems.j"
 //! import "..\triggers\Systems\TasBox.j"
@@ -124,10 +126,11 @@
 //! import "..\triggers\Heroes\Altair.j"
 //! import "..\triggers\Heroes\Nahida.j"
 //! import "..\triggers\Heroes\Ricardo.j"
+//! import "..\triggers\Heroes\Chen.j"
 // END AUTO TRIGGER IMPORTS
 
 globals
-    // World Editor generated handles from release-source
+    // World Editor generated handles from rls038
 rect gg_rct_Caster= null
 rect gg_rct_Base= null
 rect gg_rct_Test= null
@@ -224,6 +227,8 @@ trigger gg_trg_GoldTransfer= null
 trigger gg_trg_KillFeed= null
 trigger gg_trg_MultiSelectUI= null
 trigger gg_trg_SettingsMenuUI= null
+trigger gg_trg_TrainWarning= null
+trigger gg_trg_RoundLog= null
 trigger gg_trg_RoundEnd= null
 trigger gg_trg_CastAItems= null
 trigger gg_trg_TasBox= null
@@ -315,6 +320,7 @@ trigger gg_trg_Frostnova= null
 trigger gg_trg_Altair= null
 trigger gg_trg_Nahida= null
 trigger gg_trg_Ricardo= null
+trigger gg_trg_Chen= null
 endglobals
 
 //   Warcraft III map script
@@ -581,6 +587,8 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_KillFeed()
     //Function not found: call InitTrig_MultiSelectUI()
     //Function not found: call InitTrig_SettingsMenuUI()
+    //Function not found: call InitTrig_TrainWarning()
+    //Function not found: call InitTrig_RoundLog()
     //Function not found: call InitTrig_RoundEnd()
     //Function not found: call InitTrig_CastAItems()
     //Function not found: call InitTrig_TasBox()
@@ -670,6 +678,7 @@ function InitCustomTriggers takes nothing returns nothing
     //Function not found: call InitTrig_Altair()
     //Function not found: call InitTrig_Nahida()
     //Function not found: call InitTrig_Ricardo()
+    //Function not found: call InitTrig_Chen()
 endfunction
 
 //===========================================================================

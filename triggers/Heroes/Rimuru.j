@@ -111,6 +111,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
         integer RimuruE_ID = 'A09Y'
         real RimuruE_DamageIntBase = 2 // base number x Int damage for 1 level
         real RimuruE_DamageIntStep = 1 // additional number x Int damage for each next level
+        real RimuruE_StaticDamage = 104.0 // 10.12: flat E damage in the DoT (8 ticks x 13, a little over 100 for engine rounding)
         real RimuruE_DamageAoe = 280
         real RimuruE_DamageAoeAdd = 10
         real RimuruE_Range = 1700
@@ -179,6 +180,15 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
         real RimuruT3_TargetSearchRange = 650
         real RimuruT3_ImpactMinDistance = 100
     endglobals
+
+    // 09.12e: 3G random element now includes Dendro: 1 Fire, 2 Water, 3 Lightning, 12 Dendro (equal chance).
+    function RimuruG3_RandomElement takes nothing returns integer
+        local integer k = GetRandomInt(1, 4)
+        if k == 4 then
+            return 12
+        endif
+        return k
+    endfunction
 
     private function RimuruTimer03Acquire takes nothing returns nothing
         set RimuruTimer03Users = RimuruTimer03Users + 1
@@ -614,7 +624,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
             set a = angle
             set rmax = 2.1
             set aoe = RimuruE_DamageAoe
-            set dmg = GetHeroInt( c , true) * ( RimuruE_DamageIntBase + ( RimuruE_DamageIntStep * ( GetUnitAbilityLevel( c , RimuruE_ID) - 1 ) ) )
+            set dmg = GetHeroInt( c , true) * ( RimuruE_DamageIntBase + ( RimuruE_DamageIntStep * ( GetUnitAbilityLevel( c , RimuruE_ID) - 1 ) ) ) + RimuruE_StaticDamage // 10.12: E static ~100 (DmgPTime total, 8 x 13)
             call SetUnitFacing(c, angle * bj_RADTODEG)
             call SetUnitAnimationByIndex( c , 4)
             call SetUnitTimeScale(c, 1.5)
@@ -1191,6 +1201,11 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                         endif
                     endif
                 else
+                    if r < 9998.0 then
+                        // 10.12: charge rule - the dash never reached the target (hit sets r = 9999).
+                        call GearChaseWhiff(c, RimuruQ2_ID)
+                    endif
+                    call GearChaseEnd(c)
                     call StopSpellUnit(c)
                     call SetUnitTimeScale(c, 1)
                     call DestroyEffect(e)
@@ -1217,8 +1232,11 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
             set r = 0
             call StartSpellUnit(c)
             set a = GAngle(c, td)
-            set rmax = 2.1
+            set rmax = 1.41 // 08.12b: ~2750 (0.30 + 37x75); before 1.47 // 08.12: погоня ~3000 (0.30..1.47 = 40 тиков x 75), было 2.1 (~4650)
             set move = 75
+            // 10.12: charge rule (start distance + slack at least), miss = CD / mana refund.
+            set rmax = GearChaseTime(c, td, rmax, 0.30, move)
+            call GearChaseBegin(c)
             set dmg = GetHeroInt( c , true) * ( RimuruQ2_DamageIntBase + ( RimuruQ2_DamageIntStep * ( GetUnitAbilityLevel( c , RimuruQ2_ID) - 1 ) ) )
             set dmg2 = GetHeroInt( c , true) * ( RimuruQ2_DamageIntBurnBase + ( RimuruQ2_DamageIntBurnStep * ( GetUnitAbilityLevel( c , RimuruQ2_ID) - 1 ) ) )
             call SetUnitFacing( c , a * bj_RADTODEG)
@@ -2317,7 +2335,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                     call PosUnit(c, x, y)
                     set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                                  if k4>0 then
                                      call DamageSource('A0AA')
@@ -2361,6 +2379,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                     endif
                 endif
             else
+                call GearChaseEnd(c) // 09.12: защитный Charge Q 3-й формы
                 call StopSpellUnit2(c)
                 call SetUnitTimeScale(c, 1)
                 call DestroyEffect(e)
@@ -2390,6 +2409,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
         set r = 0
         set r5 = 0
         call StartSpellUnit2(c)
+        call GearChaseBegin(c) // 09.12: резист Charge на телепорт и серию ударов (как у рывков); возврата КД нет
         set a = GAngle(c, td)
         set rmax = 1.5
         set move = 75
@@ -2619,7 +2639,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                         if SpellBool( u ) and IsUnitEnemy( u , GetOwningPlayer( c )) then
                         set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                          if k4>0 then
                                      call DamageSource('A0AD')
@@ -2819,7 +2839,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                             call dmgmag(c, u, dmg)
                             set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                              if k4>0 then
                                      call DamageSource('A0AC')
@@ -2933,7 +2953,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                     endloop
                     set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                     call DecorRemove(c, x, y, aoe, 100)
                     call GroupEnumUnitsInRange(g, x, y, aoe, NoDecor_Cond)
@@ -2945,7 +2965,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                             call dmgmag(c, u, dmg)
                             set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                             if k4>0 then
                                      call DamageSource('A0AE')
@@ -3097,7 +3117,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                                     endif
                                     set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                                     if k4>0 then
                                      call DamageSource('A0AF')
@@ -3650,7 +3670,7 @@ library RimuruSpells initializer InitRimuruSpells uses GearSystems
                                         call StunUnit(c, u, RimuruT3_Stun)
                                         set k4 = 0
                                 if GetUnitAbilityLevel(c,RimuruG3_IntBonus_ID)>0 then
-                                set k4 = GetRandomInt(1,3)
+                                set k4 = RimuruG3_RandomElement() // 09.12e: + Dendro
                                 endif
                                         if k4>0 then
                                      call DamageSource('A0AG')

@@ -3,24 +3,7 @@ function Trig_ArrowDown_Actions takes nothing returns nothing
     if TestMode == true then
         call RootUnit(Hero[i], Hero[i], 2)
     endif
-    if TestMode == false or (TestMode == true and EffectActive[i] == true) then
-        if TestMode == true or VIPCheckLvl2(FramePlayerFirstName[i]) or VIPCheckLvl3(FramePlayerFirstName[i]) then
-            if AttachDonat4[i] == null then
-                call DestroyEffect(AttachDonat1[i])
-                call DestroyEffect(AttachDonat2[i])
-                call DestroyEffect(AttachDonat3[i])
-                set AttachDonat1[i] = null
-                set AttachDonat2[i] = null
-                set AttachDonat3[i] = null
-                set AttachDonat4[i] = AddSpecialEffectTarget("war3mapImported\\wos_raidensymbol.mdx", Hero[i], "origin")
-                call SetActiveDonat(i, 4, 0)
-            else
-                call DestroyEffect(AttachDonat4[i])
-                set AttachDonat4[i] = null
-                call SetActiveDonat(i, 0, 0)
-            endif
-        endif
-    endif
+    // 09.12e: VIP effects are picked in the UI window (STYLES -> Effects), no longer on the arrow keys.
 endfunction
 
 

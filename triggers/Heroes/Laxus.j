@@ -70,7 +70,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         real LaxusW_Stun = 0.50
         boolean LaxusW_IsInvul = false
         real LaxusW_CastTime = 0.51
-        real LaxusW_MaxDuration = 3.00
+        real LaxusW_MaxDuration = 1.53 // 08.12b: ~2750 (0.51 + 34x80); before 1.83 // 08.12: погоня ~3500 (после CastTime 0.51: 44 тика x 80), было 3.00 (~6700)
         real LaxusW_DecorDamage = 20.0
         integer LaxusW_Debuff = 3
 
@@ -98,7 +98,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         integer LaxusE_ID = 'A0EV'
         real LaxusE_DamageStrBase = 2.0
         real LaxusE_DamageStrStep = 1.0
-        real LaxusE_Damage2StaticBase = 0.0
+        real LaxusE_Damage2StaticBase = 100.0 // 08.12b: was 0
         real LaxusE_Damage2StaticStep = 0.0
         real LaxusGE_DamageStrBonus = 0.0
         real LaxusGE_DamageStrBonus2 = 1.5
@@ -150,6 +150,10 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         integer LaxusG_MsLevels35 = 6 // Red Lightning (lv 35): +60 ms
         integer LaxusG_AttackSpeed_ID = 'A111' // Gloves of Haste copy +15%
         integer LaxusG_AttackSpeed35_ID = 'A112' // Gloves of Haste copy +30%
+        integer LaxusG_AttackSpeedPct = 15 // tooltip: % of A111 (object data)
+        integer LaxusG_AttackSpeedPct35 = 30 // tooltip: % of A112 (object data)
+        real LaxusR_NatsuModeTime = 20.0 // 09.12: ally Natsu Raienryuu Mode from Laxus R
+        real LaxusR_NatsuModeCD = 60.0
         real LaxusG_CastTime = 0.00
         real LaxusG_DecorDamage = 0.0
 
@@ -163,10 +167,11 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         real LaxusF_Stun = 0.50
         real LaxusF_AoeSearch = 1800.0
         real LaxusF_DmgPorog = 1000.0
+        real LaxusF_ProcCD = 5.0 // 09.12: internal CD of the ally-protect proc
         boolean LaxusF_IsInvul = false
         real LaxusF_CastTime = 0.45
         real LaxusF_HitDelay = 0.66
-        real LaxusF_MaxDuration = 3.00
+        real LaxusF_MaxDuration = 1.68 // 08.12b: ~2750 straight (0.45 + 41 ticks); before 1.80 // 08.12: зигзаг ~4500 по пути (~3000 по прямой: после 0.45 45 тиков x 100), было 3.00 (~8600)
         real LaxusF_DecorDamage = 20.0
         integer LaxusF_Debuff = 3
     endglobals
@@ -1052,7 +1057,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
 
                             // Разблокировка W2 при 5 уровне способности с таймером автовозврата на 3 секунды
                             if GetUnitAbilityLevel(c, LaxusW_ID) >= 5 then
-                                call SwapAbility(c, 3, LaxusW2_ID, LaxusW_ID)
+                                call SwapAbility(c, LaxusW2_AvailableDuration, LaxusW2_ID, LaxusW_ID)
                                 call MyFrame(c, 3, "BTNHero_Laxus_W2", false, 0)
                             endif
 
@@ -1084,6 +1089,10 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                     if e3 != null then
                         call DestroyEffect(e3)
                     endif
+                    if r < 99999.0 then
+                        call GearChaseWhiff(c, LaxusW_ID)
+                    endif
+                    call GearChaseEnd(c)
                     if LaxusW_IsInvul then
                         call StopSpellUnit(c)
                     else
@@ -1117,6 +1126,8 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
             set r = 0.0
             set move = 80.0
             set rmax = LaxusW_MaxDuration
+            set rmax = GearChaseTime(c, td, rmax, LaxusW_CastTime, move)
+            call GearChaseBegin(c)
             if LaxusW_IsInvul then
                 call StartSpellUnit(c)
             else
@@ -1926,6 +1937,10 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                     if e3 != null then
                         call DestroyEffect(e3)
                     endif
+                    if check == 0 then
+                        call GearChaseWhiff(c, LaxusF_ID)
+                    endif
+                    call GearChaseEnd(c)
                     if LaxusF_IsInvul then
                         call StopSpellUnit(c)
                     else
@@ -1962,6 +1977,9 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
             set check = 0
             set move = 100.0
             set rmax = LaxusF_MaxDuration
+            // zigzag: forward progress is ~2/3 of move per tick
+            set rmax = GearChaseTime(c, td, rmax, LaxusF_CastTime, move * 0.67)
+            call GearChaseBegin(c)
             if LaxusF_IsInvul then
                 call StartSpellUnit(c)
             else
@@ -2207,7 +2225,7 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
                 set dx = GetUnitX(responder) - damagedX
                 set dy = GetUnitY(responder) - damagedY
 
-                if dx * dx + dy * dy <= rangeSquared and IntegerCdKey(responder, SH_ICD_PAS_F, 5.0) then
+                if dx * dx + dy * dy <= rangeSquared and IntegerCdKey(responder, SH_ICD_PAS_F, LaxusF_ProcCD) then
                     call MyRemoveUnit(CreateUnit(GetOwningPlayer(responder), 'h02D', GetRectCenterX(gg_rct_Caster), GetRectCenterY(gg_rct_Caster), 1.0), 30.0)
                 endif
             endif
@@ -2248,13 +2266,13 @@ library LaxusSpells initializer InitLaxusSpells uses GearSystems, NatsuSpells
         local real y = GetUnitY(td)
         local integer i2 = 0
         local integer id = LaxusR_ID
-        if IsUnitAlly(td, GetOwningPlayer(c)) and GetHeroLevel(td) >= 25 and GetUnitTypeId(td) == Natsu_ID and LoadInteger(hs, GetHandleId(td), SH_MODE_G) == 0 and IntegerCdKey(c, SH_ICD_NATSU_MODE_RAIEN, 60.0) then 
+        if IsUnitAlly(td, GetOwningPlayer(c)) and GetHeroLevel(td) >= 25 and GetUnitTypeId(td) == Natsu_ID and LoadInteger(hs, GetHandleId(td), SH_MODE_G) == 0 and IntegerCdKey(c, SH_ICD_NATSU_MODE_RAIEN, LaxusR_NatsuModeCD) then 
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_YellowBoom.mdx", x, y, 1.0, 1.25, 4.0, 110.0))
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_by_wood_effect_yubanmeiqin_lightning_zhenzhengdeluolei_yellow.mdl", x, y, 1.0, 1.0, 2.0, 1.0))
             call DestroyEffect(EffectSpawn("war3mapImported\\wos_YellowMissile.mdl", x, y, 1.0, 1.0, 6.0, 100.0))
             call NatsuG2_Start(td)
             call UnitAddAbility(td, 'A0F8')
-            call MyRemoveAbility(td, 20.0, 'A0F8', 1)
+            call MyRemoveAbility(td, LaxusR_NatsuModeTime, 'A0F8', 1)
             call MakeSound("war3mapimported\\Hero_Laxus_Pick1")
             call MakeSound("war3mapimported\\Hero_Laxus_W2 2")
         elseif IsUnitEnemy(td, GetOwningPlayer(c)) then 

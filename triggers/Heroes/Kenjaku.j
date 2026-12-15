@@ -168,6 +168,7 @@ library KenjakuSpells uses GearSystems
         integer KenjakuE_SlowPercent = 40
         integer KenjakuE_SlowTime = 1
         real KenjakuE_DurationBase = 0.8
+        integer KenjakuE_Pulses = 4 // 10.12: real pulse count (r = 0.27/0.54/0.81/1.08); the flat E damage is split by it
         real KenjakuE_DurationStep = 0 // add time per next level
 //---------------E2 ability-----------------------------------------------------
         integer KenjakuE2_ID = 'A05R'
@@ -590,9 +591,11 @@ library KenjakuSpells uses GearSystems
                         endif
                     endif
                 else
-                    call StopSpellUnit2(c)
-                    if check > 0 then
+                    if check == 0 then
+                        call GearChaseWhiff(c, KenjakuW_ID)
                     endif
+                    call GearChaseEnd(c)
+                    call StopSpellUnit2(c)
                     set c = null
                     set td = null
                     set m_KenjakuW[i] = m_KenjakuW[ MUI_KenjakuW]
@@ -618,12 +621,14 @@ library KenjakuSpells uses GearSystems
             set dmg = GetHeroInt( c , true) * ( KenjakuW_DamageIntBase + ( KenjakuW_DamageIntStep * ( GetUnitAbilityLevel( c , KenjakuW_ID) - 1 ) ) )
             set dmg = dmg + KenjakuW_DamageStaticBase + ( KenjakuW_DamageStaticStep * ( GetUnitAbilityLevel( c , KenjakuW_ID) - 1 ) )
             set dmg = dmg / 3
-            set rmax = 2.8
+            set rmax = 1.50 // 08.12b: ~2750 (0.24 + 42x65); before 1.86 // 08.12: погоня ~3500 (после 0.24: 54 тика x 65), было 2.8 (~5600); серия после касания до 0.81
             call SetUnitFacing(c, a * bj_RADTODEG)
             call StartSpellUnit2(c)
             call MakeSound("war3mapImported\\Hero_Kenjaku_W 1")
             call SetUnitAnimationByIndex( c , 4)
             set move = 65
+            set rmax = GearChaseTime(c, td, rmax, 0.24, move) // 09.12: chase-dash (buff + refund on miss)
+            call GearChaseBegin(c)
             if MUI_KenjakuW == 0 then
                 call KenjakuTick_On(2)
             endif
@@ -851,6 +856,7 @@ library KenjakuSpells uses GearSystems
             set aoe = KenjakuE_DamageAoe
             set rmax = KenjakuE_DurationBase +0.27
             set dmg = dmg / (KenjakuE_DurationBase / 0.25)
+            set dmg = dmg + HeroE_StaticDamage / I2R(KenjakuE_Pulses) // 10.12: E static 100 = 4 x 25 (was 100 / 3.2 x 4 = 125)
             call SetUnitFacing(c, a * bj_RADTODEG)
             call StartSpellUnit(c)
             if GetRandomInt(1, 2) == 1 then
@@ -2019,7 +2025,7 @@ library KenjakuSpells uses GearSystems
                     call StopSpellUnit(d)
                 endif
                 if IsUnitPaused(d) == false then
-                    if SR2(d, c) > 1800 then
+                    if SR2(d, c) > 2500 then
                         set x = GetUnitX(d)
                         set y = GetUnitY(d)
                         if GetUnitTypeId(d) == KenjakuE2_Dummy_ID then
@@ -2044,7 +2050,7 @@ library KenjakuSpells uses GearSystems
                             call ColorEffDummy3(EffectSpawn("war3mapimported\\wos_afb (43).mdl", x, y, 1, 1, 0.45, 1), 0, 255, 255, 255, 1.1)
                             call DestroyEffect(EffectSpawn("war3mapimported\\wos_afb (58).mdl", x, y, 1, 0.95, 1.98, 1))
                         endif
-                    elseif SR2(d, c) > 750 and GetUnitCurrentOrder(d) != OrderId("attack") and GetUnitCurrentOrder(d) != OrderId("smart") then
+                    elseif SR2(d, c) > 2450 and GetUnitCurrentOrder(d) != OrderId("attack") and GetUnitCurrentOrder(d) != OrderId("smart") then
                         set r5 = (GetUnitFacing(c) + GetRandomReal( -60, 60)) * bj_DEGTORAD
                         set x = GetUnitX(c) + 450 * Cos(r5)
                         set y = GetUnitY(c) + 450 * Sin(r5)

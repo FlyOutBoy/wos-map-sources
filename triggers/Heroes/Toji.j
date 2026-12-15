@@ -37,7 +37,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
         real TojiQ_AttackRange = 200.0
         real TojiQ_FirstHitDelay = 0.09
         real TojiQ_BetweenHits = 0.21
-        real TojiQ_ChaseMaxDuration = 2.50
+        real TojiQ_ChaseMaxDuration = 1.14 // 08.12b: ~2750 (0.21 + 31x90); before 1.23 // 08.12: погоня ~3000 (после CastTime 0.21: 34 тика x 90), было 2.50 (~6800 + телепорт)
         boolean TojiQ_IsInvul = false
         real TojiQ_CastTime = 0.21
         real TojiQ_DecorDamage = 15.0
@@ -56,7 +56,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
         real TojiQ2_MiniStun = 0.10
         real TojiQ2_ExtraRunDuration = 1.20
         real TojiQ2_FinalStun = 0.30
-        real TojiQ2_ChaseMaxDuration = 3.00
+        real TojiQ2_ChaseMaxDuration = 1.38 // 08.12b: ~2750 (46x60); before 1.50 // 08.12: погоня ~3000 (50 тиков x 60), было 3.00 (~5900 + телепорт)
         boolean TojiQ2_IsInvul = false
         real TojiQ2_CastTime = 0.00
         real TojiQ2_DecorDamage = 10.0
@@ -68,10 +68,11 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
         real TojiQ3_DamageStaticBase = 100.0
         real TojiQ3_DamageStaticStep = 0.0
         real TojiQ3_BehindDistance = 110.0
-        real TojiQ3_HitDelay = 0.60
+        real TojiQ3_HitDelay = 0.81 // 08.12: +0.21 перед ударом, чтобы можно было среагировать (было 0.60)
+        real TojiQ3_AnimSpeed = 0.29 // 08.12: анимация после блинка растянута на те же +0.21 (0.5 x 0.30/0.51)
         real TojiQ3_Stun = 0.80
         boolean TojiQ3_IsInvul = false
-        real TojiQ3_CastTime = 0.60
+        real TojiQ3_CastTime = 0.81 // 08.12: = TojiQ3_HitDelay (было 0.60)
         real TojiQ3_DecorDamage = 30.0
 
 //---------------Arsenal Progression (F)---------------------------------------
@@ -112,7 +113,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
 //---------------E ability (Heavenly Step - Dash Charges)----------------------
         integer TojiE_ID = 'A0H3'
         integer TojiE_MaxCharges = 3
-        real TojiE_RechargeBase = 20.0
+        real TojiE_RechargeBase = 22.0 // 08.12b: +2 sec per charge (was 20)
         real TojiE_RechargeStep = 2.0
         real TojiE_RangeBase = 600.0
         real TojiE_RangeStep = 50.0
@@ -344,6 +345,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
         real damageClock
         real effectClock
         real chaseClock
+        real chaseMax
         real dmg
         real bonusDmg
 
@@ -390,10 +392,16 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
                             call DestroyEffect(EffectSpawn("war3mapImported\\wos_DustWindFaster3.mdl", GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 1.25, 1, 1))
                         endif
                         if chaseClock > TojiQ_CastTime then 
-                            if distance > TojiQ_AttackRange + 50.0 and chaseClock < TojiQ_ChaseMaxDuration then
+                            if distance > TojiQ_AttackRange + 50.0 and chaseClock < chaseMax then
                                 set step = move
                                 call MoveUnit(c, step, a)
+                            elseif distance > TojiQ_AttackRange + 50.0 then
+                                // 08.12: не догнал за время погони — рывок обрывается (телепорт на цель убран).
+                                call GearChaseWhiff(c, TojiQ_ID)
+                                set state = 2
+                                set r = 9999.0
                             else
+                                call GearChaseEnd(c)
                                 if distance > TojiQ_AttackRange + 10.0 then
                                     call PosUnit(c, GetUnitX(td) - TojiQ_AttackRange * Cos(a), GetUnitY(td) - TojiQ_AttackRange * Sin(a))
                                 endif
@@ -468,17 +476,20 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
                         set a = Atan2(dy, dx)
                         call SetUnitFacing(c, a * bj_RADTODEG)
 
-                        if distance > TojiQ2_ReachRange + 10.0 and chaseClock < TojiQ2_ChaseMaxDuration then
+                        if distance > TojiQ2_ReachRange + 10.0 and chaseClock < chaseMax then
                             set step = move
                             call MoveUnit(c, step, a)
                             call BlzSetSpecialEffectPosition(e, GetUnitX(c) + rr4 * Cos(a), GetUnitY(c) + rr4 * Sin(a), fly)
                             call BlzSetSpecialEffectPosition(e2, GetUnitX(c) + rr4 * Cos(a), GetUnitY(c) + rr4 * Sin(a), fly)
                             call BlzSetSpecialEffectYaw(e, a + 50 * bj_DEGTORAD)
                             call BlzSetSpecialEffectYaw(e2, a - 50 * bj_DEGTORAD)
+                        elseif distance > TojiQ2_ReachRange + 10.0 then
+                            // 08.12: не догнал за время погони — рывок обрывается (телепорт на цель убран).
+                            call GearChaseWhiff(c, TojiQ2_ID)
+                            set state = 2
+                            set r = 9999.0
                         else
-                            if distance > TojiQ2_ReachRange + 10.0 then
-                                call PosUnit(c, GetUnitX(td) - TojiQ2_ReachRange * Cos(a), GetUnitY(td) - TojiQ2_ReachRange * Sin(a))
-                            endif
+                            call GearChaseEnd(c)
                             set state = 1
                             set move = move * 0.60
                             call MouseOn(GetOwningPlayer(c))
@@ -555,7 +566,7 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
                         set y = GetUnitY(td)
                         if r == 0.30 then
                             set a = GAngle(c, td)
-                            call SetUnitTimeScale(c, 0.50)
+                            call SetUnitTimeScale(c, TojiQ3_AnimSpeed) // 08.12: 0.29 (было 0.50)
                             if GetRandomInt(1, 2) == 1 then 
                                 call MakeSound("war3mapimported\\Hero_Toji_Q3 3")
                             else
@@ -605,9 +616,12 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
 
                 if remove then
                     if c != null and GetUnitTypeId(c) != 0 then
+                        if mode != 3 then
+                            call GearChaseEnd(c)
+                        endif
                         call SetUnitTimeScale(c, 1.0)
                         call StopSpellUnit2(c)
-                        if mode == 1 then 
+                        if mode == 1 then
                             call DestroyEffect(e)
                         elseif mode == 2 then 
                             call MouseOff(GetOwningPlayer(c))
@@ -698,6 +712,8 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
                 call SetUnitAnimationByIndex(NewC, 1)
                 call SetUnitTimeScale(NewC, 1)
                 call MakeSound("war3mapimported\\Hero_Toji_Q1 1")
+                set chaseMax = GearChaseTime(c, td, TojiQ_ChaseMaxDuration, TojiQ_CastTime, move)
+                call GearChaseBegin(c)
             elseif NewMode == 2 then
                 set move = TojiQ2_Move
                 set dmg = GetHeroAgi(NewC, true) * (TojiQ2_DamageAgiBase + TojiQ2_DamageAgiStep * (level - 1))
@@ -714,6 +730,8 @@ library TojiSpells initializer InitTojiSpells uses GearSystems
                 call SetUnitTimeScale(NewC, 1.55)
                 call MakeSound("war3mapimported\\Hero_Toji_Q2 1")
                 call MakeSound("war3mapimported\\Hero_Toji_Q2 3")
+                set chaseMax = GearChaseTime(c, td, TojiQ2_ChaseMaxDuration, 0.0, move)
+                call GearChaseBegin(c)
             else
                 set move = 0.0
                 set dmg = GetHeroAgi(NewC, true) * (TojiQ3_DamageAgiBase + TojiQ3_DamageAgiStep * (level - 1))

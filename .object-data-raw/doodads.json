@@ -2,7 +2,7 @@
   "_format": "warcraft-3-object-data-json-v1",
   "_instructions_ru": "Редактируйте data.value или resolved_value, level и data_pointer. Поля с '_' и sanity_check сохраняйте без изменений.",
   "source_file": "war3map.w3d",
-  "source_sha256": "7fbfcac982d63334ee0b00cf978948649dac8244c7e3583cd57292639a396fd8",
+  "source_sha256": "f40e7f794ba4d863b29c131ab31584a7e1db9df098dabc685177335d91d7df5a",
   "kind": "doodads",
   "record_mode": "variation",
   "format_version": 3,
@@ -5052,10 +5052,10 @@
           "variation": 0,
           "data_pointer": 0,
           "data": {
-            "value": "TRIGSTR_202",
-            "_original_value": "TRIGSTR_202",
+            "value": "TRIGSTR_160",
+            "_original_value": "TRIGSTR_160",
             "_encoding": "utf-8",
-            "_raw_base64": "VFJJR1NUUl8yMDI=",
+            "_raw_base64": "VFJJR1NUUl8xNjA=",
             "resolved_value": "Здание_3",
             "_original_resolved_value": "Здание_3"
           },

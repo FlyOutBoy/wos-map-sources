@@ -5,6 +5,10 @@ library TeamMapPings initializer TMP_Init requires GearSystems, WOSUI
 globals
     private constant real TMP_COOLDOWN = 2.50
     private constant real TMP_DURATION = 3.00
+    // 15.12: the marker appears in place (no drop) from transparent, growing
+    // from TMP_APPEAR_SCALE to its final size over TMP_APPEAR.
+    private constant real TMP_APPEAR = 0.30
+    private constant real TMP_APPEAR_SCALE = 0.75
     private constant real TMP_PERIOD = 0.05
     private constant real TMP_MINIMAP_NAME_DURATION = 2.00
     private constant real TMP_MINIMAP_NAME_FADE = 0.50
@@ -31,6 +35,7 @@ globals
     private framehandle TMP_ToggleText = null
     private integer TMP_ToggleState = 0
     private framehandle array TMP_Button
+    private framehandle array TMP_Inner
     private framehandle array TMP_Name
     private framehandle TMP_Minimap = null
     private framehandle array TMP_MiniNameRoot
@@ -165,6 +170,14 @@ private function TMP_RenderMark takes integer index returns nothing
     local integer kind = TMP_Kind[index]
     local boolean visible = TMP_Delivered[index] and TMP_IsRecipient(Player(TMP_Sender[index]), GetLocalPlayer()) and (not TMP_Muted or TMP_Sender[index] == GetPlayerId(GetLocalPlayer()))
     local integer alpha = 255
+    local real appear = 1.00
+    if TMP_Age[index] < TMP_APPEAR then
+        set appear = TMP_Age[index] / TMP_APPEAR
+        set alpha = R2I(255.00 * appear)
+        call BlzSetSpecialEffectScale(TMP_Effect[index], TMP_BaseScale[index] * (TMP_APPEAR_SCALE + (1.00 - TMP_APPEAR_SCALE) * appear))
+    elseif TMP_Age[index] < TMP_APPEAR + TMP_PERIOD * 1.50 then
+        call BlzSetSpecialEffectScale(TMP_Effect[index], TMP_BaseScale[index])
+    endif
     if TMP_Age[index] > TMP_DURATION - 0.70 then
         set alpha = R2I(255.00 * (TMP_DURATION - TMP_Age[index]) / 0.70)
     endif
@@ -267,10 +280,15 @@ endfunction
 
 private function TMP_ShowWheel takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
-    call TMP_HideWheel()
     if not TMP_CanSend(GetLocalPlayer()) then
         return
     endif
+    if TMP_Hover > 0 then
+        call TMP_SetHover(TMP_Hover, false)
+        set TMP_Hover = 0
+    endif
+    call BlzFrameSetEnable(TMP_Panel, true)
+    call BlzFrameSetAlpha(TMP_Panel, 255)
     call WUI_EnterWheel(0)
     set TMP_Open = true
     if TMP_Remaining[pid] > 0.00 then
@@ -378,8 +396,9 @@ function TeamPing_Send takes player sender, integer kind, real x, real y returns
     set TMP_Y[TMP_Count] = y
     call BlzSetSpecialEffectColor(TMP_Effect[TMP_Count], TMP_Red[kind], TMP_Green[kind], TMP_Blue[kind])
     call BlzSetSpecialEffectColor(TMP_Ring[TMP_Count], TMP_Red[kind], TMP_Green[kind], TMP_Blue[kind])
-    call BlzSetSpecialEffectScale(TMP_Effect[TMP_Count], scale)
+    call BlzSetSpecialEffectScale(TMP_Effect[TMP_Count], scale * TMP_APPEAR_SCALE)
     call BlzSetSpecialEffectScale(TMP_Ring[TMP_Count], 1.00)
+    call BlzSetSpecialEffectAlpha(TMP_Effect[TMP_Count], 0)
     set label = CreateTextTag()
     call SetTextTagText(label, action + " · " + GetPlayerName(sender), 0.017)
     if kind == 3 or kind == 4 then
@@ -473,7 +492,7 @@ private function TMP_OnFrame takes nothing returns nothing
     local integer pid = GetPlayerId(p)
     local integer kind = 1
     loop
-        exitwhen kind > TMP_KINDS or frame == TMP_Button[kind]
+        exitwhen kind > TMP_KINDS or frame == TMP_Button[kind] or frame == TMP_Inner[kind]
         set kind = kind + 1
     endloop
     // Frame clicks are agreed events. Arm the same existing trigger on every
@@ -491,7 +510,7 @@ private function TMP_OnFrame takes nothing returns nothing
         if frame == TMP_Toggle and ev == FRAMEEVENT_CONTROL_CLICK then
             call TMP_ToggleMute()
         elseif frame == TMP_Toggle and ev == FRAMEEVENT_MOUSE_ENTER then
-            call WUI_ThemeText(TMP_Hint, "|cffd5b876" + WUI_GetHotkeyName(WUI_HOTKEY_PING, pid) + ": select an order  ·  hold + 1-5: quick order|r  ·  Click this button: mute / enable pings  ·  Click the key badge to rebind")
+            call WUI_ThemeText(TMP_Hint, "|cffd5b876" + WUI_GetHotkeyName(WUI_HOTKEY_PING, pid) + ": select an order|r  ·  Click this button: mute / enable pings  ·  Click the key badge to rebind")
             call BlzFrameSetVisible(TMP_Hint, true)
         elseif frame == TMP_Toggle and ev == FRAMEEVENT_MOUSE_LEAVE then
             if not TMP_Open and TMP_TargetKind[pid] == 0 then
@@ -579,46 +598,16 @@ private function TMP_OnKey takes nothing returns nothing
     set key = null
 endfunction
 
-// 26.11: hold the ping key (Z) + 1..5 = quick order, same as clicking that wheel
-// sector: the wheel closes and the next map / minimap click sends the ping.
-// TMP_KeyHeld is the synced key state, so every client arms the same trigger.
-private function TMP_OnDigit takes nothing returns nothing
+// Inventory keys never select orders. Native item bindings can also use Z;
+// cancel both an outstanding map target and any wheel opened by that key.
+private function TMP_OnItem takes nothing returns nothing
     local player p = GetTriggerPlayer()
-    local integer pid = GetPlayerId(p)
-    local oskeytype key = BlzGetTriggerPlayerKey()
-    local integer kind = 0
-    if key == OSKEY_1 then
-        set kind = 1
-    elseif key == OSKEY_2 then
-        set kind = 2
-    elseif key == OSKEY_3 then
-        set kind = 3
-    elseif key == OSKEY_4 then
-        set kind = 4
-    elseif key == OSKEY_5 then
-        set kind = 5
-    endif
-    if pid >= 10 or not TMP_KeyHeld[pid] or kind < 1 or kind > TMP_KINDS or not TMP_CanSend(p) or TMP_Remaining[pid] > 0.00 then
-        set p = null
-        set key = null
-        return
-    endif
     call WUI_StopPingTarget(p)
-    set TMP_TargetKind[pid] = kind
-    set TMP_TargetAge[pid] = 0.00
-    call EnableTrigger(TMP_TargetTrigger[pid])
-    call TMP_WakeTimer()
-    if GetLocalPlayer() == p then
-        // Keep the wheel shut while Z is still held after the quick pick.
-        set TMP_WheelCancelled = true
+    if GetLocalPlayer() == p and TMP_Open then
         call TMP_Close()
-        call WUI_ThemeText(TMP_Hint, TMP_Color[kind] + TMP_Label[kind] + "|r  ·  Click the map once  ·  Right click / Esc: cancel")
-        call BlzFrameSetVisible(TMP_Hint, true)
     endif
     set p = null
-    set key = null
 endfunction
-
 
 // First Z press decoded seven uncompressed 256x256 TGA at once (wheel + sectors) and the
 // first ping its minimap symbol: draw them once, invisible, right after the UI is built.
@@ -632,6 +621,7 @@ private function TMP_PreloadDone takes nothing returns nothing
     if not TMP_Open then
         call BlzFrameSetVisible(TMP_Panel, false)
     endif
+    call BlzFrameSetEnable(TMP_Panel, true)
     call BlzFrameSetAlpha(TMP_Panel, 255)
     loop
         exitwhen kind > TMP_KINDS
@@ -644,6 +634,7 @@ endfunction
 
 private function TMP_Preload takes nothing returns nothing
     local integer kind = 1
+    call BlzFrameSetEnable(TMP_Panel, false)
     call BlzFrameSetAlpha(TMP_Panel, 0)
     call BlzFrameSetVisible(TMP_Panel, true)
     loop
@@ -665,11 +656,11 @@ private function TMP_StartUI takes nothing returns nothing
     local trigger frames = CreateTrigger()
     local trigger keys = CreateTrigger()
     local trigger sync = CreateTrigger()
-    local trigger digits = CreateTrigger()
+    local trigger items = CreateTrigger()
     local integer kind = 1
     local integer pid = 0
     local integer meta = 0
-    set TMP_Minimap = BlzGetOriginFrame(ORIGIN_FRAME_MINIMAP, 0)
+    set TMP_Minimap = WUI_GetMinimapPlane()
     set TMP_TargetGroup = CreateGroup()
     set TMP_Label[1] = "On my way"
     set TMP_Label[2] = "Attack"
@@ -741,13 +732,21 @@ private function TMP_StartUI takes nothing returns nothing
         call WUI_ThemeTexture(TMP_Art[kind], "UI\\WOS\\ping-" + SubString(TMP_Texture[kind], 13, StringLength(TMP_Texture[kind])), 0, true)
         call BlzFrameSetEnable(TMP_Art[kind], false)
         call BlzFrameSetLevel(TMP_Art[kind], 2)
+        // Two hit regions follow each wedge from the centre label to the rim.
         set TMP_Button[kind] = BlzCreateFrameByType("BUTTON", "TeamPingOrder", TMP_Panel, "", kind)
         call BlzFrameSetPoint(TMP_Button[kind], FRAMEPOINT_CENTER, TMP_Panel, FRAMEPOINT_CENTER, 0.058 * Cos(TMP_Angle[kind]), 0.058 * Sin(TMP_Angle[kind]))
-        call BlzFrameSetSize(TMP_Button[kind], 0.047, 0.040)
+        call BlzFrameSetSize(TMP_Button[kind], 0.051, 0.049)
         call BlzFrameSetLevel(TMP_Button[kind], 6)
         call BlzTriggerRegisterFrameEvent(frames, TMP_Button[kind], FRAMEEVENT_CONTROL_CLICK)
         call BlzTriggerRegisterFrameEvent(frames, TMP_Button[kind], FRAMEEVENT_MOUSE_ENTER)
         call BlzTriggerRegisterFrameEvent(frames, TMP_Button[kind], FRAMEEVENT_MOUSE_LEAVE)
+        set TMP_Inner[kind] = BlzCreateFrameByType("BUTTON", "TeamPingInner", TMP_Panel, "", kind)
+        call BlzFrameSetPoint(TMP_Inner[kind], FRAMEPOINT_CENTER, TMP_Panel, FRAMEPOINT_CENTER, 0.030 * Cos(TMP_Angle[kind]), 0.030 * Sin(TMP_Angle[kind]))
+        call BlzFrameSetSize(TMP_Inner[kind], 0.026, 0.026)
+        call BlzFrameSetLevel(TMP_Inner[kind], 7)
+        call BlzTriggerRegisterFrameEvent(frames, TMP_Inner[kind], FRAMEEVENT_CONTROL_CLICK)
+        call BlzTriggerRegisterFrameEvent(frames, TMP_Inner[kind], FRAMEEVENT_MOUSE_ENTER)
+        call BlzTriggerRegisterFrameEvent(frames, TMP_Inner[kind], FRAMEEVENT_MOUSE_LEAVE)
         set TMP_Name[kind] = BlzCreateFrameByType("TEXT", "TeamPingLabel", TMP_Panel, "", kind)
         call BlzFrameSetPoint(TMP_Name[kind], FRAMEPOINT_CENTER, TMP_Panel, FRAMEPOINT_CENTER, 0.065 * Cos(TMP_Angle[kind]), 0.065 * Sin(TMP_Angle[kind]))
         call BlzFrameSetSize(TMP_Name[kind], 0.050, 0.024)
@@ -823,15 +822,10 @@ private function TMP_StartUI takes nothing returns nothing
         call TriggerAddAction(TMP_TargetTrigger[pid], function TMP_OnTargetClick)
         call DisableTrigger(TMP_TargetTrigger[pid])
         call BlzTriggerRegisterPlayerKeyEvent(keys, Player(pid), OSKEY_ESCAPE, 0, true)
-        // Z + 1..5 quick orders (press only).
-        call BlzTriggerRegisterPlayerKeyEvent(digits, Player(pid), OSKEY_1, 0, true)
-        call BlzTriggerRegisterPlayerKeyEvent(digits, Player(pid), OSKEY_2, 0, true)
-        call BlzTriggerRegisterPlayerKeyEvent(digits, Player(pid), OSKEY_3, 0, true)
-        call BlzTriggerRegisterPlayerKeyEvent(digits, Player(pid), OSKEY_4, 0, true)
-        call BlzTriggerRegisterPlayerKeyEvent(digits, Player(pid), OSKEY_5, 0, true)
+        call TriggerRegisterPlayerUnitEvent(items, Player(pid), EVENT_PLAYER_UNIT_USE_ITEM, null)
         set pid = pid + 1
     endloop
-    call TriggerAddAction(digits, function TMP_OnDigit)
+    call TriggerAddAction(items, function TMP_OnItem)
     // Default Z, press and release; rebindable from the key badge.
     call WUI_RegisterHotkey(WUI_HOTKEY_PING, keys, OSKEY_Z, "Z", true, TMP_Toggle)
 
@@ -845,7 +839,7 @@ private function TMP_StartUI takes nothing returns nothing
     set frames = null
     set keys = null
     set sync = null
-    set digits = null
+    set items = null
 endfunction
 
 private function TMP_Init takes nothing returns nothing

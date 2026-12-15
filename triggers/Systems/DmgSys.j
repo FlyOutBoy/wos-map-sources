@@ -36,6 +36,10 @@ boolean QuincyCrossDamageActive = false
 boolean MurasameTrigger = false
 boolean KurikaraTrigger = false
 boolean AshisogiTrigger = false // Ashisogi Jizo poison tick in progress
+// Доля бонуса пассивки в уроне атаки, который вернул последний AttackCheck (Alter Saber F).
+// Ставится последней строкой AttackCheck (после вложенных уронов) и читается сразу после вызова.
+real DmgSys_AttackPassiveShare = 0.0
+integer DmgSys_AttackPassiveSource = 0
 endglobals
 // Applied exactly once to the source damage before DamageCheck/shield previews.
 function CrocodileG_OffensiveDamage takes unit c, unit td, real amount returns real
@@ -80,13 +84,23 @@ function AttackCheck takes unit c, unit td, real dmg returns real
     local integer sourceId = GetUnitTypeId(c)
     local integer sourceHid = GetHandleId(c)
     local integer sourceOwnerHid = GetHandleId(GetOwningPlayer(c))
-      
-   
+    local real passiveBonus = 0.0
+    local real passiveShare = 0.0
+    local integer passiveSource = 0
+
+
     if sourceId == Erza_ID and IsUnitPaused(c) == false and LoadInteger(hs, sourceHid, KEY_ERZA_G2_ACTIVE) > 0 and LoadInteger(hs, sourceHid, KEY_ERZA_G2_TYPE) == 1 and SR2(c, td) <= Erza6E_RangePassiveWork and BlzGetUnitAbilityCooldownRemaining(c, Erza6E_ID) == 0 then
         call Erza6E_Start(c, td)
         call BlzStartUnitAbilityCooldown(c, Erza6E_ID, BlzGetUnitAbilityCooldown(c, Erza6E_ID, GetUnitAbilityLevel(c, Erza6E_ID) - 1))
+        call ErzaOverload_OnCast(c, Erza6E_ID)
     endif
-    if dmg> 0 then 
+    // Ch'en G (06.12): атака и он-хит W (GearAttackOnHit) -> доп. урон типом, к которому цель уязвимее.
+    static if LIBRARY_ChenSpells then
+        if sourceId == Chen_ID and dmg > 0.0 and (BlzGetEventIsAttack() or (GearAttackCheckSource == c and GearAttackCheckTarget == td)) then
+            call ChenG_OnAttack(c, td)
+        endif
+    endif
+    if dmg> 0 then
     
     if MurasameTrigger == false and HasCachedItem(c, 'I03Y') > 0 then
     call Murasame_Start(c, td)
@@ -242,7 +256,13 @@ endif
   
     if sourceId == AlterSaber_ID then
         set a = GAngle(c, td)
-        set dmg = dmg + AlterSaberF_Attack(c, LoadInteger(hs, sourceHid, SH_DmgSys_MODE_R) > 0)
+        set passiveBonus = AlterSaberF_Attack(c, LoadInteger(hs, sourceHid, SH_DmgSys_MODE_R) > 0)
+        set dmg = dmg + passiveBonus
+        // Damage Stats: прибавка F — своей строкой (доля удара), а не внутри «Attack».
+        if passiveBonus > 0.0 and dmg > 0.0 then
+            set passiveSource = AlterSaberF_ID
+            set passiveShare = RMinBJ(1.0, passiveBonus/dmg)
+        endif
         if GetHeroLevel(c) >= 35 and BlzGetUnitAbilityCooldownRemaining(c, AlterSaberQ_ID) > 0 then
             call BlzStartUnitAbilityCooldown(c, AlterSaberQ_ID, BlzGetUnitAbilityCooldownRemaining(c, AlterSaberQ_ID) - 1)
         endif
@@ -257,6 +277,9 @@ endif
         set dmg = GearDamageRun(c, td, dmg, 0, 0)
     endif
     call AlterSaberW_PasTrigger(c, td)
+    // Последним действием: вложенные уроны выше могли перезаписать глобалы.
+    set DmgSys_AttackPassiveShare = passiveShare
+    set DmgSys_AttackPassiveSource = passiveSource
     return dmg
 endfunction
 // Lostvayne / Dark Repulser: extra hit on a cooldown. Native attacks (DamageCheck) and ability on-hit (bridge below).
@@ -361,6 +384,17 @@ function DmgSys_AutoSelectHero takes integer pid, unit hero returns nothing
         endif
     endif
 endfunction
+// 09.12c: Inori spell lifesteal counts only her own abilities (Damage Stats
+// tag set by DamageSource before each of her hits); items, procs and other
+// untagged damage give no lifesteal.
+function DmgSys_InoriOwnSource takes integer sourceId returns boolean
+    static if LIBRARY_InoriSpells then
+        set sourceId = DamageSourceBase(sourceId)
+        return sourceId == InoriQ_ID or sourceId == InoriQ2_ID or sourceId == InoriQ3_ID or sourceId == InoriW_ID or sourceId == InoriW2_ID or sourceId == InoriW3_ID or sourceId == InoriE_ID or sourceId == InoriEE_ID or sourceId == InoriE2_ID or sourceId == InoriR_ID or sourceId == InoriER_ID or sourceId == InoriR2_ID or sourceId == InoriT_ID or sourceId == InoriT2_ID or sourceId == InoriT3_ID or sourceId == InoriF_ID or sourceId == InoriG_ID
+    else
+        return false
+    endif
+endfunction
 // Mirror of Yata reflected hit: the amount computed in I02HReflect lands as is.
 // No DamageCheck/AttackCheck, resistances, shields, item procs or hero hooks; only
 // Damage Stats, damage counters and the damage text are kept.
@@ -459,11 +493,16 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     local integer ricardoGuard // Ricardo: стойка G (struct), метки Vendetta
     local integer ricardoOld
     local integer ricardoMarks
+    local integer ricardoTattooSource = 0
     local integer ricardoI
     local integer ricardoJ
     local real ricardoShield
     local real ricardoShare = 0.0 // доля урона от G-пассива Рикардо (+2% за метку) — отдельная строка Damage Stats
     local real ricardoBonus
+    local real attackPassiveShare = 0.0 // доля прибавки пассивки атаки (Alter Saber F) — отдельная строка Damage Stats
+    local integer attackPassiveSource = 0
+    local real attackPassiveBonus = 0.0
+    local real attackBaseAmount
     local unit ricardoR
     local unit ricardoRR
     static if LIBRARY_DamageStats then
@@ -502,7 +541,10 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     endif
     // Reject protected attacks before any on-hit effects, marks, extra hits or mana changes.
     static if LIBRARY_ItemsSpells then
-        if (eventIsAttack or typedmg == 0 or damageSourceId == 'A0BJ') and GetUnitAbilityLevel(td, Tekkai_Buff_ID) > 0 then
+        if (eventIsAttack or typedmg == 0 or damageSourceId == 'A0BJ') and GetUnitAbilityLevel(td, Tekkai_Buff_ID) <= 0 then
+            // 10.12: 200 attack damage taken while ready -> Tekkai triggers itself (+ CD).
+            call Tekkai_AutoGuard(c, td, GetEventDamage())
+        elseif (eventIsAttack or typedmg == 0 or damageSourceId == 'A0BJ') and GetUnitAbilityLevel(td, Tekkai_Buff_ID) > 0 then
             call BlzSetEventDamage(0.0)
             set c = null
             set td = null
@@ -528,8 +570,10 @@ function Trig_DmgSys_Actions takes nothing returns nothing
         endif
         call StarrkE_Attack_Start(c, GetUnitX(td), GetUnitY(td))
         set dmg = 0
-        else        
+        else
         set dmg = AttackCheck(c, td, dmg)
+        set attackPassiveShare = DmgSys_AttackPassiveShare
+        set attackPassiveSource = DmgSys_AttackPassiveSource
     endif
     endif
     if isEnemy and sourceIsHero and LoadInteger(hs, targetHid, SH_DmgSys_NAOFUMI_SHIELD) == 0 then
@@ -548,6 +592,9 @@ function Trig_DmgSys_Actions takes nothing returns nothing
     
     
     set dmg = CrocodileG_OffensiveDamage(c,td,dmg)
+    static if LIBRARY_MinatoSpells then
+        set dmg = Minato_OutgoingDamage(c,td,dmg) // T: Kurama Chakra Mode +MinatoT_DamageBonus
+    endif
     // Crocodile T channel resistance is applied inside DamageBlock (before I00J/I00R penetration).
     static if LIBRARY_AltairSpells then
         if isEnemy then
@@ -566,9 +613,12 @@ function Trig_DmgSys_Actions takes nothing returns nothing
                 call Ricardo_Register(c)
                 set ricardoMarks = LoadInteger(RicardoTable, targetHid, 2)
                 if ricardoMarks > 0 then
-                    set ricardoShare = RicardoG_MarkBonus*ricardoMarks // +2% за метку цели
-                    set dmg = dmg*(1.0 + ricardoShare)
-                    set ricardoShare = ricardoShare/(1.0 + ricardoShare)
+                    set ricardoTattooSource = Ricardo_TattooSource(damageSourceId)
+                    if ricardoTattooSource != 0 then
+                        set ricardoShare = RicardoG_MarkBonus*ricardoMarks // +2% за метку цели
+                        set dmg = dmg*(1.0 + ricardoShare)
+                        set ricardoShare = ricardoShare/(1.0 + ricardoShare)
+                    endif
                 endif
             endif
             if targetId == Ricardo_ID then
@@ -667,6 +717,7 @@ if targetId == Erza_ID and IsUnitPaused(td) == false and LoadInteger(hs,targetHi
 call Erza7E_Start(td,c)
 set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_NON_MAGIC)
 call BlzStartUnitAbilityCooldown(td,Erza7E_ID,BlzGetUnitAbilityCooldown(td,Erza7E_ID,GetUnitAbilityLevel(td,Erza7E_ID)-1))
+call ErzaOverload_OnCast(td, Erza7E_ID)
 endif
 endif
    
@@ -690,6 +741,13 @@ endif
 if LoadInteger(hs, targetHid, KEY_SHIELD) == 1 then
     set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
 endif
+
+    // Ch'en F (06.12): удар врага сбрасывает таймер регена; удар по идущему регену -> защита 1 с (весь урон блокируется).
+    static if LIBRARY_ChenSpells then
+        if isEnemy and targetId == Chen_ID and dmg > 0.0 and ChenF_OnDamaged(td) then
+            set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
+        endif
+    endif
 
     static if LIBRARY_FrostnovaSpells then
         if isEnemy and dmg > 0.0 and GetUnitAbilityLevel(td, FrostnovaT_ShieldBuffID) > 0 and not shieldPen then
@@ -809,12 +867,8 @@ endif
     // Обычные резисты применяются к части урона, прошедшей ранние щиты.
     // Полные щиты внутри DamageBlock вызывают LustSin непосредственно.
     set DamageShieldPierceTriggerDamage = penetrationTrigger
+    // 09.12e: Frostnova E (and Alucard T / T2 below) are resistance points inside DamageBlock now.
     set dmg = DamageBlock(c, td, dmg, typedmg, false)
-    static if LIBRARY_FrostnovaSpells then
-        if GetUnitAbilityLevel(td, FrostnovaE_ResistBuffID) > 0 and not InvertedSpear_IsActive(td) then
-            set dmg = dmg * (1.0-FrostnovaE_Resist)
-        endif
-    endif
     set DamageShieldPierceTriggerDamage = 0.0
     if GetUnitAbilityLevel(td,AinzW_Buff_ID)>0 then 
     set shieldInput = dmg
@@ -825,6 +879,11 @@ endif
         set dmg = dmg - envyPierced - 500 / SinShieldDamageFactor(c)
     endif
     call UnitRemoveAbility(td,AinzW_Buff_ID)
+    static if LIBRARY_ChenSpells then
+        if sourceId == Chen_ID and ChenShieldFraction(c) > 0.0 then
+            call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_CX3_G_ShieldShatter.mdx", td, "chest"))
+        endif
+    endif
     call AinzW2Alternative_Start(td,c)
     if dmg <= 0.0 and shieldInput > 0.0 then
     set dmg = ApplyFullDamageShield(c, td, shieldInput, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
@@ -846,7 +905,7 @@ endif
     endif
     // 03.12c: Inori Offensive Form / T2 E - spell lifesteal (not attacks)
     static if LIBRARY_InoriSpells then
-        if sourceId == Inori_ID and isEnemy and dmg > 1 and typedmg != 0 then
+        if sourceId == Inori_ID and isEnemy and dmg > 1 and typedmg != 0 and DmgSys_InoriOwnSource(damageSourceId) then
             if LoadReal(hs, GetHandleId(c), SH_INORI_SPELL_VAMP_DMG) > 0 then
                 call SetHpCurrent2Quiet(c, c, dmg * LoadReal(hs, GetHandleId(c), SH_INORI_SPELL_VAMP_DMG) / 100.0)
             endif
@@ -914,12 +973,7 @@ endif
     if GetUnitAbilityLevel(c, AlucardW_Buff_ID) > 0 and not shieldPen then // alucard w
         set dmg = dmg * 0.75
     endif
-    if GetUnitAbilityLevel(c, AlucardT_Buff_ID) > 0 and targetId == Alucard_ID and not shieldPen then // alucard t
-        set dmg = dmg * (1 - 0.75)
-    endif
-    if GetUnitAbilityLevel(c, AlucardT2_Buff_ID) > 0 and targetId == Alucard_ID and not shieldPen then // alucard t
-        set dmg = dmg * (1 - 0.3)
-    endif
+    // Alucard T / T2 (75 / 30 % less damage from the marked attacker): DamageBlock resistance sum (09.12e).
     if targetId == Takeshi_ID and LoadInteger(hs, targetHid, SH_DmgSys_DEF_T) == 1 then
         set dmg = ApplyFullDamageShield(c, td, dmg, penetrationTrigger, typedmg, DAMAGE_SHIELD_TYPE_ALL)
     endif
@@ -1202,6 +1256,9 @@ endif
         call SetHpCurrent2Quiet(c, c, RMinBJ(dmg, GetWidgetLife(td)))
     endif
     call CrocodileG_AppliedSpellHit(c,td,dmg,typedmg,eventIsAttack)
+    if isEnemy and sourceId == Akainu_ID and dmg > 0.0 then
+        call AkainuF_OnDamage(c, td, dmg, DamageSourceBase(damageSourceId), eventIsAttack or damageSourceId == 'A0BJ')
+    endif
     if dmg > 0.0 and not eventIsAttack and damageSourceId != 'A0BJ' and (typedmg == 1 or typedmg == 2) and HasCachedItem(td, 'I013') > 0 then
         call BlackClover_AddDamage(td, dmg)
     endif
@@ -1231,11 +1288,25 @@ endif
                     if ricardoShare > 0.0 then
                         set ricardoBonus = I2R(R2I(I2R(R2I(dmg))*ricardoShare))
                         if ricardoBonus > 0.0 then
-                            call DamageStatsRecordHitFrom(c,id,id2,Ricardo_TattooSource(damageSourceId),ricardoBonus,0.0)
+                            call DamageStatsRecordHitFrom(c,id,id2,ricardoTattooSource,ricardoBonus,0.0)
                         endif
                     endif
                 endif
-                call DamageStatsRecordHitFrom(c,id,id2,damageSourceId,dmg - ricardoBonus,quincyShare)
+                // Пассивка атаки (Alter Saber F): её доля удара — своей строкой, остаток — Attack.
+                set attackPassiveBonus = 0.0
+                if attackPassiveSource != 0 and attackPassiveShare > 0.0 then
+                    set attackBaseAmount = dmg - ricardoBonus
+                    // Quincy Cross прибавляется после AttackCheck: доля F — от части удара без Quincy.
+                    set attackPassiveBonus = I2R(R2I(I2R(R2I(attackBaseAmount))*attackPassiveShare*(1.0 - RMinBJ(1.0, quincyShare))))
+                    if attackPassiveBonus > 0.0 then
+                        call DamageStatsRecordHitFrom(c,id,id2,attackPassiveSource,attackPassiveBonus,0.0)
+                        // Доля Quincy считалась от всего удара: пересчёт на остаток, сумма Quincy не меняется.
+                        if attackBaseAmount - attackPassiveBonus > 0.0 then
+                            set quincyShare = RMinBJ(1.0, quincyShare*attackBaseAmount/(attackBaseAmount - attackPassiveBonus))
+                        endif
+                    endif
+                endif
+                call DamageStatsRecordHitFrom(c,id,id2,damageSourceId,dmg - ricardoBonus - attackPassiveBonus,quincyShare)
                 set DamageStatsHitKind = 0
             endif
         endif

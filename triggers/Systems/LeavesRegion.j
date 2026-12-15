@@ -8,7 +8,7 @@ local integer id = GetPlayerId(p)
  set Shop_Active[id] = false
  call WUI_SetShopRmb(id, false)
  if GetLocalPlayer() == p then 
-call BlzFrameSetVisible(FRAME_ShopMAIN,false)
+call WUI_AnimSetVisible(FRAME_ShopMAIN,false)
 endif
 set p = null
 endfunction

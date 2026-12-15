@@ -126,6 +126,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzW_KnightRunRange = 1210.00
         real AinzW_KnightSpeed = 75.00
         real AinzW_KnightHitAoe = 225.00
+        integer AinzW_ChargeKnights = 3 // knights used by W2/W3 (dd[0..2])
         boolean AinzW2_IsInvul = false
         real AinzW2_CastTime = 0.00
         real AinzW2_DecorDamage = 25.0
@@ -219,11 +220,11 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzR_DecorDamage = 50.0
         integer AinzR_Debuff = 3
 
-//---------------TR / R2 ability (Reality Slash - T Mode)----------------------
+//---------------TR / R2 ability (Cry of the Banshee - T Mode)----------------------
         integer AinzR2_ID = 'A0FS'
         real AinzTR_DamageIntBase = 5.0
         real AinzTR_DamageIntStep = 1.0
-        real AinzTR_MaxRange = 1900.00
+        real AinzTR_MaxRange = 1675.00 // 09.12: ranged -12% (was 1900)
         real AinzTR_StartRange = 80.00
         real AinzTR_GrowSpeed = 100.00
         real AinzTR_ConeWidth = 0.30
@@ -245,6 +246,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzT_CastTime = 0.00
         real AinzT_DecorDamage = 100.0
         real AinzT_ReduceCd = 5.0
+        real AinzT_ReleaseTime = 0.51 // 09.12: iframe/release after the chant
 
 //---------------F ability (Dozen Layer Buffs)---------------------------------
         integer AinzF_ID = 'A0FU'
@@ -265,6 +267,17 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         real AinzF_Stun = 0.5
         boolean AinzF_IsInvul = false
         real AinzF_CastTime = 9.00
+        // 09.12: chant layer times (sec from F start); layer 6 = end of the full chant.
+        real AinzF_LayerTime1 = 0.30
+        real AinzF_LayerTime2 = 2.10
+        real AinzF_LayerTime3 = 3.99
+        real AinzF_LayerTime4 = 5.79
+        real AinzF_LayerTime5 = 7.20
+        real AinzF_LayerTime6 = 9.00
+        real AinzF_Channel12 = 2.13 // 09.12: F channel time by hero level (Lv 35: no limit)
+        real AinzF_Channel25 = 5.82
+        real AinzF_Channel35 = 999.0 // = unlimited
+        integer AinzF_Layers = 6 // chant buffs Buff1..Buff6 (tooltip)
         real AinzF_DecorDamage = 0.0
 
 //---------------G ability (Fallen Down)---------------------------------------
@@ -1411,7 +1424,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
                                         set x1 = GetUnitX(c) + kek2 * Cos(kek1)
                                         set y1 = GetUnitY(c) + kek2 * Sin(kek1)
                                     endif
-                                    if SR2(c, u) > 1700 then
+                                    if SR2(c, u) > 2600 then
                                         set kek1 = GetRandomReal(0, 359) * bj_DEGTORAD
                                         set kek2 = GetRandomReal(375, 600)
                                         call DestroyEffect(AddSpecialEffectTarget("war3mapImported\\wos_raidenei-4.mdl", u, "chest"))
@@ -1804,6 +1817,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
             set aoe = SquareRoot(AinzE_RectLength * AinzE_RectLength * 0.25 + AinzE_RectWidth * AinzE_RectWidth * 0.25)
             set dmg = GetHeroInt(c, true) * (AinzE_DamageIntBase + (AinzE_DamageIntStep * (GetUnitAbilityLevel(c, AinzE_ID) - 1)))
             set rmax = (AinzE_DurationBase + (AinzE_DurationStep * (GetUnitAbilityLevel(c, AinzE_ID) - 1)))
+            set dmg = dmg + HeroE_StaticDamage / RMaxBJ(1.0, I2R(R2I(rmax / 0.9))) // 08.12b: E static +100 over its 0.9 s pulses
             set blockerCount = 0
             set spellType = 1
             set rootSeen = false
@@ -2096,7 +2110,7 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
                         else
                             set check = 1
                             set r = 0
-                            set rmax = 0.51
+                            set rmax = AinzT_ReleaseTime
                             call SetUnitAnimationByIndex(c, 13)
                             call StartSpellUnit(c)
                         endif
@@ -3093,47 +3107,57 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
         public static method Loop_AinzF takes nothing returns nothing
             local integer this
             local integer i = 0
+            local real total
             local boolean remove
             loop
                 exitwhen i > MUI_AinzF
                 set this = m_AinzF[i]
                 if phase == 0 then
-                    call WUI_HeroProgress(c, AinzF_ID, "Body of Effulgent Beryl+Dozen Layer Buffs", RMinBJ(9.00, rmax) - r, RMinBJ(9.00, rmax), true)
+                    call WUI_HeroProgress(c, AinzF_ID, "Body of Effulgent Beryl+Dozen Layer Buffs", RMinBJ(AinzF_LayerTime6, rmax) - r, RMinBJ(AinzF_LayerTime6, rmax), true)
+                    if r < 0.001 then
+                        // 09.12: notch per chant layer (bar counts down: total - layer time).
+                        set total = RMinBJ(AinzF_LayerTime6, rmax)
+                        call WUI_HeroProgressMark(c, AinzF_ID, 0, total, total - AinzF_LayerTime1)
+                        call WUI_HeroProgressMark(c, AinzF_ID, 1, total, total - AinzF_LayerTime2)
+                        call WUI_HeroProgressMark(c, AinzF_ID, 2, total, total - AinzF_LayerTime3)
+                        call WUI_HeroProgressMark(c, AinzF_ID, 3, total, total - AinzF_LayerTime4)
+                        call WUI_HeroProgressMark(c, AinzF_ID, 4, total, total - AinzF_LayerTime5)
+                    endif
                 endif
                 set remove = false
                 if phase == 0 then
                     if SpellBoolCaster(c) and GetUnitCurrentOrder(c) == OrderId("magicdefense") then
                         set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
-                        if r == 0.30 then
+                        if r == AinzF_LayerTime1 then
                             call thistype.ClearBuffs(c)
                             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 2)
                         elseif r == 1.8 then
                             call SetUnitAnimationByIndex(c, 9)
                             call DestroyEffect(e)
                             set e = AddSpecialEffectTarget("war3mapimported\\wos_ChuShou_BY_Wood_yellow_XuLi.mdx", c, "hand right")
-                        elseif r == 2.10 then
+                        elseif r == AinzF_LayerTime2 then
                             call thistype.ClearBuffs(c)
                             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 3)
                         elseif r == 3.3 then
                             call SetUnitAnimationByIndex(c, 9)
-                        elseif r == 3.99 then
+                        elseif r == AinzF_LayerTime3 then
                             call thistype.ClearBuffs(c)
                             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 4)
                         elseif r == 5.4 then
                             call SetUnitAnimationByIndex(c, 9)
-                        elseif r == 5.79 then
+                        elseif r == AinzF_LayerTime4 then
                             call thistype.ClearBuffs(c)
                             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 5)
                         elseif r == 6.9 then
                             call SetUnitAnimationByIndex(c, 9)
                             call DestroyEffect(e)
                             set e = AddSpecialEffectTarget("war3mapimported\\wos_ChuShou_BY_Wood_Effect_Glow_GuiPaiQiGong_XuLiGreen.mdx", c, "hand right")
-                        elseif r == 7.20 then                        
+                        elseif r == AinzF_LayerTime5 then
                             call thistype.ClearBuffs(c)
                             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 6)
                         elseif r == 8.7 then
                             call SetUnitAnimationByIndex(c, 9)
-                        elseif r == 9.00 then
+                        elseif r == AinzF_LayerTime6 then
                             call thistype.ClearBuffs(c)
                             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 7)
                             call UnitAddAbility(c, AinzF_Stats_ID)
@@ -3188,11 +3212,11 @@ library AinzSpells initializer InitAinzSpells uses GearSystems
             call StopSound(gg_snd_Hero_Ainz_F, false, false)
             call StartSound(gg_snd_Hero_Ainz_F)
             if GetHeroLevel(c) >= 35 then 
-                set rmax = 999
+                set rmax = AinzF_Channel35
             elseif GetHeroLevel(c) >= 25 then
-                set rmax = 5.82
+                set rmax = AinzF_Channel25
             elseif GetHeroLevel(c) >= 12 then
-                set rmax = 2.13
+                set rmax = AinzF_Channel12
             endif
             call thistype.ClearBuffs(c)
             call BuffUnit01(c, c, AinzF_BuffSpell_ID, "bloodlust", 1)

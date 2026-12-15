@@ -84,6 +84,8 @@ globals
     private boolean ss_UIWinterResultHandled = false
     private integer ss_UINoticeSeen = 0
     private integer ss_UISeasonGames = 0
+    // 09.12e: second carrier ('Aroc') of the last small profile read (UI profile: achievements).
+    private string ss_SmallProfileExtra = ""
     private boolean ss_UIWinterNoticeSeen = false
     private boolean ss_UIWinterSelected = false
     private framehandle ss_UIVisitBadge = null
@@ -324,7 +326,7 @@ function SaveSystem_IsGreatestSponsor takes integer pid returns boolean
     if name == null or name == "" then
         set name = SaveSystem_NormalizeNickname(GetPlayerName(Player(pid)))
     endif
-    return name == "uriska" or name == "thundergear" or name == "zesu"
+    return name == "uriska" or name == "thundergear" or name == "zesu" or name == "soul" // 08.12: Soul - Greatest Sponsor
 endfunction
 
 // 04.12: normalized nickname (lower case, no #tag/colors/[VIP]) of pid.
@@ -1677,11 +1679,16 @@ endfunction
 // Single-record, owner-local Preload reads share the existing APP1 carrier.
 private function SaveSystem_ReadSmallProfile takes string path returns string
     local string original = BlzGetAbilityTooltip('Amls', 0)
+    local string originalExtra = BlzGetAbilityTooltip('Aroc', 0)
     local string payload
     call BlzSetAbilityTooltip('Amls', SAVE_CHUNK_FREE, 0)
+    call BlzSetAbilityTooltip('Aroc', SAVE_CHUNK_FREE, 0)
     call Preloader(path)
     set payload = BlzGetAbilityTooltip('Amls', 0)
+    // 09.12e: optional second record of the same file (UI profile: achievements).
+    set ss_SmallProfileExtra = BlzGetAbilityTooltip('Aroc', 0)
     call BlzSetAbilityTooltip('Amls', original, 0)
+    call BlzSetAbilityTooltip('Aroc', originalExtra, 0)
     return payload
 endfunction
 
@@ -2092,6 +2099,46 @@ private function SaveSystem_UIProfileRecord takes string owner, integer seen, in
     return body + "," + I2S(StringHash("WOS2:UI2:2693:TAG:" + owner + ":" + body))
 endfunction
 
+// 09.12e: achievements live in the UI profile file as a second record ('Aroc'):
+// Snowball Sniper = snowball hits on other players' heroes -> New Year Hat (STYLES).
+// Masked and tagged by the owner's identity like the Winter UI count. TEST mode
+// progress stays in memory (ss_AchSnowHits); only ss_AchSnowSaved is ever written.
+globals
+    constant integer WOS_ACH_SNOWBALL_GOAL = 50
+    private constant string WOS_ACH_PREFIX = "WOS2ACH1|"
+    private integer ss_AchSnowHits = 0
+    private integer ss_AchSnowSaved = 0
+endglobals
+
+private function SaveSystem_AchMask takes string owner returns integer
+    return SaveSystem_PositiveModulo(StringHash("WOS2:ACH:7417:MASK:" + owner), 9973)
+endfunction
+
+private function SaveSystem_AchRecord takes string owner, integer encodedHits returns string
+    local string body = WOS_ACH_PREFIX + "A," + I2S(encodedHits)
+    return body + "," + I2S(StringHash("WOS2:ACH:3301:TAG:" + owner + ":" + body))
+endfunction
+
+private function SaveSystem_AchParse takes string owner, string payload returns nothing
+    local integer prefix = StringLength(WOS_ACH_PREFIX)
+    local string fields
+    local integer encoded
+    local integer hits
+    if SubString(payload, 0, prefix) != WOS_ACH_PREFIX then
+        return
+    endif
+    set fields = SubString(payload, prefix, StringLength(payload))
+    if SubString(fields, 0, 2) == "A," and SaveSystem_LocalPayloadHasFields(fields, 2) then
+        set ss_LocalPayloadPos = 2
+        set encoded = SaveSystem_LocalPayloadNextInt(fields)
+        set hits = SaveSystem_PositiveModulo(encoded - SaveSystem_AchMask(owner), 9973)
+        if encoded >= 0 and encoded < 9973 and hits <= WOS_ACH_SNOWBALL_GOAL and payload == SaveSystem_AchRecord(owner, encoded) then
+            set ss_AchSnowSaved = hits
+            set ss_AchSnowHits = IMaxBJ(ss_AchSnowHits, hits)
+        endif
+    endif
+endfunction
+
 private function SaveSystem_WriteUIProfile takes nothing returns nothing
     local integer pid = GetPlayerId(GetLocalPlayer())
     local string owner = I2S(ss_IdentityKeyA[pid]) + "_" + I2S(ss_IdentityKeyB[pid])
@@ -2111,6 +2158,8 @@ private function SaveSystem_WriteUIProfile takes nothing returns nothing
     call PreloadGenClear()
     call PreloadGenStart()
     call Preload("\")\ncall BlzSetAbilityTooltip('Amls',\"" + payload + "\",0)\n//")
+    set payload = SaveSystem_AchRecord(owner, ModuloInteger(ss_AchSnowSaved + SaveSystem_AchMask(owner), 9973))
+    call Preload("\")\ncall BlzSetAbilityTooltip('Aroc',\"" + payload + "\",0)\n//")
     call PreloadGenEnd(ss_UIProfilePath)
     call PreloadGenClear()
     call SaveSystem_RefreshUIProfile()
@@ -2141,6 +2190,7 @@ function SaveSystem_LoadUIProfile takes nothing returns nothing
         set ss_UINoticeSeen = WOS_UI_NOTICE_REVISION
     endif
     set payload = SaveSystem_ReadSmallProfile(ss_UIProfilePath)
+    call SaveSystem_AchParse(owner, ss_SmallProfileExtra)
     if payload == SAVE_CHUNK_FREE then
         // Import acknowledgement and appearance only. A legacy count was editable.
         set payload = SaveSystem_ReadSmallProfile(SAVE_FOLDER + "WOS2_ui037_" + owner + ".txt")
@@ -2171,6 +2221,48 @@ function SaveSystem_LoadUIProfile takes nothing returns nothing
         endif
     endif
     call SaveSystem_RefreshUIProfile()
+endfunction
+
+// 09.12e, local API (UI window ACHIEVEMENTS / STYLES, snowball hits).
+function SaveSystem_SnowballHits takes nothing returns integer
+    call SaveSystem_LoadUIProfile()
+    return ss_AchSnowHits
+endfunction
+
+function SaveSystem_HatUnlocked takes nothing returns boolean
+    return SaveSystem_SnowballHits() >= WOS_ACH_SNOWBALL_GOAL
+endfunction
+
+// 09.12f: real games always write; TEST writes only for the developer nickname
+// (ThunderGear), like the permanent Winter UI choice that TEST also saves.
+function SaveSystem_SnowballSaves takes nothing returns boolean
+    return not TestMode or SaveSystem_NickOf(GetPlayerId(GetLocalPlayer())) == "thundergear"
+endfunction
+
+// One more hit for the local player; returns the new count (no change at the goal).
+function SaveSystem_AddSnowballHit takes nothing returns integer
+    call SaveSystem_LoadUIProfile()
+    if ss_AchSnowHits >= WOS_ACH_SNOWBALL_GOAL then
+        return ss_AchSnowHits
+    endif
+    set ss_AchSnowHits = ss_AchSnowHits + 1
+    if SaveSystem_SnowballSaves() and ss_UIProfilePath != null then
+        set ss_AchSnowSaved = ss_AchSnowHits
+        call SaveSystem_WriteUIProfile()
+    endif
+    return ss_AchSnowHits
+endfunction
+
+// TEST only ("-snow N"): in memory, written only for ThunderGear (SaveSystem_SnowballSaves).
+function SaveSystem_TestSnowballHits takes integer hits returns nothing
+    call SaveSystem_LoadUIProfile()
+    if TestMode then
+        set ss_AchSnowHits = IMaxBJ(0, IMinBJ(WOS_ACH_SNOWBALL_GOAL, hits))
+        if SaveSystem_SnowballSaves() and ss_UIProfilePath != null then
+            set ss_AchSnowSaved = ss_AchSnowHits
+            call SaveSystem_WriteUIProfile()
+        endif
+    endif
 endfunction
 
 function SaveSystem_MarkUIOpened takes nothing returns nothing
@@ -2335,7 +2427,7 @@ function SaveSystem_WriteSettingsFile takes nothing returns nothing
     if not IsGamePlayerSlot(pid) then
         return
     endif
-    set data = WUI_SavedSettingsString(pid) + "C," + I2S(R2I(CameraSetup[pid])) + "|M," + I2S(LocalMp3Player_GetCurrent(pid)) + "|S," + I2S(WUI_HudModeOf[pid]) + "|V," + I2S(IntegerTertiaryOp(WUI_VoiceOff[pid], 0, 1)) + "|A," + I2S(IntegerTertiaryOp(WUI_AutoSelectHero[pid], 1, 0)) + "|" + WUI_SettingsUIRecord(pid) + "F," + I2S(IntegerTertiaryOp(ShopFastBuy[pid], 1, 0) + IntegerTertiaryOp(ShopFastSell[pid], 2, 0)) + "|R," + I2S(IntegerTertiaryOp(MultiSelect_TogetherOf(pid), 1, 0)) + "|"
+    set data = WUI_SavedSettingsString(pid) + "C," + I2S(R2I(CameraSetup[pid])) + "|M," + I2S(LocalMp3Player_GetCurrent(pid)) + "|S," + I2S(WUI_HudModeOf[pid]) + "|V," + I2S(IntegerTertiaryOp(WUI_VoiceOff[pid], 0, 1)) + "|A," + I2S(IntegerTertiaryOp(WUI_AutoSelectHero[pid], 1, 0)) + "|" + WUI_SettingsUIRecord(pid) + "F," + I2S(IntegerTertiaryOp(ShopFastBuy[pid], 1, 0) + IntegerTertiaryOp(ShopFastSell[pid], 2, 0)) + "|R," + I2S(IntegerTertiaryOp(MultiSelect_TogetherOf(pid), 1, 0)) + "|T," + I2S(WUI_MotionPrefsCode(pid)) + "|P," + I2S(IntegerTertiaryOp(WUI_CamFollowPref[pid], 1, 0)) + "|"
     call PreloadGenClear()
     call PreloadGenStart()
     call SaveSystem_ChunkBegin(SAVE_SETTINGS_FORMAT)
@@ -2391,7 +2483,7 @@ function SaveSystem_SaveButtonReady takes nothing returns nothing
     set ss_SaveButtonBusy[pid] = false
     if GetLocalPlayer() == Player(pid) then
         call BlzFrameSetEnable(ss_SaveButton, true)
-        call WUI_SetButtonCaption(ss_SaveButton, "Save")
+        call WUI_SetButtonCaption(ss_SaveButton, "|cff10161eSave|r")
     endif
     set t = null
 endfunction
@@ -2413,7 +2505,7 @@ function SaveSystem_SaveButtonRequest takes player p returns nothing
             set ss_SettingsReadReady = true
         endif
         call BlzFrameSetEnable(ss_SaveButton, false)
-        call WUI_SetButtonCaption(ss_SaveButton, "Saved")
+        call WUI_SetButtonCaption(ss_SaveButton, "|cff10161eSaved|r")
         call WUI_Notice(p, 4.00, "|cffffd36b[WoS]|r |cff7cd67cSettings saved|r")
     endif
     set p = null
@@ -2566,6 +2658,10 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                 set applied = applied + 1
             elseif kind == "S" then
                 set a = S2I(SaveSystem_SettingsField(record))
+                // 15.12: mode 4 (portrait stats) was removed; old saves fall back to 2 columns.
+                if a == 4 then
+                    set a = 2
+                endif
                 if a >= 1 and a <= 3 and not WUI_ModeTouched[pid] then
                     set WUI_HudModeOf[pid] = a
                 endif
@@ -2584,16 +2680,16 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                     if GetLocalPlayer() == p then
                         if FRAME_FastBuyIcon != null then
                             if ShopFastBuy[pid] then
-                                call WUI_ThemeTexture(FRAME_FastBuyIcon, "UI\\WOS\\fastbuy-on.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastBuyIcon, "UI\\WOS\\toggle-on.blp", 0, true)
                             else
-                                call WUI_ThemeTexture(FRAME_FastBuyIcon, "UI\\WOS\\fastbuy-off.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastBuyIcon, "UI\\WOS\\toggle-off.blp", 0, true)
                             endif
                         endif
                         if FRAME_FastSellIcon != null then
                             if ShopFastSell[pid] then
-                                call WUI_ThemeTexture(FRAME_FastSellIcon, "UI\\WOS\\fastsell-on.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastSellIcon, "UI\\WOS\\toggle-on.blp", 0, true)
                             else
-                                call WUI_ThemeTexture(FRAME_FastSellIcon, "UI\\WOS\\fastsell-off.blp", 0, true)
+                                call WUI_ThemeTexture(FRAME_FastSellIcon, "UI\\WOS\\toggle-off.blp", 0, true)
                             endif
                         endif
                     endif
@@ -2610,6 +2706,21 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
                 set label = SaveSystem_SettingsField(record)
                 if (label == "0" or label == "1") and record == "R," + label then
                     call MultiSelect_ApplySavedTogether(pid, label == "1")
+                    set applied = applied + 1
+                endif
+            elseif kind == "P" then
+                // Optional in older profiles. Apply once through the synced HUD listener.
+                if record == "P,0" or record == "P,1" then
+                    set WUI_CamFollowPref[pid] = record == "P,1"
+                    set WUI_CamFollowPending[pid] = true
+                    set applied = applied + 1
+                endif
+            elseif kind == "T" then
+                // 10.12: 1 = No animations, 2 = round transition off (Settings 11 / 12).
+                set label = SaveSystem_SettingsField(record)
+                if (label == "0" or label == "1" or label == "2" or label == "3") and record == "T," + label then
+                    set a = S2I(label)
+                    call WUI_ApplyMotionPrefs(pid, ModuloInteger(a, 2) == 1, a >= 2)
                     set applied = applied + 1
                 endif
             elseif kind == "V" then
@@ -2634,6 +2745,7 @@ function SaveSystem_OnSettingsSync takes nothing returns nothing
     endif
     set WUI_SettingsRevision = WUI_SettingsRevision + 1
     call WUI_ApplyPanelPreferences()
+    call WUI_RecenterHud() // 15.12b: loaded minimap / info flags change the block width
     if FRAME_CamSlider != null then
         call TimerStart(WOS_CamEchoGuard, 1.50, false, null)
         call WUI_FrameSetValue(FRAME_CamSlider, CameraSetup[GetPlayerId(GetLocalPlayer())])
@@ -3376,7 +3488,7 @@ endglobals
 
 // Local callback only requests an authenticated synchronized close.
 private function SaveSystem_HelpClose takes nothing returns nothing
-    if ss_HelpPanel != null and BlzFrameIsVisible(ss_HelpPanel) then
+    if ss_HelpPanel != null and WUI_AnimShown(ss_HelpPanel) then
         call BlzSendSyncData("WOS2GUIDE", "C")
     endif
 endfunction
@@ -3433,7 +3545,7 @@ private function SaveSystem_HelpShow takes integer pid, boolean automatic return
     if GetLocalPlayer() == Player(pid) then
         call SaveSystem_HelpAnchor()
         call WUI_ThemeText(ss_HelpCountdown, "|cffffd36b40|r  seconds  -  Esc / Close")
-        call BlzFrameSetVisible(ss_HelpPanel, true)
+        call WUI_AnimSetVisible(ss_HelpPanel, true)
         // Same local, allocation-free file writer as Save Keys.
         call SaveSystem_WritePlayedOnce()
     endif
@@ -3453,7 +3565,7 @@ private function SaveSystem_HelpSync takes nothing returns nothing
         set ss_HelpOpen[pid] = false
         set ss_HelpLeft[pid] = 0.00
         if GetLocalPlayer() == Player(pid) then
-            call BlzFrameSetVisible(ss_HelpPanel, false)
+            call WUI_AnimSetVisible(ss_HelpPanel, false)
         endif
     endif
 endfunction
@@ -3478,7 +3590,7 @@ private function SaveSystem_HelpTick takes nothing returns nothing
             endif
             if GetLocalPlayer() == Player(pid) then
                 call WUI_ThemeText(ss_HelpCountdown, "|cffffd36b" + I2S(R2I(ss_HelpLeft[pid] + 0.99)) + "|r  seconds  -  Esc / Close")
-                call BlzFrameSetVisible(ss_HelpPanel, ss_HelpOpen[pid])
+                call WUI_AnimSetVisible(ss_HelpPanel, ss_HelpOpen[pid])
             endif
         endif
         set pid = pid + 1
@@ -3508,6 +3620,8 @@ private function SaveSystem_CreateHelp takes nothing returns nothing
     set ss_HelpPanel = WUI_Window("WOSNewPlayerHelp", WUI_GetRoot(), 0, 0)
     call WUI_RegisterWindowPart(9, ss_HelpPanel)
     call WUI_Place(ss_HelpPanel, 0.400, 0.345, 0.340, 0.235)
+    // Rises from slightly below while it fades (content is pinned to the panel).
+    call WUI_AnimSetMotion(ss_HelpPanel, 0.400, 0.345, -0.022)
     call BlzFrameSetLevel(ss_HelpPanel, 180)
     set text = BlzCreateFrameByType("TEXT", "WOSHelpTitle", ss_HelpPanel, "", 0)
     call WUI_Pin(text, ss_HelpPanel, 0.000, 0.094, 0.310, 0.025)
@@ -4398,11 +4512,20 @@ function SaveSystem_SetIdentity takes player whichPlayer, string stableName retu
     call SaveSystem_EnsureIdentity(pid)
 endfunction
 
-// UI ready: read the settings file 0.5 sec later (hotkey owners are registered).
+// Start the grace period after the last owner, not in the middle of the
+// queue. F2, L, F3 and F4 register during the first six scoreboard slices.
+private function SaveSystem_WaitForBindings takes nothing returns nothing
+    if WUI_OwnersDone() then
+        call TimerStart(ss_SettingsLoadTimer, 0.50, false, function SaveSystem_LoadSettings)
+    else
+        call TimerStart(ss_SettingsLoadTimer, 0.125, false, function SaveSystem_WaitForBindings)
+    endif
+endfunction
+
 function SaveSystem_ScheduleSettings takes nothing returns nothing
     if ss_SettingsLoadTimer == null then
         set ss_SettingsLoadTimer = CreateTimer()
-        call TimerStart(ss_SettingsLoadTimer, 0.50, false, function SaveSystem_LoadSettings)
+        call SaveSystem_WaitForBindings()
     endif
 endfunction
 
@@ -4429,10 +4552,10 @@ function SaveSystem_Init takes nothing returns nothing
         set pid = pid + 1
     endloop
     call TriggerAddAction(ss_MatchLeaveTrigger, function SaveSystem_OnMatchPlayerLeave)
-    // Career file first (before the UI is built), settings only after the UI
-    // owners registered their hotkeys - the two never overlap the UI creation.
+    // Let core HUD construction start before reading the career file.
+    // Settings wait for the owners to register their hotkeys.
     set ss_StartupLoadTimer = CreateTimer()
-    call TimerStart(ss_StartupLoadTimer, 0.01, false, function SaveSystem_InitLoad)
+    call TimerStart(ss_StartupLoadTimer, 1.25, false, function SaveSystem_InitLoad)
     // Checkpoint 27b: created on every client (same handles everywhere).
     set ss_ParseTrigger = CreateTrigger()
     call TriggerAddCondition(ss_ParseTrigger, Condition(function SaveSystem_LocalCareerParseChunk))

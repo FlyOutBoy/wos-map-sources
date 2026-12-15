@@ -124,7 +124,8 @@ def local_paths(table, roots):
 def audit(script, source_root=ROOT):
     table = functions(script.read_text(encoding='utf-8-sig'))
     checked, errors, exceptions, shared_mouse = {}, [], [], []
-    optional = ('DS_Click','DS_Poll','DS_OnKey','DS_Tick','WOS_STATS_OnData') if root_names(table,'DS_Tick') else ()
+    # 13.12 UI Modern: the damage key (L) is handled by WOS_STATS_OnKey (F2 Damage tab).
+    optional = ('DS_Click','DS_Poll','DS_Tick','WOS_STATS_OnData') if root_names(table,'DS_Tick') else ()
     for suffix in CRITICAL + optional + LOCAL_SELECTION:
         names = root_names(table, suffix)
         if not names:

@@ -9,6 +9,23 @@ globals
         integer SH_Death_RIMURU_EVOL_1 = StringHash("rimuru evol 1")
         integer SH_Death_RIMURU_EVOL_2 = StringHash("rimuru evol 2")
 endglobals
+// Death voices of heroes shared with TEST maps (static if: the hero library may be absent).
+// true = played. Keeps the single "else / Hero_Gojo_RW3" anchor that hero_transfer.py inserts before.
+function Death_SharedVoice takes integer td_id returns boolean
+    static if LIBRARY_RicardoSpells then
+    if td_id == Ricardo_ID then
+    call MakeSound("war3mapimported\\Hero_Ricardo_Death")
+    return true
+    endif
+    endif
+    static if LIBRARY_ChenSpells then
+    if td_id == Chen_ID then
+    call MakeSound("war3mapimported\\Hero_Chen_Death")
+    return true
+    endif
+    endif
+    return false
+endfunction
 function Trig_Death_Conditions takes nothing returns boolean
    return true
 endfunction
@@ -39,6 +56,9 @@ function Trig_Death_Actions takes nothing returns nothing
     endif
     static if LIBRARY_CrocodileSpells then
         call Crocodile_Death(td)
+    endif
+    static if LIBRARY_MinatoSpells then
+        call Minato_Death(td)
     endif
     static if LIBRARY_AltairSpells then
         call Altair_Death(td)
@@ -171,17 +191,10 @@ endloop
     // HERO TRANSFER: Nahida / Death
     elseif td_id == Nahida_ID then
     call MakeSound("war3mapimported\\Hero_Nahida_Death")
-    else
-    // Ricardo death voice is shared with TEST.
-    static if LIBRARY_RicardoSpells then
-    if td_id == Ricardo_ID then
-    call MakeSound("war3mapimported\\Hero_Ricardo_Death")
+    // Ricardo / Ch'en death voices are shared with TEST (Death_SharedVoice plays them).
+    elseif Death_SharedVoice(td_id) then
     else
     call MakeSound("war3mapimported\\Hero_Gojo_RW3")
-    endif
-    else
-    call MakeSound("war3mapimported\\Hero_Gojo_RW3")
-    endif
     endif
     if td_id == Gojo_ID and c_id == Toji_ID then 
     call MakeSound("war3mapimported\\Hero_Toji_GojoKill")

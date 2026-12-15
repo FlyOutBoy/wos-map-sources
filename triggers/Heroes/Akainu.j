@@ -9,8 +9,8 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
 //---------------Q ability (Hellhound Dash)------------------------------------
         integer AkainuQ_ID = 'A06V'
-        real AkainuQ_DamageAgiBase = 1.00
-        real AkainuQ_DamageAgiStep = 1.00
+        real AkainuQ_DamageStrBase = 1.00
+        real AkainuQ_DamageStrStep = 1.00
         real AkainuQ_Damage2StaticBase = 175.00
         real AkainuQ_Damage2StaticStep = 0.00
         real AkainuQ_DamageAoe = 110.00
@@ -18,7 +18,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         real AkainuQ_PushRange = 100.00
         real AkainuQ_PushDuration = 0.21
         real AkainuQ_Move = 75.00
-        real AkainuQ_MaxDuration = 2.10
+        real AkainuQ_MaxDuration = 1.56 // 08.12b: ~2750 (37x75 after 0.45); before 1.86 ~3500 // 08.12: погоня ~3500 (после CastTime 0.45: 47 тиков x 75), было 2.10 (~4200)
         real AkainuQ_CastTime = 0.45
         boolean AkainuQ_IsInvul = false
         real AkainuQ_DecorDamage = 25.00
@@ -26,8 +26,8 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 //---------------W ability (Magma Punch Barrage)-------------------------------
         integer AkainuW_ID = 'A06W'
         integer AkainuW_Fists = 5
-        real AkainuW_DamageAgiBase = 1.00
-        real AkainuW_DamageAgiStep = 1.00
+        real AkainuW_DamageStrBase = 1.00
+        real AkainuW_DamageStrStep = 1.00
         real AkainuW_Damage2StaticBase = 200.00
         real AkainuW_Damage2StaticStep = 0.00
         real AkainuW_DamageAoe = 650.00
@@ -42,8 +42,8 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
 //---------------E ability (Dark Dog / Meigo)----------------------------------
         integer AkainuE_ID = 'A06X'
-        real AkainuE_DamageAgiBase = 2.00
-        real AkainuE_DamageAgiStep = 1.00
+        real AkainuE_DamageStrBase = 2.00
+        real AkainuE_DamageStrStep = 1.00
         real AkainuE_DamageAoe = 200.00
         real AkainuE_Move = 75.00
         real AkainuE_MaxDuration = 2.40
@@ -53,8 +53,8 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
 //---------------R ability (Dai Funka - Great Eruption)------------------------
         integer AkainuR_ID = 'A06Y'
-        real AkainuR_DamageAgiBase = 5.00
-        real AkainuR_DamageAgiStep = 1.00
+        real AkainuR_DamageStrBase = 5.00
+        real AkainuR_DamageStrStep = 1.00
         real AkainuR_DamageAoe = 480.00
         real AkainuR_Stun = 1.00
         real AkainuR_PushRange = 600.00
@@ -67,10 +67,10 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
 //---------------T ability (Ryusei Kazan - Meteor Volcano)---------------------
         integer AkainuT_ID = 'A06Z'
-        integer AkainuT_Fists = 40
-        integer AkainuT_AimedFists = 4
-        real AkainuT_FistPeriod = 0.12 // was 0.15 (-20%)
-        real AkainuT_DamageAgiBase = 1.4
+        integer AkainuT_Fists = 42
+        integer AkainuT_AimedFists = 1
+        real AkainuT_FistPeriod = 0.15 // was 0.15 (-20%)
+        real AkainuT_DamageStrBase = 1.4
         real AkainuT_DamageAoe = 2000.00
         real AkainuT_DamageAoePunch = 590.00
         integer AkainuT_Slow = 40
@@ -80,11 +80,17 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         boolean AkainuT_IsInvul = true
         real AkainuT_DecorDamage = 100.00
 
-//---------------F ability (Passive: Magma Body / Active Proc)-----------------
+// F: Magma Body and the Magma debuff.
         integer AkainuF_ID = 'A070'
         real AkainuF_DamagePhysResist = 15.00
-        real AkainuF_Damage = 2.00
-        real AkainuF_CD = 5.00
+        constant real AkainuF_MagmaDamage = 0.50
+        constant real AkainuF_ResistanceLoss = 0.30
+        private constant integer MAGMA_ABILITY = 'A1D1'
+        constant integer AkainuF_MagmaBuff = 'B0A1'
+        private constant real MAGMA_DURATION = 5.0
+        private constant real MAGMA_STEP = 0.125
+        private integer MAGMA_KEY = StringHash("akainu magma")
+        private timer magmaTimer = CreateTimer()
     endglobals
 
     //===========================================================================
@@ -106,8 +112,6 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
     endfunction
 
     //===========================================================================
-    // Прок пассивной способности F (Lv. 35)
-    //===========================================================================
     // An attached model can keep rendering its death animation on a paused corpse.
     // Hide the magma hand before destroying its handle, on every exit path.
     private function Akainu_ClearHandEffect takes effect hand returns nothing
@@ -119,12 +123,116 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         endif
     endfunction
 
-    function AkainuF_Start takes unit c, unit td returns nothing
-        if BlzGetUnitAbilityCooldownRemaining(c, AkainuF_ID) == 0 then
-            call DestroyEffect(EffectSpawn("war3mapImported\\wos_GZ_jntxn (11)_R1-200.mdl", GetUnitX(td), GetUnitY(td), 1, 1, 2, 1))
-            call DamageSource('A070')
-            call NextDmg(c, td, AkainuF_Damage * GetHeroAgi(c, true), 1, 0.03)
-            call PassiveCD_Start(c, AkainuF_ID, AkainuF_CD)
+    private struct AkainuMagma
+        private static thistype array burning
+        private static integer count = 0
+        unit caster
+        unit target
+        real remaining
+        real nextTick
+        real sinceBuffCast
+        effect burst
+
+        // The Q/W impact has a single one-second Birth animation.
+        private method playBurst takes nothing returns nothing
+            set burst = AddSpecialEffectTarget("war3mapImported\\wos_opbr0326 (347)3.mdl", target, "chest")
+            call BlzSetSpecialEffectScale(burst, 0.50)
+        endmethod
+
+        private method clearBurst takes nothing returns nothing
+            call BlzSetSpecialEffectAlpha(burst, 0)
+            call DestroyEffect(burst)
+            set burst = null
+        endmethod
+
+        private method finish takes integer index returns nothing
+            call clearBurst()
+            call RemoveSavedInteger(hs, GetHandleId(target), MAGMA_KEY)
+            if GetUnitAbilityLevel(target, AkainuF_MagmaBuff) > 0 then
+                call UnitRemoveAbility(target, AkainuF_MagmaBuff)
+            endif
+            set caster = null
+            set target = null
+            set count = count - 1
+            set burning[index] = burning[count]
+            if count == 0 then
+                call PauseTimer(magmaTimer)
+            endif
+            call deallocate(this)
+        endmethod
+
+        private static method tick takes nothing returns nothing
+            local integer index = 0
+            local thistype this
+            loop
+                exitwhen index >= count
+                set this = burning[index]
+                set sinceBuffCast = sinceBuffCast + MAGMA_STEP
+                if GetUnitTypeId(caster) == 0 or GetWidgetLife(target) <= 0.405 or (sinceBuffCast >= 0.25 and GetUnitAbilityLevel(target, AkainuF_MagmaBuff) == 0) then
+                    call finish(index)
+                else
+                    set remaining = remaining - MAGMA_STEP
+                    set nextTick = nextTick - MAGMA_STEP
+                    if nextTick <= 0.0 then
+                        set nextTick = 1.0
+                        if remaining > 0.0 then
+                            call clearBurst()
+                            call playBurst()
+                        endif
+                        call DamageSource(AkainuF_ID)
+                        call dmgmag(caster, target, AkainuF_MagmaDamage * GetHeroStr(caster, true))
+                    endif
+                    if remaining <= 0.0 then
+                        call finish(index)
+                    else
+                        set index = index + 1
+                    endif
+                endif
+            endloop
+        endmethod
+
+        static method apply takes unit source, unit victim returns nothing
+            local thistype this = LoadInteger(hs, GetHandleId(victim), MAGMA_KEY)
+            if this == 0 then
+                if BuffUnit01(source, victim, MAGMA_ABILITY, "curse", 1) <= 0.0 then
+                    return
+                endif
+                set this = thistype.allocate()
+                set sinceBuffCast = 0.0
+                set target = victim
+                call playBurst()
+                set nextTick = 1.0
+                call SaveInteger(hs, GetHandleId(victim), MAGMA_KEY, this)
+                set burning[count] = this
+                set count = count + 1
+                if count == 1 then
+                    call TimerStart(magmaTimer, MAGMA_STEP, true, function thistype.tick)
+                endif
+            elseif sinceBuffCast >= 1.0 or (sinceBuffCast >= 0.25 and GetUnitAbilityLevel(victim, AkainuF_MagmaBuff) == 0) then
+                if BuffUnit01(source, victim, MAGMA_ABILITY, "curse", 1) <= 0.0 then
+                    return
+                endif
+                if GetUnitAbilityLevel(victim, AkainuF_MagmaBuff) == 0 then
+                    set nextTick = 1.0
+                endif
+                set sinceBuffCast = 0.0
+            endif
+            set caster = source
+            set remaining = MAGMA_DURATION
+        endmethod
+    endstruct
+
+    // The damage event supplies its final amount. Magma and item damage cannot refresh Magma.
+    function AkainuF_OnDamage takes unit caster, unit target, real damage, integer sourceId, boolean attack returns nothing
+        if damage <= 0.0 or IsUnitIllusion(caster) or GetUnitAbilityLevel(target, 'Avul') > 0 then
+            return
+        endif
+        if attack then
+            if GetHeroLevel(caster) >= 35 then
+                call AkainuMagma.apply(caster, target)
+            endif
+        elseif GetHeroLevel(caster) >= 12 and (sourceId == AkainuQ_ID or sourceId == AkainuW_ID or sourceId == AkainuE_ID or sourceId == AkainuR_ID or sourceId == AkainuT_ID) then
+            call AkainuMagma.apply(caster, target)
         endif
     endfunction
 
@@ -197,9 +305,6 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                                 if SpellBool(u) and IsUnitEnemy(u, GetOwningPlayer(c)) then
                                     call DamageSource('A06V')
                                     call dmgphys(c, u, dmg)
-                                    if GetUnitTypeId(c) == Akainu_ID and GetHeroLevel(c) >= 35 then
-                                        call AkainuF_Start(c, u)
-                                    endif
                                     call MUE(u, AkainuQ_PushRange, AkainuQ_PushDuration, a)
                                     call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Stampede\\StampedeMissileDeath.mdl", u, "chest"))
                                 endif
@@ -212,6 +317,10 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
 
                 if remove then
                     if c != null and GetUnitTypeId(c) != 0 then
+                        if r < 99999.00 then
+                            call GearChaseWhiff(c, AkainuQ_ID)
+                        endif
+                        call GearChaseEnd(c)
                         call StopSpellUnit2(c)
                         call SetUnitTimeScale(c, 1.00)
                     endif
@@ -267,9 +376,11 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                 set lvl = 1
             endif
 
-            set dmg = GetHeroAgi(c, true) * (AkainuQ_DamageAgiBase + AkainuQ_DamageAgiStep * (lvl - 1))
+            set dmg = GetHeroStr(c, true) * (AkainuQ_DamageStrBase + AkainuQ_DamageStrStep * (lvl - 1))
             set dmg = dmg + AkainuQ_Damage2StaticBase + AkainuQ_Damage2StaticStep * (lvl - 1)
             set rmax = AkainuQ_MaxDuration
+            set rmax = GearChaseTime(c, td, rmax, AkainuQ_CastTime, move)
+            call GearChaseBegin(c)
 
             call SetUnitAnimationByIndex(c, 9)
             call SetUnitTimeScale(c, 0.40)
@@ -399,7 +510,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                 set lvl = 1
             endif
 
-            set dmg = GetHeroAgi(c, true) * (AkainuW_DamageAgiBase + AkainuW_DamageAgiStep * (lvl - 1))
+            set dmg = GetHeroStr(c, true) * (AkainuW_DamageStrBase + AkainuW_DamageStrStep * (lvl - 1))
             set dmg = dmg + AkainuW_Damage2StaticBase + AkainuW_Damage2StaticStep * (lvl - 1)
             set dmg = dmg / I2R(AkainuW_Fists)
             set rmax = 0.27
@@ -730,7 +841,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                 set lvl = 1
             endif
 
-            set dmg = GetHeroAgi(c, true) * (AkainuE_DamageAgiBase + AkainuE_DamageAgiStep * (lvl - 1))
+            set dmg = GetHeroStr(c, true) * (AkainuE_DamageStrBase + AkainuE_DamageStrStep * (lvl - 1)) + HeroE_StaticDamage // 08.12b: E static +100
             set rmax = AkainuE_MaxDuration
 
             call SetUnitAnimationByIndex(c, 2)
@@ -811,9 +922,6 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                                     call DamageSource('A06Y')
                                     call dmgphys(c, u, dmg)
                                     call GroupAddUnit(g2, u)
-                                    if GetUnitTypeId(c) == Akainu_ID and GetHeroLevel(c) >= 35 then
-                                        call AkainuF_Start(c, u)
-                                    endif
                                     call StunUnit(c, u, AkainuR_Stun)
                                     call MUE(u, AkainuR_PushRange, AkainuR_PushDuration, a)
                                 endif
@@ -880,7 +988,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                 set lvl = 1
             endif
 
-            set dmg = GetHeroAgi(c, true) * (AkainuR_DamageAgiBase + AkainuR_DamageAgiStep * (lvl - 1))
+            set dmg = GetHeroStr(c, true) * (AkainuR_DamageStrBase + AkainuR_DamageStrStep * (lvl - 1))
             set rmax = AkainuR_MaxDuration
 
             call SetUnitAnimationByIndex(c, 4)
@@ -917,6 +1025,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
         private static integer MUI_AkainuT2 = -1
 
         unit c
+        unit aimedTarget
         real x
         real y
         group g
@@ -944,9 +1053,13 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                     set r = I2R(R2I((r + 0.03) * 1000.0 + 0.5)) / 1000.0
                 endif
 
+                if aimedTarget != null and SpellBool(aimedTarget) then
+                    set x = GetUnitX(aimedTarget)
+                    set y = GetUnitY(aimedTarget)
+                    call BlzSetSpecialEffectX(e, x)
+                    call BlzSetSpecialEffectY(e, y)
+                endif
                 if remove then
-                    set x = GetEffX(e)
-                    set y = GetEffY(e)
                     call DecorRemove(c, x, y, aoe, AkainuT_DecorDamage)
                     if GetRandomInt(1, 2) == 2 then
                         call DestroyEffect(EffectSpawn("war3mapImported\\wos_opbr0326 (347).mdl", x, y, 1, 1.00, 1, 1))
@@ -971,6 +1084,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                         call DestroyEffect(e)
                     endif
                     set g = null
+                    set aimedTarget = null
                     set c = null
                     set e = null
                     set u = null
@@ -986,12 +1100,13 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
             endloop
         endmethod
 
-        public static method AkainuT2_Start takes unit NewC, real NewX, real NewY returns nothing
+        public static method AkainuT2_Start takes unit NewC, real NewX, real NewY, unit target returns nothing
             local thistype this = thistype.create()
 
             set MUI_AkainuT2 = MUI_AkainuT2 + 1
             set m_AkainuT2[MUI_AkainuT2] = this
             set c = NewC
+            set aimedTarget = target
             set x = NewX
             set y = NewY
             set r = 0.00
@@ -999,7 +1114,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
             set u = null
             set a = GAngle2(c, x, y)
             set aoe = AkainuT_DamageAoePunch
-            set dmg = GetHeroAgi(c, true) * AkainuT_DamageAgiBase
+            set dmg = GetHeroStr(c, true) * AkainuT_DamageStrBase
             set rmax = 0.39
             set e = EffectSpawn("war3mapImported\\wos_OP (114).mdl", x, y, a * bj_RADTODEG, 1, 0.375, 1) // fist scale was 0.50
 
@@ -1041,6 +1156,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
             local real rr1 = 0.00
             local real rr2 = 0.00
             local unit target
+            local unit aimedTarget
             local boolean remove
 
             loop
@@ -1083,7 +1199,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                     endif
 
                     if r == AkainuT_CastTime then
-                        call VisionTimed(GetOwningPlayer(c), x, y, aoe + 600.00, 4.50)
+                        call VisionTimed(GetOwningPlayer(c), x, y, aoe + 600.00, I2R(AkainuT_Fists) * AkainuT_FistPeriod + 0.40)
                         call StopSpellUnit(c)
                         if e != null then
                             call Akainu_ClearHandEffect(e)
@@ -1107,13 +1223,15 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                             set rr2 = GetRandomReal(0.00, 359.00) * bj_DEGTORAD
                             set x1 = x + rr1 * Cos(rr2)
                             set y1 = y + rr1 * Sin(rr2)
+                            set aimedTarget = null
                             if aimed < AkainuT_AimedFists then
                                 call GroupEnumUnitsInRange(targets, x, y, aoe, NoDecor_Cond)
                                 loop
                                     set target = FirstOfGroup(targets)
                                     exitwhen target == null
                                     call GroupRemoveUnit(targets, target)
-                                    if IsUnitEnemy(target, GetOwningPlayer(c)) and SpellBool(target) then
+                                    if IsUnitEnemy(target, GetOwningPlayer(c)) and SpellBool(target) and IsUnitType(target, UNIT_TYPE_HERO) and not IsUnitIllusion(target) then
+                                        set aimedTarget = target
                                         set x1 = GetUnitX(target)
                                         set y1 = GetUnitY(target)
                                         set aimed = aimed + 1
@@ -1122,7 +1240,7 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                                 endloop
                                 call GroupClear(targets)
                             endif
-                            call AkainuSpells_T2.AkainuT2_Start(c, x1, y1)
+                            call AkainuSpells_T2.AkainuT2_Start(c, x1, y1, aimedTarget)
                             set check = check + 1
                         endif
                     endif
@@ -1156,6 +1274,8 @@ library AkainuSpells initializer InitAkainuSpells uses GearSystems
                 endif
             endloop
             set target = null
+            set target = null
+            set aimedTarget = null
         endmethod
 
         public static method AkainuT_Start takes unit NewC, real NewX, real NewY returns nothing
